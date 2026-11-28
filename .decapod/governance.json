@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "064b8c15720b5bdc42b67dc249b4113f88969b29",
+    "accepted_commit": "0c81ab4eef51ac1854bea1543cd85ff90371cd61",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -872,75 +872,49 @@
     }
   },
   "change": {
-    "id": "change_01M8J0162RCGY0NYXV62PXQKY3",
-    "base_commit": "064b8c15720b5bdc42b67dc249b4113f88969b29",
+    "id": "feat_01m8hzymcvq5k254",
+    "base_commit": "0c81ab4eef51ac1854bea1543cd85ff90371cd61",
     "target_base": "origin/master"
   },
   "claims": {
-    "docs-2007-grok-build-qualification": {
-      "statement": "docs/book/src/concepts/mcp.md provides version-qualified grok 1.0.77 setup, discovery, opt-in project trust, disable/enable/remove/rollback guidance without secrets, discloses the observed protocolVersion 2025-11-25 fail-closed handshake boundary and fail-open hooks running ahead of plan-mode gating, and keeps live Grok LLM host verification explicitly marked not_run.",
-      "falsifier": "docs/book/src/concepts/mcp.md omits grok 1.0.77 version qualification, project trust, rollback, fail-open/ahead-of-plan-mode hook warning, or falsely claims live Grok host activation passed.",
+    "claim-2011-minimal-lawful-recovery": {
+      "statement": "Decapod computes a deterministic, bounded, authority-minimizing recovery plan for compound refusals that preserves uncertain-effect readback precedence, explicit non-autonomous dispositions, exact context binding, and zero authority escalation (#2011).",
+      "falsifier": "Any proof case 1-4 test, 120-graph exhaustive oracle comparison, mutation test, CLI/RPC recovery.plan test, or remote CI/Decapod Validate check fails.",
       "status": "supported",
       "proof_refs": [
-        "docs/book/src/concepts/mcp.md",
-        "tests/doc_alignment.rs::test_mcp_docs_match_current_adapter_boundary"
-      ]
-    },
-    "docs-2007-mcp-a2a-reconciliation": {
-      "statement": "Agent docs (docs/agent/mcp.md), embedded binary docs, human book docs (concepts/{mcp,interoperability,agent-first}.md, reference/cli.md), and docs/agent/llms.txt accurately document shipped decapod mcp serve|schema|config (2025-03-26/2024-11-05, auto/jsonl/content-length, 6 tools, 4 redacted resources, default read-only, --allow-mutations custody gate) and bounded decapod a2a card|handoff|serve|send without stale pre-MCP denials or overclaiming authority.",
-      "falsifier": "Any doc in docs/agent/mcp.md or docs/book/src/concepts/{mcp,interoperability,agent-first}.md retains stale MCP-unimplemented text, omits any shipped tool/resource/protocolVersion from export_mcp_schema(), drifts from assets::get_embedded_doc('docs/agent/mcp.md'), or implies MCP tool discovery proves code delivery.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/contract_conformance.rs",
-        "tests/doc_alignment.rs::test_mcp_docs_match_current_adapter_boundary",
-        "tests/doc_alignment.rs::test_public_docs_do_not_overclaim_protocol_or_identity_boundaries"
+        "docs/agent/error-recovery.md",
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/rpc.rs",
+        "tests/minimal_recovery_plan_2011.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2007-docs-interop",
-      "summary": "Reconcile shipped MCP/A2A with agent/book docs, qualify grok 1.0.77 setup, and add schema-backed doc_alignment drift regression tests (#2007)",
-      "input_digest": "sha256:faba6eb3b7e963db5872903630455f47a4580ff148fa2be08858d7fc7a5ee8cf",
-      "proof_refs": [
-        "tests/contract_conformance.rs",
-        "tests/doc_alignment.rs"
-      ]
-    },
-    {
-      "id": "chk-2007-docs-interop-v2",
-      "summary": "Refresh spec reviews against final tests/doc_alignment.rs and seal #2007 publication material",
-      "input_digest": "sha256:4441e627e014f5b2d022bc9cdb7398626ac4b5ce25dd70170d9233fc7f93eda0",
-      "proof_refs": [
-        "tests/contract_conformance.rs",
-        "tests/doc_alignment.rs"
-      ]
+      "id": "chk-2011-rebase-0c81ab4e",
+      "summary": "Rebase #2011 deterministic minimal lawful recovery set solver, recovery.plan RPC, compound_error_response, docs, and oracle/mutation tests onto origin/master@0c81ab4eef51",
+      "input_digest": "sha256:c502769d533b9dbee0d57160b03a06dec46b6d4e058eec527680db06ec0d4c64"
     }
   ],
   "intents": {
-    "intent:change_01M8J0162RCGY0NYXV62PXQKY3": {
+    "intent:run-2011-rebase-0c81ab4e": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated git worktree bound to feat_01m8hzymcvq5k254; zero deletions to existing living spec prose (preserving PR #2017 specs); no new state store, planner, or auto-approval pathway."
       ],
       "constraints": [
-        "docs/agent/mcp.md",
-        "docs/book/src/concepts/mcp.md",
-        "docs/book/src/concepts/interoperability.md",
-        "docs/book/src/SUMMARY.md",
-        "docs/book/src/llms.txt",
-        "tests/doc_alignment.rs"
+        "src/decapod/core/recovery_plan.rs,src/decapod/core/mod.rs,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/lib.rs,docs/agent/error-recovery.md,tests/minimal_recovery_plan_2011.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
+      "id": "intent:run-2011-rebase-0c81ab4e",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
-      "refined_intent": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
+      "raw_intent": "Implement #2011 deterministic minimal lawful recovery set solver for compound refusals with exhaustive small-graph oracle and mutation tests.",
+      "refined_intent": "Rebase verified #2011 minimal lawful recovery set implementation cleanly onto origin/master@0c81ab4eef51ac1854bea1543cd85ff90371cd61 with zero non-attestation spec deletions.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -953,95 +927,93 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
+      "intent": "Implement deterministic minimal lawful recovery set solver extending core/rpc.rs, effective_grant.rs, and obligation_ledger.rs for compound refusals without expanding authority, with exhaustive small-graph oracle and mutation tests (#2011).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Targeted minimal_recovery_plan_2011 (8/8) and core::rpc::tests (2/2), clippy --all-targets --all-features -D warnings (0), cargo fmt --check (0), and remote GitHub Actions CI + Decapod Validate + official decapod v0.169.5 publication_ready validation pass."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified #2007 embedded agent doc packaging, book/CLI reference alignment, and schema-backed doc_alignment regression checks against final tests/doc_alignment.rs",
-          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
-          "spec_material_hash": "0aa84a8762d158e8da927552c281da466b83e3cc254b8548e75e0902161dfcfd"
+          "reason": "Appended #2011 compound refusal recovery solver architecture section onto post-PR #2017 spec with zero deletions.",
+          "reviewed_code_fingerprint": "d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179",
+          "spec_material_hash": "ab28bc2750790729cc7d2cb75f89dec10c095847aa8b46200f6a9a4f2f2957ab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified #2007 docs/agent/mcp.md, docs/book/src/concepts/{mcp,interoperability,agent-first}.md, docs/book/src/reference/cli.md, docs/agent/llms.txt, and grok 1.0.77 qualification contracts against final tests/doc_alignment.rs",
-          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
-          "spec_material_hash": "35fccee2a924bd8876e2c8b170f193d3d346f23431b862dec0df8888b7c309bb"
+          "reason": "Appended #2011 recovery.plan RPC and compound_error_response interface section onto post-PR #2017 spec with zero deletions.",
+          "reviewed_code_fingerprint": "d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179",
+          "spec_material_hash": "2604ef80b239de3097e2ef3434dafbfe7384b9bd73be8a229702f676b31214bf"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security code or authority changes; #2007 docs preserve default read-only MCP transport, --allow-mutations custody gates, non-authoritative MCP/A2A boundaries, opt-in Grok project trust, and fail-open hook disclosures",
-          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
-          "spec_material_hash": "f8c11cb159306f16563b40338fd4253eb338c87860127e9b9291f708770f3d98"
+          "reason": "Appended #2011 non-escalation and uncertain-effect containment security controls section onto post-PR #2017 spec with zero deletions.",
+          "reviewed_code_fingerprint": "d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179",
+          "spec_material_hash": "676af1c82e39968712d1f201c43feab4d01c3846f64e0ff09652783d57012248"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
+      "stop_conditions": [
+        "Stop if any exhaustive oracle check, mutation test, clippy check, or spec preservation invariant fails; keep #2011 OPEN pending proof case 5 real-host run."
+      ],
+      "title": "Deterministic minimal lawful recovery set solver for compound refusals (#2011)",
       "todo_ids": [
-        "docs_01m8hzzhqgmsw65p"
+        "feat_01m8hzymcvq5k254"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795901166Z"
+      "updated_at": "1795904508Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated git worktree bound to feat_01m8hzymcvq5k254; zero deletions to existing living spec prose (preserving PR #2017 specs); no new state store, planner, or auto-approval pathway."
       ],
-      "artifact_hash": "sha256:a980b9d9dc3c55d8a12fd95c198571bcdcb2c08c49e4ed63efa9281bfd50f904",
+      "artifact_hash": "sha256:419d81199999f31fc464c3deb91ba23704d42c3929ce2d56a945bb4f272674e5",
       "checks": [
         {
-          "name": "cargo_clippy_all_targets_all_features",
+          "name": "cargo_clippy_all_targets_warnings",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "contract_conformance",
+          "name": "core_rpc_tests",
           "status": "passed"
         },
         {
-          "name": "doc_alignment",
+          "name": "git_apply_3way_0c81ab4e",
           "status": "passed"
         },
         {
-          "name": "grok_1_0_77_offline_cli_config_and_doctor",
+          "name": "minimal_recovery_plan_2011",
           "status": "passed"
-        },
-        {
-          "name": "grok_live_llm_host_arm",
-          "status": "unavailable"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "rebase_and_prebuild_verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
+            "intent_id": "intent:run-2011-rebase-0c81ab4e",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
+            "intent_id": "intent:run-2011-rebase-0c81ab4e",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8J0166JBSJ4FATMQW2MSR7N",
+            "detail": "trajectory:run-2011-rebase-0c81ab4e",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
+            "intent_id": "intent:run-2011-rebase-0c81ab4e",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1050,103 +1022,83 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8J0166JBSJ4FATMQW2MSR7N": {
+          "run-2011-rebase-0c81ab4e": {
             "evidence_only": true,
-            "id": "branch_01M8J0166JBSJ4FATMQW2MSR7N",
-            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
+            "id": "run-2011-rebase-0c81ab4e",
+            "intent_id": "intent:run-2011-rebase-0c81ab4e",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "src/decapod/core/agent_interop/a2a.rs",
-                  "src/decapod/core/agent_interop/registry.rs",
-                  "docs/conformance/observed-interop-receipts-v0.163.md",
-                  "docs/architecture/agent-interop-adr.md",
-                  "tests/doc_alignment.rs",
-                  "tests/contract_conformance.rs",
-                  "docs/agent/mcp.md",
-                  "docs/agent/llms.txt",
-                  "docs/book/src/concepts/mcp.md",
-                  "docs/book/src/concepts/interoperability.md",
-                  "docs/book/src/concepts/agent-first.md",
-                  "docs/book/src/reference/cli.md",
-                  "tests/doc_alignment.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "doc_alignment (5/5) + contract_conformance (12/12) passed offline; cargo fmt --all -- --check passed; cargo clippy --offline --all-targets --all-features -- -D warnings exited 0; offline disposable-tmp grok 1.0.77 CLI confirmed .grok/config.toml scope, folder-untrusted default, and --trust handshake protocolVersion 2025-11-25 fail-closed -32602 vs decapod 2025-03-26/2024-11-05 (live Grok LLM host arm remains not_run)"
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/obligation_ledger.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/error-recovery.md",
+                  "src/decapod/core/recovery_plan.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/lib.rs",
+                  "docs/agent/error-recovery.md",
+                  "tests/minimal_recovery_plan_2011.rs",
+                  "Zero-overlap rebase onto origin/master@0c81ab4eef51 (post-PR #2017); prior targeted verification passed tests/minimal_recovery_plan_2011.rs (8/8), core::rpc::tests (2/2), clippy --all-targets --all-features -D warnings (0), cargo fmt --check (0); remote GHA CI + Decapod Validate will execute full suite."
                 ],
                 "proof_refs": [
-                  "doc_alignment",
-                  "contract_conformance",
-                  "cargo_fmt",
-                  "cargo_clippy_all_targets_all_features",
-                  "grok_1_0_77_offline_cli_config_and_doctor",
-                  "grok_live_llm_host_arm"
+                  "git_apply_3way_0c81ab4e",
+                  "minimal_recovery_plan_2011",
+                  "core_rpc_tests",
+                  "cargo_clippy_all_targets_warnings",
+                  "cargo_fmt_check"
                 ],
                 "scope": [
-                  "docs/agent/mcp.md",
-                  "docs/book/src/SUMMARY.md",
-                  "docs/book/src/concepts/interoperability.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "docs/book/src/llms.txt",
-                  "tests/doc_alignment.rs"
+                  "src/decapod/core/recovery_plan.rs,src/decapod/core/mod.rs,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/lib.rs,docs/agent/error-recovery.md,tests/minimal_recovery_plan_2011.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Remote GitHub Actions CI and Decapod Validate verify full workspace compilation and test suite before PR creation; #2011 remains open pending proof case 5 real-host measurement."
+                ]
               }
             ]
           }
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
+      "destination": "Merge-ready PR on DecapodLabs/decapod referencing #2011 (Refs #2011; kept OPEN pending proof case 5 real-host run).",
       "evidence": [
-        "doc_alignment (5/5) + contract_conformance (12/12) passed offline; cargo fmt --all -- --check passed; cargo clippy --offline --all-targets --all-features -- -D warnings exited 0; offline disposable-tmp grok 1.0.77 CLI confirmed .grok/config.toml scope, folder-untrusted default, and --trust handshake protocolVersion 2025-11-25 fail-closed -32602 vs decapod 2025-03-26/2024-11-05 (live Grok LLM host arm remains not_run)"
+        "Zero-overlap rebase onto origin/master@0c81ab4eef51 (post-PR #2017); prior targeted verification passed tests/minimal_recovery_plan_2011.rs (8/8), core::rpc::tests (2/2), clippy --all-targets --all-features -D warnings (0), cargo fmt --check (0); remote GHA CI + Decapod Validate will execute full suite."
       ],
       "inspected_files": [
-        "docs/architecture/agent-interop-adr.md",
-        "docs/conformance/observed-interop-receipts-v0.163.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/agent_interop/a2a.rs",
-        "src/decapod/core/agent_interop/mcp.rs",
-        "src/decapod/core/agent_interop/registry.rs",
-        "tests/contract_conformance.rs",
-        "tests/doc_alignment.rs"
+        "docs/agent/error-recovery.md",
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/obligation_ledger.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs"
       ],
-      "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
+      "intent_id": "intent:run-2011-rebase-0c81ab4e",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/agent/llms.txt",
-        "docs/agent/mcp.md",
-        "docs/book/src/concepts/agent-first.md",
-        "docs/book/src/concepts/interoperability.md",
-        "docs/book/src/concepts/mcp.md",
-        "docs/book/src/reference/cli.md",
-        "tests/doc_alignment.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "docs/agent/error-recovery.md",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/minimal_recovery_plan_2011.rs"
       ],
       "repo_scope": [
-        "docs/agent/mcp.md",
-        "docs/book/src/SUMMARY.md",
-        "docs/book/src/concepts/interoperability.md",
-        "docs/book/src/concepts/mcp.md",
-        "docs/book/src/llms.txt",
-        "tests/doc_alignment.rs"
+        "src/decapod/core/recovery_plan.rs,src/decapod/core/mod.rs,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/lib.rs,docs/agent/error-recovery.md,tests/minimal_recovery_plan_2011.rs"
       ],
-      "run_id": "branch_01M8J0166JBSJ4FATMQW2MSR7N",
+      "run_id": "run-2011-rebase-0c81ab4e",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01m8hzzhqgmsw65p",
+      "task_id": "feat_01m8hzymcvq5k254",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Remote GitHub Actions CI and Decapod Validate verify full workspace compilation and test suite before PR creation; #2011 remains open pending proof case 5 real-host measurement."
+      ]
     }
   },
   "legacy_digests": {

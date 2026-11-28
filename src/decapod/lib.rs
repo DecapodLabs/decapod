@@ -4766,6 +4766,7 @@ fn is_cloud_file_only_command(
                     | "state.resolve"
                     | "state.diff"
                     | "policy.grant.explain"
+                    | "recovery.plan"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5049,6 +5050,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "interop.negotiate"
             | "interop.project"
             | "policy.grant.explain"
+            | "recovery.plan"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5153,6 +5155,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "interop.negotiate"
             | "interop.project"
             | "policy.grant.explain"
+            | "recovery.plan"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -10204,6 +10207,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "interop.negotiate"
             | "interop.project"
             | "policy.grant.explain"
+            | "recovery.plan"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -16294,6 +16298,76 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_recovery_plan(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: RecoveryPlanParams = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid recovery.plan params: {e}"))
+            })?;
+
+        let mut binding = params.binding.unwrap_or_default();
+        if binding.task_id.is_none() {
+            binding.task_id = params.task_id.clone();
+        }
+        if binding.actor_id.is_none() {
+            binding.actor_id = Some(ctx.agent_id.to_string());
+        }
+        if binding.repo_id.is_none() {
+            binding.repo_id = ctx
+                .project_root
+                .file_name()
+                .and_then(|s| s.to_str())
+                .map(|s| s.to_string());
+        }
+        if binding.candidate_sha.is_none() {
+            binding.candidate_sha = std::process::Command::new("git")
+                .current_dir(ctx.project_root)
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                .filter(|s| !s.is_empty());
+        }
+        if binding.plan_revision.is_none()
+            && let Ok(Some(plan)) = crate::plan_governance::load_plan(ctx.project_root)
+            && !plan.updated_at.trim().is_empty()
+        {
+            binding.plan_revision = Some(plan.updated_at);
+        }
+
+        let recovery_input = if !params.predicates.is_empty() || !params.candidates.is_empty() {
+            crate::core::recovery_plan::RecoveryPlanInput {
+                binding,
+                predicates: params.predicates,
+                candidates: params.candidates,
+            }
+        } else {
+            let op = params.op.as_deref().unwrap_or("validate.run");
+            crate::core::recovery_plan::build_recovery_input_from_symptoms(
+                op,
+                &params.symptoms,
+                binding,
+            )
+        };
+
+        let plan = crate::core::recovery_plan::solve_minimal_recovery_plan(&recovery_input);
+        let next_ops = plan.to_allowed_next_ops();
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(&plan).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Failed to serialize minimal recovery plan: {e}"
+                ))
+            })?),
+            vec![],
+            None,
+            next_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -18042,6 +18116,7 @@ fn dispatch_rpc_request_internal(
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
+        "recovery.plan" => rpc_handlers::handle_recovery_plan(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(

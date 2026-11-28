@@ -557,6 +557,12 @@ rpc_catalog![
         description: "Explain deterministically computed effective operation grant inputs, scope, decision, and reasons",
     },
     OpMeta {
+        op: "recovery.plan",
+        read_only: true,
+        session_required: false,
+        description: "Compute deterministic minimal lawful recovery set for compound refusals without expanding authority (#2011)",
+    },
+    OpMeta {
         op: "cloud.orgs",
         read_only: true,
         session_required: false,

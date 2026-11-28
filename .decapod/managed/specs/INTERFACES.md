@@ -2836,8 +2836,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
+- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2852,3 +2852,10 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
   - `[governance].standing_pr_merge` (`bool`, default `false`, `skip_serializing_if = "is_false"`) complements `[governance].main_merge` for accepted standing PR merge delegation; both docs explicitly reconcile default human merge authority with accepted standing opt-in delegation.
 - **Verification suite (`tests/professional_defaults_1981_1983.rs`)**:
   - Covers terse-vs-keywordless request parity, commercial/non-code/prose proportionality, `"green tests, broken UX"` (`REQUESTED_BEHAVIOR_UNCOVERED`), vacuous checks (`VACUOUS_OR_EMPTY_CHECK`), stale `HEAD` invalidation (`STALE_DUTY_EVIDENCE`), standing PR/direct merge progression with readback-first `UnknownPendingReadback`, candidate elevation refusal (`POLICY_SELF_AUTHORIZATION_REJECTED`), and cross-agent cold `workunit` continuation (`#1367`).
+
+## Minimal Recovery Plan RPC & Compound Error Surfaces (`#2011`)
+
+- **Read-only RPC operation `recovery.plan`**: Registered in `src/decapod/core/rpc.rs` (`RecoveryPlanParams`, `is_read_only_rpc_op`), `src/decapod/core/interop.rs` (`OpMeta`, `read_only: true`, `session_required: false`), and `src/decapod/lib.rs` (`rpc_handlers::handle_recovery_plan`). Accepts either canonical `predicates` + `candidates` + `binding` or `op` + `symptoms` + optional `task_id`, populating missing `actor_id`, `repo_id`, `candidate_sha`, and `plan_revision` read-only from the active workspace.
+- **Compound refusal envelope (`compound_error_response`)**: Exported from `src/decapod/core/rpc.rs`, returning all observed `blocked_by` entries, ordered `allowed_next_ops` (omitting write/retry ops while `reconcile_uncertain_effect` is active), and `error.details.recovery_plan` conforming to schema `decapod.minimal-recovery-plan.v1` (also attached on single-symptom `derive_failure_recovery` responses for backward-compatible consumption).
+- **Typed plan fields**: `disposition` (`actionable`, `reconcile_uncertain_effect`, `human_authority_required`, `denied`, `irreducible_unknown`, `partial_only`), explicit boolean flags (`grants_authority`, `authorizes_mutation`, `human_authority_required`, `irreducible_unknown`, `denied`, `reconcile_uncertain_effect`, `recheck_before_retry`), `binding` (`binding_digest`, `invalidated_by`), `ordered_steps`, `uncovered_predicates`, `optimality_claim`, `valid_alternatives`, `rejected_or_unsupported_alternatives`, and `next_recheck_plan`.
+- **Agent documentation**: Updated `docs/agent/error-recovery.md` with the compound refusal recovery contract and guardrails.
