@@ -67,6 +67,12 @@
 - **Snapshot storage boundary (`src/decapod/core/agent_interop/registry.rs::capture_rollback_snapshot`, `rollback_harness_package`)**: Stores pre-install/pre-update file snapshots (`HarnessRollbackSnapshot`) strictly in gitignored `.decapod/data/harness-backups/<slug>.json` with atomic writes and symlink refusal (`ensure_non_symlink_path`), keeping authored configs untouched on rollback or removal.
 - **Binary & skew verification (`inspect_harness_package`, `update_harness_package`)**: Validates explicit executable paths (`executable_exists_on_disk_or_path`), compares embedded `decapod_version` against `CARGO_PKG_VERSION`, and inspects `decapodDisabled` / `enabled: false` flags without invoking external LLM endpoints.
 
+## Cloud MCP/Integration Dactyl boundary & schema-inspection hygiene (`#1120`, `#1221`, `#1110`, `#1735`)
+
+- **Shared fail-closed Cloud RPC check (`src/decapod/core/cloud_parity_matrix.rs::is_cloud_unsupported_rpc_op`)**: Derives MCP mutation denial directly from `build_parity_matrix().unsupported_cloud_operations`, wired through `McpServerConfig::cloud_backend` (`src/decapod/lib.rs::run_mcp_command` -> `src/decapod/core/agent_interop/mcp.rs`).
+- **Parameterized schema inspection (`src/decapod/core/legacy_todo_recovery.rs::table_columns`)**: Queries `SELECT name FROM pragma_table_info(?1)` with an explicit table allowlist, removing raw `PRAGMA` formatting while preserving byte-snapshot isolation.
+- **ADR assurance tracking (`docs/architecture/agent-interop-adr.md`)**: Records offline Cloud/Dactyl parity and fail-closed MCP/CLI gates while keeping external hosted Supabase service verification and live third-party host runs explicitly partial.
+
 ## Cloud workspace creation, container relay, and `govern policy` routing (#1886)
 
 - **Early-dispatch file-only Cloud policy route (`src/decapod/lib.rs::is_cloud_file_only_command`)**: Includes `GovernCommand::Policy(_)` so `decapod govern policy` operates on repository-local Git/config state and Propodus `propodus_governance_v1` Cloud approvals rather than rejecting with `PUBLIC_CLOUD_BACKEND_UNAVAILABLE`.
@@ -2274,7 +2280,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5568b5667e68309d894ddca8d5403ffc6a7b1daa85e438104cdc3956f83f96c5`
+- Repository signal fingerprint: `4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
