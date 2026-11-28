@@ -872,91 +872,77 @@
     }
   },
   "change": {
-    "id": "pr_873_875_v01694",
+    "id": "pr_1120_1735_v01694",
     "base_commit": "a2d7266db2c63fea15f86c2de75a84f2cb55e8f3",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:a2a-http-loopback-adapter": {
-      "statement": "Opt-in A2A HTTP transport exposes authenticated card/handoff/inspect/cancel routes with Idempotency-Key replay safety, fail-closed ground-truth validation, and zero daemonless CLI regression",
-      "falsifier": "A2A routes expose unauthenticated mutation, trust caller-supplied context overrides, accept canceled replays, or break local CLI without serve",
+    "claim:cloud-dactyl-mcp-parity": {
+      "statement": "Cloud repositories run MCP/A2A/Integration discovery without creating decapod.db, fail closed on unsupported non-todo store mutations via cloud_parity_matrix, remove raw PRAGMA formatting in legacy recovery, and prove DactylTodoStore HTTP CAS/event parity",
+      "falsifier": "Cloud MCP/Integration creates decapod.db, decapod_governed_mutate admits store.upsert/store.query under backend=cloud, or DactylTodoStore concurrent claims yield multiple winners or drop events",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/agent_interop/a2a.rs",
-        "src/decapod/core/http_transport.rs",
-        "tests/agent_interop_conformance.rs"
-      ]
-    },
-    "claim:harness-discovery-packaging-lifecycle": {
-      "statement": "All six harness adapters pin host versions, preserve user configs via atomic rollback snapshots, fail closed on version skew or missing binaries, and keep live_host_verified=false without unauthenticated host execution",
-      "falsifier": "Any harness adapter overwrites unrelated user config, accepts missing binary or version skew during update/generate, fails to restore exact pre-install/pre-update state on rollback, or falsely sets live_host_verified=true",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/agent_interop/registry.rs",
-        "tests/agent_interop_conformance.rs"
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "tests/cloud_cli_boundary.rs",
+        "tests/cloud_dactyl_boundary.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-873-875-v01694",
-      "summary": "Rebase #873/#875 cleanly onto origin/master@a2d7266db under v0.169.4",
-      "input_digest": "sha256:40b3eaa1030473546a817f435f81afb75b4ef2470d5fd9796104b767c1d383b1"
+      "id": "chk-1120-1735-v01694",
+      "summary": "Rebase #1120/#1221/#1110/#1735 cleanly onto origin/master@a2d7266db under v0.169.4",
+      "input_digest": "sha256:c3b0e964eab91f1f61b5b570f49a6b2dc40e7bc8882c635c4bda854ed7e6fb04"
     },
     {
-      "id": "chk-873-875-v01694-clean",
-      "summary": "Restore 11 PR #1987 Hop 1 files from origin/master and refresh specs (#873, #875)",
-      "input_digest": "sha256:72ddbc48079e96dd6cde1cf9f61792bd91e15c2225270f1d99a601d7c7ea5d2a"
+      "id": "chk-1120-1735-v01694-clean",
+      "summary": "Restore 11 PR #1987 Hop 1 files from origin/master and refresh specs (#1120, #1221, #1110, #1735)",
+      "input_digest": "sha256:bc630c48c7570abd09c2dbbde55079924c10a16f93eaa1ca0369adab67c894d2"
     },
     {
-      "id": "test_01m8fjsp0s8zbsbr",
-      "summary": "Avoid literal legacy dot-codex string in tests/agent_interop_conformance.rs while testing harness packaging lifecycle",
-      "input_digest": "sha256:12b19f961ff2f0a4f095087ca0c55b0a59a426dbb4997f0d56e1b7af1a48d295"
+      "id": "test_01m8fpx21aa2r0nd",
+      "summary": "Rebase #1120/#1221/#1110/#1735 onto origin/master@b04913596 cleanly",
+      "input_digest": "sha256:abd211f04651d064b9c22a37e21dacc1043997ebee77724bc4b9a29521d34676"
     },
     {
-      "id": "rebase-b04913596-wt1",
-      "summary": "Rebase #873+#875 onto origin/master@b04913596 preserving #1977/#1978 specs",
-      "input_digest": "sha256:02bb1f3b01ef72325b6c4c5474d61c9a7e528bf7a13e63a3aa08cbbbb9c9aac8"
+      "id": "rebase-170efc04a-wt2",
+      "summary": "Rebase #1120/#1221/#1110/#1735 onto origin/master@170efc04a",
+      "input_digest": "sha256:6fa9fd24cc46cf51992b8913a646d93bafa44fe17798bbb6cf642894949dac22"
     },
     {
-      "id": "rebase-170efc04a-wt1",
-      "summary": "Rebase #873+#875 onto origin/master@170efc04a",
-      "input_digest": "sha256:b6ba4ce6d0e7d99f50c436a7a4762d658d35d8f483e51e2c57df9e2a0aa8c54c"
+      "id": "refresh-01695-wt2",
+      "summary": "Refresh release-bound entrypoints, Dockerfile, and specs for official Decapod v0.169.5 (#1120, #1221, #1110, #1735)",
+      "input_digest": "sha256:ee71c6aff4d77399f0ad0fcd5ed930d67e67016b4cdff28aca9857b12b223dc1"
     },
     {
-      "id": "refresh-01695-wt1",
-      "summary": "Refresh release-bound entrypoints, Dockerfile, and specs for official Decapod v0.169.5 (#873, #875)",
-      "input_digest": "sha256:d7bd30ebbc13717febce427cd1d619c3a056f59e0b4d2de1e9966d07854ed479"
+      "id": "final-01695-wt2",
+      "summary": "Refresh Dockerfile.decapod and .manifest.json to official Decapod v0.169.5 (#1120, #1221, #1110, #1735)",
+      "input_digest": "sha256:a87967909c8a2e18bfa98213078a0db928fd0df3a5bca9cd8806031d6f7aac29"
     },
     {
-      "id": "final-01695-wt1",
-      "summary": "Refresh Dockerfile.decapod and .manifest.json to official Decapod v0.169.5 (#873, #875)",
-      "input_digest": "sha256:862fa582144072dbe1dd42fb4aa17a6b6e58037cfd140706864f3ef724d62c58"
-    },
-    {
-      "id": "rebase-d2791be13-wt1",
-      "summary": "Rebase #873+#875 cleanly onto origin/master@d2791be1319b (Merge-Train #10)",
-      "input_digest": "sha256:b11b1bb379b7e42296568a57c8d3f8c9b6a018cefeb0ae7656c6a9d445edc973"
+      "id": "rebase-0eaf14d7c-wt2",
+      "summary": "Rebase #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 (Merge-Train #11)",
+      "input_digest": "sha256:1fa450efaeba66b165ad317764fb186eb96894c543aac9091f4fc8efa1dd1744"
     }
   ],
   "intents": {
-    "intent:branch_01M8FQ_873_875": {
+    "intent:branch_01M8FQ_1120": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Isolated worktree; zero daemon fallback"
+        "Isolated worktree; zero decapod.db fallback under backend=cloud"
       ],
       "constraints": [
-        "src/decapod/core/agent_interop/,http_transport.rs,interop.rs,cli.rs,lib.rs,tests/agent_interop_conformance.rs"
+        "docs/architecture/agent-interop-adr.md,src/decapod/core/{cloud_parity_matrix,legacy_todo_recovery,agent_interop/mcp}.rs,src/decapod/lib.rs,tests/{cloud_cli_boundary,cloud_dactyl_boundary}.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:branch_01M8FQ_873_875",
+      "id": "intent:branch_01M8FQ_1120",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Execute #873 A2A HTTP adapter and #875 harness packaging lifecycle",
+      "raw_intent": "Close Cloud MCP/Dactyl parity, legacy PRAGMA removal, and #1735 ADR contracts",
       "refined_intent": "Rebased onto origin/master@a2d7266db with v0.169.4 governance/specs",
       "status": "refined",
       "updated_sequence": 3
@@ -970,7 +956,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement opt-in authenticated A2A HTTP transport and complete harness discovery, update/rollback, and host-switching lifecycle",
+      "intent": "Close Cloud MCP/Integration Dactyl parity boundaries, parameterize legacy recovery PRAGMA, and update #1735 ADR contracts",
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
@@ -978,59 +964,59 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebased #873+#875 cleanly onto origin/master@d2791be1319b preserving #1997-#2013 code and specs; verified clippy --all-targets --all-features -D warnings.",
-          "reviewed_code_fingerprint": "5568b5667e68309d894ddca8d5403ffc6a7b1daa85e438104cdc3956f83f96c5",
-          "spec_material_hash": "c9ba3f05b48f2ee1c486835019ac3960b851c0ef25a36e9b2714b4e1069d61d1"
+          "reason": "Rebased #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 preserving #1997-#2014 code and specs; verified clippy --all-targets --all-features -D warnings.",
+          "reviewed_code_fingerprint": "4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1",
+          "spec_material_hash": "13eec151fdb2426493bab69c5b2f22f78a36c024f9e5eb41f80c1d0c1e886274"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebased #873+#875 cleanly onto origin/master@d2791be1319b preserving #1997-#2013 code and specs; verified clippy --all-targets --all-features -D warnings.",
-          "reviewed_code_fingerprint": "5568b5667e68309d894ddca8d5403ffc6a7b1daa85e438104cdc3956f83f96c5",
-          "spec_material_hash": "dbe7b105e4b7f5eefe79303301f388df6643da0209b59f48ca903bb369316988"
+          "reason": "Rebased #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 preserving #1997-#2014 code and specs; verified clippy --all-targets --all-features -D warnings.",
+          "reviewed_code_fingerprint": "4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1",
+          "spec_material_hash": "36c451c65e31f5802851f57e4c35bd3381c36d4e4da40c83ddb07506f49bb0bc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebased #873+#875 cleanly onto origin/master@d2791be1319b preserving #1997-#2013 code and specs; verified clippy --all-targets --all-features -D warnings.",
-          "reviewed_code_fingerprint": "5568b5667e68309d894ddca8d5403ffc6a7b1daa85e438104cdc3956f83f96c5",
+          "reason": "Rebased #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 preserving #1997-#2014 code and specs; verified clippy --all-targets --all-features -D warnings.",
+          "reviewed_code_fingerprint": "4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1",
           "spec_material_hash": "f8c11cb159306f16563b40338fd4253eb338c87860127e9b9291f708770f3d98"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "A2A HTTP transport adapter and harness discovery lifecycle (#873, #875)",
+      "title": "Cloud MCP/Integration Dactyl parity, PRAGMA removal, and ADR contracts (#1120, #1221, #1110, #1735)",
       "todo_ids": [
-        "test_01m8fjsp0s8zbsbr"
+        "test_01m8fpx21aa2r0nd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795890910Z"
+      "updated_at": "1795893488Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Isolated worktree; zero daemon fallback"
+        "Isolated worktree; zero decapod.db fallback under backend=cloud"
       ],
-      "artifact_hash": "sha256:0fa9a25f839e7f1cc43aa59c7fb132aab9fe97b6e1d04230d35cb5ca6456915e",
+      "artifact_hash": "sha256:006792af2f5cd29f378ab9be1093a584bc356ba7625b2358bfe91513d8ceace3",
       "checks": [
         {
-          "name": "agent_interop_conformance_13_of_13",
+          "name": "agent_interop_conformance_11_of_11",
           "status": "passed"
         },
         {
-          "name": "agent_interop_unit_5_of_5",
+          "name": "cloud_cli_boundary_5_of_5",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_dactyl_boundary_2_of_2",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_parity_matrix_2_of_2",
           "status": "passed"
         },
         {
           "name": "fmt_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "http_transport_unit_6_of_6",
-          "status": "passed"
-        },
-        {
-          "name": "interop_conformance_12_of_12",
           "status": "passed"
         }
       ],
@@ -1038,20 +1024,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:branch_01M8FQ_873_875",
+            "intent_id": "intent:branch_01M8FQ_1120",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:branch_01M8FQ_873_875",
+            "intent_id": "intent:branch_01M8FQ_1120",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8FQ_873_875",
+            "detail": "trajectory:branch_01M8FQ_1120",
             "event_id": "event:4",
-            "intent_id": "intent:branch_01M8FQ_873_875",
+            "intent_id": "intent:branch_01M8FQ_1120",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1060,29 +1046,30 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8FQ_873_875": {
+          "branch_01M8FQ_1120": {
             "evidence_only": true,
-            "id": "branch_01M8FQ_873_875",
-            "intent_id": "intent:branch_01M8FQ_873_875",
+            "id": "branch_01M8FQ_1120",
+            "intent_id": "intent:branch_01M8FQ_1120",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/agent_interop/a2a.rs",
-                  "src/decapod/core/agent_interop/registry.rs",
-                  "src/decapod/core/http_transport.rs",
-                  "tests/agent_interop_conformance.rs"
+                  "docs/architecture/agent-interop-adr.md",
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "src/decapod/core/cloud_parity_matrix.rs",
+                  "src/decapod/core/legacy_todo_recovery.rs",
+                  "tests/cloud_dactyl_boundary.rs"
                 ],
                 "proof_refs": [
-                  "agent_interop_conformance_13_of_13",
-                  "agent_interop_unit_5_of_5",
-                  "fmt_clippy",
-                  "http_transport_unit_6_of_6",
-                  "interop_conformance_12_of_12"
+                  "agent_interop_conformance_11_of_11",
+                  "cloud_cli_boundary_5_of_5",
+                  "cloud_dactyl_boundary_2_of_2",
+                  "cloud_parity_matrix_2_of_2",
+                  "fmt_clippy"
                 ],
                 "scope": [
-                  "src/decapod/core/agent_interop/,http_transport.rs,interop.rs,cli.rs,lib.rs,tests/agent_interop_conformance.rs"
+                  "docs/architecture/agent-interop-adr.md,src/decapod/core/{cloud_parity_matrix,legacy_todo_recovery,agent_interop/mcp}.rs,src/decapod/lib.rs,tests/{cloud_cli_boundary,cloud_dactyl_boundary}.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1094,20 +1081,21 @@
       "declared_commands": [],
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:branch_01M8FQ_873_875",
+      "intent_id": "intent:branch_01M8FQ_1120",
       "modified_files": [
-        "src/decapod/core/agent_interop/a2a.rs",
-        "src/decapod/core/agent_interop/registry.rs",
-        "src/decapod/core/http_transport.rs",
-        "tests/agent_interop_conformance.rs"
+        "docs/architecture/agent-interop-adr.md",
+        "src/decapod/core/agent_interop/mcp.rs",
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "src/decapod/core/legacy_todo_recovery.rs",
+        "tests/cloud_dactyl_boundary.rs"
       ],
       "repo_scope": [
-        "src/decapod/core/agent_interop/,http_transport.rs,interop.rs,cli.rs,lib.rs,tests/agent_interop_conformance.rs"
+        "docs/architecture/agent-interop-adr.md,src/decapod/core/{cloud_parity_matrix,legacy_todo_recovery,agent_interop/mcp}.rs,src/decapod/lib.rs,tests/{cloud_cli_boundary,cloud_dactyl_boundary}.rs"
       ],
-      "run_id": "branch_01M8FQ_873_875",
+      "run_id": "branch_01M8FQ_1120",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m8fjsp0s8zbsbr",
+      "task_id": "test_01m8fpx21aa2r0nd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
