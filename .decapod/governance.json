@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7312190817a7bdccddbb2ebe4904dd1ffe662785",
+    "accepted_commit": "a2d7266db2c63fea15f86c2de75a84f2cb55e8f3",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -872,117 +872,92 @@
     }
   },
   "change": {
-    "id": "change_01M8G0C9WCRSM039C751ZSMRRK",
-    "base_commit": "7312190817a7bdccddbb2ebe4904dd1ffe662785",
+    "id": "pr_873_875_v01694",
+    "base_commit": "a2d7266db2c63fea15f86c2de75a84f2cb55e8f3",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim_1809_fencing": {
-      "statement": "Cloud todo claims, renew/heartbeat, handoff, release/yield, named resource:<name> checks, crash reconciliation, and candidate proof capture enforce server-authoritative fencing without fabricated custody IDs or SQLite fallback (21/21 integration tests pass locally against MockProofServer; remote GHA decapod validate & live PG17 propodus#283 pending)",
-      "falsifier": "cloud_lease_fencing_1809/cloud_cli_boundary/cloud_tenancy_parity_1895/cloud_wave_parity/cloud_workspace_validation_1886 or unit tests fail, or SQLite decapod.db is created under backend=cloud",
+    "claim:a2a-http-loopback-adapter": {
+      "statement": "Opt-in A2A HTTP transport exposes authenticated card/handoff/inspect/cancel routes with Idempotency-Key replay safety, fail-closed ground-truth validation, and zero daemonless CLI regression",
+      "falsifier": "A2A routes expose unauthenticated mutation, trust caller-supplied context overrides, accept canceled replays, or break local CLI without serve",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_lease_fencing_1809.rs",
-        "tests/unit/core/todo_tests.rs"
+        "src/decapod/core/agent_interop/a2a.rs",
+        "src/decapod/core/http_transport.rs",
+        "tests/agent_interop_conformance.rs"
+      ]
+    },
+    "claim:harness-discovery-packaging-lifecycle": {
+      "statement": "All six harness adapters pin host versions, preserve user configs via atomic rollback snapshots, fail closed on version skew or missing binaries, and keep live_host_verified=false without unauthenticated host execution",
+      "falsifier": "Any harness adapter overwrites unrelated user config, accepts missing binary or version skew during update/generate, fails to restore exact pre-install/pre-update state on rollback, or falsely sets live_host_verified=true",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/agent_interop/registry.rs",
+        "tests/agent_interop_conformance.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1809-v01694",
-      "summary": "Implement #1809 hosted lease fencing, crash-safe CloudLeaseMetadata reconciliation, non-fabricated proof capture, Cloud tests, and v0.169.4 specs",
-      "input_digest": "sha256:f9ab708d248e2e2e6032e77ab55dbad34c098d929c4888c5bb0acbd8a6080aa3"
+      "id": "chk-873-875-v01694",
+      "summary": "Rebase #873/#875 cleanly onto origin/master@a2d7266db under v0.169.4",
+      "input_digest": "sha256:40b3eaa1030473546a817f435f81afb75b4ef2470d5fd9796104b767c1d383b1"
     },
     {
-      "id": "chk-1809-v01694-supported",
-      "summary": "Promote claim_1809_fencing to supported with verified Cloud integration & unit proof refs",
-      "input_digest": "sha256:cbcbb6b936becff4c0347c11b0038c7934ac44c77404d14499a53e6ddd5b5bd6"
+      "id": "chk-873-875-v01694-clean",
+      "summary": "Restore 11 PR #1987 Hop 1 files from origin/master and refresh specs (#873, #875)",
+      "input_digest": "sha256:72ddbc48079e96dd6cde1cf9f61792bd91e15c2225270f1d99a601d7c7ea5d2a"
     },
     {
-      "id": "chk-1809-v01694-digest",
-      "summary": "Pin exact 64-hex reviewed_sources_digest for a2d7266db and refresh specs manifest",
-      "input_digest": "sha256:3c96ea35f5959817b8168cf042e0a5364d0acca405e8778215b7855fe12d84ed"
+      "id": "test_01m8fjsp0s8zbsbr",
+      "summary": "Avoid literal legacy dot-codex string in tests/agent_interop_conformance.rs while testing harness packaging lifecycle",
+      "input_digest": "sha256:12b19f961ff2f0a4f095087ca0c55b0a59a426dbb4997f0d56e1b7af1a48d295"
     },
     {
-      "id": "chk-1809-v01694-reviewed",
-      "summary": "Record review-spec dispositions, supported claim_1809_fencing, exact reviewed_sources_digest, and v0.169.4 Dockerfile",
-      "input_digest": "sha256:baf665352a59362ef017e307629f2b064a7016b56f76f53bae49b79f74dcfd12"
+      "id": "rebase-b04913596-wt1",
+      "summary": "Rebase #873+#875 onto origin/master@b04913596 preserving #1977/#1978 specs",
+      "input_digest": "sha256:02bb1f3b01ef72325b6c4c5474d61c9a7e528bf7a13e63a3aa08cbbbb9c9aac8"
     },
     {
-      "id": "chk-1809-v01694-clean",
-      "summary": "Checkpoint all #1809 code, tests/cloud_cli_boundary.rs assertions, v0.169.4 Dockerfile, and refreshed specs",
-      "input_digest": "sha256:84f811515b02f8f79b0d274746289f7a71c6090fecd69e1a3157469c67c16b3e"
+      "id": "rebase-170efc04a-wt1",
+      "summary": "Rebase #873+#875 onto origin/master@170efc04a",
+      "input_digest": "sha256:b6ba4ce6d0e7d99f50c436a7a4762d658d35d8f483e51e2c57df9e2a0aa8c54c"
     },
     {
-      "id": "chk-1809-v01694-docs-sync",
-      "summary": "Sync docs/agent/command-contracts.md via decapod docs build and refresh .manifest.json",
-      "input_digest": "sha256:0268c8e418740b6d5e36178355b70aee7ed03dddc261c9d45ba00ea68fc1ae3d"
+      "id": "refresh-01695-wt1",
+      "summary": "Refresh release-bound entrypoints, Dockerfile, and specs for official Decapod v0.169.5 (#873, #875)",
+      "input_digest": "sha256:d7bd30ebbc13717febce427cd1d619c3a056f59e0b4d2de1e9966d07854ed479"
     },
     {
-      "id": "feat_01m8g09m935yavyn",
-      "summary": "Fix clippy -D warnings in cloud_workspace.rs, lib.rs, and cloud_lease_fencing_1809.rs for #1809",
-      "input_digest": "sha256:df77a76aa29a7e1ed93ebaa0914db65b54d115ddaae64d7ecb7264ffbd0b119a"
+      "id": "final-01695-wt1",
+      "summary": "Refresh Dockerfile.decapod and .manifest.json to official Decapod v0.169.5 (#873, #875)",
+      "input_digest": "sha256:862fa582144072dbe1dd42fb4aa17a6b6e58037cfd140706864f3ef724d62c58"
     },
     {
-      "id": "rebase-b04913596-wt3",
-      "summary": "Rebase #1809 onto origin/master@b04913596 preserving #1977/#1978 specs",
-      "input_digest": "sha256:7d4bbbf644c61a8543201e57c14d3092f980fd121ff6887ebd5aff5917348041"
-    },
-    {
-      "id": "rebase-170efc04a-wt3",
-      "summary": "Rebase #1809 onto origin/master@170efc04a",
-      "input_digest": "sha256:1acdfb2ef007aa6f1f9a11cfed8f4237db0d81887b79391904050f28fa2ecde9"
-    },
-    {
-      "id": "refresh-01695-wt3",
-      "summary": "Refresh release-bound entrypoints, Dockerfile, and specs for official Decapod v0.169.5 (#1809)",
-      "input_digest": "sha256:69bbe42499c322e2fc1bebb4c7c0222ce918750653073baca2b07dca6db3507f"
-    },
-    {
-      "id": "final-01695-wt3",
-      "summary": "Refresh Dockerfile.decapod and .manifest.json to official Decapod v0.169.5 (#1809)",
-      "input_digest": "sha256:b06008e8d068af5c8ac713be5ff4a107862eb0591a302061dddf409ee2989577"
-    },
-    {
-      "id": "rebase-9e58329fc-wt3",
-      "summary": "Rebase #1809 cleanly onto origin/master@9e58329fc90a (Merge-Train #9)",
-      "input_digest": "sha256:57a0dcdfbbe5b91bf8e4ec1fae428335926732b90dce8ee53b7da9c290033db0"
-    },
-    {
-      "id": "fix-dup-fn-wt3",
-      "summary": "Collapse duplicate #[cfg] run_cloud_proof_command top-level fn in lib.rs (#1809)",
-      "input_digest": "sha256:44a726d0f2b0b1da8f69c4e5bbbd273d229c8976f8f9d2bfc0b826fdecb17cc4"
-    },
-    {
-      "id": "fix-supabase-consumer-tests-wt3",
-      "summary": "Align tests/cloud_cli_boundary.rs and tests/cloud_command_path.rs with #1809 exclusive claim & URI validation",
-      "input_digest": "sha256:0ceefc6f06ebf3b67d175b4bcf72780aadacfd6f045fa38b6c1b0eecb2471a13"
-    },
-    {
-      "id": "fix-cmd-path-agent-guard-wt3",
-      "summary": "Bind explicit DECAPOD_AGENT_ID via RAII guard in tests/cloud_command_path.rs for clean CI env (#1809)",
-      "input_digest": "sha256:7c2dc0de4c1e202b77ca7bcdb4fcf09f746c9c7861d63b209ce0d22a2823dc12"
+      "id": "rebase-d2791be13-wt1",
+      "summary": "Rebase #873+#875 cleanly onto origin/master@d2791be1319b (Merge-Train #10)",
+      "input_digest": "sha256:b11b1bb379b7e42296568a57c8d3f8c9b6a018cefeb0ae7656c6a9d445edc973"
     }
   ],
   "intents": {
-    "intent:change_01M8G0C9WCRSM039C751ZSMRRK": {
+    "intent:branch_01M8FQ_873_875": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree; zero daemon fallback"
       ],
       "constraints": [
-        "root"
+        "src/decapod/core/agent_interop/,http_transport.rs,interop.rs,cli.rs,lib.rs,tests/agent_interop_conformance.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8G0C9WCRSM039C751ZSMRRK",
+      "id": "intent:branch_01M8FQ_873_875",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Decapod #1809 Cloud claim mode/lease fencing, renew/heartbeat/handoff, and proof acceptance",
-      "refined_intent": "Implement Decapod #1809 Cloud claim mode/lease fencing, renew/heartbeat/handoff, and proof acceptance",
+      "raw_intent": "Execute #873 A2A HTTP adapter and #875 harness packaging lifecycle",
+      "refined_intent": "Rebased onto origin/master@a2d7266db with v0.169.4 governance/specs",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -995,162 +970,121 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Decapod #1809 Cloud claim mode/lease fencing, renew/heartbeat/handoff, and proof acceptance",
+      "intent": "Implement opt-in authenticated A2A HTTP transport and complete harness discovery, update/rollback, and host-switching lifecycle",
       "phases": [],
-      "proof_hooks": [
-        "decapod validate"
-      ],
+      "proof_hooks": [],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bound explicit DECAPOD_AGENT_ID via RAII AgentIdGuard in tests/cloud_command_path.rs and verified all 8 supabase-consumer integration suites under clean CI env (env -u DECAPOD_AGENT_ID -u DECAPOD_SESSION_PASSWORD).",
-          "reviewed_code_fingerprint": "19838b8ad423ffa88ec7d7425ca1ee8d4e6e3c61d2271b2f8e1f62aa304e3b6b",
-          "spec_material_hash": "f09b457ddd18ac23846e30aea85ac7c23e67588f33ca0d25b64254b39f063147"
+          "reason": "Rebased #873+#875 cleanly onto origin/master@d2791be1319b preserving #1997-#2013 code and specs; verified clippy --all-targets --all-features -D warnings.",
+          "reviewed_code_fingerprint": "5568b5667e68309d894ddca8d5403ffc6a7b1daa85e438104cdc3956f83f96c5",
+          "spec_material_hash": "c9ba3f05b48f2ee1c486835019ac3960b851c0ef25a36e9b2714b4e1069d61d1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bound explicit DECAPOD_AGENT_ID via RAII AgentIdGuard in tests/cloud_command_path.rs and verified all 8 supabase-consumer integration suites under clean CI env (env -u DECAPOD_AGENT_ID -u DECAPOD_SESSION_PASSWORD).",
-          "reviewed_code_fingerprint": "19838b8ad423ffa88ec7d7425ca1ee8d4e6e3c61d2271b2f8e1f62aa304e3b6b",
-          "spec_material_hash": "27d6d0931e837e7f66b02cfbf084a9241f35237633872cbc77424d67a21cf67f"
+          "reason": "Rebased #873+#875 cleanly onto origin/master@d2791be1319b preserving #1997-#2013 code and specs; verified clippy --all-targets --all-features -D warnings.",
+          "reviewed_code_fingerprint": "5568b5667e68309d894ddca8d5403ffc6a7b1daa85e438104cdc3956f83f96c5",
+          "spec_material_hash": "dbe7b105e4b7f5eefe79303301f388df6643da0209b59f48ca903bb369316988"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bound explicit DECAPOD_AGENT_ID via RAII AgentIdGuard in tests/cloud_command_path.rs and verified all 8 supabase-consumer integration suites under clean CI env (env -u DECAPOD_AGENT_ID -u DECAPOD_SESSION_PASSWORD).",
-          "reviewed_code_fingerprint": "19838b8ad423ffa88ec7d7425ca1ee8d4e6e3c61d2271b2f8e1f62aa304e3b6b",
+          "reason": "Rebased #873+#875 cleanly onto origin/master@d2791be1319b preserving #1997-#2013 code and specs; verified clippy --all-targets --all-features -D warnings.",
+          "reviewed_code_fingerprint": "5568b5667e68309d894ddca8d5403ffc6a7b1daa85e438104cdc3956f83f96c5",
           "spec_material_hash": "f8c11cb159306f16563b40338fd4253eb338c87860127e9b9291f708770f3d98"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement Decapod #1809 Cloud claim mode/lease fencing, renew/heartbeat/handoff, and proof acceptance",
+      "title": "A2A HTTP transport adapter and harness discovery lifecycle (#873, #875)",
       "todo_ids": [
-        "feat_01m8g09m935yavyn"
+        "test_01m8fjsp0s8zbsbr"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795888951Z"
+      "updated_at": "1795890910Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree; zero daemon fallback"
       ],
-      "artifact_hash": "sha256:768193f9bfa70292d716ab45e259fc60e36b1aa513f5c0073723dd7170401707",
+      "artifact_hash": "sha256:0fa9a25f839e7f1cc43aa59c7fb132aab9fe97b6e1d04230d35cb5ca6456915e",
       "checks": [
         {
-          "name": "cloud_cli_boundary",
+          "name": "agent_interop_conformance_13_of_13",
           "status": "passed"
         },
         {
-          "name": "cloud_lease_fencing_1809",
+          "name": "agent_interop_unit_5_of_5",
           "status": "passed"
         },
         {
-          "name": "cloud_tenancy_parity_1895",
+          "name": "fmt_clippy",
           "status": "passed"
         },
         {
-          "name": "cloud_wave_parity",
+          "name": "http_transport_unit_6_of_6",
           "status": "passed"
         },
         {
-          "name": "cloud_workspace_validation_1886",
-          "status": "passed"
-        },
-        {
-          "name": "specs.refresh",
+          "name": "interop_conformance_12_of_12",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8G0C9WCRSM039C751ZSMRRK",
+            "intent_id": "intent:branch_01M8FQ_873_875",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8G0C9WCRSM039C751ZSMRRK",
+            "intent_id": "intent:branch_01M8FQ_873_875",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8G0CA2VBNE4TSDAMTYW6WME",
+            "detail": "trajectory:branch_01M8FQ_873_875",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8G0C9WCRSM039C751ZSMRRK",
+            "intent_id": "intent:branch_01M8FQ_873_875",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8G0CA2VBNE4TSDAMTYW6WME",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8G0C9WCRSM039C751ZSMRRK",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8G0CA2VBNE4TSDAMTYW6WME": {
+          "branch_01M8FQ_873_875": {
             "evidence_only": true,
-            "id": "branch_01M8G0CA2VBNE4TSDAMTYW6WME",
-            "intent_id": "intent:change_01M8G0C9WCRSM039C751ZSMRRK",
+            "id": "branch_01M8FQ_873_875",
+            "intent_id": "intent:branch_01M8FQ_873_875",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/dactyl_todo.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/cloud_proof.rs",
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/dactyl_todo.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/authoring.rs",
-                  "src/decapod/core/storage.rs",
-                  "src/decapod/core/cloud_parity_matrix.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/cli.rs",
-                  "src/decapod/lib.rs",
-                  "tests/cloud_lease_fencing_1809.rs",
-                  "tests/cloud_cli_boundary.rs",
-                  "tests/cloud_tenancy_parity_1895.rs",
-                  "tests/unit/core/todo_tests.rs"
+                  "src/decapod/core/agent_interop/a2a.rs",
+                  "src/decapod/core/agent_interop/registry.rs",
+                  "src/decapod/core/http_transport.rs",
+                  "tests/agent_interop_conformance.rs"
                 ],
                 "proof_refs": [
-                  "specs.refresh"
+                  "agent_interop_conformance_13_of_13",
+                  "agent_interop_unit_5_of_5",
+                  "fmt_clippy",
+                  "http_transport_unit_6_of_6",
+                  "interop_conformance_12_of_12"
                 ],
                 "scope": [
-                  "root"
+                  "src/decapod/core/agent_interop/,http_transport.rs,interop.rs,cli.rs,lib.rs,tests/agent_interop_conformance.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [],
-                "proof_refs": [
-                  "cloud_cli_boundary",
-                  "cloud_lease_fencing_1809",
-                  "cloud_tenancy_parity_1895",
-                  "cloud_wave_parity",
-                  "cloud_workspace_validation_1886"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1158,41 +1092,22 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/dactyl_todo.rs",
-        "src/decapod/core/todo.rs"
-      ],
-      "intent_id": "intent:change_01M8G0C9WCRSM039C751ZSMRRK",
+      "inspected_files": [],
+      "intent_id": "intent:branch_01M8FQ_873_875",
       "modified_files": [
-        "src/decapod/cli.rs",
-        "src/decapod/core/authoring.rs",
-        "src/decapod/core/cloud_parity_matrix.rs",
-        "src/decapod/core/cloud_proof.rs",
-        "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/dactyl_todo.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/storage.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/lib.rs",
-        "tests/cloud_cli_boundary.rs",
-        "tests/cloud_lease_fencing_1809.rs",
-        "tests/cloud_tenancy_parity_1895.rs",
-        "tests/unit/core/todo_tests.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "src/decapod/core/agent_interop/a2a.rs",
+        "src/decapod/core/agent_interop/registry.rs",
+        "src/decapod/core/http_transport.rs",
+        "tests/agent_interop_conformance.rs"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/core/agent_interop/,http_transport.rs,interop.rs,cli.rs,lib.rs,tests/agent_interop_conformance.rs"
       ],
-      "run_id": "branch_01M8G0CA2VBNE4TSDAMTYW6WME",
+      "run_id": "branch_01M8FQ_873_875",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m8g09m935yavyn",
+      "task_id": "test_01m8fjsp0s8zbsbr",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
