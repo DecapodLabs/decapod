@@ -67,6 +67,18 @@ decapod integration restore [--dir <path>] [--manifest <path>] [--format text|js
 ### `capabilities`
 Discover the features supported by the current Decapod binary.
 
+### `mcp`
+Bounded local stdio MCP JSON-RPC 2.0 adapter and schema/config exporter (see [Model Context Protocol (MCP)](../concepts/mcp.md)):
+- `decapod mcp serve [--one-shot] [--max-requests <N>] [--max-frame-bytes <N>] [--framing auto|jsonl|content-length] [--allow-mutations]`: Run the daemonless stdio MCP adapter (`2025-03-26`, `2024-11-05`; read-only by default; `--allow-mutations` still enforces active session and `.decapod/workspaces/*` custody).
+- `decapod mcp schema [--format json|text]`: Export the deterministic 6-tool / 4-resource catalog.
+- `decapod mcp config [--root <DIR>] [--executable <PATH>]`: Generate a conflict-safe host MCP server configuration entry.
+
+### `a2a`
+Bounded A2A Agent Card, fail-closed handoff validator, and opt-in authenticated loopback HTTP adapter (not a hosted A2A task server; see [BYOA & Interoperability](../concepts/interoperability.md)):
+- `decapod a2a card [--format json|text]`: Emit the Agent Card advertising only executable local governance skills.
+- `decapod a2a handoff (--input <FILE> | --json <JSON>)`: Validate a bounded task/handoff envelope against local repository ground truth (`imported_authority_granted: false`).
+- `decapod a2a serve` / `decapod a2a send`: Opt-in authenticated loopback HTTP handoff exchange bounded by `--max-requests` (`INV-DAEMONLESS`).
+
 ### `cloud`
 Optional **Decapod Cloud** credential and project operations. These commands do
 not enable cloud storage or change the **Decapod Local** (`local`) SQLite default.
