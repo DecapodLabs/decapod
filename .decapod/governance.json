@@ -895,6 +895,11 @@
       "id": "cp-1069-3ff06b18-clean",
       "summary": "Rebased A-H native_readiness acceptance, GHA automatic carrier fault tests, observed_path anti-forgery test, and living specs onto origin/master@3ff06b1819e4",
       "input_digest": "sha256:f7ce6173cb64c82addcde818527a162a249b53f9d742f75c9bc4b4cbf6fe12b0"
+    },
+    {
+      "id": "cp-1069-3ff06b18-gh-fix",
+      "summary": "Fix GitHub Actions provider catalog and single-run endpoint in automatic_tests.rs (9/9 passing under --features supabase-cloud)",
+      "input_digest": "sha256:2c187dbe85ca4e4b2d7d9240bc2a0a8cd26533cbd0cd32d3d138b23187896a6e"
     }
   ],
   "intents": {
@@ -938,22 +943,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting A-H observer harness, observed_path anti-forgery test, and GHA automatic carrier fault fixtures while preserving all #1997-#2015 specs.",
-          "reviewed_code_fingerprint": "1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50",
+          "reason": "Refreshed ARCHITECTURE.md after fixing automatic_tests.rs GitHub Actions provider catalog and single-run fixture endpoint (9/9 passing).",
+          "reviewed_code_fingerprint": "6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91",
           "spec_material_hash": "3fde12be9d91a1df87395694acc5f8cceec0eb67fb85b3b6bc4375104d0ad800"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md documenting native_readiness.py A-H CLI flags and source_import::job_name pub(super) visibility while preserving all #1997-#2015 specs.",
-          "reviewed_code_fingerprint": "1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50",
+          "reason": "Refreshed INTERFACES.md after fixing automatic_tests.rs GitHub Actions provider catalog and single-run fixture endpoint (9/9 passing).",
+          "reviewed_code_fingerprint": "6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91",
           "spec_material_hash": "fedc54c2a7b4193f7bac4055f718706bbec4250fd4be0b1b5835e8bdbd9f4f30"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to security policy or workspace isolation boundaries; negative controls only strengthen custody and anti-forgery checks.",
-          "reviewed_code_fingerprint": "1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50",
+          "reason": "No change to security policy or workspace isolation boundaries.",
+          "reviewed_code_fingerprint": "6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91",
           "spec_material_hash": "f8c11cb159306f16563b40338fd4253eb338c87860127e9b9291f708770f3d98"
         }
       ],
@@ -965,14 +970,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795895754Z"
+      "updated_at": "1795898509Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Zero Buildkite reliance; zero redundant local cargo test; keep #1069/#1070/#1398/#1399/#1052/#1890 open post-merge; hold push & PR until dual Phase-1 audit + coordinator greenlight"
       ],
-      "artifact_hash": "sha256:c8d95eab460826784b4b4e90e37d4cc6b9ef246d3cb25096cd613df67a9f94ad",
+      "artifact_hash": "sha256:09041056b0353f9ae9081726198d5dd4ab7a6c1a6d4a9f2779def1db134b7b1f",
       "checks": [
+        {
+          "name": "automatic_tests_supabase_cloud",
+          "status": "passed"
+        },
         {
           "name": "cargo_clippy_all_targets_all_features",
           "status": "passed"
@@ -986,7 +995,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "rebased-3ff06b1819e4",
+      "current_phase": "gha-fixture-fixed-9-of-9",
       "custody": {
         "events": [
           {
@@ -1007,10 +1016,17 @@
             "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01m8g0y7pkjfr4wh_3ff0",
+            "event_id": "event:5",
+            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01m8g0y7pkjfr4wh_3ff0": {
@@ -1047,6 +1063,24 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "gha-fixture-fixed-9-of-9",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+                  "Fixed Fixture::new to build GithubActions source catalog via required_source_catalog_for_provider, added actions/runs/{run_id} mock endpoint, and verified 9/9 core::validation_runtime::snapshot::automatic_tests passing under --features supabase-cloud + clippy -D warnings = 0"
+                ],
+                "proof_refs": [
+                  "automatic_tests_supabase_cloud",
+                  "cargo_clippy_all_targets_all_features",
+                  "cargo_fmt"
+                ],
+                "scope": [
+                  "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1054,6 +1088,7 @@
       },
       "declared_commands": [],
       "evidence": [
+        "Fixed Fixture::new to build GithubActions source catalog via required_source_catalog_for_provider, added actions/runs/{run_id} mock endpoint, and verified 9/9 core::validation_runtime::snapshot::automatic_tests passing under --features supabase-cloud + clippy -D warnings = 0",
         "Live decapod v0.169.4 native_readiness.py A-H passed on clean/failing/forged/unavailable-external/moved-target consumer fixtures; rebased cleanly onto origin/master@3ff06b1819e4b493b04a653f3e02dffe427bdb6a under official v0.169.5 with clippy -D warnings = 0"
       ],
       "inspected_files": [

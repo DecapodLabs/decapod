@@ -294,6 +294,35 @@ impl FixtureRunner {
                 if rest.contains("/artifacts?") {
                     return Ok(json!({"total_count": 0, "artifacts": []}));
                 }
+                if let Ok(run_id) = rest.parse::<u64>() {
+                    let wf_id = run_id.saturating_sub(1000);
+                    let wf_path = match wf_id {
+                        1 => ".github/workflows/ci.yml",
+                        2 => ".github/workflows/constitution-sync.yml",
+                        3 => ".github/workflows/decapod-validate.yml",
+                        4 => ".github/workflows/docs.yml",
+                        5 => ".github/workflows/docs_sync.yml",
+                        _ => panic!("unknown run_id {run_id}"),
+                    };
+                    let head_sha = if matches!(fault, GithubFault::MismatchedHeadRun) {
+                        "e".repeat(40)
+                    } else {
+                        snapshot
+                    };
+                    return Ok(json!({
+                        "id": run_id,
+                        "run_attempt": 1,
+                        "workflow_id": wf_id,
+                        "path": wf_path,
+                        "head_sha": head_sha,
+                        "head_branch": "work",
+                        "event": "push",
+                        "status": "completed",
+                        "conclusion": "success",
+                        "repository": {"id": 100, "full_name": "fixture/decapod"},
+                        "head_repository": {"id": 100, "full_name": "fixture/decapod"}
+                    }));
+                }
             }
             panic!("unexpected fixture GitHub Actions endpoint: {endpoint}");
         }
@@ -460,7 +489,20 @@ impl Fixture {
         }
         command(&root, &["add", "."]);
         command(&root, &["commit", "-m", "candidate"]);
-        let project = project(&root);
+        let mut project = project(&root);
+        if github_actions {
+            project.configuration.validation_buildkite_preflights = false;
+            project.configuration.validation_github_actions_preflights = true;
+            project.facts.changed_paths = BTreeSet::from(["src/decapod/lib.rs".into()]);
+            project.catalog = profile::required_source_catalog_for_provider(
+                project.configuration.required_profile.as_ref(),
+                &project.sources,
+                &project.facts,
+                None,
+                evidence::Provider::GithubActions,
+            )
+            .unwrap();
+        }
         let plan = source_import::source_run_plan(&project).unwrap();
         let buildkite = if github_actions {
             assert!(
@@ -928,7 +970,17 @@ fn automatic_github_actions_rejects_missing_shard_skipped_cancelled_and_skipped_
             "{fault:?}: blockers={blockers:?}; expected tag={expected}"
         );
         assert!(host.verified_checks.is_empty(), "{fault:?}");
-        assert_eq!(fixture.state.borrow().count("publish"), 0, "{fault:?}");
+        let state = fixture.state.borrow();
+        assert_eq!(state.count("publish"), 1, "{fault:?}");
+        assert!(
+            !state
+                .events
+                .iter()
+                .any(|event| event.contains("buildkite") || event.contains("build_create")),
+            "{fault:?}: GitHub carrier fixture must never touch Buildkite: {:?}",
+            state.events
+        );
+        drop(state);
         fixture.assert_source_preserved();
     }
 }
@@ -948,9 +1000,14 @@ fn automatic_github_actions_rejects_mismatched_head_run_and_never_uses_buildkite
         )
         .err()
         .expect("mismatched workflow run head_sha must never verify");
-    assert!(!blockers.is_empty());
+    assert!(
+        blockers.iter().any(|b| b
+            .detail
+            .contains("does not bind snapshot/workflow/repository")),
+        "blockers={blockers:?}"
+    );
     let state = fixture.state.borrow();
-    assert_eq!(state.count("publish"), 0, "blockers={blockers:?}");
+    assert_eq!(state.count("publish"), 1, "blockers={blockers:?}");
     assert!(
         !state
             .events
