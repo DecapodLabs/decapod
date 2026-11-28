@@ -91,6 +91,7 @@ pub mod proof;
 pub mod propodus;
 pub mod readiness_evidence;
 pub mod readiness_profile;
+pub mod recovery_plan;
 pub mod release_archive;
 pub mod repository_profile;
 pub mod state;

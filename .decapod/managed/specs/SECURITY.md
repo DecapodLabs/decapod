@@ -1633,8 +1633,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
+- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1645,3 +1645,10 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **Anti-shortcut proof & duty custody (`src/decapod/core/professional_defaults.rs`, `src/decapod/plan_governance.rs`)**:
   - `refine_duty_disposition` forbids dropping `ExplicitHumanRequest` obligations (`EXPLICIT_REQUEST_CANNOT_BE_DROPPED`), relabeling required duties as optional (`REQUIRED_TO_OPTIONAL_FORBIDDEN`), and unsupported `NonApplicableWithRationale` declarations; `evaluate_duty_coverage` enforces mechanically observed execution (`UNOBSERVED_AGENT_SUMMARY_ONLY`), failing-baseline/negative controls (`MISSING_NEGATIVE_CONTROL`), requested behavior coverage (`REQUESTED_BEHAVIOR_UNCOVERED`), non-vacuous assertions/test counts (`VACUOUS_OR_EMPTY_CHECK`), and fresh candidate/target/policy digests (`STALE_DUTY_EVIDENCE`).
 - **Idempotent uncertain delivery recovery**: `UnknownPendingReadback`, `MergeRequested`, and `QueuedForMerge` require readback (`must_query_remote_first = true`) preserving exact `operation_id` and `pr_number` before retry, preventing duplicate PRs or blind mutation replay.
+
+## Recovery Plan Non-Escalation & Uncertain-Effect Safety Controls (`#2011`)
+
+- **Strict non-escalation invariant**: `MinimalRecoveryPlan.grants_authority` and `MinimalRecoveryPlan.authorizes_mutation` are hardcoded `false` and checked by `verify_recovery_plan`. Recovery recommendations never substitute for authenticated grants, signed human approvals, or transactional mutation gates.
+- **No silent human authority inference**: Predicates marked `HumanAuthorityRequired` or `PolicyDenied` and candidates requiring `HumanAuthorityGrant` / `RequiresHumanAuthority` / `Denied` are excluded from autonomous recovery sets and reported explicitly in `rejected_or_unsupported_alternatives` and `uncovered_predicates`.
+- **Unknown post-send effect containment**: Whenever any predicate has `PredicateObservedStatus::UnknownAfterSend`, `reconcile_uncertain_effect` and `recheck_before_retry` are forced `true`; no `is_retry_or_write` operation can clear the predicate or run before an authorized `reconciles_uncertain_effect` readback operation, and `MinimalRecoveryPlan::to_allowed_next_ops` withholds write/retry operations until readback completes.
+- **Freshness & secret hygiene**: Revision-mismatched candidates are rejected as `StaleRevision`; `binding_digest` and `invalidated_by` bind plans to exact task/repo/actor/plan/policy/lease/commit state; `compound_error_response` redacts parameters and symptom messages before recovery derivation.

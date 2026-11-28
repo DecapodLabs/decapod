@@ -2282,7 +2282,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (150): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+134 more)
+- Core modules (151): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+135 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2291,8 +2291,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
+- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2305,3 +2305,12 @@ Generated capability obligations: `persistent-state` is declared for this projec
   - `validate_plan_progress_at_root` enforces `evaluate_duty_coverage` against current `HEAD`, accepted target commit, and accepted `.decapod/config.toml` SHA-256 digest before admitting `PlanState::Done`; `workunit_journal_status` projects the task's `derived_duties`, `duty_summary`, `delivery_endpoint`, and `delivery_phase` for cold resume (`#1367`).
 - **CLI, RPC & doc surfaces (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `docs/agent/{config-schema,repository-readiness}.md`)**:
   - `run_infer_orientation` and `governed_plan_context` populate `OrientationPacket` and `GovernedPlanContext` (`context.resolve`) without truncating `>5` derived duties; `PlanCommand` exposes `--original-request`, `--clarification`, `--affected-path`, `--derive-duties`, `derive-duties`, `refine-duty`, `verify-coverage`, and `advance-delivery`.
+
+## Compound Refusal Recovery Solver (`#2011`)
+
+`src/decapod/core/recovery_plan.rs` implements a pure, deterministic solver (`solve_minimal_recovery_plan`) over canonical `BlockingPredicate`, `RecoveryCandidateOp`, and `RecoveryBinding` inputs:
+
+- **Candidate admission & safety filtering**: Excludes `RequiresHumanAuthority`, `HumanAuthorityGrant`, `Denied`, `Unsupported`, and revision-mismatched `Stale` candidates from autonomous sets, recording each honestly in `rejected_or_unsupported_alternatives`. Blocks write/retry ops (`is_retry_or_write`) from clearing `UnknownAfterSend` predicates.
+- **Prerequisite closure & topological ordering**: Enforces explicit `prerequisite_ops`, `requires_predicates_cleared`, predicate `depends_on` ordering (requiring active prerequisite blockers to be cleared), and strict precedence of `reconciles_uncertain_effect` readback ops ahead of every `is_retry_or_write` op via deterministic Kahn's topological sort.
+- **Lexicographic preference without fake scalar optimality**: Compares valid covers strictly by `(max_authority_expansion, authority_expanded_op_count, max_scope_breadth, max_side_effect_class, total_side_effect_rank, op_count, canonical_op_ids)`. Candidate sets `<= EXHAUSTIVE_CANDIDATE_LIMIT` (`12`) use exact exhaustive subset search (`SearchOptimality::ExactExhaustive`); larger vocabularies use a deterministic bounded conservative solver (`SearchOptimality::BoundedConservative`) that explicitly disclaims global optimality.
+- **Independent verification & adapters**: `verify_recovery_plan` independently checks authority non-escalation, completeness, prerequisite ordering, stale rejection, uncertain-effect readback precedence, and overbroad authority selection. Adapters (`build_recovery_input_from_symptoms`, `derive_recovery_plan_from_grant`, `derive_recovery_plan_from_obligation_ledger`) connect `core/rpc.rs`, `core/effective_grant.rs`, and `core/obligation_ledger.rs`.

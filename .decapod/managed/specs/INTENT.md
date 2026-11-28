@@ -1582,16 +1582,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 658 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (287), `tests/` (299)
-- Core modules: 150 | Workflows: 9 | Integration targets: 182
+- Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
+- Core modules: 151 | Workflows: 9 | Integration targets: 183
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
+- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1602,3 +1602,11 @@ Closes the end-to-end outcome-delivery gap when a principal issues a terse outco
 - **Domain-aware professional responsibility inference without prompt keyword gating (`#1981`, `src/decapod/core/professional_defaults.rs`, `src/decapod/lib.rs`)**: `compose_governing_request` preserves `original_request`, `task.title`, `task.description`, and accepted `clarifications` losslessly; `classify_task_profile` and `derive_professional_contract` infer cross-functional `DerivedProfessionalDuty` items (`ProductResearch`, `DesignUx`, `EngineeringQa`, `SecurityPrivacyDataOps`, `DocsSupport`, `CommercialOrg`) from domain context and affected paths without requiring literal `"fix"`, `"bug"`, or `"test"` keywords, keeping non-code business deliverables (`SourceBackedBusinessArtifact`) and spelling-only prose changes proportionate (`ProportionateProse`) while surfacing all `>5` duties across `infer orientation`, `govern plan status`, `rpc --op context.resolve`, and `govern workunit status`.
 - **Outcome-relevant, non-vacuous, fresh evidence admission (`#1982`, `src/decapod/plan_governance.rs`, `src/decapod/core/professional_defaults.rs`)**: `refine_plan_duty` rejects dropping explicit human requests (`EXPLICIT_REQUEST_CANNOT_BE_DROPPED`), relabeling required duties as optional (`REQUIRED_TO_OPTIONAL_FORBIDDEN`), and unsupported N/A claims; `evaluate_duty_coverage` and `validate_plan_progress_at_root` reject `"green tests, broken UX"` (`REQUESTED_BEHAVIOR_UNCOVERED`), zero-collected/zero-assertion runs (`VACUOUS_OR_EMPTY_CHECK`), missing negative controls (`MISSING_NEGATIVE_CONTROL`), unobserved agent assertions (`UNOBSERVED_AGENT_SUMMARY_ONLY`), and stale candidate/target/policy bindings (`STALE_DUTY_EVIDENCE`) before promoting `PlanState::Done`.
 - **Standing delivery endpoint resolution, readback-first uncertainty handling & docs alignment (`#1983`, `src/decapod/cli.rs`, `docs/agent/config-schema.md`, `docs/agent/repository-readiness.md`, `src/decapod/core/workunit.rs`)**: Resolves `AnalysisOnly`, `DraftOnly`, `PushOnly`, `PullRequest`, `DirectMerge`, `PullRequestThenMerge`, or `Cancelled` from accepted `.decapod/config.toml` (`[governance].main_merge` and `[governance].standing_pr_merge`), fails closed on candidate elevation (`POLICY_SELF_AUTHORIZATION_REJECTED`), advances `PrOpened` -> `QueuedForMerge` / `MergeRequested` -> `UnknownPendingReadback` (read-first with preserved `operation_id` and `pr_number`) -> `Merged` without redundant confirmation prompts, aligns `docs/agent/{config-schema,repository-readiness}.md`, and preserves all `>5` derived duties plus delivery endpoint/phase across `#1367` cold `workunit` continuation.
+
+## Minimal Lawful Recovery Set for Compound Refusals (`#2011`)
+
+When a governed operation fails due to multiple simultaneous unmet requirements (such as an expired task lease, a stale accepted-target read, and stale validation proof), Decapod returns a deterministic, bounded, ordered recovery plan under existing authority rather than a single misleading first fix, speculative `agent.init`, or repeated human reprompting.
+
+- **Scope & non-goals**: Extends existing typed RPC errors (`src/decapod/core/rpc.rs`, `#1948`), effective grants (`src/decapod/core/effective_grant.rs`), obligation ledgers (`src/decapod/core/obligation_ledger.rs`), and workunit continuation without introducing a new planner, AI policy judge, persistent state store, or auto-approval path.
+- **Guardrail**: A recovery recipe may narrow what the agent tries next; it never expands permissions, grants approval, bypasses a gate, or authorizes mutation (`grants_authority: false`, `authorizes_mutation: false`).
+- **Rollout boundary**: Proof cases 1–4 (compound lease+target+proof closure, authority minimization + non-inferred human grants, uncertain post-send readback precedence over duplicate writes, and 120-graph exhaustive oracle + mutation tests) are implemented and verified in `tests/minimal_recovery_plan_2011.rs`; `#2011` remains open pending proof case 5 (real-host end-to-end measurement).
