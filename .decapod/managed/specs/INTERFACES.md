@@ -2836,8 +2836,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
+- Repository signal fingerprint: `6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2859,3 +2859,11 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Compound refusal envelope (`compound_error_response`)**: Exported from `src/decapod/core/rpc.rs`, returning all observed `blocked_by` entries, ordered `allowed_next_ops` (omitting write/retry ops while `reconcile_uncertain_effect` is active), and `error.details.recovery_plan` conforming to schema `decapod.minimal-recovery-plan.v1` (also attached on single-symptom `derive_failure_recovery` responses for backward-compatible consumption).
 - **Typed plan fields**: `disposition` (`actionable`, `reconcile_uncertain_effect`, `human_authority_required`, `denied`, `irreducible_unknown`, `partial_only`), explicit boolean flags (`grants_authority`, `authorizes_mutation`, `human_authority_required`, `irreducible_unknown`, `denied`, `reconcile_uncertain_effect`, `recheck_before_retry`), `binding` (`binding_digest`, `invalidated_by`), `ordered_steps`, `uncovered_predicates`, `optimality_claim`, `valid_alternatives`, `rejected_or_unsupported_alternatives`, and `next_recheck_plan`.
 - **Agent documentation**: Updated `docs/agent/error-recovery.md` with the compound refusal recovery contract and guardrails.
+
+## Bounded Counterexample Producer/Consumer Interfaces (#2010)
+
+- **`core::counterexample` (`src/decapod/core/counterexample.rs`)**: Exposes `CounterexampleArtifact`, `ExpectedCounterexampleContext`, `PolicyEnforcementMode` (`Informational` | `RequiredByAcceptedPolicy`), `RunnerSigningKey::sign_artifact`, `verify_runner_signature`, `evaluate_containment_support`, `evaluate_counterexample`, `independent_consume_counterexample_json`, `run_bounded_differential_fuzz`, `run_bounded_counterexample_command`, `to_sarif_log` (offline SARIF `2.1.0`), `evaluation_to_blockers`, and `report_out_of_band_bypass`.
+- **`ValidationReport::apply_counterexample_evaluations` (`src/decapod/core/validation_runtime.rs`)**: Applies evaluated counterexamples to an existing `ValidationReport` without mutating or dropping `stage_dispositions`, returning `CounterexampleReportOutcome` (`readiness_blocked`, `preserved_proof_plan_len`, bounded `findings`, and offline `sarif`).
+
+- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

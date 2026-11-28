@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0c81ab4eef51ac1854bea1543cd85ff90371cd61",
+    "accepted_commit": "b1662b6abfad24f20454aa709518630b2b54ad58",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -824,6 +824,7 @@
       "trajectory:8a398ed4692dcd67": "Hosted Propodus/Supabase/Stripe live deployments are outside offline loopback tests; Buildkite waived per operator instruction; GitHub Actions CI executes on PR push.",
       "trajectory:8a7663240329d9ea": "Before any numerical observations: independent reference supports only dense single text prompts up to512tokens, rawblocks13/19 without finalnorm. Provisional component tolerance0.005+0.001abs(reference) and normalizedRMS<=0.002 for raw samples and real pooled features; existing conditional-engine/calibration tolerances unchanged. Report all errors and unsupported long/chunked/multimodal cases; no threshold adjustment after outputs without recorded rationale/revalidation.",
       "trajectory:8a97ab0f9510847b": "Author shared projection seam and regression coverage; preserve all scientific failures and production authority. User requires complete functional integration, rejects prior inactive-stage proposal. Public related execution/release issues are consumed boundaries, not automatically closure scope.",
+      "trajectory:8cebe06fbae47fb0": "Remote GitHub Actions CI and Decapod Validate verify full workspace compilation and test suite before PR creation; #2011 remains open pending proof case 5 real-host measurement.",
       "trajectory:92d20e7a29fe6436": "CompilerreportedoneResulttypeerrorinnewproductioncollector; use?andOk tocoerceIOerrorintoBoxerror. Source39and1463librarytests didpass304; no nativeunit/modeltest ran because separate worker compilationfailed. Preserve allfailedreports, no manualCargo workerbuild/test, noauthfallback, nosciencecriterionwaiver. Same originalclaimedtask/branch; checkpointthenrerunfullvalidate. No newprerequisite or PR.",
       "trajectory:9941075e2bf888c0": "Use existing deterministic runtime and publisher; local-only proof cannot authorize a forge target",
       "trajectory:9cae7985f5372144": "50dfe init/cli_contracts target passed217.4s, but sibling enforcement timed out300s at real validate; same enforcement succeeded standalone247.6s. Isolate enforcement from sibling Bazel tests without changing commands/coverage/budgets; reviewed inventory781faa8360d5ca7701b61a3941ae6994681c7e98b229289a90bcb740e3236f97. New shared model pin/local runtime registration, native format/hash checks, bounded private records, frozen custody before proof and stale binding/model/runtime rejection before acceptance are authored not executed. Explicit registration does not run worker or certify provenance. Current worker still Metal-only; CPU/CUDA/fallback and genuine native/reference/holdout evidence remain mandatory gaps.",
@@ -872,49 +873,55 @@
     }
   },
   "change": {
-    "id": "feat_01m8hzymcvq5k254",
-    "base_commit": "0c81ab4eef51ac1854bea1543cd85ff90371cd61",
+    "id": "change-2010-rebase-b1662b6a",
+    "base_commit": "b1662b6abfad24f20454aa709518630b2b54ad58",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2011-minimal-lawful-recovery": {
-      "statement": "Decapod computes a deterministic, bounded, authority-minimizing recovery plan for compound refusals that preserves uncertain-effect readback precedence, explicit non-autonomous dispositions, exact context binding, and zero authority escalation (#2011).",
-      "falsifier": "Any proof case 1-4 test, 120-graph exhaustive oracle comparison, mutation test, CLI/RPC recovery.plan test, or remote CI/Decapod Validate check fails.",
+    "claim-2010-bounded-counterexample-admission": {
+      "statement": "Decapod admits signed, exact-candidate-and-base-bound executable counterexamples into validation readiness under accepted policy, separates the six result classes without promoting invalid/preexisting/unsound/skewed/uncontained evidence to confirmed_regression, enforces honest unsupported/not_run containment and out-of-band bypass reporting, and achieves independent local consumer agreement.",
+      "falsifier": "Any forged signature, wrong repo/worktree/tenant, moved accepted base, changed candidate/requirement/policy digest, stale lease, replayed nonce, invalid/preexisting/unsound/skewed/POSIX-only artifact promotes to confirmed_regression or satisfies required readiness, or independent local consumer disagrees with kernel classification/binding.",
       "status": "supported",
       "proof_refs": [
-        "docs/agent/error-recovery.md",
-        "src/decapod/core/recovery_plan.rs",
-        "src/decapod/core/rpc.rs",
-        "tests/minimal_recovery_plan_2011.rs"
+        "docs/counterexample-verification.md",
+        "src/decapod/core/counterexample.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "tests/counterexample_admission_2010.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-2011-rebase-0c81ab4e",
-      "summary": "Rebase #2011 deterministic minimal lawful recovery set solver, recovery.plan RPC, compound_error_response, docs, and oracle/mutation tests onto origin/master@0c81ab4eef51",
-      "input_digest": "sha256:c502769d533b9dbee0d57160b03a06dec46b6d4e058eec527680db06ec0d4c64"
+      "id": "ckpt-counterexample-2010",
+      "summary": "Implement #2010 bounded executable counterexample producer/consumer contract, ValidationReport integration, bounded differential fuzzing, offline SARIF 2.1.0, containment/bypass honesty, docs, living specs, and Acceptance #1-#4 tests (rebased onto b1662b6abfad)",
+      "input_digest": "sha256:46616a6608a7ac42c74e0d398bde0b5ad2c3b909e792901a40d45f623ed3f985",
+      "proof_refs": [
+        "docs/counterexample-verification.md",
+        "src/decapod/core/counterexample.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "tests/counterexample_admission_2010.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:run-2011-rebase-0c81ab4e": {
+    "intent:run-2010-rebase-b1662b6a": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Isolated git worktree bound to feat_01m8hzymcvq5k254; zero deletions to existing living spec prose (preserving PR #2017 specs); no new state store, planner, or auto-approval pathway."
+        "bounded executable counterexample admission (#2010)"
       ],
       "constraints": [
-        "src/decapod/core/recovery_plan.rs,src/decapod/core/mod.rs,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/lib.rs,docs/agent/error-recovery.md,tests/minimal_recovery_plan_2011.rs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run-2011-rebase-0c81ab4e",
+      "id": "intent:run-2010-rebase-b1662b6a",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement #2011 deterministic minimal lawful recovery set solver for compound refusals with exhaustive small-graph oracle and mutation tests.",
-      "refined_intent": "Rebase verified #2011 minimal lawful recovery set implementation cleanly onto origin/master@0c81ab4eef51ac1854bea1543cd85ff90371cd61 with zero non-attestation spec deletions.",
+      "raw_intent": "Admit bounded executable counterexamples against accepted behavior and exact candidate proof (#2010)",
+      "refined_intent": "Rebase #2010 bounded executable counterexample producer/consumer contract cleanly onto origin/master@b1662b6abfad24f20454aa709518630b2b54ad58 preserving #2017 and #2018",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -927,93 +934,88 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement deterministic minimal lawful recovery set solver extending core/rpc.rs, effective_grant.rs, and obligation_ledger.rs for compound refusals without expanding authority, with exhaustive small-graph oracle and mutation tests (#2011).",
+      "intent": "Admit bounded executable counterexamples against accepted behavior and exact candidate proof (#2010)",
       "phases": [],
       "proof_hooks": [
-        "Targeted minimal_recovery_plan_2011 (8/8) and core::rpc::tests (2/2), clippy --all-targets --all-features -D warnings (0), cargo fmt --check (0), and remote GitHub Actions CI + Decapod Validate + official decapod v0.169.5 publication_ready validation pass."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Appended #2011 compound refusal recovery solver architecture section onto post-PR #2017 spec with zero deletions.",
-          "reviewed_code_fingerprint": "d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179",
-          "spec_material_hash": "ab28bc2750790729cc7d2cb75f89dec10c095847aa8b46200f6a9a4f2f2957ab"
+          "reason": "Documented #2010 bounded executable counterexample producer/consumer contract, authority boundaries, containment honesty, and acceptance tests #1-#4 (preserving #2017 and #2018 specs)",
+          "reviewed_code_fingerprint": "6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342",
+          "spec_material_hash": "ee1556191acba23e1f04004d2f27dc35608f5a22b8c4cabd592c5326991f6661"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Appended #2011 recovery.plan RPC and compound_error_response interface section onto post-PR #2017 spec with zero deletions.",
-          "reviewed_code_fingerprint": "d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179",
-          "spec_material_hash": "2604ef80b239de3097e2ef3434dafbfe7384b9bd73be8a229702f676b31214bf"
+          "reason": "Documented #2010 bounded executable counterexample producer/consumer contract, authority boundaries, containment honesty, and acceptance tests #1-#4 (preserving #2017 and #2018 specs)",
+          "reviewed_code_fingerprint": "6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342",
+          "spec_material_hash": "773a625ddcba02ab72ba3355c203996ba59dddc338e44aabe891e66a3cc266b0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Appended #2011 non-escalation and uncertain-effect containment security controls section onto post-PR #2017 spec with zero deletions.",
-          "reviewed_code_fingerprint": "d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179",
-          "spec_material_hash": "676af1c82e39968712d1f201c43feab4d01c3846f64e0ff09652783d57012248"
+          "reason": "Documented #2010 bounded executable counterexample producer/consumer contract, authority boundaries, containment honesty, and acceptance tests #1-#4 (preserving #2017 and #2018 specs)",
+          "reviewed_code_fingerprint": "6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342",
+          "spec_material_hash": "7bfec2354a6039e125e2af2ee6ddbd35f9813ecfd114a44032a13c01a9ff8d6d"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [
-        "Stop if any exhaustive oracle check, mutation test, clippy check, or spec preservation invariant fails; keep #2011 OPEN pending proof case 5 real-host run."
-      ],
-      "title": "Deterministic minimal lawful recovery set solver for compound refusals (#2011)",
+      "stop_conditions": [],
+      "title": "Admit bounded executable counterexamples against accepted behavior and exact candidate proof (#2010)",
       "todo_ids": [
-        "feat_01m8hzymcvq5k254"
+        "code_01m8hzywtrs5awvz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795904508Z"
+      "updated_at": "1795907481Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Isolated git worktree bound to feat_01m8hzymcvq5k254; zero deletions to existing living spec prose (preserving PR #2017 specs); no new state store, planner, or auto-approval pathway."
+        "bounded executable counterexample admission (#2010)"
       ],
-      "artifact_hash": "sha256:419d81199999f31fc464c3deb91ba23704d42c3929ce2d56a945bb4f272674e5",
+      "artifact_hash": "sha256:b059f42cd0dc283c18b3e5b146b463d046451e75396aaafc206d32c3fea9ceb3",
       "checks": [
         {
-          "name": "cargo_clippy_all_targets_warnings",
+          "name": "cargo_clippy_all_targets_D_warnings",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "core_rpc_tests",
+          "name": "cargo_test_counterexample_admission_2010",
           "status": "passed"
         },
         {
-          "name": "git_apply_3way_0c81ab4e",
-          "status": "passed"
-        },
-        {
-          "name": "minimal_recovery_plan_2011",
+          "name": "cargo_test_counterexample_unit",
           "status": "passed"
         }
       ],
-      "current_phase": "rebase_and_prebuild_verification",
+      "completion_claim": "Bounded executable counterexample producer/consumer contract and Acceptance #1-#4 rebased onto b1662b6abfad and locally verified; holding push/PR for Merge-Train #15 audit.",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run-2011-rebase-0c81ab4e",
+            "intent_id": "intent:run-2010-rebase-b1662b6a",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run-2011-rebase-0c81ab4e",
+            "intent_id": "intent:run-2010-rebase-b1662b6a",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run-2011-rebase-0c81ab4e",
+            "detail": "trajectory:run-2010-rebase-b1662b6a",
             "event_id": "event:4",
-            "intent_id": "intent:run-2011-rebase-0c81ab4e",
+            "intent_id": "intent:run-2010-rebase-b1662b6a",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1022,43 +1024,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run-2011-rebase-0c81ab4e": {
+          "run-2010-rebase-b1662b6a": {
             "evidence_only": true,
-            "id": "run-2011-rebase-0c81ab4e",
-            "intent_id": "intent:run-2011-rebase-0c81ab4e",
+            "id": "run-2010-rebase-b1662b6a",
+            "intent_id": "intent:run-2010-rebase-b1662b6a",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/obligation_ledger.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/lib.rs",
-                  "docs/agent/error-recovery.md",
-                  "src/decapod/core/recovery_plan.rs",
+                  "src/decapod/core/counterexample.rs",
                   "src/decapod/core/mod.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/lib.rs",
-                  "docs/agent/error-recovery.md",
-                  "tests/minimal_recovery_plan_2011.rs",
-                  "Zero-overlap rebase onto origin/master@0c81ab4eef51 (post-PR #2017); prior targeted verification passed tests/minimal_recovery_plan_2011.rs (8/8), core::rpc::tests (2/2), clippy --all-targets --all-features -D warnings (0), cargo fmt --check (0); remote GHA CI + Decapod Validate will execute full suite."
+                  "src/decapod/core/validation_runtime.rs",
+                  "tests/counterexample_admission_2010.rs",
+                  "docs/counterexample-verification.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Rebased cleanly onto origin/master@b1662b6abfad24f20454aa709518630b2b54ad58; targeted tests 1/1 unit + 5/5 integration passed; clippy --offline --all-targets --all-features -D warnings = 0; fmt --check = 0; Acceptance #5 held-out benchmark remains open (#2010 kept OPEN)."
                 ],
                 "proof_refs": [
-                  "git_apply_3way_0c81ab4e",
-                  "minimal_recovery_plan_2011",
-                  "core_rpc_tests",
-                  "cargo_clippy_all_targets_warnings",
-                  "cargo_fmt_check"
+                  "cargo_fmt",
+                  "cargo_test_counterexample_unit",
+                  "cargo_test_counterexample_admission_2010",
+                  "cargo_clippy_all_targets_D_warnings"
                 ],
                 "scope": [
-                  "src/decapod/core/recovery_plan.rs,src/decapod/core/mod.rs,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/lib.rs,docs/agent/error-recovery.md,tests/minimal_recovery_plan_2011.rs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": [
-                  "Remote GitHub Actions CI and Decapod Validate verify full workspace compilation and test suite before PR creation; #2011 remains open pending proof case 5 real-host measurement."
+                  "Acceptance #5 (held-out benchmark evaluation across >=15 seeded regressions and >=15 false-alarm traps) is out of scope for this contract PR and remains open on #2010."
                 ]
               }
             ]
@@ -1066,38 +1063,33 @@
         }
       },
       "declared_commands": [],
-      "destination": "Merge-ready PR on DecapodLabs/decapod referencing #2011 (Refs #2011; kept OPEN pending proof case 5 real-host run).",
+      "destination": "pull request",
       "evidence": [
-        "Zero-overlap rebase onto origin/master@0c81ab4eef51 (post-PR #2017); prior targeted verification passed tests/minimal_recovery_plan_2011.rs (8/8), core::rpc::tests (2/2), clippy --all-targets --all-features -D warnings (0), cargo fmt --check (0); remote GHA CI + Decapod Validate will execute full suite."
+        "Rebased cleanly onto origin/master@b1662b6abfad24f20454aa709518630b2b54ad58; targeted tests 1/1 unit + 5/5 integration passed; clippy --offline --all-targets --all-features -D warnings = 0; fmt --check = 0; Acceptance #5 held-out benchmark remains open (#2010 kept OPEN)."
       ],
-      "inspected_files": [
-        "docs/agent/error-recovery.md",
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/obligation_ledger.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs"
-      ],
-      "intent_id": "intent:run-2011-rebase-0c81ab4e",
+      "inspected_files": [],
+      "intent_id": "intent:run-2010-rebase-b1662b6a",
       "modified_files": [
-        "docs/agent/error-recovery.md",
-        "src/decapod/core/interop.rs",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/counterexample-verification.md",
+        "src/decapod/core/counterexample.rs",
         "src/decapod/core/mod.rs",
-        "src/decapod/core/recovery_plan.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/minimal_recovery_plan_2011.rs"
+        "src/decapod/core/validation_runtime.rs",
+        "tests/counterexample_admission_2010.rs"
       ],
       "repo_scope": [
-        "src/decapod/core/recovery_plan.rs,src/decapod/core/mod.rs,src/decapod/core/rpc.rs,src/decapod/core/interop.rs,src/decapod/lib.rs,docs/agent/error-recovery.md,tests/minimal_recovery_plan_2011.rs"
+        "root"
       ],
-      "run_id": "run-2011-rebase-0c81ab4e",
+      "run_id": "run-2010-rebase-b1662b6a",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m8hzymcvq5k254",
+      "task_id": "code_01m8hzywtrs5awvz",
       "tool_calls": [],
       "unresolved_assumptions": [
-        "Remote GitHub Actions CI and Decapod Validate verify full workspace compilation and test suite before PR creation; #2011 remains open pending proof case 5 real-host measurement."
+        "Acceptance #5 (held-out benchmark evaluation across >=15 seeded regressions and >=15 false-alarm traps) is out of scope for this contract PR and remains open on #2010."
       ]
     }
   },
