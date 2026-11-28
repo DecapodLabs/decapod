@@ -37,6 +37,7 @@ pub mod container_signer;
 pub mod context_bundle;
 pub mod context_capsule;
 pub mod coplayer;
+pub mod counterexample;
 pub mod custody;
 pub mod dactyl;
 pub mod dactyl_db;

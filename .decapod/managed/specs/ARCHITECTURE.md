@@ -2282,7 +2282,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (151): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+135 more)
+- Core modules (152): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+136 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2291,8 +2291,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
+- Repository signal fingerprint: `6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2314,3 +2314,12 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Prerequisite closure & topological ordering**: Enforces explicit `prerequisite_ops`, `requires_predicates_cleared`, predicate `depends_on` ordering (requiring active prerequisite blockers to be cleared), and strict precedence of `reconciles_uncertain_effect` readback ops ahead of every `is_retry_or_write` op via deterministic Kahn's topological sort.
 - **Lexicographic preference without fake scalar optimality**: Compares valid covers strictly by `(max_authority_expansion, authority_expanded_op_count, max_scope_breadth, max_side_effect_class, total_side_effect_rank, op_count, canonical_op_ids)`. Candidate sets `<= EXHAUSTIVE_CANDIDATE_LIMIT` (`12`) use exact exhaustive subset search (`SearchOptimality::ExactExhaustive`); larger vocabularies use a deterministic bounded conservative solver (`SearchOptimality::BoundedConservative`) that explicitly disclaims global optimality.
 - **Independent verification & adapters**: `verify_recovery_plan` independently checks authority non-escalation, completeness, prerequisite ordering, stale rejection, uncertain-effect readback precedence, and overbroad authority selection. Adapters (`build_recovery_input_from_symptoms`, `derive_recovery_plan_from_grant`, `derive_recovery_plan_from_obligation_ledger`) connect `core/rpc.rs`, `core/effective_grant.rs`, and `core/obligation_ledger.rs`.
+
+## Bounded Executable Counterexample Architecture (#2010)
+
+- **Producer/consumer contract (`src/decapod/core/counterexample.rs`)**: Encodes `CounterexampleArtifact` (`schema_version = "1.0.0"`, `#[serde(deny_unknown_fields)]`) binding `RequirementBinding`, `SubjectBinding`, `CandidateBinding`, `PolicyBinding`, `RunnerEnvironment` (`ExecutorTrustClass` + `ContainmentMeasurement`), `BoundedCounterexampleInput`, `OracleSource`, `base_execution`/`candidate_execution`, `TimingRecord`, canonical `artifact_digest`, and domain-separated `ring::signature::ED25519` `RunnerSignature`.
+- **Independent classification & containment seam (`src/decapod/core/counterexample.rs`, `src/decapod/core/validation_runtime.rs`)**: `evaluate_counterexample` and `independent_consume_counterexample_json` independently derive `CounterexampleResultClass` without trusting producer claims; `run_bounded_counterexample_command` reuses `BoundedCommand::bounded_capture` only when `evaluate_containment_support` proves measured independent isolation (reporting `unsupported/not_run` for `PosixLimitsOnly`/`UncontainedHostProcess`); `run_bounded_differential_fuzz` performs seeded bounded shrinking against finite sound reference oracles; `ValidationReport::apply_counterexample_evaluations` attaches bounded `DeveloperFinding`s, offline SARIF `2.1.0` (`to_sarif_log`), and typed blockers only under `PolicyEnforcementMode::RequiredByAcceptedPolicy` while preserving existing `stage_dispositions`.
+
+- Core modules (151): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+135 more)
+- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

@@ -1582,16 +1582,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
-- Core modules: 151 | Workflows: 9 | Integration targets: 183
+- Tracked significant codebase files: 662 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (289), `tests/` (301)
+- Core modules: 152 | Workflows: 9 | Integration targets: 184
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
+- Repository signal fingerprint: `6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1610,3 +1610,12 @@ When a governed operation fails due to multiple simultaneous unmet requirements 
 - **Scope & non-goals**: Extends existing typed RPC errors (`src/decapod/core/rpc.rs`, `#1948`), effective grants (`src/decapod/core/effective_grant.rs`), obligation ledgers (`src/decapod/core/obligation_ledger.rs`), and workunit continuation without introducing a new planner, AI policy judge, persistent state store, or auto-approval path.
 - **Guardrail**: A recovery recipe may narrow what the agent tries next; it never expands permissions, grants approval, bypasses a gate, or authorizes mutation (`grants_authority: false`, `authorizes_mutation: false`).
 - **Rollout boundary**: Proof cases 1–4 (compound lease+target+proof closure, authority minimization + non-inferred human grants, uncertain post-send readback precedence over duplicate writes, and 120-graph exhaustive oracle + mutation tests) are implemented and verified in `tests/minimal_recovery_plan_2011.rs`; `#2011` remains open pending proof case 5 (real-host end-to-end measurement).
+
+## Bounded Executable Counterexample Verification Contract (#2010)
+
+- **Falsifiable behavior admission (`src/decapod/core/counterexample.rs`, `src/decapod/core/validation_runtime.rs`, `tests/counterexample_admission_2010.rs`, `docs/counterexample-verification.md`)**: Adds the versioned (`1.0.0`) optional producer/consumer contract for bounded executable counterexamples against explicitly accepted behavior requirements without introducing a new agent runtime, daemon, database, or cloud dependency. Distinguishes `confirmed_regression`, `preexisting`, `invalid_reproducer`, `inconclusive`, `environment_dependent`, and `unverified_hypothesis`, enforces Ed25519 runner signature + exact repository/worktree/tenant/task/plan/lease/candidate/base/requirement/policy binding + replay detection, emits bounded developer findings and offline SARIF `2.1.0` logs, keeps diagnostic output informational until required by accepted policy while preserving original proof plans, and reports missing measured sandbox/VM/container containment honestly as `unsupported/not_run` (rejecting POSIX rlimits alone). Acceptance `#5` (held-out benchmark before shipping an optional producer integration) remains open (`#2010` stays open post-merge).
+
+- Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
+- Core modules: 151 | Workflows: 9 | Integration targets: 183
+- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

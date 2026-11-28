@@ -1633,8 +1633,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d0082a3234d615766c97798caf5bcd56d2a4cbe505a5ff5f6be6b8f6bbae9179`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
+- Repository signal fingerprint: `6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1652,3 +1652,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No silent human authority inference**: Predicates marked `HumanAuthorityRequired` or `PolicyDenied` and candidates requiring `HumanAuthorityGrant` / `RequiresHumanAuthority` / `Denied` are excluded from autonomous recovery sets and reported explicitly in `rejected_or_unsupported_alternatives` and `uncovered_predicates`.
 - **Unknown post-send effect containment**: Whenever any predicate has `PredicateObservedStatus::UnknownAfterSend`, `reconcile_uncertain_effect` and `recheck_before_retry` are forced `true`; no `is_retry_or_write` operation can clear the predicate or run before an authorized `reconciles_uncertain_effect` readback operation, and `MinimalRecoveryPlan::to_allowed_next_ops` withholds write/retry operations until readback completes.
 - **Freshness & secret hygiene**: Revision-mismatched candidates are rejected as `StaleRevision`; `binding_digest` and `invalidated_by` bind plans to exact task/repo/actor/plan/policy/lease/commit state; `compound_error_response` redacts parameters and symptom messages before recovery derivation.
+
+- **Counterexample verification & containment boundary (`src/decapod/core/counterexample.rs`, `tests/counterexample_admission_2010.rs`)**: Rejects forged Ed25519 runner signatures, tampered payloads, wrong repository/worktree/tenant/task/plan bindings, moved accepted bases, changed candidate trees/requirements/check profiles, stale/superseded leases, and replayed `artifact_digest`s fail-closed (`COUNTEREXAMPLE_*` blockers). Refuses to promote invalid syntax, missing dependencies, preexisting base+candidate failures, untrusted generated oracles, guessed expected answers, environment skew, truncated/timed-out output, or uncontained runners to `confirmed_regression`; enforces honest `unsupported/not_run` reporting when measured sandbox/VM/container isolation is absent (POSIX rlimits alone are rejected) and honest `prevented_by_kernel = false` disclosure for simulated out-of-band bypasses outside Decapod (`#2010`).
+
+- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

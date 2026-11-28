@@ -293,6 +293,41 @@ impl ValidationReport {
     pub fn exit_code(&self) -> i32 {
         if self.ready { 0 } else { 1 }
     }
+
+    /// Apply bounded counterexample evaluations to this validation report without
+    /// replacing or removing the current proof plan or original stage dispositions.
+    ///
+    /// Diagnostic findings remain informational unless requiredness is established by
+    /// current accepted project policy (`blocks_readiness == true`).
+    pub fn apply_counterexample_evaluations(
+        &mut self,
+        evaluations: &[super::counterexample::CounterexampleEvaluation],
+    ) -> super::counterexample::CounterexampleReportOutcome {
+        let mut blocked = false;
+        let mut findings = Vec::new();
+        for eval in evaluations
+            .iter()
+            .take(super::counterexample::MAX_FINDINGS_OUTPUT)
+        {
+            findings.push(eval.finding.clone());
+            let new_blockers = super::counterexample::evaluation_to_blockers(eval);
+            if !new_blockers.is_empty() {
+                blocked = true;
+                self.blockers.extend(new_blockers);
+            }
+        }
+        if blocked {
+            self.ready = false;
+            self.proof_ready = false;
+            self.agent_guidance = ValidationGuidance::for_outcome(false);
+        }
+        super::counterexample::CounterexampleReportOutcome {
+            readiness_blocked: blocked,
+            preserved_proof_plan_len: self.stage_dispositions.len(),
+            findings,
+            sarif: super::counterexample::to_sarif_log(evaluations, env!("CARGO_PKG_VERSION")),
+        }
+    }
     fn finish(mut self, result: io::Result<()>) -> Self {
         if let Err(error) = result {
             // A late evidence write/sync failure must revoke an earlier verdict
