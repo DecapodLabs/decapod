@@ -74,8 +74,32 @@ impl TodoStore for RecordingStore {
     }
 }
 
+struct AgentIdGuard(Option<String>);
+
+impl AgentIdGuard {
+    fn set(value: &str) -> Self {
+        let prev = std::env::var("DECAPOD_AGENT_ID").ok();
+        // SAFETY: single-test integration binary; restored on drop.
+        unsafe { std::env::set_var("DECAPOD_AGENT_ID", value) };
+        Self(prev)
+    }
+}
+
+impl Drop for AgentIdGuard {
+    fn drop(&mut self) {
+        // SAFETY: single-test integration binary; restores prior env state.
+        unsafe {
+            match &self.0 {
+                Some(prev) => std::env::set_var("DECAPOD_AGENT_ID", prev),
+                None => std::env::remove_var("DECAPOD_AGENT_ID"),
+            }
+        }
+    }
+}
+
 #[test]
 fn active_cloud_commands_use_the_storage_adapter_without_local_fallback() {
+    let _agent_guard = AgentIdGuard::set("agent-two");
     let root = tempdir().expect("tempdir");
     let store = RecordingStore::default();
 
@@ -120,12 +144,30 @@ fn active_cloud_commands_use_the_storage_adapter_without_local_fallback() {
         &store,
     )
     .expect("cloud get");
-    run_cloud_todo_command_with_store(
+    let shared_err = run_cloud_todo_command_with_store(
         root.path(),
         &TodoCommand::Claim {
             id: "cloud-1".into(),
             agent: Some("agent-two".into()),
             mode: ClaimMode::Shared,
+            lease_seconds: None,
+            intent_anchor: None,
+        },
+        &store,
+    )
+    .expect_err("cloud backend must fail closed on unsupported --mode shared");
+    assert!(
+        shared_err
+            .to_string()
+            .contains("CLOUD_CLAIM_MODE_UNSUPPORTED"),
+        "unexpected shared claim error: {shared_err}"
+    );
+    run_cloud_todo_command_with_store(
+        root.path(),
+        &TodoCommand::Claim {
+            id: "cloud-1".into(),
+            agent: Some("agent-two".into()),
+            mode: ClaimMode::Exclusive,
             lease_seconds: None,
             intent_anchor: None,
         },
