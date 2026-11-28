@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3ff06b1819e4b493b04a653f3e02dffe427bdb6a",
+    "accepted_commit": "064b8c15720b5bdc42b67dc249b4113f88969b29",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -872,55 +872,75 @@
     }
   },
   "change": {
-    "id": "pr-1069-readiness-ah",
-    "base_commit": "3ff06b1819e4b493b04a653f3e02dffe427bdb6a",
+    "id": "change_01M8J0162RCGY0NYXV62PXQKY3",
+    "base_commit": "064b8c15720b5bdc42b67dc249b4113f88969b29",
     "target_base": "origin/master"
   },
   "claims": {
-    "pr-readiness-ah-carrier": {
-      "statement": "Official v0.169.4 native_readiness.py A-H controls pass on clean/failing/forged/unavailable-external/moved-target consumer fixtures, GHA automatic carrier rejects missing/skipped/cancelled/skipped-upload/mismatched-SHA faults without Buildkite fallback, and required observed_path rejects forged trajectory and unobserved remote carriers.",
-      "falsifier": "Any A-H control passes unexpectedly, GHA automatic carrier permits missing shard/skipped/cancelled/skipped-upload/mismatched-SHA runs or calls Buildkite, or required observed_path admits forged trajectory checks.",
+    "docs-2007-grok-build-qualification": {
+      "statement": "docs/book/src/concepts/mcp.md provides version-qualified grok 1.0.77 setup, discovery, opt-in project trust, disable/enable/remove/rollback guidance without secrets, discloses the observed protocolVersion 2025-11-25 fail-closed handshake boundary and fail-open hooks running ahead of plan-mode gating, and keeps live Grok LLM host verification explicitly marked not_run.",
+      "falsifier": "docs/book/src/concepts/mcp.md omits grok 1.0.77 version qualification, project trust, rollback, fail-open/ahead-of-plan-mode hook warning, or falsely claims live Grok host activation passed.",
       "status": "supported",
       "proof_refs": [
-        "docs/native-readiness-acceptance.md",
-        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-        "tests/acceptance/native_readiness.py",
-        "tests/consumer_readiness.rs"
+        "docs/book/src/concepts/mcp.md",
+        "tests/doc_alignment.rs::test_mcp_docs_match_current_adapter_boundary"
+      ]
+    },
+    "docs-2007-mcp-a2a-reconciliation": {
+      "statement": "Agent docs (docs/agent/mcp.md), embedded binary docs, human book docs (concepts/{mcp,interoperability,agent-first}.md, reference/cli.md), and docs/agent/llms.txt accurately document shipped decapod mcp serve|schema|config (2025-03-26/2024-11-05, auto/jsonl/content-length, 6 tools, 4 redacted resources, default read-only, --allow-mutations custody gate) and bounded decapod a2a card|handoff|serve|send without stale pre-MCP denials or overclaiming authority.",
+      "falsifier": "Any doc in docs/agent/mcp.md or docs/book/src/concepts/{mcp,interoperability,agent-first}.md retains stale MCP-unimplemented text, omits any shipped tool/resource/protocolVersion from export_mcp_schema(), drifts from assets::get_embedded_doc('docs/agent/mcp.md'), or implies MCP tool discovery proves code delivery.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/contract_conformance.rs",
+        "tests/doc_alignment.rs::test_mcp_docs_match_current_adapter_boundary",
+        "tests/doc_alignment.rs::test_public_docs_do_not_overclaim_protocol_or_identity_boundaries"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-1069-3ff06b18-clean",
-      "summary": "Rebased A-H native_readiness acceptance, GHA automatic carrier fault tests, observed_path anti-forgery test, and living specs onto origin/master@3ff06b1819e4",
-      "input_digest": "sha256:f7ce6173cb64c82addcde818527a162a249b53f9d742f75c9bc4b4cbf6fe12b0"
+      "id": "chk-2007-docs-interop",
+      "summary": "Reconcile shipped MCP/A2A with agent/book docs, qualify grok 1.0.77 setup, and add schema-backed doc_alignment drift regression tests (#2007)",
+      "input_digest": "sha256:faba6eb3b7e963db5872903630455f47a4580ff148fa2be08858d7fc7a5ee8cf",
+      "proof_refs": [
+        "tests/contract_conformance.rs",
+        "tests/doc_alignment.rs"
+      ]
     },
     {
-      "id": "cp-1069-3ff06b18-gh-fix",
-      "summary": "Fix GitHub Actions provider catalog and single-run endpoint in automatic_tests.rs (9/9 passing under --features supabase-cloud)",
-      "input_digest": "sha256:2c187dbe85ca4e4b2d7d9240bc2a0a8cd26533cbd0cd32d3d138b23187896a6e"
+      "id": "chk-2007-docs-interop-v2",
+      "summary": "Refresh spec reviews against final tests/doc_alignment.rs and seal #2007 publication material",
+      "input_digest": "sha256:4441e627e014f5b2d022bc9cdb7398626ac4b5ce25dd70170d9233fc7f93eda0",
+      "proof_refs": [
+        "tests/contract_conformance.rs",
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:branch_01m8g0y7pkjfr4wh_3ff0": {
+    "intent:change_01M8J0162RCGY0NYXV62PXQKY3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Zero Buildkite reliance; zero redundant local cargo test; keep #1069/#1070/#1398/#1399/#1052/#1890 open post-merge; hold push & PR until dual Phase-1 audit + coordinator greenlight"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
+        "docs/agent/mcp.md",
+        "docs/book/src/concepts/mcp.md",
+        "docs/book/src/concepts/interoperability.md",
+        "docs/book/src/SUMMARY.md",
+        "docs/book/src/llms.txt",
+        "tests/doc_alignment.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
+      "id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verify PR readiness A-H acceptance against official decapod v0.169.4 and harden GHA automatic carrier & observed_path anti-forgery coverage (#1069/#1070/#1398/#1399/#1052/#1890)",
-      "refined_intent": "Rebase PR candidate onto origin/master@3ff06b1819e4b493b04a653f3e02dffe427bdb6a under official v0.169.5, preserve all #1997-#2015 code & living specs, pass cargo fmt + clippy -D warnings + pre-build validation + checkpoint verification",
+      "raw_intent": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
+      "refined_intent": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -933,7 +953,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Harden tests/acceptance/native_readiness.py with A-H negative controls and --local-git-target, verify GHA automatic carrier fault rejection (missing shard, skipped/cancelled jobs, skipped upload step, mismatched head SHA) without Buildkite fallback, and prove required observed_path rejects forged trajectory checks and unobserved remote carriers.",
+      "intent": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -943,45 +963,41 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed ARCHITECTURE.md after fixing automatic_tests.rs GitHub Actions provider catalog and single-run fixture endpoint (9/9 passing).",
-          "reviewed_code_fingerprint": "6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91",
-          "spec_material_hash": "3fde12be9d91a1df87395694acc5f8cceec0eb67fb85b3b6bc4375104d0ad800"
+          "reason": "Re-verified #2007 embedded agent doc packaging, book/CLI reference alignment, and schema-backed doc_alignment regression checks against final tests/doc_alignment.rs",
+          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
+          "spec_material_hash": "0aa84a8762d158e8da927552c281da466b83e3cc254b8548e75e0902161dfcfd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed INTERFACES.md after fixing automatic_tests.rs GitHub Actions provider catalog and single-run fixture endpoint (9/9 passing).",
-          "reviewed_code_fingerprint": "6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91",
-          "spec_material_hash": "fedc54c2a7b4193f7bac4055f718706bbec4250fd4be0b1b5835e8bdbd9f4f30"
+          "reason": "Re-verified #2007 docs/agent/mcp.md, docs/book/src/concepts/{mcp,interoperability,agent-first}.md, docs/book/src/reference/cli.md, docs/agent/llms.txt, and grok 1.0.77 qualification contracts against final tests/doc_alignment.rs",
+          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
+          "spec_material_hash": "35fccee2a924bd8876e2c8b170f193d3d346f23431b862dec0df8888b7c309bb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to security policy or workspace isolation boundaries.",
-          "reviewed_code_fingerprint": "6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91",
+          "reason": "No security code or authority changes; #2007 docs preserve default read-only MCP transport, --allow-mutations custody gates, non-authoritative MCP/A2A boundaries, opt-in Grok project trust, and fail-open hook disclosures",
+          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
           "spec_material_hash": "f8c11cb159306f16563b40338fd4253eb338c87860127e9b9291f708770f3d98"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "PR Readiness A-H Acceptance, GHA Automatic Carrier, and Observed-Path Verification (#1069/#1070/#1398/#1890)",
+      "title": "Reconcile shipped MCP/A2A with agent and book docs; qualify Grok Build setup (#2007)",
       "todo_ids": [
-        "cicd_01m8g0y7pkjfr4wh"
+        "docs_01m8hzzhqgmsw65p"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795898509Z"
+      "updated_at": "1795901166Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Zero Buildkite reliance; zero redundant local cargo test; keep #1069/#1070/#1398/#1399/#1052/#1890 open post-merge; hold push & PR until dual Phase-1 audit + coordinator greenlight"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:09041056b0353f9ae9081726198d5dd4ab7a6c1a6d4a9f2779def1db134b7b1f",
+      "artifact_hash": "sha256:a980b9d9dc3c55d8a12fd95c198571bcdcb2c08c49e4ed63efa9281bfd50f904",
       "checks": [
-        {
-          "name": "automatic_tests_supabase_cloud",
-          "status": "passed"
-        },
         {
           "name": "cargo_clippy_all_targets_all_features",
           "status": "passed"
@@ -991,95 +1007,95 @@
           "status": "passed"
         },
         {
-          "name": "v0_169_4_native_readiness_ah",
+          "name": "contract_conformance",
           "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "grok_1_0_77_offline_cli_config_and_doctor",
+          "status": "passed"
+        },
+        {
+          "name": "grok_live_llm_host_arm",
+          "status": "unavailable"
         }
       ],
-      "current_phase": "gha-fixture-fixed-9-of-9",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
+            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
+            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01m8g0y7pkjfr4wh_3ff0",
+            "detail": "trajectory:branch_01M8J0166JBSJ4FATMQW2MSR7N",
             "event_id": "event:4",
-            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
+            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01m8g0y7pkjfr4wh_3ff0",
-            "event_id": "event:5",
-            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01m8g0y7pkjfr4wh_3ff0": {
+          "branch_01M8J0166JBSJ4FATMQW2MSR7N": {
             "evidence_only": true,
-            "id": "branch_01m8g0y7pkjfr4wh_3ff0",
-            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
+            "id": "branch_01M8J0166JBSJ4FATMQW2MSR7N",
+            "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
             "steps": [
               {
-                "action": "rebased-3ff06b1819e4",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/acceptance/native_readiness.py",
-                  "docs/native-readiness-acceptance.md",
-                  "tests/consumer_readiness.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
-                  "tests/acceptance/native_readiness.py",
-                  "docs/native-readiness-acceptance.md",
-                  "tests/consumer_readiness.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "src/decapod/core/agent_interop/a2a.rs",
+                  "src/decapod/core/agent_interop/registry.rs",
+                  "docs/conformance/observed-interop-receipts-v0.163.md",
+                  "docs/architecture/agent-interop-adr.md",
+                  "tests/doc_alignment.rs",
+                  "tests/contract_conformance.rs",
+                  "docs/agent/mcp.md",
+                  "docs/agent/llms.txt",
+                  "docs/book/src/concepts/mcp.md",
+                  "docs/book/src/concepts/interoperability.md",
+                  "docs/book/src/concepts/agent-first.md",
+                  "docs/book/src/reference/cli.md",
+                  "tests/doc_alignment.rs",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Live decapod v0.169.4 native_readiness.py A-H passed on clean/failing/forged/unavailable-external/moved-target consumer fixtures; rebased cleanly onto origin/master@3ff06b1819e4b493b04a653f3e02dffe427bdb6a under official v0.169.5 with clippy -D warnings = 0"
+                  "doc_alignment (5/5) + contract_conformance (12/12) passed offline; cargo fmt --all -- --check passed; cargo clippy --offline --all-targets --all-features -- -D warnings exited 0; offline disposable-tmp grok 1.0.77 CLI confirmed .grok/config.toml scope, folder-untrusted default, and --trust handshake protocolVersion 2025-11-25 fail-closed -32602 vs decapod 2025-03-26/2024-11-05 (live Grok LLM host arm remains not_run)"
                 ],
                 "proof_refs": [
+                  "doc_alignment",
+                  "contract_conformance",
                   "cargo_fmt",
                   "cargo_clippy_all_targets_all_features",
-                  "v0_169_4_native_readiness_ah"
+                  "grok_1_0_77_offline_cli_config_and_doctor",
+                  "grok_live_llm_host_arm"
                 ],
                 "scope": [
-                  "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
+                  "docs/agent/mcp.md",
+                  "docs/book/src/SUMMARY.md",
+                  "docs/book/src/concepts/interoperability.md",
+                  "docs/book/src/concepts/mcp.md",
+                  "docs/book/src/llms.txt",
+                  "tests/doc_alignment.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "gha-fixture-fixed-9-of-9",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
-                  "Fixed Fixture::new to build GithubActions source catalog via required_source_catalog_for_provider, added actions/runs/{run_id} mock endpoint, and verified 9/9 core::validation_runtime::snapshot::automatic_tests passing under --features supabase-cloud + clippy -D warnings = 0"
-                ],
-                "proof_refs": [
-                  "automatic_tests_supabase_cloud",
-                  "cargo_clippy_all_targets_all_features",
-                  "cargo_fmt"
-                ],
-                "scope": [
-                  "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1087,35 +1103,48 @@
         }
       },
       "declared_commands": [],
+      "destination": "pull request",
       "evidence": [
-        "Fixed Fixture::new to build GithubActions source catalog via required_source_catalog_for_provider, added actions/runs/{run_id} mock endpoint, and verified 9/9 core::validation_runtime::snapshot::automatic_tests passing under --features supabase-cloud + clippy -D warnings = 0",
-        "Live decapod v0.169.4 native_readiness.py A-H passed on clean/failing/forged/unavailable-external/moved-target consumer fixtures; rebased cleanly onto origin/master@3ff06b1819e4b493b04a653f3e02dffe427bdb6a under official v0.169.5 with clippy -D warnings = 0"
+        "doc_alignment (5/5) + contract_conformance (12/12) passed offline; cargo fmt --all -- --check passed; cargo clippy --offline --all-targets --all-features -- -D warnings exited 0; offline disposable-tmp grok 1.0.77 CLI confirmed .grok/config.toml scope, folder-untrusted default, and --trust handshake protocolVersion 2025-11-25 fail-closed -32602 vs decapod 2025-03-26/2024-11-05 (live Grok LLM host arm remains not_run)"
       ],
       "inspected_files": [
-        "docs/native-readiness-acceptance.md",
-        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-        "tests/acceptance/native_readiness.py",
-        "tests/consumer_readiness.rs"
+        "docs/architecture/agent-interop-adr.md",
+        "docs/conformance/observed-interop-receipts-v0.163.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/agent_interop/a2a.rs",
+        "src/decapod/core/agent_interop/mcp.rs",
+        "src/decapod/core/agent_interop/registry.rs",
+        "tests/contract_conformance.rs",
+        "tests/doc_alignment.rs"
       ],
-      "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
+      "intent_id": "intent:change_01M8J0162RCGY0NYXV62PXQKY3",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "docs/native-readiness-acceptance.md",
-        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-        "tests/acceptance/native_readiness.py",
-        "tests/consumer_readiness.rs"
+        "docs/agent/llms.txt",
+        "docs/agent/mcp.md",
+        "docs/book/src/concepts/agent-first.md",
+        "docs/book/src/concepts/interoperability.md",
+        "docs/book/src/concepts/mcp.md",
+        "docs/book/src/reference/cli.md",
+        "tests/doc_alignment.rs"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
+        "docs/agent/mcp.md",
+        "docs/book/src/SUMMARY.md",
+        "docs/book/src/concepts/interoperability.md",
+        "docs/book/src/concepts/mcp.md",
+        "docs/book/src/llms.txt",
+        "tests/doc_alignment.rs"
       ],
-      "run_id": "branch_01m8g0y7pkjfr4wh_3ff0",
+      "run_id": "branch_01M8J0166JBSJ4FATMQW2MSR7N",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8g0y7pkjfr4wh",
+      "task_id": "docs_01m8hzzhqgmsw65p",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

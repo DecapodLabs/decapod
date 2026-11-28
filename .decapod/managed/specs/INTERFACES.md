@@ -1,3 +1,9 @@
+## `#2007` Reconciled MCP/A2A Documentation, Embedded Agent Docs, and Grok Build Configuration Contracts (`docs/agent/`, `docs/book/`, `tests/doc_alignment.rs`)
+
+- **Embedded agent MCP contract (`docs/agent/mcp.md`, `decapod docs ingest`)**: Documents `decapod mcp serve|schema|config`, `protocolVersion` values `["2025-03-26", "2024-11-05"]`, framing modes `auto`/`jsonl`/`content-length`, `262144`-byte request / `131072`-byte response defaults, all 6 typed tools (`decapod_interop_manifest`, `decapod_interop_negotiate`, `decapod_rules_taxonomy`, `decapod_overlap_classify`, `decapod_envelope_verify`, `decapod_governed_mutate`), all 4 redacted `decapod://` resources (`decapod://manifest`, `decapod://constitution/core/DECAPOD`, `decapod://rules/taxonomy`, `decapod://harness/matrix`), default read-only mode vs. guarded `--allow-mutations`, tamper-evident local handshake `identity_assertions`, and non-authoritative MCP discovery boundaries.
+- **Human book & `llms.txt` discovery contracts (`docs/book/src/concepts/{mcp,interoperability,agent-first}.md`, `docs/book/src/reference/cli.md`, `docs/agent/llms.txt`)**: Adds `BYOA & Interoperability` to `docs/agent/llms.txt` (preserving 1:1 `# Decapod Agent Docs` parity with `api-index.md` and `README.md`), documents `decapod mcp` and `decapod a2a` in `cli.md`, contrasts bounded `decapod a2a card|handoff|serve|send` against a hosted A2A task server, and publishes version-qualified `grok 1.0.77` CLI setup/discovery/trust/disable/remove/rollback guidance with explicit fail-open hook warnings, observed `2025-11-25` protocol handshake mismatch disclosure, and `not_run` live host arm status.
+- **Regression contract (`tests/doc_alignment.rs`)**: `test_mcp_docs_match_current_adapter_boundary` and `test_public_docs_do_not_overclaim_protocol_or_identity_boundaries` enforce live sync with `export_mcp_schema()` and `assets::get_embedded_doc("docs/agent/mcp.md")`, absence of stale pre-MCP/A2A denial copy, and retention of Grok Build, A2A, and identity-boundary disclosures. Runtime code under `src/` is untouched.
+
 ## `#1069` / `#1070` / `#1890` Native readiness observer CLI flags & carrier test interfaces
 - **`tests/acceptance/native_readiness.py` CLI options (`docs/native-readiness-acceptance.md`)**:
   - `--forged-project <PATH>`: verifies non-zero rejection and absence of completion bundle on forged governance claims.
@@ -2830,7 +2836,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91`
+- Repository signal fingerprint: `8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

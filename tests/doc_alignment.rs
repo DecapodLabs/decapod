@@ -90,19 +90,115 @@ fn test_config_schema_alignment() {
 fn test_mcp_docs_match_current_adapter_boundary() {
     let agent_mcp = fs::read_to_string("docs/agent/mcp.md").expect("read agent MCP docs");
     let book_mcp = fs::read_to_string("docs/book/src/concepts/mcp.md").expect("read book MCP docs");
+    let book_interop = fs::read_to_string("docs/book/src/concepts/interoperability.md")
+        .expect("read book interoperability docs");
     let agent_first =
         fs::read_to_string("docs/book/src/concepts/agent-first.md").expect("read agent-first docs");
 
-    for docs in [&agent_mcp, &book_mcp, &agent_first] {
+    // Stale claims that Decapod lacks an MCP server or native MCP/A2A adapters must not return.
+    for (path, content) in [
+        ("docs/agent/mcp.md", &agent_mcp),
+        ("docs/book/src/concepts/mcp.md", &book_mcp),
+        ("docs/book/src/concepts/interoperability.md", &book_interop),
+        ("docs/book/src/concepts/agent-first.md", &agent_first),
+    ] {
         assert!(
-            docs.contains("adapter") || docs.contains("adapter boundary"),
-            "MCP documentation must identify the adapter boundary"
+            !content.contains("does not currently implement an MCP server")
+                && !content.contains("does not itself implement an MCP server")
+                && !content.contains("not native capabilities of the current binary")
+                && !content.contains("not part of the current Decapod binary contract"),
+            "{path} contains stale pre-MCP/A2A denial text"
         );
         assert!(
-            docs.contains("does not") || docs.contains("not part"),
-            "MCP documentation must state the current implementation boundary"
+            content.contains("adapter") || content.contains("adapter boundary"),
+            "{path} must identify the transport adapter boundary"
         );
     }
+
+    // Both agent and book MCP docs must stay aligned with the shipped schema & CLI contract.
+    let shipped_schema = decapod::core::agent_interop::mcp::export_mcp_schema();
+    for (path, content) in [
+        ("docs/agent/mcp.md", &agent_mcp),
+        ("docs/book/src/concepts/mcp.md", &book_mcp),
+    ] {
+        for required in [
+            "decapod mcp serve",
+            "decapod mcp schema",
+            "decapod mcp config",
+            "content-length",
+            "jsonl",
+            "read-only",
+            "--allow-mutations",
+            "decapod validate",
+        ] {
+            assert!(
+                content.contains(required),
+                "{path} must document shipped MCP contract element '{required}'"
+            );
+        }
+        for version in &shipped_schema.supported_protocol_versions {
+            assert!(
+                content.contains(version),
+                "{path} must document supported MCP protocolVersion '{version}'"
+            );
+        }
+        for tool in &shipped_schema.tools {
+            assert!(
+                content.contains(&tool.name),
+                "{path} must document shipped MCP tool '{}'",
+                tool.name
+            );
+        }
+        for resource in &shipped_schema.resources {
+            assert!(
+                content.contains(&resource.uri),
+                "{path} must document shipped MCP resource '{}'",
+                resource.uri
+            );
+        }
+    }
+
+    // Embedded agent MCP documentation must match the checked-in docs/agent/mcp.md file.
+    let embedded_agent_mcp_raw = decapod::core::assets::get_embedded_doc("docs/agent/mcp.md")
+        .expect("docs/agent/mcp.md must be embedded in the binary");
+    let embedded_agent_mcp_json: serde_json::Value = serde_json::from_str(&embedded_agent_mcp_raw)
+        .expect("embedded docs/agent/mcp.md must be valid structured doc JSON");
+    let embedded_agent_mcp = embedded_agent_mcp_json["sections"]["concepts"][0]
+        .as_str()
+        .expect("embedded docs/agent/mcp.md must expose markdown under sections.concepts[0]");
+    assert_eq!(
+        embedded_agent_mcp, agent_mcp,
+        "embedded docs/agent/mcp.md must stay in sync with workspace docs/agent/mcp.md"
+    );
+
+    // Book MCP & interop docs must preserve Grok Build qualification and key distinctions.
+    for required in [
+        "grok 1.0.77",
+        "grok mcp add --scope project decapod -- decapod mcp serve",
+        "grok mcp list",
+        "grok mcp doctor decapod",
+        "grok mcp disable decapod",
+        "grok mcp remove --scope project decapod",
+        ".grok/config.toml",
+        "opt-in project trust",
+        "fail open on hook errors",
+        "ahead of plan-mode gating",
+        "not_run",
+        "hosted A2A task server",
+        "decapod a2a card",
+        "decapod a2a handoff",
+        "decapod a2a serve",
+        "decapod a2a send",
+    ] {
+        assert!(
+            book_mcp.contains(required),
+            "docs/book/src/concepts/mcp.md must document '{required}'"
+        );
+    }
+    assert!(book_interop.contains("decapod mcp serve|schema|config"));
+    assert!(book_interop.contains("decapod a2a card|handoff|serve|send"));
+    assert!(book_interop.contains("hosted A2A task server"));
+    assert!(book_interop.contains("Cooperative host hooks"));
 
     assert!(agent_mcp.contains("tamper-evident"));
     assert!(agent_mcp.contains("does not authenticate a model provider"));
@@ -117,6 +213,7 @@ fn test_public_docs_do_not_overclaim_protocol_or_identity_boundaries() {
         "docs/agent/mcp.md",
         "docs/book/src/concepts/agent-first.md",
         "docs/book/src/concepts/mcp.md",
+        "docs/book/src/concepts/interoperability.md",
         "docs/book/src/mental-model.md",
     ];
 
@@ -134,11 +231,11 @@ fn test_public_docs_do_not_overclaim_protocol_or_identity_boundaries() {
     for issue in [870, 871, 872, 873, 874, 876] {
         assert!(
             agent_mcp.contains(&format!("github.com/DecapodLabs/decapod/issues/{issue}")),
-            "agent MCP documentation must link future boundary issue #{issue}"
+            "agent MCP documentation must link boundary issue #{issue}"
         );
     }
     assert!(agent_mcp.contains("does not authenticate a model provider"));
-    assert!(agent_mcp.contains("does not currently implement an MCP server"));
+    assert!(agent_mcp.contains("does not** prove full code delivery"));
 }
 
 #[test]

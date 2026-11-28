@@ -42,8 +42,8 @@ An incorrect specification surfaces a misunderstanding before publication. A sta
 ### 3. Aptitude & Federated Knowledge
 Agents can preserve learned repository conventions and procedural observations across sessions using `decapod data aptitude` and `decapod data federation`, while task custody and unresolved obligations persist in `todo` and `.decapod/governance.json`.
 
-### 4. Structured RPC and Adapter Boundaries (MCP)
-Decapod exposes a CLI and a Decapod-specific structured RPC interface (`decapod rpc --op <op>`). It reserves an adapter boundary for the **Model Context Protocol (MCP)** so future adapters can expose repository operations over MCP; the current binary does not itself implement an MCP server (see [Model Context Protocol (MCP)](mcp.md) and [BYOA & Interoperability](interoperability.md)).
+### 4. Structured RPC and Bounded Protocol Adapters (MCP & A2A)
+Decapod exposes a CLI, a Decapod-specific structured RPC interface (`decapod rpc --op <op>`), a bounded daemonless stdio **Model Context Protocol (MCP)** adapter (`decapod mcp serve|schema|config`, read-only by default with separately guarded `--allow-mutations`), and a bounded **A2A** Agent Card, handoff validator, and opt-in loopback HTTP adapter (`decapod a2a card|handoff|serve|send`). These remain narrow transport adapter boundaries over the local governance kernel: adapter discovery never proves code delivery, never imports remote authority, and never replaces `decapod validate` (see [Model Context Protocol (MCP)](mcp.md) and [BYOA & Interoperability](interoperability.md)).
 
 ## Decision-Time Negative Cases
 

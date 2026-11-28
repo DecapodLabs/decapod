@@ -1,3 +1,9 @@
+## Interoperability Documentation Alignment & Embedded Agent Doc Packaging (`#2007`)
+
+- **Embedded agent docs compilation (`docs/agent/mcp.md`, `assets/build/compress_constitution.rs`, `src/decapod/core/assets.rs`)**: Updating `docs/agent/mcp.md` automatically refreshes the compressed binary-embedded documentation served by `decapod docs ingest` and `decapod docs show docs/agent/mcp.md`, verified directly against `assets::get_embedded_doc("docs/agent/mcp.md")` in `tests/doc_alignment.rs`.
+- **Book & CLI reference alignment (`docs/book/src/concepts/{mcp,interoperability,agent-first}.md`, `docs/book/src/reference/cli.md`, `docs/agent/llms.txt`)**: Grounded directly in `src/decapod/cli.rs` (`McpCommand`, `A2aCommand`, `HarnessCommand`), `src/decapod/core/agent_interop/mcp.rs` (`SUPPORTED_MCP_PROTOCOL_VERSIONS`, `mcp_tools`, `mcp_resources`, `McpServer::handle_tools_call`, `McpServer::handle_resources_read`), `src/decapod/core/agent_interop/a2a.rs`, and `src/decapod/core/agent_interop/registry.rs`, preserving separation between local protocol conformance, live vendor-host activation, cooperative host hooks, and kernel/OS/forge enforcement without altering any runtime Rust code under `src/`.
+- **Schema-backed doc-drift regression (`tests/doc_alignment.rs`)**: Imports `decapod::core::agent_interop::mcp::export_mcp_schema()` and `decapod::core::assets::get_embedded_doc` to assert live synchronization between source-defined protocol revisions, tools, resources, embedded agent docs, and public book guidance (including version-qualified `grok 1.0.77` setup and fail-open hook disclosures).
+
 ## PR readiness A–H acceptance controls, anti-forgery path enforcement, and GitHub carrier simulation (`#1069`, `#1070`, `#1890`)
 - **Opt-in A–H observer harness (`tests/acceptance/native_readiness.py`, `docs/native-readiness-acceptance.md`)**: Preserves default `publication_ready = true` checks in `passed(...)` while supporting `--local-git-target` (`scope == "repository_local_git_readiness"`, `readiness.ready = true`, `publication_ready = false`), clean early non-zero stderr rejection capture in `invoke(...)`, and optional A–H negative control verifiers (`--forged-project`, `--unavailable-external-project` confirming absent `observations.json` / zero local fallback, and `--target-moved-root` invoking `todo done --validated`).
 - **Forge-resistant `observed_path` integration check (`tests/consumer_readiness.rs`)**: Exercises `required_observed_path_rejects_forged_trajectory_and_unobserved_remote_carrier` with accepted `observed_path.required = true`, committed forged `sections.trajectory.checks` / `sections.observed_path`, and `host.unobserved_execution = true`, asserting `report.ready == false` (`OBSERVED_PATH_NOT_PROVEN`) and no published `completion/native-readiness-receipt.json`.
@@ -2285,7 +2291,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6786be2cf4e68e67a27aeced4bb83f2f7d4c391cce4a7f8e9698f37398625a91`
+- Repository signal fingerprint: `8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
