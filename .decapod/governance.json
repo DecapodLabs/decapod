@@ -906,6 +906,15 @@
         "tests/contract_conformance.rs",
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "chk-2007-docs-interop-v2",
+      "summary": "Refresh spec reviews against final tests/doc_alignment.rs and seal #2007 publication material",
+      "input_digest": "sha256:4441e627e014f5b2d022bc9cdb7398626ac4b5ce25dd70170d9233fc7f93eda0",
+      "proof_refs": [
+        "tests/contract_conformance.rs",
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
@@ -954,22 +963,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2007 embedded agent doc packaging, book/CLI reference alignment, and schema-backed doc_alignment regression checks with zero src/ mutations",
-          "reviewed_code_fingerprint": "71f90379394a7953e9a7c4f7423e4ade6dbc99c52d75e3871e083de50a5e1cc8",
+          "reason": "Re-verified #2007 embedded agent doc packaging, book/CLI reference alignment, and schema-backed doc_alignment regression checks against final tests/doc_alignment.rs",
+          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
           "spec_material_hash": "0aa84a8762d158e8da927552c281da466b83e3cc254b8548e75e0902161dfcfd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2007 docs/agent/mcp.md, docs/book/src/concepts/{mcp,interoperability,agent-first}.md, docs/book/src/reference/cli.md, docs/agent/llms.txt, and grok 1.0.77 qualification contracts",
-          "reviewed_code_fingerprint": "71f90379394a7953e9a7c4f7423e4ade6dbc99c52d75e3871e083de50a5e1cc8",
+          "reason": "Re-verified #2007 docs/agent/mcp.md, docs/book/src/concepts/{mcp,interoperability,agent-first}.md, docs/book/src/reference/cli.md, docs/agent/llms.txt, and grok 1.0.77 qualification contracts against final tests/doc_alignment.rs",
+          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
           "spec_material_hash": "35fccee2a924bd8876e2c8b170f193d3d346f23431b862dec0df8888b7c309bb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security code or authority changes; #2007 docs preserve default read-only MCP transport, --allow-mutations custody gates, non-authoritative MCP/A2A boundaries, opt-in Grok project trust, and fail-open hook disclosures",
-          "reviewed_code_fingerprint": "71f90379394a7953e9a7c4f7423e4ade6dbc99c52d75e3871e083de50a5e1cc8",
+          "reviewed_code_fingerprint": "8fed6e98c2e99d8ec4a4e349c4142356a930160c97449ea94108ce1a01b72ca1",
           "spec_material_hash": "f8c11cb159306f16563b40338fd4253eb338c87860127e9b9291f708770f3d98"
         }
       ],
@@ -981,7 +990,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795900772Z"
+      "updated_at": "1795901166Z"
     },
     "trajectory": {
       "active_boundaries": [
