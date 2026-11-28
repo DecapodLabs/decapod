@@ -1,3 +1,13 @@
+## `#1069` / `#1070` / `#1890` Native readiness observer CLI flags & carrier test interfaces
+- **`tests/acceptance/native_readiness.py` CLI options (`docs/native-readiness-acceptance.md`)**:
+  - `--forged-project <PATH>`: verifies non-zero rejection and absence of completion bundle on forged governance claims.
+  - `--unavailable-external-project <PATH>`: verifies non-zero rejection and absence of external `observations.json` when remote CI is unavailable without local fallback.
+  - `--target-moved-root <PATH> --target-moved-task-id <ID> --target-moved-commit <SHA>`: verifies `decapod todo done --validated --commit <SHA>` rejects stale historical readiness after accepted-target movement.
+  - `--local-git-target`: verifies `canonical_local_target = true` local-git acceptance (`scope = "repository_local_git_readiness"`, `readiness.ready = true`, `readiness.proof_ready = true`, `publication_ready = false`).
+- **Snapshot module & integration interfaces (`src/decapod/core/validation_runtime/snapshot/source_import.rs`, `tests/consumer_readiness.rs`)**:
+  - `source_import::job_name` widened to `pub(super)` so `automatic_tests` derives canonical GitHub Actions job display names directly from reviewed workflow mappings.
+  - `tests/consumer_readiness.rs::required_observed_path_rejects_forged_trajectory_and_unobserved_remote_carrier` covers `observed_path.required = true` rejection of forged `trajectory.checks` and `sections.observed_path`.
+
 ## `#1277` / `#880` TypeScript N-API cancellation, CLI fallback parity & Wave 8 pilot artifacts (`bindings/typescript/`, `docs/research/host-outcome-pilot/`)
 
 - **`DecapodClient::evalPrompt` (`bindings/typescript/src/index.ts`)**: Both `native_napi` and `cli_process` carriers now return identical `EvalPromptResult` (`allowed: false`, `status: "block"`, `findings`, `action`) when given injection/exfiltration prompts, verified by `bindings/typescript/test/client.test.ts` (`8/8` pass) and `packages/pi-decapod/test/pi_extension.test.ts` (`5/5` pass), alongside `npm run bench` (`evalPrompt` `0.005ms` vs `9.733ms` = `1946.6x`; `rpc(schema.get)` `0.142ms` vs `8.645ms` = `60.9x`).
@@ -2820,7 +2830,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1`
+- Repository signal fingerprint: `1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a2d7266db2c63fea15f86c2de75a84f2cb55e8f3",
+    "accepted_commit": "3ff06b1819e4b493b04a653f3e02dffe427bdb6a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -872,78 +872,50 @@
     }
   },
   "change": {
-    "id": "pr_1120_1735_v01694",
-    "base_commit": "a2d7266db2c63fea15f86c2de75a84f2cb55e8f3",
+    "id": "pr-1069-readiness-ah",
+    "base_commit": "3ff06b1819e4b493b04a653f3e02dffe427bdb6a",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:cloud-dactyl-mcp-parity": {
-      "statement": "Cloud repositories run MCP/A2A/Integration discovery without creating decapod.db, fail closed on unsupported non-todo store mutations via cloud_parity_matrix, remove raw PRAGMA formatting in legacy recovery, and prove DactylTodoStore HTTP CAS/event parity",
-      "falsifier": "Cloud MCP/Integration creates decapod.db, decapod_governed_mutate admits store.upsert/store.query under backend=cloud, or DactylTodoStore concurrent claims yield multiple winners or drop events",
+    "pr-readiness-ah-carrier": {
+      "statement": "Official v0.169.4 native_readiness.py A-H controls pass on clean/failing/forged/unavailable-external/moved-target consumer fixtures, GHA automatic carrier rejects missing/skipped/cancelled/skipped-upload/mismatched-SHA faults without Buildkite fallback, and required observed_path rejects forged trajectory and unobserved remote carriers.",
+      "falsifier": "Any A-H control passes unexpectedly, GHA automatic carrier permits missing shard/skipped/cancelled/skipped-upload/mismatched-SHA runs or calls Buildkite, or required observed_path admits forged trajectory checks.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/cloud_parity_matrix.rs",
-        "tests/cloud_cli_boundary.rs",
-        "tests/cloud_dactyl_boundary.rs"
+        "docs/native-readiness-acceptance.md",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "tests/acceptance/native_readiness.py",
+        "tests/consumer_readiness.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1120-1735-v01694",
-      "summary": "Rebase #1120/#1221/#1110/#1735 cleanly onto origin/master@a2d7266db under v0.169.4",
-      "input_digest": "sha256:c3b0e964eab91f1f61b5b570f49a6b2dc40e7bc8882c635c4bda854ed7e6fb04"
-    },
-    {
-      "id": "chk-1120-1735-v01694-clean",
-      "summary": "Restore 11 PR #1987 Hop 1 files from origin/master and refresh specs (#1120, #1221, #1110, #1735)",
-      "input_digest": "sha256:bc630c48c7570abd09c2dbbde55079924c10a16f93eaa1ca0369adab67c894d2"
-    },
-    {
-      "id": "test_01m8fpx21aa2r0nd",
-      "summary": "Rebase #1120/#1221/#1110/#1735 onto origin/master@b04913596 cleanly",
-      "input_digest": "sha256:abd211f04651d064b9c22a37e21dacc1043997ebee77724bc4b9a29521d34676"
-    },
-    {
-      "id": "rebase-170efc04a-wt2",
-      "summary": "Rebase #1120/#1221/#1110/#1735 onto origin/master@170efc04a",
-      "input_digest": "sha256:6fa9fd24cc46cf51992b8913a646d93bafa44fe17798bbb6cf642894949dac22"
-    },
-    {
-      "id": "refresh-01695-wt2",
-      "summary": "Refresh release-bound entrypoints, Dockerfile, and specs for official Decapod v0.169.5 (#1120, #1221, #1110, #1735)",
-      "input_digest": "sha256:ee71c6aff4d77399f0ad0fcd5ed930d67e67016b4cdff28aca9857b12b223dc1"
-    },
-    {
-      "id": "final-01695-wt2",
-      "summary": "Refresh Dockerfile.decapod and .manifest.json to official Decapod v0.169.5 (#1120, #1221, #1110, #1735)",
-      "input_digest": "sha256:a87967909c8a2e18bfa98213078a0db928fd0df3a5bca9cd8806031d6f7aac29"
-    },
-    {
-      "id": "rebase-0eaf14d7c-wt2",
-      "summary": "Rebase #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 (Merge-Train #11)",
-      "input_digest": "sha256:1fa450efaeba66b165ad317764fb186eb96894c543aac9091f4fc8efa1dd1744"
+      "id": "cp-1069-3ff06b18-clean",
+      "summary": "Rebased A-H native_readiness acceptance, GHA automatic carrier fault tests, observed_path anti-forgery test, and living specs onto origin/master@3ff06b1819e4",
+      "input_digest": "sha256:f7ce6173cb64c82addcde818527a162a249b53f9d742f75c9bc4b4cbf6fe12b0"
     }
   ],
   "intents": {
-    "intent:branch_01M8FQ_1120": {
+    "intent:branch_01m8g0y7pkjfr4wh_3ff0": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Isolated worktree; zero decapod.db fallback under backend=cloud"
+        "Zero Buildkite reliance; zero redundant local cargo test; keep #1069/#1070/#1398/#1399/#1052/#1890 open post-merge; hold push & PR until dual Phase-1 audit + coordinator greenlight"
       ],
       "constraints": [
-        "docs/architecture/agent-interop-adr.md,src/decapod/core/{cloud_parity_matrix,legacy_todo_recovery,agent_interop/mcp}.rs,src/decapod/lib.rs,tests/{cloud_cli_boundary,cloud_dactyl_boundary}.rs"
+        "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
       ],
       "created_sequence": 1,
-      "id": "intent:branch_01M8FQ_1120",
+      "id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Close Cloud MCP/Dactyl parity, legacy PRAGMA removal, and #1735 ADR contracts",
-      "refined_intent": "Rebased onto origin/master@a2d7266db with v0.169.4 governance/specs",
+      "raw_intent": "Verify PR readiness A-H acceptance against official decapod v0.169.4 and harden GHA automatic carrier & observed_path anti-forgery coverage (#1069/#1070/#1398/#1399/#1052/#1890)",
+      "refined_intent": "Rebase PR candidate onto origin/master@3ff06b1819e4b493b04a653f3e02dffe427bdb6a under official v0.169.5, preserve all #1997-#2015 code & living specs, pass cargo fmt + clippy -D warnings + pre-build validation + checkpoint verification",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -956,88 +928,83 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Close Cloud MCP/Integration Dactyl parity boundaries, parameterize legacy recovery PRAGMA, and update #1735 ADR contracts",
+      "intent": "Harden tests/acceptance/native_readiness.py with A-H negative controls and --local-git-target, verify GHA automatic carrier fault rejection (missing shard, skipped/cancelled jobs, skipped upload step, mismatched head SHA) without Buildkite fallback, and prove required observed_path rejects forged trajectory checks and unobserved remote carriers.",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebased #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 preserving #1997-#2014 code and specs; verified clippy --all-targets --all-features -D warnings.",
-          "reviewed_code_fingerprint": "4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1",
-          "spec_material_hash": "13eec151fdb2426493bab69c5b2f22f78a36c024f9e5eb41f80c1d0c1e886274"
+          "reason": "Updated ARCHITECTURE.md documenting A-H observer harness, observed_path anti-forgery test, and GHA automatic carrier fault fixtures while preserving all #1997-#2015 specs.",
+          "reviewed_code_fingerprint": "1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50",
+          "spec_material_hash": "3fde12be9d91a1df87395694acc5f8cceec0eb67fb85b3b6bc4375104d0ad800"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebased #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 preserving #1997-#2014 code and specs; verified clippy --all-targets --all-features -D warnings.",
-          "reviewed_code_fingerprint": "4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1",
-          "spec_material_hash": "36c451c65e31f5802851f57e4c35bd3381c36d4e4da40c83ddb07506f49bb0bc"
+          "reason": "Updated INTERFACES.md documenting native_readiness.py A-H CLI flags and source_import::job_name pub(super) visibility while preserving all #1997-#2015 specs.",
+          "reviewed_code_fingerprint": "1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50",
+          "spec_material_hash": "fedc54c2a7b4193f7bac4055f718706bbec4250fd4be0b1b5835e8bdbd9f4f30"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebased #1120/#1221/#1110/#1735 cleanly onto origin/master@0eaf14d7c0d5 preserving #1997-#2014 code and specs; verified clippy --all-targets --all-features -D warnings.",
-          "reviewed_code_fingerprint": "4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1",
+          "reason": "No change to security policy or workspace isolation boundaries; negative controls only strengthen custody and anti-forgery checks.",
+          "reviewed_code_fingerprint": "1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50",
           "spec_material_hash": "f8c11cb159306f16563b40338fd4253eb338c87860127e9b9291f708770f3d98"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Cloud MCP/Integration Dactyl parity, PRAGMA removal, and ADR contracts (#1120, #1221, #1110, #1735)",
+      "title": "PR Readiness A-H Acceptance, GHA Automatic Carrier, and Observed-Path Verification (#1069/#1070/#1398/#1890)",
       "todo_ids": [
-        "test_01m8fpx21aa2r0nd"
+        "cicd_01m8g0y7pkjfr4wh"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795893488Z"
+      "updated_at": "1795895754Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Isolated worktree; zero decapod.db fallback under backend=cloud"
+        "Zero Buildkite reliance; zero redundant local cargo test; keep #1069/#1070/#1398/#1399/#1052/#1890 open post-merge; hold push & PR until dual Phase-1 audit + coordinator greenlight"
       ],
-      "artifact_hash": "sha256:006792af2f5cd29f378ab9be1093a584bc356ba7625b2358bfe91513d8ceace3",
+      "artifact_hash": "sha256:c8d95eab460826784b4b4e90e37d4cc6b9ef246d3cb25096cd613df67a9f94ad",
       "checks": [
         {
-          "name": "agent_interop_conformance_11_of_11",
+          "name": "cargo_clippy_all_targets_all_features",
           "status": "passed"
         },
         {
-          "name": "cloud_cli_boundary_5_of_5",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "cloud_dactyl_boundary_2_of_2",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_parity_matrix_2_of_2",
-          "status": "passed"
-        },
-        {
-          "name": "fmt_clippy",
+          "name": "v0_169_4_native_readiness_ah",
           "status": "passed"
         }
       ],
+      "current_phase": "rebased-3ff06b1819e4",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:branch_01M8FQ_1120",
+            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:branch_01M8FQ_1120",
+            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8FQ_1120",
+            "detail": "trajectory:branch_01m8g0y7pkjfr4wh_3ff0",
             "event_id": "event:4",
-            "intent_id": "intent:branch_01M8FQ_1120",
+            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1046,30 +1013,37 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8FQ_1120": {
+          "branch_01m8g0y7pkjfr4wh_3ff0": {
             "evidence_only": true,
-            "id": "branch_01M8FQ_1120",
-            "intent_id": "intent:branch_01M8FQ_1120",
+            "id": "branch_01m8g0y7pkjfr4wh_3ff0",
+            "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "rebased-3ff06b1819e4",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/architecture/agent-interop-adr.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "src/decapod/core/cloud_parity_matrix.rs",
-                  "src/decapod/core/legacy_todo_recovery.rs",
-                  "tests/cloud_dactyl_boundary.rs"
+                  "tests/acceptance/native_readiness.py",
+                  "docs/native-readiness-acceptance.md",
+                  "tests/consumer_readiness.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+                  "tests/acceptance/native_readiness.py",
+                  "docs/native-readiness-acceptance.md",
+                  "tests/consumer_readiness.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Live decapod v0.169.4 native_readiness.py A-H passed on clean/failing/forged/unavailable-external/moved-target consumer fixtures; rebased cleanly onto origin/master@3ff06b1819e4b493b04a653f3e02dffe427bdb6a under official v0.169.5 with clippy -D warnings = 0"
                 ],
                 "proof_refs": [
-                  "agent_interop_conformance_11_of_11",
-                  "cloud_cli_boundary_5_of_5",
-                  "cloud_dactyl_boundary_2_of_2",
-                  "cloud_parity_matrix_2_of_2",
-                  "fmt_clippy"
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets_all_features",
+                  "v0_169_4_native_readiness_ah"
                 ],
                 "scope": [
-                  "docs/architecture/agent-interop-adr.md,src/decapod/core/{cloud_parity_matrix,legacy_todo_recovery,agent_interop/mcp}.rs,src/decapod/lib.rs,tests/{cloud_cli_boundary,cloud_dactyl_boundary}.rs"
+                  "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1079,23 +1053,34 @@
         }
       },
       "declared_commands": [],
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:branch_01M8FQ_1120",
+      "evidence": [
+        "Live decapod v0.169.4 native_readiness.py A-H passed on clean/failing/forged/unavailable-external/moved-target consumer fixtures; rebased cleanly onto origin/master@3ff06b1819e4b493b04a653f3e02dffe427bdb6a under official v0.169.5 with clippy -D warnings = 0"
+      ],
+      "inspected_files": [
+        "docs/native-readiness-acceptance.md",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "tests/acceptance/native_readiness.py",
+        "tests/consumer_readiness.rs"
+      ],
+      "intent_id": "intent:branch_01m8g0y7pkjfr4wh_3ff0",
       "modified_files": [
-        "docs/architecture/agent-interop-adr.md",
-        "src/decapod/core/agent_interop/mcp.rs",
-        "src/decapod/core/cloud_parity_matrix.rs",
-        "src/decapod/core/legacy_todo_recovery.rs",
-        "tests/cloud_dactyl_boundary.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/native-readiness-acceptance.md",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "tests/acceptance/native_readiness.py",
+        "tests/consumer_readiness.rs"
       ],
       "repo_scope": [
-        "docs/architecture/agent-interop-adr.md,src/decapod/core/{cloud_parity_matrix,legacy_todo_recovery,agent_interop/mcp}.rs,src/decapod/lib.rs,tests/{cloud_cli_boundary,cloud_dactyl_boundary}.rs"
+        "tests/acceptance/native_readiness.py, docs/native-readiness-acceptance.md, tests/consumer_readiness.rs, src/decapod/core/validation_runtime/snapshot/source_import.rs, src/decapod/core/validation_runtime/snapshot/automatic_tests.rs, .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md"
       ],
-      "run_id": "branch_01M8FQ_1120",
+      "run_id": "branch_01m8g0y7pkjfr4wh_3ff0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m8fpx21aa2r0nd",
+      "task_id": "cicd_01m8g0y7pkjfr4wh",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

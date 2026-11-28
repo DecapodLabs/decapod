@@ -1,3 +1,9 @@
+## PR readiness A–H negative controls, forged-path refusal, and GitHub Actions carrier custody tests (`#1069`, `#1070`, `#1398`, `#1399`, `#1052`, `#1890`)
+Extends released-CLI acceptance and automatic snapshot carrier verification without weakening existing publication or observed-path boundaries:
+- **Released-CLI A–H native acceptance controls (`#1069`, `tests/acceptance/native_readiness.py`, `docs/native-readiness-acceptance.md`)**: Adds explicit opt-in `--forged-project`, `--unavailable-external-project`, `--target-moved-root` (`--target-moved-task-id`, `--target-moved-commit`), and `--local-git-target` controls while keeping full-publication `publication_ready = true` mandatory by default, plus bounded stderr rejection handling in `invoke` when pre-validation gates fail before emitting JSON. Verified live against official `Decapod v0.169.4` across `failed_native`, `dirty_candidate`, `forged_outcome`, `unavailable_external_carrier`, and `moved_accepted_target` (including pre-validated `VALIDATION_HISTORY` target-movement refusal).
+- **Required observed-path anti-forgery parity (`#1070`, `#1767`, `tests/consumer_readiness.rs`)**: Adds `required_observed_path_rejects_forged_trajectory_and_unobserved_remote_carrier` proving that self-reported `trajectory.checks`, `proof_refs`, and `sections.observed_path` entries in `.decapod/governance.json` never satisfy `observed_path.required = true` (`OBSERVED_PATH_NOT_PROVEN`) when `host.unobserved_execution = true`.
+- **Automatic GitHub Actions carrier custody coverage (`#1890`, `src/decapod/core/validation_runtime/snapshot/source_import.rs`, `src/decapod/core/validation_runtime/snapshot/automatic_tests.rs`)**: Adds `GithubFault` and `Scenario::GithubCarrier(GithubFault)` coverage in `automatic_tests` verifying fail-closed rejection of omitted matrix shards (`Tests (core 1/3)`), skipped jobs (`Lint (fmt)`), cancelled jobs (`Commit Lint`), skipped custody upload steps (`source::custody::UPLOAD_STEP_NAME`), and mismatched workflow `head_sha` runs without fallback to Buildkite (`#1052`, `#1398`, `#1399` tracked honestly alongside open Hop 2/workflow blockers).
+
 ## TypeScript N-API cancellation & CLI fallback parity plus Wave 8 governed host activation (`#1277`, `#880`)
 
 Closes remaining `decapod-napi` cancellation/fallback-parity gaps and records unassisted `codex` and `antigravity` governed activation outcomes without obscuring external auth/registry boundaries:
@@ -1576,7 +1582,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1`
+- Repository signal fingerprint: `1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,8 @@
+## PR readiness A–H acceptance controls, anti-forgery path enforcement, and GitHub carrier simulation (`#1069`, `#1070`, `#1890`)
+- **Opt-in A–H observer harness (`tests/acceptance/native_readiness.py`, `docs/native-readiness-acceptance.md`)**: Preserves default `publication_ready = true` checks in `passed(...)` while supporting `--local-git-target` (`scope == "repository_local_git_readiness"`, `readiness.ready = true`, `publication_ready = false`), clean early non-zero stderr rejection capture in `invoke(...)`, and optional A–H negative control verifiers (`--forged-project`, `--unavailable-external-project` confirming absent `observations.json` / zero local fallback, and `--target-moved-root` invoking `todo done --validated`).
+- **Forge-resistant `observed_path` integration check (`tests/consumer_readiness.rs`)**: Exercises `required_observed_path_rejects_forged_trajectory_and_unobserved_remote_carrier` with accepted `observed_path.required = true`, committed forged `sections.trajectory.checks` / `sections.observed_path`, and `host.unobserved_execution = true`, asserting `report.ready == false` (`OBSERVED_PATH_NOT_PROVEN`) and no published `completion/native-readiness-receipt.json`.
+- **Automatic `GithubCarrier` fixture harness (`src/decapod/core/validation_runtime/snapshot/{source_import.rs,automatic_tests.rs}`)**: Exposes `source_import::job_name` as `pub(super)` and extends `FixtureRunner::github_get` + `Fixture::new` with `GithubFault` variants (`MissingShard`, `SkippedJob`, `CancelledJob`, `SkippedUploadStep`, `MismatchedHeadRun`) and mock `/actions/workflows`, `/runs`, `/attempts/1/jobs`, and `/artifacts` endpoints exercised by `automatic_github_actions_rejects_missing_shard_skipped_cancelled_and_skipped_upload` and `automatic_github_actions_rejects_mismatched_head_run_and_never_uses_buildkite`.
+
 ## Native N-API `AbortSignal::on_abort`, `evalPrompt` parity & Wave 8 pilot observations (`#1277`, `#880`)
 
 - **Cooperative N-API cancellation seam (`bindings/typescript/native/src/lib.rs::execute_rpc_async`)**: Registers `sig.on_abort(...)` on `napi::bindgen_prelude::AbortSignal` to flip the per-invocation `Arc<AtomicBool>` (`CANCELLED`) passed to `AsyncTask::with_optional_signal`, enabling cooperative in-flight abort without global mutable state or process termination.
@@ -2280,7 +2285,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4622ef755364d21e7ddc9c018fca0ab617cab0cf5e4f88a43cc126e2ae738ed1`
+- Repository signal fingerprint: `1abca64f2c5e384c3176dd8185e26283b00802348312571ef58fe0720ef95c50`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (287 files), `tests/` (299 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
