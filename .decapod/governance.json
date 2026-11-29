@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d498cdae6c33afd6b0b57790a8748b79b1a15749",
+    "accepted_commit": "6fc80eae90d8f1b843c3940a165b85ef55930fae",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -872,29 +872,19 @@
     }
   },
   "change": {
-    "id": "change_01M8KDFP62GC1JYN50WDFGG0HX",
-    "base_commit": "d498cdae6c33afd6b0b57790a8748b79b1a15749",
+    "id": "change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
+    "base_commit": "6fc80eae90d8f1b843c3940a165b85ef55930fae",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "round2-epistemic-causal-continuity-benchmark": {
-      "statement": "Round 2 consolidation of #2023, #2024, #2025, and #2010 acceptance 5 passes fmt, clippy, the four issue suites, integration_sharding_policy, doc_alignment, docs drift, and checkpoint history.",
-      "falsifier": "Any failing suite, clippy warning, docs drift, em-dash or legacy namespace regression, or checkpoint finding falsifies this claim.",
-      "status": "supported",
-      "proof_refs": [
-        "cargo test --test epistemic_claims_2023 --test causal_attribution_2024 --test question_continuity_2025 --test counterexample_admission_2010 --test integration_sharding_policy --test doc_alignment"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "round2-consolidation",
-      "summary": "Consolidate Round 2 tracks #2023, #2024, #2025, and #2010 acceptance 5 with living spec updates",
-      "input_digest": "sha256:0a1fdd8abd9d29cc43f06b9811ed3a0fb5b46c90e968e00850920cb5e7bd5d8d"
+      "id": "cp-v0170-gha-qualification",
+      "summary": "Refresh v0.170.0 entrypoints/manifest and reconcile living specs for live GHA-only OfficialCli qualification (#1069, #1070, #1398, #1573, #1890)",
+      "input_digest": "sha256:0825f5eb49230b4424a493e0088fcac56ef1552de85ffa7daba0981c2a97d113"
     }
   ],
   "intents": {
-    "intent:change_01M8KDFP62GC1JYN50WDFGG0HX": {
+    "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -904,83 +894,51 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8KDFP62GC1JYN50WDFGG0HX",
+      "id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Round 2 consolidation: merge #2023 #2024 #2025 #2010-acceptance-5 tracks into one PR",
-      "refined_intent": "Round 2 consolidation: merge #2023 #2024 #2025 #2010-acceptance-5 tracks into one PR",
+      "raw_intent": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
+      "refined_intent": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Round 2 consolidation: merge #2023 #2024 #2025 #2010-acceptance-5 tracks into one PR",
-      "phases": [],
+      "constraints": {},
+      "intent": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document epistemic claims, causal attribution, question continuity, and held-out counterexample benchmark modules.",
-          "reviewed_code_fingerprint": "201a4c0350512470cd76bfd2e40ee8f9b94153e5c5b0c90e47ff698f954d313b",
-          "spec_material_hash": "48632c92ff9d0b8379296f34fc26b2dfb06bb5c29529f3053d01ce51f2478957"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document library interfaces for epistemic_claims, causal_attribution, question_continuity, and counterexample benchmark.",
-          "reviewed_code_fingerprint": "201a4c0350512470cd76bfd2e40ee8f9b94153e5c5b0c90e47ff698f954d313b",
-          "spec_material_hash": "a939d82eb4be2524e2aa2a0a467ead8845ab309cf2fee24de7e3bc747918d56c"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Document calibrated-claim, causal-honesty, continuity, and benchmark non-authorization boundaries.",
-          "reviewed_code_fingerprint": "201a4c0350512470cd76bfd2e40ee8f9b94153e5c5b0c90e47ff698f954d313b",
-          "spec_material_hash": "194c1bede6e327e5d905972a6dfe3c7fe523e482eab1f9cba6c1a878f1ed9cef"
-        }
-      ],
       "state": "DRAFT",
-      "stop_conditions": [],
-      "title": "Round 2 consolidation: merge #2023 #2024 #2025 #2010-acceptance-5 tracks into one PR",
+      "title": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
       "todo_ids": [
-        "code_01m8kdbpf5cbrv5h"
+        "code_01m8kj7743bhs03f"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1795948634Z"
+      "updated_at": "1795953026Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d37100c710f6e78f7e61852130fcc42940acd18b43fde804c7c98a647ed6585c",
+      "artifact_hash": "sha256:6c39872ebb25cbbec2a5ed0e98b4ed354e8c661d309fc09df077123ecff52339",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8KDFP62GC1JYN50WDFGG0HX",
+            "intent_id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8KDFP62GC1JYN50WDFGG0HX",
+            "intent_id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
             "kind": "refined",
             "sequence": 3
           }
@@ -994,7 +952,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8KDFP62GC1JYN50WDFGG0HX",
+      "intent_id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1002,10 +960,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8KDFPAVGBSP79G9QHEPSEBM",
+      "run_id": "branch_01M8KJ8S095J9HGS5SAQNXVXDG",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8kdbpf5cbrv5h",
+      "task_id": "code_01m8kj7743bhs03f",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
