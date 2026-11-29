@@ -898,6 +898,11 @@
       "id": "cp-v0170-claim-ready",
       "summary": "Add falsifiable claim for live v0.170.0 GHA-only publication readiness qualification",
       "input_digest": "sha256:a5941701d8e83421a1b9806f3541db3e8fc05008c37cfd33def4bab95ce519e8"
+    },
+    {
+      "id": "cp-v0170-reconcile-sources-digest",
+      "summary": "Reconcile reviewed_sources_digest for v0.170.0 Cargo.toml/Cargo.lock/Dockerfile.decapod bump",
+      "input_digest": "sha256:364d308c8cf02ebffb3e14875744efcb836bcc5a959da7c0ca1086fa05ef5af8"
     }
   ],
   "intents": {
