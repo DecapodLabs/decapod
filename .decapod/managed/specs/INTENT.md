@@ -1611,7 +1611,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
+- Repository signal fingerprint: `3108b9c438a6122cea43c6e2828dc1aa31d324190bb89acf5c1016912c40292e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1635,6 +1635,12 @@ When a governed operation fails due to multiple simultaneous unmet requirements 
 ## Bounded Executable Counterexample Verification Contract (#2010)
 
 - **Falsifiable behavior admission (`src/decapod/core/counterexample.rs`, `src/decapod/core/validation_runtime.rs`, `tests/counterexample_admission_2010.rs`, `docs/counterexample-verification.md`)**: Adds the versioned (`1.0.0`) optional producer/consumer contract for bounded executable counterexamples against explicitly accepted behavior requirements without introducing a new agent runtime, daemon, database, or cloud dependency. Distinguishes `confirmed_regression`, `preexisting`, `invalid_reproducer`, `inconclusive`, `environment_dependent`, and `unverified_hypothesis`, enforces Ed25519 runner signature + exact repository/worktree/tenant/task/plan/lease/candidate/base/requirement/policy binding + replay detection, emits bounded developer findings and offline SARIF `2.1.0` logs, keeps diagnostic output informational until required by accepted policy while preserving original proof plans, and reports missing measured sandbox/VM/container containment honestly as `unsupported/not_run` (rejecting POSIX rlimits alone). Acceptance `#5` (held-out benchmark before shipping an optional producer integration) remains open (`#2010` stays open post-merge).
+
+## Cloud Workspace Publication Parity, Counterexample RPC & Compound Recovery CLI Closure (`#1886`, `#2010`, `#2011`)
+
+- **Cloud `workspace publish` & RPC dispatch parity (`#1886`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `tests/cloud_workspace_validation_1886.rs`)**: Admits `WorkspaceCommand::Publish` and RPC `workspace.publish` through `is_cloud_file_only_command` so Cloud-selected repositories (`[repo].backend = "cloud"`) execute ordinary publication planning, readiness, and hosted resource checks without hitting the blanket `NotImplemented` startup refusal or mutating retained local `.decapod/data/decapod.db` files, while passing the active worktree path (`repo_root`) to `cloud_workspace::enforce_cloud_shared_resources` so the worktree's own hosted `exclude_task_id` resolves accurately.
+- **Read-only `counterexample.evaluate` RPC consumer (`#2010`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`, `docs/counterexample-verification.md`, `tests/counterexample_admission_2010.rs`)**: Exposes `decapod rpc --op counterexample.evaluate` (sessionless, read-only, allowed in both Local and Cloud repositories) returning kernel-evaluated `CounterexampleEvaluation`, derived blockers, optional offline SARIF `2.1.0`, and `authorizes_publication: false` in exact agreement with `independent_consume_counterexample_json`.
+- **Compound recovery CLI proof case 5 closure (`#2011`, `tests/minimal_recovery_plan_2011.rs`)**: Verifies deterministic zero-reprompt step-by-step shrinking of a 3-blocker compound refusal (`LEASE_EXPIRED` + `POLICY_SNAPSHOT_STALE` + `VALIDATION_HISTORY_TASK_STALE`) and stable `human_authority_required` refusal without fabricated grants through the live `decapod rpc --op recovery.plan` CLI binary.
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183

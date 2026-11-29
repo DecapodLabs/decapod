@@ -366,6 +366,22 @@ pub struct RecoveryPlanParams {
     pub symptoms: Vec<crate::core::recovery_plan::RefusalSymptom>,
 }
 
+/// Parameters for read-only `counterexample.evaluate` verification consumer (`#2010`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CounterexampleEvaluateParams {
+    pub artifact: crate::core::counterexample::CounterexampleArtifact,
+    pub expected: crate::core::counterexample::ExpectedCounterexampleContext,
+    #[serde(default = "default_counterexample_policy_mode")]
+    pub policy_mode: crate::core::counterexample::PolicyEnforcementMode,
+    #[serde(default)]
+    pub include_sarif: bool,
+}
+
+fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
+    crate::core::counterexample::PolicyEnforcementMode::Informational
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct IntentReconcileParams {
@@ -2323,6 +2339,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "interop.overlap.classify"
                 | "policy.grant.explain"
                 | "recovery.plan"
+                | "counterexample.evaluate"
                 | "cloud.orgs"
         )
 }

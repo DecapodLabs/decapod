@@ -34,6 +34,11 @@ The kernel and any independent consumer (`independent_consume_counterexample_jso
 - `run_bounded_differential_fuzz` runs deterministic seeded property/differential fuzzing (capped at `MAX_FUZZ_TRIALS = 10_000`) against a finite sound reference oracle and shrinks counterexamples to a minimal reproducible input and seed. Generated proposals cannot replace accepted checks or select the oracle.
 - `to_sarif_log` emits offline, bounded SARIF `2.1.0` JSON (`MAX_FINDINGS_OUTPUT = 128`) carrying `result_class`, `claimed_result`, `binding_valid`, `blocks_readiness`, `informational_only`, `candidate_commit`, `accepted_base_commit`, `trace_digest`, and `containment_status`.
 
+## RPC Consumer Surface
+
+- `decapod rpc --op counterexample.evaluate` (read-only, sessionless, allowed in both Local and Cloud repositories) accepts `artifact` (`CounterexampleArtifact`), `expected` (`ExpectedCounterexampleContext`), optional `policy_mode` (default `informational`), and optional `include_sarif` (`bool`).
+- It returns the kernel-evaluated `CounterexampleEvaluation`, derived `blockers`, optional offline SARIF `2.1.0` log, and `authorizes_publication: false`. Its classification and binding checks match `independent_consume_counterexample_json`.
+
 ## Open Acceptance Item (`#2010` #5)
 
-Negative-first acceptance items `#1`–`#4` are verified by `tests/counterexample_admission_2010.rs`. Acceptance item `#5` (held-out repository task benchmark comparing outcomes, false alarms, latency, tokens, and repair cost with/without optional counterexample production before shipping any optional producer integration) remains **OPEN** and tracks keeping `#2010` open post-merge.
+Negative-first acceptance items `#1` through `#4` and the `counterexample.evaluate` CLI/RPC consumer contract are verified by `tests/counterexample_admission_2010.rs`. Acceptance item `#5` (held-out repository task benchmark comparing outcomes, false alarms, latency, tokens, and repair cost with/without optional counterexample production before shipping any optional producer integration) remains **OPEN** and tracks keeping `#2010` open post-merge.

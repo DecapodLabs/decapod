@@ -4731,6 +4731,7 @@ fn is_cloud_file_only_command(
             WorkspaceCommand::Status
                 | WorkspaceCommand::Ensure { .. }
                 | WorkspaceCommand::Diagnose { .. }
+                | WorkspaceCommand::Publish { .. }
                 | WorkspaceCommand::Prune { .. }
         ),
         Command::Infer(infer_cli) => matches!(
@@ -4754,6 +4755,7 @@ fn is_cloud_file_only_command(
                 "agent.init"
                     | "workspace.status"
                     | "workspace.ensure"
+                    | "workspace.publish"
                     | "validate.run"
                     | "specs.refresh"
                     | "intent.reconcile"
@@ -4767,6 +4769,7 @@ fn is_cloud_file_only_command(
                     | "state.diff"
                     | "policy.grant.explain"
                     | "recovery.plan"
+                    | "counterexample.evaluate"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5051,6 +5054,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "interop.project"
             | "policy.grant.explain"
             | "recovery.plan"
+            | "counterexample.evaluate"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5156,6 +5160,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "interop.project"
             | "policy.grant.explain"
             | "recovery.plan"
+            | "counterexample.evaluate"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -10208,6 +10213,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "interop.project"
             | "policy.grant.explain"
             | "recovery.plan"
+            | "counterexample.evaluate"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -16368,6 +16374,64 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_counterexample_evaluate(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::CounterexampleEvaluateParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid counterexample.evaluate params: {e}"
+                ))
+            })?;
+
+        let evaluation = crate::core::counterexample::evaluate_counterexample(
+            &params.artifact,
+            &params.expected,
+            &params.policy_mode,
+        );
+        let blockers = crate::core::counterexample::evaluation_to_blockers(&evaluation);
+        let sarif = if params.include_sarif {
+            Some(crate::core::counterexample::to_sarif_log(
+                std::slice::from_ref(&evaluation),
+                env!("CARGO_PKG_VERSION"),
+            ))
+        } else {
+            None
+        };
+
+        let mut payload = serde_json::json!({
+            "evaluation": evaluation,
+            "blockers": blockers,
+            "authorizes_publication": false,
+        });
+        if let Some(sarif_log) = sarif {
+            payload["sarif"] = sarif_log;
+        }
+
+        let next_ops = if payload["evaluation"]["blocks_readiness"].as_bool() == Some(true) {
+            vec![AllowedOp {
+                op: "validate.run".to_string(),
+                reason:
+                    "Repair confirmed regression or binding failure and revalidate exact candidate"
+                        .to_string(),
+                required_params: vec![],
+            }]
+        } else {
+            vec![]
+        };
+
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            next_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -18117,6 +18181,7 @@ fn dispatch_rpc_request_internal(
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
         "recovery.plan" => rpc_handlers::handle_recovery_plan(&rpc_ctx),
+        "counterexample.evaluate" => rpc_handlers::handle_counterexample_evaluate(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(

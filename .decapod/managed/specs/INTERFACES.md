@@ -2856,7 +2856,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
+- Repository signal fingerprint: `3108b9c438a6122cea43c6e2828dc1aa31d324190bb89acf5c1016912c40292e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2884,6 +2884,12 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 - **`core::counterexample` (`src/decapod/core/counterexample.rs`)**: Exposes `CounterexampleArtifact`, `ExpectedCounterexampleContext`, `PolicyEnforcementMode` (`Informational` | `RequiredByAcceptedPolicy`), `RunnerSigningKey::sign_artifact`, `verify_runner_signature`, `evaluate_containment_support`, `evaluate_counterexample`, `independent_consume_counterexample_json`, `run_bounded_differential_fuzz`, `run_bounded_counterexample_command`, `to_sarif_log` (offline SARIF `2.1.0`), `evaluation_to_blockers`, and `report_out_of_band_bypass`.
 - **`ValidationReport::apply_counterexample_evaluations` (`src/decapod/core/validation_runtime.rs`)**: Applies evaluated counterexamples to an existing `ValidationReport` without mutating or dropping `stage_dispositions`, returning `CounterexampleReportOutcome` (`readiness_blocked`, `preserved_proof_plan_len`, bounded `findings`, and offline `sarif`).
+- **Read-only RPC operation `counterexample.evaluate` (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Registered as `read_only: true`, `session_required: false`, and allowed in both Local and Cloud repositories (`is_cloud_file_only_command`). Accepts `CounterexampleEvaluateParams` (`artifact`, `expected`, optional `policy_mode` defaulting to `Informational`, `include_sarif: bool`) and returns `{ evaluation, blockers, authorizes_publication: false, sarif? }`, verified for byte-for-byte agreement with `independent_consume_counterexample_json` in `tests/counterexample_admission_2010.rs`.
+
+## Cloud Workspace Publication & Governance RPC Parity (`#1886`, `#2011`)
+
+- **Cloud CLI & RPC admission (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `tests/cloud_workspace_validation_1886.rs`)**: `decapod workspace publish` (both `--dry-run` and full publication), `decapod rpc --op workspace.publish`, `decapod rpc --op recovery.plan`, and `decapod rpc --op counterexample.evaluate` execute cleanly under `[repo].backend = "cloud"` without hitting `cloud_backend::unavailable_error()` or mutating retained `.decapod/data/decapod.db` files.
+- **Compound recovery CLI verification (`tests/minimal_recovery_plan_2011.rs`)**: `proof_case_5_zero_reprompt_compound_repair_and_human_blocked_cli_disposition` exercises multi-step shrinking of compound refusals and stable `human_authority_required` refusal via `decapod rpc --op recovery.plan`.
 
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

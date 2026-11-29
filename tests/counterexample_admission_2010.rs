@@ -707,3 +707,175 @@ fn bounded_differential_fuzz_sarif_and_containment_enforcement() {
     ));
     assert_eq!(not_run.exit_code, None);
 }
+
+/// End-to-end CLI/RPC consumer contract: `decapod rpc --op counterexample.evaluate`
+/// must match `independent_consume_counterexample_json`, emit bounded offline SARIF 2.1.0
+/// on request, never self-authorize publication, and refuse uncontained/forged artifacts.
+#[test]
+fn cli_rpc_counterexample_evaluate_round_trip_matches_independent_consumer_and_preserves_guardrails()
+ {
+    let tmp = tempfile::TempDir::new().unwrap();
+    let git_init = std::process::Command::new("git")
+        .current_dir(tmp.path())
+        .args(["init", "-q", "-b", "main"])
+        .output()
+        .unwrap();
+    assert!(git_init.status.success());
+
+    let bin = Path::new(env!("CARGO_BIN_EXE_decapod"));
+    let init = std::process::Command::new(bin)
+        .current_dir(tmp.path())
+        .env("DECAPOD_AGENT_ID", "counterexample-2010-tester")
+        .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
+        .args([
+            "init",
+            "--force",
+            "--no-ci",
+            "--no-specs",
+            "--no-container-workspaces",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        init.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+
+    let (key, expected, artifact, required_policy) = fixture_context_and_artifact();
+
+    // 1. Confirmed regression under RequiredByAcceptedPolicy blocks readiness and emits SARIF 2.1.0.
+    let req_params = serde_json::json!({
+        "artifact": &artifact,
+        "expected": &expected,
+        "policy_mode": &required_policy,
+        "include_sarif": true,
+    });
+    let rpc_out = std::process::Command::new(bin)
+        .current_dir(tmp.path())
+        .env("DECAPOD_AGENT_ID", "counterexample-2010-tester")
+        .args([
+            "rpc",
+            "--op",
+            "counterexample.evaluate",
+            "--params",
+            &req_params.to_string(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        rpc_out.status.success(),
+        "rpc counterexample.evaluate failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&rpc_out.stdout),
+        String::from_utf8_lossy(&rpc_out.stderr)
+    );
+
+    let rpc_json: serde_json::Value =
+        serde_json::from_slice(&rpc_out.stdout).expect("parse RPC JSON");
+    assert_eq!(rpc_json["success"], serde_json::json!(true));
+    assert_eq!(
+        rpc_json["result"]["authorizes_publication"],
+        serde_json::json!(false)
+    );
+    let rpc_eval: decapod::core::counterexample::CounterexampleEvaluation =
+        serde_json::from_value(rpc_json["result"]["evaluation"].clone()).unwrap();
+
+    // Independent local consumer must agree on classification, binding, containment, and readiness.
+    let independent = independent_consume_counterexample_json(
+        &serde_json::to_string(&artifact).unwrap(),
+        &serde_json::to_string(&expected).unwrap(),
+        &serde_json::to_string(&required_policy).unwrap(),
+    )
+    .expect("independent consumer");
+    assert_eq!(independent.classified_result, rpc_eval.classified_result);
+    assert_eq!(independent.binding_valid, rpc_eval.binding_valid);
+    assert_eq!(independent.containment_status, rpc_eval.containment_status);
+    assert_eq!(independent.blocks_readiness, rpc_eval.blocks_readiness);
+    let rpc_failure_codes: Vec<String> = rpc_eval
+        .binding_failures
+        .iter()
+        .map(|f| f.code.clone())
+        .collect();
+    assert_eq!(independent.binding_failure_codes, rpc_failure_codes);
+    assert_eq!(
+        rpc_eval.classified_result,
+        CounterexampleResultClass::ConfirmedRegression
+    );
+    assert!(rpc_eval.blocks_readiness);
+    assert!(
+        !rpc_json["result"]["blockers"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        rpc_json["result"]["sarif"]["version"],
+        COUNTEREXAMPLE_SARIF_VERSION
+    );
+    assert!(
+        !serde_json::to_string(&rpc_json["result"]["sarif"])
+            .unwrap()
+            .contains("https://")
+    );
+
+    // 2. Informational mode (default when policy_mode omitted) never blocks readiness.
+    let info_params = serde_json::json!({
+        "artifact": &artifact,
+        "expected": &expected,
+    });
+    let info_out = std::process::Command::new(bin)
+        .current_dir(tmp.path())
+        .env("DECAPOD_AGENT_ID", "counterexample-2010-tester")
+        .args([
+            "rpc",
+            "--op",
+            "counterexample.evaluate",
+            "--params",
+            &info_params.to_string(),
+        ])
+        .output()
+        .unwrap();
+    assert!(info_out.status.success());
+    let info_json: serde_json::Value = serde_json::from_slice(&info_out.stdout).unwrap();
+    assert_eq!(
+        info_json["result"]["evaluation"]["blocks_readiness"],
+        serde_json::json!(false)
+    );
+    assert_eq!(
+        info_json["result"]["evaluation"]["finding"]["informational_only"],
+        serde_json::json!(true)
+    );
+
+    // 3. Uncontained runner (`PosixLimitsOnly`) never promotes to `confirmed_regression` via RPC.
+    let mut uncontained = artifact.clone();
+    uncontained.runner.executor_trust_class = ExecutorTrustClass::PosixLimitsOnly;
+    key.sign_artifact(&mut uncontained).unwrap();
+    let uncontained_params = serde_json::json!({
+        "artifact": &uncontained,
+        "expected": &expected,
+        "policy_mode": &required_policy,
+    });
+    let uncontained_out = std::process::Command::new(bin)
+        .current_dir(tmp.path())
+        .env("DECAPOD_AGENT_ID", "counterexample-2010-tester")
+        .args([
+            "rpc",
+            "--op",
+            "counterexample.evaluate",
+            "--params",
+            &uncontained_params.to_string(),
+        ])
+        .output()
+        .unwrap();
+    assert!(uncontained_out.status.success());
+    let uncontained_json: serde_json::Value =
+        serde_json::from_slice(&uncontained_out.stdout).unwrap();
+    assert_eq!(
+        uncontained_json["result"]["evaluation"]["classified_result"],
+        serde_json::json!("unverified_hypothesis")
+    );
+    assert_eq!(
+        uncontained_json["result"]["evaluation"]["containment_status"],
+        serde_json::json!(UNSUPPORTED_CONTAINMENT_STATUS)
+    );
+}

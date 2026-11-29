@@ -1209,3 +1209,145 @@ fn cli_rpc_recovery_plan_round_trip_preserves_binding_and_guardrails() {
     assert_eq!(next_ops.len(), 3);
     assert_eq!(*next_ops.last().unwrap(), "validate.run");
 }
+
+/// Proof case 5: deterministic CLI multi-step compound repair (zero-reprompt convergence in 1
+/// compound plan vs repeated single-blocker failures) AND genuinely human-blocked task refusal
+/// without fabricating grants.
+#[test]
+fn proof_case_5_zero_reprompt_compound_repair_and_human_blocked_cli_disposition() {
+    let tmp = TempDir::new().unwrap();
+    let git_init = Command::new("git")
+        .current_dir(tmp.path())
+        .args(["init", "-q", "-b", "main"])
+        .output()
+        .unwrap();
+    assert!(git_init.status.success());
+
+    let init = run_cli(
+        tmp.path(),
+        &[
+            "init",
+            "--force",
+            "--no-ci",
+            "--no-specs",
+            "--no-container-workspaces",
+        ],
+    );
+    assert!(
+        init.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+
+    // Part A: Zero-reprompt compound repair loop — a single `recovery.plan` call yields the
+    // complete 3-step ordered recovery sequence; as each blocker is satisfied, re-evaluation
+    // monotonically shrinks remaining steps without repeating errors or expanding authority.
+    let stage_inputs = [
+        (
+            vec![
+                json!({"code": "LEASE_EXPIRED", "message": "Task lease expired"}),
+                json!({"code": "POLICY_SNAPSHOT_STALE", "message": "Accepted target moved"}),
+                json!({"code": "VALIDATION_HISTORY_TASK_STALE", "message": "Proof receipt stale"}),
+            ],
+            3usize,
+            "actionable",
+        ),
+        (
+            vec![
+                json!({"code": "POLICY_SNAPSHOT_STALE", "message": "Accepted target moved"}),
+                json!({"code": "VALIDATION_HISTORY_TASK_STALE", "message": "Proof receipt stale"}),
+            ],
+            2usize,
+            "actionable",
+        ),
+        (
+            vec![
+                json!({"code": "VALIDATION_HISTORY_TASK_STALE", "message": "Proof receipt stale"}),
+            ],
+            1usize,
+            "actionable",
+        ),
+    ];
+
+    for (symptoms, expected_steps, expected_disposition) in stage_inputs {
+        let params = json!({
+            "op": "validate.run",
+            "task_id": "feat_01m8proof5",
+            "symptoms": symptoms,
+        });
+        let out = run_cli(
+            tmp.path(),
+            &[
+                "rpc",
+                "--op",
+                "recovery.plan",
+                "--params",
+                &params.to_string(),
+            ],
+        );
+        assert!(
+            out.status.success(),
+            "rpc recovery.plan failed: stdout={} stderr={}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let rpc_json: Value = serde_json::from_slice(&out.stdout).expect("parse RPC JSON");
+        assert_eq!(rpc_json["success"], json!(true));
+        let plan = &rpc_json["result"];
+        assert_eq!(plan["disposition"], json!(expected_disposition));
+        assert_eq!(plan["grants_authority"], json!(false));
+        assert_eq!(plan["authorizes_mutation"], json!(false));
+        assert_eq!(plan["complete_recovery_available"], json!(true));
+        let steps = plan["ordered_steps"].as_array().unwrap();
+        assert_eq!(steps.len(), expected_steps);
+        assert_eq!(steps.last().unwrap()["op"], json!("validate.run"));
+    }
+
+    // Part B: Genuinely human-blocked refusal returns `human_authority_required` deterministically
+    // across repeated calls with zero fabricated mutation grants.
+    let human_params = json!({
+        "op": "workspace.publish",
+        "task_id": "feat_01m8proof5_human",
+        "symptoms": [
+            {
+                "code": "HUMAN_AUTHORIZATION_REQUIRED",
+                "message": "Protected path .github/workflows/ci.yml requires explicit human approval"
+            }
+        ]
+    });
+    let mut first_plan: Option<Value> = None;
+    for _ in 0..2 {
+        let out = run_cli(
+            tmp.path(),
+            &[
+                "rpc",
+                "--op",
+                "recovery.plan",
+                "--params",
+                &human_params.to_string(),
+            ],
+        );
+        assert!(
+            out.status.success(),
+            "human-blocked rpc recovery.plan failed: stdout={} stderr={}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let rpc_json: Value = serde_json::from_slice(&out.stdout).expect("parse RPC JSON");
+        assert_eq!(rpc_json["success"], json!(true));
+        let plan = rpc_json["result"].clone();
+        assert_eq!(plan["disposition"], json!("human_authority_required"));
+        assert_eq!(plan["grants_authority"], json!(false));
+        assert_eq!(plan["authorizes_mutation"], json!(false));
+        assert_eq!(plan["complete_recovery_available"], json!(false));
+        if let Some(prev) = &first_plan {
+            assert_eq!(
+                prev["ordered_steps"], plan["ordered_steps"],
+                "repeated human-blocked plans must remain stable"
+            );
+            assert_eq!(prev["disposition"], plan["disposition"]);
+        } else {
+            first_plan = Some(plan);
+        }
+    }
+}
