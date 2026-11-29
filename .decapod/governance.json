@@ -903,6 +903,11 @@
       "id": "cp-v0170-reconcile-sources-digest",
       "summary": "Reconcile reviewed_sources_digest for v0.170.0 Cargo.toml/Cargo.lock/Dockerfile.decapod bump",
       "input_digest": "sha256:364d308c8cf02ebffb3e14875744efcb836bcc5a959da7c0ca1086fa05ef5af8"
+    },
+    {
+      "id": "cp-v0170-manifest-sync",
+      "summary": "Refresh .decapod/managed/.manifest.json config_input_hash after reviewed_sources_digest reconciliation",
+      "input_digest": "sha256:32ce17e95ca84be95fff529653b18e4aec02e6432ef9940568ba666e0a8d891d"
     }
   ],
   "intents": {
