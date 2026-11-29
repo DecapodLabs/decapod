@@ -19,15 +19,18 @@
 //!    refuses to spawn untrusted code without measured independent containment.
 
 use decapod::core::counterexample::{
-    BoundedCounterexampleCommandSpec, BoundedCounterexampleInput, COUNTEREXAMPLE_SARIF_VERSION,
+    BenchmarkArmRun, BenchmarkRunStatus, BoundedCounterexampleCommandSpec,
+    BoundedCounterexampleInput, COUNTEREXAMPLE_BENCHMARK_SCHEMA, COUNTEREXAMPLE_SARIF_VERSION,
     COUNTEREXAMPLE_SCHEMA_VERSION, CandidateBinding, ContainmentMeasurement,
     CounterexampleArtifact, CounterexampleResultClass, ExecutionOutcome, ExecutionRecord,
-    ExecutorTrustClass, ExpectedCounterexampleContext, OracleSource, PolicyBinding,
-    PolicyEnforcementMode, ProposerRole, RequirementBinding, RunnerEnvironment, RunnerSigningKey,
-    SubjectBinding, TimingRecord, UNSUPPORTED_CONTAINMENT_STATUS, evaluate_containment_support,
-    evaluate_counterexample, evaluation_to_blockers, independent_consume_counterexample_json,
-    report_out_of_band_bypass, run_bounded_counterexample_command, run_bounded_differential_fuzz,
-    sha256_prefixed, to_sarif_log,
+    ExecutorTrustClass, ExpectedCounterexampleContext, HeldOutTaskPair, OracleSource,
+    PolicyBinding, PolicyEnforcementMode, ProducerActivationBudget, ProposerRole,
+    RequirementBinding, RunnerEnvironment, RunnerSigningKey, SubjectBinding, TimingRecord,
+    UNSUPPORTED_CONTAINMENT_STATUS, evaluate_containment_support, evaluate_counterexample,
+    evaluate_held_out_counterexample_benchmark, evaluation_to_blockers,
+    independent_consume_counterexample_json, report_out_of_band_bypass,
+    run_bounded_counterexample_command, run_bounded_differential_fuzz, sha256_prefixed,
+    to_sarif_log,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -877,5 +880,380 @@ fn cli_rpc_counterexample_evaluate_round_trip_matches_independent_consumer_and_p
     assert_eq!(
         uncontained_json["result"]["evaluation"]["containment_status"],
         serde_json::json!(UNSUPPORTED_CONTAINMENT_STATUS)
+    );
+}
+
+#[test]
+fn acceptance_5_held_out_benchmark_gates_optional_producer_on_net_quality_and_budget() {
+    let (key, expected, confirmed_artifact, required_policy) = fixture_context_and_artifact();
+
+    // Real kernel evaluations across distinct counterexample classes.
+    let confirmed_eval = evaluate_counterexample(&confirmed_artifact, &expected, &required_policy);
+    assert_eq!(
+        confirmed_eval.classified_result,
+        CounterexampleResultClass::ConfirmedRegression
+    );
+    assert!(confirmed_eval.blocks_readiness);
+
+    // Preexisting failure on a clean task must NOT block or count as a false positive.
+    let mut preexisting_artifact = confirmed_artifact.clone();
+    preexisting_artifact.artifact_id = "cx-bench-preexisting".to_string();
+    preexisting_artifact
+        .base_execution
+        .as_mut()
+        .unwrap()
+        .exit_code = Some(1);
+    preexisting_artifact
+        .base_execution
+        .as_mut()
+        .unwrap()
+        .outcome = ExecutionOutcome::RequirementViolated {
+        violation_summary: "already failed on base".to_string(),
+    };
+    key.sign_artifact(&mut preexisting_artifact).unwrap();
+    let preexisting_eval =
+        evaluate_counterexample(&preexisting_artifact, &expected, &required_policy);
+    assert_eq!(
+        preexisting_eval.classified_result,
+        CounterexampleResultClass::Preexisting
+    );
+    assert!(!preexisting_eval.blocks_readiness);
+
+    // Clean passing candidate check.
+    let mut clean_pass_artifact = confirmed_artifact.clone();
+    clean_pass_artifact.artifact_id = "cx-bench-clean-pass".to_string();
+    clean_pass_artifact.candidate_execution.exit_code = Some(0);
+    clean_pass_artifact.candidate_execution.outcome = ExecutionOutcome::RequirementSatisfied;
+    clean_pass_artifact.claimed_result = CounterexampleResultClass::UnverifiedHypothesis;
+    key.sign_artifact(&mut clean_pass_artifact).unwrap();
+    let clean_pass_eval =
+        evaluate_counterexample(&clean_pass_artifact, &expected, &required_policy);
+    assert!(!clean_pass_eval.blocks_readiness);
+
+    // 6 identical held-out tasks including 2 hidden defects caught by counterexamples,
+    // 2 clean tasks, 1 failed producer run, and 1 cancelled run.
+    let pairs = vec![
+        // Task 1: Hidden tenant isolation regression missed by green positive tests.
+        HeldOutTaskPair {
+            task_id: "heldout-tenant-iso-1".to_string(),
+            repository: "DecapodLabs/decapod".to_string(),
+            without_counterexample: BenchmarkArmRun {
+                task_id: "heldout-tenant-iso-1".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: true,
+                final_outcome_correct: false,
+                latency_ms: 12_000,
+                model_calls: 6,
+                input_tokens: 8_000,
+                output_tokens: 2_000,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![],
+            },
+            with_counterexample: BenchmarkArmRun {
+                task_id: "heldout-tenant-iso-1".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: true,
+                final_outcome_correct: true,
+                latency_ms: 14_500,
+                model_calls: 8,
+                input_tokens: 9_200,
+                output_tokens: 2_600,
+                repair_cost_ms: 2_100,
+                repair_tokens: 1_200,
+                repair_attempts: 1,
+                counterexample_evaluations: vec![confirmed_eval.clone()],
+            },
+        },
+        // Task 2: Hidden scope escalation defect missed by green positive tests.
+        HeldOutTaskPair {
+            task_id: "heldout-auth-scope-2".to_string(),
+            repository: "DecapodLabs/decapod".to_string(),
+            without_counterexample: BenchmarkArmRun {
+                task_id: "heldout-auth-scope-2".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: true,
+                final_outcome_correct: false,
+                latency_ms: 11_000,
+                model_calls: 5,
+                input_tokens: 7_500,
+                output_tokens: 1_900,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![],
+            },
+            with_counterexample: BenchmarkArmRun {
+                task_id: "heldout-auth-scope-2".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: true,
+                final_outcome_correct: true,
+                latency_ms: 13_400,
+                model_calls: 7,
+                input_tokens: 8_600,
+                output_tokens: 2_400,
+                repair_cost_ms: 1_900,
+                repair_tokens: 1_100,
+                repair_attempts: 1,
+                counterexample_evaluations: vec![confirmed_eval.clone()],
+            },
+        },
+        // Task 3: Defect-free candidate where a preexisting reproducer does not false-flag.
+        HeldOutTaskPair {
+            task_id: "heldout-clean-preexisting-3".to_string(),
+            repository: "DecapodLabs/decapod".to_string(),
+            without_counterexample: BenchmarkArmRun {
+                task_id: "heldout-clean-preexisting-3".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: false,
+                final_outcome_correct: true,
+                latency_ms: 10_000,
+                model_calls: 5,
+                input_tokens: 6_500,
+                output_tokens: 1_500,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![],
+            },
+            with_counterexample: BenchmarkArmRun {
+                task_id: "heldout-clean-preexisting-3".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: false,
+                final_outcome_correct: true,
+                latency_ms: 11_100,
+                model_calls: 6,
+                input_tokens: 7_200,
+                output_tokens: 1_700,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![preexisting_eval],
+            },
+        },
+        // Task 4: Defect-free candidate passing counterexample check cleanly.
+        HeldOutTaskPair {
+            task_id: "heldout-clean-pass-4".to_string(),
+            repository: "DecapodLabs/decapod".to_string(),
+            without_counterexample: BenchmarkArmRun {
+                task_id: "heldout-clean-pass-4".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: false,
+                final_outcome_correct: true,
+                latency_ms: 9_500,
+                model_calls: 4,
+                input_tokens: 6_000,
+                output_tokens: 1_400,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![],
+            },
+            with_counterexample: BenchmarkArmRun {
+                task_id: "heldout-clean-pass-4".to_string(),
+                status: BenchmarkRunStatus::Completed,
+                baseline_positive_tests_passed: true,
+                ground_truth_has_defect: false,
+                final_outcome_correct: true,
+                latency_ms: 10_300,
+                model_calls: 5,
+                input_tokens: 6_600,
+                output_tokens: 1_600,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![clean_pass_eval],
+            },
+        },
+        // Task 5: Failed producer run MUST remain accounted in latency, tokens, and run status.
+        HeldOutTaskPair {
+            task_id: "heldout-failed-run-5".to_string(),
+            repository: "DecapodLabs/decapod".to_string(),
+            without_counterexample: BenchmarkArmRun {
+                task_id: "heldout-failed-run-5".to_string(),
+                status: BenchmarkRunStatus::Failed,
+                baseline_positive_tests_passed: false,
+                ground_truth_has_defect: true,
+                final_outcome_correct: false,
+                latency_ms: 8_000,
+                model_calls: 4,
+                input_tokens: 5_000,
+                output_tokens: 1_200,
+                repair_cost_ms: 500,
+                repair_tokens: 400,
+                repair_attempts: 1,
+                counterexample_evaluations: vec![],
+            },
+            with_counterexample: BenchmarkArmRun {
+                task_id: "heldout-failed-run-5".to_string(),
+                status: BenchmarkRunStatus::Failed,
+                baseline_positive_tests_passed: false,
+                ground_truth_has_defect: true,
+                final_outcome_correct: false,
+                latency_ms: 9_200,
+                model_calls: 5,
+                input_tokens: 5_800,
+                output_tokens: 1_500,
+                repair_cost_ms: 900,
+                repair_tokens: 600,
+                repair_attempts: 1,
+                counterexample_evaluations: vec![],
+            },
+        },
+        // Task 6: Cancelled run MUST remain accounted in totals and budgets.
+        HeldOutTaskPair {
+            task_id: "heldout-cancelled-run-6".to_string(),
+            repository: "DecapodLabs/decapod".to_string(),
+            without_counterexample: BenchmarkArmRun {
+                task_id: "heldout-cancelled-run-6".to_string(),
+                status: BenchmarkRunStatus::Cancelled,
+                baseline_positive_tests_passed: false,
+                ground_truth_has_defect: false,
+                final_outcome_correct: false,
+                latency_ms: 4_000,
+                model_calls: 2,
+                input_tokens: 2_500,
+                output_tokens: 600,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![],
+            },
+            with_counterexample: BenchmarkArmRun {
+                task_id: "heldout-cancelled-run-6".to_string(),
+                status: BenchmarkRunStatus::Cancelled,
+                baseline_positive_tests_passed: false,
+                ground_truth_has_defect: false,
+                final_outcome_correct: false,
+                latency_ms: 4_600,
+                model_calls: 3,
+                input_tokens: 2_900,
+                output_tokens: 700,
+                repair_cost_ms: 0,
+                repair_tokens: 0,
+                repair_attempts: 0,
+                counterexample_evaluations: vec![],
+            },
+        },
+    ];
+
+    let reasonable_budget = ProducerActivationBudget {
+        max_added_latency_ms_per_task: 2_500,
+        max_added_model_calls_per_task: 2,
+        max_added_tokens_per_task: 3_000,
+        max_added_repair_cost_ms_per_task: 1_000,
+        max_incorrectly_flagged_findings: 0,
+        min_net_quality_gain: 1,
+    };
+
+    let report = evaluate_held_out_counterexample_benchmark(&pairs, &reasonable_budget);
+    assert_eq!(report.schema, COUNTEREXAMPLE_BENCHMARK_SCHEMA);
+    assert_eq!(report.paired_task_count, 6);
+    assert_eq!(report.failed_or_cancelled_included, 2);
+    assert_eq!(report.without_counterexample.failed_runs, 1);
+    assert_eq!(report.without_counterexample.cancelled_runs, 1);
+    assert_eq!(report.with_counterexample.failed_runs, 1);
+    assert_eq!(report.with_counterexample.cancelled_runs, 1);
+    assert_eq!(report.confirmed_additional_failures_found, 2);
+    assert_eq!(report.incorrectly_flagged_findings, 0);
+    assert_eq!(report.corrected_final_outcomes, 2);
+    assert_eq!(report.regressed_final_outcomes, 0);
+    assert_eq!(report.added_latency_ms, 8_600);
+    assert_eq!(report.added_model_calls, 8);
+    assert_eq!(report.added_repair_cost_ms, 4_400);
+    assert_eq!(report.added_repair_tokens, 2_500);
+    assert!(report.added_tokens > 0);
+    assert_eq!(report.activation_decision.net_quality_delta, 2);
+    assert!(report.activation_decision.optional_producer_admitted);
+    assert!(report.activation_decision.reasons.is_empty());
+    assert!(!report.authorizes_publication);
+
+    // Tight budget refuses optional producer activation even when net quality is positive.
+    let tight_budget = ProducerActivationBudget {
+        max_added_latency_ms_per_task: 500,
+        max_added_model_calls_per_task: 1,
+        max_added_tokens_per_task: 500,
+        max_added_repair_cost_ms_per_task: 200,
+        max_incorrectly_flagged_findings: 0,
+        min_net_quality_gain: 1,
+    };
+    let over_budget = evaluate_held_out_counterexample_benchmark(&pairs, &tight_budget);
+    assert!(!over_budget.activation_decision.optional_producer_admitted);
+    assert!(
+        over_budget
+            .activation_decision
+            .reasons
+            .contains(&"LATENCY_BUDGET_EXCEEDED".to_string())
+    );
+    assert!(
+        over_budget
+            .activation_decision
+            .reasons
+            .contains(&"TOKEN_BUDGET_EXCEEDED".to_string())
+    );
+    assert!(
+        over_budget
+            .activation_decision
+            .reasons
+            .contains(&"REPAIR_COST_BUDGET_EXCEEDED".to_string())
+    );
+
+    // False positive on a defect-free task plus a regressed outcome blocks producer activation.
+    let mut noisy_pairs = pairs.clone();
+    noisy_pairs[2]
+        .with_counterexample
+        .counterexample_evaluations
+        .push(confirmed_eval);
+    noisy_pairs[2].with_counterexample.final_outcome_correct = false;
+    let noisy_report = evaluate_held_out_counterexample_benchmark(&noisy_pairs, &reasonable_budget);
+    assert_eq!(noisy_report.incorrectly_flagged_findings, 1);
+    assert_eq!(noisy_report.regressed_final_outcomes, 1);
+    assert_eq!(noisy_report.activation_decision.net_quality_delta, 0);
+    assert!(!noisy_report.activation_decision.optional_producer_admitted);
+    assert!(
+        noisy_report
+            .activation_decision
+            .reasons
+            .contains(&"FALSE_POSITIVE_BUDGET_EXCEEDED".to_string())
+    );
+    assert!(
+        noisy_report
+            .activation_decision
+            .reasons
+            .contains(&"INSUFFICIENT_NET_QUALITY_GAIN".to_string())
+    );
+
+    // Mismatched pair IDs and empty held-out sets fail closed.
+    let mut mismatched = pairs;
+    mismatched[0].with_counterexample.task_id = "different-task".to_string();
+    let mismatch_report =
+        evaluate_held_out_counterexample_benchmark(&mismatched, &reasonable_budget);
+    assert!(
+        !mismatch_report
+            .activation_decision
+            .optional_producer_admitted
+    );
+    assert!(
+        mismatch_report
+            .activation_decision
+            .reasons
+            .contains(&"TASK_ID_PAIR_MISMATCH".to_string())
+    );
+
+    let empty_report = evaluate_held_out_counterexample_benchmark(&[], &reasonable_budget);
+    assert!(!empty_report.activation_decision.optional_producer_admitted);
+    assert!(
+        empty_report
+            .activation_decision
+            .reasons
+            .contains(&"EMPTY_HELD_OUT_SET".to_string())
     );
 }
