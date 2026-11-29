@@ -7,6 +7,88 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.170.0](https://github.com/DecapodLabs/decapod/compare/v0.169.5...v0.170.0) - 2026-11-29
+
+### Added
+
+- *(governance)* add claim-level epistemic status and admissible support contract ([#2023](https://github.com/DecapodLabs/decapod/pull/2023))
+- *(counterexample)* add #2010 acceptance #5 held-out paired benchmark and budget gate
+- *(continuity)* add #2025 governing question continuity and loop/deflection detection
+- *(professional-defaults)* add ClosedUnmerged delivery state and canonical outcome handoff (#1981, #1982, #1983)
+- *(interop,resilience)* Grok Build trust-scoped packaging matrix and host-memory cold-continuation boundaries (#875, #1367)
+- *(security)* add #1944 trust/edge gates, #1964 confinement assurance, and #1989 retrieval attribution
+- *(cloud,rpc,verification)* Cloud workspace publish parity, counterexample.evaluate RPC, and compound recovery CLI proof (#1886, #2010, #2011)
+- *(verification)* admit bounded executable counterexample producer/consumer contract ([#2010](https://github.com/DecapodLabs/decapod/pull/2010))
+- *(governance)* deterministic minimal lawful recovery set solver for compound refusals ([#2011](https://github.com/DecapodLabs/decapod/pull/2011))
+- *(storage,interop)* close Cloud MCP/Integration Dactyl parity, legacy PRAGMA removal, and #1735 ADR contracts (#1120, #1221, #1110, #1735)
+- *(interop)* add A2A HTTP transport adapter and complete harness discovery lifecycle (#873, #875)
+- *(cloud)* implement #1809 hosted lease fencing, crash recovery, and proof acceptance
+- *(governance)* outcome-implied professional defaults, behavior-relevant proof & standing delivery endpoints (#1981, #1982, #1983)
+- *(bindings,hosts)* wire N-API AbortSignal, CLI evalPrompt parity, and Wave 8 host pilot (#1277, #880)
+- *(cloud)* wire Propodus 037 delegated grants into data db CLI and RPC ([#1568](https://github.com/DecapodLabs/decapod/pull/1568))
+- *(trace)* expose whole-run host measurements
+- *(docs)* polish side navigation, semantic rail lists, CSS cache versioning, and .menu-title fix ([#1995](https://github.com/DecapodLabs/decapod/pull/1995))
+- *(cloud)* resolve hosted operational knowledge and decisions
+
+### Fixed
+
+- *(security)* register a2a.rs loopback transport in trust_egress_gate inventory (#1944, #873)
+- *(tests)* wire GitHub Actions provider catalog and run endpoint in automatic_tests
+- *(lint)* allow clippy::too_many_arguments on make_duty ([#1981](https://github.com/DecapodLabs/decapod/pull/1981))
+- *(workunit)* support cold continuation inspection and drifted re-checkpoint ([#1367](https://github.com/DecapodLabs/decapod/pull/1367))
+- *(validation)* stop repolling successful GitHub workflows
+- *(cloud)* isolate context from retained Local knowledge
+- *(cloud)* reject unsupported task claim options
+
+### Other
+
+- Merge Round 2 tracks for epistemic claims, causal attribution, question continuity, and counterexample benchmark
+- Add bounded causal attribution verification and #2024 acceptance suite
+- avoid literal legacy namespace strings in canary fixtures
+- Merge Wave 2 batches A-D, sync generated docs, and fix sharding ETXTBSY race
+- Harden compositional authority ([#1935](https://github.com/DecapodLabs/decapod/pull/1935)), compaction drift replay ([#1936](https://github.com/DecapodLabs/decapod/pull/1936)), and 56-session lifecycle ([#1630](https://github.com/DecapodLabs/decapod/pull/1630))
+- Merge master and open PRs #1990, #1991, #1993, #1996, #1998 into #2001
+- *(book)* remove all em-dashes and apply no-ai-slop editorial polish
+- *(book)* sync shell navigation to Proof and Research
+- *(book)* elevate metacognition framing and search/SEO metadata
+- pin cargo-dist release tarballs, add OfficialCli ETag/304 & Hop 2B selective-prepare runtime
+- *(governance)* refresh spec reviews and seal #2007 checkpoint
+- *(interop)* reconcile shipped MCP/A2A docs and qualify Grok Build setup ([#2007](https://github.com/DecapodLabs/decapod/pull/2007))
+- *(readiness)* harden A-H acceptance, GHA carrier faults, and observed_path checks (#1069/#1070/#1398/#1890)
+- merge origin/master ([#2006](https://github.com/DecapodLabs/decapod/pull/2006)) into hide-pricing docs branch
+- *(governance)* record SECURITY.md unchanged-with-reason review
+- merge origin/master ([#2005](https://github.com/DecapodLabs/decapod/pull/2005)) into hide-pricing docs branch
+- *(book)* hide /pricing links and $50 claims while pricing page is hidden
+- *(#1378,#1379,#1369)* root-UID 0o555 preflight, sqlite_hardening sync, Supabase 3-mode docs & #1896 alignment
+- Merge accepted storage contract into contributor change
+- Integrate accepted storage changes into PR delivery readback
+- Integrate accepted storage changes into shared Cloud context
+- Merge accepted storage contracts into Cloud claim guard
+- Merge accepted storage contract changes into host measurements
+- *(merge)* sync origin/master (PR #1997) and refresh living specs
+- *(proof)* reconcile the accepted v0.169.5 source inventory
+- *(decapod)* refresh v0.169.5 Dockerfile pin and entrypoints
+- *(governance)* bind current publication spec reviews
+- *(governance)* record current falsifiable claim
+- *(proof)* reconcile reviewed_sources_digest for v0.169.5 base 170efc04a
+- *(#1630)* unified field contracts, SQLite write triggers, storage owner proxy fix, and v0.169.1 benchmarks
+- Observe exact PR delivery after interruption
+- Merge accepted Decapod v0.169.5 for shared context validation
+- Merge accepted Decapod 0.169.5 into Cloud claim guard
+- Merge accepted Decapod v0.169.5 release
+- Merge accepted Decapod docs for shared context validation
+- Merge accepted documentation and preserve Cloud context isolation
+- Merge accepted Decapod documentation into Cloud claim guard
+- *(validation)* refresh reviewed 0.169.4 inventory
+- *(cloud)* refresh the v0.169.4 workspace pin
+- *(validation)* record reviewed 0.169.4 release inventory
+- Merge accepted Decapod 0.169.4 for context validation
+
+### Security
+
+- *(trust)* enforce whole-src egress scanner, model_assets URL validation, and cloud revocation gate ([#1944](https://github.com/DecapodLabs/decapod/pull/1944))
+- *(hardening)* container_signer origin/allowlist, atomic lcm replay, and crash/lease/assurance suites (#1934, #1935, #1936, #1964)
+
 ## [0.169.5](https://github.com/DecapodLabs/decapod/compare/v0.169.4...v0.169.5) - 2026-11-28
 
 ### Added
