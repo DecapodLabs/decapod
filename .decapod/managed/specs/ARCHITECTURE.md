@@ -2296,7 +2296,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (153): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+137 more)
+- Core modules (156): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+140 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2305,8 +2305,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (290 files), `tests/` (301 files)
+- Repository signal fingerprint: `acb3d908fad5fb0adc2af6da355e60a01865373ebf843ae87fc3915b90d1c128`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2341,6 +2341,13 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Post-PR delivery readback (`src/decapod/core/workspace_publication.rs`, `src/decapod/core/workspace_diagnostic.rs`)**: `diagnostic_read_pr` reconciles the requested PR using two GitHub snapshots bracketing required-check reads and maps `target_pr.merge_observation` and `matches_workspace_candidate` against the exact checked-out head and configured target branch.
 - **Whole-run host measurements & reduced GitHub polling (`src/decapod/core/flight_recorder/outcomes.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/snapshot_provider/github_quota.rs`)**: Flight recorder comparison adds opt-in per-run stage clocks and volume metrics (`decapod.outcome-measurements.v1`) with explicit missing reasons; `OfficialCli` adds ETag/304 conditional request caching and quota pacing; in-process `PollState` caches terminal successful GitHub workflow attempts to skip repeat intermediate polls while performing a fresh recheck of all required workflows at the final barrier.
 - **Pinned release installers & Hop 2B selective custody (`assets/tools/integration_shards.rs`, `assets/tools/source_ci/selective-{prepare,worker}.sh`, `src/decapod/core/readiness_profile.rs`)**: Pins `cargo-dist` release tarballs in `.github/workflows/release.yml`, stages compile-once selective targets with archive custody digests (`selective-archive.v1`), and updates `[proof.required_profile].reviewed_sources_digest`.
+
+## Wave 2 Hardening, Compositional Authority, Confinement & Outcome Handoff (`#1886`, `#2010`, `#2011`, `#875`, `#1367`, `#1981`, `#1982`, `#1983`, `#1935`, `#1936`, `#1630`, `#1944`, `#1964`, `#1989`)
+
+- **Cloud workspace publish & counterexample RPC (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**: Admits `WorkspaceCommand::Publish`, `workspace.publish`, and read-only `counterexample.evaluate` under Cloud backend routing while binding Cloud shared-resource exclusion to the active worktree checkout.
+- **Closed-unmerged PR progression & outcome handoff (`src/decapod/core/professional_defaults.rs`, `src/decapod/plan_governance.rs`)**: Adds `DeliveryPhaseStatus::ClosedUnmerged` (`PR_CLOSED_UNMERGED`) and canonical `OutcomeHandoffSummary` (`decapod.outcome-handoff.v1`) with secret redaction, 280-char text bounds, preserved historical evidence hashes, and read-only `decapod govern plan delivery-handoff`.
+- **Compositional authority & incremental compaction replay (`src/decapod/core/compositional_authority.rs`)**: Recomputes effective scope as the strict intersection of actor grant, parent delegation, task policy, workspace custody, live lease generation, tool capability, and repo/tenant scope, and proves keyset-windowed incremental projections match full rebuilds across mid-read compaction and provider event drift.
+- **6-layer confinement assurance & retrieval attribution (`src/decapod/core/confinement_assurance.rs`, `src/decapod/core/retrieval_attribution.rs`)**: Separates descriptor validation, executable bytes, actual launch, effective runtime sandbox, separately observed action, and independently validated result; distinguishes `Returned`, `ObservablyConsumed`, `CallerRatedHelpful`, and `ObservedRequirementResolution` alongside 4-arm host-compaction comparison with explicit `unknown` token telemetry.
 
 - Core modules (151): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+135 more)
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`

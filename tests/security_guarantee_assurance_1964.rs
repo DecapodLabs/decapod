@@ -741,3 +741,188 @@ fn mutation_checks_detect_weakened_uncovered_security_boundaries() {
         );
     }
 }
+
+#[test]
+fn confinement_assurance_rejects_toctou_swap_symlink_mutation_rlimit_degradation_and_secret_env() {
+    use decapod::core::confinement_assurance::{
+        ActualLaunchRecord, ConfinementAssuranceClass, ConfinementDenialCode, ConfinementEvidence,
+        EffectiveRuntimeSandbox, IndependentlyValidatedResult, ObservedSandboxLevel,
+        RequiredSandboxLevel, SeparatelyObservedAction, capture_validated_descriptor,
+        evaluate_confinement_assurance, inspect_executable_at_launch, scrub_inherited_environment,
+    };
+    use std::collections::BTreeMap;
+
+    let tmp = tempfile::tempdir().expect("confinement temp dir");
+    let bin_dir = tmp.path().join("bin");
+    fs::create_dir_all(&bin_dir).expect("create bin dir");
+    let helper_path = bin_dir.join("governed_helper.sh");
+    fs::write(&helper_path, "#!/bin/sh\necho verified-v1\n").expect("write helper v1");
+
+    let descriptor = capture_validated_descriptor(&helper_path).expect("capture descriptor");
+    let valid_bytes =
+        inspect_executable_at_launch(&descriptor, &helper_path).expect("unmodified launch matches");
+
+    let mut inherited_env = BTreeMap::new();
+    inherited_env.insert("PATH".to_string(), "/usr/bin:/bin".to_string());
+    inherited_env.insert("OPENAI_API_KEY".to_string(), "sk-secret-openai".to_string());
+    inherited_env.insert("GITHUB_TOKEN".to_string(), "ghp_secret_token".to_string());
+    inherited_env.insert("CUSTOM_DB_PASSWORD".to_string(), "pw-secret".to_string());
+
+    let scrubbed = scrub_inherited_environment(&inherited_env, &[]);
+    assert!(scrubbed.env.contains_key("PATH"));
+    assert!(!scrubbed.env.contains_key("OPENAI_API_KEY"));
+    assert!(!scrubbed.env.contains_key("GITHUB_TOKEN"));
+    assert!(!scrubbed.env.contains_key("CUSTOM_DB_PASSWORD"));
+    assert_eq!(scrubbed.removed_keys.len(), 3);
+
+    let subject_sha = "b".repeat(40);
+    let base_evidence = ConfinementEvidence {
+        validated_descriptor: descriptor.clone(),
+        executable_bytes: valid_bytes.clone(),
+        actual_launch: ActualLaunchRecord {
+            launched_canonical_path: descriptor.canonical_path.clone(),
+            launched_sha256: descriptor.expected_sha256.clone(),
+            launch_env: scrubbed.env.clone(),
+            allowlisted_env_keys: vec![],
+            pid: 4242,
+        },
+        effective_runtime_sandbox: EffectiveRuntimeSandbox {
+            required: RequiredSandboxLevel::OsContainer,
+            observed: ObservedSandboxLevel::OsContainer,
+            enforcement_mechanism: "oci-rootless-container".to_string(),
+        },
+        separately_observed_action: Some(SeparatelyObservedAction {
+            observer_id: "host-sidecar-observer".to_string(),
+            subject_sha: subject_sha.clone(),
+            observed_exit_code: 0,
+            observed_side_effect_digest: "sha256:effect-01".to_string(),
+            observed_independently: true,
+        }),
+        independently_validated_result: Some(IndependentlyValidatedResult {
+            validator_id: "independent-verifier-v1".to_string(),
+            subject_sha: subject_sha.clone(),
+            passed: true,
+            derived_from_separate_observation: true,
+        }),
+    };
+
+    // 1. Positive control: all six assurance layers match and validate cleanly.
+    let ok_verdict = evaluate_confinement_assurance(&base_evidence);
+    assert_eq!(
+        ok_verdict.assurance_class,
+        ConfinementAssuranceClass::ProvenForExactSubject
+    );
+    assert!(ok_verdict.denials.is_empty());
+    assert!(ok_verdict.layers.validated_descriptor);
+    assert!(ok_verdict.layers.executable_bytes);
+    assert!(ok_verdict.layers.actual_launch);
+    assert!(ok_verdict.layers.effective_runtime_sandbox);
+    assert!(ok_verdict.layers.separately_observed_action);
+    assert!(ok_verdict.layers.independently_validated_result);
+
+    // 2. TOCTOU executable byte swap between descriptor capture and launch.
+    fs::write(&helper_path, "#!/bin/sh\necho tampered-v2\n").expect("overwrite helper bytes");
+    let toctou_err = inspect_executable_at_launch(&descriptor, &helper_path)
+        .expect_err("TOCTOU byte swap must fail");
+    assert_eq!(toctou_err.code, ConfinementDenialCode::ToctouExecutableSwap);
+
+    let mut toctou_evidence = base_evidence.clone();
+    toctou_evidence.executable_bytes.observed_sha256 = "0".repeat(64);
+    let toctou_verdict = evaluate_confinement_assurance(&toctou_evidence);
+    assert_eq!(
+        toctou_verdict.assurance_class,
+        ConfinementAssuranceClass::Failed
+    );
+    assert!(
+        toctou_verdict
+            .denials
+            .iter()
+            .any(|d| d.code == ConfinementDenialCode::ToctouExecutableSwap)
+    );
+
+    // 3. Symlink or parent-directory mutation between check and launch.
+    #[cfg(unix)]
+    {
+        let rogue_dir = tmp.path().join("rogue");
+        fs::create_dir_all(&rogue_dir).expect("create rogue dir");
+        let rogue_bin = rogue_dir.join("governed_helper.sh");
+        fs::write(&rogue_bin, "#!/bin/sh\necho verified-v1\n").expect("write rogue copy");
+        fs::remove_file(&helper_path).expect("remove original helper");
+        std::os::unix::fs::symlink(&rogue_bin, &helper_path).expect("plant symlink swap");
+        let sym_err = inspect_executable_at_launch(&descriptor, &helper_path)
+            .expect_err("symlink swap must fail");
+        assert_eq!(sym_err.code, ConfinementDenialCode::SymlinkOrParentMutation);
+    }
+
+    let mut symlink_evidence = base_evidence.clone();
+    symlink_evidence.executable_bytes.symlink_detected = true;
+    let symlink_verdict = evaluate_confinement_assurance(&symlink_evidence);
+    assert_eq!(
+        symlink_verdict.assurance_class,
+        ConfinementAssuranceClass::Failed
+    );
+    assert!(
+        symlink_verdict
+            .denials
+            .iter()
+            .any(|d| d.code == ConfinementDenialCode::SymlinkOrParentMutation)
+    );
+
+    // 4. Inherited secret env leakage fails launch assurance.
+    let mut secret_env_evidence = base_evidence.clone();
+    secret_env_evidence.actual_launch.launch_env = inherited_env;
+    let secret_verdict = evaluate_confinement_assurance(&secret_env_evidence);
+    assert_eq!(
+        secret_verdict.assurance_class,
+        ConfinementAssuranceClass::Failed
+    );
+    assert!(
+        secret_verdict
+            .denials
+            .iter()
+            .any(|d| d.code == ConfinementDenialCode::SecretEnvNotScrubbed)
+    );
+
+    // 5. Refuse silent degradation to POSIX rlimits when OS/container sandbox is required.
+    let mut rlimit_evidence = base_evidence.clone();
+    rlimit_evidence.effective_runtime_sandbox.observed = ObservedSandboxLevel::PosixRlimitsOnly;
+    rlimit_evidence
+        .effective_runtime_sandbox
+        .enforcement_mechanism = "setrlimit-only".to_string();
+    let rlimit_verdict = evaluate_confinement_assurance(&rlimit_evidence);
+    assert_eq!(
+        rlimit_verdict.assurance_class,
+        ConfinementAssuranceClass::Unsupported
+    );
+    assert!(
+        rlimit_verdict
+            .denials
+            .iter()
+            .any(|d| d.code == ConfinementDenialCode::SandboxDegradedToRlimits)
+    );
+
+    // 6. Launch record alone without separate observation or independent validation cannot promote.
+    let mut unobserved = base_evidence;
+    unobserved.separately_observed_action = None;
+    unobserved.independently_validated_result = None;
+    let unobserved_verdict = evaluate_confinement_assurance(&unobserved);
+    assert_eq!(
+        unobserved_verdict.assurance_class,
+        ConfinementAssuranceClass::Failed
+    );
+    assert!(
+        unobserved_verdict
+            .denials
+            .iter()
+            .any(|d| d.code == ConfinementDenialCode::UnobservedExecutionPromotion)
+    );
+
+    // Verify matrix doc contains the confinement row and zero em-dashes.
+    assert!(MATRIX_DOC.contains("confinement_assurance.rs"));
+    assert!(MATRIX_DOC.contains("validated_descriptor"));
+    assert!(MATRIX_DOC.contains("effective_runtime_sandbox"));
+    assert!(
+        !MATRIX_DOC.contains('\u{2014}'),
+        "docs/security-assurance-matrix.md must contain zero em-dashes"
+    );
+}

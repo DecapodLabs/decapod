@@ -885,6 +885,14 @@
         "cargo test --lib readiness_profile snapshot_provider flight_recorder cloud_context && cargo test --test doc_alignment --test context_capsule_rpc --test cloud_command_path --test init_config_behavior --test cloud_lease_fencing_1809 --test derived_replay_1936 --test cloud_tenancy_parity_1895"
       ]
     },
+    "consolidate-wave2-batches-a-b-c-d": {
+      "statement": "Consolidated Wave 2 batches A (#1886,#2010,#2011,#875,#1367), B (#1981,#1982,#1983), C (#1935,#1936,#1630), and D (#1944,#1964,#1989) with docs build sync and ETXTBSY fix pass fmt, test compilation, integration_sharding_policy, doc_alignment, trust_egress_gate, agent_interop_conformance, derived_replay_1936, professional_outcome_delivery_1981_1983, agent_loop_cost_1989, and checkpoint proof.",
+      "falsifier": "Any docs-drift mismatch, test failure, em-dash regression, or verify-checkpoints finding falsifies this claim.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo fmt --check && cargo check --tests && cargo test --test integration_sharding_policy --test doc_alignment --test trust_egress_gate --test agent_interop_conformance --test derived_replay_1936 --test professional_outcome_delivery_1981_1983 --test agent_loop_cost_1989"
+      ]
+    },
     "host-measurement-availability": {
       "statement": "The opt-in measurements view preserves published run status and measurement provenance and leaves unobserved historical phase timings explicit.",
       "falsifier": "A historical incomplete pair becomes matched, a partial run becomes completed, a missing timing becomes zero, or a measured timing loses its capture reference.",
@@ -936,6 +944,11 @@
       "id": "consolidate-prs-1990-1991-1993-1996-1998-2001",
       "summary": "Consolidate accepted master and open PRs #1990, #1991, #1993, #1996, #1998, and #2001 with refreshed living specs and verified tests",
       "input_digest": "sha256:72c5e91d23cfa42e3cf0e73b1b8bc5de409cd2fadd89366ee4c5754ae9e9d050"
+    },
+    {
+      "id": "consolidate-wave2-batches-a-b-c-d",
+      "summary": "Sync generated agent docs, fix ETXTBSY race in integration_sharding_policy, and consolidate verified Wave 2 batches A, B, C, and D onto PR #2001",
+      "input_digest": "sha256:c8ff6475c633434ff619c162a4a21636681c8d60903f2f903ccf1786133f62fa"
     }
   ],
   "intents": {
@@ -982,23 +995,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document consolidated PRs #1990, #1991, #1993, #1996, #1998, #2001 architecture.",
-          "reviewed_code_fingerprint": "5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8",
-          "spec_material_hash": "1e8f56b52f00fdcd9d7017474a394036aab1b45069bb92c37abfd72c48681d5d"
+          "reason": "Document Wave 2 hardening, compositional authority, confinement assurance, retrieval attribution, and outcome handoff.",
+          "reviewed_code_fingerprint": "acb3d908fad5fb0adc2af6da355e60a01865373ebf843ae87fc3915b90d1c128",
+          "spec_material_hash": "072a8332f08c5b210e71fd245050abc9eee80ff0d981647dfe3c498a53dd346b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document consolidated Cloud context, claim preflight, PR readback, host measurements, and selective CI interfaces.",
-          "reviewed_code_fingerprint": "5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8",
-          "spec_material_hash": "d823125c001d61acdcb91743017b2fc71f1d6e0a2c48a303bcadefa725f775cf"
+          "reason": "Document counterexample.evaluate RPC, delivery-handoff CLI, Grok trust-scoped audit, and Wave 2 APIs.",
+          "reviewed_code_fingerprint": "acb3d908fad5fb0adc2af6da355e60a01865373ebf843ae87fc3915b90d1c128",
+          "spec_material_hash": "c7839413171b22f74ca18e6f1600419742382a7daf39b260aa06eec7221c12bc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Document Cloud SQLite isolation, hosted context trust boundaries, PR merge observation integrity, and fresh CI barrier.",
-          "reviewed_code_fingerprint": "5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8",
-          "spec_material_hash": "166147e3d9efad97dadfcda5b2ce6a21708bf590eb3b6cca9c51baff420c18bb"
+          "reason": "Document Wave 2 confinement, hook-bypass, sentinel canary, and compositional delegation boundaries.",
+          "reviewed_code_fingerprint": "acb3d908fad5fb0adc2af6da355e60a01865373ebf843ae87fc3915b90d1c128",
+          "spec_material_hash": "1a0eb9396dc84ea82794e13cae43f4309793ed860942fc16f890c65eabaf99b2"
         }
       ],
       "state": "APPROVED",
@@ -1009,7 +1022,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795929814Z"
+      "updated_at": "1795932101Z"
     },
     "trajectory": {
       "active_boundaries": [

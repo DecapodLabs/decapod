@@ -464,7 +464,7 @@ impl Fixture {
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::create_dir(&path).unwrap();
-        Self(path)
+        Self(fs::canonicalize(&path).unwrap())
     }
     fn artifact(&self) -> PathBuf {
         let artifact = self.0.join("relocated artifact with spaces");
@@ -480,9 +480,21 @@ impl Drop for Fixture {
 
 #[cfg(unix)]
 fn script(path: &Path, contents: &str) {
+    use std::io::Write;
     use std::os::unix::fs::PermissionsExt;
-    fs::write(path, format!("#!/bin/sh\nset -eu\n{contents}\n")).unwrap();
-    fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    let staging = path.with_extension(format!(
+        "tmp-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    {
+        let mut file = fs::File::create(&staging).unwrap();
+        file.write_all(format!("#!/bin/sh\nset -eu\n{contents}\n").as_bytes())
+            .unwrap();
+        file.sync_all().unwrap();
+    }
+    fs::set_permissions(&staging, fs::Permissions::from_mode(0o755)).unwrap();
+    fs::rename(&staging, path).unwrap();
 }
 
 #[cfg(unix)]
@@ -827,7 +839,20 @@ fn supervisor_receives_disposable_home_contract_and_owns_cleanup() {
         env.get(std::ffi::OsStr::new("TEST_TMPDIR")),
         Some(&Some(parent.as_os_str()))
     );
-    assert!(command.status().unwrap().success());
+    let mut status = None;
+    for attempt in 0..10 {
+        match command.status() {
+            Ok(exit) => {
+                status = Some(exit);
+                break;
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::ExecutableFileBusy && attempt < 9 => {
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            Err(error) => panic!("execute fixture supervisor: {error}"),
+        }
+    }
+    assert!(status.unwrap().success());
     let scratch = PathBuf::from(fs::read_to_string(record).unwrap());
     assert_ne!(scratch, parent);
     assert!(!scratch.exists());

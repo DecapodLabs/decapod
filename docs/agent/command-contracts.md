@@ -334,6 +334,8 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `ConstitutionLinksNavigate`
 ### Operation: `SpecsRefresh`
 ### Operation: `PolicyGrantExplain`
+### Operation: `RecoveryPlan`
+### Operation: `CounterexampleEvaluate`
 ### Operation: `IntentReconcile`
 ### Operation: `ConstitutionMigrate`
 ### Operation: `AgentRegistryQuery`

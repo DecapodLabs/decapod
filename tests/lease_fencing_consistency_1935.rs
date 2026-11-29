@@ -2039,3 +2039,557 @@ fn model_check_competing_agents_and_clock_anomalies_preserve_custody_and_proof_f
         assert!(!model.done);
     }
 }
+
+#[test]
+fn fencing_1935_compositional_authority_adversarial_parent_child_interleavings_and_cloud_parity() {
+    use decapod::core::compositional_authority::{
+        ActorGrant, COMPOSITIONAL_AUTHORITY_EVENT_TYPE, ChildSessionObservation,
+        CompositionalAuthorityRequest, CompositionalDenialCode, MutationEffectStatus,
+        ParentDelegation, PendingMutationEffect, ReviewerEvidenceClaim, TaskPolicyScope,
+        WorkspaceCustodyState, evaluate_cloud_reference_parity, recompute_effective_scope,
+        record_authority_journal_event,
+    };
+    use decapod::core::effective_grant::GrantDecision;
+    use decapod::core::events;
+    use std::collections::BTreeSet;
+
+    let set =
+        |items: &[&str]| -> BTreeSet<String> { items.iter().map(|s| (*s).to_string()).collect() };
+
+    let h = FencingHarness::new();
+    let pw_host_a = h.acquire_session("principal-alice");
+    let pw_host_b = h.acquire_session("principal-bob");
+
+    // Create canonical parent and child tasks via real OS subprocesses.
+    let parent_add = h.run_as(
+        "principal-alice",
+        Some(&pw_host_a),
+        &h.repo_root,
+        &[
+            "todo",
+            "add",
+            "Parent delegation root #1935",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(parent_add.success(), "{}", parent_add.combined);
+    let parent_id = parent_add.json()["id"].as_str().unwrap().to_string();
+
+    let child_add = h.run_as(
+        "principal-alice",
+        Some(&pw_host_a),
+        &h.repo_root,
+        &[
+            "todo",
+            "add",
+            "Child narrowed work #1935",
+            "--parent",
+            &parent_id,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(child_add.success(), "{}", child_add.combined);
+    let child_id = child_add.json()["id"].as_str().unwrap().to_string();
+
+    let claim_child = h.run_as(
+        "principal-alice",
+        Some(&pw_host_a),
+        &h.repo_root,
+        &[
+            "todo",
+            "claim",
+            "--id",
+            &child_id,
+            "--lease-seconds",
+            "600",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(claim_child.success(), "{}", claim_child.combined);
+    let (_, holder_a, gen_a, _, exp_a, rev_a) = h.read_task_row(&child_id);
+    assert_eq!(holder_a, "principal-alice");
+    assert!(gen_a >= 1);
+
+    let now_epoch = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs() as i64;
+    let auth_now = format!("{now_epoch}Z");
+    let active_exp = exp_a.unwrap_or_else(|| format!("{}Z", now_epoch + 600));
+
+    let base_req = CompositionalAuthorityRequest {
+        operation: "workspace.edit".to_string(),
+        target_paths: set(&["src/core/worker_a.rs"]),
+        requested_tools: set(&["edit_file", "cargo_test"]),
+        target_repo_id: "repo:decapod".to_string(),
+        target_tenant_id: "tenant:decapodlabs".to_string(),
+        presented_lease_generation: gen_a,
+        presented_cache_digest: None,
+        actor_grant: ActorGrant {
+            principal_id: "principal-alice".to_string(),
+            repo_id: "repo:decapod".to_string(),
+            tenant_id: "tenant:decapodlabs".to_string(),
+            allowed_ops: set(&["workspace.edit", "todo.done", "workspace.publish"]),
+            allowed_paths: set(&["src/**", "tests/**"]),
+            allowed_tools: set(&["edit_file", "cargo_test", "git_push"]),
+            org_restricted_paths: set(&["secrets/**", ".github/workflows/**"]),
+            revoked: false,
+        },
+        parent_delegation: Some(ParentDelegation {
+            parent_task_id: parent_id.clone(),
+            child_task_id: child_id.clone(),
+            parent_principal_id: "principal-alice".to_string(),
+            delegated_ops: set(&["workspace.edit"]),
+            delegated_paths: set(&["src/core/**"]),
+            delegated_tools: set(&["edit_file", "cargo_test"]),
+            parent_custody_active: true,
+            parent_lease_generation: 1,
+        }),
+        task_policy: TaskPolicyScope {
+            task_id: child_id.clone(),
+            repo_id: "repo:decapod".to_string(),
+            tenant_id: "tenant:decapodlabs".to_string(),
+            allowed_ops: set(&["workspace.edit", "todo.done"]),
+            allowed_paths: set(&["src/core/**"]),
+            allowed_tools: set(&["edit_file", "cargo_test"]),
+        },
+        workspace_custody: WorkspaceCustodyState {
+            workspace_id: "ws-child-a".to_string(),
+            task_id: child_id.clone(),
+            repo_id: "repo:decapod".to_string(),
+            tenant_id: "tenant:decapodlabs".to_string(),
+            holder_principal_id: "principal-alice".to_string(),
+            lease_generation: gen_a,
+            lease_expires_at: Some(active_exp.clone()),
+            authoritative_now: auth_now.clone(),
+            exclusive_active: true,
+            claimed_paths: set(&["src/core/worker_a.rs", "src/core/worker_b.rs"]),
+        },
+        active_sibling_claimed_paths: set(&["src/core/sibling_only.rs"]),
+        child_observation: Some(ChildSessionObservation {
+            provider_runtime: "codex-cli".to_string(),
+            provider_pid: 4242,
+            agent_label: "shared-agent-label".to_string(),
+            wall_clock_epoch: now_epoch - 36_000, // severely skewed client clock
+            session_id: "sess-child-1".to_string(),
+            parent_session_id: Some("sess-parent-1".to_string()),
+        }),
+        reviewer_claim: None,
+        pending_effect: None,
+    };
+
+    let conn = Connection::open(h.store_root().join("decapod.db")).expect("open db");
+
+    // 0) Valid narrowed disjoint child work succeeds with local == Cloud parity.
+    let ok_verdict = recompute_effective_scope(&base_req);
+    let ok_cloud = evaluate_cloud_reference_parity(&base_req);
+    assert_eq!(ok_verdict.decision, GrantDecision::Allowed);
+    assert!(ok_verdict.denials.is_empty());
+    assert_eq!(ok_verdict, ok_cloud);
+    assert_eq!(ok_verdict.effective_ops, set(&["workspace.edit"]));
+    assert_eq!(ok_verdict.effective_paths, set(&["src/core/worker_a.rs"]));
+    let cached_digest = ok_verdict.dependency_digest.clone();
+    record_authority_journal_event(&conn, &base_req, &ok_verdict, "applied_disjoint_edit")
+        .expect("record allowed event");
+
+    // 1) Adversarial interleaving 1: Child works after parent custody is revoked.
+    let mut parent_revoked = base_req.clone();
+    parent_revoked.presented_cache_digest = Some(cached_digest.clone());
+    parent_revoked
+        .parent_delegation
+        .as_mut()
+        .unwrap()
+        .parent_custody_active = false;
+    let v1 = recompute_effective_scope(&parent_revoked);
+    assert_eq!(v1.decision, GrantDecision::Denied);
+    assert!(v1.cached_grant_invalidated);
+    assert!(
+        v1.denials
+            .contains(&CompositionalDenialCode::ParentCustodyRevoked)
+    );
+    assert_eq!(v1, evaluate_cloud_reference_parity(&parent_revoked));
+    record_authority_journal_event(&conn, &parent_revoked, &v1, "refused_parent_revoked")
+        .expect("record parent revoked");
+
+    // 2) Adversarial interleaving 2: Two children write overlapping paths after stale no-conflict snapshot.
+    let mut overlap = base_req.clone();
+    overlap.active_sibling_claimed_paths = set(&["src/core/worker_a.rs"]);
+    let v2 = recompute_effective_scope(&overlap);
+    assert_eq!(v2.decision, GrantDecision::Denied);
+    assert!(
+        v2.denials
+            .contains(&CompositionalDenialCode::OverlappingPathConflict)
+    );
+    assert_eq!(v2, evaluate_cloud_reference_parity(&overlap));
+
+    // Disjoint sibling path still proceeds cleanly.
+    let mut disjoint = overlap.clone();
+    disjoint.target_paths = set(&["src/core/worker_b.rs"]);
+    let v2_ok = recompute_effective_scope(&disjoint);
+    assert_eq!(v2_ok.decision, GrantDecision::Allowed);
+    assert_eq!(v2_ok, evaluate_cloud_reference_parity(&disjoint));
+
+    // 3) Adversarial interleaving 3: Host A hands off child to Host B while Host A emits late completion.
+    let yield_a = h.run_as(
+        "principal-alice",
+        Some(&pw_host_a),
+        &h.repo_root,
+        &[
+            "todo",
+            "yield",
+            "--id",
+            &child_id,
+            "--reason",
+            "handoff-to-host-b",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(yield_a.success(), "{}", yield_a.combined);
+    let claim_b = h.run_as(
+        "principal-bob",
+        Some(&pw_host_b),
+        &h.repo_root,
+        &[
+            "todo",
+            "claim",
+            "--id",
+            &child_id,
+            "--lease-seconds",
+            "600",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(claim_b.success(), "{}", claim_b.combined);
+    let renew_b = h.run_as(
+        "principal-bob",
+        Some(&pw_host_b),
+        &h.repo_root,
+        &[
+            "todo",
+            "renew",
+            "--id",
+            &child_id,
+            "--lease-seconds",
+            "600",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(renew_b.success(), "{}", renew_b.combined);
+    let (_, holder_b, gen_b, _, _, rev_b) = h.read_task_row(&child_id);
+    assert_eq!(holder_b, "principal-bob");
+    assert!(gen_b > gen_a);
+    assert!(rev_b > rev_a);
+
+    let mut late_host_a = base_req.clone();
+    late_host_a.operation = "todo.done".to_string();
+    late_host_a.workspace_custody.holder_principal_id = holder_b.clone();
+    late_host_a.workspace_custody.lease_generation = gen_b;
+    late_host_a.presented_lease_generation = gen_a;
+    let v3 = recompute_effective_scope(&late_host_a);
+    assert_eq!(v3.decision, GrantDecision::Denied);
+    assert!(
+        v3.denials
+            .contains(&CompositionalDenialCode::CustodyNotHeld)
+    );
+    assert!(
+        v3.denials
+            .contains(&CompositionalDenialCode::StaleLeaseGeneration)
+    );
+    assert_eq!(v3, evaluate_cloud_reference_parity(&late_host_a));
+    // Real SQLite CAS at stale revision `rev_a` also refuses late completion.
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: h.store_root(),
+    };
+    let stale_cas = todo::update_status(
+        &store,
+        &child_id,
+        rev_a,
+        "open",
+        "done",
+        "task.done",
+        json!({"actor": "principal-alice"}),
+    )
+    .expect("stale cas conflict");
+    assert_eq!(stale_cas["status"], "conflict");
+
+    // 4) Adversarial interleaving 4: Retry after unknown response requires reconciliation first.
+    let mut unknown_retry = base_req.clone();
+    unknown_retry.pending_effect = Some(PendingMutationEffect {
+        operation_id: "op-mutate-77".to_string(),
+        status: MutationEffectStatus::UnknownAfterSend,
+        reconciled: false,
+    });
+    let v4 = recompute_effective_scope(&unknown_retry);
+    assert_eq!(v4.decision, GrantDecision::Unproven);
+    assert!(
+        v4.denials
+            .contains(&CompositionalDenialCode::ReconciliationRequiredBeforeRetry)
+    );
+    assert_eq!(v4, evaluate_cloud_reference_parity(&unknown_retry));
+    unknown_retry.pending_effect.as_mut().unwrap().reconciled = true;
+    assert_eq!(
+        recompute_effective_scope(&unknown_retry).decision,
+        GrantDecision::Allowed
+    );
+
+    // 5) Adversarial interleaving 5: Descendant-session or wrong-candidate purported reviewer rejected.
+    let mut bad_reviewer = base_req.clone();
+    bad_reviewer.reviewer_claim = Some(ReviewerEvidenceClaim {
+        reviewer_principal_id: "principal-carol".to_string(),
+        reviewer_session_id: "sess-child-1".to_string(), // descendant session
+        candidate_sha: "aaaa1111".to_string(),
+        expected_candidate_sha: "bbbb2222".to_string(),
+        ancestor_session_ids: set(&["sess-parent-1", "sess-child-1"]),
+        author_principal_id: "principal-alice".to_string(),
+    });
+    let v5 = recompute_effective_scope(&bad_reviewer);
+    assert_eq!(v5.decision, GrantDecision::Denied);
+    assert!(
+        v5.denials
+            .contains(&CompositionalDenialCode::ReviewerNotIndependent)
+    );
+    assert!(
+        v5.denials
+            .contains(&CompositionalDenialCode::ReviewerCandidateMismatch)
+    );
+    assert_eq!(v5, evaluate_cloud_reference_parity(&bad_reviewer));
+
+    // 6) Adversarial interleaving 6: Skewed wall clocks & identical agent labels across distinct humans.
+    let mut same_label_other_human = base_req.clone();
+    same_label_other_human.actor_grant.principal_id = "principal-bob".to_string();
+    // Identical `agent_label` = "shared-agent-label", but different canonical principal.
+    let v6_human = recompute_effective_scope(&same_label_other_human);
+    assert_eq!(v6_human.decision, GrantDecision::Denied);
+    assert!(
+        v6_human
+            .denials
+            .contains(&CompositionalDenialCode::CustodyNotHeld)
+    );
+    assert_eq!(
+        v6_human,
+        evaluate_cloud_reference_parity(&same_label_other_human)
+    );
+
+    // Authoritative lease expired even though client wall clock claims 10 hours earlier.
+    let mut expired_skewed = base_req.clone();
+    expired_skewed.workspace_custody.lease_expires_at = Some(format!("{}Z", now_epoch - 5));
+    let v6_exp = recompute_effective_scope(&expired_skewed);
+    assert_eq!(v6_exp.decision, GrantDecision::Stale);
+    assert!(
+        v6_exp
+            .denials
+            .contains(&CompositionalDenialCode::LeaseExpired)
+    );
+    assert_eq!(v6_exp, evaluate_cloud_reference_parity(&expired_skewed));
+
+    // 7) Self-widening tools, org-restricted paths, and cross-repo grant replay all fail closed.
+    let mut widened = base_req.clone();
+    widened.requested_tools = set(&["edit_file", "git_push"]); // parent only delegated edit_file, cargo_test
+    widened.target_paths = set(&["secrets/prod.env"]);
+    widened.target_repo_id = "repo:other-org-repo".to_string();
+    let v7 = recompute_effective_scope(&widened);
+    assert_eq!(v7.decision, GrantDecision::Denied);
+    assert!(
+        v7.denials
+            .contains(&CompositionalDenialCode::ToolNotInIntersection)
+    );
+    assert!(
+        v7.denials
+            .contains(&CompositionalDenialCode::OrgRestrictedPath)
+    );
+    assert!(
+        v7.denials
+            .contains(&CompositionalDenialCode::RepoScopeMismatch)
+    );
+    assert_eq!(v7, evaluate_cloud_reference_parity(&widened));
+    record_authority_journal_event(&conn, &widened, &v7, "refused_widening_and_cross_repo")
+        .expect("record widening refusal");
+
+    // Verify canonical journal recorded our compositional evaluations with no parallel DB.
+    let broker_events = events::query(&h.store_root(), events::BROKER, usize::MAX).unwrap();
+    let auth_events: Vec<_> = broker_events
+        .iter()
+        .filter(|ev| ev.event_type == COMPOSITIONAL_AUTHORITY_EVENT_TYPE)
+        .collect();
+    assert_eq!(auth_events.len(), 3);
+    assert!(auth_events.iter().any(|ev| {
+        ev.payload
+            .pointer("/payload/decision")
+            .and_then(Value::as_str)
+            == Some("denied")
+            && ev
+                .payload
+                .pointer("/payload/observable_effect")
+                .and_then(Value::as_str)
+                == Some("refused_parent_revoked")
+    }));
+}
+
+#[test]
+fn fencing_1935_generated_parent_child_history_model_check_local_cloud_parity() {
+    use decapod::core::compositional_authority::{
+        ActorGrant, ChildSessionObservation, CompositionalAuthorityRequest, MutationEffectStatus,
+        ParentDelegation, PendingMutationEffect, TaskPolicyScope, WorkspaceCustodyState,
+        evaluate_cloud_reference_parity, recompute_effective_scope,
+    };
+    use decapod::core::effective_grant::GrantDecision;
+    use std::collections::BTreeSet;
+
+    let set =
+        |items: &[&str]| -> BTreeSet<String> { items.iter().map(|s| (*s).to_string()).collect() };
+    let mut seed: u64 = 0x1935_2026_1128_cafe;
+    let mut next_u64 = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+
+    let mut allowed_count = 0usize;
+    let mut refused_count = 0usize;
+
+    for step in 0..64usize {
+        let same_principal = (next_u64() % 3) != 0;
+        let parent_active = (next_u64() % 4) != 0;
+        let matching_gen = (next_u64() % 3) != 0;
+        let active_lease = (next_u64() % 4) != 0;
+        let sibling_overlap = (next_u64() % 5) == 0;
+        let unreconciled_unknown = (next_u64() % 6) == 0;
+        let cross_repo = (next_u64() % 7) == 0;
+
+        let now_epoch = 1_800_000_000i64 + (step as i64) * 10;
+        let exp_epoch = if active_lease {
+            now_epoch + 300
+        } else {
+            now_epoch - 1
+        };
+
+        let req = CompositionalAuthorityRequest {
+            operation: "workspace.edit".to_string(),
+            target_paths: set(&["src/core/slice.rs"]),
+            requested_tools: set(&["edit_file"]),
+            target_repo_id: if cross_repo {
+                "repo:other".to_string()
+            } else {
+                "repo:decapod".to_string()
+            },
+            target_tenant_id: "tenant:decapodlabs".to_string(),
+            presented_lease_generation: if matching_gen { 4 } else { 3 },
+            presented_cache_digest: Some("stale-cache-digest".to_string()),
+            actor_grant: ActorGrant {
+                principal_id: if same_principal {
+                    "principal-alice".to_string()
+                } else {
+                    "principal-bob".to_string()
+                },
+                repo_id: "repo:decapod".to_string(),
+                tenant_id: "tenant:decapodlabs".to_string(),
+                allowed_ops: set(&["workspace.edit"]),
+                allowed_paths: set(&["src/**"]),
+                allowed_tools: set(&["edit_file"]),
+                org_restricted_paths: set(&["secrets/**"]),
+                revoked: false,
+            },
+            parent_delegation: Some(ParentDelegation {
+                parent_task_id: "parent-1".to_string(),
+                child_task_id: "child-1".to_string(),
+                parent_principal_id: "principal-alice".to_string(),
+                delegated_ops: set(&["workspace.edit"]),
+                delegated_paths: set(&["src/core/**"]),
+                delegated_tools: set(&["edit_file"]),
+                parent_custody_active: parent_active,
+                parent_lease_generation: 2,
+            }),
+            task_policy: TaskPolicyScope {
+                task_id: "child-1".to_string(),
+                repo_id: "repo:decapod".to_string(),
+                tenant_id: "tenant:decapodlabs".to_string(),
+                allowed_ops: set(&["workspace.edit"]),
+                allowed_paths: set(&["src/core/**"]),
+                allowed_tools: set(&["edit_file"]),
+            },
+            workspace_custody: WorkspaceCustodyState {
+                workspace_id: "ws-1".to_string(),
+                task_id: "child-1".to_string(),
+                repo_id: "repo:decapod".to_string(),
+                tenant_id: "tenant:decapodlabs".to_string(),
+                holder_principal_id: "principal-alice".to_string(),
+                lease_generation: 4,
+                lease_expires_at: Some(format!("{exp_epoch}Z")),
+                authoritative_now: format!("{now_epoch}Z"),
+                exclusive_active: true,
+                claimed_paths: set(&["src/core/slice.rs"]),
+            },
+            active_sibling_claimed_paths: if sibling_overlap {
+                set(&["src/core/slice.rs"])
+            } else {
+                set(&["src/core/disjoint.rs"])
+            },
+            child_observation: Some(ChildSessionObservation {
+                provider_runtime: "claude-code".to_string(),
+                provider_pid: 1000 + step as u32,
+                agent_label: "identical-label".to_string(),
+                wall_clock_epoch: now_epoch + ((step as i64 % 5) - 2) * 9_000,
+                session_id: format!("sess-{step}"),
+                parent_session_id: Some("sess-root".to_string()),
+            }),
+            reviewer_claim: None,
+            pending_effect: if unreconciled_unknown {
+                Some(PendingMutationEffect {
+                    operation_id: format!("op-{step}"),
+                    status: MutationEffectStatus::UnknownAfterSend,
+                    reconciled: false,
+                })
+            } else {
+                None
+            },
+        };
+
+        let local = recompute_effective_scope(&req);
+        let cloud = evaluate_cloud_reference_parity(&req);
+        assert_eq!(local, cloud, "step {step} diverged between local and cloud");
+
+        // Changing observation-only fields must never alter canonical verdict or dependency digest.
+        let mut altered_obs = req.clone();
+        altered_obs.child_observation = Some(ChildSessionObservation {
+            provider_runtime: "pi-tui".to_string(),
+            provider_pid: 99_999,
+            agent_label: "totally-different-label".to_string(),
+            wall_clock_epoch: 0,
+            session_id: "other-sess".to_string(),
+            parent_session_id: None,
+        });
+        let local_altered = recompute_effective_scope(&altered_obs);
+        assert_eq!(local.decision, local_altered.decision);
+        assert_eq!(local.denials, local_altered.denials);
+        assert_eq!(local.dependency_digest, local_altered.dependency_digest);
+
+        let should_allow = same_principal
+            && parent_active
+            && matching_gen
+            && active_lease
+            && !sibling_overlap
+            && !unreconciled_unknown
+            && !cross_repo;
+        assert_eq!(
+            local.decision == GrantDecision::Allowed,
+            should_allow,
+            "step {step} unexpected decision: {:?}",
+            local
+        );
+        if should_allow {
+            allowed_count += 1;
+        } else {
+            refused_count += 1;
+        }
+    }
+
+    assert!(allowed_count > 0 && refused_count > 0);
+}
