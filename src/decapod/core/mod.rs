@@ -18,6 +18,7 @@ pub mod broker;
 pub mod capabilities;
 pub mod capability_contract;
 pub mod capsule_policy;
+pub mod causal_attribution;
 pub mod cloud_admin;
 pub mod cloud_backend;
 pub mod cloud_client;
