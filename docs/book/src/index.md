@@ -2,7 +2,7 @@
   <div class="decapod-docs-hero-copy">
     <div class="decapod-docs-kicker">DECAPOD DOCUMENTATION</div>
     <h1>HARNESS AI <em class="decapod-docs-metacognition">METACOGNITION.</em></h1>
-    <p>Decapod is an <strong>agent-agnostic, daemonless governance kernel</strong>. Codex, Claude Code, Cursor, Antigravity, and custom harnesses call it via CLI or structured RPC to keep work bounded to explicit intent, isolated in Git worktrees, and gated by exact-commit proof.</p>
+    <p>Decapod is the <strong>local-first metacognitive governance kernel</strong> for AI coding agents: orient intent, reflect at decisions, isolate worktrees, and prove commits.</p>
     <div class="decapod-docs-actions">
       <a class="decapod-docs-btn primary" href="quickstart.html">Start in your repo <span aria-hidden="true">→</span></a>
       <a class="decapod-docs-btn secondary" href="introduction.html">Architecture overview <span aria-hidden="true">→</span></a>
@@ -30,6 +30,16 @@
     <span>Review observed autonomous validation runs, stale-evidence invalidation, and exact-commit gate receipts before publication.</span>
   </a>
 </div>
+
+<section class="decapod-metacog-callout" aria-labelledby="decapod-why-metacognition">
+  <div class="decapod-metacog-kicker">OPERATIONALIZED METACOGNITION</div>
+  <h2 id="decapod-why-metacognition">Why Metacognition?</h2>
+  <p>Code generation is fast; keeping autonomous work aligned across sessions and harnesses is hard. Decapod externalizes <strong>agentic metacognition</strong> into explicit, repo-native decision calls—<code>decapod infer orientation</code>, <code>decapod govern plan reflect</code>, the embedded <strong>Constitution</strong>, agent-authored living specifications, trajectory custody, and exact-commit <code>decapod validate</code> gates—so Codex, Claude Code, Cursor, Antigravity, and custom harnesses check assumptions before mutating disk and verify evidence before shipping.</p>
+  <div class="decapod-metacog-links">
+    <a href="concepts/convergence.html">Closed-Loop Metacognitive Governance <span aria-hidden="true">→</span></a>
+    <a href="mental-model.html">Mental Model <span aria-hidden="true">→</span></a>
+  </div>
+</section>
 
 <section class="decapod-docs-offerings" aria-labelledby="decapod-offerings-heading">
   <div class="decapod-offerings-head">

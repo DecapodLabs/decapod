@@ -1,6 +1,8 @@
 # Constitution
 
-The **Decapod Constitution** is a global, embedded, agent-queryable knowledge corpus embedded in the Decapod binary. It gives coding agents on-demand access to curated engineering golden paths, architecture and design tradeoffs, implementation methodology, technical research, security and operations, and the product and business context required to **build, ship, and operate software**.
+Decapod's embedded Constitution gives coding agents on-demand engineering doctrine, tradeoffs, and research context inside the metacognitive control loop.
+
+Compiled directly into the Decapod binary, this agent-queryable knowledge corpus supplies curated engineering golden paths, architecture and design tradeoffs, implementation methodology, technical research, security and operations, and the product and business context required to **build, ship, and operate software**.
 
 ## Subordinate role in the architecture
 

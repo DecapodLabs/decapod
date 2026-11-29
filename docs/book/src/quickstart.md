@@ -1,6 +1,6 @@
 # Quickstart
 
-Follow this guide to initialize Decapod once in your repository and verify your first governed result from a real coding agent run.
+Initialize Decapod's metacognitive governance kernel in your repo once, then let Codex, Claude Code, Cursor, or Antigravity ship proof-gated commits.
 
 > **Who runs what:** A **human operator** installs `decapod` and runs `decapod init` once per repository. After initialization, **your coding agent** (Codex, Claude Code, Cursor, Antigravity, or a custom harness) invokes the remaining commands automatically via the generated repository entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`).
 

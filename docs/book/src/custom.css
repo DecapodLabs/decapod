@@ -1626,6 +1626,57 @@ a {
   }
 }
 
+/* Metacognition architectural callout */
+.decapod-metacog-callout {
+  margin: 28px 0 32px;
+  padding: 24px 26px;
+  border: 1px solid var(--shell-stroke);
+  border-left: 4px solid var(--decapod-orange);
+  border-radius: 16px;
+  background: var(--shell-card);
+  box-shadow: var(--shell-shadow);
+}
+
+.decapod-metacog-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--decapod-orange);
+  margin-bottom: 6px;
+}
+
+.decapod-metacog-callout h2 {
+  margin: 0 0 10px !important;
+  font-size: 22px;
+  line-height: 1.25;
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+}
+
+.decapod-metacog-callout p {
+  margin: 0 0 14px;
+  color: var(--fg);
+}
+
+.decapod-metacog-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+}
+
+.decapod-metacog-links a {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--links);
+  text-decoration: none;
+}
+
+.decapod-metacog-links a:hover {
+  text-decoration: underline;
+}
+
 @media(prefers-reduced-motion:reduce) {
   html {
     scroll-behavior: auto;

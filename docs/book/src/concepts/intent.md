@@ -1,6 +1,8 @@
 # Intent
 
-In Decapod, **Intent** is the primary driver of the development lifecycle. It is the human-originated "Why" that must be preserved and formalized before implementation begins.
+Preserve human intent before AI coding agents write code: Decapod tracks raw requests, living specs, ambiguity pressure, and reconciliation receipts.
+
+In Decapod, **Intent** is the primary driver of the metacognitive development lifecycle—the human-originated "Why" that must be preserved, challenged when ambiguous, and formalized before implementation begins.
 
 ## The Spec-First Mandate
 

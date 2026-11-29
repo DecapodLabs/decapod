@@ -1,8 +1,8 @@
 # Agent-First Architecture
 
-Decapod exposes a machine-facing governance contract for **coding agents**. The human supplies engineering intent and judgment through their chosen editor or harness; **the coding agent invokes Decapod** at decision, coordination, and verification boundaries while performing the work.
+Decapod's agent-first architecture gives coding agents CLI, structured RPC, and bounded MCP/A2A adapters for metacognitive orientation and commit proof.
 
-Because the contract lives at the repository boundary rather than inside a vendor-specific runtime, **Codex, Claude Code, Cursor, Antigravity, and custom CLI harnesses** can operate on the same repository through the same kernel interface (see [BYOA & Interoperability](interoperability.md)).
+The human supplies engineering intent and judgment through their chosen editor or harness; **the coding agent invokes Decapod** at decision, coordination, and verification boundaries while performing the work. Because the contract lives at the repository boundary rather than inside a vendor-specific runtime, **Codex, Claude Code, Cursor, Antigravity, and custom CLI harnesses** can operate on the same repository through the same kernel interface (see [BYOA & Interoperability](interoperability.md)).
 
 ## Closed-loop execution, proof-backed acceptance
 

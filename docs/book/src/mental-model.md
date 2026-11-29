@@ -1,6 +1,6 @@
 # Mental Model
 
-Decapod is an **agent-agnostic, repo-native governance application**. Its metacognitive kernel serves coding agents through on-demand CLI and structured RPC calls.
+Learn Decapod's metacognitive mental model: coding agents invoke an ephemeral Rust kernel for orientation, bounded reflection, isolation, and commit proof.
 
 Humans express engineering intent and judgment through the coding agent they already use (Codex, Claude Code, Cursor, Antigravity, or another harness). **The coding agent invokes Decapod** through its CLI or Decapod-specific structured RPC interface (`decapod rpc`) whenever work crosses a custody, decision, boundary, or proof transition.
 
