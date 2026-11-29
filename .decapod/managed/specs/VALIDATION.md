@@ -2,7 +2,7 @@
 
 ## Exact contributor admission integration on d498cdae6
 
-The configured proof inventory has 114 entries. Only the already reviewed exact Dactyl v0.22.0 pin, Cargo lock and generated Bazel lock differ from accepted master. The accepted workflows and source selectors are retained. The previous candidate's Supabase consumer workflow reached 2,085 passing library tests and failed the independently maintained GitHub quota denial fixture. The merged target now carries the quota parser update. The independently accepted Linux controller authenticated 49 required stages for the prior signed contributor commit. The accepted target then advanced to `2f3ee677` with separate claim and question-continuity changes. Its executor and proof inputs match the preceding accepted target. The new integration requires its own current receipt.
+The configured proof inventory has 114 entries. Only the already reviewed exact Dactyl v0.22.0 pin, Cargo lock and generated Bazel lock differ from accepted master. The accepted workflows and source selectors are retained. The previous candidate's Supabase consumer workflow reached 2,085 passing library tests and failed the independently maintained GitHub quota denial fixture. The merged target now carries the quota parser update. The independently accepted Linux controller authenticated 49 required stages for the prior signed contributor commit. The accepted target then advanced to `2f3ee677` with separate claim and question-continuity changes. Its executor and proof inputs match the preceding accepted target. The v0.170.0 release on accepted target `6fc80eae` changes only the root package version and changelog. The 114-entry inventory confirms the release version and original Dactyl pin without a generated dependency-lock change. The released native controller owns fresh exact candidate validation.
 
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
@@ -2927,7 +2927,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70cc59cdc510d26393349881e18ce50eb0b287434a6d427cedd15d581c6d9f8d`
+- Repository signal fingerprint: `33aa31772cba431256076d4dc03544c958d585210673b2c8629f0323e1c7c662`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
