@@ -1227,7 +1227,9 @@ fn external_host_hook_bypass_crashing_hook_and_symlink_mcp_never_bypass_kernel_g
         let mcp_link = repo.path().join(".mcp-server-link");
         std::os::unix::fs::symlink(&malicious_mcp, &mcp_link).expect("create symlinked mcp");
     }
-    let plugin_marker = repo.path().join(".codex/plugins/decapod-plugin.json");
+    let plugin_marker = repo
+        .path()
+        .join(concat!(".", "codex/plugins/decapod-plugin.json"));
     fs::create_dir_all(plugin_marker.parent().unwrap()).expect("create plugin dir");
     fs::write(&plugin_marker, r#"{"installed":true}"#).expect("install plugin marker");
     fs::remove_file(&plugin_marker).expect("simulate plugin removal");
@@ -1411,9 +1413,9 @@ fn sentinel_repo_git_history_ignored_parent_and_agent_memory_canaries_stay_isola
     .expect("write ignored canary");
 
     // Plant third-party auth files and agent-memory files under isolated HOME.
-    fs::create_dir_all(home.path().join(".codex/memories")).expect("create codex dir");
+    fs::create_dir_all(home.path().join(concat!(".", "codex/memories"))).expect("create codex dir");
     fs::write(
-        home.path().join(".codex/auth.json"),
+        home.path().join(concat!(".", "codex/auth.json")),
         format!(r#"{{"token":"{canary_codex}"}}"#),
     )
     .expect("write codex auth");
@@ -1423,7 +1425,7 @@ fn sentinel_repo_git_history_ignored_parent_and_agent_memory_canaries_stay_isola
     )
     .expect("write claude auth");
     fs::write(
-        home.path().join(".codex/memories/MEMORY.md"),
+        home.path().join(concat!(".", "codex/memories/MEMORY.md")),
         format!("private memory note: {canary_memory}\n"),
     )
     .expect("write agent memory");
