@@ -876,6 +876,13 @@
     "base_commit": "6fc80eae90d8f1b843c3940a165b85ef55930fae",
     "target_base": "origin/master"
   },
+  "claims": {
+    "claim-v0170-gha-only-publication": {
+      "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
+      "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
+      "status": "open"
+    }
+  },
   "checkpoints": [
     {
       "id": "cp-v0170-gha-qualification",
@@ -886,6 +893,11 @@
       "id": "cp-v0170-gha-qualification-reviewed",
       "summary": "Record spec reviews and plan approval for v0.170.0 GHA-only publication qualification",
       "input_digest": "sha256:37c93321cc4774e4408b03e5e6cb42c4a897407fe9c9d37b1f0136a37874cadd"
+    },
+    {
+      "id": "cp-v0170-claim-ready",
+      "summary": "Add falsifiable claim for live v0.170.0 GHA-only publication readiness qualification",
+      "input_digest": "sha256:a5941701d8e83421a1b9806f3541db3e8fc05008c37cfd33def4bab95ce519e8"
     }
   ],
   "intents": {
