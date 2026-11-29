@@ -903,6 +903,15 @@
         "https://github.com/DecapodLabs/decapod/actions/runs/46252376744",
         "tests/professional_defaults_1981_1983.rs"
       ]
+    },
+    {
+      "id": "accepted-6fc80eae-release",
+      "summary": "Integrate accepted v0.170.0 package release and refresh only the reviewed inventory and managed release projections.",
+      "input_digest": "sha256:65c82a4021b85cd4f8b7317f2a5996b34fda5c690c221205e4207633a116b1fe",
+      "proof_refs": [
+        ".decapod/config.toml",
+        "https://github.com/DecapodLabs/decapod/pull/1999"
+      ]
     }
   ],
   "intents": {
@@ -948,22 +957,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconcile the orientation scope with accepted question continuity and retain the separate plan and lineage checks.",
-          "reviewed_code_fingerprint": "eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469",
+          "reason": "Reconfirm current orientation requirements after the accepted package release and refreshed spec fingerprint.",
+          "reviewed_code_fingerprint": "e87da748bc0278c2b6103c94dec37027defa11226a59002e9ca578da4d3e45c4",
           "spec_material_hash": "2ba67e17f433b38891a83a2e1669fd6e7ca26d072ba26d3dcc3382c9f5d5e769"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Retain the conflicting resume hint diagnostic and the existing intent reconciliation surface.",
-          "reviewed_code_fingerprint": "eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469",
+          "reason": "Reconfirm resume conflict behavior with the latest released controller and current spec fingerprint.",
+          "reviewed_code_fingerprint": "e87da748bc0278c2b6103c94dec37027defa11226a59002e9ca578da4d3e45c4",
           "spec_material_hash": "725ddc5cf483d33b98a566c95a83b1f9ee7d264c0de4fb0c3b318fbb1e4b83df"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconfirm the single-task and unamended lineage boundaries against current accepted source.",
-          "reviewed_code_fingerprint": "eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469",
+          "reason": "Reconfirm the unchanged single-task authority checks on the accepted release.",
+          "reviewed_code_fingerprint": "e87da748bc0278c2b6103c94dec37027defa11226a59002e9ca578da4d3e45c4",
           "spec_material_hash": "39259848a6fef54b820ab5c2776d825b082b2933057fd792bf6573c6b41fe7b4"
         }
       ],
@@ -975,14 +984,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795950215Z"
+      "updated_at": "1795952539Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:25394eba00af38c663142b652e46509f4840e89866c104c6f76c8032c9fe7a66",
+      "artifact_hash": "sha256:70da8e8467beba6b5a3ef3fbf5f15e39d8086def235e11f5a5f31b537dea443f",
       "checks": [
+        {
+          "name": "historical-project-check-stale-workspaces",
+          "status": "unavailable"
+        },
         {
           "name": "historical-source-ci-40466a759",
           "status": "passed"
@@ -1020,10 +1033,17 @@
             "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8KD03F8ZEKYV6KT7CTATS9Q": {
@@ -1066,6 +1086,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Merged exact accepted v0.170.0 source target 6fc80eae. Inventory review found only the release version lines in Cargo.toml and Cargo.lock changed. Official v0.170.0 refreshed managed Docker and spec projections; bounded project-check later timed out at stale-workspace inspection and grants no readiness. Prior CI 46255389422 reevaluated its merge base after master moved; current source requires fresh exact configured validation."
+                ],
+                "proof_refs": [
+                  "historical-project-check-stale-workspaces"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1075,6 +1112,7 @@
       "destination": "pull request",
       "evidence": [
         "Actual CLI regression passed. Fresh draft input is retained; conflicting resumed intent is excluded when the approved task original and unamended instruction lineage agree. Duty and endpoint outputs match the baseline and the governance document is unchanged.",
+        "Merged exact accepted v0.170.0 source target 6fc80eae. Inventory review found only the release version lines in Cargo.toml and Cargo.lock changed. Official v0.170.0 refreshed managed Docker and spec projections; bounded project-check later timed out at stale-workspace inspection and grants no readiness. Prior CI 46255389422 reevaluated its merge base after master moved; current source requires fresh exact configured validation.",
         "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation."
       ],
       "inspected_files": [
