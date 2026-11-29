@@ -1,5 +1,11 @@
 # Common Questions
 
+Answers to common questions about operationalized AI metacognition, living specs, validation gates, enforcement boundaries, and Decapod Local vs Cloud.
+
+## What does metacognition mean in Decapod?
+
+In Decapod, **metacognition** means **operationalized, decision-time self-monitoring externalized into repository state**—not model-weight introspection, consciousness, or anthropomorphic claims. Before mutating code, a coding agent queries Decapod (`decapod infer orientation`, `decapod govern plan reflect`, the embedded Constitution, and `.decapod/managed/specs/*`) to test whether its plan matches recorded intent, respects boundaries, and preserves unresolved uncertainty. During and after execution, trajectory custody and `decapod validate` confront the agent's claims with independent, exact-commit evidence so misunderstandings surface and get corrected before publication. See [Closed-Loop Metacognitive Governance](convergence.md) and [Mental Model](../mental-model.md).
+
 ## Why does Decapod not write my specifications?
 
 The agent interprets the request and repository, so the agent authors the semantic claims. Decapod requires, validates, and may refresh supported projections of those claims.

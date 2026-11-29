@@ -1,4 +1,6 @@
-# Closed-loop metacognitive agent governance
+# Closed-Loop Metacognitive Governance
+
+Closed-loop metacognitive governance turns AI coding agent intent, reflection, trajectory feedback, and exact-commit validation into durable repo state.
 
 **The agent supplies intelligence. Decapod governs convergence. Validation demands proof.**
 

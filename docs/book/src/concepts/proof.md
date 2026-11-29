@@ -1,6 +1,8 @@
 # Proof
 
-Decapod distinguishes an agent's completion claim from **proof-backed completion**. A claim reports what the agent believes. Proof-backed completion establishes that the required gates ran against identified repository state, produced evidence, and permitted the governed publication transition.
+Decapod separates AI coding agent claims from proof-backed completion using exact-commit validation gates, epistemic custody, and deterministic checks.
+
+A completion claim only reports what an agent believes. **Proof-backed completion** establishes that the required gates actually ran against identified repository state, produced verifiable evidence, and permitted the governed publication transition.
 
 ## Proof design and verification are different acts
 
