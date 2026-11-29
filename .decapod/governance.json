@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "156bc4fa13d63fbd801e60cae8598e641fe37492",
+    "accepted_commit": "9c7992587708d47974fdfffced5176b61703fb72",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -776,6 +776,7 @@
       "trajectory:2318b54d5863154f": "Confirmed pinned CUDA dynamic links can prevent worker startup before its CPU path. Prepare optional separately pinned CPU executable in private local binding; model-free GPU startup before exposing model/state, typed hardware-only fallback, exact immutable pins and same deadline. Negative/abstaining/malformed inference and numerical failures remain non-ready and never trigger a new answer search. No actual Metal/model/reference/holdout evidence exists yet.",
       "trajectory:280aab34e7c0084a": "Source-built generator is used solely for report-prescribed Markdown regeneration and grants no kernel authority. No native build or scientific test executed on132because source docs proof failed. All earlier failed reports retained. Return to official1191 plain validate on exact repaired candidate; no bootstrap exception or manual shadow preflight.",
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
+      "trajectory:2f29b07a69690f40": "Both #1944 and #873 remain OPEN; this PR strictly synchronizes the egress inventory and trust_egress_gate suite on master.",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
       "trajectory:308bef2f77b39c87": "Integrate accepted master 9767ae9a3ff1c7452101482218a17c55cf569b71 after accepted release v0.144.5 with issue1568. Preserve current task journal/checkpoints and authored specs from both branches; regenerate projections through the kernel. Previous candidate readiness does not apply; no local tests.",
       "trajectory:30ef4cc2d51da604": "The new already-authorized retry wording still needs generation by its exact updated binary; the existing controller can now admit the source catalog and own remote verification.",
@@ -874,52 +875,58 @@
     }
   },
   "change": {
-    "id": "change-egress-a2a-156bc4fa",
-    "base_commit": "156bc4fa13d63fbd801e60cae8598e641fe37492",
+    "id": "hop2a-9c799258",
+    "base_commit": "9c7992587708d47974fdfffced5176b61703fb72",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-1944-egress-a2a-inventory-sync": {
-      "statement": "All production outbound socket/network sinks under src/decapod/, including src/decapod/core/agent_interop/a2a.rs loopback A2A transport, are explicitly inventoried in docs/trust-and-egress-inventory.md and verified fail-closed across all 7 tests in tests/trust_egress_gate.rs.",
-      "falsifier": "Any of the 7 tests in tests/trust_egress_gate.rs fails on an uninventoried production socket/network sink under src/decapod/ or allows undeclared non-loopback egress or fails cloud->local revocation.",
+    "claim-hop2a-release-quota-selective-prep": {
+      "statement": "Hop 2A replaces axodotdev installer with pinned GitHub Release cargo-dist SHA-256, adds gh api -i ETag/304 + quota pacing on OfficialCli, adds selective-prepare custody, and pre-admits Hop 2B 6-shard ci.yml digest",
+      "falsifier": "targeted snapshot_provider, readiness_profile, release_workflow_policy, integration_sharding_policy, or decapod validate fails",
       "status": "supported",
       "proof_refs": [
-        "docs/trust-and-egress-inventory.md",
-        "src/decapod/core/agent_interop/a2a.rs",
-        "tests/trust_egress_gate.rs"
+        "assets/tools/integration_shards.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/snapshot_provider/github_quota.rs",
+        "src/decapod/core/snapshot_provider/mod.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "tests/integration_sharding_policy.rs",
+        "tests/release_workflow_policy.rs",
+        "tests/source_ci_profile_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-egress-a2a-inventory",
-      "summary": "Register a2a.rs loopback A2A transport sink in trust_egress_gate and docs/trust-and-egress-inventory.md and restore 7/7 trust_egress_gate pass (#1944, #873)",
-      "input_digest": "sha256:9128136d8d667ece26860624389e0ffbadf55e66ed8e53962c2144dbb94109c7",
+      "id": "cp-hop2a-9c799258",
+      "summary": "Hop 2A cleanly rebased onto origin/master@9c7992587: direct cargo-dist SHA-256 release.yml, OfficialCli gh api -i ETag/304 & quota pacing, selective-prepare custody helpers, and Hop 2B ci.yml pre-admission",
+      "input_digest": "sha256:5f99352784f6526d5b978de6fc8bff77dcbc37246f48dfcc85b9cf5f652a08b7",
       "proof_refs": [
-        "docs/trust-and-egress-inventory.md",
-        "tests/trust_egress_gate.rs"
+        "assets/tools/integration_shards.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/snapshot_provider/mod.rs"
       ]
     }
   ],
   "intents": {
-    "intent:run-egress-a2a-156bc4fa": {
+    "intent:run-hop2a-9c799258": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "trust_egress_gate inventory synchronization (#1944, #873)"
+        "Isolated worktree off origin/master@9c7992587; .github/workflows/ci.yml untouched in Hop 2A; #1672/#1400/#1573 kept OPEN pending Hop 2B"
       ],
       "constraints": [
-        "root"
+        "release.yml, selective-prepare/worker helpers, OfficialCli ETag/304, readiness_profile Hop 2B pre-admission, Living Specs"
       ],
       "created_sequence": 1,
-      "id": "intent:run-egress-a2a-156bc4fa",
+      "id": "intent:run-hop2a-9c799258",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Register a2a.rs loopback transport sink in trust_egress_gate inventory (#1944, #873)",
-      "refined_intent": "Synchronize trust_egress_gate reviewed outbound source sinks and trust-and-egress-inventory.md with a2a.rs:820 loopback transport added in PR #2014 and fix pre-revocation cloud trap probe to invoke cloud-routed todo list",
+      "raw_intent": "Execute Decapod CI sharding (#1672), validation latency (#1400), GitHub quota pacing (#1573), and pinned cargo-dist release preparation (Hop 2A)",
+      "refined_intent": "Cleanly rebase Hop 2A (PR #1998) onto spotless origin/master@9c7992587 preserving #1997-#2020 and pub(super) fn job_name compatibility",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -932,84 +939,80 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Register src/decapod/core/agent_interop/a2a.rs loopback A2A HTTP transport sink in tests/trust_egress_gate.rs and docs/trust-and-egress-inventory.md, and exercise cloud-routed todo list against loopback trap in cloud revocation test to restore 7/7 trust_egress_gate pass on master",
+      "intent": "Rebase Hop 2A cleanly onto origin/master@9c7992587 preserving all #1997-#2020 changes while shipping direct GitHub Release cargo-dist SHA-256 verification, OfficialCli gh api -i ETag/304 conditional caching, selective-prepare custody helpers, and Hop 2B ci.yml pre-admission",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate --pre-build --refresh-specs",
+        "decapod govern artifacts verify-checkpoints --publication-material",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architecture changes; surgical egress inventory and test registration for existing a2a.rs loopback transport",
-          "reviewed_code_fingerprint": "83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91",
-          "spec_material_hash": "ee1556191acba23e1f04004d2f27dc35608f5a22b8c4cabd592c5326991f6661"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No interface changes; surgical egress inventory and test registration for existing a2a.rs loopback transport",
-          "reviewed_code_fingerprint": "83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91",
-          "spec_material_hash": "773a625ddcba02ab72ba3355c203996ba59dddc338e44aabe891e66a3cc266b0"
+          "reason": "Added Hop 2A architecture section for OfficialCli ETag/304 transport, direct GitHub Release cargo-dist installer, and compile-once selective test custody while preserving #1997-#2020 sections",
+          "reviewed_code_fingerprint": "d75da7b366091db30a876bed0c90b555a8ce8496ea1e351c14e5637c983dc56c",
+          "spec_material_hash": "9bf7ca28f1dda348c373ab55fd629b7f8b8d33939865e5f0ba1bd0535886336e"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented OfficialCli GithubGet ETag/304 wire contract, integration_shards prepare-selective/run-selective subcommands, and readiness_profile Hop 2B digest admission while preserving #1997-#2020 sections",
+          "reviewed_code_fingerprint": "d75da7b366091db30a876bed0c90b555a8ce8496ea1e351c14e5637c983dc56c",
+          "spec_material_hash": "533447db68f4c7796e0355715a77175abddeb70d2d11f028a113dda64a504e14"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented a2a.rs loopback A2A transport sink registration in trust_egress_gate and docs/trust-and-egress-inventory.md (#1944, #873)",
-          "reviewed_code_fingerprint": "83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91",
+          "reason": "Security invariants remain intact: SHA-256 pinned cargo-dist release tarballs tighten supply-chain integrity, OfficialCli preserves fail-closed unpaired 304 and env scrubbing, and PR #2020 SECURITY.md section is preserved verbatim",
+          "reviewed_code_fingerprint": "d75da7b366091db30a876bed0c90b555a8ce8496ea1e351c14e5637c983dc56c",
           "spec_material_hash": "2934d605387dda3f38a903e36e324d1e57d2d07a87abe9ab4da1c6e12b210290"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Register a2a.rs loopback transport sink in trust_egress_gate inventory (#1944, #873)",
+      "title": "Hop 2A: pinned cargo-dist release tarballs, OfficialCli ETag/304 quota pacing, selective-prepare custody & Hop 2B ci.yml admission",
       "todo_ids": [
-        "code_01m8j8ncdpem7ww8"
+        "cicd_01m8g0662b5c30sv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795910020Z"
+      "updated_at": "1795912037Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "trust_egress_gate inventory synchronization (#1944, #873)"
+        "Isolated worktree off origin/master@9c7992587; .github/workflows/ci.yml untouched in Hop 2A; #1672/#1400/#1573 kept OPEN pending Hop 2B"
       ],
-      "artifact_hash": "sha256:a0b104f3d59cd572f53ff06f065088b18d0f963ac61c24fce032023c2b1bc593",
+      "artifact_hash": "sha256:2366d1ee9e0f2844655f554180cbf5c20f4f6863cfc96be23d81f0c7906ca36f",
       "checks": [
-        {
-          "name": "cargo_clippy_trust_egress_gate_D_warnings",
-          "status": "passed"
-        },
         {
           "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "cargo_test_trust_egress_gate",
+          "name": "rustfmt_assets_tools",
           "status": "passed"
         }
       ],
-      "completion_claim": "Surgical trust_egress_gate inventory sync for a2a.rs:820 implemented and locally verified (7/7 PASS); holding push/PR for Merge-Train #16 audit.",
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run-egress-a2a-156bc4fa",
+            "intent_id": "intent:run-hop2a-9c799258",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run-egress-a2a-156bc4fa",
+            "intent_id": "intent:run-hop2a-9c799258",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run-egress-a2a-156bc4fa",
+            "detail": "trajectory:run-hop2a-9c799258",
             "event_id": "event:4",
-            "intent_id": "intent:run-egress-a2a-156bc4fa",
+            "intent_id": "intent:run-hop2a-9c799258",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1018,60 +1021,76 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run-egress-a2a-156bc4fa": {
+          "run-hop2a-9c799258": {
             "evidence_only": true,
-            "id": "run-egress-a2a-156bc4fa",
-            "intent_id": "intent:run-egress-a2a-156bc4fa",
+            "id": "run-hop2a-9c799258",
+            "intent_id": "intent:run-hop2a-9c799258",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/trust_egress_gate.rs",
-                  "docs/trust-and-egress-inventory.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Registered src/decapod/core/agent_interop/a2a.rs under http_rpc_loopback and REVIEWED_OUTBOUND_SOURCE_SINKS and updated cloud revocation trap probe to symmetric cloud-routed todo list; cargo test --offline --locked --test trust_egress_gate 7/7 PASS; clippy -D warnings = 0; fmt --check = 0."
+                  ".github/workflows/release.yml",
+                  "assets/tools/integration_shards.rs",
+                  "assets/tools/source_ci/selective-prepare.sh",
+                  "assets/tools/source_ci/selective-worker.sh",
+                  "assets/tools/source_ci_custody.rs",
+                  "assets/tools/source_ci_workflow_owned.rs",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "src/decapod/core/snapshot_provider/github_quota.rs",
+                  "src/decapod/core/snapshot_provider/mod.rs",
+                  "src/decapod/core/validation_runtime/snapshot/integration.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_policy.rs",
+                  "tests/fixtures/release_pinned_preparation.yml",
+                  "Clean 14-file rebase onto origin/master@9c7992587 preserving pub(super) fn job_name from PR #2016 and 100% of #1997-#2020 specs"
                 ],
                 "proof_refs": [
                   "cargo_fmt",
-                  "cargo_test_trust_egress_gate",
-                  "cargo_clippy_trust_egress_gate_D_warnings"
+                  "rustfmt_assets_tools"
                 ],
                 "scope": [
-                  "root"
+                  "release.yml, selective-prepare/worker helpers, OfficialCli ETag/304, readiness_profile Hop 2B pre-admission, Living Specs"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Both #1944 and #873 remain OPEN; this PR strictly synchronizes the egress inventory and trust_egress_gate suite on master."
-                ]
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "Registered src/decapod/core/agent_interop/a2a.rs under http_rpc_loopback and REVIEWED_OUTBOUND_SOURCE_SINKS and updated cloud revocation trap probe to symmetric cloud-routed todo list; cargo test --offline --locked --test trust_egress_gate 7/7 PASS; clippy -D warnings = 0; fmt --check = 0."
+        "Clean 14-file rebase onto origin/master@9c7992587 preserving pub(super) fn job_name from PR #2016 and 100% of #1997-#2020 specs"
       ],
       "inspected_files": [],
-      "intent_id": "intent:run-egress-a2a-156bc4fa",
+      "intent_id": "intent:run-hop2a-9c799258",
       "modified_files": [
-        ".decapod/managed/specs/SECURITY.md",
-        "docs/trust-and-egress-inventory.md",
-        "tests/trust_egress_gate.rs"
+        ".github/workflows/release.yml",
+        "assets/tools/integration_shards.rs",
+        "assets/tools/source_ci/selective-prepare.sh",
+        "assets/tools/source_ci/selective-worker.sh",
+        "assets/tools/source_ci_custody.rs",
+        "assets/tools/source_ci_workflow_owned.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        "src/decapod/core/snapshot_provider/github_quota.rs",
+        "src/decapod/core/snapshot_provider/mod.rs",
+        "src/decapod/core/validation_runtime/snapshot/integration.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_policy.rs",
+        "tests/fixtures/release_pinned_preparation.yml"
       ],
       "repo_scope": [
-        "root"
+        "release.yml, selective-prepare/worker helpers, OfficialCli ETag/304, readiness_profile Hop 2B pre-admission, Living Specs"
       ],
-      "run_id": "run-egress-a2a-156bc4fa",
+      "run_id": "run-hop2a-9c799258",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8j8ncdpem7ww8",
+      "task_id": "cicd_01m8g0662b5c30sv",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Both #1944 and #873 remain OPEN; this PR strictly synchronizes the egress inventory and trust_egress_gate suite on master."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
