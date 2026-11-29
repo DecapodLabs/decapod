@@ -557,6 +557,18 @@ rpc_catalog![
         description: "Explain deterministically computed effective operation grant inputs, scope, decision, and reasons",
     },
     OpMeta {
+        op: "recovery.plan",
+        read_only: true,
+        session_required: false,
+        description: "Compute deterministic minimal lawful recovery set for compound refusals without expanding authority (#2011)",
+    },
+    OpMeta {
+        op: "counterexample.evaluate",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate a bounded executable counterexample artifact against exact candidate/base/policy bindings without self-authorizing completion (#2010)",
+    },
+    OpMeta {
         op: "cloud.orgs",
         read_only: true,
         session_required: false,
@@ -728,6 +740,8 @@ pub fn builtin_manifest() -> InteropManifest {
             entrypoints: vec![
                 "cli:decapod a2a card".to_string(),
                 "cli:decapod a2a handoff".to_string(),
+                "cli:decapod a2a serve".to_string(),
+                "cli:decapod a2a send".to_string(),
             ],
             read_only: true,
             session_required: false,

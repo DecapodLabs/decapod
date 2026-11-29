@@ -1,6 +1,6 @@
 # Introduction
 
-Decapod occupies a specific layer in software delivery:
+Decapod is a local-first metacognitive governance kernel for AI coding agents. It binds intent, reflection, worktree custody, and exact-commit proof.
 
 ```text
 Models produce intelligence.
@@ -9,15 +9,15 @@ Repositories preserve state.
 Decapod governs the transition from intent to proof.
 ```
 
-Decapod is an **agent-agnostic, daemonless metacognitive governance kernel application**. Coding agents invoke its CLI and structured RPC interface to orient decisions against human intent, coordinate task custody, isolate workspaces, and validate exact candidate commits. Each call exits; `.decapod/` and Git preserve governance state and proof across agents and sessions.
+Decapod operates as an **agent-agnostic, daemonless metacognitive governance kernel**. Coding agents invoke its CLI and structured RPC interface to orient decisions against human intent, run bounded reflection, coordinate task custody, isolate workspaces, and validate exact candidate commits. Each call exits; `.decapod/` and Git preserve governance state and proof across agents and sessions.
 
 ## Bring Your Own Coding Agents (BYOA)
 
-One engineering project rarely uses a single harness forever. A single engineer may switch between **Cursor** and **Claude Code** on the same repository, while teammates run **Codex**, **Antigravity**, or custom CLI harnesses in parallel.
+One engineering project rarely uses a single agent tool forever. A single engineer may switch between **Cursor** and **Claude Code** on the same repository, while teammates run **Codex**, **Antigravity**, or custom CLI agents in parallel.
 
 Decapod treats agent tools as interchangeable consumers of a common repository kernel:
 
-- **No proprietary harness or central chat UI:** Keep the coding agent and editor you already use.
+- **No proprietary agent runtime or central chat UI:** Keep the coding agent and editor you already use.
 - **No manual command choreography:** Humans run `decapod init` once per repository; coding agents invoke Decapod through its CLI and structured RPC interface (`decapod rpc`).
 - **Shared durable substrate:** `.decapod/` preserves intent, plans, task claims, trajectories, living specifications, and validation receipts in the repository so any later agent can inspect what happened and carry unresolved obligations forward.
 
@@ -30,7 +30,7 @@ See [BYOA & Interoperability](concepts/interoperability.md) for the exact discov
 | **Human** | Expresses engineering intent, supplies judgment at decision gates, and approves meaningful outcomes. |
 | **Coding Agent** | Interprets the prompt and codebase, performs edits and tests, authors living specs, and invokes Decapod at decision, workspace, and validation boundaries. |
 | **Decapod Kernel** | Exposes deterministic CLI and structured RPC operations for custody, orientation, bounded reflection, policy checks, validation, and publication gates. |
-| **Repository** | Preserves `.decapod/` governance artifacts, Git history, worktrees, and commit-bound evidence across sessions, models, and harnesses. |
+| **Repository** | Preserves `.decapod/` governance artifacts, Git history, worktrees, and commit-bound evidence across sessions, models, and agent tools. |
 
 Like an operating system kernel, Decapod manages resources (task claims, lease generations, isolated Git worktrees, optional containers) and enforces invariants at transition boundaries without taking over user-space work.
 
@@ -42,7 +42,7 @@ Natural language alone does not make execution reliable. Transcripts live in tra
 2. **During execution:** The agent updates living specifications (`.decapod/managed/specs/*`), records trajectory observations and checks (`decapod govern trajectory record`), and queries repository policy or the embedded Constitution when needed.
 3. **At verification and remediation:** Validation (`decapod validate`) evaluates the exact candidate commit and accepted target. A failure returns actionable, typed diagnostics rather than silent completion; the agent repairs the root cause on the work branch, records a fresh checkpoint, and rechecks the exact revised commit.
 
-This is **decision-time invocation and iterative correction** grounded in repository state—not model-level self-awareness or guaranteed automatic arbitration.
+This loop applies **decision-time invocation and iterative correction** grounded in repository state, without assuming model-level self-awareness or automatic arbitration.
 
 ## Concurrency and explicit limits
 
@@ -60,10 +60,10 @@ See [Multi-Agent Workflows](workflows/multi-agent.md) for concrete parallel-engi
 Both storage modes remain **repo-native**:
 
 - **Local (`repo.backend = "local"`):** Keeps the task and event datastore locally in `.decapod/data/decapod.db` alongside Git-tracked `.decapod/` governance files. Free, offline, and requires no account or network connectivity.
-- **Cloud (`repo.backend = "cloud"`):** Routes supported task operations (`todo list/add/get/show/claim/release/done`) through Dactyl to the hosted **Decapod Cloud** service so engineers and agents on different machines share live task claims and custody, subject to verified repository and organization access (**$50/contributor/repo/mo** with **$0 surprise overages** and **multi-repo reservations**; see [Cloud Pricing](https://decapodlabs.ai/pricing)). Organization owners and admins manage subscriptions, repository enrollment, seat assignments, teammate access policies, and billing in [Organization Admin](https://decapodlabs.ai/admin).
+- **Cloud (`repo.backend = "cloud"`):** Routes supported task operations (`todo list/add/get/show/claim/release/done`) through Dactyl to the hosted **Decapod Cloud** service so engineers and agents on different machines share live task claims and custody, subject to verified repository and organization access (see [Cloud project routing](reference/cloud-projects.md)). Organization owners and admins manage repository enrollment, seat assignments, teammate access policies, and organization administration in [Organization Admin](https://decapodlabs.ai/admin).
 
 Cloud mode does **not** replace Git, execute agents in a separate remote runtime, or waive worktree isolation and local/CI validation requirements. See [Cloud sign-in and task access](reference/propodus.md) for authorization and failure boundaries.
 
 ## Where the Constitution fits
 
-Decapod includes an embedded, agent-queryable **Constitution** covering engineering golden paths, architecture, research, and software-business context, open to community PRs. It supplies defaults and reference context **inside** the governed loop (`decapod constitution get/search`, `decapod govern capsule query`). It is **not** a per-project instruction blob—project rules live in `.decapod/config.toml` and `.decapod/OVERRIDE.md`—and reading a Constitution entry is never proof of correctness. See [Constitution](concepts/constitution.md).
+Decapod includes an embedded, agent-queryable **Constitution** covering engineering golden paths, architecture, research, and software-business context, open to community PRs. It supplies defaults and reference context inside the governed loop (`decapod constitution get/search`, `decapod govern capsule query`). Project rules live separately in `.decapod/config.toml` and `.decapod/OVERRIDE.md`, and reading a Constitution entry is never proof of correctness. See [Constitution](concepts/constitution.md).

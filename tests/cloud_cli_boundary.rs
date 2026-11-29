@@ -233,11 +233,16 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
         &factory,
     )
     .expect_err("a hosted claim cannot renew without a hosted write");
-    assert!(matches!(
-        renewal,
-        DecapodError::NotImplemented(message)
-            if message.starts_with("CLOUD_LEASE_RENEW_UNSUPPORTED:")
-    ));
+    let renewal_msg = renewal.to_string();
+    assert!(
+        matches!(
+            renewal,
+            DecapodError::CloudAuth(_) | DecapodError::ValidationError(_)
+        ) && (renewal_msg.contains("CLOUD_")
+            || renewal_msg.contains("Dactyl cloud")
+            || renewal_msg.contains("login")),
+        "hosted renew without bound custody / configured transport must fail closed with typed cloud error: {renewal_msg}"
+    );
     let route = BackendRoute::Cloud {
         repository: resolve_repository_identity(project.path()).expect("fixture repository"),
         uri: "invalid fixture URI".into(),
@@ -247,12 +252,14 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
     let adapter = DactylTodoStore::new(context, "DecapodLabs/decapod");
     let renewal = adapter
         .renew_task_lease_blocking("cloud-cli-1", "cloud-cli-agent".into(), 300)
-        .expect_err("remote adapter cannot renew via its local lease cache");
+        .expect_err("remote adapter cannot renew without bound hosted custody or remote RPC");
+    let adapter_msg = renewal.to_string();
     assert!(
-        renewal
-            .to_string()
-            .starts_with("CLOUD_LEASE_RENEW_UNSUPPORTED:"),
-        "unexpected adapter error: {renewal}"
+        adapter_msg.contains("CLOUD_CUSTODY_UNBOUND")
+            || adapter_msg.contains("Dactyl cloud")
+            || adapter_msg.contains("cloud datastore route")
+            || adapter_msg.contains("invalid fixture URI"),
+        "unexpected adapter error: {adapter_msg}"
     );
     run_todo_cli_with_cloud_factory(
         &decapod_store,
@@ -274,7 +281,7 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
         store.calls(),
         ["list", "add", "list", "list", "claim", "complete", "list"]
     );
-    assert_eq!(*factory.builds.lock().expect("builds lock"), 7);
+    assert_eq!(*factory.builds.lock().expect("builds lock"), 8);
     assert!(
         factory
             .identities
@@ -328,7 +335,7 @@ fn production_cli_dispatch_uses_remote_store_and_never_local_sqlite() {
             .last()
             .is_some_and(|identity| identity == "someone/decapod")
     );
-    assert_eq!(*factory.builds.lock().expect("builds lock"), 8);
+    assert_eq!(*factory.builds.lock().expect("builds lock"), 9);
 }
 
 #[test]
@@ -611,4 +618,138 @@ fn cloud_expired_session_renewal_never_creates_local_sqlite_database() {
         !db_path.exists(),
         "expired cloud session renewal must never create .decapod/data/decapod.db"
     );
+}
+
+#[test]
+fn cloud_mcp_and_integration_preserve_zero_sqlite_and_fail_closed_store_mutations() {
+    use std::io::Write;
+    use std::process::Stdio;
+    let project = cloud_project();
+    git(project.path(), &["config", "user.name", "Decapod Test"]);
+    git(
+        project.path(),
+        &["config", "user.email", "test@example.invalid"],
+    );
+    git(project.path(), &["add", "."]);
+    git(project.path(), &["commit", "-m", "cloud root"]);
+
+    let db_path = project.path().join(".decapod/data/decapod.db");
+    assert!(!db_path.exists());
+
+    let home = tempfile::tempdir().unwrap();
+
+    // 1. Read-only MCP schema/config & integration matrix/a2a card run cleanly in Cloud mode without creating decapod.db.
+    for args in [
+        &["mcp", "schema"][..],
+        &["integration", "harness", "matrix"][..],
+        &["integration", "harness", "generate", "--harness", "codex"][..],
+        &["a2a", "card"][..],
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
+            .args(args)
+            .env("HOME", home.path())
+            .env("DECAPOD_AGENT_ID", "cloud-interop-agent")
+            .current_dir(project.path())
+            .output()
+            .expect("run cloud interop command");
+        assert!(
+            out.status.success(),
+            "cloud command {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(
+            !db_path.exists(),
+            "cloud command {:?} created decapod.db",
+            args
+        );
+    }
+
+    // 2. Seed an active Cloud session record + isolated git worktree, then prove MCP --allow-mutations
+    //    admits read-only discovery while refusing non-todo local store ops (`store.upsert`) fail-closed!
+    use sha2::{Digest, Sha256};
+    let sess_pw = "cloud-mcp-secret";
+    let cloud_token = "cloud_01m8fpx21aa2r0ndtesttoken";
+    let mut hasher = Sha256::new();
+    hasher.update(cloud_token.as_bytes());
+    hasher.update(b":");
+    hasher.update(sess_pw.as_bytes());
+    let password_hash: String = hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let sessions_dir = project.path().join(".decapod/managed/sessions");
+    std::fs::create_dir_all(&sessions_dir).unwrap();
+    let active_record = serde_json::json!({
+        "agent_id": "cloud-interop-agent",
+        "token": cloud_token,
+        "password_hash": password_hash,
+        "issued_at_epoch_secs": 1_700_000_000_u64,
+        "expires_at_epoch_secs": 4_102_444_800_u64
+    });
+    std::fs::write(
+        sessions_dir.join("cloud-interop-agent.json"),
+        serde_json::to_vec_pretty(&active_record).unwrap(),
+    )
+    .unwrap();
+
+    let wt_dir = project.path().join(".decapod/workspaces/cloud-mcp-wt");
+    git(
+        project.path(),
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/cloud-interop-agent/cloud-mcp",
+            wt_dir.to_str().unwrap(),
+        ],
+    );
+
+    let mcp_req = concat!(
+        "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-03-26\",\"capabilities\":{}}}\n",
+        "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\",\"params\":{}}\n",
+        "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"decapod_interop_manifest\",\"arguments\":{\"validate\":true}}}\n",
+        "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"decapod_governed_mutate\",\"arguments\":{\"op\":\"store.upsert\",\"params\":{\"entity\":\"knowledge\"}}}}\n"
+    );
+    let mut mcp_child = Command::new(env!("CARGO_BIN_EXE_decapod"))
+        .args(["mcp", "serve", "--framing", "jsonl", "--allow-mutations"])
+        .env("HOME", home.path())
+        .env("DECAPOD_AGENT_ID", "cloud-interop-agent")
+        .env("DECAPOD_SESSION_PASSWORD", sess_pw)
+        .current_dir(&wt_dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn cloud mcp serve");
+    mcp_child
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(mcp_req.as_bytes())
+        .unwrap();
+    let mcp_out = mcp_child.wait_with_output().unwrap();
+    assert!(
+        mcp_out.status.success(),
+        "cloud mcp serve failed: {}",
+        String::from_utf8_lossy(&mcp_out.stderr)
+    );
+    let responses: Vec<serde_json::Value> = String::from_utf8_lossy(&mcp_out.stdout)
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(responses.len(), 3);
+    assert_eq!(responses[1]["result"]["isError"], serde_json::json!(false));
+    assert_eq!(responses[2]["result"]["isError"], serde_json::json!(true));
+    let denial_text = responses[2]["result"]["content"][0]["text"]
+        .as_str()
+        .unwrap_or_default();
+    assert!(
+        denial_text.contains("cloud_backend_unavailable"),
+        "expected cloud_backend_unavailable denial, got: {denial_text}"
+    );
+    assert!(!db_path.exists());
+    assert!(!wt_dir.join(".decapod/data/decapod.db").exists());
 }

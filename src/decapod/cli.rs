@@ -521,6 +521,9 @@ pub(crate) struct InitWithCli {
     /// Preserve the configured direct main-merge opt-in policy during reinitialization.
     #[clap(skip)]
     pub existing_main_merge: bool,
+    /// Preserve the configured standing PR-merge delegation opt-in during reinitialization.
+    #[clap(skip)]
+    pub existing_standing_pr_merge: bool,
     /// Preserve human-authored exceptional grants during init refresh.
     #[clap(skip)]
     pub existing_rbac: GovernanceRbac,
@@ -704,6 +707,10 @@ pub struct GovernanceConfig {
     /// Defaults to false (fail-closed) and cannot be self-authorized by a candidate branch.
     #[serde(default, skip_serializing_if = "is_false")]
     pub main_merge: bool,
+    /// Accepted standing repo delegation to merge a passing PR automatically once required
+    /// checks and approvals are green (#1983). Defaults to false (fail-closed).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub standing_pr_merge: bool,
     /// Human-authored, fail-closed role grants for exceptional operations.
     #[serde(default, skip_serializing_if = "GovernanceRbac::is_default")]
     pub rbac: GovernanceRbac,
@@ -1268,6 +1275,99 @@ pub(crate) enum CloudCommand {
     Upgrades {
         #[clap(subcommand)]
         command: CloudUpgradesCommand,
+    },
+    /// Submit, verify, admit, publish, retire, or reconstruct commit-bound Cloud proof attestations.
+    Proof {
+        #[clap(subcommand)]
+        command: CloudProofCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum CloudProofCommand {
+    /// Capture commit/custody-bound proof evidence without asserting independent verification.
+    Capture {
+        #[clap(long)]
+        task_id: String,
+        #[clap(long)]
+        commit: Option<String>,
+        #[clap(long = "artifact")]
+        artifact: Vec<String>,
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
+    /// Advance a captured attestation to `independently_verified` as an independent verifier.
+    Verify {
+        #[clap(long)]
+        attestation_id: String,
+        #[clap(long)]
+        fingerprint: String,
+        #[clap(long)]
+        candidate_commit: String,
+        #[clap(long)]
+        candidate_tree: String,
+        #[clap(long)]
+        evidence_digest: String,
+        #[clap(long)]
+        verifier_scope: String,
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
+    /// Advance an independently verified attestation to `currently_admissible` against live fence/target/policy.
+    Admit {
+        #[clap(long)]
+        attestation_id: String,
+        #[clap(long)]
+        fingerprint: String,
+        #[clap(long)]
+        task_revision: i64,
+        #[clap(long)]
+        fencing_generation: i64,
+        #[clap(long)]
+        candidate_commit: String,
+        #[clap(long)]
+        accepted_target_commit: String,
+        #[clap(long)]
+        policy_digest: String,
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
+    /// Advance an admissible attestation to `published` against live fence/target/policy.
+    Publish {
+        #[clap(long)]
+        attestation_id: String,
+        #[clap(long)]
+        fingerprint: String,
+        #[clap(long)]
+        task_revision: i64,
+        #[clap(long)]
+        fencing_generation: i64,
+        #[clap(long)]
+        candidate_commit: String,
+        #[clap(long)]
+        accepted_target_commit: String,
+        #[clap(long)]
+        policy_digest: String,
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
+    /// Retire a published attestation to `historically_accepted`.
+    Retire {
+        #[clap(long)]
+        attestation_id: String,
+        #[clap(long)]
+        fingerprint: String,
+        #[clap(long)]
+        reason: String,
+        #[clap(long)]
+        operation_id: Option<String>,
+    },
+    /// Reconstruct hosted attestation state via `propodus_proof_acceptance_get_v1`.
+    Inspect {
+        #[clap(long)]
+        attestation_id: Option<String>,
+        #[clap(long)]
+        task_id: Option<String>,
     },
 }
 
@@ -1897,6 +1997,18 @@ pub(crate) enum PlanCommand {
         forbidden_paths: Vec<String>,
         #[clap(long)]
         file_touch_budget: Option<usize>,
+        /// Full lossless original user request preserved alongside short title/intent (#1981)
+        #[clap(long)]
+        original_request: Option<String>,
+        /// Accepted clarifications combined with original request (#1981)
+        #[clap(long = "clarification")]
+        clarifications: Vec<String>,
+        /// Affected repository paths for domain-aware duty inference (#1981)
+        #[clap(long = "affected-path")]
+        affected_paths: Vec<String>,
+        /// Derive ordinary professional duties and delivery endpoint on initialization (#1981/#1983)
+        #[clap(long, default_value_t = false)]
+        derive_duties: bool,
     },
     /// Patch governed PLAN artifact
     Update {
@@ -2015,6 +2127,119 @@ pub(crate) enum PlanCommand {
     ExitPhase {
         #[clap(long)]
         phase_id: String,
+    },
+    /// Derive ordinary professional responsibilities and standing delivery endpoint (#1981/#1983)
+    DeriveDuties {
+        #[clap(long)]
+        original_request: Option<String>,
+        #[clap(long = "clarification")]
+        clarifications: Vec<String>,
+        #[clap(long = "affected-path")]
+        affected_paths: Vec<String>,
+        #[clap(long)]
+        owner: Option<String>,
+    },
+    /// Record behavior-relevant evidence or justified exclusion for a derived duty (#1982)
+    RefineDuty {
+        #[clap(long)]
+        duty_id: String,
+        #[clap(long, value_enum)]
+        disposition: crate::core::professional_defaults::DutyDisposition,
+        #[clap(long, default_value_t = false)]
+        check_executed: bool,
+        #[clap(long, default_value_t = false)]
+        check_passed: bool,
+        #[clap(long, default_value_t = false)]
+        requested_behavior_covered: bool,
+        #[clap(long, default_value_t = false)]
+        observed_execution: bool,
+        #[clap(long, default_value_t = false)]
+        negative_control_verified: bool,
+        #[clap(long)]
+        evidence_ref: Option<String>,
+        #[clap(long)]
+        assertion_count: Option<usize>,
+        #[clap(long)]
+        collected_test_count: Option<usize>,
+        #[clap(long)]
+        subject_commit: Option<String>,
+        #[clap(long)]
+        target_commit: Option<String>,
+        #[clap(long)]
+        exclusion_rationale: Option<String>,
+        #[clap(long)]
+        requested_required_flag: Option<bool>,
+        #[clap(long, default_value_t = false)]
+        source_backed_rationale: bool,
+    },
+    /// Verify outcome-relevant evidence coverage against current candidate/target/policy (#1982)
+    VerifyCoverage {
+        #[clap(long)]
+        candidate_commit: Option<String>,
+        #[clap(long)]
+        target_commit: Option<String>,
+        #[clap(long)]
+        policy_revision: Option<String>,
+    },
+    /// Advance or evaluate delivery endpoint progression without unnecessary human interruption (#1983)
+    AdvanceDelivery {
+        #[clap(long, value_enum)]
+        phase_status: crate::core::professional_defaults::DeliveryPhaseStatus,
+        #[clap(long)]
+        pr_number: Option<u64>,
+        #[clap(long, default_value_t = false)]
+        pr_checks_green: bool,
+        #[clap(long, default_value_t = false)]
+        pr_reviews_satisfied: bool,
+        #[clap(long)]
+        operation_id: Option<String>,
+        #[clap(long)]
+        forge_merge_observed: Option<bool>,
+        #[clap(long)]
+        validated_candidate_commit: Option<String>,
+        #[clap(long)]
+        current_candidate_commit: Option<String>,
+        #[clap(long)]
+        validated_target_commit: Option<String>,
+        #[clap(long)]
+        current_target_commit: Option<String>,
+        #[clap(long, default_value_t = false)]
+        full_validation_passed: bool,
+    },
+    /// Emit the concise, evidence-backed canonical outcome handoff summary (#1983)
+    DeliveryHandoff {
+        #[clap(long)]
+        task_id: Option<String>,
+        #[clap(long, value_enum)]
+        phase_status: Option<crate::core::professional_defaults::DeliveryPhaseStatus>,
+        #[clap(long)]
+        pr_number: Option<u64>,
+        #[clap(long)]
+        pr_url: Option<String>,
+        #[clap(long)]
+        delivered_commit: Option<String>,
+        #[clap(long)]
+        operation_id: Option<String>,
+        #[clap(long)]
+        validated_candidate_commit: Option<String>,
+        #[clap(long)]
+        current_candidate_commit: Option<String>,
+        #[clap(long)]
+        validated_target_commit: Option<String>,
+        #[clap(long)]
+        current_target_commit: Option<String>,
+        #[clap(long, default_value_t = false)]
+        full_validation_passed: bool,
+        #[clap(long, default_value_t = false)]
+        authority_revoked: bool,
+        #[clap(long, default_value_t = false)]
+        budget_or_host_terminated: bool,
+        #[clap(long)]
+        missing_human_decision: Option<String>,
+        #[clap(long)]
+        human_decision_scope: Option<String>,
+        #[clap(long)]
+        resumes_after: Option<String>,
     },
 }
 
@@ -2411,6 +2636,9 @@ pub(crate) enum DatabaseCommand {
         /// Optional asserted actor label (must match authenticated DECAPOD_AGENT_ID).
         #[clap(long)]
         actor: Option<String>,
+        /// Optional Propodus 037 delegated grant identifier for Cloud capability evaluation.
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Governed lock contention diagnostics, bounded retry, and owned-lease release.
     Lock(DatabaseLockCli),
@@ -2436,6 +2664,9 @@ pub(crate) enum DatabaseCommand {
         /// Optional asserted actor label (must match authenticated DECAPOD_AGENT_ID).
         #[clap(long)]
         actor: Option<String>,
+        /// Optional Propodus 037 delegated grant identifier for Cloud mode admission.
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Create a Dactyl online-backup snapshot at an operator- or policy-scoped path.
     Backup {
@@ -2454,6 +2685,9 @@ pub(crate) enum DatabaseCommand {
         /// Optional asserted actor label (must match authenticated DECAPOD_AGENT_ID).
         #[clap(long)]
         actor: Option<String>,
+        /// Optional Propodus 037 delegated grant identifier for Cloud mode admission.
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Explicitly recover via Dactyl's verified logical dump/reload workflow.
     Recover {
@@ -2472,6 +2706,9 @@ pub(crate) enum DatabaseCommand {
         /// Optional asserted actor label (must match authenticated DECAPOD_AGENT_ID).
         #[clap(long)]
         actor: Option<String>,
+        /// Optional Propodus 037 delegated grant identifier for Cloud mode admission.
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
 }
 
@@ -2494,6 +2731,8 @@ pub(crate) enum DatabaseLockCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Retry an authorized safe maintenance operation with bounded backoff and deadline.
     Retry {
@@ -2518,6 +2757,8 @@ pub(crate) enum DatabaseLockCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Safely relinquish only an explicitly registered idle current-process lease.
     ReleaseOwn {
@@ -2527,6 +2768,8 @@ pub(crate) enum DatabaseLockCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
 }
 
@@ -2547,6 +2790,8 @@ pub(crate) enum DatabaseMaintainCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Governed `db.verify` (read-only Dactyl SQLite integrity probe).
     #[clap(visible_alias = "integrity-check")]
@@ -2557,6 +2802,8 @@ pub(crate) enum DatabaseMaintainCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Governed `db.lock.diagnose` (non-destructive lock & sidecar inspection).
     #[clap(name = "lock-inspect")]
@@ -2570,6 +2817,8 @@ pub(crate) enum DatabaseMaintainCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Governed `db.wal.checkpoint` (bounded non-destructive SQLite PASSIVE WAL checkpoint).
     #[clap(name = "wal-checkpoint")]
@@ -2583,6 +2832,8 @@ pub(crate) enum DatabaseMaintainCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Governed `db.backup` (bounded Dactyl online backup under `.decapod/backups/`).
     Backup {
@@ -2594,6 +2845,8 @@ pub(crate) enum DatabaseMaintainCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
     /// Governed `db.recover` (denied without repository owner repair authority, #1590).
     Recover {
@@ -2605,6 +2858,8 @@ pub(crate) enum DatabaseMaintainCommand {
         expected_policy_sha256: Option<String>,
         #[clap(long)]
         actor: Option<String>,
+        #[clap(long = "delegated-grant-id", alias = "grant-id")]
+        delegated_grant_id: Option<String>,
     },
 }
 
@@ -2953,6 +3208,69 @@ pub(crate) enum A2aCommand {
         #[clap(long, conflicts_with = "input")]
         json: Option<String>,
     },
+    /// Serve the opt-in authenticated loopback HTTP A2A adapter (#873)
+    Serve {
+        /// Repository root directory (defaults to current working directory)
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Socket bind address (loopback required unless --allow-remote)
+        #[clap(long, default_value = "127.0.0.1:0")]
+        bind: String,
+        /// Read Bearer auth token from stdin (recommended over argv)
+        #[clap(long)]
+        token_stdin: bool,
+        /// Bearer auth token (or set DECAPOD_A2A_TOKEN)
+        #[clap(long)]
+        auth_token: Option<String>,
+        /// Allow non-loopback bind/Host headers (default: loopback only)
+        #[clap(long)]
+        allow_remote: bool,
+        /// Optional maximum number of HTTP requests to serve before exiting (INV-DAEMONLESS)
+        #[clap(long)]
+        max_requests: Option<usize>,
+        /// Maximum incoming HTTP body size in bytes
+        #[clap(long, default_value_t = 262_144)]
+        max_body_bytes: usize,
+        /// Repository identifier expected in incoming handoff envelopes
+        #[clap(long)]
+        repo_id: Option<String>,
+        /// Expected accepted base commit SHA (defaults to current HEAD if omitted)
+        #[clap(long)]
+        base_sha: Option<String>,
+        /// Expected current owner agent ID in local repository ground truth
+        #[clap(long)]
+        owner_agent: Option<String>,
+        /// Minimum local custody lease generation
+        #[clap(long, default_value_t = 1)]
+        lease_generation: u64,
+        /// Expected receiving agent ID for incoming handoffs
+        #[clap(long)]
+        receiver_agent: Option<String>,
+        /// Override local verification epoch timestamp (for deterministic tests)
+        #[clap(long)]
+        now_epoch: Option<u64>,
+    },
+    /// Send a bounded A2A handoff envelope to a running `decapod a2a serve` endpoint (#873)
+    Send {
+        /// Target A2A HTTP endpoint URL (e.g. http://127.0.0.1:8080)
+        #[clap(long)]
+        url: String,
+        /// Read Bearer auth token from stdin
+        #[clap(long)]
+        token_stdin: bool,
+        /// Bearer auth token (or set DECAPOD_A2A_TOKEN)
+        #[clap(long)]
+        auth_token: Option<String>,
+        /// Path to JSON file containing an `A2aHandoffEnvelope`
+        #[clap(long, conflicts_with = "json")]
+        input: Option<PathBuf>,
+        /// Inline JSON `A2aHandoffEnvelope`
+        #[clap(long, conflicts_with = "input")]
+        json: Option<String>,
+        /// Explicit Idempotency-Key header value (defaults to envelope content digest)
+        #[clap(long)]
+        idempotency_key: Option<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3212,6 +3530,48 @@ pub(crate) enum HarnessCommand {
         #[clap(short, long)]
         dir: Option<PathBuf>,
     },
+    /// Inspect installed harness config status, version skew, disabled state, and missing binary (#875).
+    Status {
+        /// Target harness (codex, claude-code, antigravity, opencode, grok-build, pi).
+        #[clap(long, conflicts_with = "all")]
+        harness: Option<String>,
+        /// Inspect all supported harnesses.
+        #[clap(long, conflicts_with = "harness")]
+        all: bool,
+        /// Repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+    },
+    /// Update installed harness discovery packages with rollback snapshot and binary verification (#875).
+    Update {
+        /// Target harness (codex, claude-code, antigravity, opencode, grok-build, pi).
+        #[clap(long, conflicts_with = "all")]
+        harness: Option<String>,
+        /// Update packages for all supported harnesses.
+        #[clap(long, conflicts_with = "harness")]
+        all: bool,
+        /// Repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+        /// Executable path override (defaults to current decapod binary path).
+        #[clap(long)]
+        executable: Option<PathBuf>,
+        /// Minimum required Decapod semver.
+        #[clap(long, default_value = "0.0.0")]
+        min_version: String,
+    },
+    /// Roll back the most recent harness install/update while preserving authored user config (#875).
+    Rollback {
+        /// Target harness (codex, claude-code, antigravity, opencode, grok-build, pi).
+        #[clap(long, conflicts_with = "all")]
+        harness: Option<String>,
+        /// Roll back all harnesses that have a stored rollback snapshot.
+        #[clap(long, conflicts_with = "harness")]
+        all: bool,
+        /// Repository root directory (defaults to current working directory).
+        #[clap(short, long)]
+        dir: Option<PathBuf>,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -3293,6 +3653,8 @@ pub(crate) enum KnowledgeCommand {
     Add {
         #[clap(long)]
         id: String,
+        #[clap(long, default_value = "knowledge", value_parser = ["knowledge", "decision"])]
+        kind: String,
         #[clap(long)]
         title: String,
         #[clap(long)]
@@ -3314,6 +3676,11 @@ pub(crate) enum KnowledgeCommand {
     Search {
         #[clap(long)]
         query: String,
+    },
+    /// Inspect one immutable record and its current or historical status
+    Show {
+        #[clap(long)]
+        id: String,
     },
     /// Record explicit promotion of advisory/episodic knowledge into procedural class
     Promote {
@@ -3534,6 +3901,12 @@ pub(crate) struct InferOrientationCli {
     /// Optional specific task ID
     #[clap(long)]
     pub task_id: Option<String>,
+    /// Accepted clarifications fused into full governing intent (#1981)
+    #[clap(long = "clarification")]
+    pub clarifications: Vec<String>,
+    /// Affected workspace-relative paths used for surface/domain discovery (#1981)
+    #[clap(long = "affected-path")]
+    pub affected_paths: Vec<String>,
     /// Optional bounded reflection request JSON (task, submission, operation, paths).
     #[clap(long)]
     pub reflection: Option<String>,

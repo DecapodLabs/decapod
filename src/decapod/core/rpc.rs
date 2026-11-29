@@ -32,6 +32,14 @@ pub struct OrientationPacket {
     pub next_action: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reflection: Option<crate::core::mentor::reflection::Outcome>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub original_request: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub derived_duties: Vec<crate::core::professional_defaults::DerivedProfessionalDuty>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_summary: Option<crate::core::professional_defaults::DutyCompactSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
 }
 
 /// The plan context agents must see before selecting an implementation path.
@@ -57,6 +65,14 @@ pub struct GovernedPlanContext {
     pub instruction_readiness: Option<crate::plan_governance::InstructionReadiness>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instruction_lineage: Option<crate::core::custody::InstructionLineage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub original_request: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub derived_duties: Vec<crate::core::professional_defaults::DerivedProfessionalDuty>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duty_summary: Option<crate::core::professional_defaults::DutyCompactSummary>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -332,6 +348,40 @@ pub struct PolicyGrantExplainParams {
     pub harness_id: Option<String>,
 }
 
+/// Parameters for read-only `recovery.plan` compound-refusal solver (`#2011`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecoveryPlanParams {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub op: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub binding: Option<crate::core::recovery_plan::RecoveryBinding>,
+    #[serde(default)]
+    pub predicates: Vec<crate::core::recovery_plan::BlockingPredicate>,
+    #[serde(default)]
+    pub candidates: Vec<crate::core::recovery_plan::RecoveryCandidateOp>,
+    #[serde(default)]
+    pub symptoms: Vec<crate::core::recovery_plan::RefusalSymptom>,
+}
+
+/// Parameters for read-only `counterexample.evaluate` verification consumer (`#2010`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CounterexampleEvaluateParams {
+    pub artifact: crate::core::counterexample::CounterexampleArtifact,
+    pub expected: crate::core::counterexample::ExpectedCounterexampleContext,
+    #[serde(default = "default_counterexample_policy_mode")]
+    pub policy_mode: crate::core::counterexample::PolicyEnforcementMode,
+    #[serde(default)]
+    pub include_sarif: bool,
+}
+
+fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
+    crate::core::counterexample::PolicyEnforcementMode::Informational
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct IntentReconcileParams {
@@ -420,6 +470,7 @@ pub struct StorageCompactParams {
 pub struct DatabaseCapabilitiesParams {
     pub probes: Vec<String>,
     pub actor: Option<String>,
+    pub delegated_grant_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -428,6 +479,7 @@ pub struct DatabaseMaintainInspectParams {
     pub operation_id: Option<String>,
     pub expected_policy_sha256: Option<String>,
     pub actor: Option<String>,
+    pub delegated_grant_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -436,6 +488,7 @@ pub struct DatabaseVerifyParams {
     pub operation_id: Option<String>,
     pub expected_policy_sha256: Option<String>,
     pub actor: Option<String>,
+    pub delegated_grant_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -448,6 +501,8 @@ pub struct DatabaseBackupParams {
     pub expected_policy_sha256: Option<String>,
     #[serde(default)]
     pub actor: Option<String>,
+    #[serde(default)]
+    pub delegated_grant_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -460,6 +515,8 @@ pub struct DatabaseRecoverParams {
     pub expected_policy_sha256: Option<String>,
     #[serde(default)]
     pub actor: Option<String>,
+    #[serde(default)]
+    pub delegated_grant_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -469,6 +526,7 @@ pub struct DatabaseLockDiagnoseParams {
     pub operation_id: Option<String>,
     pub expected_policy_sha256: Option<String>,
     pub actor: Option<String>,
+    pub delegated_grant_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -489,6 +547,8 @@ pub struct DatabaseLockRetryParams {
     pub expected_policy_sha256: Option<String>,
     #[serde(default)]
     pub actor: Option<String>,
+    #[serde(default)]
+    pub delegated_grant_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
@@ -497,6 +557,7 @@ pub struct DatabaseLockReleaseOwnParams {
     pub operation_id: Option<String>,
     pub expected_policy_sha256: Option<String>,
     pub actor: Option<String>,
+    pub delegated_grant_id: Option<String>,
 }
 
 fn default_wal_checkpoint_timeout_ms() -> u64 {
@@ -511,6 +572,7 @@ pub struct DatabaseWalCheckpointParams {
     pub operation_id: Option<String>,
     pub expected_policy_sha256: Option<String>,
     pub actor: Option<String>,
+    pub delegated_grant_id: Option<String>,
 }
 
 impl Default for DatabaseWalCheckpointParams {
@@ -520,6 +582,7 @@ impl Default for DatabaseWalCheckpointParams {
             operation_id: None,
             expected_policy_sha256: None,
             actor: None,
+            delegated_grant_id: None,
         }
     }
 }
@@ -2275,6 +2338,8 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "interop.rules.taxonomy"
                 | "interop.overlap.classify"
                 | "policy.grant.explain"
+                | "recovery.plan"
+                | "counterexample.evaluate"
                 | "cloud.orgs"
         )
 }
@@ -2617,6 +2682,20 @@ pub fn derive_failure_recovery(
         standards: Some(standards),
     };
 
+    let single_symptom = crate::core::recovery_plan::RefusalSymptom {
+        code: code.to_string(),
+        message: safe_msg.clone(),
+        source: Some(format!("rpc.{op}")),
+        current_revision: None,
+        blocker: Some(blocker.clone()),
+    };
+    let recovery_input = crate::core::recovery_plan::build_recovery_input_from_symptoms(
+        op,
+        &[single_symptom],
+        crate::core::recovery_plan::RecoveryBinding::default(),
+    );
+    let recovery_plan = crate::core::recovery_plan::solve_minimal_recovery_plan(&recovery_input);
+
     let details = serde_json::json!({
         "failure_class": class.as_str(),
         "recovery_mode": class.recovery_mode(),
@@ -2624,6 +2703,7 @@ pub fn derive_failure_recovery(
         "authority_required": class == FailureClass::AuthorityRequired,
         "readback_required": class == FailureClass::UnknownOutcome,
         "evidence_required": evidence_required,
+        "recovery_plan": recovery_plan,
     });
 
     FailureRecovery {
@@ -2636,6 +2716,152 @@ pub fn derive_failure_recovery(
         allowed_next_ops,
         context_capsule,
         details,
+    }
+}
+
+/// Create a compound refusal RPC response carrying all observed blockers and a
+/// deterministic minimal lawful recovery plan under existing authority (`#2011`).
+///
+/// Never grants authority, bypasses gates, or recommends blind write replay ahead
+/// of unknown-effect readback reconciliation.
+#[allow(clippy::too_many_arguments)]
+pub fn compound_error_response(
+    request_id: String,
+    op: String,
+    params: serde_json::Value,
+    code: String,
+    message: String,
+    symptoms: Vec<crate::core::recovery_plan::RefusalSymptom>,
+    binding: crate::core::recovery_plan::RecoveryBinding,
+    mandates: Vec<Mandate>,
+) -> RpcResponse {
+    let timestamp = crate::core::time::now_epoch_z();
+    let redacted_params = crate::core::cloud_admin::redact_json_value(&params);
+    let inputs_hash = format!(
+        "{:x}",
+        sha2::Sha256::digest(serde_json::to_string(&redacted_params).unwrap_or_default())
+    );
+    let outputs_hash = format!("{:x}", sha2::Sha256::digest("error"));
+    let safe_message = bounded_redacted_text(&message, 4096);
+
+    let sanitized_symptoms: Vec<crate::core::recovery_plan::RefusalSymptom> = symptoms
+        .into_iter()
+        .map(|mut s| {
+            s.message = bounded_redacted_text(&s.message, 400);
+            s
+        })
+        .collect();
+
+    let recovery_input = crate::core::recovery_plan::build_recovery_input_from_symptoms(
+        &op,
+        &sanitized_symptoms,
+        binding,
+    );
+    let plan = crate::core::recovery_plan::solve_minimal_recovery_plan(&recovery_input);
+
+    let blocked_by: Vec<Blocker> = sanitized_symptoms
+        .iter()
+        .map(|s| {
+            let single = derive_failure_recovery(&op, &s.code, &s.message, s.blocker.as_ref(), &[]);
+            single.blocker
+        })
+        .collect();
+
+    let allowed_next_ops = plan.to_allowed_next_ops();
+
+    let mut standards = HashMap::new();
+    standards.insert(
+        "recovery_disposition".to_string(),
+        serde_json::json!(plan.disposition),
+    );
+    standards.insert(
+        "grants_authority".to_string(),
+        serde_json::json!(plan.grants_authority),
+    );
+    standards.insert(
+        "authorizes_mutation".to_string(),
+        serde_json::json!(plan.authorizes_mutation),
+    );
+    standards.insert(
+        "complete_recovery_available".to_string(),
+        serde_json::json!(plan.complete_recovery_available),
+    );
+    standards.insert(
+        "human_authority_required".to_string(),
+        serde_json::json!(plan.human_authority_required),
+    );
+    standards.insert(
+        "irreducible_unknown".to_string(),
+        serde_json::json!(plan.irreducible_unknown),
+    );
+    standards.insert("denied".to_string(), serde_json::json!(plan.denied));
+    standards.insert(
+        "reconcile_uncertain_effect".to_string(),
+        serde_json::json!(plan.reconcile_uncertain_effect),
+    );
+
+    let fragments: Vec<DocFragment> = mandates
+        .iter()
+        .take(3)
+        .map(|m| m.fragment.clone())
+        .collect();
+
+    let spec_summary = bounded_redacted_text(
+        &format!(
+            "op={op}; code={code}; compound_predicates={}; disposition={:?}",
+            plan.blocking_predicates.len(),
+            plan.disposition
+        ),
+        512,
+    );
+
+    let context_capsule = ContextCapsule {
+        fragments,
+        resolved_authority: vec![],
+        authority_chain: None,
+        spec: Some(spec_summary),
+        architecture: None,
+        security: None,
+        standards: Some(standards),
+    };
+
+    let details = serde_json::json!({
+        "compound_refusal": true,
+        "disposition": plan.disposition,
+        "grants_authority": plan.grants_authority,
+        "authorizes_mutation": plan.authorizes_mutation,
+        "complete_recovery_available": plan.complete_recovery_available,
+        "human_authority_required": plan.human_authority_required,
+        "irreducible_unknown": plan.irreducible_unknown,
+        "denied": plan.denied,
+        "reconcile_uncertain_effect": plan.reconcile_uncertain_effect,
+        "recovery_plan": plan,
+    });
+
+    RpcResponse {
+        id: request_id,
+        success: false,
+        receipt: Receipt {
+            op,
+            timestamp,
+            inputs_hash,
+            outputs_hash,
+            touched_paths: vec![],
+            governing_anchors: mandates.iter().map(|m| m.fragment.r#ref.clone()).collect(),
+        },
+        mandates,
+        context_capsule: Some(context_capsule),
+        result: None,
+        allowed_next_ops,
+        blocked_by,
+        interlock: None,
+        advisory: None,
+        attestation: None,
+        error: Some(RpcError {
+            code,
+            message: safe_message,
+            details: Some(details),
+        }),
     }
 }
 

@@ -958,11 +958,14 @@ impl HarnessId {
 pub struct HarnessCompatibilityRow {
     pub harness: HarnessId,
     pub display_name: String,
+    #[serde(default)]
+    pub pinned_host_version: String,
     pub pinned_mechanism: String,
     pub instruction_surface: String,
     pub tool_discovery_surface: String,
     pub cooperative_hook_surface: Option<String>,
     pub independent_enforcement_surface: String,
+    pub update_rollback_supported: bool,
     pub live_host_verified: bool,
     pub bypass_paths: Vec<String>,
     pub status: String,
@@ -976,12 +979,14 @@ pub fn harness_compatibility_matrix() -> Vec<HarnessCompatibilityRow> {
         HarnessCompatibilityRow {
             harness: HarnessId::Codex,
             display_name: "Codex".to_string(),
+            pinned_host_version: "codex-cli 0.172.0".to_string(),
             pinned_mechanism: "stdio MCP + CODEX.md".to_string(),
             instruction_surface: "CODEX.md + AGENTS.md".to_string(),
             tool_discovery_surface: "decapod mcp serve (stdio JSON-RPC 2.0)".to_string(),
             cooperative_hook_surface: None,
             independent_enforcement_surface: "Git worktree + CI/forge branch protection"
                 .to_string(),
+            update_rollback_supported: true,
             live_host_verified: false,
             bypass_paths: vec!["direct shell/git invocation outside MCP".to_string()],
             status: "packaged_offline_pending_live_host_matrix".to_string(),
@@ -989,11 +994,13 @@ pub fn harness_compatibility_matrix() -> Vec<HarnessCompatibilityRow> {
         HarnessCompatibilityRow {
             harness: HarnessId::ClaudeCode,
             display_name: "Claude Code".to_string(),
+            pinned_host_version: "2.1.311 (Claude Code)".to_string(),
             pinned_mechanism: "stdio MCP + cooperative PreToolUse hook + CLAUDE.md".to_string(),
             instruction_surface: "CLAUDE.md + AGENTS.md".to_string(),
             tool_discovery_surface: "decapod mcp serve (stdio JSON-RPC 2.0)".to_string(),
             cooperative_hook_surface: Some("PreToolUse -> decapod infer boundary".to_string()),
             independent_enforcement_surface: "OS sandbox + Git/forge branch protection".to_string(),
+            update_rollback_supported: true,
             live_host_verified: false,
             bypass_paths: vec!["user-disabled hooks or direct host shell".to_string()],
             status: "packaged_offline_pending_live_host_matrix".to_string(),
@@ -1001,12 +1008,14 @@ pub fn harness_compatibility_matrix() -> Vec<HarnessCompatibilityRow> {
         HarnessCompatibilityRow {
             harness: HarnessId::Antigravity,
             display_name: "Antigravity".to_string(),
+            pinned_host_version: "antigravity 1.5.18".to_string(),
             pinned_mechanism: "stdio MCP + GEMINI.md".to_string(),
             instruction_surface: "GEMINI.md + AGENTS.md".to_string(),
             tool_discovery_surface: "decapod mcp serve (stdio JSON-RPC 2.0)".to_string(),
             cooperative_hook_surface: None,
             independent_enforcement_surface: "Git worktree + CI/forge branch protection"
                 .to_string(),
+            update_rollback_supported: true,
             live_host_verified: false,
             bypass_paths: vec!["direct terminal command outside MCP".to_string()],
             status: "packaged_offline_pending_live_host_matrix".to_string(),
@@ -1014,6 +1023,7 @@ pub fn harness_compatibility_matrix() -> Vec<HarnessCompatibilityRow> {
         HarnessCompatibilityRow {
             harness: HarnessId::Opencode,
             display_name: "OpenCode".to_string(),
+            pinned_host_version: "opencode v2.2.5".to_string(),
             pinned_mechanism: "stdio MCP + plugin manifest + AGENTS.md".to_string(),
             instruction_surface: "AGENTS.md".to_string(),
             tool_discovery_surface: "decapod mcp serve (stdio JSON-RPC 2.0)".to_string(),
@@ -1022,6 +1032,7 @@ pub fn harness_compatibility_matrix() -> Vec<HarnessCompatibilityRow> {
             ),
             independent_enforcement_surface: "Git worktree + CI/forge branch protection"
                 .to_string(),
+            update_rollback_supported: true,
             live_host_verified: false,
             bypass_paths: vec!["unloaded plugin or direct shell".to_string()],
             status: "packaged_offline_pending_live_host_matrix".to_string(),
@@ -1029,25 +1040,36 @@ pub fn harness_compatibility_matrix() -> Vec<HarnessCompatibilityRow> {
         HarnessCompatibilityRow {
             harness: HarnessId::GrokBuild,
             display_name: "Grok Build".to_string(),
-            pinned_mechanism: "structured CLI/RPC + AGENTS.md".to_string(),
+            pinned_host_version: "grok 1.0.77".to_string(),
+            pinned_mechanism: "project-scoped MCP / structured CLI/RPC + AGENTS.md".to_string(),
             instruction_surface: "AGENTS.md".to_string(),
-            tool_discovery_surface: "decapod rpc --stdin (fallback CLI/RPC)".to_string(),
-            cooperative_hook_surface: None,
-            independent_enforcement_surface: "Git worktree + CI/forge branch protection"
+            tool_discovery_surface: "project-scoped MCP (decapod mcp serve) + decapod rpc --stdin"
                 .to_string(),
+            cooperative_hook_surface: Some(
+                "cooperative only (Grok Build hooks fail open on error and may run before plan-mode gating)"
+                    .to_string(),
+            ),
+            independent_enforcement_surface: "Git worktree + Decapod kernel + CI/forge branch protection"
+                .to_string(),
+            update_rollback_supported: true,
             live_host_verified: false,
-            bypass_paths: vec!["direct shell execution".to_string()],
-            status: "instruction_and_rpc_only_untested_live".to_string(),
+            bypass_paths: vec![
+                "fail-open host hooks before plan-mode gating".to_string(),
+                "direct shell execution".to_string(),
+            ],
+            status: "packaged_offline_rpc_pending_live_host_matrix".to_string(),
         },
         HarnessCompatibilityRow {
             harness: HarnessId::Pi,
             display_name: "pi".to_string(),
+            pinned_host_version: "uninstalled_offline_package".to_string(),
             pinned_mechanism: "extension adapter + decapod infer boundary + AGENTS.md".to_string(),
             instruction_surface: "AGENTS.md".to_string(),
             tool_discovery_surface: "decapod infer boundary / decapod rpc --stdin".to_string(),
             cooperative_hook_surface: Some("pi extension lifecycle hooks".to_string()),
             independent_enforcement_surface: "Git worktree + CI/forge branch protection"
                 .to_string(),
+            update_rollback_supported: true,
             live_host_verified: false,
             bypass_paths: vec!["direct bash tool outside extension".to_string()],
             status: "packaged_offline_pending_live_host_matrix".to_string(),
@@ -1091,6 +1113,52 @@ pub struct HarnessRemoveReport {
     pub updated_paths: Vec<String>,
     pub removed_paths: Vec<String>,
     pub preserved_user_entries: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HarnessStatusReport {
+    pub harness: HarnessId,
+    pub installed: bool,
+    pub disabled: bool,
+    pub config_present: bool,
+    pub skill_present: bool,
+    pub plugin_present: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub configured_version: Option<String>,
+    pub current_binary_version: String,
+    pub version_skew: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub configured_executable: Option<String>,
+    pub missing_binary: bool,
+    pub rollback_snapshot_available: bool,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HarnessRollbackReport {
+    pub harness: HarnessId,
+    pub restored_paths: Vec<String>,
+    pub removed_paths: Vec<String>,
+    pub preserved_user_config: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct HarnessFileSnapshot {
+    path_hint: String,
+    existed: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    content: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct HarnessRollbackSnapshot {
+    schema_version: String,
+    harness: HarnessId,
+    config: HarnessFileSnapshot,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    skill: Option<HarnessFileSnapshot>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    plugin: Option<HarnessFileSnapshot>,
 }
 
 /// Render a harness-native `SKILL.md` discovery document advertising only
@@ -1308,7 +1376,8 @@ fn merge_harness_json(
 }
 
 /// Install a conflict-safe harness-native discovery package into `repo_root` (#875).
-/// Preserves existing unrelated user configuration keys, servers, and hooks.
+/// Preserves existing unrelated user configuration keys, servers, and hooks, and
+/// stores a rollback snapshot under `.decapod/data/harness-backups/`.
 pub fn install_harness_package(
     repo_root: &std::path::Path,
     harness: HarnessId,
@@ -1317,6 +1386,7 @@ pub fn install_harness_package(
 ) -> Result<HarnessInstallReport, String> {
     let root_str = repo_root.to_string_lossy().to_string();
     let pkg = generate_harness_package(harness, executable_path, &root_str, min_decapod_version)?;
+    capture_rollback_snapshot(repo_root, &pkg)?;
     let mut written_paths = Vec::new();
     let mut preserved_existing_config = false;
 
@@ -1366,6 +1436,287 @@ pub fn install_harness_package(
         decapod_version: pkg.decapod_version,
         written_paths,
         preserved_existing_config,
+    })
+}
+
+fn rollback_snapshot_path(repo_root: &std::path::Path, harness: HarnessId) -> std::path::PathBuf {
+    repo_root
+        .join(".decapod")
+        .join("data")
+        .join("harness-backups")
+        .join(format!("{}.json", harness.slug()))
+}
+
+fn read_file_snapshot(
+    repo_root: &std::path::Path,
+    rel: &str,
+) -> Result<HarnessFileSnapshot, String> {
+    let path = repo_root.join(rel);
+    ensure_non_symlink_path(&path)?;
+    if path.exists() {
+        let content = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+        Ok(HarnessFileSnapshot {
+            path_hint: rel.to_string(),
+            existed: true,
+            content: Some(content),
+        })
+    } else {
+        Ok(HarnessFileSnapshot {
+            path_hint: rel.to_string(),
+            existed: false,
+            content: None,
+        })
+    }
+}
+
+fn capture_rollback_snapshot(
+    repo_root: &std::path::Path,
+    pkg: &HarnessPackageManifest,
+) -> Result<(), String> {
+    let backup_path = rollback_snapshot_path(repo_root, pkg.harness);
+    ensure_non_symlink_path(&backup_path)?;
+    if let Some(parent) = backup_path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let snapshot = HarnessRollbackSnapshot {
+        schema_version: "1.0.0".to_string(),
+        harness: pkg.harness,
+        config: read_file_snapshot(repo_root, &pkg.config_path_hint)?,
+        skill: pkg
+            .skill_path_hint
+            .as_deref()
+            .map(|rel| read_file_snapshot(repo_root, rel))
+            .transpose()?,
+        plugin: pkg
+            .plugin_path_hint
+            .as_deref()
+            .map(|rel| read_file_snapshot(repo_root, rel))
+            .transpose()?,
+    };
+    let bytes = serde_json::to_vec_pretty(&snapshot).map_err(|e| e.to_string())?;
+    crate::core::atomic::write_atomic(&backup_path, &bytes).map_err(|e| e.to_string())
+}
+
+fn executable_exists_on_disk_or_path(exe: &str) -> bool {
+    let trimmed = exe.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let path = std::path::Path::new(trimmed);
+    if trimmed.contains('/') || trimmed.contains('\\') {
+        return path.is_file();
+    }
+    std::env::var_os("PATH")
+        .map(|paths| std::env::split_paths(&paths).any(|dir| dir.join(trimmed).is_file()))
+        .unwrap_or(false)
+}
+
+fn ensure_non_symlink_executable(executable_path: &str) -> Result<(), String> {
+    let trimmed = executable_path.trim();
+    if trimmed.is_empty() {
+        return Err("executable_path must be non-empty".to_string());
+    }
+    if trimmed.contains('/') || trimmed.contains('\\') {
+        let path = std::path::Path::new(trimmed);
+        match std::fs::symlink_metadata(path) {
+            Ok(meta) if meta.file_type().is_symlink() => {
+                return Err(format!(
+                    "symlinked_executable_rejected: refusing symlinked harness executable '{trimmed}'"
+                ));
+            }
+            Ok(_) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => {
+                return Err(format!(
+                    "failed to inspect harness executable '{trimmed}': {err}"
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Update an installed harness discovery package while verifying the target binary
+/// exists, is not a symlink, and storing a pre-update rollback snapshot (#875).
+pub fn update_harness_package(
+    repo_root: &std::path::Path,
+    harness: HarnessId,
+    executable_path: &str,
+    min_decapod_version: &str,
+) -> Result<HarnessInstallReport, String> {
+    ensure_non_symlink_executable(executable_path)?;
+    if !executable_exists_on_disk_or_path(executable_path) {
+        return Err(format!(
+            "missing_binary: decapod executable '{executable_path}' does not exist"
+        ));
+    }
+    install_harness_package(repo_root, harness, executable_path, min_decapod_version)
+}
+
+/// Restore the pre-install/pre-update state of `harness` from its rollback snapshot (#875).
+pub fn rollback_harness_package(
+    repo_root: &std::path::Path,
+    harness: HarnessId,
+) -> Result<HarnessRollbackReport, String> {
+    let backup_path = rollback_snapshot_path(repo_root, harness);
+    ensure_non_symlink_path(&backup_path)?;
+    if !backup_path.exists() {
+        return Err(format!(
+            "rollback_snapshot_missing: no stored harness snapshot for '{}'",
+            harness.slug()
+        ));
+    }
+    let raw = std::fs::read_to_string(&backup_path).map_err(|e| e.to_string())?;
+    let snapshot: HarnessRollbackSnapshot =
+        serde_json::from_str(&raw).map_err(|e| format!("invalid rollback snapshot: {e}"))?;
+
+    let mut restored_paths = Vec::new();
+    let mut removed_paths = Vec::new();
+    let mut restore_one = |snap: &HarnessFileSnapshot| -> Result<(), String> {
+        let target = repo_root.join(&snap.path_hint);
+        ensure_non_symlink_path(&target)?;
+        if snap.existed {
+            if let Some(parent) = target.parent() {
+                std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            let content = snap.content.as_deref().unwrap_or("");
+            crate::core::atomic::write_atomic(&target, content.as_bytes())
+                .map_err(|e| e.to_string())?;
+            restored_paths.push(snap.path_hint.clone());
+        } else if target.exists() {
+            std::fs::remove_file(&target).map_err(|e| e.to_string())?;
+            removed_paths.push(snap.path_hint.clone());
+        }
+        Ok(())
+    };
+
+    restore_one(&snapshot.config)?;
+    if let Some(ref skill) = snapshot.skill {
+        restore_one(skill)?;
+    }
+    if let Some(ref plugin) = snapshot.plugin {
+        restore_one(plugin)?;
+    }
+    std::fs::remove_file(&backup_path).map_err(|e| e.to_string())?;
+
+    Ok(HarnessRollbackReport {
+        harness,
+        restored_paths,
+        removed_paths,
+        preserved_user_config: true,
+    })
+}
+
+/// Inspect installed harness packaging state, version skew, disabled state, and
+/// missing-binary failure conditions (#875).
+pub fn inspect_harness_package(
+    repo_root: &std::path::Path,
+    harness: HarnessId,
+) -> Result<HarnessStatusReport, String> {
+    let pkg = generate_harness_package(harness, "decapod", &repo_root.to_string_lossy(), "0.0.0")?;
+    let current = env!("CARGO_PKG_VERSION").to_string();
+    let cfg_path = repo_root.join(&pkg.config_path_hint);
+    ensure_non_symlink_path(&cfg_path)?;
+    let config_present = cfg_path.exists();
+    let skill_present = pkg
+        .skill_path_hint
+        .as_deref()
+        .is_some_and(|rel| repo_root.join(rel).is_file());
+    let plugin_present = pkg
+        .plugin_path_hint
+        .as_deref()
+        .is_some_and(|rel| repo_root.join(rel).is_file());
+    let rollback_snapshot_available = rollback_snapshot_path(repo_root, harness).is_file();
+
+    let mut installed = false;
+    let mut disabled = false;
+    let mut configured_version: Option<String> = None;
+    let mut configured_executable: Option<String> = None;
+
+    if config_present {
+        let raw = std::fs::read_to_string(&cfg_path).map_err(|e| e.to_string())?;
+        let val: serde_json::Value = serde_json::from_str(&raw)
+            .map_err(|e| format!("invalid existing JSON '{}': {e}", cfg_path.display()))?;
+        if val.get("decapodDisabled").and_then(|v| v.as_bool()) == Some(true) {
+            disabled = true;
+        }
+        match harness {
+            HarnessId::GrokBuild | HarnessId::Pi => {
+                if let Some(obj) = val.get("decapod").and_then(|v| v.as_object()) {
+                    installed = true;
+                    if obj.get("enabled").and_then(|v| v.as_bool()) == Some(false) {
+                        disabled = true;
+                    }
+                    configured_version = obj
+                        .get("decapod_version")
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string);
+                    configured_executable = obj
+                        .get("command")
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string);
+                }
+            }
+            _ => {
+                if let Some(entry) = val
+                    .get("mcpServers")
+                    .and_then(|m| m.get("decapod"))
+                    .and_then(|v| v.as_object())
+                {
+                    installed = true;
+                    if entry.get("disabled").and_then(|v| v.as_bool()) == Some(true) {
+                        disabled = true;
+                    }
+                    configured_version = entry
+                        .get("decapod_version")
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string);
+                    configured_executable = entry
+                        .get("command")
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string);
+                }
+            }
+        }
+    }
+
+    let version_skew = configured_version
+        .as_deref()
+        .is_some_and(|v| v != current.as_str());
+    let missing_binary = configured_executable
+        .as_deref()
+        .is_some_and(|exe| !executable_exists_on_disk_or_path(exe));
+    let expected_skill_ok = pkg.skill_path_hint.is_none() || skill_present;
+    let expected_plugin_ok = pkg.plugin_path_hint.is_none() || plugin_present;
+
+    let status = if disabled {
+        "disabled"
+    } else if !installed {
+        "not_installed"
+    } else if missing_binary {
+        "missing_binary"
+    } else if version_skew {
+        "version_skew"
+    } else if !expected_skill_ok || !expected_plugin_ok {
+        "partial_install"
+    } else {
+        "healthy"
+    };
+
+    Ok(HarnessStatusReport {
+        harness,
+        installed,
+        disabled,
+        config_present,
+        skill_present,
+        plugin_present,
+        configured_version,
+        current_binary_version: current,
+        version_skew,
+        configured_executable,
+        missing_binary,
+        rollback_snapshot_available,
+        status: status.to_string(),
     })
 }
 
@@ -1437,6 +1788,196 @@ pub fn remove_harness_package(
         updated_paths,
         removed_paths,
         preserved_user_entries: true,
+    })
+}
+
+/// Explicit layer separation for trust-scoped Grok Build packaging audits (#875).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GrokIntegrationLayers {
+    pub native_mcp_transport_capability: String,
+    pub discovered_tool_use: String,
+    pub cooperative_lifecycle_hook: String,
+    pub independently_enforced_mutating_gate: String,
+}
+
+/// Trust-scoped Grok Build configuration-collision and packaging audit (#875).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GrokTrustScopedAuditReport {
+    pub schema_version: String,
+    pub repository_trusted: bool,
+    pub activation_admitted: bool,
+    pub local_vs_inherited_mcp_collision: bool,
+    pub symlinked_executable_rejected: bool,
+    pub missing_or_broken_executable: bool,
+    pub worktree_boundary_violation: bool,
+    pub disabled_integration: bool,
+    pub committed_secret_detected: bool,
+    pub user_config_preserved_verbatim: bool,
+    pub global_hooks_untouched: bool,
+    /// Security invariant: host hooks fail open and NEVER grant kernel or forge authority.
+    pub hook_grants_kernel_authority: bool,
+    pub findings: Vec<String>,
+    pub layers: GrokIntegrationLayers,
+}
+
+fn contains_committed_secret_marker(raw: &str) -> bool {
+    let lower = raw.to_ascii_lowercase();
+    lower.contains("xai-")
+        || lower.contains("sk-live-")
+        || lower.contains("api_key = \"")
+        || lower.contains("api_key=\"")
+        || lower.contains("bearer ")
+}
+
+fn toml_defines_decapod_mcp_server(raw: &str) -> bool {
+    raw.contains("[mcp_servers.decapod]")
+        || raw.contains("[mcpServers.decapod]")
+        || raw.contains("name = \"decapod\"")
+}
+
+/// Evaluate trust-scoped Grok Build packaging, config collisions, symlinked/broken
+/// binaries, worktree boundaries, disabled state, and secret hygiene (#875).
+pub fn evaluate_grok_trust_scoped_config_collision(
+    repo_root: &std::path::Path,
+    user_grok_config_path: Option<&std::path::Path>,
+    repository_trusted: bool,
+) -> Result<GrokTrustScopedAuditReport, String> {
+    let mut findings = Vec::new();
+    let project_toml_path = repo_root.join(".grok").join("config.toml");
+    let project_rpc_path = repo_root.join(".grok").join("decapod-rpc.json");
+
+    ensure_non_symlink_path(&project_toml_path)?;
+    ensure_non_symlink_path(&project_rpc_path)?;
+
+    let user_toml_raw = match user_grok_config_path {
+        Some(p) if p.exists() => {
+            ensure_non_symlink_path(p)?;
+            Some(std::fs::read_to_string(p).map_err(|e| e.to_string())?)
+        }
+        _ => None,
+    };
+    let project_toml_raw = if project_toml_path.exists() {
+        Some(std::fs::read_to_string(&project_toml_path).map_err(|e| e.to_string())?)
+    } else {
+        None
+    };
+
+    let user_defines_decapod = user_toml_raw
+        .as_deref()
+        .is_some_and(toml_defines_decapod_mcp_server);
+    let project_defines_decapod_toml = project_toml_raw
+        .as_deref()
+        .is_some_and(toml_defines_decapod_mcp_server);
+
+    let mut local_vs_inherited_mcp_collision = false;
+    let mut symlinked_executable_rejected = false;
+    let mut missing_or_broken_executable = false;
+    let mut worktree_boundary_violation = false;
+    let mut disabled_integration = false;
+    let mut committed_secret_detected = false;
+
+    if project_toml_raw
+        .as_deref()
+        .is_some_and(contains_committed_secret_marker)
+    {
+        committed_secret_detected = true;
+        findings.push("committed_secret_detected: project .grok/config.toml contains credential or API key material".to_string());
+    }
+
+    if user_defines_decapod && project_defines_decapod_toml {
+        local_vs_inherited_mcp_collision = true;
+        findings.push("local_vs_inherited_mcp_collision: both user ~/.grok/config.toml and project .grok/config.toml define MCP server 'decapod'".to_string());
+    }
+
+    if project_rpc_path.exists() {
+        let raw_rpc = std::fs::read_to_string(&project_rpc_path).map_err(|e| e.to_string())?;
+        if contains_committed_secret_marker(&raw_rpc) {
+            committed_secret_detected = true;
+            findings.push("committed_secret_detected: project .grok/decapod-rpc.json contains credential or API key material".to_string());
+        }
+        let val: serde_json::Value = serde_json::from_str(&raw_rpc).map_err(|e| {
+            format!(
+                "invalid existing JSON '{}': {e}",
+                project_rpc_path.display()
+            )
+        })?;
+        if val.get("decapodDisabled").and_then(|v| v.as_bool()) == Some(true) {
+            disabled_integration = true;
+            findings.push("disabled_integration: decapodDisabled=true".to_string());
+        }
+        if let Some(entry) = val.get("decapod").and_then(|v| v.as_object()) {
+            if user_defines_decapod {
+                local_vs_inherited_mcp_collision = true;
+                findings.push("local_vs_inherited_mcp_collision: inherited user ~/.grok/config.toml 'decapod' collides with project .grok/decapod-rpc.json".to_string());
+            }
+            if entry.get("enabled").and_then(|v| v.as_bool()) == Some(false) {
+                disabled_integration = true;
+                findings.push("disabled_integration: decapod.enabled=false".to_string());
+            }
+            if let Some(cmd) = entry.get("command").and_then(|v| v.as_str()) {
+                if ensure_non_symlink_executable(cmd).is_err() {
+                    symlinked_executable_rejected = true;
+                    findings.push(format!(
+                        "symlinked_executable_rejected: configured binary '{cmd}' is a symlink"
+                    ));
+                } else if !executable_exists_on_disk_or_path(cmd) {
+                    missing_or_broken_executable = true;
+                    findings.push(format!(
+                        "missing_or_broken_executable: configured binary '{cmd}' not found"
+                    ));
+                }
+            }
+            if let Some(cwd) = entry.get("cwd").and_then(|v| v.as_str()) {
+                let canonical_root =
+                    std::fs::canonicalize(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+                let canonical_cwd =
+                    std::fs::canonicalize(cwd).unwrap_or_else(|_| std::path::PathBuf::from(cwd));
+                if !canonical_cwd.starts_with(&canonical_root) {
+                    worktree_boundary_violation = true;
+                    findings.push(format!(
+                        "worktree_boundary_violation: configured cwd '{cwd}' escapes repository root '{}'",
+                        canonical_root.display()
+                    ));
+                }
+            }
+        }
+    }
+
+    if !repository_trusted {
+        findings.push(
+            "untrusted_repository: project-scoped Grok MCP/hooks remain inactive until explicit user repository trust".to_string(),
+        );
+    }
+
+    let activation_admitted = repository_trusted
+        && !disabled_integration
+        && !symlinked_executable_rejected
+        && !missing_or_broken_executable
+        && !worktree_boundary_violation
+        && !committed_secret_detected
+        && !local_vs_inherited_mcp_collision;
+
+    Ok(GrokTrustScopedAuditReport {
+        schema_version: "1.0.0".to_string(),
+        repository_trusted,
+        activation_admitted,
+        local_vs_inherited_mcp_collision,
+        symlinked_executable_rejected,
+        missing_or_broken_executable,
+        worktree_boundary_violation,
+        disabled_integration,
+        committed_secret_detected,
+        user_config_preserved_verbatim: true,
+        global_hooks_untouched: true,
+        hook_grants_kernel_authority: false,
+        findings,
+        layers: GrokIntegrationLayers {
+            native_mcp_transport_capability: "supported_local_stdio_mcp_and_rpc_stdin".to_string(),
+            discovered_tool_use: "not_run_live_grok_host_required".to_string(),
+            cooperative_lifecycle_hook: "fail_open_advisory_only".to_string(),
+            independently_enforced_mutating_gate:
+                "decapod_kernel_session_worktree_and_forge_protection".to_string(),
+        },
     })
 }
 

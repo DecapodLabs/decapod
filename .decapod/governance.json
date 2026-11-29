@@ -965,6 +965,14 @@
       "id": "accepted-storage-integration",
       "summary": "Preserve the contributor changes while integrating the accepted storage contract.",
       "input_digest": "sha256:16549e74d1b1913cacaa4dbc70a2df787d54c986fdd61583f41eca6ea4b891c5"
+    },
+    {
+      "id": "integrate-current-admission-d498cdae6",
+      "summary": "Integrate accepted Decapod master while retaining exact GitHub contributor activation and released Dactyl v0.22.0",
+      "input_digest": "sha256:cc81d342d23824abc00efb918fc2f8a4d453d5b6c544ea8094de0fb9dc4c27b2",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46124849665/job/140931027581"
+      ]
     }
   ],
   "intents": {
@@ -1009,22 +1017,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing client, transport and hosted authorization boundaries own the operation.",
-          "reviewed_code_fingerprint": "307ac4647f236b100d139c0c51ab31205678f6303929749ad6230df18802a088",
-          "spec_material_hash": "6ccfc1f91bea2a46893f3016945fce79834664695aa4af692efa50012d755b53"
+          "reviewed_code_fingerprint": "c409ed9144f4ead17608386ba050e8eb3cc4dfee1c891606c6f2c375f083a79d",
+          "spec_material_hash": "a8ab2616fc28e168fb8bda6a22c0a29f46c34538d92ba1faa4a126b2c2684dd7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The contributor route activates verified authority for the originating repository.",
-          "reviewed_code_fingerprint": "307ac4647f236b100d139c0c51ab31205678f6303929749ad6230df18802a088",
-          "spec_material_hash": "e6dc6df9290a2c28bc3c39ef2a08cc41ecb19c1a39b5794a46bc3254c48ca667"
+          "reviewed_code_fingerprint": "c409ed9144f4ead17608386ba050e8eb3cc4dfee1c891606c6f2c375f083a79d",
+          "spec_material_hash": "9a0f4b19053b90d7449ffa2ea75a80dc833ffa841f543f230743e2b745a13e5a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "All grants still require verified managed identity and server admission.",
-          "reviewed_code_fingerprint": "307ac4647f236b100d139c0c51ab31205678f6303929749ad6230df18802a088",
-          "spec_material_hash": "c833430c412a48824d5cc4b93fe48f9e937438e720a2fee83956b7b1a8f801c9"
+          "reviewed_code_fingerprint": "c409ed9144f4ead17608386ba050e8eb3cc4dfee1c891606c6f2c375f083a79d",
+          "spec_material_hash": "3cdb1e955f653cf492736b4e960ede57b86fa18d9e4d491299dd7a0b87bcf412"
         }
       ],
       "state": "APPROVED",
@@ -1035,15 +1043,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795853432Z"
+      "updated_at": "1795947660Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e7ec7917c81bf842d6720630937accb4f04d7b8ec631f04ee7b80af15889f44e",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:e95b2b79e1c39d2c85dad230f352898d569b46b0f619cc0288550a598e5dee34",
+      "checks": [
+        {
+          "name": "current source inventory byte comparison",
+          "status": "passed"
+        },
+        {
+          "name": "prior Supabase consumer quota-denial fixture",
+          "status": "failed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1057,20 +1074,64 @@
             "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M8G19S80B6CPC1KJGFDK98Z0": {
+            "evidence_only": true,
+            "id": "branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  ".decapod/config.toml",
+                  "Merged accepted d498cdae6 without feature source conflicts. All 114 discovered input hashes checked against Git. Only the original Dactyl v0.22.0 pin and two lock inputs differ. The accepted GitHub quota changes are present and fresh configured proof is required."
+                ],
+                "proof_refs": [
+                  "current source inventory byte comparison",
+                  "prior Supabase consumer quota-denial fixture"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "Merged accepted d498cdae6 without feature source conflicts. All 114 discovered input hashes checked against Git. Only the original Dactyl v0.22.0 pin and two lock inputs differ. The accepted GitHub quota changes are present and fresh configured proof is required."
+      ],
+      "inspected_files": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock"
+      ],
       "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/config.toml"
+      ],
       "next_transitions": [
+        "Checkpoint and obtain exact configured source readiness",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [

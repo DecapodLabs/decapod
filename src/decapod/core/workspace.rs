@@ -3083,12 +3083,20 @@ pub(crate) fn publish_workspace_with_options(
     let base_branch = resolve_base_branch(repo_root, None);
     let main_repo = get_main_repo_root(repo_root)?;
     let base_integration_resource = format!("resource:integration:{base_branch}");
-    todo::enforce_shared_resource_available(
-        &main_repo.join(".decapod/data"),
-        &crate::current_agent_id(),
-        &["resource:integration", &base_integration_resource],
-        "workspace.publish",
-    )?;
+    if crate::core::cloud_workspace::is_cloud_project(&main_repo) {
+        crate::core::cloud_workspace::enforce_cloud_shared_resources(
+            repo_root,
+            &["resource:integration", &base_integration_resource],
+            "workspace.publish",
+        )?;
+    } else {
+        todo::enforce_shared_resource_available(
+            &main_repo.join(".decapod/data"),
+            &crate::current_agent_id(),
+            &["resource:integration", &base_integration_resource],
+            "workspace.publish",
+        )?;
+    }
     if let Ok(changed_files) = crate::plan_governance::collect_candidate_changed_files(repo_root) {
         crate::core::effective_grant::enforce_workspace_publish_grant(
             repo_root,

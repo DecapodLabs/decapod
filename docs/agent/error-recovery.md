@@ -455,6 +455,42 @@ settings. Dry-run distinguishes config.toml from scaffold documentation. Generat
 GitHub validation uses full checkout history and immutable event/base/head context;
 never replace those revisions with mutable branch names or omit them in CI.
 
+## Compound Refusals & Minimal Lawful Recovery Plan (`#2011`)
+
+When a governed operation is blocked by multiple independent requirements at
+once (for example: missing/expired task lease, stale target base read, and
+stale proof), Decapod computes a deterministic, bounded recovery plan under
+existing authority instead of returning a single misleading first fix or
+speculative `agent.init`.
+
+- **RPC surface**: `decapod rpc --op recovery.plan` (read-only; accepts either
+  canonical `predicates` + `candidates` + `binding`, or `op` + `symptoms` +
+  optional `task_id` for read-only repository/worktree binding).
+- **Structured error payload**: `RpcResponse.error.details.recovery_plan`
+  carries the typed `decapod.minimal-recovery-plan.v1` plan on refusal
+  responses (including `compound_error_response`), preserving existing
+  `allowed_next_ops`, `blocked_by`, and `#1948` `FailureRecovery` fields.
+- **Strict lexicographic preference**: Among valid complete authorized sets,
+  Decapod minimizes authority expansion first (`none` < `scoped_local_mutation`
+  < `external_authorized_retry` < `new_external_transmission` <
+  `repository_permission_expansion`; `human_authority_grant` is never
+  auto-selected), then minimal scope breadth, then minimal material side
+  effects, then minimal step count. For small candidate vocabularies (`<= 12`),
+  selection is exact exhaustive; larger graphs emit `bounded_conservative`
+  without claiming global optimality.
+- **Explicit dispositions & hard guardrails**:
+  - `grants_authority` and `authorizes_mutation` are always `false`. A recovery
+    recipe may narrow what an agent tries next; it never expands permissions,
+    grants approval, or authorizes mutation.
+  - `reconcile_uncertain_effect`: When any blocker has `unknown_after_send`
+    status, authoritative readback reconciliation strictly precedes any write
+    or retry, even if a duplicate write looks cheaper.
+  - `human_authority_required`, `denied`, and `irreducible_unknown` are
+    reported explicitly with uncovered predicates intact; partial repairs never
+    claim completion.
+  - Every plan carries exact `task`/`repo`/`actor`/`plan`/`policy`/`lease`
+    binding (`binding_digest`) and explicit `invalidated_by` triggers.
+
 ### `LEGACY_TODO_RECOVERY_PENDING` / `LEGACY_TODO_RECONCILIATION`
 
 A versioned physical retirement is prepared but not committed, or its required
