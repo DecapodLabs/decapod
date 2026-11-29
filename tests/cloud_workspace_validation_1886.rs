@@ -1829,3 +1829,154 @@ fn accepted_cloud_workspace_ensure_non_ci_validate_policy_approve_and_container_
         );
     }
 }
+
+#[test]
+fn accepted_cloud_workspace_publish_and_read_only_governance_rpcs_do_not_hit_not_implemented_or_touch_sqlite()
+ {
+    let srv = CloudControlServer::start(CloudFixtureState::active());
+    let tmp = TempDir::new().unwrap();
+    let repo = tmp.path().join("repo");
+    let machine = TempDir::new().unwrap();
+    fs::create_dir_all(&repo).unwrap();
+    let baselines = init_accepted_cloud_repo(&repo, true);
+
+    managed::seed_ready(
+        &repo,
+        machine.path(),
+        &srv.origin,
+        PROJECT,
+        Session {
+            access_token: managed::ACCESS.into(),
+            refresh_token: Some(managed::REFRESH.into()),
+            expires_at: time::OffsetDateTime::now_utc().unix_timestamp() + 900,
+        },
+    );
+
+    // 1. Ensure Cloud worktree cleanly without touching retained SQLite.
+    let ensure_out = apply_cloud_env(
+        &mut Command::new(decapod_bin()),
+        machine.path(),
+        &srv.origin,
+        "w2-agent",
+    )
+    .args(["workspace", "ensure"])
+    .current_dir(&repo)
+    .output()
+    .unwrap();
+    assert!(
+        ensure_out.status.success(),
+        "workspace ensure failed: stderr={}\nstdout={}",
+        String::from_utf8_lossy(&ensure_out.stderr),
+        String::from_utf8_lossy(&ensure_out.stdout),
+    );
+    let ensure_json: Value = serde_json::from_slice(&ensure_out.stdout).unwrap();
+    let wt_path = PathBuf::from(ensure_json["worktree_path"].as_str().unwrap());
+
+    // 2. `workspace publish --dry-run` works cleanly under Cloud backend.
+    let dry_run_out = apply_cloud_env(
+        &mut Command::new(decapod_bin()),
+        machine.path(),
+        &srv.origin,
+        "w2-agent",
+    )
+    .args(["workspace", "publish", "--dry-run"])
+    .current_dir(&wt_path)
+    .output()
+    .unwrap();
+    assert!(
+        dry_run_out.status.success(),
+        "workspace publish --dry-run failed: stderr={}\nstdout={}",
+        String::from_utf8_lossy(&dry_run_out.stderr),
+        String::from_utf8_lossy(&dry_run_out.stdout),
+    );
+    let dry_run_json: Value = serde_json::from_slice(&dry_run_out.stdout).unwrap();
+    assert_eq!(
+        dry_run_json["schema_version"],
+        "decapod.workspace-publish-plan.v1"
+    );
+    assert_eq!(dry_run_json["dry_run"], true);
+
+    // 3. Non-dry-run `workspace publish` must pass the Cloud startup backend gate
+    //    (never failing with `This cloud storage operation is not implemented yet`)
+    //    and fail closed on real publication/validation gates without touching SQLite.
+    let publish_out = apply_cloud_env(
+        &mut Command::new(decapod_bin()),
+        machine.path(),
+        &srv.origin,
+        "w2-agent",
+    )
+    .args(["workspace", "publish", "--title", "Cloud publish probe"])
+    .current_dir(&wt_path)
+    .output()
+    .unwrap();
+    let publish_stderr = String::from_utf8_lossy(&publish_out.stderr);
+    let publish_stdout = String::from_utf8_lossy(&publish_out.stdout);
+    assert!(
+        !publish_stderr.contains("This cloud storage operation is not implemented yet")
+            && !publish_stdout.contains("This cloud storage operation is not implemented yet"),
+        "workspace publish hit blanket Cloud NotImplemented refusal: stdout={publish_stdout}\nstderr={publish_stderr}"
+    );
+
+    // 4. `rpc --op workspace.publish` must also pass the Cloud startup backend gate.
+    let rpc_publish_out = apply_cloud_env(
+        &mut Command::new(decapod_bin()),
+        machine.path(),
+        &srv.origin,
+        "w2-agent",
+    )
+    .args([
+        "rpc",
+        "--op",
+        "workspace.publish",
+        "--params",
+        r#"{"title":"Cloud RPC publish probe"}"#,
+    ])
+    .current_dir(&wt_path)
+    .output()
+    .unwrap();
+    let rpc_publish_stderr = String::from_utf8_lossy(&rpc_publish_out.stderr);
+    let rpc_publish_stdout = String::from_utf8_lossy(&rpc_publish_out.stdout);
+    assert!(
+        !rpc_publish_stderr.contains("This cloud storage operation is not implemented yet")
+            && !rpc_publish_stdout.contains("This cloud storage operation is not implemented yet"),
+        "rpc workspace.publish hit blanket Cloud NotImplemented refusal: stdout={rpc_publish_stdout}\nstderr={rpc_publish_stderr}"
+    );
+
+    // 5. Read-only governance RPCs (`recovery.plan` and `counterexample.evaluate`) work
+    //    cleanly under Cloud backend without touching local SQLite.
+    let recovery_out = apply_cloud_env(
+        &mut Command::new(decapod_bin()),
+        machine.path(),
+        &srv.origin,
+        "w2-agent",
+    )
+    .args([
+        "rpc",
+        "--op",
+        "recovery.plan",
+        "--params",
+        r#"{"op":"validate.run","task_id":"feat_cloud_1886","symptoms":[{"code":"LEASE_EXPIRED","message":"Task lease expired"}]}"#,
+    ])
+    .current_dir(&wt_path)
+    .output()
+    .unwrap();
+    assert!(
+        recovery_out.status.success(),
+        "cloud rpc recovery.plan failed: stdout={}\nstderr={}",
+        String::from_utf8_lossy(&recovery_out.stdout),
+        String::from_utf8_lossy(&recovery_out.stderr),
+    );
+    let recovery_json: Value = serde_json::from_slice(&recovery_out.stdout).unwrap();
+    assert_eq!(recovery_json["success"], true);
+    assert_eq!(recovery_json["result"]["grants_authority"], false);
+
+    // 6. Retained local SQLite/WAL files must remain bit-for-bit untouched.
+    for (path, before) in &baselines {
+        assert_eq!(
+            sha256_file(path),
+            *before,
+            "existing SQLite/WAL file {} must stay bit-for-bit unchanged",
+            path.display()
+        );
+    }
+}

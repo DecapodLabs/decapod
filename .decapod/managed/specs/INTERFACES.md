@@ -2856,8 +2856,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
+- Repository signal fingerprint: `5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2884,6 +2884,21 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 - **`core::counterexample` (`src/decapod/core/counterexample.rs`)**: Exposes `CounterexampleArtifact`, `ExpectedCounterexampleContext`, `PolicyEnforcementMode` (`Informational` | `RequiredByAcceptedPolicy`), `RunnerSigningKey::sign_artifact`, `verify_runner_signature`, `evaluate_containment_support`, `evaluate_counterexample`, `independent_consume_counterexample_json`, `run_bounded_differential_fuzz`, `run_bounded_counterexample_command`, `to_sarif_log` (offline SARIF `2.1.0`), `evaluation_to_blockers`, and `report_out_of_band_bypass`.
 - **`ValidationReport::apply_counterexample_evaluations` (`src/decapod/core/validation_runtime.rs`)**: Applies evaluated counterexamples to an existing `ValidationReport` without mutating or dropping `stage_dispositions`, returning `CounterexampleReportOutcome` (`readiness_blocked`, `preserved_proof_plan_len`, bounded `findings`, and offline `sarif`).
+
+## Shared Cloud Context, Diagnostic PR Readback, Host Measurements & Selective CI Interfaces (`#1990`, `#1991`, `#1993`, `#1996`, `#1998`, `#2001`)
+
+- **Cloud knowledge & context retrieval (`src/decapod/cli.rs`, `src/decapod/core/cloud_context.rs`, `src/decapod/plugins/knowledge.rs`)**: In Cloud repositories, `decapod data knowledge add` supports `--kind decision`, scoped relevance (`repo`, `task:<id>`, `path:<rel>`), and `--supersedes <id>`, while `show --id` reads retained history. `context.resolve`, `context.scope`, and `context.capsule.query` (both flag and `rpc --stdin`) emit `cloud_observation` (repository revision, optional task version, todo event watermark) when hosted context is reachable, or `status = "cloud_knowledge_unavailable"` with `cloud_unavailable_reason` without reading local SQLite.
+- **Cloud `todo claim` preflight (`src/decapod/core/todo.rs`, `tests/cloud_command_path.rs`)**: Rejects `--mode shared` (`CLOUD_CLAIM_MODE_UNSUPPORTED`), out-of-bounds `--lease-seconds` (`CLOUD_LEASE_TTL_INVALID`), and explicit `--intent-anchor` (`CLOUD_CLAIM_INTENT_ANCHOR_UNSUPPORTED`) before storage dispatch.
+- **PR delivery observation (`src/decapod/core/workspace_diagnostic.rs`, `src/decapod/core/workspace_publication.rs`)**: `decapod workspace diagnose --pr <number> --format json` exposes `target_pr.merge_observation`, observed merge commit, and `matches_workspace_candidate`.
+- **Whole-run host measurements (`src/decapod/core/flight_recorder/outcomes.rs`)**: `decapod trace flight-recorder compare --input <file> --measurements` emits `decapod.outcome-measurements.v1` with per-run clocks, volume counters, evidence refs, and explicit missing reasons alongside existing `decapod.outcome-comparison.v1`.
+- **Selective CI preparation & ETag pacing (`assets/tools/integration_shards.rs`, `src/decapod/core/snapshot_provider/github_quota.rs`)**: Exposes `integration-shards prepare-selective --output <DIR>` and `run-selective --artifact <DIR> --targets <CSV>`, plus ETag/304 conditional caching in `OfficialCli`.
+
+## Wave 2 CLI, RPC & Assurance Interfaces (`#1886`, `#2010`, `#875`, `#1983`, `#1935`, `#1936`, `#1964`, `#1989`)
+
+- **Read-only RPC `counterexample.evaluate` (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Evaluates candidate counterexample JSON in both Local and Cloud modes without session mutation, returning `{ evaluation, blockers, authorizes_publication: false, sarif? }`.
+- **Read-only CLI `decapod govern plan delivery-handoff` (`src/decapod/cli.rs`, `src/decapod/plan_governance.rs`)**: Emits `decapod.outcome-handoff.v1` with `OutcomeHandoffState`, `EvidenceApplicability`, `grants_new_authority: false`, and at most one `actionable_human_request` when human authority is required, usable by cold observers without a worktree.
+- **Grok Build trust-scoped audit (`src/decapod/core/agent_interop/registry.rs`)**: Adds `ensure_non_symlink_executable` and `evaluate_grok_trust_scoped_config_collision` (`GrokTrustScopedAuditReport`) preserving user and project `.grok/config.toml` while keeping advisory hooks separate from kernel authority.
+- **Compositional authority, confinement & retrieval APIs (`src/decapod/core/{compositional_authority,confinement_assurance,retrieval_attribution}.rs`)**: Exposes `recompute_effective_scope`, `evaluate_cloud_reference_parity`, `IncrementalProjectionState`, 6-layer confinement verification, and 4-arm host-compaction retrieval attribution.
 
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

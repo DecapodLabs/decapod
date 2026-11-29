@@ -4619,12 +4619,6 @@ pub fn claim_task_with_lease(
         return Err(authoring::authoring_actor_required_error());
     }
     if let Some((cloud, identity)) = cloud_runtime(root)? {
-        if mode == ClaimMode::Shared {
-            return Err(error::DecapodError::NotImplemented(
-                "CLOUD_SHARED_CLAIM_UNSUPPORTED: hosted cloud claims only support exclusive custody"
-                    .into(),
-            ));
-        }
         let project_root = project_root_from_store_root(root)?;
         let factory = inline_cloud_todo_factory(&project_root);
         return run_cloud_todo_command_with_factory(
@@ -8613,12 +8607,18 @@ fn check_cloud_todo_preflight(
     if let TodoCommand::Claim {
         mode,
         lease_seconds,
+        intent_anchor,
         ..
     } = command
     {
         if *mode != ClaimMode::Exclusive {
             return Err(error::DecapodError::NotImplemented(
                 "CLOUD_CLAIM_MODE_UNSUPPORTED: Cloud backend only supports exclusive claims; --mode shared is unsupported (no local fallback)".into(),
+            ));
+        }
+        if intent_anchor.is_some() {
+            return Err(error::DecapodError::NotImplemented(
+                "CLOUD_CLAIM_INTENT_ANCHOR_UNSUPPORTED: hosted cloud claims do not accept an explicit intent anchor".into(),
             ));
         }
         if let Some(secs) = lease_seconds
@@ -8936,7 +8936,7 @@ fn run_cloud_todo_command_with_factory<F: CloudTodoStoreFactory>(
     operation_id: Option<&str>,
     journal: Option<&CloudTodoJournal>,
 ) -> Result<JsonValue, error::DecapodError> {
-    // Reject unsupported renewal and invalid proof capture before connector work.
+    // Reject unsupported claim and renewal parameters before connector work.
     check_cloud_todo_preflight(root, command)?;
     let mut operation = cloud_add_request(command)
         .map(|payload| {

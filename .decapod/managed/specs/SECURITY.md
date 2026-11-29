@@ -1626,15 +1626,15 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (38): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, `tests/agent_eval.rs`, `tests/build_layout_policy.rs`, (+22 more)
+- Security/policy/auth surfaces (40): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, (+24 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
+- Repository signal fingerprint: `5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1658,6 +1658,18 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 ## A2A Loopback Transport Egress Inventory Synchronization (`#1944`, `#873`)
 
 - **Reviewed loopback A2A sink registration (`tests/trust_egress_gate.rs`, `docs/trust-and-egress-inventory.md`, `src/decapod/core/agent_interop/a2a.rs`)**: Registers `src/decapod/core/agent_interop/a2a.rs` (`A2aHttpClient::request` via `tokio::net::TcpStream::connect`) under the existing `http_rpc_loopback` inventory channel and `REVIEWED_OUTBOUND_SOURCE_SINKS`, preserving fail-closed static source egress auditing across `src/decapod/` while confirming A2A client transport runs strictly on explicit operator-supplied loopback `decapod a2a serve` endpoints with zero default local CLI background egress.
+
+## Cloud Context Isolation, Delivery Authority & Source-CI Verification (`#1990`, `#1991`, `#1993`, `#1996`, `#1998`, `#2001`)
+
+- **Retained Local SQLite non-disclosure in Cloud mode (`src/decapod/plugins/knowledge.rs`, `tests/context_capsule_rpc.rs`)**: Even when a repository retains a populated `.decapod/data/decapod.db` and sidecars from prior Local use, Cloud-selected context resolution (from root or linked worktrees, via CLI args or `rpc --stdin`) checks the effective backend before store open and never opens, reads, or mutates local SQLite on unavailable, denied, expired, or offline Cloud sessions.
+- **Hosted guidance provenance & non-waiver (`src/decapod/core/cloud_context.rs`)**: Hosted knowledge records bind authenticated writer and server revision while keeping author-supplied provenance advisory; candidate-bound proof and live custody remain mandatory for publication.
+- **Observed merge integrity & fresh terminal CI barrier (`src/decapod/core/workspace_publication.rs`, `src/decapod/core/snapshot_provider/automatic.rs`, `src/decapod/core/readiness_profile.rs`)**: Post-PR merge observation requires stable PR identity, matching immutable repository ID, closed state, and explicit GitHub merge commit evidence (excluding test merge commits); terminal source-CI admission creates fresh poll state and verifies every required GitHub workflow attempt before admitting proof; `cargo-dist` release installers and `selective-archive.v1` custody digests are pinned and verified against reviewed profile digests.
+
+## Wave 2 Confinement, Hook-Bypass, Canary & Delegation Boundaries (`#875`, `#1367`, `#1935`, `#1944`, `#1964`, `#1983`, `#1630`)
+
+- **Host hook bypass, memory non-authority & canary isolation (`tests/trust_egress_gate.rs`, `tests/gate_admission_and_resilience.rs`, `tests/datastore_relational_compaction.rs`, `docs/trust-and-egress-inventory.md`)**: Verifies crashing hooks, symlinked MCP binaries, external host Markdown memory/handoff summaries, and undeclared HTML beacon injection never bypass kernel custody gates or leak repository, Git history, parent-dir, or credential canaries.
+- **6-layer confinement verification (`src/decapod/core/confinement_assurance.rs`, `tests/security_guarantee_assurance_1964.rs`, `docs/security-assurance-matrix.md`)**: Rejects TOCTOU executable swaps (`TOCTOU_EXECUTABLE_SWAP`), symlink/parent-dir mutations (`SYMLINK_OR_PARENT_MUTATION`), unscrubbed secret env vars (`SECRET_ENV_NOT_SCRUBBED`), and silent degradation of required sandbox isolation to POSIX rlimits (`SANDBOX_DEGRADED_TO_RLIMITS`).
+- **Compositional delegation & non-escalating handoff (`src/decapod/core/compositional_authority.rs`, `src/decapod/core/professional_defaults.rs`)**: Prevents revoked parent custody, sibling path collisions, stale host completions, descendant-session reviewers, and skewed clocks from expanding effective scope; `OutcomeHandoffSummary` redacts credentials/tokens/JWTs and enforces `grants_new_authority: false`.
 
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

@@ -2164,6 +2164,109 @@ pub fn advance_plan_delivery(
     })
 }
 
+/// Caller-provided inspection options for the canonical read-only outcome handoff (#1983).
+#[derive(Debug, Clone, Default)]
+pub struct PlanDeliveryHandoffOptions {
+    pub task_id: Option<String>,
+    pub phase_status: Option<crate::core::professional_defaults::DeliveryPhaseStatus>,
+    pub pr_number: Option<u64>,
+    pub pr_url: Option<String>,
+    pub delivered_commit: Option<String>,
+    pub operation_id: Option<String>,
+    pub validated_candidate_commit: Option<String>,
+    pub current_candidate_commit: Option<String>,
+    pub validated_target_commit: Option<String>,
+    pub current_target_commit: Option<String>,
+    pub full_validation_passed: bool,
+    pub authority_revoked: bool,
+    pub budget_or_host_terminated: bool,
+    pub missing_human_decision: Option<String>,
+    pub human_decision_scope: Option<String>,
+    pub resumes_after: Option<String>,
+}
+
+/// Build the read-only, evidence-backed canonical outcome handoff summary (#1983).
+/// Reuses persisted plan duties, standing delivery policy, and optional
+/// CompletionEvidenceRecord without mutating repository state or granting authority.
+pub fn build_plan_delivery_handoff(
+    project_root: &Path,
+    options: PlanDeliveryHandoffOptions,
+) -> Result<crate::core::professional_defaults::OutcomeHandoffSummary, error::DecapodError> {
+    let plan = load_plan(project_root)?.ok_or_else(|| {
+        marker_error(
+            "NEEDS_PLAN_APPROVAL",
+            "Plan artifact is missing. Run `decapod govern plan init` first.",
+            None,
+        )
+    })?;
+    let (git_cand, git_targ) = current_candidate_and_target_commits(project_root);
+    let cur_cand = options.current_candidate_commit.unwrap_or(git_cand);
+    let val_cand = options
+        .validated_candidate_commit
+        .unwrap_or_else(|| cur_cand.clone());
+    let cur_targ = options.current_target_commit.unwrap_or(git_targ);
+    let val_targ = options
+        .validated_target_commit
+        .unwrap_or_else(|| cur_targ.clone());
+
+    let policy_input = resolve_delivery_policy_from_repo(
+        project_root,
+        plan.original_request.as_deref().unwrap_or(&plan.intent),
+    );
+    let duty_coverage = crate::core::professional_defaults::evaluate_duty_coverage(
+        &plan.derived_duties,
+        &cur_cand,
+        &cur_targ,
+        &policy_input.policy_revision,
+    );
+    let contract = crate::core::professional_defaults::resolve_delivery_endpoint(&policy_input);
+    let phase_status = options
+        .phase_status
+        .or(plan.delivery_phase)
+        .unwrap_or(crate::core::professional_defaults::DeliveryPhaseStatus::Planned);
+
+    let effective_task_id = options.task_id.or_else(|| plan.todo_ids.first().cloned());
+    let completion_evidence = effective_task_id.as_deref().and_then(|tid| {
+        let path = crate::core::completion_evidence::default_record_path(project_root, tid).ok()?;
+        let raw = std::fs::read_to_string(path).ok()?;
+        let record: crate::core::completion_evidence::CompletionEvidenceRecord =
+            serde_json::from_str(&raw).ok()?;
+        if record.task_id == tid {
+            Some(record)
+        } else {
+            None
+        }
+    });
+
+    Ok(crate::core::professional_defaults::build_outcome_handoff(
+        &crate::core::professional_defaults::OutcomeHandoffInput {
+            original_request: plan
+                .original_request
+                .clone()
+                .unwrap_or_else(|| plan.intent.clone()),
+            contract,
+            phase_status,
+            duty_coverage,
+            duties: plan.derived_duties.clone(),
+            completion_evidence,
+            validated_candidate_commit: val_cand,
+            current_candidate_commit: cur_cand,
+            validated_target_commit: val_targ,
+            current_target_commit: cur_targ,
+            full_validation_passed: options.full_validation_passed,
+            authority_revoked: options.authority_revoked,
+            budget_or_host_terminated: options.budget_or_host_terminated,
+            pr_number: options.pr_number,
+            pr_url: options.pr_url,
+            delivered_commit: options.delivered_commit,
+            operation_id: options.operation_id,
+            missing_human_decision: options.missing_human_decision,
+            human_decision_scope: options.human_decision_scope,
+            resumes_after: options.resumes_after,
+        },
+    ))
+}
+
 #[cfg(test)]
 #[path = "../../tests/unit/plan_governance_tests.rs"]
 mod tests;

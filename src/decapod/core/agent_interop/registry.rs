@@ -1041,15 +1041,22 @@ pub fn harness_compatibility_matrix() -> Vec<HarnessCompatibilityRow> {
             harness: HarnessId::GrokBuild,
             display_name: "Grok Build".to_string(),
             pinned_host_version: "grok 1.0.77".to_string(),
-            pinned_mechanism: "structured CLI/RPC + AGENTS.md".to_string(),
+            pinned_mechanism: "project-scoped MCP / structured CLI/RPC + AGENTS.md".to_string(),
             instruction_surface: "AGENTS.md".to_string(),
-            tool_discovery_surface: "decapod rpc --stdin (fallback CLI/RPC)".to_string(),
-            cooperative_hook_surface: None,
-            independent_enforcement_surface: "Git worktree + CI/forge branch protection"
+            tool_discovery_surface: "project-scoped MCP (decapod mcp serve) + decapod rpc --stdin"
+                .to_string(),
+            cooperative_hook_surface: Some(
+                "cooperative only (Grok Build hooks fail open on error and may run before plan-mode gating)"
+                    .to_string(),
+            ),
+            independent_enforcement_surface: "Git worktree + Decapod kernel + CI/forge branch protection"
                 .to_string(),
             update_rollback_supported: true,
             live_host_verified: false,
-            bypass_paths: vec!["direct shell execution".to_string()],
+            bypass_paths: vec![
+                "fail-open host hooks before plan-mode gating".to_string(),
+                "direct shell execution".to_string(),
+            ],
             status: "packaged_offline_rpc_pending_live_host_matrix".to_string(),
         },
         HarnessCompatibilityRow {
@@ -1504,14 +1511,40 @@ fn executable_exists_on_disk_or_path(exe: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn ensure_non_symlink_executable(executable_path: &str) -> Result<(), String> {
+    let trimmed = executable_path.trim();
+    if trimmed.is_empty() {
+        return Err("executable_path must be non-empty".to_string());
+    }
+    if trimmed.contains('/') || trimmed.contains('\\') {
+        let path = std::path::Path::new(trimmed);
+        match std::fs::symlink_metadata(path) {
+            Ok(meta) if meta.file_type().is_symlink() => {
+                return Err(format!(
+                    "symlinked_executable_rejected: refusing symlinked harness executable '{trimmed}'"
+                ));
+            }
+            Ok(_) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(err) => {
+                return Err(format!(
+                    "failed to inspect harness executable '{trimmed}': {err}"
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Update an installed harness discovery package while verifying the target binary
-/// exists and storing a pre-update rollback snapshot (#875).
+/// exists, is not a symlink, and storing a pre-update rollback snapshot (#875).
 pub fn update_harness_package(
     repo_root: &std::path::Path,
     harness: HarnessId,
     executable_path: &str,
     min_decapod_version: &str,
 ) -> Result<HarnessInstallReport, String> {
+    ensure_non_symlink_executable(executable_path)?;
     if !executable_exists_on_disk_or_path(executable_path) {
         return Err(format!(
             "missing_binary: decapod executable '{executable_path}' does not exist"
@@ -1755,6 +1788,196 @@ pub fn remove_harness_package(
         updated_paths,
         removed_paths,
         preserved_user_entries: true,
+    })
+}
+
+/// Explicit layer separation for trust-scoped Grok Build packaging audits (#875).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GrokIntegrationLayers {
+    pub native_mcp_transport_capability: String,
+    pub discovered_tool_use: String,
+    pub cooperative_lifecycle_hook: String,
+    pub independently_enforced_mutating_gate: String,
+}
+
+/// Trust-scoped Grok Build configuration-collision and packaging audit (#875).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GrokTrustScopedAuditReport {
+    pub schema_version: String,
+    pub repository_trusted: bool,
+    pub activation_admitted: bool,
+    pub local_vs_inherited_mcp_collision: bool,
+    pub symlinked_executable_rejected: bool,
+    pub missing_or_broken_executable: bool,
+    pub worktree_boundary_violation: bool,
+    pub disabled_integration: bool,
+    pub committed_secret_detected: bool,
+    pub user_config_preserved_verbatim: bool,
+    pub global_hooks_untouched: bool,
+    /// Security invariant: host hooks fail open and NEVER grant kernel or forge authority.
+    pub hook_grants_kernel_authority: bool,
+    pub findings: Vec<String>,
+    pub layers: GrokIntegrationLayers,
+}
+
+fn contains_committed_secret_marker(raw: &str) -> bool {
+    let lower = raw.to_ascii_lowercase();
+    lower.contains("xai-")
+        || lower.contains("sk-live-")
+        || lower.contains("api_key = \"")
+        || lower.contains("api_key=\"")
+        || lower.contains("bearer ")
+}
+
+fn toml_defines_decapod_mcp_server(raw: &str) -> bool {
+    raw.contains("[mcp_servers.decapod]")
+        || raw.contains("[mcpServers.decapod]")
+        || raw.contains("name = \"decapod\"")
+}
+
+/// Evaluate trust-scoped Grok Build packaging, config collisions, symlinked/broken
+/// binaries, worktree boundaries, disabled state, and secret hygiene (#875).
+pub fn evaluate_grok_trust_scoped_config_collision(
+    repo_root: &std::path::Path,
+    user_grok_config_path: Option<&std::path::Path>,
+    repository_trusted: bool,
+) -> Result<GrokTrustScopedAuditReport, String> {
+    let mut findings = Vec::new();
+    let project_toml_path = repo_root.join(".grok").join("config.toml");
+    let project_rpc_path = repo_root.join(".grok").join("decapod-rpc.json");
+
+    ensure_non_symlink_path(&project_toml_path)?;
+    ensure_non_symlink_path(&project_rpc_path)?;
+
+    let user_toml_raw = match user_grok_config_path {
+        Some(p) if p.exists() => {
+            ensure_non_symlink_path(p)?;
+            Some(std::fs::read_to_string(p).map_err(|e| e.to_string())?)
+        }
+        _ => None,
+    };
+    let project_toml_raw = if project_toml_path.exists() {
+        Some(std::fs::read_to_string(&project_toml_path).map_err(|e| e.to_string())?)
+    } else {
+        None
+    };
+
+    let user_defines_decapod = user_toml_raw
+        .as_deref()
+        .is_some_and(toml_defines_decapod_mcp_server);
+    let project_defines_decapod_toml = project_toml_raw
+        .as_deref()
+        .is_some_and(toml_defines_decapod_mcp_server);
+
+    let mut local_vs_inherited_mcp_collision = false;
+    let mut symlinked_executable_rejected = false;
+    let mut missing_or_broken_executable = false;
+    let mut worktree_boundary_violation = false;
+    let mut disabled_integration = false;
+    let mut committed_secret_detected = false;
+
+    if project_toml_raw
+        .as_deref()
+        .is_some_and(contains_committed_secret_marker)
+    {
+        committed_secret_detected = true;
+        findings.push("committed_secret_detected: project .grok/config.toml contains credential or API key material".to_string());
+    }
+
+    if user_defines_decapod && project_defines_decapod_toml {
+        local_vs_inherited_mcp_collision = true;
+        findings.push("local_vs_inherited_mcp_collision: both user ~/.grok/config.toml and project .grok/config.toml define MCP server 'decapod'".to_string());
+    }
+
+    if project_rpc_path.exists() {
+        let raw_rpc = std::fs::read_to_string(&project_rpc_path).map_err(|e| e.to_string())?;
+        if contains_committed_secret_marker(&raw_rpc) {
+            committed_secret_detected = true;
+            findings.push("committed_secret_detected: project .grok/decapod-rpc.json contains credential or API key material".to_string());
+        }
+        let val: serde_json::Value = serde_json::from_str(&raw_rpc).map_err(|e| {
+            format!(
+                "invalid existing JSON '{}': {e}",
+                project_rpc_path.display()
+            )
+        })?;
+        if val.get("decapodDisabled").and_then(|v| v.as_bool()) == Some(true) {
+            disabled_integration = true;
+            findings.push("disabled_integration: decapodDisabled=true".to_string());
+        }
+        if let Some(entry) = val.get("decapod").and_then(|v| v.as_object()) {
+            if user_defines_decapod {
+                local_vs_inherited_mcp_collision = true;
+                findings.push("local_vs_inherited_mcp_collision: inherited user ~/.grok/config.toml 'decapod' collides with project .grok/decapod-rpc.json".to_string());
+            }
+            if entry.get("enabled").and_then(|v| v.as_bool()) == Some(false) {
+                disabled_integration = true;
+                findings.push("disabled_integration: decapod.enabled=false".to_string());
+            }
+            if let Some(cmd) = entry.get("command").and_then(|v| v.as_str()) {
+                if ensure_non_symlink_executable(cmd).is_err() {
+                    symlinked_executable_rejected = true;
+                    findings.push(format!(
+                        "symlinked_executable_rejected: configured binary '{cmd}' is a symlink"
+                    ));
+                } else if !executable_exists_on_disk_or_path(cmd) {
+                    missing_or_broken_executable = true;
+                    findings.push(format!(
+                        "missing_or_broken_executable: configured binary '{cmd}' not found"
+                    ));
+                }
+            }
+            if let Some(cwd) = entry.get("cwd").and_then(|v| v.as_str()) {
+                let canonical_root =
+                    std::fs::canonicalize(repo_root).unwrap_or_else(|_| repo_root.to_path_buf());
+                let canonical_cwd =
+                    std::fs::canonicalize(cwd).unwrap_or_else(|_| std::path::PathBuf::from(cwd));
+                if !canonical_cwd.starts_with(&canonical_root) {
+                    worktree_boundary_violation = true;
+                    findings.push(format!(
+                        "worktree_boundary_violation: configured cwd '{cwd}' escapes repository root '{}'",
+                        canonical_root.display()
+                    ));
+                }
+            }
+        }
+    }
+
+    if !repository_trusted {
+        findings.push(
+            "untrusted_repository: project-scoped Grok MCP/hooks remain inactive until explicit user repository trust".to_string(),
+        );
+    }
+
+    let activation_admitted = repository_trusted
+        && !disabled_integration
+        && !symlinked_executable_rejected
+        && !missing_or_broken_executable
+        && !worktree_boundary_violation
+        && !committed_secret_detected
+        && !local_vs_inherited_mcp_collision;
+
+    Ok(GrokTrustScopedAuditReport {
+        schema_version: "1.0.0".to_string(),
+        repository_trusted,
+        activation_admitted,
+        local_vs_inherited_mcp_collision,
+        symlinked_executable_rejected,
+        missing_or_broken_executable,
+        worktree_boundary_violation,
+        disabled_integration,
+        committed_secret_detected,
+        user_config_preserved_verbatim: true,
+        global_hooks_untouched: true,
+        hook_grants_kernel_authority: false,
+        findings,
+        layers: GrokIntegrationLayers {
+            native_mcp_transport_capability: "supported_local_stdio_mcp_and_rpc_stdin".to_string(),
+            discovered_tool_use: "not_run_live_grok_host_required".to_string(),
+            cooperative_lifecycle_hook: "fail_open_advisory_only".to_string(),
+            independently_enforced_mutating_gate:
+                "decapod_kernel_session_worktree_and_forge_protection".to_string(),
+        },
     })
 }
 

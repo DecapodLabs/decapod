@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "256b968fb73636e8e58e71b3fe361cbf1298cb83",
+    "accepted_commit": "170efc04ae39ec9ba78e27db941ac86731c9969e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -776,12 +776,10 @@
       "trajectory:2318b54d5863154f": "Confirmed pinned CUDA dynamic links can prevent worker startup before its CPU path. Prepare optional separately pinned CPU executable in private local binding; model-free GPU startup before exposing model/state, typed hardware-only fallback, exact immutable pins and same deadline. Negative/abstaining/malformed inference and numerical failures remain non-ready and never trigger a new answer search. No actual Metal/model/reference/holdout evidence exists yet.",
       "trajectory:280aab34e7c0084a": "Source-built generator is used solely for report-prescribed Markdown regeneration and grants no kernel authority. No native build or scientific test executed on132because source docs proof failed. All earlier failed reports retained. Return to official1191 plain validate on exact repaired candidate; no bootstrap exception or manual shadow preflight.",
       "trajectory:2815464be8cb3ccc": "Hosted Supabase e2e proof (#1369/#1378) requires authorized managed fixture; #1220 pure-Rust no-SQLite irreducibly conflicts with dactyl-db SQLite",
-      "trajectory:2f29b07a69690f40": "Both #1944 and #873 remain OPEN; this PR strictly synchronizes the egress inventory and trust_egress_gate suite on master.",
       "trajectory:306f3433d7e5e778": "Final candidate and provider proof remain required; local macOS failures are not waived.",
       "trajectory:308bef2f77b39c87": "Integrate accepted master 9767ae9a3ff1c7452101482218a17c55cf569b71 after accepted release v0.144.5 with issue1568. Preserve current task journal/checkpoints and authored specs from both branches; regenerate projections through the kernel. Previous candidate readiness does not apply; no local tests.",
       "trajectory:30ef4cc2d51da604": "The new already-authorized retry wording still needs generation by its exact updated binary; the existing controller can now admit the source catalog and own remote verification.",
       "trajectory:331b4335c37f48d2": "New source and its tests require first execution through prescribed validate. No candidate output is an independent label, no old private proof is imported, and collection-only command success is not scientific acceptance. F64 resource cap4096 is not measured full-context equivalence. Corpus23lineages/proxy labels/observed false-ready keep calibration unsatisfied. CUDA hardware and full production loader-companion routing are not verified by M1 component fallback.",
-      "trajectory:35082328656896cd": "Acceptance #5 (held-out benchmark evaluation across >=15 seeded regressions and >=15 false-alarm traps) is out of scope for this contract PR and remains open on #2010.",
       "trajectory:3a6dea5555de34d1": "Encoding profile is a bounded independent-decoder correction, not complete governance-envelope or authenticated conformance proof. Bazel change only declares actual fixture inputs; required recipes unchanged.",
       "trajectory:3a8b13174a745bf8": "Accepted target advanced through human merge #1697. Canonical Git merge preserves both reviewed feature sets; previous source evidence remains historical. New exact-source GitHub checks required; no local tests/builds or Buildkite collection.",
       "trajectory:3a8cce72f404c6a2": "Explicit latest user decision replaces only research qualification prerequisite, retains all deterministic and functional required active-model gates. Original task/custody/branch preserved; current remoteHEADfef84896/master7371ad25, clean. Prior12modelrequests all actual singletonreject; constructed baseline discloses nonexecution and unassessed trajectory so not a meaningful ready positive. Need faithful production-shaped known-outcome cases, shared code, unchanged model/calibration/tolerances, preserve failures and no cherry-picking.",
@@ -826,7 +824,6 @@
       "trajectory:8a398ed4692dcd67": "Hosted Propodus/Supabase/Stripe live deployments are outside offline loopback tests; Buildkite waived per operator instruction; GitHub Actions CI executes on PR push.",
       "trajectory:8a7663240329d9ea": "Before any numerical observations: independent reference supports only dense single text prompts up to512tokens, rawblocks13/19 without finalnorm. Provisional component tolerance0.005+0.001abs(reference) and normalizedRMS<=0.002 for raw samples and real pooled features; existing conditional-engine/calibration tolerances unchanged. Report all errors and unsupported long/chunked/multimodal cases; no threshold adjustment after outputs without recorded rationale/revalidation.",
       "trajectory:8a97ab0f9510847b": "Author shared projection seam and regression coverage; preserve all scientific failures and production authority. User requires complete functional integration, rejects prior inactive-stage proposal. Public related execution/release issues are consumed boundaries, not automatically closure scope.",
-      "trajectory:8cebe06fbae47fb0": "Remote GitHub Actions CI and Decapod Validate verify full workspace compilation and test suite before PR creation; #2011 remains open pending proof case 5 real-host measurement.",
       "trajectory:92d20e7a29fe6436": "CompilerreportedoneResulttypeerrorinnewproductioncollector; use?andOk tocoerceIOerrorintoBoxerror. Source39and1463librarytests didpass304; no nativeunit/modeltest ran because separate worker compilationfailed. Preserve allfailedreports, no manualCargo workerbuild/test, noauthfallback, nosciencecriterionwaiver. Same originalclaimedtask/branch; checkpointthenrerunfullvalidate. No newprerequisite or PR.",
       "trajectory:9941075e2bf888c0": "Use existing deterministic runtime and publisher; local-only proof cannot authorize a forge target",
       "trajectory:9cae7985f5372144": "50dfe init/cli_contracts target passed217.4s, but sibling enforcement timed out300s at real validate; same enforcement succeeded standalone247.6s. Isolate enforcement from sibling Bazel tests without changing commands/coverage/budgets; reviewed inventory781faa8360d5ca7701b61a3941ae6994681c7e98b229289a90bcb740e3236f97. New shared model pin/local runtime registration, native format/hash checks, bounded private records, frozen custody before proof and stale binding/model/runtime rejection before acceptance are authored not executed. Explicit registration does not run worker or certify provenance. Current worker still Metal-only; CPU/CUDA/fallback and genuine native/reference/holdout evidence remain mandatory gaps.",
@@ -875,51 +872,92 @@
     }
   },
   "change": {
-    "id": "change_01M8JHGX410H9S1ZGP0TX54C9B",
-    "base_commit": "256b968fb73636e8e58e71b3fe361cbf1298cb83",
+    "id": "change_01M8GDCK16H3HWCVEW6QEKRTK8",
+    "base_commit": "170efc04ae39ec9ba78e27db941ac86731c9969e",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:docs-nav-proof-research": {
-      "statement": "Decapod mdBook theme shell exposes Proof (https://decapodlabs.ai/proof.html) and Research (https://decapodlabs.ai/research/) across header, footer, and right-rail Quick routes with zero decapodlabs.ai/writing or /pricing links and zero src/, tests/, or docs_seo.py edits.",
-      "falsifier": "Any decapodlabs.ai/writing or decapodlabs.ai/pricing link appears in docs/book/ source or rendered HTML, any header/footer/rail Proof or Research link is missing, or any file under src/, tests/, or assets/ is modified.",
+    "consolidate-prs-1990-1991-1993-1996-1998-2001": {
+      "statement": "Consolidated master and open feature PRs #1990, #1991, #1993, #1996, #1998, and #2001 preserve Cloud SQLite isolation, shared Cloud operational context, Cloud claim option preflight, PR delivery readback, whole-run host measurements, ETag/304 pacing, pinned release tarballs, and reviewed source-CI digests.",
+      "falsifier": "Any regression in readiness_profile, snapshot_provider, flight_recorder, cloud_context, context_capsule_rpc, cloud_command_path, cloud_lease_fencing_1809, derived_replay_1936, init_config_behavior, doc_alignment, or checkpoint verification fails this claim.",
       "status": "supported",
       "proof_refs": [
-        "docs/book/theme/index.hbs"
+        "cargo test --lib readiness_profile snapshot_provider flight_recorder cloud_context && cargo test --test doc_alignment --test context_capsule_rpc --test cloud_command_path --test init_config_behavior --test cloud_lease_fencing_1809 --test derived_replay_1936 --test cloud_tenancy_parity_1895"
       ]
     },
-    "claim:docs-zero-emdash-noslop": {
-      "statement": "Decapod mdBook source and rendered HTML + llms.txt contain zero em-dashes and zero prose no-ai-slop banned words, with METACOGNITION FOR CODING AGENTS H1, ?v=20261128-noslop, and aligned tests/doc_alignment.rs.",
-      "falsifier": "Any em-dash or prose banned word appears in docs/book/ source or rendered output, tests/doc_alignment.rs fails, or any file under src/ or assets/ is modified.",
+    "consolidate-wave2-batches-a-b-c-d": {
+      "statement": "Consolidated Wave 2 batches A (#1886,#2010,#2011,#875,#1367), B (#1981,#1982,#1983), C (#1935,#1936,#1630), and D (#1944,#1964,#1989) with docs build sync and ETXTBSY fix pass fmt, test compilation, integration_sharding_policy, doc_alignment, trust_egress_gate, agent_interop_conformance, derived_replay_1936, professional_outcome_delivery_1981_1983, agent_loop_cost_1989, and checkpoint proof.",
+      "falsifier": "Any docs-drift mismatch, test failure, em-dash regression, or verify-checkpoints finding falsifies this claim.",
       "status": "supported",
       "proof_refs": [
-        "docs/book/book.toml",
-        "docs/book/src/index.md",
-        "tests/doc_alignment.rs"
+        "cargo fmt --check && cargo check --tests && cargo test --test integration_sharding_policy --test doc_alignment --test trust_egress_gate --test agent_interop_conformance --test derived_replay_1936 --test professional_outcome_delivery_1981_1983 --test agent_loop_cost_1989"
+      ]
+    },
+    "host-measurement-availability": {
+      "statement": "The opt-in measurements view preserves published run status and measurement provenance and leaves unobserved historical phase timings explicit.",
+      "falsifier": "A historical incomplete pair becomes matched, a partial run becomes completed, a missing timing becomes zero, or a measured timing loses its capture reference.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/outcome_comparison_tests.rs"
+      ]
+    },
+    "terminal-github-intermediate-reads": {
+      "statement": "An exact successful GitHub Actions attempt is retained only for intermediate polling. Every final workflow read is fresh and a changed run attempt prevents source admission.",
+      "falsifier": "The fixture makes more than 26 intermediate GitHub metadata reads across its 12 cycles, or a fresh final read accepts the changed attempt.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/automatic/tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1-docs-nav-proof-research",
-      "summary": "Sync mdBook header, footer, and Quick routes to Proof and Research and refresh living specs",
-      "input_digest": "sha256:8fcde9faf91ca1d66f2b81f5e7073c16456f77dff6c01514390498abb9d0a68e",
+      "id": "host-stage-measurements",
+      "summary": "Render whole-run observations with separate captured clocks and explicit unknowns",
+      "input_digest": "sha256:b739650c046f67d5d221cc3409eda072717a1b514a2b97b8b2f02334ced84320",
       "proof_refs": [
-        "docs/book/theme/index.hbs"
+        "tests/unit/core/outcome_comparison_tests.rs"
       ]
     },
     {
-      "id": "chk-2-docs-no-emdash-noslop",
-      "summary": "Remove all em-dashes and apply no-ai-slop editorial polish across docs/book and align doc_alignment test",
-      "input_digest": "sha256:32c2e28aaa80cbc7ccbaed769f54ef163fcd1ed9fff082b6618c1ebdb0750f3c",
+      "id": "source-ci-intermediate-github-success",
+      "summary": "Avoid repeat intermediate reads of successful GitHub attempts and preserve final source suite checks",
+      "input_digest": "sha256:0b6bc04985180698180283b1690a4ea9085ebeaaa25feae5c06ba89f7d080f89",
       "proof_refs": [
-        "docs/book/src/index.md",
-        "tests/doc_alignment.rs"
+        "src/decapod/core/snapshot_provider/automatic/tests.rs"
       ]
+    },
+    {
+      "id": "code_01m8gd8dzpvdrmwp",
+      "summary": "Reconcile the 112 accepted v0.169.5 validation source entries without changing the required profile or workflow semantics",
+      "input_digest": "sha256:2c79399adf962a61dfc5e09d621e8b856d7f0dfaeaf2c1c5dd2d2cf90f68181b",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46119565038"
+      ]
+    },
+    {
+      "id": "merge-accepted-storage-e10831742",
+      "summary": "Preserve #1989 material and current task journal while integrating accepted storage contract merge e10831742",
+      "input_digest": "sha256:6c0d839489aa03d9ac6b413f4042fc682e1f09208f779cb4107c80fe34f6caee"
+    },
+    {
+      "id": "consolidate-prs-1990-1991-1993-1996-1998-2001",
+      "summary": "Consolidate accepted master and open PRs #1990, #1991, #1993, #1996, #1998, and #2001 with refreshed living specs and verified tests",
+      "input_digest": "sha256:72c5e91d23cfa42e3cf0e73b1b8bc5de409cd2fadd89366ee4c5754ae9e9d050"
+    },
+    {
+      "id": "consolidate-wave2-batches-a-b-c-d",
+      "summary": "Sync generated agent docs, fix ETXTBSY race in integration_sharding_policy, and consolidate verified Wave 2 batches A, B, C, and D onto PR #2001",
+      "input_digest": "sha256:c8ff6475c633434ff619c162a4a21636681c8d60903f2f903ccf1786133f62fa"
+    },
+    {
+      "id": "fix-legacy-namespace-test-literals",
+      "summary": "Use concat! for synthetic host-dir paths in trust_egress_gate and datastore_relational_compaction tests to satisfy Namespace Purge Gate",
+      "input_digest": "sha256:b9bc542f861b840a67a05883b1b1637670878241d26759a732e7b435ec93e2a6"
     }
   ],
   "intents": {
-    "intent:change_01M8JHGX410H9S1ZGP0TX54C9B": {
+    "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -929,14 +967,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+      "id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
-      "refined_intent": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
+      "raw_intent": "Expose whole-run host measurements with provenance and unknowns\n\nDecapod #1989. Render existing flight recorder stage observations per run, retain honest missing measurements and accepted proof, and make no host or runtime claim.",
+      "refined_intent": "Expose whole-run host measurements with provenance and unknowns\n\nDecapod #1989. Render existing flight recorder stage observations per run, retain honest missing measurements and accepted proof, and make no host or runtime claim.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -945,69 +983,80 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "src/decapod/lib.rs"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
+      "intent": "Render a read-only digest-bearing measurement view over the existing outcome comparison. Skip repeat intermediate GitHub Actions metadata requests only for already successful exact workflow attempts and retain fresh complete final authorization checks. Preserve Buildkite, capture semantics, and all proof gates.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "flight recorder legacy and optional metric tests",
+        "GitHub source workflow metadata polling and final attempt regression tests"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-em-dash and no-ai-slop editorial cleanup across docs/book and tests/doc_alignment.rs on PR #2022",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
-          "spec_material_hash": "da197c0d6c4088e5b64c9fa78a53504dc68ebce4c8998e514cf8187a60600641"
+          "reason": "Test literal concat! cleanup in canary fixtures does not alter architecture.",
+          "reviewed_code_fingerprint": "5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210",
+          "spec_material_hash": "072a8332f08c5b210e71fd245050abc9eee80ff0d981647dfe3c498a53dd346b"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated book.toml title, index.md METACOGNITION FOR CODING AGENTS H1, ?v=20261128-noslop token, and zero em-dash contract",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
-          "spec_material_hash": "e9d1c033f56a6f884b9f642f92128cf4f1e5fb3b4ddc7b81a0df6628e976748e"
+          "reason": "Test literal concat! cleanup in canary fixtures does not alter interfaces.",
+          "reviewed_code_fingerprint": "5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210",
+          "spec_material_hash": "c7839413171b22f74ca18e6f1600419742382a7daf39b260aa06eec7221c12bc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Docs-only editorial cleanup under docs/book/ and doc_alignment assertion update in tests/doc_alignment.rs; zero src/, assets/tools/, auth, egress, or credential changes",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
-          "spec_material_hash": "2934d605387dda3f38a903e36e324d1e57d2d07a87abe9ab4da1c6e12b210290"
+          "reason": "Test literal concat! cleanup preserves identical canary security behavior while satisfying Namespace Purge Gate.",
+          "reviewed_code_fingerprint": "5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210",
+          "spec_material_hash": "1a0eb9396dc84ea82794e13cae43f4309793ed860942fc16f890c65eabaf99b2"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
+      "title": "Expose whole-run host measurements",
       "todo_ids": [
-        "docs_01m8jh7yhrezrq7q"
+        "code_01m8gd8dzpvdrmwp"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795921713Z"
+      "updated_at": "1795932969Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3bed1b3b08455d95cb21676068a252e32ceaf4f9a7676da77716ad8e80e68ff3",
+      "artifact_hash": "sha256:63419124583c3006d1cf9d0abdcef9dfcbda9627994f57fc324618b62a532e45",
       "checks": [
         {
-          "name": "mdbook_build_and_seo",
+          "name": "accepted release inventory comparison",
           "status": "passed"
         },
         {
-          "name": "nav_proof_research_and_zero_writing",
+          "name": "accepted storage merge source overlap review",
           "status": "passed"
         },
         {
-          "name": "zero_emdash_source_and_rendered",
+          "name": "focused_flight_recorder_native",
           "status": "passed"
         },
         {
-          "name": "zero_prose_banned_words",
+          "name": "historical e8f3e349 source Actions (5)",
+          "status": "passed"
+        },
+        {
+          "name": "historical_capture_pre_implementation_readback",
+          "status": "passed"
+        },
+        {
+          "name": "native_snapshot_provider_automatic",
           "status": "passed"
         }
       ],
@@ -1016,55 +1065,73 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
+            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
+            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8JHGX8QA6TJDVX7AKT5QYRZ": {
+          "branch_01M8GDCK4RM8QH7PK0V5F86HFH": {
             "evidence_only": true,
-            "id": "branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "id": "branch_01M8GDCK4RM8QH7PK0V5F86HFH",
+            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
             "steps": [
               {
-                "action": "verification",
-                "command": "mdbook build docs/book -d /tmp/decapod-book-nav-sync && python3 assets/tools/docs_seo.py /tmp/decapod-book-nav-sync",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/book/theme/index.hbs",
-                  "docs/book/theme/index.hbs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "mdbook 0.4.40 + docs_seo.py built 31 public pages with Proof + Research in header/footer/quick-routes and 0 decapodlabs.ai/writing or /pricing hits"
+                  "docs/research/host-outcome-pilot/sec12-antigravity-input.json",
+                  "src/decapod/core/flight_recorder/outcomes.rs",
+                  "src/decapod/core/flight_recorder.rs",
+                  "tests/unit/core/outcome_comparison_tests.rs",
+                  "Released Decapod 0.169.5 replayed the unchanged historical comparison. Cold and governed initialization rows are incomplete pairs. Both governed runs are partial, and their host elapsed is not process-startup time. Optional omitted stages remain unobserved in the new projection."
                 ],
                 "proof_refs": [
-                  "mdbook_build_and_seo",
-                  "nav_proof_research_and_zero_writing"
+                  "historical_capture_pre_implementation_readback"
                 ],
                 "scope": [
                   "root"
@@ -1073,94 +1140,118 @@
                 "validation_findings": []
               },
               {
-                "action": "verification",
-                "command": "mdbook build docs/book -d /tmp/decapod-book-noslop && python3 assets/tools/docs_seo.py /tmp/decapod-book-noslop",
+                "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "docs/book/book.toml",
-                  "docs/book/theme/index.hbs",
-                  "docs/book/src/custom.css",
-                  "docs/book/src/index.md",
-                  "docs/book/src/introduction.md",
-                  "docs/book/src/mental-model.md",
-                  "docs/book/src/quickstart.md",
-                  "docs/book/src/configuration.md",
-                  "docs/book/src/workflows/single-agent.md",
-                  "docs/book/src/workflows/multi-agent.md",
-                  "docs/book/src/concepts/constitution.md",
-                  "docs/book/src/concepts/faq.md",
-                  "docs/book/src/concepts/intent.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "docs/book/src/concepts/agent-first.md",
-                  "docs/book/src/concepts/convergence.md",
-                  "docs/book/src/concepts/interoperability.md",
-                  "docs/book/src/reference/cloud-projects.md",
-                  "docs/book/src/reference/supabase-validation.md",
-                  "tests/doc_alignment.rs",
-                  "mdbook 0.4.40 + docs_seo.py built 31 public pages with 0 em-dashes across all HTML/llms.txt, 0 prose no-ai-slop banned words, and all 12 checked chapter leads 110-158 chars untruncated"
+                  "Eleven native outcome tests passed, including actual historical captures, unknown optional stages and strict evidence validation. No new live host runs were attempted."
                 ],
                 "proof_refs": [
-                  "zero_emdash_source_and_rendered",
-                  "zero_prose_banned_words"
+                  "focused_flight_recorder_native"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/snapshot_provider/automatic.rs",
+                  "src/decapod/core/snapshot_provider/automatic/tests.rs",
+                  "25 snapshot-provider automatic native tests passed. The two-workflow request-count fixture uses 26 instead of 48 intermediate reads, then fresh reads both exact workflows and rejects changed attempts. Existing pending-attempt, source-binding, authorization and Buildkite cases passed."
+                ],
+                "proof_refs": [
+                  "native_snapshot_provider_automatic"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "CHANGELOG.md",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Verified hashes and canonical symlinks for all 112 discovered inventory entries against accepted 170efc04. Compared the preceding accepted tree; only the two Cargo version entries changed in the inventory. Existing source Actions are historical for the next milestone."
+                ],
+                "proof_refs": [
+                  "accepted release inventory comparison",
+                  "historical e8f3e349 source Actions (5)"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Origin master advanced to e10831742. It independently carries the same reviewed inventory and changes no #1989 production files. The kernel reconciled prior current PR custody and newly accepted obligations."
+                ],
+                "proof_refs": [
+                  "accepted storage merge source overlap review"
+                ],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "mdbook build docs/book -d /tmp/decapod-book-nav-sync && python3 assets/tools/docs_seo.py /tmp/decapod-book-nav-sync",
-        "mdbook build docs/book -d /tmp/decapod-book-noslop && python3 assets/tools/docs_seo.py /tmp/decapod-book-noslop"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "mdbook 0.4.40 + docs_seo.py built 31 public pages with 0 em-dashes across all HTML/llms.txt, 0 prose no-ai-slop banned words, and all 12 checked chapter leads 110-158 chars untruncated",
-        "mdbook 0.4.40 + docs_seo.py built 31 public pages with Proof + Research in header/footer/quick-routes and 0 decapodlabs.ai/writing or /pricing hits"
+        "25 snapshot-provider automatic native tests passed. The two-workflow request-count fixture uses 26 instead of 48 intermediate reads, then fresh reads both exact workflows and rejects changed attempts. Existing pending-attempt, source-binding, authorization and Buildkite cases passed.",
+        "Eleven native outcome tests passed, including actual historical captures, unknown optional stages and strict evidence validation. No new live host runs were attempted.",
+        "Origin master advanced to e10831742. It independently carries the same reviewed inventory and changes no #1989 production files. The kernel reconciled prior current PR custody and newly accepted obligations.",
+        "Released Decapod 0.169.5 replayed the unchanged historical comparison. Cold and governed initialization rows are incomplete pairs. Both governed runs are partial, and their host elapsed is not process-startup time. Optional omitted stages remain unobserved in the new projection.",
+        "Verified hashes and canonical symlinks for all 112 discovered inventory entries against accepted 170efc04. Compared the preceding accepted tree; only the two Cargo version entries changed in the inventory. Existing source Actions are historical for the next milestone."
       ],
       "inspected_files": [
-        "docs/book/theme/index.hbs"
+        "CHANGELOG.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "docs/research/host-outcome-pilot/sec12-antigravity-input.json",
+        "src/decapod/core/flight_recorder/outcomes.rs"
       ],
-      "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+      "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/book/book.toml",
-        "docs/book/src/concepts/agent-first.md",
-        "docs/book/src/concepts/constitution.md",
-        "docs/book/src/concepts/convergence.md",
-        "docs/book/src/concepts/faq.md",
-        "docs/book/src/concepts/intent.md",
-        "docs/book/src/concepts/interoperability.md",
-        "docs/book/src/concepts/mcp.md",
-        "docs/book/src/configuration.md",
-        "docs/book/src/custom.css",
-        "docs/book/src/index.md",
-        "docs/book/src/introduction.md",
-        "docs/book/src/mental-model.md",
-        "docs/book/src/quickstart.md",
-        "docs/book/src/reference/cloud-projects.md",
-        "docs/book/src/reference/supabase-validation.md",
-        "docs/book/src/workflows/multi-agent.md",
-        "docs/book/src/workflows/single-agent.md",
-        "docs/book/theme/index.hbs",
-        "tests/doc_alignment.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/flight_recorder.rs",
+        "src/decapod/core/snapshot_provider/automatic.rs",
+        "src/decapod/core/snapshot_provider/automatic/tests.rs",
+        "tests/unit/core/outcome_comparison_tests.rs"
       ],
       "next_transitions": [
+        "Checkpoint and obtain source validation for the exact reconciled commit",
+        "Checkpoint merged current target and collect exact full source CI",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/VALIDATION.md",
         "root"
       ],
-      "run_id": "branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
+      "run_id": "branch_01M8GDCK4RM8QH7PK0V5F86HFH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01m8jh7yhrezrq7q",
+      "task_id": "code_01m8gd8dzpvdrmwp",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
