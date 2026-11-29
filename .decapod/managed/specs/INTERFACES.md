@@ -1,3 +1,10 @@
+## Conflicting continuation hints (#1367)
+
+`decapod infer orientation --task-id` reports a conflicting `--intent` in
+`known_unknowns` and in text output when the approved original is corroborated
+by the matching unamended instruction lineage. A request to change the goal
+uses the existing governed intent reconciliation flow.
+
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
@@ -2856,7 +2863,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210`
+- Repository signal fingerprint: `a36c6d76154edf74d714b39d7c6ae062336e993ebd73aa53a18876d7e41168dd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

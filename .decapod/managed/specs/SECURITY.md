@@ -1,5 +1,16 @@
 # Security
 
+## Recorded request scope during continuation (#1367)
+
+Orientation checks the plan binding and revision agreement before using a
+recorded original. The existing `instruction_lineage_for_plan` returns
+lineage for a member of the plan, so precedence requires a single task.
+`InstructionLineage` records provenance and revision history. Admission
+of an effective amendment requires independent authority. Plans with
+instruction revisions continue through existing composition and
+reconciliation. This read carries the authority limits of the underlying
+plan and lineage.
+
 ## Section 12 Host Integration, Caller Isolation, and Privacy Boundaries (#875, #1277, #1095, #880, #1888)
 
 - **Harness packaging isolation (`src/decapod/core/agent_interop/registry.rs`)**: `install_harness_package` and `remove_harness_package` refuse symlink targets (`symlink_metadata`), verify version skew (`version_skew`), preserve unrelated user MCP/hook entries via `decapodManaged = true` tagging, and construct harness config directory literals safely without bypassing repository namespace gates.
@@ -1633,7 +1644,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210`
+- Repository signal fingerprint: `a36c6d76154edf74d714b39d7c6ae062336e993ebd73aa53a18876d7e41168dd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
