@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.170.1](https://github.com/DecapodLabs/decapod/compare/v0.170.0...v0.170.1) - 2026-11-29
+
+### Other
+
+- *(specs)* refresh manifest config_input_hash for v0.170.0
+- *(config)* reconcile reviewed_sources_digest for v0.170.0
+- *(governance)* record v0.170.0 qualification claim
+- *(governance)* record spec reviews for v0.170.0 qualification
+- *(release)* refresh v0.170.0 surfaces and qualify GHA-only publication (#1069, #1070, #1398, #1573, #1890)
+
 ## [0.170.0](https://github.com/DecapodLabs/decapod/compare/v0.169.5...v0.170.0) - 2026-11-29
 
 ### Added
