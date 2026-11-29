@@ -1,3 +1,11 @@
+## Compositional Authority, Incremental Compaction Replay & 50+-Session Host-Memory Separation (`#1935`, `#1936`, `#1630`)
+
+Extends Decapod's lease fencing, derived projection replay, and lossless storage compaction verification suites with the `2026-11-28` compositional authority, provider event drift, and long-horizon heterogeneous-host lifecycle contracts without adding any parallel permissions database or modifying unrelated runtime subsystems:
+
+- **Compositional effective-scope intersection & parent/child delegation model-check (`#1935`, `src/decapod/core/compositional_authority.rs`, `tests/lease_fencing_consistency_1935.rs`)**: Recomputes effective scope fresh on every consequential operation as the strict intersection of authenticated actor grant, parent delegation, task policy, current workspace custody, live lease generation, tool capability, repository/tenant scope, and organizational restrictions, while treating provider child session metadata (`provider_runtime`, `provider_pid`, `agent_label`, `wall_clock_epoch`) as observation-only. Covers all six adversarial interleavings (revoked parent custody, overlapping sibling paths after a stale snapshot, cross-host handoff with late completion, unknown-effect retry requiring reconciliation, non-independent/mismatched-candidate reviewer claims, and skewed wall clocks or identical agent labels across distinct humans), verifies local-vs-Cloud reference verdict parity across a 64-step generated history, and ties every decision to the canonical `events` journal (`authority.compositional.eval`).
+- **Incremental compaction watermark replay & provider event drift (`#1936`, `src/decapod/core/compositional_authority.rs`, `tests/derived_replay_1936.rs`)**: Proves bounded `(seq, event_id)` incremental read windows straddling mid-read lossless compaction, interrupted compaction rollback, and projection cache restart converge to the exact SHA-256 digest of full canonical rebuilds before and after compaction, while deduplicating delayed duplicates, normalizing reordered provider observations, downgrading partial final records and event-ID reuse conflicts to `CertaintyClass::Unknown`, and preserving immutable historical attribution (`canonical_subject_id`, `observed_login_at_event`, `producer`, `certainty`) against mutable login changes.
+- **50+-session heterogeneous-host compaction & host-memory separation (`#1630`, `tests/datastore_relational_compaction.rs`)**: Exercises a 56-session lifecycle cycling across `claude-code`, `codex-cli`, `antigravity-cli`, and `pi-tui` with repeated handoffs, child summaries, superseded requirements, bounded evidence references, unknown-effect reconciliation keys, target-base invalidation (`stale`), interrupted compaction rollback, lossless compaction, and explicit page reclamation, proving exact lineage retention and verifying external vendor Markdown memory files are never imported into `.decapod/data/decapod.db` or treated as authorization records.
+
 ## Eliminate Em-Dashes and Apply `no-ai-slop` Editorial Polish Across `docs/book/` (`docs_01m8jh7yhrezrq7q`)
 
 Appends a zero-em-dash and `petergyang/no-ai-slop` editorial cleanup pass across `docs/book/` onto PR #2022 (`docs_01m8jh7yhrezrq7q`) while keeping `src/` and `assets/tools/docs_seo.py` untouched:
@@ -1603,16 +1611,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 662 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (289), `tests/` (301)
-- Core modules: 152 | Workflows: 9 | Integration targets: 184
+- Tracked significant codebase files: 663 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (290), `tests/` (301)
+- Core modules: 153 | Workflows: 9 | Integration targets: 184
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
+- Repository signal fingerprint: `e980d49faeb1b65fc0ed98165487835a2d6508471379519dfc9e2c8986b39ca7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (290 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

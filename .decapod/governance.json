@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "256b968fb73636e8e58e71b3fe361cbf1298cb83",
+    "accepted_commit": "3256908cbff27d10ede4ca587c61c21309296168",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -875,51 +875,29 @@
     }
   },
   "change": {
-    "id": "change_01M8JHGX410H9S1ZGP0TX54C9B",
-    "base_commit": "256b968fb73636e8e58e71b3fe361cbf1298cb83",
+    "id": "change_01M8JTCV954V9C76N289VXFGSA",
+    "base_commit": "3256908cbff27d10ede4ca587c61c21309296168",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:docs-nav-proof-research": {
-      "statement": "Decapod mdBook theme shell exposes Proof (https://decapodlabs.ai/proof.html) and Research (https://decapodlabs.ai/research/) across header, footer, and right-rail Quick routes with zero decapodlabs.ai/writing or /pricing links and zero src/, tests/, or docs_seo.py edits.",
-      "falsifier": "Any decapodlabs.ai/writing or decapodlabs.ai/pricing link appears in docs/book/ source or rendered HTML, any header/footer/rail Proof or Research link is missing, or any file under src/, tests/, or assets/ is modified.",
+    "claim-wave2-batch-c": {
+      "statement": "Compositional authority intersection (#1935), incremental compaction watermark and provider event drift replay (#1936), and 56-session heterogeneous-host compaction with host-memory separation (#1630) pass cargo fmt --check, cargo clippy -D warnings, and 44/44 integration tests.",
+      "falsifier": "Any failure in cargo fmt --check, cargo clippy -D warnings, or the 44 tests across datastore_relational_compaction, derived_replay_1936, and lease_fencing_consistency_1935.",
       "status": "supported",
       "proof_refs": [
-        "docs/book/theme/index.hbs"
-      ]
-    },
-    "claim:docs-zero-emdash-noslop": {
-      "statement": "Decapod mdBook source and rendered HTML + llms.txt contain zero em-dashes and zero prose no-ai-slop banned words, with METACOGNITION FOR CODING AGENTS H1, ?v=20261128-noslop, and aligned tests/doc_alignment.rs.",
-      "falsifier": "Any em-dash or prose banned word appears in docs/book/ source or rendered output, tests/doc_alignment.rs fails, or any file under src/ or assets/ is modified.",
-      "status": "supported",
-      "proof_refs": [
-        "docs/book/book.toml",
-        "docs/book/src/index.md",
-        "tests/doc_alignment.rs"
+        "cargo test --test datastore_relational_compaction --test derived_replay_1936 --test lease_fencing_consistency_1935"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-1-docs-nav-proof-research",
-      "summary": "Sync mdBook header, footer, and Quick routes to Proof and Research and refresh living specs",
-      "input_digest": "sha256:8fcde9faf91ca1d66f2b81f5e7073c16456f77dff6c01514390498abb9d0a68e",
-      "proof_refs": [
-        "docs/book/theme/index.hbs"
-      ]
-    },
-    {
-      "id": "chk-2-docs-no-emdash-noslop",
-      "summary": "Remove all em-dashes and apply no-ai-slop editorial polish across docs/book and align doc_alignment test",
-      "input_digest": "sha256:32c2e28aaa80cbc7ccbaed769f54ef163fcd1ed9fff082b6618c1ebdb0750f3c",
-      "proof_refs": [
-        "docs/book/src/index.md",
-        "tests/doc_alignment.rs"
-      ]
+      "id": "chk-1-wave2-batch-c-1935-1936-1630",
+      "summary": "Add compositional authority intersection (#1935), incremental compaction watermark and provider event drift replay (#1936), and 56-session heterogeneous-host compaction with host-memory separation (#1630).",
+      "input_digest": "sha256:baec40de8de8ea586db1376fb9beec2f541c99acf659b7a3fd652f74c17ba3fe"
     }
   ],
   "intents": {
-    "intent:change_01M8JHGX410H9S1ZGP0TX54C9B": {
+    "intent:change_01M8JTCV954V9C76N289VXFGSA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -929,14 +907,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+      "id": "intent:change_01M8JTCV954V9C76N289VXFGSA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
-      "refined_intent": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
+      "raw_intent": "Track 5 (#1935, #1936, #1630): Compositional authority, incremental compaction replay, and 50+-session heterogeneous-host compaction hardening",
+      "refined_intent": "Track 5 (#1935, #1936, #1630): Compositional authority, incremental compaction replay, and 50+-session heterogeneous-host compaction hardening",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -949,207 +927,142 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
+      "intent": "Implement compositional effective-scope authority intersection (#1935), incremental compaction watermark and provider event drift replay equivalence (#1936), and 56-session heterogeneous-host compaction with host-memory separation (#1630).",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "cargo test --test datastore_relational_compaction --test derived_replay_1936 --test lease_fencing_consistency_1935"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-em-dash and no-ai-slop editorial cleanup across docs/book and tests/doc_alignment.rs on PR #2022",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
-          "spec_material_hash": "da197c0d6c4088e5b64c9fa78a53504dc68ebce4c8998e514cf8187a60600641"
+          "reason": "Documented compositional_authority.rs stateless effective-scope intersection, canonical broker journal logging, and IncrementalProjectionState drift-resilient replay.",
+          "reviewed_code_fingerprint": "e980d49faeb1b65fc0ed98165487835a2d6508471379519dfc9e2c8986b39ca7",
+          "spec_material_hash": "e30c3630b63cc17d746227a4754b36299347a0f98e1ede6de137d4cbca8bc500"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated book.toml title, index.md METACOGNITION FOR CODING AGENTS H1, ?v=20261128-noslop token, and zero em-dash contract",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
-          "spec_material_hash": "e9d1c033f56a6f884b9f642f92128cf4f1e5fb3b4ddc7b81a0df6628e976748e"
+          "reason": "Documented public Rust API surface in decapod::core::compositional_authority and integration test contracts for #1935, #1936, and #1630.",
+          "reviewed_code_fingerprint": "e980d49faeb1b65fc0ed98165487835a2d6508471379519dfc9e2c8986b39ca7",
+          "spec_material_hash": "3e75efdb6a14f0a816611c9d45a7e98790554c2a75d6d7bff1cf533e5b9f6086"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Docs-only editorial cleanup under docs/book/ and doc_alignment assertion update in tests/doc_alignment.rs; zero src/, assets/tools/, auth, egress, or credential changes",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
+          "reason": "No security trust boundary or authority surface weakened; compositional_authority adds fail-closed intersection checks and read-only non-authoritative projections.",
+          "reviewed_code_fingerprint": "e980d49faeb1b65fc0ed98165487835a2d6508471379519dfc9e2c8986b39ca7",
           "spec_material_hash": "2934d605387dda3f38a903e36e324d1e57d2d07a87abe9ab4da1c6e12b210290"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sync Decapod docs nav links to Proof and Research (#583 Track 2)",
+      "title": "Wave 2 Batch C (#1935, #1936, #1630)",
       "todo_ids": [
-        "docs_01m8jh7yhrezrq7q"
+        "secu_01m8jt6dtyv60mzz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795921713Z"
+      "updated_at": "1795930193Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3bed1b3b08455d95cb21676068a252e32ceaf4f9a7676da77716ad8e80e68ff3",
+      "artifact_hash": "sha256:6d81c201a74edf232aae418d8fde0e80915b52f5043745a795fc8c8e4e1a1ac9",
       "checks": [
         {
-          "name": "mdbook_build_and_seo",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "nav_proof_research_and_zero_writing",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "zero_emdash_source_and_rendered",
+          "name": "datastore_relational_compaction_20",
           "status": "passed"
         },
         {
-          "name": "zero_prose_banned_words",
+          "name": "derived_replay_1936_14",
+          "status": "passed"
+        },
+        {
+          "name": "lease_fencing_consistency_1935_10",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "intent_id": "intent:change_01M8JTCV954V9C76N289VXFGSA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "intent_id": "intent:change_01M8JTCV954V9C76N289VXFGSA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
+            "detail": "trajectory:branch_01M8JTCVCM23S5BPYBDHR21GTM",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "intent_id": "intent:change_01M8JTCV954V9C76N289VXFGSA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8JHGX8QA6TJDVX7AKT5QYRZ": {
+          "branch_01M8JTCVCM23S5BPYBDHR21GTM": {
             "evidence_only": true,
-            "id": "branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
-            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "id": "branch_01M8JTCVCM23S5BPYBDHR21GTM",
+            "intent_id": "intent:change_01M8JTCV954V9C76N289VXFGSA",
             "steps": [
               {
-                "action": "verification",
-                "command": "mdbook build docs/book -d /tmp/decapod-book-nav-sync && python3 assets/tools/docs_seo.py /tmp/decapod-book-nav-sync",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/book/theme/index.hbs",
-                  "docs/book/theme/index.hbs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "mdbook 0.4.40 + docs_seo.py built 31 public pages with Proof + Research in header/footer/quick-routes and 0 decapodlabs.ai/writing or /pricing hits"
+                  "src/decapod/core/compositional_authority.rs",
+                  "src/decapod/core/mod.rs",
+                  "tests/lease_fencing_consistency_1935.rs",
+                  "tests/derived_replay_1936.rs",
+                  "tests/datastore_relational_compaction.rs"
                 ],
                 "proof_refs": [
-                  "mdbook_build_and_seo",
-                  "nav_proof_research_and_zero_writing"
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "datastore_relational_compaction_20",
+                  "derived_replay_1936_14",
+                  "lease_fencing_consistency_1935_10"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "mdbook build docs/book -d /tmp/decapod-book-noslop && python3 assets/tools/docs_seo.py /tmp/decapod-book-noslop",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "docs/book/book.toml",
-                  "docs/book/theme/index.hbs",
-                  "docs/book/src/custom.css",
-                  "docs/book/src/index.md",
-                  "docs/book/src/introduction.md",
-                  "docs/book/src/mental-model.md",
-                  "docs/book/src/quickstart.md",
-                  "docs/book/src/configuration.md",
-                  "docs/book/src/workflows/single-agent.md",
-                  "docs/book/src/workflows/multi-agent.md",
-                  "docs/book/src/concepts/constitution.md",
-                  "docs/book/src/concepts/faq.md",
-                  "docs/book/src/concepts/intent.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "docs/book/src/concepts/agent-first.md",
-                  "docs/book/src/concepts/convergence.md",
-                  "docs/book/src/concepts/interoperability.md",
-                  "docs/book/src/reference/cloud-projects.md",
-                  "docs/book/src/reference/supabase-validation.md",
-                  "tests/doc_alignment.rs",
-                  "mdbook 0.4.40 + docs_seo.py built 31 public pages with 0 em-dashes across all HTML/llms.txt, 0 prose no-ai-slop banned words, and all 12 checked chapter leads 110-158 chars untruncated"
-                ],
-                "proof_refs": [
-                  "zero_emdash_source_and_rendered",
-                  "zero_prose_banned_words"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "mdbook build docs/book -d /tmp/decapod-book-nav-sync && python3 assets/tools/docs_seo.py /tmp/decapod-book-nav-sync",
-        "mdbook build docs/book -d /tmp/decapod-book-noslop && python3 assets/tools/docs_seo.py /tmp/decapod-book-noslop"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "mdbook 0.4.40 + docs_seo.py built 31 public pages with 0 em-dashes across all HTML/llms.txt, 0 prose no-ai-slop banned words, and all 12 checked chapter leads 110-158 chars untruncated",
-        "mdbook 0.4.40 + docs_seo.py built 31 public pages with Proof + Research in header/footer/quick-routes and 0 decapodlabs.ai/writing or /pricing hits"
-      ],
-      "inspected_files": [
-        "docs/book/theme/index.hbs"
-      ],
-      "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8JTCV954V9C76N289VXFGSA",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "docs/book/book.toml",
-        "docs/book/src/concepts/agent-first.md",
-        "docs/book/src/concepts/constitution.md",
-        "docs/book/src/concepts/convergence.md",
-        "docs/book/src/concepts/faq.md",
-        "docs/book/src/concepts/intent.md",
-        "docs/book/src/concepts/interoperability.md",
-        "docs/book/src/concepts/mcp.md",
-        "docs/book/src/configuration.md",
-        "docs/book/src/custom.css",
-        "docs/book/src/index.md",
-        "docs/book/src/introduction.md",
-        "docs/book/src/mental-model.md",
-        "docs/book/src/quickstart.md",
-        "docs/book/src/reference/cloud-projects.md",
-        "docs/book/src/reference/supabase-validation.md",
-        "docs/book/src/workflows/multi-agent.md",
-        "docs/book/src/workflows/single-agent.md",
-        "docs/book/theme/index.hbs",
-        "tests/doc_alignment.rs"
+        "src/decapod/core/compositional_authority.rs",
+        "src/decapod/core/mod.rs",
+        "tests/datastore_relational_compaction.rs",
+        "tests/derived_replay_1936.rs",
+        "tests/lease_fencing_consistency_1935.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1157,10 +1070,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
+      "run_id": "branch_01M8JTCVCM23S5BPYBDHR21GTM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01m8jh7yhrezrq7q",
+      "task_id": "secu_01m8jt6dtyv60mzz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

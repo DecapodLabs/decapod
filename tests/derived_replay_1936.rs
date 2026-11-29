@@ -1511,3 +1511,243 @@ fn replay_1936_federation_lcm_and_context_capsule_deterministic_rebuild_and_atom
         cap_b.canonical_json_bytes().unwrap()
     );
 }
+
+#[test]
+fn replay_1936_incremental_compaction_watermarks_and_provider_event_drift_match_full_rebuild() {
+    use decapod::core::compositional_authority::{
+        CertaintyClass, DriftIntegrityAnomaly, IncrementalProjectionState,
+        PROVIDER_OBSERVATION_EVENT_TYPE, ProviderObservationEvent,
+    };
+
+    let (_tmp, _repo, data) = init_store_fixture();
+    let conn = Connection::open(events::canonical_db_path(&data)).expect("open db");
+
+    // Seed 24 canonical provider observation events with distinct certainty classes,
+    // producer, timestamp, canonical subject, and historical login snapshots.
+    // Note: events 1..=12 are inserted as legacy verbose envelopes so compaction
+    // rewrites them mid-read while events 13..=24 are appended normally.
+    for idx in 1..=24u64 {
+        let ev_id = format!("01M8JT1936OBS{:013}", idx);
+        let ts = format!("2026-11-28T10:{:02}:00Z", idx);
+        let (certainty, cost, verdict, partial) = match idx {
+            6 | 18 => ("estimated", Some(450u64), None, false),
+            11 => ("stale", Some(120u64), Some("stale"), false),
+            24 => ("observed", Some(999u64), Some("passed"), true), // partial final record
+            _ => (
+                "observed",
+                Some(100u64 * idx),
+                if idx == 12 || idx == 20 {
+                    Some("passed")
+                } else {
+                    None
+                },
+                false,
+            ),
+        };
+        // Simulate mutable current login changing at event 15 for the same canonical subject.
+        let login_at_event = if idx < 15 {
+            "alice-old-handle"
+        } else {
+            "alice-renamed-handle"
+        };
+        let task_id = format!("task-drift-{}", (idx - 1) / 6 + 1);
+        let full_event = json!({
+            "event_id": ev_id,
+            "ts": ts,
+            "event_type": PROVIDER_OBSERVATION_EVENT_TYPE,
+            "actor": "sub:github:1001",
+            "subject_kind": "task",
+            "subject_id": task_id,
+            "payload": {
+                "producer": if idx % 2 == 0 { "codex-cli" } else { "claude-code" },
+                "canonical_subject_id": "sub:github:1001",
+                "observed_login_at_event": login_at_event,
+                "certainty": certainty,
+                "task_id": task_id,
+                "cost_micros": cost,
+                "validation_verdict": verdict,
+                "partial": partial
+            }
+        });
+        if idx <= 12 {
+            conn.execute(
+                "INSERT INTO events(event_id, stream, seq, ts, event_type, actor, subject_kind, subject_id, payload)
+                 VALUES(?1, ?2, ?3, ?4, ?5, 'sub:github:1001', 'task', ?6, ?7)",
+                params![
+                    ev_id,
+                    events::TRACES,
+                    idx as i64,
+                    ts,
+                    PROVIDER_OBSERVATION_EVENT_TYPE,
+                    task_id,
+                    full_event.to_string(),
+                ],
+            )
+            .expect("insert legacy verbose observation");
+        } else {
+            events::append_on_conn(&conn, events::TRACES, &full_event).expect("append observation");
+        }
+    }
+
+    // 1) Pre-compaction full canonical rebuild baseline.
+    let full_before =
+        IncrementalProjectionState::rebuild_from_canonical_events(&conn, events::TRACES)
+            .expect("full rebuild pre-compaction");
+    assert!(!full_before.authoritative);
+    assert!(full_before.read_only);
+    assert_eq!(full_before.records.len(), 24);
+    // Partial final record (event 24) must be downgraded to Unknown and never promote "passed".
+    assert_eq!(
+        full_before.projected_task_verdict("task-drift-4"),
+        (CertaintyClass::Unknown, None)
+    );
+    assert!(full_before.anomalies.iter().any(|a| matches!(
+        a,
+        DriftIntegrityAnomaly::PartialFinalRecord { event_id, .. }
+            if event_id == "01M8JT1936OBS0000000000024"
+    )));
+    // Mutable login change at event 15 must NEVER rewrite historical event 5's login attribution.
+    assert_eq!(
+        full_before.attribution_for_event("01M8JT1936OBS0000000000005"),
+        Some((
+            "sub:github:1001",
+            "alice-old-handle",
+            "claude-code",
+            CertaintyClass::Observed
+        ))
+    );
+    assert_eq!(
+        full_before.attribution_for_event("01M8JT1936OBS0000000000016"),
+        Some((
+            "sub:github:1001",
+            "alice-renamed-handle",
+            "codex-cli",
+            CertaintyClass::Observed
+        ))
+    );
+
+    // 2) Incremental read windows straddling compaction watermark + interrupted compaction + cache restart.
+    let mut incremental = IncrementalProjectionState::new();
+    let w1 = incremental
+        .read_next_window_from_conn(&conn, events::TRACES, 7)
+        .expect("window 1");
+    assert_eq!(w1, 7);
+    let w2 = incremental
+        .read_next_window_from_conn(&conn, events::TRACES, 6)
+        .expect("window 2 straddling seq 12->13");
+    assert_eq!(w2, 6);
+
+    // Simulate interrupted compaction (transaction begins and rolls back mid-stream).
+    conn.execute_batch("BEGIN IMMEDIATE;").expect("begin tx");
+    conn.execute(
+        "UPDATE meta SET value = 'interrupted' WHERE namespace = 'storage' AND key = 'format_version'",
+        [],
+    )
+    .ok();
+    conn.execute_batch("ROLLBACK;")
+        .expect("rollback interrupted compaction");
+
+    // Run real lossless compaction while incremental reader is parked mid-stream at seq 13!
+    let compacted =
+        storage_compaction::compact_datastore_lossless(&data, false, false).expect("compact");
+    assert!(compacted.lossless_verified);
+    assert!(compacted.events_compacted >= 12);
+
+    // Simulate projection cache restart across the compaction boundary.
+    let cached_json = serde_json::to_string(&incremental).expect("serialize cache");
+    let mut resumed: IncrementalProjectionState =
+        serde_json::from_str(&cached_json).expect("restore cache");
+
+    // Finish reading remaining windows after compaction and cache restart.
+    while resumed
+        .read_next_window_from_conn(&conn, events::TRACES, 5)
+        .expect("remaining window")
+        > 0
+    {}
+
+    let full_after =
+        IncrementalProjectionState::rebuild_from_canonical_events(&conn, events::TRACES)
+            .expect("full rebuild post-compaction");
+
+    assert_eq!(
+        resumed.canonical_digest(),
+        full_before.canonical_digest(),
+        "incremental replay across compaction + restart must match pre-compaction full rebuild"
+    );
+    assert_eq!(
+        full_after.canonical_digest(),
+        full_before.canonical_digest(),
+        "post-compaction full rebuild must match pre-compaction full rebuild"
+    );
+
+    // 3) Provider event drift: delayed duplicates + reordered delivery + event-ID reuse conflict.
+    let baseline_cost = resumed.total_observed_cost_micros();
+    let baseline_est = resumed.total_estimated_cost_micros();
+    assert!(baseline_cost > 0);
+    assert_eq!(baseline_est, 900); // events 6 and 18 (450 + 450)
+
+    let all_records: Vec<ProviderObservationEvent> = resumed.records.values().cloned().collect();
+    // Replay a reversed subset as delayed, reordered duplicates: counts/cost/digest must not change.
+    let mut delayed_dups: Vec<ProviderObservationEvent> =
+        all_records.iter().take(10).cloned().collect();
+    delayed_dups.reverse();
+    resumed.apply_window(&delayed_dups);
+    assert_eq!(resumed.duplicate_observations_ignored, 10);
+    assert_eq!(resumed.total_observed_cost_micros(), baseline_cost);
+    assert_eq!(resumed.canonical_digest(), full_before.canonical_digest());
+
+    // Build an independent projection feeding ALL events in reverse order -> identical digest!
+    let mut reversed_records = all_records.clone();
+    reversed_records.reverse();
+    let mut reordered_proj = IncrementalProjectionState::new();
+    reordered_proj.apply_window(&reversed_records);
+    assert!(reordered_proj.reordered_observations_normalized > 0);
+    assert_eq!(
+        reordered_proj.canonical_digest(),
+        full_before.canonical_digest()
+    );
+
+    // Event-ID reuse with altered payload (trying to inflate cost or rewrite attribution/verdict):
+    // must record typed EventIdReuseConflict, preserve original cost & login, and downgrade verdict!
+    assert_eq!(
+        resumed.projected_task_verdict("task-drift-4"),
+        (CertaintyClass::Unknown, None)
+    );
+    assert_eq!(
+        resumed.projected_task_verdict("task-drift-3"),
+        (CertaintyClass::Estimated, None)
+    );
+    assert_eq!(
+        resumed.projected_task_verdict("task-drift-2"),
+        (CertaintyClass::Observed, Some("passed".to_string()))
+    );
+
+    let mut forged = all_records
+        .iter()
+        .find(|ev| ev.event_id == "01M8JT1936OBS0000000000012")
+        .unwrap()
+        .clone();
+    forged.cost_micros = Some(999_999);
+    forged.observed_login_at_event = "spoofed-login".to_string();
+    forged.payload_digest = "conflicting_payload_digest_deadbeef".to_string();
+    resumed.apply_window(&[forged]);
+    assert_eq!(resumed.total_observed_cost_micros(), baseline_cost);
+    assert_eq!(
+        resumed.attribution_for_event("01M8JT1936OBS0000000000012"),
+        Some((
+            "sub:github:1001",
+            "alice-old-handle",
+            "codex-cli",
+            CertaintyClass::Observed
+        ))
+    );
+    assert_eq!(
+        resumed.projected_task_verdict("task-drift-2"),
+        (CertaintyClass::Unknown, None)
+    );
+    assert!(resumed.anomalies.iter().any(|a| matches!(
+        a,
+        DriftIntegrityAnomaly::EventIdReuseConflict { event_id, .. }
+            if event_id == "01M8JT1936OBS0000000000012"
+    )));
+}

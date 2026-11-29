@@ -1,3 +1,13 @@
+## Compositional Authority & Drift-Resilient Replay Public Rust Surface (`src/decapod/core/compositional_authority.rs`, `#1935`, `#1936`, `#1630`)
+
+- **Compositional authority API (`decapod::core::compositional_authority`)**:
+  - Structs and enums: `ActorGrant`, `ParentDelegation`, `TaskPolicyScope`, `WorkspaceCustodyState`, `ChildSessionObservation`, `ReviewerEvidenceClaim`, `MutationEffectStatus`, `PendingMutationEffect`, `CompositionalAuthorityRequest`, `CompositionalDenialCode`, `CompositionalVerdict`.
+  - Functions: `recompute_effective_scope(&CompositionalAuthorityRequest) -> CompositionalVerdict`, `evaluate_cloud_reference_parity(&CompositionalAuthorityRequest) -> CompositionalVerdict`, and `record_authority_journal_event(&Connection, &CompositionalAuthorityRequest, &CompositionalVerdict, &str) -> Result<String, DecapodError>` (persisting `COMPOSITIONAL_AUTHORITY_EVENT_TYPE = "authority.compositional.eval"` to the canonical `broker` event stream).
+- **Incremental drift-resilient projection API (`decapod::core::compositional_authority`)**:
+  - Types: `CertaintyClass::{Observed, Estimated, Unknown, Stale}`, `ProviderObservationEvent` (`PROVIDER_OBSERVATION_EVENT_TYPE = "provider.observation.recorded"`), `DriftIntegrityAnomaly::{EventIdReuseConflict, PartialFinalRecord}`, and `IncrementalProjectionState` (`authoritative: false`, `read_only: true`).
+  - Methods: `apply_window`, `rebuild_from_canonical_events`, `read_next_window_from_conn`, `total_observed_cost_micros`, `total_estimated_cost_micros`, `projected_task_verdict`, `attribution_for_event`, and `canonical_digest`.
+- **Integration test contracts**: `tests/lease_fencing_consistency_1935.rs`, `tests/derived_replay_1936.rs`, and `tests/datastore_relational_compaction.rs` exercise the `2026-11-28` acceptance matrices for `#1935`, `#1936`, and `#1630` with zero em-dashes in added prose or specs.
+
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
@@ -2856,8 +2866,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
+- Repository signal fingerprint: `e980d49faeb1b65fc0ed98165487835a2d6508471379519dfc9e2c8986b39ca7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (290 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,3 +1,9 @@
+## Compositional Authority Evaluator & Drift-Resilient Incremental Replay (`src/decapod/core/compositional_authority.rs`, `#1935`, `#1936`, `#1630`)
+
+- **Stateless compositional authority intersection (`src/decapod/core/compositional_authority.rs`)**: Exports `recompute_effective_scope`, `evaluate_cloud_reference_parity`, and `record_authority_journal_event`. Computes a deterministic `dependency_digest` over canonical authority inputs (explicitly excluding observation-only `ChildSessionObservation` and `presented_cache_digest`), invalidates any stale cached grant digest, enforces monotonic set intersection across actor grant, parent delegation, task policy, workspace custody, live lease generation, tool capability, repo/tenant identity, and org restrictions, checks `UnknownAfterSend` reconciliation preconditions and independent reviewer session/candidate separation, and logs verdicts directly into `events` (`stream = "broker"`, `event_type = "authority.compositional.eval"`) with zero parallel permissions database.
+- **Non-authoritative incremental observation projection (`IncrementalProjectionState` in `src/decapod/core/compositional_authority.rs`)**: Keeps `authoritative = false` and `read_only = true`, advances bounded `(seq, event_id)` keyset windows through `events::reconstruct_stored_payload`, tracks `CertaintyClass::{Observed, Estimated, Unknown, Stale}`, suppresses exact delayed duplicates without inflating cost or counts, flags conflicting `event_id` reuse (`DriftIntegrityAnomaly::EventIdReuseConflict`) and partial tail records (`DriftIntegrityAnomaly::PartialFinalRecord`), and emits a canonical SHA-256 `canonical_digest()` invariant across window sizes, cache serialization restarts, reordered delivery, and mid-read lossless compaction.
+- **Hardening test suites (`tests/lease_fencing_consistency_1935.rs`, `tests/derived_replay_1936.rs`, `tests/datastore_relational_compaction.rs`)**: Adds real subprocess plus SQLite CAS adversarial interleaving and 64-step local/Cloud parity tests (`#1935`), mid-compaction watermark/drift replay equivalence tests (`#1936`), and a 56-session heterogeneous-host compaction and external host Markdown memory separation benchmark (`#1630`).
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.
@@ -2296,7 +2302,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (152): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+136 more)
+- Core modules (153): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+137 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2305,8 +2311,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
+- Repository signal fingerprint: `e980d49faeb1b65fc0ed98165487835a2d6508471379519dfc9e2c8986b39ca7`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (290 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -30,6 +30,7 @@ pub mod cloud_session;
 pub mod cloud_todo_operation;
 pub mod cloud_workspace;
 pub mod completion_evidence;
+pub mod compositional_authority;
 pub mod constitution_cli;
 pub mod constitution_schema;
 pub mod container_runtime;
