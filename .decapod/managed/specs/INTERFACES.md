@@ -2844,6 +2844,12 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`model_assets::download_public_asset` (`src/decapod/core/model_assets.rs`)**: Rejects undeclared hosts, plaintext `http://`, `@`-userinfo, URL fragments, and invalid authority ports via `trust_egress::validate_egress_url(url, &[])` with `io::ErrorKind::Other` before filesystem writes or `/usr/bin/curl` execution.
 - **`docs/trust-and-egress-inventory.md`**: Lists all reviewed outbound `curl`/`gh` sinks (`validate.rs`, `workspace_publication.rs`, `snapshot_provider/{mod,public_buildkite}.rs`, `model_assets.rs`, `propodus.rs`, `rpc.rs`, `lib.rs`) alongside `container_signer.rs` and `derived_release_driver.rs`.
 
+<!-- decapod:docs-autosync-note:start -->
+### Scheduled Documentation Sync Record
+
+- Synchronized generated documentation against accepted base `3256908cbff2`: `docs/agent/command-contracts.md`.
+<!-- decapod:docs-autosync-note:end -->
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
