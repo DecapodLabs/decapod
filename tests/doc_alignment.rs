@@ -256,7 +256,9 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     assert!(!index.contains("Coming soon"));
     assert!(!index.contains("no public pricing or active purchase route"));
     assert!(index.contains("quickstart.html"));
-    assert!(index.contains("HARNESS AI"));
+    assert!(index.contains("METACOGNITION FOR"));
+    assert!(!index.contains("HARNESS AI"));
+    assert!(!index.contains('—'));
 
     let quickstart = fs::read_to_string("docs/book/src/quickstart.md")
         .expect("read docs/book/src/quickstart.md");

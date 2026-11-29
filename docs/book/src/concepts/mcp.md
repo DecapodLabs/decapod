@@ -36,7 +36,7 @@ Decapod provides a CLI, a Decapod-specific structured RPC interface (`decapod rp
 ## Key interoperability distinctions
 
 - **Local protocol conformance vs. real vendor-host activation:** Passing local black-box stdio transcripts and schema tests (`tests/agent_interop_conformance.rs`, `docs/conformance/observed-interop-receipts-v0.163.md`) proves framing, redaction, and local gate parity only. Real vendor-host activation depends on each host's installed CLI/IDE runtime, protocol version negotiation, project trust prompt, and authentication state (tracked in `#875` and `#880`).
-- **Cooperative host hooks vs. independently enforced boundaries:** Host lifecycle hooks (such as `PreToolUse` or harness plugins) are cooperative reminders that can be disabled, bypassed via direct shell/git commands, or fail open on hook errors. Independent enforcement lives in Decapod's kernel gates, isolated `.decapod/workspaces/*` worktrees, OS/container isolation, and Git/forge branch protection.
+- **Cooperative host hooks vs. independently enforced boundaries:** Host lifecycle hooks (such as `PreToolUse` or agent plugins) are cooperative reminders that can be disabled, bypassed via direct shell/git commands, or fail open on hook errors. Independent enforcement lives in Decapod's kernel gates, isolated `.decapod/workspaces/*` worktrees, OS/container isolation, and Git/forge branch protection.
 - **Bounded A2A adapter vs. hosted A2A task server:** Decapod ships a bounded A2A Agent Card (`decapod a2a card`), fail-closed handoff validator (`decapod a2a handoff`), and opt-in authenticated loopback HTTP adapter (`decapod a2a serve` / `decapod a2a send`, bounded by `--max-requests` with `imported_authority_granted: false`). It does **not** run a persistent hosted A2A task server or import remote task authority.
 
 ## Optional configuration example: Grok Build (`grok 1.0.77`)
@@ -55,7 +55,7 @@ grok mcp doctor decapod
 
 Grok Build enforces **opt-in project trust** for repo-local MCP definitions in `.grok/config.toml`. Running `grok mcp doctor decapod` in an untrusted repository intentionally refuses to launch the project-scoped server (`folder untrusted`) until the operator explicitly trusts the folder (for example, `grok --trust mcp doctor decapod`).
 
-**Observed protocol revision boundary on `grok 1.0.77`:** When invoked with `grok --trust mcp doctor decapod --json` against `decapod mcp serve`, `grok 1.0.77` starts the stdio server and requests `protocolVersion: "2025-11-25"`, which `decapod mcp serve` currently rejects fail-closed (`-32602`, supported: `["2025-03-26", "2024-11-05"]`). Until protocol revision alignment ships or the host negotiates `2025-03-26`, Decapod's conflict-safe harness package for Grok Build (`decapod integration harness install --harness grok-build`) wires `.grok/decapod-rpc.json` to `decapod rpc --stdin` instead.
+**Observed protocol revision boundary on `grok 1.0.77`:** When invoked with `grok --trust mcp doctor decapod --json` against `decapod mcp serve`, `grok 1.0.77` starts the stdio server and requests `protocolVersion: "2025-11-25"`, which `decapod mcp serve` currently rejects fail-closed (`-32602`, supported: `["2025-03-26", "2024-11-05"]`). Until protocol revision alignment ships or the host negotiates `2025-03-26`, Decapod's conflict-safe host package for Grok Build (`decapod integration harness install --harness grok-build`) wires `.grok/decapod-rpc.json` to `decapod rpc --stdin` instead.
 
 ### Disable, enable, remove, and rollback
 
@@ -71,11 +71,11 @@ grok mcp remove --scope project decapod
 
 ### Hook enforcement warning for Grok Build
 
-Grok Build's lifecycle hooks **fail open on hook errors** and **run ahead of plan-mode gating**. Because a failing or bypassed hook cannot stop an unapproved mutation, Grok Build hooks must be treated strictly as cooperative automation—never as the final security, custody, or publication barrier. Final authority always stays with Decapod's isolated worktree checks, `decapod validate`, and Git/forge branch protection.
+Grok Build's lifecycle hooks **fail open on hook errors** and **run ahead of plan-mode gating**. Because a failing or bypassed hook cannot stop an unapproved mutation, treat Grok Build hooks strictly as cooperative automation, never as the final security, custody, or publication barrier. Final authority always stays with Decapod's isolated worktree checks, `decapod validate`, and Git/forge branch protection.
 
 ## Current local handshake
 
-`decapod session handshake --scope <scope>` records local declarations, scope, proof declarations, document hashes, and a deterministic artifact hash. That hash provides tamper-evident integrity for the recorded handshake data; it does not authenticate a model provider, harness, binary, human principal, or organization.
+`decapod session handshake --scope <scope>` records local declarations, scope, proof declarations, document hashes, and a deterministic artifact hash. That hash provides tamper-evident integrity for the recorded handshake data; it does not authenticate a model provider, agent client, binary, human principal, or organization.
 
 The handshake's `identity_assertions` preserve identity claims separately from verification. An assertion carries its claim kind, subject type, value, evidence class, scope, lifecycle, authority/verifier slots, method, and result. Environment-provided agent and provider values are `self-declared` and `unverified` unless a configured trust root establishes stronger evidence.
 

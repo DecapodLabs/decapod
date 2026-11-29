@@ -1,3 +1,17 @@
+## Eliminate Em-Dashes and Apply `no-ai-slop` Editorial Polish Across `docs/book/` (`docs_01m8jh7yhrezrq7q`)
+
+Appends a zero-em-dash and `petergyang/no-ai-slop` editorial cleanup pass across `docs/book/` onto PR #2022 (`docs_01m8jh7yhrezrq7q`) while keeping `src/` and `assets/tools/docs_seo.py` untouched:
+
+- **Zero em-dashes in source and rendered mdBook output (`docs/book/book.toml`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Replaces `—` in `book.toml` (`Decapod Docs: Metacognition for AI Coding Agents`), `custom.css` header comment, and all prose occurrences across `index.md`, `introduction.md`, `mental-model.md`, `quickstart.md`, `configuration.md`, `workflows/{single-agent,multi-agent}.md`, and `concepts/{constitution,faq,intent,mcp}.md` by rewriting sentences cleanly with periods, commas, and colons while preserving untruncated 110–158 char `docs_seo.py` chapter leads.
+- **`no-ai-slop` banned-word & headline cleanup (`docs/book/src/`, `docs/book/theme/index.hbs`, `tests/doc_alignment.rs`)**: Updates `index.md` H1 to `METACOGNITION FOR CODING AGENTS.`, replaces prose `harness`/`harnesses` (`coding agent`/`agent client`/`agent tool`/`test runner`) and `elevate` (`raise`) across `docs/book/src/` while keeping literal CLI subcommands (`decapod integration harness ...`) and MCP resource URIs (`decapod://harness/matrix`) accurate, bumps `?v=20261128-noslop` in `docs/book/theme/index.hbs`, and syncs `tests/doc_alignment.rs::test_docs_landing_page_links_local_and_cloud_offerings` to assert `METACOGNITION FOR` and zero `HARNESS AI` or `—`.
+
+## Sync mdBook Documentation Shell Navigation to `Proof` & `Research` (`docs/book/theme/index.hbs`, `docs_01m8jh7yhrezrq7q`)
+
+Aligns the public Decapod documentation shell (`docs/book/theme/index.hbs`) with the consolidated `decapodlabs.ai` site navigation by promoting `Proof` (`https://decapodlabs.ai/proof.html`) and replacing `/writing/` (`https://decapodlabs.ai/writing/`) with `Research` (`https://decapodlabs.ai/research/`) across header, footer, and right-rail Quick routes without modifying `src/`, `tests/`, or `assets/tools/docs_seo.py`:
+
+- **Primary header navigation (`docs/book/theme/index.hbs`)**: Replaces `Writing` (`https://decapodlabs.ai/writing/`) with `Proof` (`https://decapodlabs.ai/proof.html`) and `Research` (`https://decapodlabs.ai/research/`), exposing `Home`, `Docs`, `Proof`, `Research`, `Clack`, and `GitHub ↗`.
+- **Footer & Quick routes (`docs/book/theme/index.hbs`)**: Updates footer and right-rail `Evaluation ↗` (`https://decapodlabs.ai/proof.html`) labels to `Proof ↗` and replaces `Writing ↗` (`https://decapodlabs.ai/writing/`) with `Research ↗` (`https://decapodlabs.ai/research/`), confirming zero remaining `decapodlabs.ai/writing` references across `docs/book/`.
+
 ## Elevate Metacognition Framing & Search/SEO Surfacing in `docs/book/` (`docs_01m8jb0etwq5bh1r`)
 
 Sharpens the public mdBook documentation (`docs/book/`, published at `https://decapodlabs.ai/decapod/`) around Decapod's operationalized agentic metacognition positioning and search/LLM discovery metadata without modifying `src/` Rust files or `assets/tools/docs_seo.py`:
@@ -1597,7 +1611,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91`
+- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

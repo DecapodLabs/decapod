@@ -2,9 +2,9 @@
 
 Learn Decapod's metacognitive mental model: coding agents invoke an ephemeral Rust kernel for orientation, bounded reflection, isolation, and commit proof.
 
-Humans express engineering intent and judgment through the coding agent they already use (Codex, Claude Code, Cursor, Antigravity, or another harness). **The coding agent invokes Decapod** through its CLI or Decapod-specific structured RPC interface (`decapod rpc`) whenever work crosses a custody, decision, boundary, or proof transition.
+Humans express engineering intent and judgment through the coding agent they already use (Codex, Claude Code, Cursor, Antigravity, or another agent client). **The coding agent invokes Decapod** through its CLI or Decapod-specific structured RPC interface (`decapod rpc`) whenever work crosses a custody, decision, boundary, or proof transition.
 
-Each invocation ends without leaving a resident daemon. The repository—specifically `.decapod/` and Git history—preserves governance state. One engineering task can span processes, models, sessions, and harnesses without losing its recorded constraints or unresolved obligations.
+Each invocation ends without leaving a resident daemon. The repository, specifically `.decapod/` and Git history, preserves governance state. One engineering task can span processes, models, sessions, and agent tools without losing its recorded constraints or unresolved obligations.
 
 ## The Kernel Analogy
 
@@ -24,7 +24,7 @@ Repository (`.decapod/` + Git: plans, specs, claims, worktrees, checkpoints, pro
 - **Resources:** Decapod manages task claims and lease generations (`todo`), isolated Git worktrees and optional containers (`workspace`), and normalized governance records (`.decapod/governance.json`).
 - **Interface:** Agents call Decapod through CLI commands or its Decapod-specific structured RPC interface (`decapod rpc --op <op> --params <json>` or `--stdin`) to acquire state, test proposed scopes, and validate candidates.
 - **Isolation:** Each claimed task works on its own worktree branch, keeping the root checkout (`master`/`main`) clean and preventing uncommitted file collisions between parallel agents.
-- **Continuity:** When a second agent resumes the work—or a human inspects a PR—plans, living specifications, trajectory checks, and validation receipts live in repository state rather than a vanished chat transcript.
+- **Continuity:** When a second agent resumes the work, or when a human inspects a PR, plans, living specifications, trajectory checks, and validation receipts live in repository state rather than a vanished chat transcript.
 
 ## The metacognitive decision-time loop
 
@@ -52,7 +52,7 @@ A central invariant in Decapod is **Epistemic Custody**: preserving the falsifia
 
 Clear boundaries keep governance trustworthy:
 
-- **No always-on daemon or shell interception:** Decapod cannot force an arbitrary harness to call it, nor can it intercept direct `git` or filesystem edits made outside Decapod's CLI/RPC boundaries.
+- **No always-on daemon or shell interception:** Decapod cannot force an arbitrary agent client to call it, nor can it intercept direct `git` or filesystem edits made outside Decapod's CLI/RPC boundaries.
 - **No automatic merge arbitration:** Parallel worktrees isolate uncommitted work, but if two agents edit the same lines in separate branches, standard Git merge conflict resolution, code review, and re-validation still apply.
 - **No self-certifying testimony or stale proof reuse:** Reading the Constitution, writing a living spec, or declaring a check `"passed"` in trajectory input is never validation proof. Editing code or rebasing invalidates prior proof; `decapod validate` must pass on the exact revised commit.
 - **No unverified Cloud authority:** In `backend = "cloud"` mode, `DECAPOD_AGENT_ID` is a cooperative coordination label, not cryptographic authorization; the hosted service independently authorizes repository access on every request.

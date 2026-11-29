@@ -2,7 +2,7 @@
 
 Preserve human intent before AI coding agents write code: Decapod tracks raw requests, living specs, ambiguity pressure, and reconciliation receipts.
 
-In Decapod, **Intent** is the primary driver of the metacognitive development lifecycle—the human-originated "Why" that must be preserved, challenged when ambiguous, and formalized before implementation begins.
+In Decapod, Intent is the primary driver of the metacognitive development lifecycle. It captures the human-originated goal that must be preserved, challenged when ambiguous, and formalized before implementation begins.
 
 ## The Spec-First Mandate
 
@@ -31,7 +31,7 @@ The governed plan's instruction blockers have one meaning across preparation, im
 
 ## Continuous Intent Reconciliation
 
-The governed plan records the request **as captured or interpreted by the agent**; agent-authored project specifications express its current understanding. This is not independent proof of the original human words or their meaning. Changes to source code cannot silently authorize a change to that recorded intent, and the kernel does not infer a missing human approval from an agent statement. The authoritative request/clarification lineage and contradictory-prompt arbitration are tracked in [#1761](https://github.com/DecapodLabs/decapod/issues/1761). The coding harness generates code and proposed spec
+The governed plan records the request **as captured or interpreted by the agent**; agent-authored project specifications express its current understanding. This is not independent proof of the original human words or their meaning. Changes to source code cannot silently authorize a change to that recorded intent, and the kernel does not infer a missing human approval from an agent statement. The authoritative request/clarification lineage and contradictory-prompt arbitration are tracked in [#1761](https://github.com/DecapodLabs/decapod/issues/1761). The coding agent generates code and proposed spec
 updates; Decapod reports observable mismatches and retains existing governance/proof gates.
 
 Read the advisory report at any point:

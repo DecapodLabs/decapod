@@ -107,7 +107,7 @@ retry. This client contract does not add or claim mutation idempotency.
   Get/show check keyed reads and explicit missing results. These scripted HTTP
   responses prove client composition only, never service atomicity or policy.
 - `supabase_service::local_postgres_service_contract` is ignored by default.
-  An external service harness must start actual PostgreSQL, apply a fresh
+  An external service test runner must start actual PostgreSQL, apply a fresh
   schema, provision authenticated principals and grants, create a protected
   fixture, run the test, verify its receipt against the real event ledger,
   then deterministically destroy only its disposable database/roles.
@@ -129,7 +129,7 @@ DECAPOD_SUPABASE_FIXTURE=/protected/temporary/fixture.json \
 The hosted command uses the other test name and hosted opt-in. Missing inputs
 cause an explicit failure when an ignored test is selected; an unselected
 ignored test is unavailable evidence, not a pass. A fixture declaration does
-not prove its backend: the harness's actual PostgreSQL observations and cleanup
+not prove its backend: the test runner's actual PostgreSQL observations and cleanup
 result must accompany the client receipt.
 
 ## Protected fixture contract
@@ -172,7 +172,7 @@ by the other principal must still match the completed row. Denials must reveal
 no task data and must leave task state and event counts unchanged. Its
 non-secret receipt declares expected version 5 and exactly these events:
 `task.add`, `task.claim`, `task.release`, `task.claim`, `task.done`.
-The service harness verifies the ledger and adds separate deliberate-failure
+The service test runner verifies the ledger and adds separate deliberate-failure
 rollback, equal-timestamp stale-CAS, type/count, fresh-schema and permission
 proof. Those are service-side assertions, not conclusions inferred from a
 successful client response.

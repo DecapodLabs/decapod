@@ -1,3 +1,12 @@
+## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
+
+- **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.
+- **Landing regression alignment (`tests/doc_alignment.rs`)**: Updates `test_docs_landing_page_links_local_and_cloud_offerings` from `HARNESS AI` to `METACOGNITION FOR` with negative assertions against `HARNESS AI` and `—`.
+
+## mdBook Cross-Site Navigation Alignment (`Proof` & `Research`) (`docs/book/theme/index.hbs`, `docs_01m8jh7yhrezrq7q`)
+
+- **Theme shell navigation (`docs/book/theme/index.hbs`)**: Synchronizes `.decapod-top-links`, `.decapod-footer-links`, and `.decapod-rail-links` with the `decapodlabs.ai` `Proof` (`/proof.html`) and `Research` (`/research/`) routes, retiring all `https://decapodlabs.ai/writing/` links while leaving `docs/book/src/`, `src/`, `tests/`, and `assets/tools/docs_seo.py` untouched.
+
 ## Metacognition Documentation Positioning & `docs_seo.py`-Aligned Metadata Architecture (`docs/book/`, `docs_01m8jb0etwq5bh1r`)
 
 - **Metadata propagation without touching `assets/tools/docs_seo.py` (`docs/book/book.toml`, `docs/book/theme/index.hbs`)**: Keeps `assets/tools/docs_seo.py` (embedded in `source_ci_workflow_owned.rs`) and `src/*.rs` completely untouched while leveraging `docs_seo.py`'s `OWNED_META` preservation and first-`<p>` (`>= 40` chars, `<= 160` chars) extraction pipeline so `book.toml` titles/descriptions, `index.hbs` `og:locale`/`og:image:{width,height}`/`llms.txt` alternate link, and chapter lead paragraphs flow automatically into rendered HTML, `CollectionPage`/`TechArticle` JSON-LD, `sitemap.xml`, and `/decapod/llms.txt`.
@@ -2296,7 +2305,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91`
+- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

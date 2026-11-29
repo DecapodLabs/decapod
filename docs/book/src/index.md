@@ -1,7 +1,7 @@
 <div class="decapod-docs-hero">
   <div class="decapod-docs-hero-copy">
     <div class="decapod-docs-kicker">DECAPOD DOCUMENTATION</div>
-    <h1>HARNESS AI <em class="decapod-docs-metacognition">METACOGNITION.</em></h1>
+    <h1>METACOGNITION FOR <em class="decapod-docs-metacognition">CODING AGENTS.</em></h1>
     <p>Decapod is the <strong>local-first metacognitive governance kernel</strong> for AI coding agents: orient intent, reflect at decisions, isolate worktrees, and prove commits.</p>
     <div class="decapod-docs-actions">
       <a class="decapod-docs-btn primary" href="quickstart.html">Start in your repo <span aria-hidden="true">→</span></a>
@@ -17,7 +17,7 @@
   <a class="decapod-docs-tile tile-orange" href="quickstart.html">
     <span class="tile-mark" aria-hidden="true">01</span>
     <strong>Start locally with your agent</strong>
-    <span>Install the CLI, run <code>decapod init</code> once, and let your coding harness claim tasks, isolate worktrees, and validate commits.</span>
+    <span>Install the CLI, run <code>decapod init</code> once, and let your coding agent claim tasks, isolate worktrees, and validate commits.</span>
   </a>
   <a class="decapod-docs-tile tile-cream" href="reference/propodus.html">
     <span class="tile-mark" aria-hidden="true">02</span>
@@ -34,7 +34,7 @@
 <section class="decapod-metacog-callout" aria-labelledby="decapod-why-metacognition">
   <div class="decapod-metacog-kicker">OPERATIONALIZED METACOGNITION</div>
   <h2 id="decapod-why-metacognition">Why Metacognition?</h2>
-  <p>Code generation is fast; keeping autonomous work aligned across sessions and harnesses is hard. Decapod externalizes <strong>agentic metacognition</strong> into explicit, repo-native decision calls—<code>decapod infer orientation</code>, <code>decapod govern plan reflect</code>, the embedded <strong>Constitution</strong>, agent-authored living specifications, trajectory custody, and exact-commit <code>decapod validate</code> gates—so Codex, Claude Code, Cursor, Antigravity, and custom harnesses check assumptions before mutating disk and verify evidence before shipping.</p>
+  <p>Code generation is fast, while keeping autonomous work aligned across sessions and agent tools is hard. Decapod puts agentic metacognition into explicit, repo-native calls: <code>decapod infer orientation</code>, <code>decapod govern plan reflect</code>, the embedded Constitution, agent-authored living specifications, trajectory custody, and exact-commit <code>decapod validate</code> gates. Codex, Claude Code, Cursor, Antigravity, and custom agent clients check assumptions before changing files and verify evidence before shipping.</p>
   <div class="decapod-metacog-links">
     <a href="concepts/convergence.html">Closed-Loop Metacognitive Governance <span aria-hidden="true">→</span></a>
     <a href="mental-model.html">Mental Model <span aria-hidden="true">→</span></a>
@@ -92,9 +92,9 @@ Then open Codex, Claude Code, Cursor, or Antigravity and describe your task. Gen
 
 ## Core documentation
 
-- **[Quickstart & First Governed Result](quickstart.md)** — Install, initialize once, and follow a complete candidate commit from claim through validation.
-- **[Mental Model](mental-model.md)** — How the Human → Agent → Kernel → Repository boundary works and what Decapod does not guarantee.
-- **[Proof & Verification Gates](concepts/proof.md)** — Exact-commit receipts, stale-evidence invalidation, and failure recovery.
-- **[Single-Agent & Handoff Workflow](workflows/single-agent.md)** — Switch coding harnesses mid-task without stranding context.
-- **[Concurrent Multi-Agent Workflow](workflows/multi-agent.md)** — Coordinate parallel work with leases, `todo fleet`, and isolated worktrees.
-- **[CLI Reference](reference/cli.md)** & **[Configuration](configuration.md)** — Command contracts, `.decapod/config.toml`, and legacy upgrade behavior.
+- **[Quickstart & First Governed Result](quickstart.md):** Install, initialize once, and follow a complete candidate commit from claim through validation.
+- **[Mental Model](mental-model.md):** How the Human → Agent → Kernel → Repository boundary works and what Decapod does not guarantee.
+- **[Proof & Verification Gates](concepts/proof.md):** Exact-commit receipts, stale-evidence invalidation, and failure recovery.
+- **[Single-Agent & Handoff Workflow](workflows/single-agent.md):** Switch coding agents mid-task without stranding context.
+- **[Concurrent Multi-Agent Workflow](workflows/multi-agent.md):** Coordinate parallel work with leases, `todo fleet`, and isolated worktrees.
+- **[CLI Reference](reference/cli.md)** & **[Configuration](configuration.md):** Command contracts, `.decapod/config.toml`, and legacy upgrade behavior.
