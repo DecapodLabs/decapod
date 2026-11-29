@@ -1633,7 +1633,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a5316a1d4917b1acc1a32aed2d617761bdeba66762e4d60e9c9e2dea2fd6342`
+- Repository signal fingerprint: `83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1654,6 +1654,10 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **Freshness & secret hygiene**: Revision-mismatched candidates are rejected as `StaleRevision`; `binding_digest` and `invalidated_by` bind plans to exact task/repo/actor/plan/policy/lease/commit state; `compound_error_response` redacts parameters and symptom messages before recovery derivation.
 
 - **Counterexample verification & containment boundary (`src/decapod/core/counterexample.rs`, `tests/counterexample_admission_2010.rs`)**: Rejects forged Ed25519 runner signatures, tampered payloads, wrong repository/worktree/tenant/task/plan bindings, moved accepted bases, changed candidate trees/requirements/check profiles, stale/superseded leases, and replayed `artifact_digest`s fail-closed (`COUNTEREXAMPLE_*` blockers). Refuses to promote invalid syntax, missing dependencies, preexisting base+candidate failures, untrusted generated oracles, guessed expected answers, environment skew, truncated/timed-out output, or uncontained runners to `confirmed_regression`; enforces honest `unsupported/not_run` reporting when measured sandbox/VM/container isolation is absent (POSIX rlimits alone are rejected) and honest `prevented_by_kernel = false` disclosure for simulated out-of-band bypasses outside Decapod (`#2010`).
+
+## A2A Loopback Transport Egress Inventory Synchronization (`#1944`, `#873`)
+
+- **Reviewed loopback A2A sink registration (`tests/trust_egress_gate.rs`, `docs/trust-and-egress-inventory.md`, `src/decapod/core/agent_interop/a2a.rs`)**: Registers `src/decapod/core/agent_interop/a2a.rs` (`A2aHttpClient::request` via `tokio::net::TcpStream::connect`) under the existing `http_rpc_loopback` inventory channel and `REVIEWED_OUTBOUND_SOURCE_SINKS`, preserving fail-closed static source egress auditing across `src/decapod/` while confirming A2A client transport runs strictly on explicit operator-supplied loopback `decapod a2a serve` endpoints with zero default local CLI background egress.
 
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

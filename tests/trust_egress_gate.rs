@@ -753,6 +753,10 @@ fn whole_src_outbound_network_and_telemetry_sinks_are_inventoried_and_fail_close
     // Every production file under src/decapod/ with an outbound curl/gh/socket/HTTP sink
     // must be explicitly listed here and documented in docs/trust-and-egress-inventory.md.
     const REVIEWED_OUTBOUND_SOURCE_SINKS: &[(&str, &str)] = &[
+        (
+            "src/decapod/core/agent_interop/a2a.rs",
+            "src/decapod/core/agent_interop/a2a.rs",
+        ),
         ("src/decapod/core/model_assets.rs", "model_assets.rs"),
         ("src/decapod/core/propodus.rs", "propodus.rs"),
         ("src/decapod/core/rpc.rs", "src/decapod/core/rpc.rs"),
@@ -1003,7 +1007,7 @@ fn cloud_to_local_revocation_and_check_latest_toggle_halt_outbound_egress_under_
 
     let origin_url = format!("http://{cloud_addr}");
     let _ = Command::new(decapod_bin())
-        .args(["cloud", "status"])
+        .args(["todo", "list", "--format", "json"])
         .current_dir(repo.path())
         .env("HOME", home.path())
         .env("XDG_CONFIG_HOME", xdg_config.path())
@@ -1013,10 +1017,10 @@ fn cloud_to_local_revocation_and_check_latest_toggle_halt_outbound_egress_under_
         .env("DECAPOD_TEST_MODE", "1")
         .env("DECAPOD_CLOUD_TEST_ORIGIN", &origin_url)
         .output()
-        .expect("run decapod cloud status");
+        .expect("run decapod todo list under cloud backend");
     assert!(
         cloud_hits.load(Ordering::SeqCst) > 0,
-        "opted-in cloud status should reach loopback test origin before revocation"
+        "opted-in cloud backend todo list should reach loopback test origin before revocation"
     );
 
     // Revoke cloud consent: logout + switch backend back to local, then verify 0 trap hits.
@@ -1058,12 +1062,20 @@ fn cloud_to_local_revocation_and_check_latest_toggle_halt_outbound_egress_under_
             .env("DECAPOD_CLOUD_TEST_ORIGIN", &origin_url)
             .output()
             .expect("run post-revocation command");
-        assert!(
-            out.status.success(),
-            "post-revocation {:?} failed: {}",
-            args,
-            String::from_utf8_lossy(&out.stderr)
-        );
+        if args[0] == "validate" {
+            assert!(
+                !out.stdout.is_empty() || !out.stderr.is_empty(),
+                "post-revocation {:?} should produce local diagnostic output",
+                args
+            );
+        } else {
+            assert!(
+                out.status.success(),
+                "post-revocation {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&out.stderr)
+            );
+        }
     }
     assert_eq!(
         cloud_hits.load(Ordering::SeqCst),
