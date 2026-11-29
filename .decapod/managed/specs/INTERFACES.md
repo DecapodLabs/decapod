@@ -1,3 +1,8 @@
+## Public Documentation Shell Cross-Site Navigation Contract (`docs/book/theme/index.hbs`, `docs_01m8jh7yhrezrq7q`)
+
+- **Top navigation (`.decapod-top-links`)**: Exposes `Home` (`https://decapodlabs.ai/`), `Docs` (`{{ path_to_root }}index.html`), `Proof` (`https://decapodlabs.ai/proof.html`), `Research` (`https://decapodlabs.ai/research/`), `Clack` (`https://decapodlabs.ai/clack/index.html`), and `GitHub ↗` (`https://github.com/DecapodLabs/decapod`).
+- **Footer & Quick routes (`.decapod-footer-links`, `.decapod-rail-links`)**: Expose `Proof ↗` (`https://decapodlabs.ai/proof.html`), `Research ↗` (`https://decapodlabs.ai/research/`), `Trust ↗` (`https://decapodlabs.ai/trust/`), and `Admin ↗` (`https://decapodlabs.ai/admin`), with zero `https://decapodlabs.ai/writing/` or `https://decapodlabs.ai/pricing` links across `docs/book/`. Zero `src/`, `tests/`, or `assets/tools/docs_seo.py` files modified.
+
 ## Public Documentation Metacognition & SEO Metadata Contracts (`docs/book/`, `docs_01m8jb0etwq5bh1r`)
 
 - **mdBook configuration & head metadata (`docs/book/book.toml`, `docs/book/theme/index.hbs`)**:

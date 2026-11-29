@@ -1,3 +1,7 @@
+## mdBook Cross-Site Navigation Alignment (`Proof` & `Research`) (`docs/book/theme/index.hbs`, `docs_01m8jh7yhrezrq7q`)
+
+- **Theme shell navigation (`docs/book/theme/index.hbs`)**: Synchronizes `.decapod-top-links`, `.decapod-footer-links`, and `.decapod-rail-links` with the `decapodlabs.ai` `Proof` (`/proof.html`) and `Research` (`/research/`) routes, retiring all `https://decapodlabs.ai/writing/` links while leaving `docs/book/src/`, `src/`, `tests/`, and `assets/tools/docs_seo.py` untouched.
+
 ## Metacognition Documentation Positioning & `docs_seo.py`-Aligned Metadata Architecture (`docs/book/`, `docs_01m8jb0etwq5bh1r`)
 
 - **Metadata propagation without touching `assets/tools/docs_seo.py` (`docs/book/book.toml`, `docs/book/theme/index.hbs`)**: Keeps `assets/tools/docs_seo.py` (embedded in `source_ci_workflow_owned.rs`) and `src/*.rs` completely untouched while leveraging `docs_seo.py`'s `OWNED_META` preservation and first-`<p>` (`>= 40` chars, `<= 160` chars) extraction pipeline so `book.toml` titles/descriptions, `index.hbs` `og:locale`/`og:image:{width,height}`/`llms.txt` alternate link, and chapter lead paragraphs flow automatically into rendered HTML, `CollectionPage`/`TechArticle` JSON-LD, `sitemap.xml`, and `/decapod/llms.txt`.

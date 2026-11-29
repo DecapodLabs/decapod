@@ -1,3 +1,10 @@
+## Sync mdBook Documentation Shell Navigation to `Proof` & `Research` (`docs/book/theme/index.hbs`, `docs_01m8jh7yhrezrq7q`)
+
+Aligns the public Decapod documentation shell (`docs/book/theme/index.hbs`) with the consolidated `decapodlabs.ai` site navigation by promoting `Proof` (`https://decapodlabs.ai/proof.html`) and replacing `/writing/` (`https://decapodlabs.ai/writing/`) with `Research` (`https://decapodlabs.ai/research/`) across header, footer, and right-rail Quick routes without modifying `src/`, `tests/`, or `assets/tools/docs_seo.py`:
+
+- **Primary header navigation (`docs/book/theme/index.hbs`)**: Replaces `Writing` (`https://decapodlabs.ai/writing/`) with `Proof` (`https://decapodlabs.ai/proof.html`) and `Research` (`https://decapodlabs.ai/research/`), exposing `Home`, `Docs`, `Proof`, `Research`, `Clack`, and `GitHub ↗`.
+- **Footer & Quick routes (`docs/book/theme/index.hbs`)**: Updates footer and right-rail `Evaluation ↗` (`https://decapodlabs.ai/proof.html`) labels to `Proof ↗` and replaces `Writing ↗` (`https://decapodlabs.ai/writing/`) with `Research ↗` (`https://decapodlabs.ai/research/`), confirming zero remaining `decapodlabs.ai/writing` references across `docs/book/`.
+
 ## Elevate Metacognition Framing & Search/SEO Surfacing in `docs/book/` (`docs_01m8jb0etwq5bh1r`)
 
 Sharpens the public mdBook documentation (`docs/book/`, published at `https://decapodlabs.ai/decapod/`) around Decapod's operationalized agentic metacognition positioning and search/LLM discovery metadata without modifying `src/` Rust files or `assets/tools/docs_seo.py`:
