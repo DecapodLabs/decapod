@@ -22,7 +22,7 @@ Its scope is intentional: **software engineering and the business of bringing so
 
 ## Agents query inside the governed loop
 
-Coding agents query relevant Constitution fragments through Decapod's CLI or structured RPC interface during orientation and planning—without requiring humans to paste giant rulebooks or run slash-command sequences:
+Coding agents query relevant Constitution fragments through Decapod's CLI or structured RPC interface during orientation and planning, so humans never have to paste giant rulebooks or run slash-command sequences:
 
 ```sh
 decapod constitution get core/DECAPOD
@@ -31,7 +31,7 @@ decapod govern capsule query --topic "interfaces" --scope "interfaces" --task-id
 decapod rpc --op constitution.get --params '{"section":"core/DECAPOD"}'
 ```
 
-The agent must still invoke the supported interface; installing Decapod is not evidence that an arbitrary harness consulted the Constitution. See [Agent-First Architecture](agent-first.md) and the [CLI Reference](../reference/cli.md).
+The agent must still invoke the supported interface; installing Decapod is not evidence that an arbitrary agent client consulted the Constitution. See [Agent-First Architecture](agent-first.md) and the [CLI Reference](../reference/cli.md).
 
 ## How knowledge becomes authority
 

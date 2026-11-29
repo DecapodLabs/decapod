@@ -887,6 +887,16 @@
       "proof_refs": [
         "docs/book/theme/index.hbs"
       ]
+    },
+    "claim:docs-zero-emdash-noslop": {
+      "statement": "Decapod mdBook source and rendered HTML + llms.txt contain zero em-dashes and zero prose no-ai-slop banned words, with METACOGNITION FOR CODING AGENTS H1, ?v=20261128-noslop, and aligned tests/doc_alignment.rs.",
+      "falsifier": "Any em-dash or prose banned word appears in docs/book/ source or rendered output, tests/doc_alignment.rs fails, or any file under src/ or assets/ is modified.",
+      "status": "supported",
+      "proof_refs": [
+        "docs/book/book.toml",
+        "docs/book/src/index.md",
+        "tests/doc_alignment.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -896,6 +906,15 @@
       "input_digest": "sha256:8fcde9faf91ca1d66f2b81f5e7073c16456f77dff6c01514390498abb9d0a68e",
       "proof_refs": [
         "docs/book/theme/index.hbs"
+      ]
+    },
+    {
+      "id": "chk-2-docs-no-emdash-noslop",
+      "summary": "Remove all em-dashes and apply no-ai-slop editorial polish across docs/book and align doc_alignment test",
+      "input_digest": "sha256:32c2e28aaa80cbc7ccbaed769f54ef163fcd1ed9fff082b6618c1ebdb0750f3c",
+      "proof_refs": [
+        "docs/book/src/index.md",
+        "tests/doc_alignment.rs"
       ]
     }
   ],
@@ -940,22 +959,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented mdBook shell nav alignment to Proof (/proof.html) and Research (/research/) in docs/book/theme/index.hbs",
-          "reviewed_code_fingerprint": "83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91",
-          "spec_material_hash": "dc5309f11fb8631e344a2daeb4e9ffef450a04d9439ffb894bf1969e195a916b"
+          "reason": "Documented zero-em-dash and no-ai-slop editorial cleanup across docs/book and tests/doc_alignment.rs on PR #2022",
+          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
+          "spec_material_hash": "da197c0d6c4088e5b64c9fa78a53504dc68ebce4c8998e514cf8187a60600641"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated docs/book/theme/index.hbs header, footer, and right-rail Proof and Research links",
-          "reviewed_code_fingerprint": "83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91",
-          "spec_material_hash": "656f6dd097835f2ffc890f135bca7305796f6f02c078e8e44b97e6e4de22073f"
+          "reason": "Documented updated book.toml title, index.md METACOGNITION FOR CODING AGENTS H1, ?v=20261128-noslop token, and zero em-dash contract",
+          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
+          "spec_material_hash": "e9d1c033f56a6f884b9f642f92128cf4f1e5fb3b4ddc7b81a0df6628e976748e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Docs-only navigation link update in docs/book/theme/index.hbs; zero src/, tests/, assets/tools/, auth, egress, or credential changes",
-          "reviewed_code_fingerprint": "83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91",
+          "reason": "Docs-only editorial cleanup under docs/book/ and doc_alignment assertion update in tests/doc_alignment.rs; zero src/, assets/tools/, auth, egress, or credential changes",
+          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
           "spec_material_hash": "2934d605387dda3f38a903e36e324d1e57d2d07a87abe9ab4da1c6e12b210290"
         }
       ],
@@ -967,13 +986,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795918809Z"
+      "updated_at": "1795921713Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3c3662f43f510bdcc695f8e8f909ebb488fcfcbc3b927ebc750144100148c8fc",
+      "artifact_hash": "sha256:3bed1b3b08455d95cb21676068a252e32ceaf4f9a7676da77716ad8e80e68ff3",
       "checks": [
         {
           "name": "mdbook_build_and_seo",
@@ -981,6 +1000,14 @@
         },
         {
           "name": "nav_proof_research_and_zero_writing",
+          "status": "passed"
+        },
+        {
+          "name": "zero_emdash_source_and_rendered",
+          "status": "passed"
+        },
+        {
+          "name": "zero_prose_banned_words",
           "status": "passed"
         }
       ],
@@ -1005,10 +1032,17 @@
             "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8JHGX8QA6TJDVX7AKT5QYRZ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8JHGX410H9S1ZGP0TX54C9B",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8JHGX8QA6TJDVX7AKT5QYRZ": {
@@ -1037,16 +1071,55 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "mdbook build docs/book -d /tmp/decapod-book-noslop && python3 assets/tools/docs_seo.py /tmp/decapod-book-noslop",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "docs/book/book.toml",
+                  "docs/book/theme/index.hbs",
+                  "docs/book/src/custom.css",
+                  "docs/book/src/index.md",
+                  "docs/book/src/introduction.md",
+                  "docs/book/src/mental-model.md",
+                  "docs/book/src/quickstart.md",
+                  "docs/book/src/configuration.md",
+                  "docs/book/src/workflows/single-agent.md",
+                  "docs/book/src/workflows/multi-agent.md",
+                  "docs/book/src/concepts/constitution.md",
+                  "docs/book/src/concepts/faq.md",
+                  "docs/book/src/concepts/intent.md",
+                  "docs/book/src/concepts/mcp.md",
+                  "docs/book/src/concepts/agent-first.md",
+                  "docs/book/src/concepts/convergence.md",
+                  "docs/book/src/concepts/interoperability.md",
+                  "docs/book/src/reference/cloud-projects.md",
+                  "docs/book/src/reference/supabase-validation.md",
+                  "tests/doc_alignment.rs",
+                  "mdbook 0.4.40 + docs_seo.py built 31 public pages with 0 em-dashes across all HTML/llms.txt, 0 prose no-ai-slop banned words, and all 12 checked chapter leads 110-158 chars untruncated"
+                ],
+                "proof_refs": [
+                  "zero_emdash_source_and_rendered",
+                  "zero_prose_banned_words"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "mdbook build docs/book -d /tmp/decapod-book-nav-sync && python3 assets/tools/docs_seo.py /tmp/decapod-book-nav-sync"
+        "mdbook build docs/book -d /tmp/decapod-book-nav-sync && python3 assets/tools/docs_seo.py /tmp/decapod-book-nav-sync",
+        "mdbook build docs/book -d /tmp/decapod-book-noslop && python3 assets/tools/docs_seo.py /tmp/decapod-book-noslop"
       ],
       "destination": "pull request",
       "evidence": [
+        "mdbook 0.4.40 + docs_seo.py built 31 public pages with 0 em-dashes across all HTML/llms.txt, 0 prose no-ai-slop banned words, and all 12 checked chapter leads 110-158 chars untruncated",
         "mdbook 0.4.40 + docs_seo.py built 31 public pages with Proof + Research in header/footer/quick-routes and 0 decapodlabs.ai/writing or /pricing hits"
       ],
       "inspected_files": [
@@ -1057,7 +1130,26 @@
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "docs/book/theme/index.hbs"
+        "docs/book/book.toml",
+        "docs/book/src/concepts/agent-first.md",
+        "docs/book/src/concepts/constitution.md",
+        "docs/book/src/concepts/convergence.md",
+        "docs/book/src/concepts/faq.md",
+        "docs/book/src/concepts/intent.md",
+        "docs/book/src/concepts/interoperability.md",
+        "docs/book/src/concepts/mcp.md",
+        "docs/book/src/configuration.md",
+        "docs/book/src/custom.css",
+        "docs/book/src/index.md",
+        "docs/book/src/introduction.md",
+        "docs/book/src/mental-model.md",
+        "docs/book/src/quickstart.md",
+        "docs/book/src/reference/cloud-projects.md",
+        "docs/book/src/reference/supabase-validation.md",
+        "docs/book/src/workflows/multi-agent.md",
+        "docs/book/src/workflows/single-agent.md",
+        "docs/book/theme/index.hbs",
+        "tests/doc_alignment.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

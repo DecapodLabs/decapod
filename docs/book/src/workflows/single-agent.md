@@ -1,6 +1,8 @@
 # Single-Agent & Handoff Workflow
 
-Even when a single engineer drives the work, Decapod prevents context loss, silent scope drift, and unverified completion claims—and makes it effortless to switch coding agents mid-task (see [Agent-First Architecture](../concepts/agent-first.md) and [BYOA & Interoperability](../concepts/interoperability.md)).
+Even with a single engineer driving the work, Decapod prevents context loss, silent scope drift, and unverified completion claims across agent handoffs.
+
+It also lets you switch coding agents mid-task without losing recorded constraints or proof state (see [Agent-First Architecture](../concepts/agent-first.md) and [BYOA & Interoperability](../concepts/interoperability.md)).
 
 ## The Decision-Time Loop
 
@@ -51,7 +53,7 @@ An engineer starts a bugfix in **Cursor** or **Codex**, then switches to **Claud
 
 1. **Agent A** records the plan, claims `<task-id>`, works in the isolated worktree, and either runs `decapod todo handoff --id <task-id> --to <agent-b> --summary "Parser fix implemented; unit tests still failing"` or `decapod todo yield --id <task-id>`. Unresolved obligations and checkpoints remain in `.decapod/governance.json` and `.decapod/managed/specs/*`.
 2. **Agent B** runs `decapod session acquire`, claims or resumes `<task-id>`, and inspects `decapod todo get --id <task-id>`, `decapod govern artifacts status`, and `decapod infer orientation --task-id <task-id>`.
-3. Agent B inherits the exact scope, prior edits, and remaining proof gaps without asking the human to re-explain the whole project—and still must pass `decapod validate` on its own final commit.
+3. Agent B inherits the exact scope, prior edits, and remaining proof gaps without asking the human to re-explain the whole project, and it must still pass `decapod validate` on its own final commit.
 
 ## Concrete journey: recovering from failed verification
 

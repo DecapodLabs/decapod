@@ -1,10 +1,10 @@
 # BYOA & Interoperability
 
-Decapod is built for **Bring Your Own Agent (BYOA)** workflows. An engineering team does not have to standardize on a single AI IDE, proprietary chat UI, or central orchestration daemon. **Codex, Claude Code, Cursor, Antigravity, and custom harnesses** all interact with the same repository kernel through the same CLI and structured RPC contract.
+Decapod is built for **Bring Your Own Agent (BYOA)** workflows. An engineering team does not have to standardize on a single AI IDE, proprietary chat UI, or central orchestration daemon. **Codex, Claude Code, Cursor, Antigravity, and custom agent clients** all interact with the same repository kernel through the same CLI and structured RPC contract.
 
 ## How heterogeneous agents bind to one repository
 
-1. **Repository entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`):** Generated during `decapod init` and refreshed across upgrades so any supported harness opening the repository sees the same governance contract (`decapod eval`, `decapod docs ingest`, `decapod session acquire`, `decapod todo claim`, `decapod workspace ensure`, `decapod validate`).
+1. **Repository entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`):** Generated during `decapod init` and refreshed across upgrades so any supported agent client opening the repository sees the same governance contract (`decapod eval`, `decapod docs ingest`, `decapod session acquire`, `decapod todo claim`, `decapod workspace ensure`, `decapod validate`).
 2. **Process-level CLI & Decapod-specific structured RPC:** Agents invoke `decapod <command>` or `decapod rpc --op <op> --params <json>` (or `--stdin`, or authenticated loopback `--http-server`). Every call is ephemeral and exits on completion; durable state stays in `.decapod/` and Git.
 3. **Compatibility by explicit contract, not blanket claims:** Agents discover supported operations and extensions at runtime via `decapod rpc --op interop.manifest` and negotiate compatibility via `decapod rpc --op interop.negotiate` against profile `decapod.interop` (`v1`, supporting extensions `receipts`, `interlocks`, `projections`, and `context-capsule`).
 
@@ -15,24 +15,24 @@ decapod rpc --op interop.negotiate --params '{"profile_version":"v1","required_e
 
 The manifest (`src/decapod/core/interop.rs`) separates **implementation status** from **verification state**: static source coverage maps default to `not_run`, and `interop.manifest` explicitly declares that it describes capabilities rather than authorizing actions or proving live conformance.
 
-## Bounded protocol and harness adapters (MCP, A2A, Harness CLI)
+## Bounded protocol and host adapters (MCP, A2A, Integration CLI)
 
 In addition to the CLI and `decapod rpc`, the current binary ships three bounded, daemonless interoperability adapters that preserve repository-local authority:
 
 - **Local stdio MCP adapter (`decapod mcp serve|schema|config`):** Exposes 6 typed tools and 4 redacted `decapod://` resources over local stdio JSON-RPC 2.0 (`2025-03-26`, `2024-11-05`; `auto`, `jsonl`, or `content-length` framing). Transport defaults to read-only; `--allow-mutations` still enforces session authentication and `.decapod/workspaces/*` worktree custody. See [Model Context Protocol (MCP)](mcp.md) for exact tool/resource contracts and version-qualified host configuration guidance (including Grok Build).
 - **Bounded A2A card, handoff validator, and opt-in loopback adapter (`decapod a2a card|handoff|serve|send`):** Advertises only executable local governance skills, reports core A2A framing separately from Decapod governance extensions, and validates bounded handoff envelopes fail-closed against local repository ground truth (`imported_authority_granted: false`). The opt-in authenticated loopback HTTP adapter (`decapod a2a serve` / `send`) remains bounded (`INV-DAEMONLESS`) and non-authoritative; Decapod does **not** ship a persistent hosted A2A task server.
-- **Conflict-safe harness packaging (`decapod integration harness matrix|generate|install|status|update|remove|rollback`):** Emits an honest 6-host compatibility matrix (`codex`, `claude-code`, `antigravity`, `opencode`, `grok-build`, `pi`) and installs or rolls back host discovery configs without clobbering unrelated user settings.
+- **Conflict-safe host packaging (`decapod integration harness matrix|generate|install|status|update|remove|rollback`):** Emits an honest 6-host compatibility matrix (`codex`, `claude-code`, `antigravity`, `opencode`, `grok-build`, `pi`) and installs or rolls back host discovery configs without clobbering unrelated user settings.
 
 Across all three surfaces, Decapod preserves three hard distinctions:
 1. **Local protocol conformance is not live vendor-host activation:** Passing local stdio/HTTP adapter tests does not by itself prove end-to-end activation inside a specific third-party host CLI or IDE.
 2. **Cooperative host hooks are not security boundaries:** Host hooks can be disabled, bypassed by direct shell/git execution, or fail open on errors; final enforcement remains in Decapod's kernel custody gates, OS/container isolation, and Git/forge branch protection.
 3. **Adapter discovery never proves delivery:** Listing or calling MCP tools or inspecting an A2A Agent Card never substitutes for exact-candidate `decapod validate` proof.
 
-## Identity and custody across harnesses
+## Identity and custody across agent clients
 
 - **Local cooperative identity:** `DECAPOD_AGENT_ID` and `decapod session acquire` (`DECAPOD_SESSION_PASSWORD`) attribute local task claims, workspace leases, and trajectory entries. `decapod session handshake --scope <scope>` records tamper-evident `identity_assertions`, where environment-supplied agent/provider names remain `self-declared` and `unverified` unless backed by a trust root.
 - **Cloud-backed identity (`repo.backend = "cloud"`):** Task custody routes through Dactyl to a hosted service that independently verifies the authenticated account and repository permission on every request; copying another agent's `DECAPOD_AGENT_ID` label never grants cloud repository access (see [Cloud sign-in and task access](../reference/propodus.md)).
-- **Shared durable custody:** Because plans, claims, trajectories, living specs, and validation receipts live in `.decapod/governance.json`, `.decapod/managed/specs/*`, and the todo store, switching harnesses never strands context inside a closed chat window.
+- **Shared durable custody:** Because plans, claims, trajectories, living specs, and validation receipts live in `.decapod/governance.json`, `.decapod/managed/specs/*`, and the todo store, switching agent clients never strands context inside a closed chat window.
 
 ## Concrete journey: switching agents mid-task
 

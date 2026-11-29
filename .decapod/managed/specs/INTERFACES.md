@@ -1,3 +1,9 @@
+## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
+
+- **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
+- **Rendered HTML & `llms.txt` cleanliness**: Rendered `mdbook build docs/book` + `assets/tools/docs_seo.py` output contains `0` em-dashes (`—`, `&mdash;`, `&#8212;`, `&#x2014;`) across all `.html` files and `llms.txt`, `0` prose `no-ai-slop` banned words (preserving exact CLI `decapod integration harness` and URI `decapod://harness/matrix` identifiers), and untruncated 110–158 char opening `<p>` descriptions across all updated chapters.
+- **Doc alignment test (`tests/doc_alignment.rs`)**: Asserts `METACOGNITION FOR`, `!index.contains("HARNESS AI")`, and `!index.contains('—')` alongside existing MCP/A2A and hide-pricing invariants. Zero `src/` or `assets/tools/docs_seo.py` files modified.
+
 ## Public Documentation Shell Cross-Site Navigation Contract (`docs/book/theme/index.hbs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Top navigation (`.decapod-top-links`)**: Exposes `Home` (`https://decapodlabs.ai/`), `Docs` (`{{ path_to_root }}index.html`), `Proof` (`https://decapodlabs.ai/proof.html`), `Research` (`https://decapodlabs.ai/research/`), `Clack` (`https://decapodlabs.ai/clack/index.html`), and `GitHub ↗` (`https://github.com/DecapodLabs/decapod`).
@@ -2850,7 +2856,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `83c107bfe06a7669459950cacf9587b518b6b241194f62e9c6faf6fdb9b32d91`
+- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

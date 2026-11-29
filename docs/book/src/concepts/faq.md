@@ -4,7 +4,7 @@ Answers to common questions about operationalized AI metacognition, living specs
 
 ## What does metacognition mean in Decapod?
 
-In Decapod, **metacognition** means **operationalized, decision-time self-monitoring externalized into repository state**—not model-weight introspection, consciousness, or anthropomorphic claims. Before mutating code, a coding agent queries Decapod (`decapod infer orientation`, `decapod govern plan reflect`, the embedded Constitution, and `.decapod/managed/specs/*`) to test whether its plan matches recorded intent, respects boundaries, and preserves unresolved uncertainty. During and after execution, trajectory custody and `decapod validate` confront the agent's claims with independent, exact-commit evidence so misunderstandings surface and get corrected before publication. See [Closed-Loop Metacognitive Governance](convergence.md) and [Mental Model](../mental-model.md).
+In Decapod, metacognition means operationalized, decision-time self-monitoring stored in repository state rather than model-weight introspection or anthropomorphic self-awareness. Before mutating code, a coding agent queries Decapod (`decapod infer orientation`, `decapod govern plan reflect`, the embedded Constitution, and `.decapod/managed/specs/*`) to test whether its plan matches recorded intent, respects boundaries, and preserves unresolved uncertainty. During and after execution, trajectory custody and `decapod validate` check the agent's claims against independent, exact-commit evidence so misunderstandings surface and get corrected before publication. See [Closed-Loop Metacognitive Governance](convergence.md) and [Mental Model](../mental-model.md).
 
 ## Why does Decapod not write my specifications?
 
@@ -40,7 +40,7 @@ Plans, claims, trajectories, validation receipts, and related evidence must rema
 
 ## Why does durable state live in the repository?
 
-The repository already provides shared custody and history. Keeping governed state with the work allows execution to continue across processes, models, harnesses, and Decapod invocations.
+The repository already provides shared custody and history. Keeping governed state with the work allows execution to continue across processes, models, agent clients, and Decapod invocations.
 
 ## Why is Decapod daemonless?
 
@@ -60,7 +60,7 @@ The agent interprets and performs the work. Decapod governs accepted work and va
 
 ## How is it different from an orchestrator?
 
-An orchestrator schedules or coordinates execution. Decapod defines and enforces repository-native governance boundaries; it does not replace the harness that runs the agent.
+An orchestrator schedules or coordinates execution. Decapod defines and enforces repository-native governance boundaries; it does not replace the runtime that executes the agent.
 
 ## How is it different from a task tracker?
 

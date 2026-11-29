@@ -2,7 +2,7 @@
 
 Coordinate parallel AI coding agents with shared metacognitive custody: scoped task leases, fleet overlap checks, isolated worktrees, and clean handoffs.
 
-Decapod supports concurrent work across **multiple engineers and multiple coding agents** on the same repository—whether two teammates use **Codex** and **Claude Code** in parallel, or several agent workers tackle distinct slices of one codebase.
+Decapod supports concurrent work across multiple engineers and multiple coding agents on the same repository, whether two teammates run Codex and Claude Code in parallel or several agent workers handle separate parts of one codebase.
 
 ## The Coordination Model: Lease, Isolate, Inspect
 
