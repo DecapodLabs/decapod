@@ -1644,8 +1644,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a36c6d76154edf74d714b39d7c6ae062336e993ebd73aa53a18876d7e41168dd`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
+- Repository signal fingerprint: `eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1681,6 +1681,13 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **Host hook bypass, memory non-authority & canary isolation (`tests/trust_egress_gate.rs`, `tests/gate_admission_and_resilience.rs`, `tests/datastore_relational_compaction.rs`, `docs/trust-and-egress-inventory.md`)**: Verifies crashing hooks, symlinked MCP binaries, external host Markdown memory/handoff summaries, and undeclared HTML beacon injection never bypass kernel custody gates or leak repository, Git history, parent-dir, or credential canaries.
 - **6-layer confinement verification (`src/decapod/core/confinement_assurance.rs`, `tests/security_guarantee_assurance_1964.rs`, `docs/security-assurance-matrix.md`)**: Rejects TOCTOU executable swaps (`TOCTOU_EXECUTABLE_SWAP`), symlink/parent-dir mutations (`SYMLINK_OR_PARENT_MUTATION`), unscrubbed secret env vars (`SECRET_ENV_NOT_SCRUBBED`), and silent degradation of required sandbox isolation to POSIX rlimits (`SANDBOX_DEGRADED_TO_RLIMITS`).
 - **Compositional delegation & non-escalating handoff (`src/decapod/core/compositional_authority.rs`, `src/decapod/core/professional_defaults.rs`)**: Prevents revoked parent custody, sibling path collisions, stale host completions, descendant-session reviewers, and skewed clocks from expanding effective scope; `OutcomeHandoffSummary` redacts credentials/tokens/JWTs and enforces `grants_new_authority: false`.
+
+## Calibrated Claims, Causal Honesty & Continuity Safety Boundaries (`#2023`, `#2024`, `#2025`, `#2010`)
+
+- **No certainty without admissible support (`src/decapod/core/epistemic_claims.rs`)**: Material claims about action, blame, risk, security, or public statements require current, subject-matched receipts; model confidence is ignored as proof and source credibility stays distinct from truth. Missing private or internal access is disclosed instead of inventing a label or cause. `redact_epistemic_text` scrubs tokens, secrets, and email addresses before harness export.
+- **No retroactive or escalated blame (`src/decapod/core/causal_attribution.rs`)**: Tampered or reordered timestamps, stale source snapshots, subject mismatches, scope escalation, and metric conflation produce refusal codes rather than a stronger claim. Counterevidence narrows or retracts a claim without emitting a replacement guess.
+- **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
+- **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

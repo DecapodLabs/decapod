@@ -1609,16 +1609,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 668 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (293), `tests/` (303)
-- Core modules: 156 | Workflows: 9 | Integration targets: 186
+- Tracked significant codebase files: 674 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (296), `tests/` (306)
+- Core modules: 159 | Workflows: 9 | Integration targets: 189
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a36c6d76154edf74d714b39d7c6ae062336e993ebd73aa53a18876d7e41168dd`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
+- Repository signal fingerprint: `eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1641,6 +1641,10 @@ When a governed operation fails due to multiple simultaneous unmet requirements 
 ## Bounded Executable Counterexample Verification Contract (#2010)
 
 - **Falsifiable behavior admission (`src/decapod/core/counterexample.rs`, `src/decapod/core/validation_runtime.rs`, `tests/counterexample_admission_2010.rs`, `docs/counterexample-verification.md`)**: Adds the versioned (`1.0.0`) optional producer/consumer contract for bounded executable counterexamples against explicitly accepted behavior requirements without introducing a new agent runtime, daemon, database, or cloud dependency. Distinguishes `confirmed_regression`, `preexisting`, `invalid_reproducer`, `inconclusive`, `environment_dependent`, and `unverified_hypothesis`, enforces Ed25519 runner signature + exact repository/worktree/tenant/task/plan/lease/candidate/base/requirement/policy binding + replay detection, emits bounded developer findings and offline SARIF `2.1.0` logs, keeps diagnostic output informational until required by accepted policy while preserving original proof plans, and reports missing measured sandbox/VM/container containment honestly as `unsupported/not_run` (rejecting POSIX rlimits alone). Acceptance `#5` (held-out benchmark before shipping an optional producer integration) remains open (`#2010` stays open post-merge).
+
+## Calibrated Claims, Honest Causal Attribution & Governing Question Continuity (`#2023`, `#2024`, `#2025`)
+
+Decapod should help agents state what they know at the strength the evidence supports. A claim carries its knowledge status and the receipts that support it; a hypothesis becomes a fact only when new admissible evidence arrives. Causal explanations must respect chronology, scope, and the exact metric observed, and must say "cause unknown" when the decisive observation is missing. Long support threads keep the user's governing question in view across compression, handoff, and restart, so agents answer it, state their limits, or stop, instead of looping or drifting. The `#2010` held-out benchmark adds a measured gate: optional counterexample production is only worth enabling when it improves outcomes within an explicit budget.
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183

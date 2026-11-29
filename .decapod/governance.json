@@ -894,6 +894,15 @@
       "proof_refs": [
         "tests/professional_defaults_1981_1983.rs"
       ]
+    },
+    {
+      "id": "accepted-2f3ee677-reconciliation",
+      "summary": "Reconcile the task-bound original orientation with accepted question continuity and retain historical CI separately from current validation.",
+      "input_digest": "sha256:983d6bdbcdb4be921365afaa2dffc2654413998108dc783b4d9d2d82c7934f5a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46252376744",
+        "tests/professional_defaults_1981_1983.rs"
+      ]
     }
   ],
   "intents": {
@@ -939,23 +948,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document when orientation reuses the exact corroborated original for a task.",
-          "reviewed_code_fingerprint": "a36c6d76154edf74d714b39d7c6ae062336e993ebd73aa53a18876d7e41168dd",
-          "spec_material_hash": "3b7a0deb0716706486681efad0ad2917e364803993f50d8b0abb835c5a4bb351"
+          "reason": "Reconcile the orientation scope with accepted question continuity and retain the separate plan and lineage checks.",
+          "reviewed_code_fingerprint": "eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469",
+          "spec_material_hash": "2ba67e17f433b38891a83a2e1669fd6e7ca26d072ba26d3dcc3382c9f5d5e769"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the existing known_unknowns and text message for a conflicting resume hint.",
-          "reviewed_code_fingerprint": "a36c6d76154edf74d714b39d7c6ae062336e993ebd73aa53a18876d7e41168dd",
-          "spec_material_hash": "6c6029e61e860afba94826bf727b8eb3799c23eea20fd18cdc2180c996f10216"
+          "reason": "Retain the conflicting resume hint diagnostic and the existing intent reconciliation surface.",
+          "reviewed_code_fingerprint": "eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469",
+          "spec_material_hash": "725ddc5cf483d33b98a566c95a83b1f9ee7d264c0de4fb0c3b318fbb1e4b83df"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Explain the task binding and current unamended lineage requirements without claiming independent authority.",
-          "reviewed_code_fingerprint": "a36c6d76154edf74d714b39d7c6ae062336e993ebd73aa53a18876d7e41168dd",
-          "spec_material_hash": "671ad8bc93cd60b42b9095c6738c3c1dba60fc6024de27ae2d47aab4c298bde0"
+          "reason": "Reconfirm the single-task and unamended lineage boundaries against current accepted source.",
+          "reviewed_code_fingerprint": "eb479b391a5cbd5384c02c84a5a4cd2b77542219ea3b80f813bbd011f518d469",
+          "spec_material_hash": "39259848a6fef54b820ab5c2776d825b082b2933057fd792bf6573c6b41fe7b4"
         }
       ],
       "state": "APPROVED",
@@ -966,14 +975,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795947737Z"
+      "updated_at": "1795950215Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e467c76a8a57efe5add85c52b5ce5ce15da37b33259a2fe31fc95cd2131cfb31",
+      "artifact_hash": "sha256:25394eba00af38c663142b652e46509f4840e89866c104c6f76c8032c9fe7a66",
       "checks": [
+        {
+          "name": "historical-source-ci-40466a759",
+          "status": "passed"
+        },
         {
           "name": "native-orientation",
           "status": "passed"
@@ -1000,10 +1013,17 @@
             "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8KD03F8ZEKYV6KT7CTATS9Q": {
@@ -1027,6 +1047,25 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/question_continuity.rs",
+                  "src/decapod/lib.rs",
+                  "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation."
+                ],
+                "proof_refs": [
+                  "historical-source-ci-40466a759"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1035,9 +1074,13 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Actual CLI regression passed. Fresh draft input is retained; conflicting resumed intent is excluded when the approved task original and unamended instruction lineage agree. Duty and endpoint outputs match the baseline and the governance document is unchanged."
+        "Actual CLI regression passed. Fresh draft input is retained; conflicting resumed intent is excluded when the approved task original and unamended instruction lineage agree. Duty and endpoint outputs match the baseline and the governance document is unchanged.",
+        "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation."
       ],
-      "inspected_files": [],
+      "inspected_files": [
+        "src/decapod/core/question_continuity.rs",
+        "src/decapod/lib.rs"
+      ],
       "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
       "modified_files": [],
       "next_transitions": [
