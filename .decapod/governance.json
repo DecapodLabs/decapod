@@ -997,6 +997,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2028"
       ]
+    },
+    {
+      "id": "project-docker-projection-01701",
+      "summary": "Refresh the Dockerfile projection with the evaluating Decapod v0.170.1 release",
+      "input_digest": "sha256:3535f109199237ae69afb6fa234dcb24fffd7b35a39d1095b39f9f13cff8af1a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46321894756"
+      ]
     }
   ],
   "intents": {
@@ -1073,7 +1081,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3692832276066f003c507f2ce01d0bd42651412f4ffdf377438c1fdeb008c8ae",
+      "artifact_hash": "sha256:9ff743d0ea15d0e280f69c0d11483913a5f5c6d8576c0da72ccf2579b291853f",
       "checks": [
         {
           "name": "current accepted source controls and Dactyl pin preservation",
@@ -1094,6 +1102,10 @@
         {
           "name": "proof_inventory_review",
           "status": "passed"
+        },
+        {
+          "name": "source_projection_drift",
+          "status": "failed"
         },
         {
           "name": "v0.170.0 release and Dactyl dependency exact inventory",
@@ -1142,10 +1154,17 @@
             "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8G19S80B6CPC1KJGFDK98Z0": {
@@ -1222,6 +1241,22 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  ".decapod/managed/Dockerfile.decapod",
+                  "Exact GitHub runs 46321894756 and 46321900949 identified only the generated 0.170.0 Docker image and version. The verified official v0.170.1 project check regenerated exactly those two lines. Local container prerequisites were absent. Exact hosted source validation must run on the new checkpoint."
+                ],
+                "proof_refs": [
+                  "source_projection_drift"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1230,6 +1265,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Exact GitHub runs 46321894756 and 46321900949 identified only the generated 0.170.0 Docker image and version. The verified official v0.170.1 project check regenerated exactly those two lines. Local container prerequisites were absent. Exact hosted source validation must run on the new checkpoint.",
         "Merged accepted d498cdae6 without feature source conflicts. All 114 discovered input hashes checked against Git. Only the original Dactyl v0.22.0 pin and two lock inputs differ. The accepted GitHub quota changes are present and fresh configured proof is required.",
         "The official v0.170.0 native archive was verified externally; kernel inspection requires no datastore migrations. Accepted Git merge 6fc80eae changes only the Decapod version and changelog. Compared and hashed all 114 candidate proof files. Preserve original contributor/Dactyl code, lock and required checks.",
         "The previous independent receipt authenticated 49 real stages on d498cdae6 and is historical. Main advanced to 2f3ee677. Preserve the current contribution, directly merged new modules, and all reviewed validation inputs.",
@@ -1242,10 +1278,12 @@
       ],
       "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
       "modified_files": [
-        ".decapod/config.toml"
+        ".decapod/config.toml",
+        ".decapod/managed/Dockerfile.decapod"
       ],
       "next_transitions": [
         "Checkpoint and obtain exact configured source readiness",
+        "Collect exact configured GitHub source readiness after pushing generated release projection",
         "Obtain exact configured source validation and open normal PR",
         "Refine plan and declare falsifiable checks",
         "Refresh exact configured source validation and complete PR #2028 through normal review",
