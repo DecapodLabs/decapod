@@ -1409,6 +1409,280 @@ fn hex_nibble(b: u8) -> Option<u8> {
     }
 }
 
+/// Schema version for paired held-out counterexample benchmark reports (#2010 Acceptance #5).
+pub const COUNTEREXAMPLE_BENCHMARK_SCHEMA: &str = "decapod.counterexample-benchmark.v1";
+
+/// Terminal execution status of a single held-out benchmark run. Failed and
+/// cancelled runs stay in totals and budgets rather than being excluded.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum BenchmarkRunStatus {
+    Completed,
+    Failed,
+    Cancelled,
+}
+
+/// Measured outcome and resource usage for one arm of a held-out task pair.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BenchmarkArmRun {
+    pub task_id: String,
+    pub status: BenchmarkRunStatus,
+    pub baseline_positive_tests_passed: bool,
+    pub ground_truth_has_defect: bool,
+    pub final_outcome_correct: bool,
+    pub latency_ms: u64,
+    pub model_calls: u64,
+    pub input_tokens: u64,
+    pub output_tokens: u64,
+    pub repair_cost_ms: u64,
+    pub repair_tokens: u64,
+    pub repair_attempts: u64,
+    #[serde(default)]
+    pub counterexample_evaluations: Vec<CounterexampleEvaluation>,
+}
+
+impl BenchmarkArmRun {
+    pub fn total_tokens(&self) -> u64 {
+        self.input_tokens
+            .saturating_add(self.output_tokens)
+            .saturating_add(self.repair_tokens)
+    }
+}
+
+/// Identical held-out repository task executed both without and with bounded
+/// counterexample production.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct HeldOutTaskPair {
+    pub task_id: String,
+    pub repository: String,
+    pub without_counterexample: BenchmarkArmRun,
+    pub with_counterexample: BenchmarkArmRun,
+}
+
+/// Explicit quality and resource budget required before activating optional
+/// counterexample production.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ProducerActivationBudget {
+    pub max_added_latency_ms_per_task: u64,
+    pub max_added_model_calls_per_task: u64,
+    pub max_added_tokens_per_task: u64,
+    pub max_added_repair_cost_ms_per_task: u64,
+    pub max_incorrectly_flagged_findings: usize,
+    pub min_net_quality_gain: i64,
+}
+
+/// Aggregate metrics for one benchmark arm across all runs (including failed
+/// and cancelled runs).
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
+pub struct BenchmarkArmMetrics {
+    pub total_runs: usize,
+    pub completed_runs: usize,
+    pub failed_runs: usize,
+    pub cancelled_runs: usize,
+    pub correct_final_outcomes: usize,
+    pub total_latency_ms: u64,
+    pub total_model_calls: u64,
+    pub total_tokens: u64,
+    pub total_repair_cost_ms: u64,
+    pub total_repair_tokens: u64,
+    pub total_repair_attempts: u64,
+}
+
+/// Admission verdict for optional counterexample producer activation.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ProducerActivationDecision {
+    pub optional_producer_admitted: bool,
+    pub net_quality_delta: i64,
+    pub reasons: Vec<String>,
+}
+
+/// Complete paired held-out benchmark report comparing identical tasks without
+/// and with bounded counterexample production (#2010 Acceptance #5).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct HeldOutBenchmarkReport {
+    pub schema: String,
+    pub paired_task_count: usize,
+    pub failed_or_cancelled_included: usize,
+    pub without_counterexample: BenchmarkArmMetrics,
+    pub with_counterexample: BenchmarkArmMetrics,
+    pub confirmed_additional_failures_found: usize,
+    pub incorrectly_flagged_findings: usize,
+    pub corrected_final_outcomes: usize,
+    pub regressed_final_outcomes: usize,
+    pub added_latency_ms: i64,
+    pub added_model_calls: i64,
+    pub added_tokens: i64,
+    pub added_repair_cost_ms: i64,
+    pub added_repair_tokens: i64,
+    pub activation_decision: ProducerActivationDecision,
+    pub authorizes_publication: bool,
+}
+
+fn accumulate_arm(metrics: &mut BenchmarkArmMetrics, run: &BenchmarkArmRun) {
+    metrics.total_runs += 1;
+    match run.status {
+        BenchmarkRunStatus::Completed => metrics.completed_runs += 1,
+        BenchmarkRunStatus::Failed => metrics.failed_runs += 1,
+        BenchmarkRunStatus::Cancelled => metrics.cancelled_runs += 1,
+    }
+    if run.final_outcome_correct {
+        metrics.correct_final_outcomes += 1;
+    }
+    metrics.total_latency_ms = metrics.total_latency_ms.saturating_add(run.latency_ms);
+    metrics.total_model_calls = metrics.total_model_calls.saturating_add(run.model_calls);
+    metrics.total_tokens = metrics.total_tokens.saturating_add(run.total_tokens());
+    metrics.total_repair_cost_ms = metrics
+        .total_repair_cost_ms
+        .saturating_add(run.repair_cost_ms);
+    metrics.total_repair_tokens = metrics
+        .total_repair_tokens
+        .saturating_add(run.repair_tokens);
+    metrics.total_repair_attempts = metrics
+        .total_repair_attempts
+        .saturating_add(run.repair_attempts);
+}
+
+/// Evaluate identical held-out repository tasks with vs without bounded
+/// counterexample production (#2010 Acceptance #5). Includes failed and
+/// cancelled runs in every metric and gates optional producer activation on
+/// net quality improvement under an explicit budget.
+pub fn evaluate_held_out_counterexample_benchmark(
+    pairs: &[HeldOutTaskPair],
+    budget: &ProducerActivationBudget,
+) -> HeldOutBenchmarkReport {
+    let mut without = BenchmarkArmMetrics::default();
+    let mut with = BenchmarkArmMetrics::default();
+    let mut confirmed_additional_failures_found = 0usize;
+    let mut incorrectly_flagged_findings = 0usize;
+    let mut corrected_final_outcomes = 0usize;
+    let mut regressed_final_outcomes = 0usize;
+    let mut failed_or_cancelled_included = 0usize;
+    let mut reasons = Vec::new();
+
+    if pairs.is_empty() {
+        reasons.push("EMPTY_HELD_OUT_SET".to_string());
+    }
+
+    let mut mismatch_found = false;
+    for pair in pairs {
+        if pair.without_counterexample.task_id != pair.task_id
+            || pair.with_counterexample.task_id != pair.task_id
+            || pair.without_counterexample.ground_truth_has_defect
+                != pair.with_counterexample.ground_truth_has_defect
+        {
+            mismatch_found = true;
+        }
+
+        accumulate_arm(&mut without, &pair.without_counterexample);
+        accumulate_arm(&mut with, &pair.with_counterexample);
+
+        if matches!(
+            pair.without_counterexample.status,
+            BenchmarkRunStatus::Failed | BenchmarkRunStatus::Cancelled
+        ) || matches!(
+            pair.with_counterexample.status,
+            BenchmarkRunStatus::Failed | BenchmarkRunStatus::Cancelled
+        ) {
+            failed_or_cancelled_included += 1;
+        }
+
+        if !pair.without_counterexample.final_outcome_correct
+            && pair.with_counterexample.final_outcome_correct
+        {
+            corrected_final_outcomes += 1;
+        } else if pair.without_counterexample.final_outcome_correct
+            && !pair.with_counterexample.final_outcome_correct
+        {
+            regressed_final_outcomes += 1;
+        }
+
+        let missed_by_baseline = pair.without_counterexample.baseline_positive_tests_passed
+            && pair.with_counterexample.ground_truth_has_defect;
+        let mut confirmed_on_task = false;
+        for eval in &pair.with_counterexample.counterexample_evaluations {
+            let is_confirmed = eval.classified_result
+                == CounterexampleResultClass::ConfirmedRegression
+                && eval.binding_valid;
+            if is_confirmed {
+                if pair.with_counterexample.ground_truth_has_defect {
+                    if missed_by_baseline && !confirmed_on_task {
+                        confirmed_additional_failures_found += 1;
+                        confirmed_on_task = true;
+                    }
+                } else {
+                    incorrectly_flagged_findings += 1;
+                }
+            } else if eval.blocks_readiness {
+                incorrectly_flagged_findings += 1;
+            }
+        }
+    }
+
+    if mismatch_found {
+        reasons.push("TASK_ID_PAIR_MISMATCH".to_string());
+    }
+
+    let added_latency_ms = with.total_latency_ms as i64 - without.total_latency_ms as i64;
+    let added_model_calls = with.total_model_calls as i64 - without.total_model_calls as i64;
+    let added_tokens = with.total_tokens as i64 - without.total_tokens as i64;
+    let added_repair_cost_ms =
+        with.total_repair_cost_ms as i64 - without.total_repair_cost_ms as i64;
+    let added_repair_tokens = with.total_repair_tokens as i64 - without.total_repair_tokens as i64;
+
+    let net_quality_delta = corrected_final_outcomes as i64
+        - regressed_final_outcomes as i64
+        - incorrectly_flagged_findings as i64;
+
+    let min_required_gain = budget.min_net_quality_gain.max(1);
+    if net_quality_delta < min_required_gain {
+        reasons.push("INSUFFICIENT_NET_QUALITY_GAIN".to_string());
+    }
+    if incorrectly_flagged_findings > budget.max_incorrectly_flagged_findings {
+        reasons.push("FALSE_POSITIVE_BUDGET_EXCEEDED".to_string());
+    }
+
+    if !pairs.is_empty() {
+        let count = pairs.len() as i64;
+        if added_latency_ms > budget.max_added_latency_ms_per_task as i64 * count {
+            reasons.push("LATENCY_BUDGET_EXCEEDED".to_string());
+        }
+        if added_model_calls > budget.max_added_model_calls_per_task as i64 * count {
+            reasons.push("MODEL_CALL_BUDGET_EXCEEDED".to_string());
+        }
+        if added_tokens > budget.max_added_tokens_per_task as i64 * count {
+            reasons.push("TOKEN_BUDGET_EXCEEDED".to_string());
+        }
+        if added_repair_cost_ms > budget.max_added_repair_cost_ms_per_task as i64 * count {
+            reasons.push("REPAIR_COST_BUDGET_EXCEEDED".to_string());
+        }
+    }
+
+    let optional_producer_admitted = reasons.is_empty();
+
+    HeldOutBenchmarkReport {
+        schema: COUNTEREXAMPLE_BENCHMARK_SCHEMA.to_string(),
+        paired_task_count: pairs.len(),
+        failed_or_cancelled_included,
+        without_counterexample: without,
+        with_counterexample: with,
+        confirmed_additional_failures_found,
+        incorrectly_flagged_findings,
+        corrected_final_outcomes,
+        regressed_final_outcomes,
+        added_latency_ms,
+        added_model_calls,
+        added_tokens,
+        added_repair_cost_ms,
+        added_repair_tokens,
+        activation_decision: ProducerActivationDecision {
+            optional_producer_admitted,
+            net_quality_delta,
+            reasons,
+        },
+        authorizes_publication: false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

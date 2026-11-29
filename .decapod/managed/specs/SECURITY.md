@@ -1633,8 +1633,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c409ed9144f4ead17608386ba050e8eb3cc4dfee1c891606c6f2c375f083a79d`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
+- Repository signal fingerprint: `70cc59cdc510d26393349881e18ce50eb0b287434a6d427cedd15d581c6d9f8d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1671,6 +1671,13 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **6-layer confinement verification (`src/decapod/core/confinement_assurance.rs`, `tests/security_guarantee_assurance_1964.rs`, `docs/security-assurance-matrix.md`)**: Rejects TOCTOU executable swaps (`TOCTOU_EXECUTABLE_SWAP`), symlink/parent-dir mutations (`SYMLINK_OR_PARENT_MUTATION`), unscrubbed secret env vars (`SECRET_ENV_NOT_SCRUBBED`), and silent degradation of required sandbox isolation to POSIX rlimits (`SANDBOX_DEGRADED_TO_RLIMITS`).
 - **Compositional delegation & non-escalating handoff (`src/decapod/core/compositional_authority.rs`, `src/decapod/core/professional_defaults.rs`)**: Prevents revoked parent custody, sibling path collisions, stale host completions, descendant-session reviewers, and skewed clocks from expanding effective scope; `OutcomeHandoffSummary` redacts credentials/tokens/JWTs and enforces `grants_new_authority: false`.
 
+## Calibrated Claims, Causal Honesty & Continuity Safety Boundaries (`#2023`, `#2024`, `#2025`, `#2010`)
+
+- **No certainty without admissible support (`src/decapod/core/epistemic_claims.rs`)**: Material claims about action, blame, risk, security, or public statements require current, subject-matched receipts; model confidence is ignored as proof and source credibility stays distinct from truth. Missing private or internal access is disclosed instead of inventing a label or cause. `redact_epistemic_text` scrubs tokens, secrets, and email addresses before harness export.
+- **No retroactive or escalated blame (`src/decapod/core/causal_attribution.rs`)**: Tampered or reordered timestamps, stale source snapshots, subject mismatches, scope escalation, and metric conflation produce refusal codes rather than a stronger claim. Counterevidence narrows or retracts a claim without emitting a replacement guess.
+- **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
+- **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
+
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
-- Repository signal fingerprint: `5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210`
+- Repository signal fingerprint: `201a4c0350512470cd76bfd2e40ee8f9b94153e5c5b0c90e47ff698f954d313b`
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`

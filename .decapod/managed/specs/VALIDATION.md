@@ -2,7 +2,7 @@
 
 ## Exact contributor admission integration on d498cdae6
 
-The configured proof inventory has 114 entries. Only the already reviewed exact Dactyl v0.22.0 pin, Cargo lock and generated Bazel lock differ from accepted master. The accepted workflows and source selectors are retained. The previous candidate's Supabase consumer workflow reached 2,085 passing library tests and failed the independently maintained GitHub quota denial fixture. The merged target now carries the quota parser update. The configured exact validation still owns the current result.
+The configured proof inventory has 114 entries. Only the already reviewed exact Dactyl v0.22.0 pin, Cargo lock and generated Bazel lock differ from accepted master. The accepted workflows and source selectors are retained. The previous candidate's Supabase consumer workflow reached 2,085 passing library tests and failed the independently maintained GitHub quota denial fixture. The merged target now carries the quota parser update. The independently accepted Linux controller authenticated 49 required stages for the prior signed contributor commit. The accepted target then advanced to `2f3ee677` with separate claim and question-continuity changes. Its executor and proof inputs match the preceding accepted target. The new integration requires its own current receipt.
 
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
@@ -2920,15 +2920,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (186): `tests/acceptance/publication_admission.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, `tests/ci_event_context_policy.rs`, `tests/cli_contract_enforcement.rs`, (+170 more)
+- Integration test targets (189): `tests/acceptance/publication_admission.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, `tests/ci_event_context_policy.rs`, (+173 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c409ed9144f4ead17608386ba050e8eb3cc4dfee1c891606c6f2c375f083a79d`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
+- Repository signal fingerprint: `70cc59cdc510d26393349881e18ce50eb0b287434a6d427cedd15d581c6d9f8d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
-- Repository signal fingerprint: `5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210`
+- Repository signal fingerprint: `201a4c0350512470cd76bfd2e40ee8f9b94153e5c5b0c90e47ff698f954d313b`

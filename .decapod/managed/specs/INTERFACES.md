@@ -2858,8 +2858,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c409ed9144f4ead17608386ba050e8eb3cc4dfee1c891606c6f2c375f083a79d`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (293 files), `tests/` (303 files)
+- Repository signal fingerprint: `70cc59cdc510d26393349881e18ce50eb0b287434a6d427cedd15d581c6d9f8d`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2902,6 +2902,14 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Grok Build trust-scoped audit (`src/decapod/core/agent_interop/registry.rs`)**: Adds `ensure_non_symlink_executable` and `evaluate_grok_trust_scoped_config_collision` (`GrokTrustScopedAuditReport`) preserving user and project `.grok/config.toml` while keeping advisory hooks separate from kernel authority.
 - **Compositional authority, confinement & retrieval APIs (`src/decapod/core/{compositional_authority,confinement_assurance,retrieval_attribution}.rs`)**: Exposes `recompute_effective_scope`, `evaluate_cloud_reference_parity`, `IncrementalProjectionState`, 6-layer confinement verification, and 4-arm host-compaction retrieval attribution.
 
+## Epistemic, Causal, Continuity & Benchmark Library Interfaces (`#2023`, `#2024`, `#2025`, `#2010`)
+
+- **`core::epistemic_claims`**: Exposes `EPISTEMIC_CLAIMS_SCHEMA_VERSION` (`decapod.epistemic-claims.v1`), `KnowledgeStatus`, `SourceCredibility`, `AccessLevel`, `ClaimMateriality`, `EvidenceScope`, `SupportReceipt`, `MissingAccessDisclosure`, `EpistemicClaimInput`, `EpistemicClaimLedger::record_or_promote_claim`, `export_harness_epistemic_report`, and `evaluate_agent_outcome_claim` (bridging `obligation_ledger::AgentOutcomeClaim`).
+- **`core::causal_attribution`**: Exposes `CAUSAL_ATTRIBUTION_SCHEMA_VERSION` (`decapod.causal-attribution.v1`), `ObservationWindow`, `AttributionScope`, `DistributionMetric`, `CausalWarrant`, `CompetingExplanation`, `MissingObservation`, `CausalAttributionRequest`, `evaluate_causal_attribution`, `CausalAttributionLedger::{evaluate_and_record, apply_counterevidence}`, and journal writers `record_causal_evaluation_event` and `record_causal_correction_event`.
+- **`core::question_continuity`**: Exposes `GoverningThreadState`, `ResponseKind`, `evaluate_and_record_response`, `apply_chronology_correction`, `carry_forward`, and `verify_carry_forward_integrity` with deterministic SHA-256 round-trip checks.
+- **`core::counterexample` benchmark additions**: Exposes `COUNTEREXAMPLE_BENCHMARK_SCHEMA`, `BenchmarkRunStatus`, `HeldOutTaskPair`, `ProducerActivationBudget`, `HeldOutBenchmarkReport`, and `evaluate_held_out_counterexample_benchmark`; reports keep `authorizes_publication: false` and fail closed on `EMPTY_HELD_OUT_SET` or `TASK_ID_PAIR_MISMATCH`.
+- These modules add no CLI subcommand, RPC operation, or network egress in this change.
+
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
-- Repository signal fingerprint: `5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210`
+- Repository signal fingerprint: `201a4c0350512470cd76bfd2e40ee8f9b94153e5c5b0c90e47ff698f954d313b`
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
