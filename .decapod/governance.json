@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "170efc04ae39ec9ba78e27db941ac86731c9969e",
+    "accepted_commit": "d498cdae6c33afd6b0b57790a8748b79b1a15749",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -872,92 +872,29 @@
     }
   },
   "change": {
-    "id": "change_01M8GDCK16H3HWCVEW6QEKRTK8",
-    "base_commit": "170efc04ae39ec9ba78e27db941ac86731c9969e",
+    "id": "change_01M8KC6WR49T5VEX4ZVQYCD570",
+    "base_commit": "d498cdae6c33afd6b0b57790a8748b79b1a15749",
     "target_base": "origin/master"
   },
   "claims": {
-    "consolidate-prs-1990-1991-1993-1996-1998-2001": {
-      "statement": "Consolidated master and open feature PRs #1990, #1991, #1993, #1996, #1998, and #2001 preserve Cloud SQLite isolation, shared Cloud operational context, Cloud claim option preflight, PR delivery readback, whole-run host measurements, ETag/304 pacing, pinned release tarballs, and reviewed source-CI digests.",
-      "falsifier": "Any regression in readiness_profile, snapshot_provider, flight_recorder, cloud_context, context_capsule_rpc, cloud_command_path, cloud_lease_fencing_1809, derived_replay_1936, init_config_behavior, doc_alignment, or checkpoint verification fails this claim.",
+    "claim-counterexample-bench-2010": {
+      "statement": "Held-out paired benchmark compares identical repository tasks with vs without bounded counterexample production, includes failed and cancelled runs, and gates optional producer activation on net quality improvement under explicit latency/call/token/repair/false-positive budgets.",
+      "falsifier": "Any failure in tests/counterexample_admission_2010.rs or clippy warnings.",
       "status": "supported",
       "proof_refs": [
-        "cargo test --lib readiness_profile snapshot_provider flight_recorder cloud_context && cargo test --test doc_alignment --test context_capsule_rpc --test cloud_command_path --test init_config_behavior --test cloud_lease_fencing_1809 --test derived_replay_1936 --test cloud_tenancy_parity_1895"
-      ]
-    },
-    "consolidate-wave2-batches-a-b-c-d": {
-      "statement": "Consolidated Wave 2 batches A (#1886,#2010,#2011,#875,#1367), B (#1981,#1982,#1983), C (#1935,#1936,#1630), and D (#1944,#1964,#1989) with docs build sync and ETXTBSY fix pass fmt, test compilation, integration_sharding_policy, doc_alignment, trust_egress_gate, agent_interop_conformance, derived_replay_1936, professional_outcome_delivery_1981_1983, agent_loop_cost_1989, and checkpoint proof.",
-      "falsifier": "Any docs-drift mismatch, test failure, em-dash regression, or verify-checkpoints finding falsifies this claim.",
-      "status": "supported",
-      "proof_refs": [
-        "cargo fmt --check && cargo check --tests && cargo test --test integration_sharding_policy --test doc_alignment --test trust_egress_gate --test agent_interop_conformance --test derived_replay_1936 --test professional_outcome_delivery_1981_1983 --test agent_loop_cost_1989"
-      ]
-    },
-    "host-measurement-availability": {
-      "statement": "The opt-in measurements view preserves published run status and measurement provenance and leaves unobserved historical phase timings explicit.",
-      "falsifier": "A historical incomplete pair becomes matched, a partial run becomes completed, a missing timing becomes zero, or a measured timing loses its capture reference.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/outcome_comparison_tests.rs"
-      ]
-    },
-    "terminal-github-intermediate-reads": {
-      "statement": "An exact successful GitHub Actions attempt is retained only for intermediate polling. Every final workflow read is fresh and a changed run attempt prevents source admission.",
-      "falsifier": "The fixture makes more than 26 intermediate GitHub metadata reads across its 12 cycles, or a fresh final read accepts the changed attempt.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/automatic/tests.rs"
+        "tests/counterexample_admission_2010.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "host-stage-measurements",
-      "summary": "Render whole-run observations with separate captured clocks and explicit unknowns",
-      "input_digest": "sha256:b739650c046f67d5d221cc3409eda072717a1b514a2b97b8b2f02334ced84320",
-      "proof_refs": [
-        "tests/unit/core/outcome_comparison_tests.rs"
-      ]
-    },
-    {
-      "id": "source-ci-intermediate-github-success",
-      "summary": "Avoid repeat intermediate reads of successful GitHub attempts and preserve final source suite checks",
-      "input_digest": "sha256:0b6bc04985180698180283b1690a4ea9085ebeaaa25feae5c06ba89f7d080f89",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/automatic/tests.rs"
-      ]
-    },
-    {
-      "id": "code_01m8gd8dzpvdrmwp",
-      "summary": "Reconcile the 112 accepted v0.169.5 validation source entries without changing the required profile or workflow semantics",
-      "input_digest": "sha256:2c79399adf962a61dfc5e09d621e8b856d7f0dfaeaf2c1c5dd2d2cf90f68181b",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/46119565038"
-      ]
-    },
-    {
-      "id": "merge-accepted-storage-e10831742",
-      "summary": "Preserve #1989 material and current task journal while integrating accepted storage contract merge e10831742",
-      "input_digest": "sha256:6c0d839489aa03d9ac6b413f4042fc682e1f09208f779cb4107c80fe34f6caee"
-    },
-    {
-      "id": "consolidate-prs-1990-1991-1993-1996-1998-2001",
-      "summary": "Consolidate accepted master and open PRs #1990, #1991, #1993, #1996, #1998, and #2001 with refreshed living specs and verified tests",
-      "input_digest": "sha256:72c5e91d23cfa42e3cf0e73b1b8bc5de409cd2fadd89366ee4c5754ae9e9d050"
-    },
-    {
-      "id": "consolidate-wave2-batches-a-b-c-d",
-      "summary": "Sync generated agent docs, fix ETXTBSY race in integration_sharding_policy, and consolidate verified Wave 2 batches A, B, C, and D onto PR #2001",
-      "input_digest": "sha256:c8ff6475c633434ff619c162a4a21636681c8d60903f2f903ccf1786133f62fa"
-    },
-    {
-      "id": "fix-legacy-namespace-test-literals",
-      "summary": "Use concat! for synthetic host-dir paths in trust_egress_gate and datastore_relational_compaction tests to satisfy Namespace Purge Gate",
-      "input_digest": "sha256:b9bc542f861b840a67a05883b1b1637670878241d26759a732e7b435ec93e2a6"
+      "id": "cp-counterexample-bench-2010",
+      "summary": "Add #2010 Acceptance #5 held-out paired counterexample benchmark and budget-gated producer admission tests",
+      "input_digest": "sha256:39ec08e95230a1af6aa4682624d23cb636ded24586010853b96d9b4d19595eb4"
     }
   ],
   "intents": {
-    "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8": {
+    "intent:change_01M8KC6WR49T5VEX4ZVQYCD570": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -967,14 +904,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
+      "id": "intent:change_01M8KC6WR49T5VEX4ZVQYCD570",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Expose whole-run host measurements with provenance and unknowns\n\nDecapod #1989. Render existing flight recorder stage observations per run, retain honest missing measurements and accepted proof, and make no host or runtime claim.",
-      "refined_intent": "Expose whole-run host measurements with provenance and unknowns\n\nDecapod #1989. Render existing flight recorder stage observations per run, retain honest missing measurements and accepted proof, and make no host or runtime claim.",
+      "raw_intent": "Track R2-D (#2010 Acceptance #5): Held-out counterexample benchmark and Hop 2B readiness digest check",
+      "refined_intent": "Track R2-D (#2010 Acceptance #5): Held-out counterexample benchmark and Hop 2B readiness digest check",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -983,275 +920,92 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "src/decapod/lib.rs"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Render a read-only digest-bearing measurement view over the existing outcome comparison. Skip repeat intermediate GitHub Actions metadata requests only for already successful exact workflow attempts and retain fresh complete final authorization checks. Preserve Buildkite, capture semantics, and all proof gates.",
+      "intent": "Track R2-D (#2010 Acceptance #5): Held-out counterexample benchmark and Hop 2B readiness digest check",
       "phases": [],
       "proof_hooks": [
-        "flight recorder legacy and optional metric tests",
-        "GitHub source workflow metadata polling and final attempt regression tests"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Test literal concat! cleanup in canary fixtures does not alter architecture.",
-          "reviewed_code_fingerprint": "5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210",
+          "reason": "Disjoint Round 2 worker branch; consolidator updates living specs once during merge",
+          "reviewed_code_fingerprint": "53673a5a7661d4c8d36199bfd5588b576302b255a6edcf086e9c3aa76e3fff8f",
           "spec_material_hash": "072a8332f08c5b210e71fd245050abc9eee80ff0d981647dfe3c498a53dd346b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Test literal concat! cleanup in canary fixtures does not alter interfaces.",
-          "reviewed_code_fingerprint": "5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210",
+          "reason": "Disjoint Round 2 worker branch; consolidator updates living specs once during merge",
+          "reviewed_code_fingerprint": "53673a5a7661d4c8d36199bfd5588b576302b255a6edcf086e9c3aa76e3fff8f",
           "spec_material_hash": "c7839413171b22f74ca18e6f1600419742382a7daf39b260aa06eec7221c12bc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Test literal concat! cleanup preserves identical canary security behavior while satisfying Namespace Purge Gate.",
-          "reviewed_code_fingerprint": "5938ee4d2abf6b09113919ffbda418a18a9e43529cdc7052d8badcd13f79a210",
+          "reason": "Disjoint Round 2 worker branch; consolidator updates living specs once during merge",
+          "reviewed_code_fingerprint": "53673a5a7661d4c8d36199bfd5588b576302b255a6edcf086e9c3aa76e3fff8f",
           "spec_material_hash": "1a0eb9396dc84ea82794e13cae43f4309793ed860942fc16f890c65eabaf99b2"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Expose whole-run host measurements",
+      "title": "Track R2-D (#2010 Acceptance #5): Held-out counterexample benchmark and Hop 2B readiness digest check",
       "todo_ids": [
-        "code_01m8gd8dzpvdrmwp"
+        "code_01m8kc2cxr03kdsd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795932969Z"
+      "updated_at": "1795947720Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:63419124583c3006d1cf9d0abdcef9dfcbda9627994f57fc324618b62a532e45",
-      "checks": [
-        {
-          "name": "accepted release inventory comparison",
-          "status": "passed"
-        },
-        {
-          "name": "accepted storage merge source overlap review",
-          "status": "passed"
-        },
-        {
-          "name": "focused_flight_recorder_native",
-          "status": "passed"
-        },
-        {
-          "name": "historical e8f3e349 source Actions (5)",
-          "status": "passed"
-        },
-        {
-          "name": "historical_capture_pre_implementation_readback",
-          "status": "passed"
-        },
-        {
-          "name": "native_snapshot_provider_automatic",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:371dd28db15aa265f26244f860e6e667708ed5f9fd794909cf2161b890161cb3",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
+            "intent_id": "intent:change_01M8KC6WR49T5VEX4ZVQYCD570",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
+            "intent_id": "intent:change_01M8KC6WR49T5VEX4ZVQYCD570",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8GDCK4RM8QH7PK0V5F86HFH",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M8GDCK4RM8QH7PK0V5F86HFH": {
-            "evidence_only": true,
-            "id": "branch_01M8GDCK4RM8QH7PK0V5F86HFH",
-            "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "docs/research/host-outcome-pilot/sec12-antigravity-input.json",
-                  "src/decapod/core/flight_recorder/outcomes.rs",
-                  "src/decapod/core/flight_recorder.rs",
-                  "tests/unit/core/outcome_comparison_tests.rs",
-                  "Released Decapod 0.169.5 replayed the unchanged historical comparison. Cold and governed initialization rows are incomplete pairs. Both governed runs are partial, and their host elapsed is not process-startup time. Optional omitted stages remain unobserved in the new projection."
-                ],
-                "proof_refs": [
-                  "historical_capture_pre_implementation_readback"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "Eleven native outcome tests passed, including actual historical captures, unknown optional stages and strict evidence validation. No new live host runs were attempted."
-                ],
-                "proof_refs": [
-                  "focused_flight_recorder_native"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "src/decapod/core/snapshot_provider/automatic.rs",
-                  "src/decapod/core/snapshot_provider/automatic/tests.rs",
-                  "25 snapshot-provider automatic native tests passed. The two-workflow request-count fixture uses 26 instead of 48 intermediate reads, then fresh reads both exact workflows and rejects changed attempts. Existing pending-attempt, source-binding, authorization and Buildkite cases passed."
-                ],
-                "proof_refs": [
-                  "native_snapshot_provider_automatic"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "CHANGELOG.md",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Verified hashes and canonical symlinks for all 112 discovered inventory entries against accepted 170efc04. Compared the preceding accepted tree; only the two Cargo version entries changed in the inventory. Existing source Actions are historical for the next milestone."
-                ],
-                "proof_refs": [
-                  "accepted release inventory comparison",
-                  "historical e8f3e349 source Actions (5)"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "Origin master advanced to e10831742. It independently carries the same reviewed inventory and changes no #1989 production files. The kernel reconciled prior current PR custody and newly accepted obligations."
-                ],
-                "proof_refs": [
-                  "accepted storage merge source overlap review"
-                ],
-                "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "25 snapshot-provider automatic native tests passed. The two-workflow request-count fixture uses 26 instead of 48 intermediate reads, then fresh reads both exact workflows and rejects changed attempts. Existing pending-attempt, source-binding, authorization and Buildkite cases passed.",
-        "Eleven native outcome tests passed, including actual historical captures, unknown optional stages and strict evidence validation. No new live host runs were attempted.",
-        "Origin master advanced to e10831742. It independently carries the same reviewed inventory and changes no #1989 production files. The kernel reconciled prior current PR custody and newly accepted obligations.",
-        "Released Decapod 0.169.5 replayed the unchanged historical comparison. Cold and governed initialization rows are incomplete pairs. Both governed runs are partial, and their host elapsed is not process-startup time. Optional omitted stages remain unobserved in the new projection.",
-        "Verified hashes and canonical symlinks for all 112 discovered inventory entries against accepted 170efc04. Compared the preceding accepted tree; only the two Cargo version entries changed in the inventory. Existing source Actions are historical for the next milestone."
-      ],
-      "inspected_files": [
-        "CHANGELOG.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "docs/research/host-outcome-pilot/sec12-antigravity-input.json",
-        "src/decapod/core/flight_recorder/outcomes.rs"
-      ],
-      "intent_id": "intent:change_01M8GDCK16H3HWCVEW6QEKRTK8",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/flight_recorder.rs",
-        "src/decapod/core/snapshot_provider/automatic.rs",
-        "src/decapod/core/snapshot_provider/automatic/tests.rs",
-        "tests/unit/core/outcome_comparison_tests.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8KC6WR49T5VEX4ZVQYCD570",
+      "modified_files": [],
       "next_transitions": [
-        "Checkpoint and obtain source validation for the exact reconciled commit",
-        "Checkpoint merged current target and collect exact full source CI",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/VALIDATION.md",
         "root"
       ],
-      "run_id": "branch_01M8GDCK4RM8QH7PK0V5F86HFH",
+      "run_id": "branch_01M8KC6WWSVCWWBMYE3576SDJQ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8gd8dzpvdrmwp",
+      "task_id": "code_01m8kc2cxr03kdsd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
