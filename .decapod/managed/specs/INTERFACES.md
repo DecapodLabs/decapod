@@ -2856,7 +2856,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3108b9c438a6122cea43c6e2828dc1aa31d324190bb89acf5c1016912c40292e`
+- Repository signal fingerprint: `9538eb561f324e774d7354a68f73996fef5149be50488de137d2cc6fd455ab4e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2890,6 +2890,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 - **Cloud CLI & RPC admission (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `tests/cloud_workspace_validation_1886.rs`)**: `decapod workspace publish` (both `--dry-run` and full publication), `decapod rpc --op workspace.publish`, `decapod rpc --op recovery.plan`, and `decapod rpc --op counterexample.evaluate` execute cleanly under `[repo].backend = "cloud"` without hitting `cloud_backend::unavailable_error()` or mutating retained `.decapod/data/decapod.db` files.
 - **Compound recovery CLI verification (`tests/minimal_recovery_plan_2011.rs`)**: `proof_case_5_zero_reprompt_compound_repair_and_human_blocked_cli_disposition` exercises multi-step shrinking of compound refusals and stable `human_authority_required` refusal via `decapod rpc --op recovery.plan`.
+- **Trust-scoped Grok Build audit & cold-continuation authority tests (`src/decapod/core/agent_interop/registry.rs`, `tests/agent_interop_conformance.rs`, `tests/gate_admission_and_resilience.rs`)**: Exposes `evaluate_grok_trust_scoped_config_collision`, `GrokTrustScopedAuditReport`, and `GrokIntegrationLayers` (`#875`), and verifies 26-turn compaction/nested-subagent/post-send-lost-ack cold continuation without authority laundering (`#1367`).
 
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

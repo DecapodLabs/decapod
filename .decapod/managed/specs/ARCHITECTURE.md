@@ -2305,7 +2305,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3108b9c438a6122cea43c6e2828dc1aa31d324190bb89acf5c1016912c40292e`
+- Repository signal fingerprint: `9538eb561f324e774d7354a68f73996fef5149be50488de137d2cc6fd455ab4e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2338,6 +2338,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 - **Cloud startup backend gate & worktree custody resolution (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`)**: `is_cloud_file_only_command` admits `WorkspaceCommand::Publish`, RPC `"workspace.publish"`, and RPC `"counterexample.evaluate"` alongside `"recovery.plan"` so Cloud-selected repos never trigger `cloud_backend::unavailable_error()` before real publication/readiness/custody checks. `publish_workspace_with_options` routes Cloud projects directly to `cloud_workspace::enforce_cloud_shared_resources(repo_root, ...)` using the active worktree path rather than `&main_repo.join(".decapod/data")`, ensuring `CloudCustodyStore::load(&main_repo, &tl)` resolves the worktree's own `exclude_task_id`.
 - **Read-only counterexample RPC handler (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Registers `CounterexampleEvaluateParams` (`artifact`, `expected`, optional `policy_mode` defaulting to `Informational`, `include_sarif`), marks `"counterexample.evaluate"` read-only/sessionless/worktree-independent in `rpc::is_read_only_rpc_op`, `interop::RPC_OPS`, and `lib.rs` policy guards, and dispatches `rpc_handlers::handle_counterexample_evaluate` returning `evaluation`, `blockers`, optional offline `sarif`, and `authorizes_publication: false`.
+- **Trust-scoped Grok Build packaging audit (`src/decapod/core/agent_interop/registry.rs`)**: Adds `ensure_non_symlink_executable` (enforced by `update_harness_package` and `evaluate_grok_trust_scoped_config_collision`) and `GrokTrustScopedAuditReport` / `GrokIntegrationLayers`, separating native MCP transport capability, live discovered tool use (`not_run_live_grok_host_required`), fail-open advisory lifecycle hooks (`hook_grants_kernel_authority: false`), and independently enforced Decapod kernel/forge gates.
 
 - Core modules (151): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+135 more)
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`

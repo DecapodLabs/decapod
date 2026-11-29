@@ -890,6 +890,15 @@
         "tests/counterexample_admission_2010.rs",
         "tests/minimal_recovery_plan_2011.rs"
       ]
+    },
+    "claim:wave2-batch-a-875-1367": {
+      "statement": "Trust-scoped Grok Build packaging enforces config collision, symlinked/missing binary, worktree boundary, secret, and non-authority hook invariants (#875); host memory, compaction, and nested-subagent summaries never launder approval or custody across cold continuation (#1367).",
+      "falsifier": "Any failure in agent_interop_conformance or gate_admission_and_resilience.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs",
+        "tests/gate_admission_and_resilience.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -897,6 +906,11 @@
       "id": "chk-wave2-batch-a-1886-2010-2011",
       "summary": "Cloud workspace publish parity (#1886), counterexample.evaluate RPC consumer (#2010), and compound recovery CLI proof case 5 (#2011)",
       "input_digest": "sha256:70a6b303cfe28abe8fb3aade688a306bb65031a7d1fc21ad3ab14ddb42b1e5b7"
+    },
+    {
+      "id": "chk-wave2-batch-a-875-1367",
+      "summary": "Grok Build trust-scoped packaging and config-collision matrix (#875) and host memory/compaction/nested-executor authority boundaries (#1367)",
+      "input_digest": "sha256:26ee05dc9db78c7f90fa118c49b88ea3ed0eece43e9161cd59498149d14f58b7"
     }
   ],
   "intents": {
@@ -940,22 +954,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Cloud workspace publish dispatch, worktree custody path resolution, and read-only counterexample.evaluate RPC wiring",
-          "reviewed_code_fingerprint": "3108b9c438a6122cea43c6e2828dc1aa31d324190bb89acf5c1016912c40292e",
-          "spec_material_hash": "d1acd0dcf535bf10743536ac2bbfc46950239e45f9ad1567e6a0a6c1e5def61d"
+          "reason": "Documented trust-scoped Grok Build packaging audit and non-symlink executable checks (#875)",
+          "reviewed_code_fingerprint": "9538eb561f324e774d7354a68f73996fef5149be50488de137d2cc6fd455ab4e",
+          "spec_material_hash": "35ebd246547a3c24562318409f69ca4d2f2fa04ef975fc352361f8e3ed9e7560"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented counterexample.evaluate read-only RPC contract, Cloud workspace.publish admission, and compound recovery CLI proof case 5",
-          "reviewed_code_fingerprint": "3108b9c438a6122cea43c6e2828dc1aa31d324190bb89acf5c1016912c40292e",
-          "spec_material_hash": "4037ad4a96faa6342c64be73512ee0485850746b0d745e04c0bdd837ea9db5ad"
+          "reason": "Documented evaluate_grok_trust_scoped_config_collision (#875) and 26-turn cold-continuation authority boundaries (#1367)",
+          "reviewed_code_fingerprint": "9538eb561f324e774d7354a68f73996fef5149be50488de137d2cc6fd455ab4e",
+          "spec_material_hash": "724f7a606e24682fab3117a252ad113f4321df162d1624b5e9b7fb5b8683dc77"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified fail-closed Cloud custody without local SQLite fallback, non-self-authorizing counterexample.evaluate RPC, and zero authority expansion in recovery.plan; existing security boundaries already cover these invariants",
-          "reviewed_code_fingerprint": "3108b9c438a6122cea43c6e2828dc1aa31d324190bb89acf5c1016912c40292e",
+          "reason": "Verified Grok Build fail-open hook boundary, symlinked executable refusal, secret detection, and non-launderable cold-continuation authority; existing security boundaries remain accurate",
+          "reviewed_code_fingerprint": "9538eb561f324e774d7354a68f73996fef5149be50488de137d2cc6fd455ab4e",
           "spec_material_hash": "2934d605387dda3f38a903e36e324d1e57d2d07a87abe9ab4da1c6e12b210290"
         }
       ],
@@ -967,13 +981,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795929445Z"
+      "updated_at": "1795930571Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:fb09770b3d549ffc474f338b87fb9c2f7fb5b41bc0e03b837273706102d4c35d",
+      "artifact_hash": "sha256:76243f5ccb382c1eac9c168fdb2d7b410cd2c003251c9e31f3af0593a52808e8",
       "checks": [
         {
           "name": "agent_interop_conformance",
@@ -981,6 +995,10 @@
         },
         {
           "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_875_1367",
           "status": "passed"
         },
         {
@@ -997,6 +1015,10 @@
         },
         {
           "name": "counterexample_admission_2010",
+          "status": "passed"
+        },
+        {
+          "name": "gate_admission_and_resilience",
           "status": "passed"
         },
         {
@@ -1025,10 +1047,17 @@
             "intent_id": "intent:change_01M8JVMY5JK4M614NB6093S3F5",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8JVMYB1869VBXXCRA7D7M7R",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8JVMY5JK4M614NB6093S3F5",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8JVMYB1869VBXXCRA7D7M7R": {
@@ -1069,6 +1098,28 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/agent_interop/registry.rs",
+                  "tests/agent_interop_conformance.rs",
+                  "tests/gate_admission_and_resilience.rs",
+                  "src/decapod/core/agent_interop/registry.rs",
+                  "tests/agent_interop_conformance.rs",
+                  "tests/gate_admission_and_resilience.rs"
+                ],
+                "proof_refs": [
+                  "agent_interop_conformance",
+                  "gate_admission_and_resilience",
+                  "cargo_clippy_875_1367"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1078,22 +1129,28 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
+        "src/decapod/core/agent_interop/registry.rs",
         "src/decapod/core/counterexample.rs",
         "src/decapod/core/interop.rs",
         "src/decapod/core/recovery_plan.rs",
         "src/decapod/core/rpc.rs",
         "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs"
+        "src/decapod/lib.rs",
+        "tests/agent_interop_conformance.rs",
+        "tests/gate_admission_and_resilience.rs"
       ],
       "intent_id": "intent:change_01M8JVMY5JK4M614NB6093S3F5",
       "modified_files": [
         "docs/counterexample-verification.md",
+        "src/decapod/core/agent_interop/registry.rs",
         "src/decapod/core/interop.rs",
         "src/decapod/core/rpc.rs",
         "src/decapod/core/workspace.rs",
         "src/decapod/lib.rs",
+        "tests/agent_interop_conformance.rs",
         "tests/cloud_workspace_validation_1886.rs",
         "tests/counterexample_admission_2010.rs",
+        "tests/gate_admission_and_resilience.rs",
         "tests/minimal_recovery_plan_2011.rs"
       ],
       "next_transitions": [
