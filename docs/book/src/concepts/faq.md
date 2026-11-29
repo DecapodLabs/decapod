@@ -1,5 +1,11 @@
 # Common Questions
 
+Answers to common questions about operationalized AI metacognition, living specs, validation gates, enforcement boundaries, and Decapod Local vs Cloud.
+
+## What does metacognition mean in Decapod?
+
+In Decapod, metacognition means operationalized, decision-time self-monitoring stored in repository state rather than model-weight introspection or anthropomorphic self-awareness. Before mutating code, a coding agent queries Decapod (`decapod infer orientation`, `decapod govern plan reflect`, the embedded Constitution, and `.decapod/managed/specs/*`) to test whether its plan matches recorded intent, respects boundaries, and preserves unresolved uncertainty. During and after execution, trajectory custody and `decapod validate` check the agent's claims against independent, exact-commit evidence so misunderstandings surface and get corrected before publication. See [Closed-Loop Metacognitive Governance](convergence.md) and [Mental Model](../mental-model.md).
+
 ## Why does Decapod not write my specifications?
 
 The agent interprets the request and repository, so the agent authors the semantic claims. Decapod requires, validates, and may refresh supported projections of those claims.
@@ -34,7 +40,7 @@ Plans, claims, trajectories, validation receipts, and related evidence must rema
 
 ## Why does durable state live in the repository?
 
-The repository already provides shared custody and history. Keeping governed state with the work allows execution to continue across processes, models, harnesses, and Decapod invocations.
+The repository already provides shared custody and history. Keeping governed state with the work allows execution to continue across processes, models, agent clients, and Decapod invocations.
 
 ## Why is Decapod daemonless?
 
@@ -54,7 +60,7 @@ The agent interprets and performs the work. Decapod governs accepted work and va
 
 ## How is it different from an orchestrator?
 
-An orchestrator schedules or coordinates execution. Decapod defines and enforces repository-native governance boundaries; it does not replace the harness that runs the agent.
+An orchestrator schedules or coordinates execution. Decapod defines and enforces repository-native governance boundaries; it does not replace the runtime that executes the agent.
 
 ## How is it different from a task tracker?
 
@@ -68,9 +74,9 @@ The agent preserves accepted intent, stays within explicit boundaries, maintains
 
 It establishes that required checks ran against identified repository state, produced the required evidence, and permitted the governed completion or publication transition.
 
-## Is Decapod free, or what does Decapod Cloud cost?
+## How do Decapod Local and Decapod Cloud differ?
 
-**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Decapod Cloud** (`repo.backend = "cloud"`) is **$50/contributor/repo/mo** with **$0 surprise overages** and **multi-repo reservations** for teams that want hosted repository-bound task custody and coordination. Compare plans at [Decapod Cloud Pricing](https://decapodlabs.ai/pricing) or create a workspace at [Cloud Signup](https://decapodlabs.ai/signup).
+**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Decapod Cloud** (`repo.backend = "cloud"`) provides hosted repository-bound task custody and team coordination for organizations and repositories enrolled through [Cloud Signup](https://decapodlabs.ai/signup) and [Organization Admin](https://decapodlabs.ai/admin). See [Cloud project routing](../reference/cloud-projects.md) and [Decapod Cloud sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
 
 ## How do teams manage Decapod Cloud subscriptions and repository access?
 

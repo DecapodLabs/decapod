@@ -1,8 +1,8 @@
 # Quickstart
 
-Follow this guide to initialize Decapod once in your repository and verify your first governed result from a real coding agent run.
+Initialize Decapod's metacognitive governance kernel in your repo once, then let Codex, Claude Code, Cursor, or Antigravity ship proof-gated commits.
 
-> **Who runs what:** A **human operator** installs `decapod` and runs `decapod init` once per repository. After initialization, **your coding agent** (Codex, Claude Code, Cursor, Antigravity, or a custom harness) invokes the remaining commands automatically via the generated repository entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`).
+> **Who runs what:** A **human operator** installs `decapod` and runs `decapod init` once per repository. After initialization, **your coding agent** (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) invokes the remaining commands automatically via the generated repository entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `GEMINI.md`).
 
 ---
 
@@ -34,15 +34,15 @@ Run `decapod init` from your repository root:
 # Free local mode (SQLite in .decapod/data/decapod.db, offline, no signup):
 decapod init
 
-# Or Decapod Cloud ($50/contributor/repo/mo, $0 surprise overages):
+# Or Decapod Cloud (hosted team task coordination and repository-bound custody):
 decapod init --backend cloud
 ```
 
 Interactive terminal setup steps through **Project → Preferences → Review** to generate `.decapod/config.toml`, `.decapod/governance.json`, living spec templates under `.decapod/managed/specs/`, and agent entrypoints. Scripted setups use `decapod init with` or `--proof` (for config-only preparation without signing in or claiming readiness). Existing repo upgrades and legacy JSONL imports are documented in [Configuration: Legacy Upgrades](configuration.md#legacy-upgrades-and-config-backups).
 
 For **Decapod Cloud** teams:
-- Start a personal or team workspace and subscription at [Cloud Signup](https://decapodlabs.ai/signup) (see [Cloud Pricing](https://decapodlabs.ai/pricing)).
-- Manage repository enrollment, seats, access policies, and billing in [Organization Admin](https://decapodlabs.ai/admin).
+- Start a personal or team workspace at [Cloud Signup](https://decapodlabs.ai/signup) and review [Cloud project routing](reference/cloud-projects.md).
+- Manage repository enrollment, seats, access policies, and organization administration in [Organization Admin](https://decapodlabs.ai/admin).
 - Each teammate signs in per machine with `decapod cloud login`; credentials stay private, and missing authorization (`action_required` or `repository_denied`) fails closed without falling back to local SQLite (see [Decapod Cloud Boundary](reference/propodus.md)).
 
 ---
@@ -51,7 +51,7 @@ For **Decapod Cloud** teams:
 
 ## 3. Hand off to your coding agent
 
-Once `decapod init` succeeds, open your coding agent in the repository and ask for the engineering outcome you want in ordinary language—for example:
+Once `decapod init` succeeds, open your coding agent in the repository and ask for the engineering outcome you want in ordinary language, for example:
 
 ```text
 Fix the failing retry-backoff test.
@@ -59,7 +59,7 @@ Fix the failing retry-backoff test.
 
 (Or, for a UI/UX task: `Improve the terminal interface.`)
 
-You do **not** need to append `"Read AGENTS.md, claim a task, write tests, update docs, commit, push, merge"` or operate Decapod commands manually. Your repository entrypoints tell the agent how to identify concrete improvements, perform the implementation, add or update meaningful tests, keep affected documentation and living specs aligned, repair failures, and deliver through the repository's configured endpoint—stopping at PR review by default or advancing autonomously only where explicitly configured in [Standing Project Delegation](configuration.md#standing-project-delegation).
+You do **not** need to append `"Read AGENTS.md, claim a task, write tests, update docs, commit, push, merge"` or operate Decapod commands manually. Your repository entrypoints tell the agent how to identify concrete improvements, perform the implementation, add or update meaningful tests, keep affected documentation and living specs aligned, repair failures, and deliver through the repository's configured endpoint. By default, the agent stops at PR review; it advances autonomously only where explicitly configured in [Standing Project Delegation](configuration.md#standing-project-delegation).
 
 At decision and commit boundaries, your agent invokes the kernel:
 
@@ -79,7 +79,7 @@ See [Single-Agent & Handoff Workflow](workflows/single-agent.md) and the [CLI Re
 
 ## 4. First Governed Result Walkthrough
 
-Here is what one currently supported, verifiable Decapod run produces in your repository—grounded in recorded runs on the [Proof page](https://decapodlabs.ai/proof.html), cross-host entrypoint observations in [`#880`](https://github.com/DecapodLabs/decapod/issues/880), and the end-to-end fixture in `tests/workunit_verified_proof_1660.rs` (target outcome-only defaults for full duty derivation, outcome-relevant test controls, and unattended push-through-merge are tracked in [`#1981`](https://github.com/DecapodLabs/decapod/issues/1981), [`#1982`](https://github.com/DecapodLabs/decapod/issues/1982), and [`#1983`](https://github.com/DecapodLabs/decapod/issues/1983) as target/in-progress):
+Here is what one currently supported, verifiable Decapod run produces in your repository, grounded in recorded runs on the [Proof page](https://decapodlabs.ai/proof.html), cross-host entrypoint observations in [`#880`](https://github.com/DecapodLabs/decapod/issues/880), and the end-to-end fixture in `tests/workunit_verified_proof_1660.rs` (target outcome-only defaults for full duty derivation, outcome-relevant test controls, and unattended push-through-merge are tracked in [`#1981`](https://github.com/DecapodLabs/decapod/issues/1981), [`#1982`](https://github.com/DecapodLabs/decapod/issues/1982), and [`#1983`](https://github.com/DecapodLabs/decapod/issues/1983) as target/in-progress):
 
 1. **Isolated branch & active custody:** After claiming `<task-id>`, your agent works strictly inside `.decapod/workspaces/<worktree>` on branch `agent/<agent-id>/<task-id>-<topic>`, leaving the root checkout untouched.
 2. **Authored intent & staged checkpoint:** Before committing edits, the agent updates code, tests, affected guidance, and `.decapod/managed/specs/` (`INTENT.md`, `ARCHITECTURE.md`, `INTERFACES.md`), records checks in `.decapod/governance.json` (`decapod govern trajectory record`), and runs:

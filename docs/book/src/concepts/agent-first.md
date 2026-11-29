@@ -1,8 +1,8 @@
 # Agent-First Architecture
 
-Decapod exposes a machine-facing governance contract for **coding agents**. The human supplies engineering intent and judgment through their chosen editor or harness; **the coding agent invokes Decapod** at decision, coordination, and verification boundaries while performing the work.
+Decapod's agent-first architecture gives coding agents CLI, structured RPC, and bounded MCP/A2A adapters for metacognitive orientation and commit proof.
 
-Because the contract lives at the repository boundary rather than inside a vendor-specific runtime, **Codex, Claude Code, Cursor, Antigravity, and custom CLI harnesses** can operate on the same repository through the same kernel interface (see [BYOA & Interoperability](interoperability.md)).
+The human supplies engineering intent and judgment through their chosen editor or agent client; **the coding agent invokes Decapod** at decision, coordination, and verification boundaries while performing the work. Because the contract lives at the repository boundary rather than inside a vendor-specific runtime, **Codex, Claude Code, Cursor, Antigravity, and custom CLI agents** can operate on the same repository through the same kernel interface (see [BYOA & Interoperability](interoperability.md)).
 
 ## Closed-loop execution, proof-backed acceptance
 
@@ -32,7 +32,7 @@ Decapod structures agent work into an explicit, resumable decision-time lifecycl
 ## Key Agent-First Concepts
 
 ### 1. Deterministic Context Capsules
-Models degrade when flooded with stale or irrelevant prose. Decapod's **Context Capsules** (`decapod govern capsule query`, `decapod rpc --op context.resolve`) select bounded, provenance-tagged slices of doctrine and project state so different harnesses start from the same constraints.
+Models degrade when flooded with stale or irrelevant prose. Decapod's **Context Capsules** (`decapod govern capsule query`, `decapod rpc --op context.resolve`) select bounded, provenance-tagged slices of doctrine and project state so different agent tools start from the same constraints.
 
 ### 2. Living Specifications
 Living specifications (`.decapod/managed/specs/*`) are the acting agent's explicit interpretation of the repository. The agent authors and maintains their semantic prose; Decapod requires and validates them (`decapod rpc --op specs.refresh` or `decapod validate --refresh-specs` refreshes supported fingerprints and manifests without inventing authored claims; see [Intent](intent.md)).
@@ -42,8 +42,8 @@ An incorrect specification surfaces a misunderstanding before publication. A sta
 ### 3. Aptitude & Federated Knowledge
 Agents can preserve learned repository conventions and procedural observations across sessions using `decapod data aptitude` and `decapod data federation`, while task custody and unresolved obligations persist in `todo` and `.decapod/governance.json`.
 
-### 4. Structured RPC and Adapter Boundaries (MCP)
-Decapod exposes a CLI and a Decapod-specific structured RPC interface (`decapod rpc --op <op>`). It reserves an adapter boundary for the **Model Context Protocol (MCP)** so future adapters can expose repository operations over MCP; the current binary does not itself implement an MCP server (see [Model Context Protocol (MCP)](mcp.md) and [BYOA & Interoperability](interoperability.md)).
+### 4. Structured RPC and Bounded Protocol Adapters (MCP & A2A)
+Decapod exposes a CLI, a Decapod-specific structured RPC interface (`decapod rpc --op <op>`), a bounded daemonless stdio **Model Context Protocol (MCP)** adapter (`decapod mcp serve|schema|config`, read-only by default with separately guarded `--allow-mutations`), and a bounded **A2A** Agent Card, handoff validator, and opt-in loopback HTTP adapter (`decapod a2a card|handoff|serve|send`). These remain narrow transport adapter boundaries over the local governance kernel: adapter discovery never proves code delivery, never imports remote authority, and never replaces `decapod validate` (see [Model Context Protocol (MCP)](mcp.md) and [BYOA & Interoperability](interoperability.md)).
 
 ## Decision-Time Negative Cases
 

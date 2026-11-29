@@ -996,6 +996,224 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             }
             Ok(())
         }
+        CloudCommand::Proof { command } => {
+            let report = run_cloud_admin_action(&format, |root, identity| {
+                run_cloud_proof_command(root, identity, command)
+            })?;
+            if format != "json" {
+                println!(
+                    "Cloud proof transition: state={} attestation_id={}",
+                    report["state"]
+                        .as_str()
+                        .or_else(|| report["status"].as_str())
+                        .unwrap_or("ok"),
+                    report["attestation_id"].as_str().unwrap_or("-")
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_cloud_proof_command(
+    project_root: &Path,
+    identity: &core::repo_identity::RepositoryIdentity,
+    command: CloudProofCommand,
+) -> Result<serde_json::Value, error::DecapodError> {
+    #[cfg(feature = "supabase-cloud")]
+    {
+        use core::cloud_proof::*;
+        let (transport, routed) =
+            DactylProofControlTransport::from_context(project_root, identity)?;
+        match command {
+            CloudProofCommand::Capture {
+                task_id,
+                commit,
+                artifact,
+                operation_id,
+            } => {
+                if artifact.is_empty() && commit.is_none() {
+                    return Err(error::DecapodError::ValidationError(
+                    "CLOUD_PROOF_CAPTURE_PREFLIGHT_FAILED: cloud proof capture requires --artifact and/or --commit".into(),
+                ));
+                }
+                let mut req = core::todo::build_cloud_proof_capture_request(
+                    project_root,
+                    &routed.canonical_name,
+                    &task_id,
+                    1,
+                    1,
+                    &artifact,
+                    commit.as_deref(),
+                )?;
+                if let Some(op_id) = operation_id {
+                    req.operation_id = op_id;
+                }
+                let _live = custody_get(
+                    &transport,
+                    &CustodyGetRequest {
+                        project_id: routed.canonical_name.clone(),
+                        task_id: task_id.clone(),
+                        workspace_id: req.subject.workspace_id.clone(),
+                        custody_id: req.subject.custody_id.clone(),
+                        task_revision: req.subject.task_revision,
+                        fencing_generation: req.subject.fencing_generation,
+                    },
+                )?;
+                let custody_store = core::cloud_workspace::CloudCustodyStore::machine()?;
+                let mut meta = custody_store
+                    .load_lease_metadata(&routed.canonical_name, &task_id)?
+                    .unwrap_or_else(|| {
+                        core::cloud_workspace::CloudLeaseMetadata::new(
+                            &routed.canonical_name,
+                            &task_id,
+                            current_agent_id(),
+                        )
+                    });
+                meta.pending_operation_id = Some(req.operation_id.clone());
+                meta.pending_action = Some("capture".to_string());
+                let _ = custody_store.save_lease_metadata(&meta);
+                let receipt = submit_capture(
+                    &transport,
+                    &routed.canonical_name,
+                    req.subject.task_revision,
+                    &req,
+                )?;
+                meta.pending_operation_id = None;
+                meta.pending_action = None;
+                meta.last_attestation_id = receipt
+                    .get("attestation_id")
+                    .and_then(|v| v.as_str())
+                    .map(ToOwned::to_owned)
+                    .or_else(|| Some(req.operation_id.clone()));
+                meta.last_attestation_fingerprint = Some(proof_capture_fingerprint(&req)?);
+                meta.last_attestation_state = Some("captured".to_string());
+                let _ = custody_store.save_lease_metadata(&meta);
+                Ok(receipt)
+            }
+            CloudProofCommand::Verify {
+                attestation_id,
+                fingerprint,
+                candidate_commit,
+                candidate_tree,
+                evidence_digest,
+                verifier_scope,
+                operation_id,
+            } => {
+                let op_id = match operation_id {
+                    Some(op) => op,
+                    None => new_uuid_v4()?,
+                };
+                submit_verify(
+                    &transport,
+                    &VerifyProofTransitionRequest {
+                        project_id: routed.canonical_name,
+                        operation_id: op_id,
+                        attestation_id,
+                        expected_fingerprint: fingerprint,
+                        expected_candidate_commit: candidate_commit,
+                        expected_candidate_tree: candidate_tree,
+                        verified_evidence_digest: evidence_digest,
+                        verifier_scope,
+                    },
+                )
+            }
+            CloudProofCommand::Admit {
+                attestation_id,
+                fingerprint,
+                task_revision,
+                fencing_generation,
+                candidate_commit,
+                accepted_target_commit,
+                policy_digest,
+                operation_id,
+            } => {
+                let op_id = match operation_id {
+                    Some(op) => op,
+                    None => new_uuid_v4()?,
+                };
+                submit_admit_or_publish(
+                    &transport,
+                    "admit",
+                    &AdmitOrPublishProofRequest {
+                        project_id: routed.canonical_name,
+                        operation_id: op_id,
+                        attestation_id,
+                        expected_fingerprint: fingerprint,
+                        expected_task_revision: task_revision,
+                        expected_fencing_generation: fencing_generation,
+                        expected_candidate_commit: candidate_commit,
+                        expected_accepted_target_commit: accepted_target_commit,
+                        expected_policy_digest: policy_digest,
+                    },
+                )
+            }
+            CloudProofCommand::Publish {
+                attestation_id,
+                fingerprint,
+                task_revision,
+                fencing_generation,
+                candidate_commit,
+                accepted_target_commit,
+                policy_digest,
+                operation_id,
+            } => {
+                let op_id = match operation_id {
+                    Some(op) => op,
+                    None => new_uuid_v4()?,
+                };
+                submit_admit_or_publish(
+                    &transport,
+                    "publish",
+                    &AdmitOrPublishProofRequest {
+                        project_id: routed.canonical_name,
+                        operation_id: op_id,
+                        attestation_id,
+                        expected_fingerprint: fingerprint,
+                        expected_task_revision: task_revision,
+                        expected_fencing_generation: fencing_generation,
+                        expected_candidate_commit: candidate_commit,
+                        expected_accepted_target_commit: accepted_target_commit,
+                        expected_policy_digest: policy_digest,
+                    },
+                )
+            }
+            CloudProofCommand::Retire {
+                attestation_id,
+                fingerprint,
+                reason,
+                operation_id,
+            } => {
+                let op_id = match operation_id {
+                    Some(op) => op,
+                    None => new_uuid_v4()?,
+                };
+                submit_retire_historical(
+                    &transport,
+                    &routed.canonical_name,
+                    &op_id,
+                    &attestation_id,
+                    &fingerprint,
+                    &reason,
+                )
+            }
+            CloudProofCommand::Inspect {
+                attestation_id,
+                task_id,
+            } => reconstruct_attestation(
+                &transport,
+                &routed.canonical_name,
+                attestation_id.as_deref(),
+                task_id.as_deref(),
+            ),
+        }
+    }
+    #[cfg(not(feature = "supabase-cloud"))]
+    {
+        let _ = (project_root, identity, command);
+        Err(error::DecapodError::NotImplemented(
+            "CLOUD_PROOF_ACCEPTANCE_CAPABILITY_DISABLED: cloud proof transitions require supabase-cloud".into(),
+        ))
     }
 }
 
@@ -2322,6 +2540,7 @@ fn init_with_from_config(
         existing_github_actions_preflights: config.proof.validation_github_actions_preflights,
         existing_allow_basic_shared_claims: config.governance.allow_basic_shared_claims,
         existing_main_merge: config.governance.main_merge,
+        existing_standing_pr_merge: config.governance.standing_pr_merge,
         existing_rbac: config.governance.rbac.clone(),
         existing_db_maintenance: config.governance.db_maintenance.clone(),
         existing_publication_deny_identifiers: config
@@ -2444,6 +2663,7 @@ fn preserve_unspecified_init_options(
     init.existing_github_actions_preflights = existing.existing_github_actions_preflights;
     init.existing_allow_basic_shared_claims = existing.existing_allow_basic_shared_claims;
     init.existing_main_merge = existing.existing_main_merge;
+    init.existing_standing_pr_merge = existing.existing_standing_pr_merge;
     init.existing_rbac = existing.existing_rbac;
     init.existing_db_maintenance = existing.existing_db_maintenance;
     init.existing_publication_deny_identifiers = existing.existing_publication_deny_identifiers;
@@ -2534,6 +2754,7 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
             approval_categories,
             allow_basic_shared_claims: init.existing_allow_basic_shared_claims,
             main_merge: init.existing_main_merge,
+            standing_pr_merge: init.existing_standing_pr_merge,
             rbac: init.existing_rbac.clone(),
             db_maintenance: init.existing_db_maintenance.clone(),
             publication_deny_identifiers: init.existing_publication_deny_identifiers.clone(),
@@ -3739,6 +3960,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_github_actions_preflights: false,
                             existing_allow_basic_shared_claims: false,
                             existing_main_merge: false,
+                            existing_standing_pr_merge: false,
                             existing_rbac: crate::cli::GovernanceRbac::default(),
                             existing_db_maintenance:
                                 crate::core::db_maintenance::DbMaintenanceConfig::default(),
@@ -4104,6 +4326,14 @@ pub fn run() -> Result<(), error::DecapodError> {
                     .unwrap_or_default()
             };
             let cloud_todo_command = is_cloud_todo_command(&cli.command, &workspace_root)?;
+            if configured_backend.is_cloud()
+                && let Command::Data(DataCli {
+                    command: DataCommand::Knowledge(knowledge_cli),
+                }) = &cli.command
+                && core::cloud_context::supported(&knowledge_cli.command)
+            {
+                return core::cloud_context::run_command(&workspace_root, &knowledge_cli.command);
+            }
             if configured_backend.is_cloud()
                 && !cloud_todo_command
                 && !is_cloud_file_only_command(&cli.command, predecoded_rpc_request.as_ref())
@@ -4494,7 +4724,16 @@ fn is_cloud_file_only_command(
         | Command::Analyze(_)
         | Command::Observe(_)
         | Command::Validate(_)
-        | Command::Session(_) => true,
+        | Command::Session(_)
+        | Command::Mcp(_)
+        | Command::A2a(_) => true,
+        Command::Integration(integration_cli) => matches!(
+            integration_cli.command,
+            IntegrationCommand::Harness(_)
+                | IntegrationCommand::Preview { .. }
+                | IntegrationCommand::Remove { .. }
+                | IntegrationCommand::Restore { .. }
+        ),
         Command::Workspace(ws_cli) => matches!(
             ws_cli.command,
             WorkspaceCommand::Status
@@ -4535,6 +4774,7 @@ fn is_cloud_file_only_command(
                     | "state.resolve"
                     | "state.diff"
                     | "policy.grant.explain"
+                    | "recovery.plan"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -4605,7 +4845,21 @@ fn command_requires_worktree(command: &Command) -> bool {
         // Policy observation and an already-authorized recovery actor must be
         // usable before source authoring. Policy still enforces trust/approval.
         Command::Govern(GovernCli {
-            command: GovernCommand::Policy(_),
+            command:
+                GovernCommand::Policy(_)
+                | GovernCommand::Plan(PlanCli {
+                    command: PlanCommand::Status,
+                })
+                | GovernCommand::Workunit(WorkunitCli {
+                    command:
+                        WorkunitCommand::Get { .. }
+                        | WorkunitCommand::Status { .. }
+                        | WorkunitCommand::JournalStatus { .. },
+                })
+                | GovernCommand::Trajectory(TrajectoryCli {
+                    command:
+                        TrajectoryCommand::Status { .. } | TrajectoryCommand::VerifyResume { .. },
+                }),
         }) => false,
         Command::Govern(GovernCli {
             command:
@@ -4640,7 +4894,15 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Houseboat(_)
         | Command::Observe(_)
         | Command::Qa(_) => false,
-        Command::Data(data_cli) => !matches!(data_cli.command, DataCommand::Schema(_)),
+        Command::Data(data_cli) => !matches!(
+            &data_cli.command,
+            DataCommand::Schema(_)
+                | DataCommand::Broker(BrokerCli {
+                    command: BrokerCommand::Audit
+                        | BrokerCommand::Verify
+                        | BrokerCommand::Repair { apply: false, .. },
+                })
+        ),
         Command::Rpc(_) => false,
         _ => true,
     }
@@ -4796,6 +5058,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "interop.negotiate"
             | "interop.project"
             | "policy.grant.explain"
+            | "recovery.plan"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -4900,6 +5163,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "interop.negotiate"
             | "interop.project"
             | "policy.grant.explain"
+            | "recovery.plan"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5023,10 +5287,13 @@ fn run_mcp_command(mcp_cli: McpCli) -> Result<(), error::DecapodError> {
             allow_mutations,
         } => {
             let repo_root = std::env::current_dir()?;
+            let project_root =
+                find_decapod_project_root(&repo_root).unwrap_or_else(|_| repo_root.clone());
             let mut cfg = McpServerConfig::bounded_for_root(&repo_root);
             cfg.one_shot = one_shot;
             cfg.max_requests = max_requests;
             cfg.max_frame_bytes = max_frame_bytes;
+            cfg.cloud_backend = core::cloud_workspace::is_cloud_project(&project_root);
             cfg.framing = match framing.as_str() {
                 "jsonl" => McpFramingMode::Jsonl,
                 "content-length" => McpFramingMode::ContentLength,
@@ -5034,17 +5301,21 @@ fn run_mcp_command(mcp_cli: McpCli) -> Result<(), error::DecapodError> {
             };
             if allow_mutations {
                 cfg.read_only_session = false;
-                let project_root =
-                    find_decapod_project_root(&repo_root).unwrap_or_else(|_| repo_root.clone());
                 let main_root = find_governance_root(&project_root);
                 let agent_id = std::env::var("DECAPOD_AGENT_ID").unwrap_or_default();
                 let password = std::env::var("DECAPOD_SESSION_PASSWORD").unwrap_or_default();
                 if !agent_id.trim().is_empty() && !password.trim().is_empty() {
-                    cfg.session_authenticated = verify_strict_local_agent_session(
+                    let expected_backend = if cfg.cloud_backend {
+                        cli::BackendType::Cloud
+                    } else {
+                        cli::BackendType::Local
+                    };
+                    cfg.session_authenticated = verify_strict_agent_session_for_backend(
                         &project_root,
                         &main_root,
                         agent_id.trim(),
                         password.trim(),
+                        expected_backend,
                     )
                     .is_ok();
                 }
@@ -5106,7 +5377,26 @@ fn run_mcp_command(mcp_cli: McpCli) -> Result<(), error::DecapodError> {
 
 fn run_a2a_command(a2a_cli: A2aCli) -> Result<(), error::DecapodError> {
     use core::agent_interop::a2a::{
-        A2aHandoffEnvelope, LocalHandoffContext, builtin_agent_card, validate_a2a_handoff,
+        A2aHandoffEnvelope, A2aHttpClient, A2aServeOptions, LocalHandoffContext,
+        builtin_agent_card, resolve_local_handoff_context, serve_a2a_http, validate_a2a_handoff,
+    };
+    let read_token = |token_stdin: bool,
+                      auth_token: Option<String>|
+     -> Result<String, error::DecapodError> {
+        if token_stdin {
+            let mut buf = String::new();
+            io::stdin().read_to_string(&mut buf)?;
+            Ok(buf.trim().to_string())
+        } else {
+            auth_token
+                .or_else(|| std::env::var("DECAPOD_A2A_TOKEN").ok())
+                .ok_or_else(|| {
+                    error::DecapodError::ValidationError(
+                        "authenticated A2A HTTP transport requires --token-stdin, --auth-token, or DECAPOD_A2A_TOKEN"
+                            .to_string(),
+                    )
+                })
+        }
     };
     match a2a_cli.command {
         A2aCommand::Card { format } => {
@@ -5162,6 +5452,82 @@ fn run_a2a_command(a2a_cli: A2aCli) -> Result<(), error::DecapodError> {
                 return Err(error::DecapodError::ValidationError(format!(
                     "A2A handoff rejected: {}",
                     report.reason_codes.join(", ")
+                )));
+            }
+            Ok(())
+        }
+        A2aCommand::Serve {
+            dir,
+            bind,
+            token_stdin,
+            auth_token,
+            allow_remote,
+            max_requests,
+            max_body_bytes,
+            repo_id,
+            base_sha,
+            owner_agent,
+            lease_generation,
+            receiver_agent,
+            now_epoch,
+        } => {
+            let root = resolve_observe_root(dir)?;
+            let token = read_token(token_stdin, auth_token)?;
+            let local_context = resolve_local_handoff_context(
+                &root,
+                repo_id.as_deref(),
+                base_sha.as_deref(),
+                owner_agent.as_deref(),
+                lease_generation,
+                receiver_agent.as_deref(),
+                now_epoch,
+            )
+            .map_err(error::DecapodError::ValidationError)?;
+            let mut options = A2aServeOptions::loopback_default(token, local_context);
+            options.bind = bind;
+            options.allow_remote = allow_remote;
+            options.max_requests = max_requests;
+            options.max_body_bytes = max_body_bytes;
+            serve_a2a_http(&root, options)?;
+            Ok(())
+        }
+        A2aCommand::Send {
+            url,
+            token_stdin,
+            auth_token,
+            input,
+            json,
+            idempotency_key,
+        } => {
+            let token = read_token(token_stdin, auth_token)?;
+            let raw = match (input, json) {
+                (Some(path), None) => fs::read(&path)?,
+                (None, Some(inline)) => inline.into_bytes(),
+                _ => {
+                    return Err(error::DecapodError::ValidationError(
+                        "provide either --input <FILE> or --json <JSON>".to_string(),
+                    ));
+                }
+            };
+            let parsed_val = core::json::unique_value(&raw).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid handoff JSON: {e}"))
+            })?;
+            let envelope: A2aHandoffEnvelope = serde_json::from_value(parsed_val).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid A2aHandoffEnvelope: {e}"))
+            })?;
+            let key = idempotency_key.unwrap_or_else(|| envelope.content_sha256.clone());
+            let client = A2aHttpClient::new(url, token);
+            let (_status, res) = client
+                .submit_handoff(&key, &envelope)
+                .map_err(error::DecapodError::ValidationError)?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&res).map_err(io::Error::other)?
+            );
+            if !res.accepted {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "A2A HTTP handoff rejected: {}",
+                    res.report.reason_codes.join(", ")
                 )));
             }
             Ok(())
@@ -8135,18 +8501,24 @@ fn run_validate_command(
         return Ok(());
     }
     let candidate_cfg = crate::cli::DecapodProjectConfig::load(workspace_root)?;
-    if candidate_cfg.governance.main_merge {
+    if candidate_cfg.governance.main_merge || candidate_cfg.governance.standing_pr_merge {
         let (_, accepted_cfg, _) =
             crate::core::db_maintenance::resolve_accepted_project_config(workspace_root).map_err(
                 |(code, msg)| {
                     error::DecapodError::ValidationError(format!(
-                        "POLICY_SELF_AUTHORIZATION_REJECTED: cannot verify accepted base policy for governance.main_merge = true ({code}: {msg})"
+                        "POLICY_SELF_AUTHORIZATION_REJECTED: cannot verify accepted base policy for governance merge opt-in ({code}: {msg})"
                     ))
                 },
             )?;
-        if !accepted_cfg.governance.main_merge {
+        if candidate_cfg.governance.main_merge && !accepted_cfg.governance.main_merge {
             return Err(error::DecapodError::ValidationError(
                 "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable governance.main_merge = true beyond accepted policy (#1468)".to_string(),
+            ));
+        }
+        if candidate_cfg.governance.standing_pr_merge && !accepted_cfg.governance.standing_pr_merge
+        {
+            return Err(error::DecapodError::ValidationError(
+                "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable governance.standing_pr_merge = true beyond accepted policy (#1983)".to_string(),
             ));
         }
     }
@@ -9843,6 +10215,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "interop.negotiate"
             | "interop.project"
             | "policy.grant.explain"
+            | "recovery.plan"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -10445,6 +10818,9 @@ fn run_workunit_command(
                     "atomic_domain_supported": journal.atomic_domain_supported,
                     "manifest_hash": hash,
                     "path": path,
+                    "derived_duties": journal.derived_duties,
+                    "delivery_endpoint": journal.delivery_endpoint,
+                    "delivery_phase": journal.delivery_phase,
                 }))
                 .unwrap()
             );
@@ -10817,8 +11193,12 @@ fn run_plan_command(
             deferred_questions,
             forbidden_paths,
             file_touch_budget,
+            original_request,
+            clarifications,
+            affected_paths,
+            derive_duties,
         } => {
-            let plan = plan_governance::init_plan(
+            let mut plan = plan_governance::init_plan(
                 project_root,
                 plan_governance::InitPlanInput {
                     title,
@@ -10837,6 +11217,15 @@ fn run_plan_command(
                     phases: vec![],
                 },
             )?;
+            if derive_duties || original_request.is_some() || !clarifications.is_empty() {
+                plan = plan_governance::derive_plan_duties(
+                    project_root,
+                    original_request.as_deref(),
+                    &clarifications,
+                    &affected_paths,
+                    None,
+                )?;
+            }
             println!("{}", serde_json::to_string_pretty(&plan).unwrap());
         }
         PlanCommand::Update {
@@ -11090,6 +11479,141 @@ fn run_plan_command(
             let plan = plan_governance::complete_phase(project_root, &phase_id)?;
             println!("{}", serde_json::to_string_pretty(&plan).unwrap());
         }
+        PlanCommand::DeriveDuties {
+            original_request,
+            clarifications,
+            affected_paths,
+            owner,
+        } => {
+            let plan = plan_governance::derive_plan_duties(
+                project_root,
+                original_request.as_deref(),
+                &clarifications,
+                &affected_paths,
+                owner.as_deref(),
+            )?;
+            println!("{}", serde_json::to_string_pretty(&plan).unwrap());
+        }
+        PlanCommand::RefineDuty {
+            duty_id,
+            disposition,
+            check_executed,
+            check_passed,
+            requested_behavior_covered,
+            observed_execution,
+            negative_control_verified,
+            evidence_ref,
+            assertion_count,
+            collected_test_count,
+            subject_commit,
+            target_commit,
+            exclusion_rationale,
+            requested_required_flag,
+            source_backed_rationale,
+        } => {
+            let plan = plan_governance::refine_plan_duty(
+                project_root,
+                core::professional_defaults::DutyRefinementUpdate {
+                    duty_id,
+                    disposition,
+                    requested_required_flag,
+                    check_executed,
+                    check_passed,
+                    requested_behavior_covered,
+                    evidence_ref,
+                    observed_execution,
+                    negative_control_verified,
+                    assertion_count,
+                    collected_test_count,
+                    subject_commit,
+                    target_commit,
+                    exclusion_rationale,
+                    rationale_is_source_backed: source_backed_rationale,
+                },
+            )?;
+            println!("{}", serde_json::to_string_pretty(&plan).unwrap());
+        }
+        PlanCommand::VerifyCoverage {
+            candidate_commit,
+            target_commit,
+            policy_revision,
+        } => {
+            let report = plan_governance::verify_plan_coverage(
+                project_root,
+                candidate_commit.as_deref(),
+                target_commit.as_deref(),
+                policy_revision.as_deref(),
+            )?;
+            println!("{}", serde_json::to_string_pretty(&report).unwrap());
+            if !report.ready {
+                let first = &report.unmet_duties[0];
+                return Err(error::DecapodError::ValidationError(format!(
+                    "{}: {}",
+                    first.code, first.reason
+                )));
+            }
+        }
+        PlanCommand::AdvanceDelivery {
+            phase_status,
+            pr_number,
+            pr_checks_green,
+            pr_reviews_satisfied,
+            operation_id,
+            forge_merge_observed,
+            validated_candidate_commit,
+            current_candidate_commit,
+            validated_target_commit,
+            current_target_commit,
+            full_validation_passed,
+        } => {
+            let plan = plan_governance::load_plan(project_root)?.ok_or_else(|| {
+                error::DecapodError::ValidationError("Plan artifact is missing".to_string())
+            })?;
+            let coverage = plan_governance::verify_plan_coverage(
+                project_root,
+                current_candidate_commit.as_deref(),
+                current_target_commit.as_deref(),
+                None,
+            )?;
+            let policy_input = plan_governance::resolve_delivery_policy_from_repo(
+                project_root,
+                plan.original_request.as_deref().unwrap_or(&plan.intent),
+            );
+            let contract = core::professional_defaults::resolve_delivery_endpoint(&policy_input);
+            let (git_cand, git_targ) =
+                plan_governance::current_candidate_and_target_commits(project_root);
+            let cur_cand = current_candidate_commit.unwrap_or(git_cand);
+            let val_cand = validated_candidate_commit.unwrap_or_else(|| cur_cand.clone());
+            let cur_targ = current_target_commit.unwrap_or(git_targ);
+            let val_targ = validated_target_commit.unwrap_or_else(|| cur_targ.clone());
+            let candidate_cfg = crate::cli::DecapodProjectConfig::load(project_root).ok();
+            let cand_main_merge = candidate_cfg
+                .as_ref()
+                .is_some_and(|c| c.governance.main_merge);
+            let decision = plan_governance::advance_plan_delivery(
+                project_root,
+                core::professional_defaults::DeliveryProgressionInput {
+                    contract,
+                    phase_status,
+                    duty_coverage_ready: coverage.ready,
+                    main_merge_input: core::obligation_ledger::MainMergeAuthorizationInput {
+                        accepted_base_main_merge: policy_input.accepted_main_merge,
+                        candidate_main_merge: cand_main_merge,
+                        validated_candidate_commit: val_cand,
+                        current_candidate_commit: cur_cand,
+                        validated_target_commit: val_targ,
+                        current_target_commit: cur_targ,
+                        full_validation_passed,
+                    },
+                    pr_number,
+                    pr_checks_green,
+                    pr_reviews_satisfied,
+                    operation_id,
+                    forge_merge_observed,
+                },
+            )?;
+            println!("{}", serde_json::to_string_pretty(&decision).unwrap());
+        }
     }
 
     Ok(())
@@ -11128,6 +11652,7 @@ fn run_data_command(
             match knowledge_cli.command {
                 KnowledgeCommand::Add {
                     id,
+                    kind,
                     title,
                     text,
                     provenance,
@@ -11137,6 +11662,11 @@ fn run_data_command(
                     supersedes,
                     scope,
                 } => {
+                    if kind != "knowledge" {
+                        return Err(error::DecapodError::ValidationError(
+                            "Use decide record for a Local decision.".into(),
+                        ));
+                    }
                     let conflict_policy = knowledge::parse_conflict_policy(&on_conflict)?;
                     let params = knowledge::AddKnowledgeParams {
                         id: &id,
@@ -11171,6 +11701,10 @@ fn run_data_command(
                         },
                     )?;
                     println!("{}", serde_json::to_string_pretty(&results).unwrap());
+                }
+                KnowledgeCommand::Show { id } => {
+                    let record = knowledge::get_knowledge(project_store, &id)?;
+                    println!("{}", serde_json::to_string_pretty(&record).unwrap());
                 }
                 KnowledgeCommand::Promote {
                     source_entry_id,
@@ -11589,12 +12123,14 @@ fn should_dispatch_governed_database_cli(invocation_dir: &Path, command: &Databa
             governed,
             operation_id,
             expected_policy_sha256,
+            delegated_grant_id,
             actor,
         }
         | DatabaseCommand::Backup {
             governed,
             operation_id,
             expected_policy_sha256,
+            delegated_grant_id,
             actor,
             ..
         }
@@ -11602,12 +12138,14 @@ fn should_dispatch_governed_database_cli(invocation_dir: &Path, command: &Databa
             governed,
             operation_id,
             expected_policy_sha256,
+            delegated_grant_id,
             actor,
             ..
         } => {
             if *governed
                 || operation_id.is_some()
                 || expected_policy_sha256.is_some()
+                || delegated_grant_id.is_some()
                 || actor.is_some()
             {
                 return true;
@@ -11629,11 +12167,29 @@ fn verify_strict_local_agent_session(
     agent_id: &str,
     supplied_password: &str,
 ) -> Result<String, (&'static str, String)> {
+    verify_strict_agent_session_for_backend(
+        workspace_root,
+        main_root,
+        agent_id,
+        supplied_password,
+        BackendType::Local,
+    )
+}
+
+fn verify_strict_agent_session_for_backend(
+    workspace_root: &Path,
+    main_root: &Path,
+    agent_id: &str,
+    supplied_password: &str,
+    expected_backend: BackendType,
+) -> Result<String, (&'static str, String)> {
     let now = now_epoch_secs();
     let mut candidate_roots = vec![workspace_root];
     if main_root != workspace_root {
         candidate_roots.push(main_root);
     }
+    let allow_cloud_token = core::cloud_workspace::is_cloud_project(workspace_root)
+        || core::cloud_workspace::is_cloud_project(main_root);
     let mut saw_expired = false;
     let mut saw_wrong_password = false;
     let mut saw_wrong_backend = false;
@@ -11657,7 +12213,11 @@ fn verify_strict_local_agent_session(
                 ),
             ));
         }
-        if !session_token_matches_backend(&rec.token, BackendType::Local) {
+        let backend_ok = session_token_matches_backend(&rec.token, expected_backend)
+            || (expected_backend == BackendType::Local
+                && allow_cloud_token
+                && session_token_matches_backend(&rec.token, BackendType::Cloud));
+        if !backend_ok {
             saw_wrong_backend = true;
             continue;
         }
@@ -11718,7 +12278,11 @@ fn run_governed_database_cli(
         DatabaseCommand::Inspect { .. } => {
             unreachable!("legacy read-only inventory handled separately")
         }
-        DatabaseCommand::Capabilities { probes, actor } => {
+        DatabaseCommand::Capabilities {
+            probes,
+            actor,
+            delegated_grant_id,
+        } => {
             let policy = db_maintenance::resolve_canonical_policy(invocation_dir).map_err(
                 |(code, msg)| error::DecapodError::ValidationError(format!("{code}: {msg}")),
             )?;
@@ -11734,7 +12298,18 @@ fn run_governed_database_cli(
                     db_maintenance::redact_for_repo(&msg, &policy.main_root)
                 ))
             })?;
-            db_maintenance::build_capabilities_report(&policy, &verified_actor, &probes)
+            let cloud_authority = policy.backend.is_cloud().then(|| {
+                db_maintenance::resolve_cloud_maintenance_authority(
+                    &policy,
+                    delegated_grant_id.as_deref(),
+                )
+            });
+            db_maintenance::build_capabilities_report_with_cloud_authority(
+                &policy,
+                &verified_actor,
+                &probes,
+                cloud_authority.as_ref(),
+            )
         }
         DatabaseCommand::Audit { limit } => {
             let policy = db_maintenance::resolve_canonical_policy(invocation_dir).map_err(
@@ -11768,13 +12343,15 @@ fn run_governed_database_cli(
                 timeout_ms,
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.lock.diagnose",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![format!("timeout_ms={timeout_ms}")],
                 |policy, _| db_maintenance::run_maintain_lock_diagnose(policy, timeout_ms),
@@ -11787,6 +12364,7 @@ fn run_governed_database_cli(
                 deadline_ms,
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
             } => {
                 let spec = db_maintenance::LockRetrySpec {
@@ -11798,12 +12376,13 @@ fn run_governed_database_cli(
                     operation_id: operation_id.clone(),
                     expected_policy_sha256: expected_policy_sha256.clone(),
                 };
-                db_maintenance::execute_governed_capability(
+                db_maintenance::execute_governed_capability_with_grant(
                     invocation_dir,
                     "db.lock.retry",
                     actor.as_deref(),
                     operation_id.as_deref(),
                     expected_policy_sha256.as_deref(),
+                    delegated_grant_id.as_deref(),
                     &verify_strict_local_agent_session,
                     vec![
                         format!("target={}", target.as_capability().as_str()),
@@ -11811,19 +12390,27 @@ fn run_governed_database_cli(
                         format!("initial_backoff_ms={initial_backoff_ms}"),
                         format!("deadline_ms={deadline_ms}"),
                     ],
-                    |_, _| db_maintenance::run_maintain_lock_retry(invocation_dir, &spec),
+                    |_, _| {
+                        db_maintenance::run_maintain_lock_retry_with_grant(
+                            invocation_dir,
+                            &spec,
+                            delegated_grant_id.as_deref(),
+                        )
+                    },
                 )?
             }
             DatabaseLockCommand::ReleaseOwn {
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.lock.release_own",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![],
                 |policy, _| db_maintenance::run_maintain_lock_release_own(policy),
@@ -11833,13 +12420,15 @@ fn run_governed_database_cli(
             DatabaseMaintainCommand::Inspect {
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.inspect",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![],
                 |policy, _| db_maintenance::run_maintain_inspect(policy),
@@ -11847,13 +12436,15 @@ fn run_governed_database_cli(
             DatabaseMaintainCommand::Verify {
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.verify",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![],
                 |policy, _| db_maintenance::run_maintain_verify(policy),
@@ -11862,13 +12453,15 @@ fn run_governed_database_cli(
                 timeout_ms,
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.lock.diagnose",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![format!("timeout_ms={timeout_ms}")],
                 |policy, _| db_maintenance::run_maintain_lock_diagnose(policy, timeout_ms),
@@ -11877,13 +12470,15 @@ fn run_governed_database_cli(
                 timeout_ms,
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.wal.checkpoint",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![format!("timeout_ms={timeout_ms}")],
                 |policy, _| db_maintenance::run_maintain_wal_checkpoint(policy, timeout_ms),
@@ -11892,13 +12487,15 @@ fn run_governed_database_cli(
                 destination,
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.backup",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec!["destination=<bounded-backups-dir>".to_string()],
                 |policy, _| db_maintenance::run_maintain_backup(policy, &destination),
@@ -11907,13 +12504,15 @@ fn run_governed_database_cli(
                 preserve_original_at,
                 operation_id,
                 expected_policy_sha256,
+                delegated_grant_id,
                 actor,
-            } => db_maintenance::execute_governed_capability(
+            } => db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.recover",
                 actor.as_deref(),
                 operation_id.as_deref(),
                 expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec!["tier=owner".to_string()],
                 |policy, verified_actor| {
@@ -11928,14 +12527,16 @@ fn run_governed_database_cli(
         DatabaseCommand::Verify {
             operation_id,
             expected_policy_sha256,
+            delegated_grant_id,
             actor,
             ..
-        } => db_maintenance::execute_governed_capability(
+        } => db_maintenance::execute_governed_capability_with_grant(
             invocation_dir,
             "db.verify",
             actor.as_deref(),
             operation_id.as_deref(),
             expected_policy_sha256.as_deref(),
+            delegated_grant_id.as_deref(),
             &verify_strict_local_agent_session,
             vec![],
             |policy, _| db_maintenance::run_maintain_verify(policy),
@@ -11944,14 +12545,16 @@ fn run_governed_database_cli(
             destination,
             operation_id,
             expected_policy_sha256,
+            delegated_grant_id,
             actor,
             ..
-        } => db_maintenance::execute_governed_capability(
+        } => db_maintenance::execute_governed_capability_with_grant(
             invocation_dir,
             "db.backup",
             actor.as_deref(),
             operation_id.as_deref(),
             expected_policy_sha256.as_deref(),
+            delegated_grant_id.as_deref(),
             &verify_strict_local_agent_session,
             vec!["destination=<bounded-backups-dir>".to_string()],
             |policy, _| db_maintenance::run_maintain_backup(policy, &destination),
@@ -11960,14 +12563,16 @@ fn run_governed_database_cli(
             preserve_original_at,
             operation_id,
             expected_policy_sha256,
+            delegated_grant_id,
             actor,
             ..
-        } => db_maintenance::execute_governed_capability(
+        } => db_maintenance::execute_governed_capability_with_grant(
             invocation_dir,
             "db.recover",
             actor.as_deref(),
             operation_id.as_deref(),
             expected_policy_sha256.as_deref(),
+            delegated_grant_id.as_deref(),
             &verify_strict_local_agent_session,
             vec!["tier=owner".to_string()],
             |policy, verified_actor| {
@@ -12056,11 +12661,20 @@ fn run_governed_database_rpc(
                     db_maintenance::redact_for_repo(&msg, &policy.main_root)
                 ))
             })?;
-            Ok(db_maintenance::build_capabilities_report(
-                &policy,
-                &verified_actor,
-                &params.probes,
-            ))
+            let cloud_authority = policy.backend.is_cloud().then(|| {
+                db_maintenance::resolve_cloud_maintenance_authority(
+                    &policy,
+                    params.delegated_grant_id.as_deref(),
+                )
+            });
+            Ok(
+                db_maintenance::build_capabilities_report_with_cloud_authority(
+                    &policy,
+                    &verified_actor,
+                    &params.probes,
+                    cloud_authority.as_ref(),
+                ),
+            )
         }
         "data.database.audit" => {
             let params: DatabaseAuditParams = parse_governed_rpc_params(&request.params)?;
@@ -12093,12 +12707,13 @@ fn run_governed_database_rpc(
         }
         "data.database.maintain.inspect" => {
             let params: DatabaseMaintainInspectParams = parse_governed_rpc_params(&request.params)?;
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.inspect",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                params.delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![],
                 |policy, _| db_maintenance::run_maintain_inspect(policy),
@@ -12106,12 +12721,13 @@ fn run_governed_database_rpc(
         }
         "data.database.verify" => {
             let params: DatabaseVerifyParams = parse_governed_rpc_params(&request.params)?;
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.verify",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                params.delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![],
                 |policy, _| db_maintenance::run_maintain_verify(policy),
@@ -12119,12 +12735,13 @@ fn run_governed_database_rpc(
         }
         "data.database.backup" => {
             let params: DatabaseBackupParams = parse_required_governed_rpc_params(&request.params)?;
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.backup",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                params.delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec!["destination=<bounded-backups-dir>".to_string()],
                 |policy, _| db_maintenance::run_maintain_backup(policy, &params.destination),
@@ -12133,12 +12750,13 @@ fn run_governed_database_rpc(
         "data.database.recover" => {
             let params: DatabaseRecoverParams =
                 parse_required_governed_rpc_params(&request.params)?;
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.recover",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                params.delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec!["tier=owner".to_string()],
                 |policy, verified_actor| {
@@ -12152,12 +12770,13 @@ fn run_governed_database_rpc(
         }
         "data.database.lock.diagnose" => {
             let params: DatabaseLockDiagnoseParams = parse_governed_rpc_params(&request.params)?;
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.lock.diagnose",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                params.delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![format!("timeout_ms={}", params.timeout_ms)],
                 |policy, _| db_maintenance::run_maintain_lock_diagnose(policy, params.timeout_ms),
@@ -12166,6 +12785,7 @@ fn run_governed_database_rpc(
         "data.database.lock.retry" => {
             let params: DatabaseLockRetryParams =
                 parse_required_governed_rpc_params(&request.params)?;
+            let delegated_grant_id = params.delegated_grant_id.clone();
             let spec = db_maintenance::LockRetrySpec {
                 target: params.target,
                 destination: params.destination,
@@ -12175,12 +12795,13 @@ fn run_governed_database_rpc(
                 operation_id: params.operation_id.clone(),
                 expected_policy_sha256: params.expected_policy_sha256.clone(),
             };
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.lock.retry",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![
                     format!("target={}", params.target.as_capability().as_str()),
@@ -12188,17 +12809,24 @@ fn run_governed_database_rpc(
                     format!("initial_backoff_ms={}", params.initial_backoff_ms),
                     format!("deadline_ms={}", params.deadline_ms),
                 ],
-                |_, _| db_maintenance::run_maintain_lock_retry(invocation_dir, &spec),
+                |_, _| {
+                    db_maintenance::run_maintain_lock_retry_with_grant(
+                        invocation_dir,
+                        &spec,
+                        delegated_grant_id.as_deref(),
+                    )
+                },
             )
         }
         "data.database.lock.release_own" => {
             let params: DatabaseLockReleaseOwnParams = parse_governed_rpc_params(&request.params)?;
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.lock.release_own",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                params.delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![],
                 |policy, _| db_maintenance::run_maintain_lock_release_own(policy),
@@ -12206,12 +12834,13 @@ fn run_governed_database_rpc(
         }
         "data.database.wal_checkpoint" => {
             let params: DatabaseWalCheckpointParams = parse_governed_rpc_params(&request.params)?;
-            db_maintenance::execute_governed_capability(
+            db_maintenance::execute_governed_capability_with_grant(
                 invocation_dir,
                 "db.wal.checkpoint",
                 params.actor.as_deref(),
                 params.operation_id.as_deref(),
                 params.expected_policy_sha256.as_deref(),
+                params.delegated_grant_id.as_deref(),
                 &verify_strict_local_agent_session,
                 vec![format!("timeout_ms={}", params.timeout_ms)],
                 |policy, _| db_maintenance::run_maintain_wal_checkpoint(policy, params.timeout_ms),
@@ -13126,8 +13755,9 @@ fn run_integration_command(cli: IntegrationCli) -> Result<(), error::DecapodErro
 
 fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::DecapodError> {
     use core::agent_interop::registry::{
-        HarnessId, generate_harness_package, harness_compatibility_matrix, install_harness_package,
-        remove_harness_package,
+        HarnessId, generate_harness_package, harness_compatibility_matrix, inspect_harness_package,
+        install_harness_package, remove_harness_package, rollback_harness_package,
+        update_harness_package,
     };
 
     let resolve_repo_root = |dir: Option<PathBuf>| -> Result<PathBuf, error::DecapodError> {
@@ -13223,6 +13853,58 @@ fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::Decapod
             let mut reports = Vec::with_capacity(targets.len());
             for id in targets {
                 let rep = remove_harness_package(&root, id)
+                    .map_err(error::DecapodError::ValidationError)?;
+                reports.push(rep);
+            }
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&reports).map_err(io::Error::other)?
+            );
+            Ok(())
+        }
+        HarnessCommand::Status { harness, all, dir } => {
+            let root = resolve_repo_root(dir)?;
+            let targets = select_harnesses(harness, all)?;
+            let mut reports = Vec::with_capacity(targets.len());
+            for id in targets {
+                let rep = inspect_harness_package(&root, id)
+                    .map_err(error::DecapodError::ValidationError)?;
+                reports.push(rep);
+            }
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&reports).map_err(io::Error::other)?
+            );
+            Ok(())
+        }
+        HarnessCommand::Update {
+            harness,
+            all,
+            dir,
+            executable,
+            min_version,
+        } => {
+            let root = resolve_repo_root(dir)?;
+            let exe = resolve_exe(executable);
+            let targets = select_harnesses(harness, all)?;
+            let mut reports = Vec::with_capacity(targets.len());
+            for id in targets {
+                let rep = update_harness_package(&root, id, &exe, &min_version)
+                    .map_err(error::DecapodError::ValidationError)?;
+                reports.push(rep);
+            }
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&reports).map_err(io::Error::other)?
+            );
+            Ok(())
+        }
+        HarnessCommand::Rollback { harness, all, dir } => {
+            let root = resolve_repo_root(dir)?;
+            let targets = select_harnesses(harness, all)?;
+            let mut reports = Vec::with_capacity(targets.len());
+            for id in targets {
+                let rep = rollback_harness_package(&root, id)
                     .map_err(error::DecapodError::ValidationError)?;
                 reports.push(rep);
             }
@@ -15634,6 +16316,76 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_recovery_plan(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: RecoveryPlanParams = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid recovery.plan params: {e}"))
+            })?;
+
+        let mut binding = params.binding.unwrap_or_default();
+        if binding.task_id.is_none() {
+            binding.task_id = params.task_id.clone();
+        }
+        if binding.actor_id.is_none() {
+            binding.actor_id = Some(ctx.agent_id.to_string());
+        }
+        if binding.repo_id.is_none() {
+            binding.repo_id = ctx
+                .project_root
+                .file_name()
+                .and_then(|s| s.to_str())
+                .map(|s| s.to_string());
+        }
+        if binding.candidate_sha.is_none() {
+            binding.candidate_sha = std::process::Command::new("git")
+                .current_dir(ctx.project_root)
+                .args(["rev-parse", "HEAD"])
+                .output()
+                .ok()
+                .filter(|o| o.status.success())
+                .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+                .filter(|s| !s.is_empty());
+        }
+        if binding.plan_revision.is_none()
+            && let Ok(Some(plan)) = crate::plan_governance::load_plan(ctx.project_root)
+            && !plan.updated_at.trim().is_empty()
+        {
+            binding.plan_revision = Some(plan.updated_at);
+        }
+
+        let recovery_input = if !params.predicates.is_empty() || !params.candidates.is_empty() {
+            crate::core::recovery_plan::RecoveryPlanInput {
+                binding,
+                predicates: params.predicates,
+                candidates: params.candidates,
+            }
+        } else {
+            let op = params.op.as_deref().unwrap_or("validate.run");
+            crate::core::recovery_plan::build_recovery_input_from_symptoms(
+                op,
+                &params.symptoms,
+                binding,
+            )
+        };
+
+        let plan = crate::core::recovery_plan::solve_minimal_recovery_plan(&recovery_input);
+        let next_ops = plan.to_allowed_next_ops();
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(&plan).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Failed to serialize minimal recovery plan: {e}"
+                ))
+            })?),
+            vec![],
+            None,
+            next_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -17382,6 +18134,7 @@ fn dispatch_rpc_request_internal(
         "state.resolve" => rpc_handlers::handle_state_resolve(&rpc_ctx),
         "state.diff" => rpc_handlers::handle_state_diff(&rpc_ctx),
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
+        "recovery.plan" => rpc_handlers::handle_recovery_plan(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(
@@ -18253,15 +19006,22 @@ fn run_infer_orientation(
         decision_gates: vec![],
         next_action: "Perform research to map relevant files and symbols.".to_string(),
         reflection: None,
+        original_request: None,
+        derived_duties: vec![],
+        duty_summary: None,
+        delivery_endpoint: None,
     };
 
+    let mut task_title: Option<String> = None;
+    let mut task_description: Option<String> = None;
     if let Some(ref id) = cli.task_id {
         let store_root = find_governance_root(project_root)
             .join(".decapod")
             .join("data");
         if let Some(task) = todo::get_task(&store_root, id)? {
-            packet.user_goal = task.title.clone();
-            if !task.description.is_empty() {
+            task_title = Some(task.title.clone());
+            if !task.description.trim().is_empty() {
+                task_description = Some(task.description.clone());
                 packet
                     .known_unknowns
                     .push(format!("Task detail: {}", task.description));
@@ -18272,6 +19032,25 @@ fn run_infer_orientation(
             }
         }
     }
+
+    let mut clarifications = cli.clarifications.clone();
+    if let Some(ref plan_req) = packet.governed_plan.original_request
+        && cli.intent.as_deref().is_none_or(|i| i.trim().is_empty())
+    {
+        task_title = task_title.or_else(|| Some(plan_req.clone()));
+    }
+    let full_governing_request = core::professional_defaults::compose_governing_request(
+        cli.intent.as_deref(),
+        task_title.as_deref(),
+        task_description.as_deref(),
+        &clarifications,
+    );
+    if cli.intent.is_some() || task_title.is_some() || task_description.is_some() {
+        packet.user_goal = full_governing_request.clone();
+        packet.original_request = Some(full_governing_request.clone());
+    }
+    clarifications.sort();
+    clarifications.dedup();
 
     let intent_lower = packet.user_goal.to_lowercase();
 
@@ -18305,14 +19084,51 @@ fn run_infer_orientation(
 
     apply_container_orientation_constraints(&mut packet, &intent_lower);
 
-    // Heuristics for precision
-    if intent_lower.contains("fix") || intent_lower.contains("bug") {
-        packet
-            .proof_required
-            .push("Reproduction test case".to_string());
-        packet
-            .constraints
-            .push("Do not introduce regressions".to_string());
+    let project_intent = crate::cli::DecapodProjectConfig::load(project_root)
+        .ok()
+        .map(|c| {
+            format!(
+                "{} ({}; {})",
+                c.repo.product_summary.as_deref().unwrap_or(""),
+                c.repo.architecture_direction.as_deref().unwrap_or(""),
+                c.repo.product_type.as_deref().unwrap_or("")
+            )
+        });
+    let delivery_policy =
+        plan_governance::resolve_delivery_policy_from_repo(project_root, &packet.user_goal);
+    let (cand_sha, _) = plan_governance::current_candidate_and_target_commits(project_root);
+    let derived = core::professional_defaults::derive_professional_contract(
+        &core::professional_defaults::OutcomeDerivationInput {
+            original_request: packet.original_request.clone(),
+            task_title,
+            task_description,
+            clarifications: cli.clarifications.clone(),
+            project_intent,
+            affected_paths: cli.affected_paths.clone(),
+            source_revision: if cand_sha.is_empty() {
+                "working-tree".to_string()
+            } else {
+                cand_sha
+            },
+            owner: current_agent_id(),
+            delivery_policy,
+        },
+    );
+
+    for area in &derived.relevant_areas {
+        if !packet.relevant_areas.contains(area) {
+            packet.relevant_areas.push(area.clone());
+        }
+    }
+    for proof in &derived.proof_required {
+        if !packet.proof_required.contains(proof) {
+            packet.proof_required.push(proof.clone());
+        }
+    }
+    for constraint in &derived.constraints {
+        if !packet.constraints.contains(constraint) {
+            packet.constraints.push(constraint.clone());
+        }
     }
 
     if crate::core::rpc::architectural_alignment_required(&packet.user_goal) {
@@ -18323,17 +19139,26 @@ fn run_infer_orientation(
         );
     }
 
-    if intent_lower.contains("test") {
-        packet.relevant_areas.push("tests/fixtures".to_string());
+    if packet.allowed_scope.is_empty() {
+        packet.allowed_scope = derived.allowed_scope.clone();
     }
 
-    if packet.allowed_scope.is_empty() {
-        if intent_lower.contains("test") {
-            packet.allowed_scope = vec!["tests/".to_string()];
-        } else {
-            packet.allowed_scope = vec!["src/".to_string(), "tests/".to_string()];
-        }
-    }
+    let effective_duties = if !packet.governed_plan.derived_duties.is_empty() {
+        packet.governed_plan.derived_duties.clone()
+    } else {
+        derived.duties.clone()
+    };
+    let effective_endpoint = packet
+        .governed_plan
+        .delivery_endpoint
+        .clone()
+        .unwrap_or(derived.delivery_endpoint);
+    packet.duty_summary = Some(core::professional_defaults::summarize_duties(
+        &effective_duties,
+        effective_endpoint.endpoint,
+    ));
+    packet.derived_duties = effective_duties;
+    packet.delivery_endpoint = Some(effective_endpoint);
 
     if let Some(input) = &cli.reflection {
         let request: crate::core::mentor::reflection::Request = serde_json::from_str(input)
@@ -18423,6 +19248,10 @@ fn governed_plan_context(
             task_binding: "not_available".to_string(),
             instruction_readiness: None,
             instruction_lineage: None,
+            original_request: None,
+            derived_duties: vec![],
+            duty_summary: None,
+            delivery_endpoint: None,
         });
     };
 
@@ -18454,6 +19283,17 @@ fn governed_plan_context(
         None => "not_requested",
     };
 
+    let duty_summary = if plan.derived_duties.is_empty() {
+        None
+    } else if let Some(ref endpoint) = plan.delivery_endpoint {
+        Some(core::professional_defaults::summarize_duties(
+            &plan.derived_duties,
+            endpoint.endpoint,
+        ))
+    } else {
+        None
+    };
+
     Ok(crate::core::rpc::GovernedPlanContext {
         status: "present".to_string(),
         path,
@@ -18468,6 +19308,10 @@ fn governed_plan_context(
         task_binding: task_binding.to_string(),
         instruction_readiness: Some(instruction_readiness),
         instruction_lineage,
+        original_request: plan.original_request,
+        derived_duties: plan.derived_duties,
+        duty_summary,
+        delivery_endpoint: plan.delivery_endpoint,
     })
 }
 

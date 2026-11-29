@@ -192,8 +192,8 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`.
 
 - **Read-only inventory (ungated):** `decapod data database inspect` / RPC `data.database.inspect` remains non-initializing and read-only.
 - **Lossless compaction (`#1630`):** `decapod data compact [--dry-run] [--reclaim-pages] [--format json|text]` / RPC `data.compact` compacts historical events into `_ce_v1` envelopes, deduplicates `agent_prompts`, collects unreferenced `storage_components`, and verifies byte-for-byte logical event SHA-256 parity; SQLite `VACUUM` page reclamation runs only when `--reclaim-pages` is explicitly requested, and `backend = "cloud"` fails closed with `DATA_COMPACT_CLOUD_UNSUPPORTED`.
-- **Governed capabilities (default-deny):** `decapod data db capabilities`, `decapod data db lock {diagnose,retry,release-own}`, `decapod data db maintain {inspect|diagnose,verify|integrity-check,lock-inspect,wal-checkpoint,backup,recover}`, and `decapod data db audit` (plus `data.database.{capabilities,maintain.inspect,verify,backup,recover,lock.diagnose,lock.retry,lock.release_own,wal_checkpoint,audit}`) require an authenticated local `DECAPOD_AGENT_ID` + `DECAPOD_SESSION_PASSWORD` inside the agent's claimed `.decapod/workspaces/*` worktree and canonical main-repository `[governance.db_maintenance] enabled = true` (or top-level `[maintenance] enabled = true` or `[agent_maintenance] enabled = true`; configuring multiple sections fails closed with `AMBIGUOUS_MAINTENANCE_POLICY`). Cloud delegated grants additionally enforce Propodus migration `037` (`propodus_delegated_grants_v1`) revocation/policy/session generations.
-- **Boundaries:** `db.wal.checkpoint` runs bounded SQLite `PRAGMA wal_checkpoint(PASSIVE)` only and requires explicit allowlisting; `db.backup` writes only to non-existing paths under `.decapod/backups/` (`<= 512 MiB`) and never implies `db.recover`; `db.recover` requires repository `owner` repair authority (`#1590`); `backend = "cloud"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`); raw SQL, `sqlite3`, vacuum, and restore are unmodeled (`CAPABILITY_UNSUPPORTED`).
+- **Governed capabilities (default-deny):** `decapod data db capabilities`, `decapod data db lock {diagnose,retry,release-own}`, `decapod data db maintain {inspect|diagnose,verify|integrity-check,lock-inspect,wal-checkpoint,backup,recover}`, and `decapod data db audit` (plus `data.database.{capabilities,maintain.inspect,verify,backup,recover,lock.diagnose,lock.retry,lock.release_own,wal_checkpoint,audit}`) require an authenticated local `DECAPOD_AGENT_ID` + `DECAPOD_SESSION_PASSWORD` inside the agent's claimed `.decapod/workspaces/*` worktree and canonical main-repository `[governance.db_maintenance] enabled = true` (or top-level `[maintenance] enabled = true` or `[agent_maintenance] enabled = true`; configuring multiple sections fails closed with `AMBIGUOUS_MAINTENANCE_POLICY`). Cloud capability discovery and execution additionally accept `--delegated-grant-id` / `delegated_grant_id` and enforce server-verified `propodus_repository_access_v1` plus Propodus migration `037` (`propodus_delegated_grants_v1`) revocation/expiry/policy/session generations without touching local SQLite.
+- **Boundaries:** `db.wal.checkpoint` runs bounded SQLite `PRAGMA wal_checkpoint(PASSIVE)` only and requires explicit allowlisting; `db.backup` writes only to non-existing paths under `.decapod/backups/` (`<= 512 MiB`) and never implies `db.recover`; `db.recover` requires repository `owner` repair authority (`#1590`); unauthenticated `backend = "cloud"` fails closed (`CLOUD_PRINCIPAL_UNVERIFIED`), and local-SQLite-only maintenance ops fail closed (`CLOUD_LOCAL_SQLITE_UNSUPPORTED` / `CLOUD_OWNER_REPAIR_RPC_REQUIRED`) on Cloud; raw SQL, `sqlite3`, vacuum, and restore are unmodeled (`CAPABILITY_UNSUPPORTED`).
 
 ### Broker Audit Verification & Orphan Recovery (`decapod data broker ...`)
 
@@ -231,7 +231,14 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`.
 checkout and custody state, accepted policy, candidate config and override
 proposals, artifact freshness, top-level `dirty_files`, ordered `next_actions`,
 and historical proof. Optional GitHub readback observes the exact PR head and
-required forge checks. `--offline` skips remote reads. Credentials appear as
+required forge checks. For a requested PR, `target_pr.merge_observation` reports
+`open`, `closed_unmerged`, `observed_merged` with the forge's merge commit, or
+`unavailable`. Two compatible reads must agree on the repository, PR identity,
+head, base, and merge outcome. `matches_workspace_candidate` describes whether
+that observation matches the unchanged checkout and configured target branch.
+Reopen the diagnosis after an interrupted merge request to inspect the same PR.
+Current validation and delegated authority remain independent of historical
+merge evidence. `--offline` skips remote reads. Credentials appear as
 capability status. Diagnosis does not acquire sessions or repair files.
 
 JSON uses `decapod.workspace-diagnostic.v1`. Exit 0 means the selected local
@@ -269,7 +276,7 @@ always stops at a decision gate; Decapod never force-pushes silently.
 
 - **Intent:** Deterministic, read-only inspection of the versioned Local vs Cloud logical operation and evidence parity matrix (`decapod.cloud-parity-matrix.v1`), including explicit enumeration of unsupported Cloud operations and placement opacity boundaries.
 - **Usage:** `decapod capabilities parity [--dir <PATH>] [--format text|json]` (also via RPC `interop.cloud_parity`).
-- **No blanket parity / no local SQLite fallback:** Reports supported logical operations separately from Cloud-unsupported operations (`todo.lease.renew`, `todo.claim.shared`, `todo.edit`, `todo.comment`, `todo.handoff`, `todo.archive`, `todo.transfer.export_import`, `todo.journal.reconcile_legacy`, `qa.verify.commit`, `data.database.maintenance`) and never creates or touches `.decapod/data/decapod.db`.
+- **No blanket parity / no local SQLite fallback:** Reports supported logical operations separately from Cloud-unsupported operations (`todo.claim.shared`, `todo.edit`, `todo.comment`, `todo.archive`, `todo.transfer.export_import`, `todo.journal.reconcile_legacy`, `qa.verify.commit`, `data.database.maintenance`) and never creates or touches `.decapod/data/decapod.db`.
 
 ## `decapod infer`
 - **Intent:** Inference governance: shape context before model, validate after

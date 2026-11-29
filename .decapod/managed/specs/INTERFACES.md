@@ -1,16 +1,117 @@
+## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
+
+- **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
+- **Rendered HTML & `llms.txt` cleanliness**: Rendered `mdbook build docs/book` + `assets/tools/docs_seo.py` output contains `0` em-dashes (`—`, `&mdash;`, `&#8212;`, `&#x2014;`) across all `.html` files and `llms.txt`, `0` prose `no-ai-slop` banned words (preserving exact CLI `decapod integration harness` and URI `decapod://harness/matrix` identifiers), and untruncated 110–158 char opening `<p>` descriptions across all updated chapters.
+- **Doc alignment test (`tests/doc_alignment.rs`)**: Asserts `METACOGNITION FOR`, `!index.contains("HARNESS AI")`, and `!index.contains('—')` alongside existing MCP/A2A and hide-pricing invariants. Zero `src/` or `assets/tools/docs_seo.py` files modified.
+
+## Public Documentation Shell Cross-Site Navigation Contract (`docs/book/theme/index.hbs`, `docs_01m8jh7yhrezrq7q`)
+
+- **Top navigation (`.decapod-top-links`)**: Exposes `Home` (`https://decapodlabs.ai/`), `Docs` (`{{ path_to_root }}index.html`), `Proof` (`https://decapodlabs.ai/proof.html`), `Research` (`https://decapodlabs.ai/research/`), `Clack` (`https://decapodlabs.ai/clack/index.html`), and `GitHub ↗` (`https://github.com/DecapodLabs/decapod`).
+- **Footer & Quick routes (`.decapod-footer-links`, `.decapod-rail-links`)**: Expose `Proof ↗` (`https://decapodlabs.ai/proof.html`), `Research ↗` (`https://decapodlabs.ai/research/`), `Trust ↗` (`https://decapodlabs.ai/trust/`), and `Admin ↗` (`https://decapodlabs.ai/admin`), with zero `https://decapodlabs.ai/writing/` or `https://decapodlabs.ai/pricing` links across `docs/book/`. Zero `src/`, `tests/`, or `assets/tools/docs_seo.py` files modified.
+
+## Public Documentation Metacognition & SEO Metadata Contracts (`docs/book/`, `docs_01m8jb0etwq5bh1r`)
+
+- **mdBook configuration & head metadata (`docs/book/book.toml`, `docs/book/theme/index.hbs`)**:
+  - `book.title = "Decapod Docs — Metacognition for AI Coding Agents"`; sidebar subtitle displays `"Metacognitive kernel"`; `additional_css` cache-busting query token advances to `?v=20261128-metacog`.
+  - `<head>` emits `<meta property="og:locale" content="en_US">`, `<meta property="og:image:width" content="1200">`, `<meta property="og:image:height" content="630">`, and `<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM index">`, preserved by `assets/tools/docs_seo.py` alongside generated canonical/OG/Twitter/JSON-LD blocks.
+- **Public landing & chapter discovery surfaces (`docs/book/src/{index,introduction,mental-model,quickstart,workflows/multi-agent}.md`, `docs/book/src/concepts/{convergence,agent-first,intent,constitution,proof,faq}.md`)**:
+  - `index.md` exposes `.decapod-metacog-callout` (`#decapod-why-metacognition`) linking to `concepts/convergence.html` and `mental-model.html`; `concepts/faq.md` exposes `#what-does-metacognition-mean-in-decapod`; all 11 updated chapters emit complete 110–158 char first-`<p>` meta descriptions with zero truncation ellipsis.
+  - Preserves all `tests/doc_alignment.rs` contracts (`HARNESS AI`, `quickstart.html`, `reference/cloud-projects.html`, `https://decapodlabs.ai/signup`, `https://decapodlabs.ai/admin`, MCP `adapter` / `adapter boundary` disclosures, zero `https://decapodlabs.ai/pricing` or `$50/contributor/repo/mo`). Zero `src/`, `tests/`, or `assets/tools/docs_seo.py` files modified.
+
+## `#2007` Reconciled MCP/A2A Documentation, Embedded Agent Docs, and Grok Build Configuration Contracts (`docs/agent/`, `docs/book/`, `tests/doc_alignment.rs`)
+
+- **Embedded agent MCP contract (`docs/agent/mcp.md`, `decapod docs ingest`)**: Documents `decapod mcp serve|schema|config`, `protocolVersion` values `["2025-03-26", "2024-11-05"]`, framing modes `auto`/`jsonl`/`content-length`, `262144`-byte request / `131072`-byte response defaults, all 6 typed tools (`decapod_interop_manifest`, `decapod_interop_negotiate`, `decapod_rules_taxonomy`, `decapod_overlap_classify`, `decapod_envelope_verify`, `decapod_governed_mutate`), all 4 redacted `decapod://` resources (`decapod://manifest`, `decapod://constitution/core/DECAPOD`, `decapod://rules/taxonomy`, `decapod://harness/matrix`), default read-only mode vs. guarded `--allow-mutations`, tamper-evident local handshake `identity_assertions`, and non-authoritative MCP discovery boundaries.
+- **Human book & `llms.txt` discovery contracts (`docs/book/src/concepts/{mcp,interoperability,agent-first}.md`, `docs/book/src/reference/cli.md`, `docs/agent/llms.txt`)**: Adds `BYOA & Interoperability` to `docs/agent/llms.txt` (preserving 1:1 `# Decapod Agent Docs` parity with `api-index.md` and `README.md`), documents `decapod mcp` and `decapod a2a` in `cli.md`, contrasts bounded `decapod a2a card|handoff|serve|send` against a hosted A2A task server, and publishes version-qualified `grok 1.0.77` CLI setup/discovery/trust/disable/remove/rollback guidance with explicit fail-open hook warnings, observed `2025-11-25` protocol handshake mismatch disclosure, and `not_run` live host arm status.
+- **Regression contract (`tests/doc_alignment.rs`)**: `test_mcp_docs_match_current_adapter_boundary` and `test_public_docs_do_not_overclaim_protocol_or_identity_boundaries` enforce live sync with `export_mcp_schema()` and `assets::get_embedded_doc("docs/agent/mcp.md")`, absence of stale pre-MCP/A2A denial copy, and retention of Grok Build, A2A, and identity-boundary disclosures. Runtime code under `src/` is untouched.
+
+## `#1069` / `#1070` / `#1890` Native readiness observer CLI flags & carrier test interfaces
+- **`tests/acceptance/native_readiness.py` CLI options (`docs/native-readiness-acceptance.md`)**:
+  - `--forged-project <PATH>`: verifies non-zero rejection and absence of completion bundle on forged governance claims.
+  - `--unavailable-external-project <PATH>`: verifies non-zero rejection and absence of external `observations.json` when remote CI is unavailable without local fallback.
+  - `--target-moved-root <PATH> --target-moved-task-id <ID> --target-moved-commit <SHA>`: verifies `decapod todo done --validated --commit <SHA>` rejects stale historical readiness after accepted-target movement.
+  - `--local-git-target`: verifies `canonical_local_target = true` local-git acceptance (`scope = "repository_local_git_readiness"`, `readiness.ready = true`, `readiness.proof_ready = true`, `publication_ready = false`).
+- **Snapshot module & integration interfaces (`src/decapod/core/validation_runtime/snapshot/source_import.rs`, `tests/consumer_readiness.rs`)**:
+  - `source_import::job_name` widened to `pub(super)` so `automatic_tests` derives canonical GitHub Actions job display names directly from reviewed workflow mappings.
+  - `tests/consumer_readiness.rs::required_observed_path_rejects_forged_trajectory_and_unobserved_remote_carrier` covers `observed_path.required = true` rejection of forged `trajectory.checks` and `sections.observed_path`.
+
+## `#1277` / `#880` TypeScript N-API cancellation, CLI fallback parity & Wave 8 pilot artifacts (`bindings/typescript/`, `docs/research/host-outcome-pilot/`)
+
+- **`DecapodClient::evalPrompt` (`bindings/typescript/src/index.ts`)**: Both `native_napi` and `cli_process` carriers now return identical `EvalPromptResult` (`allowed: false`, `status: "block"`, `findings`, `action`) when given injection/exfiltration prompts, verified by `bindings/typescript/test/client.test.ts` (`8/8` pass) and `packages/pi-decapod/test/pi_extension.test.ts` (`5/5` pass), alongside `npm run bench` (`evalPrompt` `0.005ms` vs `9.733ms` = `1946.6x`; `rpc(schema.get)` `0.142ms` vs `8.645ms` = `60.9x`).
+- **`execute_rpc_async` (`bindings/typescript/native/src/lib.rs`)**: Wires `AbortSignal::on_abort` into cooperative `AtomicBool` cancellation (`std::sync::atomic::Ordering::SeqCst`).
+- **Wave 8 pilot observation artifacts (`docs/research/host-outcome-pilot/wave8-{input.json,comparison.json,host-activation-2026-11-27.md}`)**: Redacted flight-recorder inputs (`decapod.outcome-observations.v1`) and rendered comparison (`decapod.outcome-comparison.v1`) for `codex 0.172.0` and `antigravity 1.5.18`.
+
+## Public Documentation Navigation & Cloud Route Contracts (`docs/book/`, `docs_01m8h2gp0mg0nnbj`)
+
+- **Shell & page routes (`docs/book/theme/index.hbs`, `docs/book/src/index.md`)**:
+  - Top navigation exposes `Home`, `Docs`, `Writing`, `Clack`, and `GitHub ↗` (no `Pricing` link); footer and right-rail Quick routes retain `Admin ↗` (`https://decapodlabs.ai/admin`), `Trust ↗`, and `Evaluation ↗` without `Pricing ↗`.
+  - The `Decapod Cloud` offering card in `docs/book/src/index.md` displays badge `Team Workspace · Hosted custody` (preserving `.decapod-offering-badge.badge-cloud`), routes its primary CTA to `reference/cloud-projects.html` (`Cloud project docs →`), and retains secondary `Sign up ↗` (`https://decapodlabs.ai/signup`) and `Organization Admin ↗` (`https://decapodlabs.ai/admin`) links.
+- **Guide & reference chapters (`docs/book/src/{quickstart.md,introduction.md,concepts/faq.md,reference/cloud-projects.md,reference/propodus.md,workflows/multi-agent.md}`)**: Contain zero `https://decapodlabs.ai/pricing` links and zero `$50/contributor/repo/mo` commercial claims while keeping factual `Cloud Signup`, `Organization Admin`, and `backend = "cloud"` runtime boundaries intact.
+- **Regression contract (`tests/doc_alignment.rs::test_docs_landing_page_links_local_and_cloud_offerings`)**: Enforces absence of `https://decapodlabs.ai/pricing` and `$50/contributor/repo/mo` across `docs/book/theme/index.hbs`, `docs/book/src/index.md`, `quickstart.md`, `introduction.md`, `concepts/faq.md`, `reference/cloud-projects.md`, `reference/propodus.md`, and `workflows/multi-agent.md`, while preserving `https://decapodlabs.ai/signup`, `https://decapodlabs.ai/admin`, and CSS/layout class invariants. Runtime Rust CLI/RPC modules under `src/` are unchanged.
+
+## `#1367` Cold Continuation CLI Inspection & Workunit Re-Checkpoint Contracts (`src/decapod/lib.rs`, `src/decapod/core/workunit.rs`)
+
+- **Cold pre-handoff read-only CLI surfaces (`src/decapod/lib.rs`)**: `decapod govern plan status`, `decapod govern workunit {get, status, journal-status}`, `decapod govern trajectory {status, verify-resume}`, `decapod data broker {audit, verify}`, and dry-run `decapod data broker repair` execute read-only inside another actor's isolated worktree without returning `AUTHORING_CUSTODY_STALE`; all mutating `govern` and `data broker repair --apply` commands remain gated on active exclusive custody.
+- **`checkpoint_workunit` drift transition (`src/decapod/core/workunit.rs`)**: Calling `decapod govern workunit checkpoint` on a previously bound, non-`Verified` workunit whose material, plan, or lease custody drifted strips stale `proof_results` and returns `resumable: true`, `proof_status: "not_proven"`; unbound legacy passing baselines continue to fail with `WORKUNIT_CHECKPOINT_REQUIRED`.
+
+## `#1568` `data db` CLI & `data.database.*` RPC `--delegated-grant-id` & Cloud Guard Interfaces (`src/decapod/cli.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/db_maintenance.rs`, `docs/agent/command-contracts.md`)
+
+- **CLI flags (`src/decapod/cli.rs`)**: Adds `--delegated-grant-id <ID>` (alias `--grant-id`) to `DatabaseCommand::{Capabilities, Verify, Backup, Recover}`, `DatabaseLockCommand::{Diagnose, Retry, ReleaseOwn}`, and `DatabaseMaintainCommand::{Inspect, Verify, LockInspect, WalCheckpoint, Backup, Recover}`.
+- **RPC parameters & reports (`src/decapod/core/rpc.rs`, `src/decapod/core/db_maintenance.rs`)**: Adds optional `delegated_grant_id: Option<String>` across `Database{Capabilities, MaintainInspect, Verify, Backup, Recover, LockDiagnose, LockRetry, LockReleaseOwn, WalCheckpoint}Params`. `build_capabilities_report_with_cloud_authority` sets `"database": "cloud:propodus"` and emits `"cloud_authority": { principal_verified, effective_tier, delegated_grant_id, delegated_grant_resolved, resolution_error }` when `[repo].backend = "cloud"`.
+- **Fail-closed backend boundary**: Calling SQLite-backed maintenance executors (`run_maintain_{inspect,verify,lock_diagnose,lock_release_own,wal_checkpoint,backup}`) on `[repo].backend = "cloud"` fails closed with `"CLOUD_LOCAL_SQLITE_UNSUPPORTED"` after admission, while `tests/cloud_wave_parity.rs::cli_and_rpc_db_maintenance_enforce_propodus_037_delegated_grants_end_to_end` verifies CLI and JSON-RPC end-to-end against loopback DPoP (`propodus_repository_access_v1` + `propodus_delegated_grants_v1`).
+
+## Container Custody & Supabase 3-Mode Interface Contract (`#1379`, `#1378`, `#1369`)
+
+- **`core::db::storage_health_preflight(store_root)`**: Rejects `#[cfg(unix)]` directories with `mode & 0o222 == 0` (`STORAGE_PREFLIGHT_FAILED: store root '...' has read-only mode (...); refuse write probe under privileged UID.`) before `detect_fs_type` (`UNSUPPORTED_FS_TYPES`: `nfs`, `nfs4`, `cifs`, `smbfs`, `9p`, `vboxsf`; permitting `virtiofs`/`fuse*`) and `write_probe`.
+- **Supabase/PG17 Operational Interface (`docs/book/src/reference/supabase-validation.md`, `tests/supabase_service.rs`)**: Documents `direct :5432`, `Supavisor session pooler :5432`, and `Supavisor transaction pooler :6543` (`PGRST_DB_PREPARED_STATEMENTS=false`, transaction-local `set_config(..., true)`), plus `DECAPOD_NATIVE_PROJECT_FIXTURE` (`local_native_managed_project_contract` / `local_native_managed_project_revocation` updated for `#1896` seat-revocation statuses) and fail-closed `MANAGED_CLI_FIXTURE_UNAVAILABLE` hosted gating.
+
 ## `#1630` Storage contract manifest, SQLite trigger names & benchmark report schema (`src/decapod/core/storage_contracts.rs`, `src/decapod/core/houseboat.rs`, `docs/datastore-v2/`)
 
 - **Rust & JSON contract surface (`core::storage_contracts`)**: Exports `FieldContractSpec`, `FIELD_CONTRACTS`, `field_contract_table()`, `postgres_check_constraint_sql(&FieldContractSpec)`, and `ensure_sqlite_write_boundary_triggers(&Connection)`; `contract_manifest()` adds `field_table` and `propodus_abi_v1_reconciliation`, synchronized with `docs/datastore-v2/logical_contract_v1.json` (`release: "0.169.1"`).
 - **SQLite write-boundary trigger & proxy surface**: Installs idempotent triggers `trg_decapod_tasks_ins_contract`, `trg_decapod_tasks_upd_contract`, `trg_decapod_task_verification_ins_contract`, `trg_decapod_task_verification_upd_contract`, `trg_decapod_events_ins_contract`, and `trg_decapod_events_upd_contract` via `SELECT`-only schema inspection (`pragma_table_info(?1)` + `sqlite_schema`) and `storage_owner::permitted_create_trigger`, rejecting NUL (`0x00`) or over-limit UTF-8 writes with `STORAGE_CONTRACT_VIOLATION` while allowing unrelated-column updates on legacy oversized rows.
 - **`StorageCompactionBenchmarkReport` additive metrics (`decapod houseboat storage-benchmark`)**: Adds `bytes_per_task_before`, `bytes_per_task_after_reclaim`, `p99_op_micros`, `cpu_user_micros`, `cpu_sys_micros`, `max_rss_bytes`, `components_stored`, `component_refs_stored`, `v1_uncompacted_baseline_bytes`, and `v1_to_v2_savings_bytes`; machine-readable `v0.169.1` suite stored at `docs/datastore-v2/dogfood-compaction-v0.169.1.json` and summarized in `docs/datastore-v2/compaction-benchmarks-v0.169.1.md`.
 
-## Public Documentation Reading Shell and Onboarding Contracts (`#1977`, `#1978`)
+## Public Documentation Reading Shell and Onboarding Contracts (`#1977`, `#1978`, `#1995`)
 
 - **Public documentation shell & accessibility interface (`docs/book/theme/index.hbs`, `docs/book/src/custom.css`)**:
-  - Exposes single-row cross-site header navigation (`Docs`, `Proof`, `Pricing`, `Admin`, `Trust`, `Rework`, `GitHub`) using `https://decapodlabs.ai/*`, a `⌘K`/`Ctrl+K` search trigger (`#search-toggle`), `#decapod-page-toc` / `#decapod-inline-toc` heading anchors with `scroll-margin-top` clearance beneath `#menu-bar` across fragments, `#searchresults` jumps, and keyboard `:focus-visible` focus traversal, `<link rel="help" type="text/plain" href="{{ path_to_root }}llms.txt">`, local DOM-to-Markdown export (`#decapod-copy-agent-btn` / `window.__decapodBuildAgentMarkdown`), and progressive per-codeblock `.clip-button` controls emitting visible success (`"Copied"` / `"Copied Markdown"`) and failure (`"Copy unavailable"`) feedback in `aria-live="polite"` status regions without external font or analytics requests.
+  - Exposes calm single-row cross-site header navigation (`Home`, `Docs`, `Pricing`, `Writing`, `Clack`, `GitHub ↗`) using `https://decapodlabs.ai/*`, `<button type="button" class="menu-title decapod-docs-chip">` for mdBook's `book.js` scroll-to-top handler (`0` page-load JS errors), versioned `additional_css` links (`?v=20261128-docs-ia`) for cache-consistent delivery, a `⌘K`/`Ctrl+K` search trigger (`#search-toggle`), semantic vertical `<ul class="decapod-rail-list"><li><a>` lists for `#decapod-page-toc`, `#decapod-inline-toc-nav`, and `.decapod-rail-links` (with `aria-current="location"` synchronized on scroll and `hashchange` and `↗` reserved strictly for external destinations), zero `.decapod-sidebar-mobile-links` duplication in `#sidebar`, `<link rel="help" type="text/plain" href="{{ path_to_root }}llms.txt">`, local DOM-to-Markdown export (`#decapod-copy-agent-btn` / `window.__decapodBuildAgentMarkdown`), and progressive per-codeblock `.clip-button` controls emitting visible success (`"Copied"` / `"Copied Markdown"`) and failure (`"Copy unavailable"`) feedback in `aria-live="polite"` status regions without external font or analytics requests.
   - Enforces readable `>= 4.5:1` prose, link, table, button, `pre > code`, and highlight.js token contrast across all five mdBook themes (`light`, `rust`, `navy`, `coal`, `ayu`), `>= 16px` body text, and `>= 14px` UI/sidebar/TOC/table typography without horizontal overflow (`320px..1440px` plus `1.25×` enlarged text).
 - **Onboarding & boundary contracts (`docs/book/src/index.md`, `docs/book/src/quickstart.md`, `docs/book/src/configuration.md`)**:
   - Satisfies `tests/doc_alignment.rs::test_docs_landing_page_links_local_and_cloud_offerings`, avoids unqualified timing claims in `quickstart.md`, documents `cargo binstall decapod` vs `cargo install decapod --locked`, uses a short outcome-only coding-agent prompt (`Fix the failing retry-backoff test.`) paired with a visible proof summary, explains `[governance].main_merge` standing project delegation once in `configuration.md#standing-project-delegation` (preserving human PR review vs explicit opt-in merge distinction and labeling `#1981`/`#1982`/`#1983` target defaults as in-progress), preserves legacy Quickstart anchor IDs (`#1-installation-human` through `#8-checkpoints-validation-and-proof-agent-invoked`), and distinguishes exact-commit `decapod validate` gating (with stale-receipt invalidation on commit edits) from arbitrary semantic correctness.
+
+## `#1809` Hosted Cloud lease fencing & candidate proof CLI/RPC contracts (`src/decapod/core/cloud_proof.rs`, `cloud_workspace.rs`, `dactyl_todo.rs`, `todo.rs`, `cli.rs`)
+
+- **Cloud `todo` lease flags & parity matrix (`src/decapod/core/todo.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/cloud_parity_matrix.rs`)**:
+  - `decapod todo add` / `claim` / `renew` / `heartbeat` / `release` / `yield` / `handoff`: rejects `--mode shared` (`CLOUD_CLAIM_MODE_UNSUPPORTED`), out-of-range `--lease-seconds` (`CLOUD_LEASE_TTL_INVALID`, `60..=86400`), and empty `resource:` `--scope` (`CLOUD_RESOURCE_SCOPE_INVALID`); forwards valid `mode`, `lease_ttl_seconds`, and `intent_anchor` into `DactylTodoStore::claim_task_with_options_blocking` and `check_shared_resources` (`SHARED_RESOURCE_OCCUPIED` on active cross-task conflict).
+  - `cloud_parity_matrix::build_parity_matrix`: classifies `todo.lease.lifecycle` under `supported_logical_operations` and keeps `todo.claim.shared` in `unsupported_cloud_operations` (`never_falls_back_to_sqlite: true`).
+- **`decapod cloud proof` subcommands (`src/decapod/cli.rs::CloudProofCommand`, `src/decapod/lib.rs::run_cloud_proof_command`)**:
+  - `capture` (`--task`, `--artifact`, `--commit`), `verify` (`--task`, `--attestation`, `--fingerprint`, `--evidence-digest`, `--verifier-scope`, `--commit`), `admit` & `publish` (`--task`, `--attestation`, `--fingerprint`, `--accepted-commit`), `retire` (`--attestation`, `--fingerprint`, `--reason`), and `inspect` (`--attestation` / `--task`).
+- **Proof-acceptance control operations (`propodus_proof_acceptance_v1` / `_get_v1`)**:
+  - Additions: `custody_renew` (preserves `task_revision` & `fencing_generation` under active same-authority `heartbeat`), `custody_handoff` (`to_actor`, `expected_fencing_generation`, advances fence), `custody_release` (`yield_lease`, clears held resources & advances fence), and `resource_check` (`resources`, optional `exclude_task_id`).
+- **Verification scope (`tests/cloud_lease_fencing_1809.rs`, `tests/unit/core/todo_tests.rs`)**: Verified against in-process stateful `MockProofServer` (`ProofControlTransport`) and local Git fixtures; live Postgres 17 execution depends on `DecapodLabs/propodus#283`.
+
+## Opt-in A2A HTTP CLI & wire contracts (`#873`)
+
+- **CLI (`src/decapod/cli.rs::A2aCommand`, `src/decapod/lib.rs::run_a2a_command`)**:
+  - `decapod a2a serve`: Binds `127.0.0.1:0` (or explicit loopback/opt-in remote `--bind` with `--allow-remote`), reads Bearer token via `--token-stdin` / `--auth-token` / `DECAPOD_A2A_TOKEN`, prints a single readiness JSON object (`{"status":"listening","endpoint":"http://...","repository_id":"..."}`), and serves up to `--max-requests` requests against local git HEAD/base (`--dir`, `--repo-id`, `--base-sha`, `--owner-agent`, `--lease-generation`, `--receiver-agent`, `--now-epoch`).
+  - `decapod a2a send`: Submits an `A2aHandoffEnvelope` (`--input` or `--json`) over `POST /a2a/v1/handoff` with `Idempotency-Key` (`--idempotency-key` or envelope `content_sha256`), printing `A2aHandoffHttpResult` and exiting non-zero when `accepted == false`.
+- **HTTP routes & capability catalog (`src/decapod/core/interop.rs::transport:a2a`)**:
+  - `GET /.well-known/agent.json` & `GET /a2a/v1/card` return `builtin_http_agent_card` (`transport_mode: "authenticated-http-loopback"`, `http_endpoint: Some(...)`).
+  - `POST /a2a/v1/handoff` returns HTTP `200` (`accepted: true`) or `422` (`accepted: false`) with `imported_authority_granted: false` and `local_custody_modified: false`; `POST /a2a/v1/tasks/inspect` and `POST /a2a/v1/tasks/cancel` inspect or mark external handoff artifacts `Canceled` without mutating repository todo custody.
+  - `interop.rs` `transport:a2a` adds `"cli:decapod a2a serve"` and `"cli:decapod a2a send"` while keeping `VerificationState::NotRun` until observed execution.
+
+## Harness packaging CLI & compatibility matrix interfaces (`#875`)
+
+- **New CLI subcommands (`src/decapod/cli.rs::HarnessCommand`, `src/decapod/lib.rs::run_harness_integration_command`)**:
+  - `decapod integration harness status [--harness <H> | --all] [--dir <DIR>]`: Emits `Vec<HarnessStatusReport>` (`installed`, `disabled`, `version_skew`, `missing_binary`, `rollback_snapshot_available`, `status`).
+  - `decapod integration harness update [--harness <H> | --all] [--executable <PATH>] [--min-version <VER>] [--dir <DIR>]`: Fails closed on `missing_binary` or `version_skew`, snapshots existing state, and merges updated harness packages.
+  - `decapod integration harness rollback [--harness <H> | --all] [--dir <DIR>]`: Restores pre-install/pre-update config/skill/plugin bytes and deletes newly added files while preserving user settings.
+- **Matrix fields (`HarnessCompatibilityRow`)**: Adds `pinned_host_version` and `update_rollback_supported` while keeping `live_host_verified: false`.
+
+## `#1120`/`#1221`/`#1110`/`#1735` Cloud MCP, Integration & Dactyl Parity Contracts
+
+- **`decapod mcp` / `decapod a2a` / `decapod integration {harness,preview,remove,restore}` on `backend = "cloud"` (`src/decapod/lib.rs::is_cloud_file_only_command`)**: Admitted without triggering `local_storage_startup` or creating `.decapod/data/decapod.db`.
+- **`decapod_governed_mutate` Cloud boundary (`src/decapod/core/agent_interop/mcp.rs`, `src/decapod/core/cloud_parity_matrix.rs::is_cloud_unsupported_rpc_op`)**: Returns `cloud_backend_unavailable` (`isError: true`) when `McpServerConfig::cloud_backend` is true and `op` is listed in `unsupported_cloud_operations` (`store.upsert`, `store.query`, etc.).
+- **`DactylTodoStore` Neon HTTP parity (`tests/cloud_dactyl_boundary.rs::dactyl_todo_store_neon_atomic_cas_and_event_ordering_without_local_sqlite`)**: Verifies opaque `StorageContext` forwarding, concurrent `claim_task` single-winner CAS, holder-only `release_task`/`complete_task`, atomic `tasks`+`events` ordering, and zero `.decapod/data/decapod.db` fallback.
 
 ## `#1886` Cloud workspace, policy approval, and container-relay contracts (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/cloud_workspace.rs`)
 
@@ -2733,6 +2834,16 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Source-CI check IDs**: `pre-build-validate`, `selective-core-1`, `selective-core-2`, `selective-core-3`, `selective-core-status` (`Tests (core)`), `selective-cli-1`, `selective-cli-2`, `selective-cli-3`, `selective-cli-status` (`Tests (cli)`), and `selective-plugins` (`Tests (plugins)`).
 - **Configured strict preflight carrier (`.decapod/config.toml`)**: `[proof].validation_buildkite_preflights = false` and `[proof].validation_github_actions_preflights = true` with `[proof.required_profile].id = "decapod.pr-readiness.v1"` and reconciled `reviewed_sources_digest` (`#1890`).
 
+## Hardening & Security Boundary Interface Updates (#1936, #1964)
+
+- **Host Container Signer (`src/decapod/core/container_signer.rs`)**: `ContainerSignerPolicy::sign_request` enforces exact origin authority (`extract_origin_relative_path`, returning `CONTAINER_SIGNER_ORIGIN_DENIED` on suffix/port/userinfo/fragment smuggling) and exact allowlisted gateway/PostgREST paths (`/functions/v1/decapod-onboarding/cloud-{query,batch,control}`, `/rest/v1/rpc/{dactyl_query_v1,dactyl_batch_v1,propodus_proof_acceptance_v1,propodus_proof_acceptance_get_v1}`, returning `CONTAINER_SIGNER_OPERATION_DENIED` on prefix/traversal paths).
+- **LCM Index Rebuild (`src/decapod/plugins/lcm.rs`)**: `rebuild_index(store, validate)` preserves its JSON envelope (`status`, `validated_count`, `error_count`, `errors`) while guaranteeing no `originals_index` mutation when `error_count > 0` and atomic replacement otherwise.
+
+## Egress Inventory & Model Download Interface Guarantees (#1944)
+
+- **`model_assets::download_public_asset` (`src/decapod/core/model_assets.rs`)**: Rejects undeclared hosts, plaintext `http://`, `@`-userinfo, URL fragments, and invalid authority ports via `trust_egress::validate_egress_url(url, &[])` with `io::ErrorKind::Other` before filesystem writes or `/usr/bin/curl` execution.
+- **`docs/trust-and-egress-inventory.md`**: Lists all reviewed outbound `curl`/`gh` sinks (`validate.rs`, `workspace_publication.rs`, `snapshot_provider/{mod,public_buildkite}.rs`, `model_assets.rs`, `propodus.rs`, `rpc.rs`, `lib.rs`) alongside `container_signer.rs` and `derived_release_driver.rs`.
+
 <!-- decapod:codebase-contract:start -->
 
 ## Codebase Contract Snapshot
@@ -2745,21 +2856,42 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6e5c302b88cad5ca0aa3f93b697bde47c76df35bce405b7c0f82838b595c1ed2`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (286 files), `tests/` (297 files)
+- Repository signal fingerprint: `5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (290 files), `tests/` (301 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
-### Opt-in flight recorder measurements
+## Professional Defaults CLI, RPC, Config & Workunit Continuation Surfaces (`#1981`, `#1982`, `#1983`, `#1367`)
 
-`decapod trace flight-recorder compare --input <file> --measurements` emits
-`decapod.outcome-measurements.v1` with per-run terminal status, evidence
-references, captured clock and volume measurements, and explicit missing
-reasons. The default `decapod.outcome-comparison.v1` remains available for
-existing consumers. Both paths use the same pair, evidence and input
-validation. The measurement view grants no proof or publication authority.
+- **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - `decapod infer orientation [--intent <TEXT>] [--task-id <ID>] [--clarification <TEXT>...] [--affected-path <PATH>...]`: emits `OrientationPacket` with `original_request`, full `derived_duties`, `duty_summary`, and `delivery_endpoint`.
+  - `decapod govern plan init ... [--original-request <TEXT>] [--clarification <TEXT>...] [--affected-path <PATH>...] [--derive-duties]` and new `PlanCommand` subcommands: `derive-duties`, `refine-duty`, `verify-coverage`, and `advance-delivery`.
+- **RPC & Workunit readback (`src/decapod/core/rpc.rs`, `src/decapod/core/workunit.rs`)**:
+  - `context.resolve` (`GovernedPlanContext`) and `decapod govern workunit status --task-id <ID>` (`WorkUnitJournalStatus`) emit full `derived_duties` (untruncated when `>5`), `duty_summary`, `delivery_endpoint`, and `delivery_phase`.
+- **Configuration & docs (`src/decapod/cli.rs`, `docs/agent/{config-schema,repository-readiness}.md`)**:
+  - `[governance].standing_pr_merge` (`bool`, default `false`, `skip_serializing_if = "is_false"`) complements `[governance].main_merge` for accepted standing PR merge delegation; both docs explicitly reconcile default human merge authority with accepted standing opt-in delegation.
+- **Verification suite (`tests/professional_defaults_1981_1983.rs`)**:
+  - Covers terse-vs-keywordless request parity, commercial/non-code/prose proportionality, `"green tests, broken UX"` (`REQUESTED_BEHAVIOR_UNCOVERED`), vacuous checks (`VACUOUS_OR_EMPTY_CHECK`), stale `HEAD` invalidation (`STALE_DUTY_EVIDENCE`), standing PR/direct merge progression with readback-first `UnknownPendingReadback`, candidate elevation refusal (`POLICY_SELF_AUTHORIZATION_REJECTED`), and cross-agent cold `workunit` continuation (`#1367`).
 
-The source-CI metadata barrier polls pending GitHub Actions workflows and
-rechecks all exact workflow attempts using fresh state at the final boundary.
-A changed attempt, a missing required workflow or a failed final read prevents
-source suite admission.
+## Minimal Recovery Plan RPC & Compound Error Surfaces (`#2011`)
+
+- **Read-only RPC operation `recovery.plan`**: Registered in `src/decapod/core/rpc.rs` (`RecoveryPlanParams`, `is_read_only_rpc_op`), `src/decapod/core/interop.rs` (`OpMeta`, `read_only: true`, `session_required: false`), and `src/decapod/lib.rs` (`rpc_handlers::handle_recovery_plan`). Accepts either canonical `predicates` + `candidates` + `binding` or `op` + `symptoms` + optional `task_id`, populating missing `actor_id`, `repo_id`, `candidate_sha`, and `plan_revision` read-only from the active workspace.
+- **Compound refusal envelope (`compound_error_response`)**: Exported from `src/decapod/core/rpc.rs`, returning all observed `blocked_by` entries, ordered `allowed_next_ops` (omitting write/retry ops while `reconcile_uncertain_effect` is active), and `error.details.recovery_plan` conforming to schema `decapod.minimal-recovery-plan.v1` (also attached on single-symptom `derive_failure_recovery` responses for backward-compatible consumption).
+- **Typed plan fields**: `disposition` (`actionable`, `reconcile_uncertain_effect`, `human_authority_required`, `denied`, `irreducible_unknown`, `partial_only`), explicit boolean flags (`grants_authority`, `authorizes_mutation`, `human_authority_required`, `irreducible_unknown`, `denied`, `reconcile_uncertain_effect`, `recheck_before_retry`), `binding` (`binding_digest`, `invalidated_by`), `ordered_steps`, `uncovered_predicates`, `optimality_claim`, `valid_alternatives`, `rejected_or_unsupported_alternatives`, and `next_recheck_plan`.
+- **Agent documentation**: Updated `docs/agent/error-recovery.md` with the compound refusal recovery contract and guardrails.
+
+## Bounded Counterexample Producer/Consumer Interfaces (#2010)
+
+- **`core::counterexample` (`src/decapod/core/counterexample.rs`)**: Exposes `CounterexampleArtifact`, `ExpectedCounterexampleContext`, `PolicyEnforcementMode` (`Informational` | `RequiredByAcceptedPolicy`), `RunnerSigningKey::sign_artifact`, `verify_runner_signature`, `evaluate_containment_support`, `evaluate_counterexample`, `independent_consume_counterexample_json`, `run_bounded_differential_fuzz`, `run_bounded_counterexample_command`, `to_sarif_log` (offline SARIF `2.1.0`), `evaluation_to_blockers`, and `report_out_of_band_bypass`.
+- **`ValidationReport::apply_counterexample_evaluations` (`src/decapod/core/validation_runtime.rs`)**: Applies evaluated counterexamples to an existing `ValidationReport` without mutating or dropping `stage_dispositions`, returning `CounterexampleReportOutcome` (`readiness_blocked`, `preserved_proof_plan_len`, bounded `findings`, and offline `sarif`).
+
+## Shared Cloud Context, Diagnostic PR Readback, Host Measurements & Selective CI Interfaces (`#1990`, `#1991`, `#1993`, `#1996`, `#1998`, `#2001`)
+
+- **Cloud knowledge & context retrieval (`src/decapod/cli.rs`, `src/decapod/core/cloud_context.rs`, `src/decapod/plugins/knowledge.rs`)**: In Cloud repositories, `decapod data knowledge add` supports `--kind decision`, scoped relevance (`repo`, `task:<id>`, `path:<rel>`), and `--supersedes <id>`, while `show --id` reads retained history. `context.resolve`, `context.scope`, and `context.capsule.query` (both flag and `rpc --stdin`) emit `cloud_observation` (repository revision, optional task version, todo event watermark) when hosted context is reachable, or `status = "cloud_knowledge_unavailable"` with `cloud_unavailable_reason` without reading local SQLite.
+- **Cloud `todo claim` preflight (`src/decapod/core/todo.rs`, `tests/cloud_command_path.rs`)**: Rejects `--mode shared` (`CLOUD_CLAIM_MODE_UNSUPPORTED`), out-of-bounds `--lease-seconds` (`CLOUD_LEASE_TTL_INVALID`), and explicit `--intent-anchor` (`CLOUD_CLAIM_INTENT_ANCHOR_UNSUPPORTED`) before storage dispatch.
+- **PR delivery observation (`src/decapod/core/workspace_diagnostic.rs`, `src/decapod/core/workspace_publication.rs`)**: `decapod workspace diagnose --pr <number> --format json` exposes `target_pr.merge_observation`, observed merge commit, and `matches_workspace_candidate`.
+- **Whole-run host measurements (`src/decapod/core/flight_recorder/outcomes.rs`)**: `decapod trace flight-recorder compare --input <file> --measurements` emits `decapod.outcome-measurements.v1` with per-run clocks, volume counters, evidence refs, and explicit missing reasons alongside existing `decapod.outcome-comparison.v1`.
+- **Selective CI preparation & ETag pacing (`assets/tools/integration_shards.rs`, `src/decapod/core/snapshot_provider/github_quota.rs`)**: Exposes `integration-shards prepare-selective --output <DIR>` and `run-selective --artifact <DIR> --targets <CSV>`, plus ETag/304 conditional caching in `OfficialCli`.
+
+- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)

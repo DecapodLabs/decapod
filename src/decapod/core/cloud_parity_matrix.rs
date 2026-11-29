@@ -222,7 +222,7 @@ pub fn build_parity_matrix() -> CloudParityMatrix {
             local_carrier: "Dactyl SQLite transaction + `authoring_bindings`".to_string(),
             cloud_carrier: "Dactyl `/rest/v1/rpc/dactyl_batch_v1` CAS update + `task.claim` event".to_string(),
             local_semantics: "Single-winner exclusive claim checks open/unassigned state, increments version, and emits `task.claim`.".to_string(),
-            cloud_semantics: "Single-winner CAS update (`WHERE status IN ('open','pending') AND (assigned_to = '' OR assigned_to IS NULL)`), increments `version`, emits ordered `task.claim` event and local lease custody fence.".to_string(),
+            cloud_semantics: "Single-winner CAS update (`WHERE status IN ('open','pending') AND (assigned_to = '' OR assigned_to IS NULL)`) increments `version` and emits an ordered `task.claim` event. Workspace custody has a separate hosted contract.".to_string(),
             shared_invariants: vec![
                 "INV-ATOMIC-TASK-EVENT".to_string(),
                 "INV-SINGLE-WINNER-CAS".to_string(),
@@ -328,6 +328,33 @@ pub fn build_parity_matrix() -> CloudParityMatrix {
             ],
         },
         ParityOperationEntry {
+            operation_id: "context.repository_snapshot".to_string(),
+            domain: ParityDomain::BackendIsolationAndPlacement,
+            support_class: ParitySupportClass::SupportedCloudBoundary,
+            local_carrier: "Local advisory knowledge projection, typed federation, and Git-owned context".to_string(),
+            cloud_carrier: "Device-bound Dactyl repository context profile".to_string(),
+            local_semantics: "Local context resolves eligible knowledge from the selected repository's SQLite store.".to_string(),
+            cloud_semantics: "One hosted statement observes current knowledge and decisions, an optional task revision, and the todo event watermark. Bundle refresh compares this observation and independently bound Git policy and specs.".to_string(),
+            shared_invariants: vec!["INV-NO-SILENT-FALLBACK".to_string()],
+            failure_mode_on_denial_or_offline: "Returns explicit cloud knowledge unavailability and preserves usable file-backed context.".to_string(),
+            proof_refs: vec![
+                "src/decapod/core/cloud_context.rs".to_string(),
+                "docs/datastore-v2/cloud-parity-and-boundaries.md".to_string(),
+            ],
+        },
+        ParityOperationEntry {
+            operation_id: "knowledge.repository_revision".to_string(),
+            domain: ParityDomain::BackendIsolationAndPlacement,
+            support_class: ParitySupportClass::SupportedCloudBoundary,
+            local_carrier: "SQLite knowledge records and replacement edges".to_string(),
+            cloud_carrier: "Immutable repository context revisions through Dactyl".to_string(),
+            local_semantics: "Local knowledge and decisions retain their existing independent lifecycles.".to_string(),
+            cloud_semantics: "Append immutable repository guidance and replace a current predecessor once. Provenance includes the authenticated writer and server time. Historic rows remain available by ID.".to_string(),
+            shared_invariants: vec!["INV-NO-SILENT-FALLBACK".to_string(), "INV-IDEMPOTENT-REPLAY-BOUND".to_string()],
+            failure_mode_on_denial_or_offline: "Current authorization gates reads and writes. A stale predecessor conflicts. An uncertain write reconciles by original immutable ID and exact request.".to_string(),
+            proof_refs: vec!["src/decapod/core/cloud_context.rs".to_string()],
+        },
+        ParityOperationEntry {
             operation_id: "backend.isolation.no_local_sqlite".to_string(),
             domain: ParityDomain::BackendIsolationAndPlacement,
             support_class: ParitySupportClass::SupportedCloudBoundary,
@@ -345,23 +372,35 @@ pub fn build_parity_matrix() -> CloudParityMatrix {
                 "tests/cloud_tenancy_parity_1895.rs".to_string(),
             ],
         },
+        ParityOperationEntry {
+            operation_id: "todo.lease.lifecycle".to_string(),
+            domain: ParityDomain::CustodyAndLeases,
+            support_class: ParitySupportClass::SupportedLogicalParity,
+            local_carrier: "`.decapod/data/todo.db` lease columns + monotonic `lease_generation` + `authoring_bindings`".to_string(),
+            cloud_carrier: "Propodus `propodus_proof_acceptance_v1` (`custody_bind`/`custody_renew`/`custody_handoff`/`custody_release`) + `proof_task_fences`".to_string(),
+            local_semantics: "Enforces exclusive claims, same-generation heartbeat renewal, generation-advancing handoff/release, and cross-task `resource:<name>` locks.".to_string(),
+            cloud_semantics: "Uses server-authoritative time, principal/account identity, `task_revision`, `fencing_generation`, and cross-task `resource:<name>` exclusion without SQLite fallback.".to_string(),
+            shared_invariants: vec![
+                "INV-FENCING-MONOTONIC".to_string(),
+                "INV-ATOMIC-TASK-EVENT".to_string(),
+                "INV-NO-SILENT-FALLBACK".to_string(),
+            ],
+            failure_mode_on_denial_or_offline: "Stale fence, non-holder, or expired lease fails closed (`403`/`409`) without local SQLite fallback; `outcome_unknown` reconciles via `get_operation`.".to_string(),
+            proof_refs: vec![
+                "src/decapod/core/cloud_proof.rs".to_string(),
+                "src/decapod/core/cloud_workspace.rs".to_string(),
+                "tests/cloud_tenancy_parity_1895.rs".to_string(),
+            ],
+        },
     ];
 
     let unsupported_cloud_operations = vec![
         UnsupportedCloudOperation {
-            operation_id: "todo.lease.renew".to_string(),
-            domain: ParityDomain::CustodyAndLeases,
-            local_supported: true,
-            cloud_behavior: "Fails closed immediately with `CLOUD_LEASE_RENEW_UNSUPPORTED`; hosted task contract has no authoritative lease renewal op.".to_string(),
-            reason_code: "CLOUD_LEASE_RENEW_UNSUPPORTED".to_string(),
-            never_falls_back_to_sqlite: true,
-        },
-        UnsupportedCloudOperation {
             operation_id: "todo.claim.shared".to_string(),
             domain: ParityDomain::AuthorizationScopedTransitions,
             local_supported: true,
-            cloud_behavior: "Fails closed (`governance.allow_basic_shared_claims` is local-only); Cloud-backed claims do not use cooperative local shared-claim opt-in.".to_string(),
-            reason_code: "CLOUD_UNSUPPORTED_OPERATION".to_string(),
+            cloud_behavior: "Fails closed immediately with `CLOUD_CLAIM_MODE_UNSUPPORTED` (`governance.allow_basic_shared_claims` is local-only); Cloud-backed claims do not silently downgrade `--mode shared`.".to_string(),
+            reason_code: "CLOUD_CLAIM_MODE_UNSUPPORTED".to_string(),
             never_falls_back_to_sqlite: true,
         },
         UnsupportedCloudOperation {
@@ -377,14 +416,6 @@ pub fn build_parity_matrix() -> CloudParityMatrix {
             domain: ParityDomain::TaskEventCasOrdering,
             local_supported: true,
             cloud_behavior: "Returns `NotImplemented` without touching `.decapod/data/decapod.db`.".to_string(),
-            reason_code: "CLOUD_UNSUPPORTED_OPERATION".to_string(),
-            never_falls_back_to_sqlite: true,
-        },
-        UnsupportedCloudOperation {
-            operation_id: "todo.handoff".to_string(),
-            domain: ParityDomain::AuthorizationScopedTransitions,
-            local_supported: true,
-            cloud_behavior: "Returns `NotImplemented` without local SQLite fallback.".to_string(),
             reason_code: "CLOUD_UNSUPPORTED_OPERATION".to_string(),
             never_falls_back_to_sqlite: true,
         },
@@ -429,10 +460,10 @@ pub fn build_parity_matrix() -> CloudParityMatrix {
             never_falls_back_to_sqlite: true,
         },
         UnsupportedCloudOperation {
-            operation_id: "knowledge.store".to_string(),
+            operation_id: "knowledge.promotion_feedback".to_string(),
             domain: ParityDomain::BackendIsolationAndPlacement,
             local_supported: true,
-            cloud_behavior: "Fails closed (`CLOUD_BACKEND_UNAVAILABLE`); knowledge store is local-only and never falls back to SQLite under `backend = \"cloud\"`.".to_string(),
+            cloud_behavior: "Fails closed (`CLOUD_BACKEND_UNAVAILABLE`); hosted context revisions do not provide Local promotion, feedback, or expiry semantics.".to_string(),
             reason_code: "CLOUD_BACKEND_UNAVAILABLE".to_string(),
             never_falls_back_to_sqlite: true,
         },
@@ -765,6 +796,16 @@ pub fn cross_check_parity_matrix(matrix: &CloudParityMatrix) -> ParityMatrixCros
     }
 }
 
+/// Return whether `op` is explicitly classified as unsupported in Cloud mode
+/// (requiring fail-closed refusal without `.decapod/data/decapod.db` fallback).
+pub fn is_cloud_unsupported_rpc_op(op: &str) -> bool {
+    let trimmed = op.trim();
+    build_parity_matrix()
+        .unsupported_cloud_operations
+        .iter()
+        .any(|entry| entry.operation_id == trimmed)
+}
+
 /// Inspect the parity matrix for `repo_root` without mutating any state,
 /// without initializing `.decapod/data/decapod.db`, and without network calls.
 pub fn inspect_cloud_parity(repo_root: &Path) -> Result<CloudParityInspectionReport, DecapodError> {
@@ -826,9 +867,16 @@ mod tests {
         assert!(check.cloud_sqlite_fallback_forbidden);
         assert!(
             first
+                .operations
+                .iter()
+                .any(|op| op.operation_id == "todo.lease.lifecycle"
+                    && op.support_class == ParitySupportClass::SupportedLogicalParity)
+        );
+        assert!(
+            first
                 .unsupported_cloud_operations
                 .iter()
-                .any(|op| op.operation_id == "todo.lease.renew")
+                .any(|op| op.operation_id == "todo.claim.shared")
         );
         assert!(
             first
@@ -843,7 +891,7 @@ mod tests {
                 .any(|op| op.operation_id == "qa.verify.commit")
         );
         for op_id in [
-            "knowledge.store",
+            "knowledge.promotion_feedback",
             "federation.store",
             "decide.store",
             "health.store",
@@ -868,7 +916,12 @@ mod tests {
                     .any(|op| op.operation_id == op_id && op.never_falls_back_to_sqlite),
                 "missing fail-closed unsupported cloud boundary entry: {op_id}"
             );
+            assert!(
+                is_cloud_unsupported_rpc_op(op_id),
+                "is_cloud_unsupported_rpc_op must match {op_id}"
+            );
         }
+        assert!(!is_cloud_unsupported_rpc_op("agent.init"));
     }
 
     #[test]

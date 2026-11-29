@@ -877,6 +877,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "consolidate-prs-1990-1991-1993-1996-1998-2001": {
+      "statement": "Consolidated master and open feature PRs #1990, #1991, #1993, #1996, #1998, and #2001 preserve Cloud SQLite isolation, shared Cloud operational context, Cloud claim option preflight, PR delivery readback, whole-run host measurements, ETag/304 pacing, pinned release tarballs, and reviewed source-CI digests.",
+      "falsifier": "Any regression in readiness_profile, snapshot_provider, flight_recorder, cloud_context, context_capsule_rpc, cloud_command_path, cloud_lease_fencing_1809, derived_replay_1936, init_config_behavior, doc_alignment, or checkpoint verification fails this claim.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --lib readiness_profile snapshot_provider flight_recorder cloud_context && cargo test --test doc_alignment --test context_capsule_rpc --test cloud_command_path --test init_config_behavior --test cloud_lease_fencing_1809 --test derived_replay_1936 --test cloud_tenancy_parity_1895"
+      ]
+    },
     "host-measurement-availability": {
       "statement": "The opt-in measurements view preserves published run status and measurement provenance and leaves unobserved historical phase timings explicit.",
       "falsifier": "A historical incomplete pair becomes matched, a partial run becomes completed, a missing timing becomes zero, or a measured timing loses its capture reference.",
@@ -923,6 +931,11 @@
       "id": "merge-accepted-storage-e10831742",
       "summary": "Preserve #1989 material and current task journal while integrating accepted storage contract merge e10831742",
       "input_digest": "sha256:6c0d839489aa03d9ac6b413f4042fc682e1f09208f779cb4107c80fe34f6caee"
+    },
+    {
+      "id": "consolidate-prs-1990-1991-1993-1996-1998-2001",
+      "summary": "Consolidate accepted master and open PRs #1990, #1991, #1993, #1996, #1998, and #2001 with refreshed living specs and verified tests",
+      "input_digest": "sha256:72c5e91d23cfa42e3cf0e73b1b8bc5de409cd2fadd89366ee4c5754ae9e9d050"
     }
   ],
   "intents": {
@@ -969,23 +982,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves the accepted storage contracts and adds opt-in observed cost and intermediate successful workflow caching. Every exact workflow is reread by the final barrier.",
-          "reviewed_code_fingerprint": "6e5c302b88cad5ca0aa3f93b697bde47c76df35bce405b7c0f82838b595c1ed2",
-          "spec_material_hash": "dd788c4fa1f34608a7243a1609168510131383e2aac668450868978e56a5743f"
+          "reason": "Document consolidated PRs #1990, #1991, #1993, #1996, #1998, #2001 architecture.",
+          "reviewed_code_fingerprint": "5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8",
+          "spec_material_hash": "1e8f56b52f00fdcd9d7017474a394036aab1b45069bb92c37abfd72c48681d5d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves the accepted storage interfaces. The new measurements view is opt-in with unchanged defaults and final provider verification semantics.",
-          "reviewed_code_fingerprint": "6e5c302b88cad5ca0aa3f93b697bde47c76df35bce405b7c0f82838b595c1ed2",
-          "spec_material_hash": "09ea9ddf5d769761697b3760fa6041872486be805d0d0c54cf4bdb0b025f464d"
+          "reason": "Document consolidated Cloud context, claim preflight, PR readback, host measurements, and selective CI interfaces.",
+          "reviewed_code_fingerprint": "5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8",
+          "spec_material_hash": "d823125c001d61acdcb91743017b2fc71f1d6e0a2c48a303bcadefa725f775cf"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The final barrier authenticates the exact accepted source plan and provider identities. The memory-only successful-path set grants no publication authority.",
-          "reviewed_code_fingerprint": "6e5c302b88cad5ca0aa3f93b697bde47c76df35bce405b7c0f82838b595c1ed2",
-          "spec_material_hash": "d983aaad7f463610b984e32220e1ee9b80fef14f1fd7c445d5092218381aa317"
+          "reason": "Document Cloud SQLite isolation, hosted context trust boundaries, PR merge observation integrity, and fresh CI barrier.",
+          "reviewed_code_fingerprint": "5443aa7fbe71bbd6381c1c110307d2efa72161fdc405803b5b461f0434f33fe8",
+          "spec_material_hash": "166147e3d9efad97dadfcda5b2ce6a21708bf590eb3b6cca9c51baff420c18bb"
         }
       ],
       "state": "APPROVED",
@@ -996,7 +1009,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795853305Z"
+      "updated_at": "1795929814Z"
     },
     "trajectory": {
       "active_boundaries": [

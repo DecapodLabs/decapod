@@ -3,8 +3,8 @@ authors = ["Decapod Contributors"]
 language = "en"
 multilingual = false
 src = "src"
-title = "Decapod — Documentation"
-description = "Documentation for Decapod, the local-first governance kernel for AI coding agents: setup, workflows, boundaries, and proof-backed completion."
+title = "Decapod Docs: Metacognition for AI Coding Agents"
+description = "Documentation for Decapod, the local-first metacognitive governance kernel for AI coding agents: bounded reflection, living specs, worktree custody, and exact-commit proof."
 
 [output.html]
 site-url = "/decapod/"
