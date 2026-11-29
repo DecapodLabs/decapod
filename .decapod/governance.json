@@ -912,6 +912,15 @@
         ".decapod/config.toml",
         "https://github.com/DecapodLabs/decapod/pull/1999"
       ]
+    },
+    {
+      "id": "accepted-a8e808207-release",
+      "summary": "Reconcile current protected master and refresh reviewed v0.170.1 release material with the task-bound orientation intact.",
+      "input_digest": "sha256:0e150c439906525db2a9beb86b05bba3800dbedb6d4a4cd4a70ab5bd792f6728",
+      "proof_refs": [
+        ".decapod/config.toml",
+        "https://github.com/DecapodLabs/decapod/actions/runs/46258641809"
+      ]
     }
   ],
   "intents": {
@@ -957,22 +966,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconfirm current orientation requirements after the accepted package release and refreshed spec fingerprint.",
-          "reviewed_code_fingerprint": "e87da748bc0278c2b6103c94dec37027defa11226a59002e9ca578da4d3e45c4",
+          "reason": "Reconfirm the authored orientation scope and reconcile current accepted qualification and release.",
+          "reviewed_code_fingerprint": "793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5",
           "spec_material_hash": "2ba67e17f433b38891a83a2e1669fd6e7ca26d072ba26d3dcc3382c9f5d5e769"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconfirm resume conflict behavior with the latest released controller and current spec fingerprint.",
-          "reviewed_code_fingerprint": "e87da748bc0278c2b6103c94dec37027defa11226a59002e9ca578da4d3e45c4",
+          "reason": "Reconfirm the conflicting resume hint contract on current accepted source.",
+          "reviewed_code_fingerprint": "793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5",
           "spec_material_hash": "725ddc5cf483d33b98a566c95a83b1f9ee7d264c0de4fb0c3b318fbb1e4b83df"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconfirm the unchanged single-task authority checks on the accepted release.",
-          "reviewed_code_fingerprint": "e87da748bc0278c2b6103c94dec37027defa11226a59002e9ca578da4d3e45c4",
+          "reason": "Reconfirm task-bound lineage restrictions and refreshed exact code fingerprint.",
+          "reviewed_code_fingerprint": "793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5",
           "spec_material_hash": "39259848a6fef54b820ab5c2776d825b082b2933057fd792bf6573c6b41fe7b4"
         }
       ],
@@ -984,13 +993,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795952539Z"
+      "updated_at": "1795993980Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:70da8e8467beba6b5a3ef3fbf5f15e39d8086def235e11f5a5f31b537dea443f",
+      "artifact_hash": "sha256:6249e6fe03f96a64f4ed50332d484b0d5f43c911e6e7e64af231ad37b18f0b52",
       "checks": [
         {
           "name": "historical-project-check-stale-workspaces",
@@ -998,6 +1007,10 @@
         },
         {
           "name": "historical-source-ci-40466a759",
+          "status": "passed"
+        },
+        {
+          "name": "historical-v170-publication-ready",
           "status": "passed"
         },
         {
@@ -1040,10 +1053,17 @@
             "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8KD03F8ZEKYV6KT7CTATS9Q": {
@@ -1103,6 +1123,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Historical candidate f61a0862d against 6fc80eae earned full publication_ready from official v0.170.0 and exact CI 46258641809. The current accepted a8e808207 release and authored orientation source are reconciled. Inventory bytes changed only in own Cargo package version. The current candidate requires fresh exact validation."
+                ],
+                "proof_refs": [
+                  "historical-v170-publication-ready"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1112,6 +1149,7 @@
       "destination": "pull request",
       "evidence": [
         "Actual CLI regression passed. Fresh draft input is retained; conflicting resumed intent is excluded when the approved task original and unamended instruction lineage agree. Duty and endpoint outputs match the baseline and the governance document is unchanged.",
+        "Historical candidate f61a0862d against 6fc80eae earned full publication_ready from official v0.170.0 and exact CI 46258641809. The current accepted a8e808207 release and authored orientation source are reconciled. Inventory bytes changed only in own Cargo package version. The current candidate requires fresh exact validation.",
         "Merged exact accepted v0.170.0 source target 6fc80eae. Inventory review found only the release version lines in Cargo.toml and Cargo.lock changed. Official v0.170.0 refreshed managed Docker and spec projections; bounded project-check later timed out at stale-workspace inspection and grants no readiness. Prior CI 46255389422 reevaluated its merge base after master moved; current source requires fresh exact configured validation.",
         "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation."
       ],
