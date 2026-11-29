@@ -881,6 +881,11 @@
       "id": "cp-v0170-gha-qualification",
       "summary": "Refresh v0.170.0 entrypoints/manifest and reconcile living specs for live GHA-only OfficialCli qualification (#1069, #1070, #1398, #1573, #1890)",
       "input_digest": "sha256:0825f5eb49230b4424a493e0088fcac56ef1552de85ffa7daba0981c2a97d113"
+    },
+    {
+      "id": "cp-v0170-gha-qualification-reviewed",
+      "summary": "Record spec reviews and plan approval for v0.170.0 GHA-only publication qualification",
+      "input_digest": "sha256:37c93321cc4774e4408b03e5e6cb42c4a897407fe9c9d37b1f0136a37874cadd"
     }
   ],
   "intents": {
@@ -908,18 +913,50 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed ARCHITECTURE.md for v0.170.0 release refresh and live GHA-only OfficialCli ETag/304 qualification; no architectural/interface/security contract changes beyond INTENT.md update",
+          "reviewed_code_fingerprint": "12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344",
+          "spec_material_hash": "48632c92ff9d0b8379296f34fc26b2dfb06bb5c29529f3053d01ce51f2478957"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed INTERFACES.md for v0.170.0 release refresh and live GHA-only OfficialCli ETag/304 qualification; no architectural/interface/security contract changes beyond INTENT.md update",
+          "reviewed_code_fingerprint": "12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344",
+          "spec_material_hash": "a939d82eb4be2524e2aa2a0a467ead8845ab309cf2fee24de7e3bc747918d56c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed SECURITY.md for v0.170.0 release refresh and live GHA-only OfficialCli ETag/304 qualification; no architectural/interface/security contract changes beyond INTENT.md update",
+          "reviewed_code_fingerprint": "12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344",
+          "spec_material_hash": "194c1bede6e327e5d905972a6dfe3c7fe523e482eab1f9cba6c1a878f1ed9cef"
+        }
+      ],
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
       "todo_ids": [
         "code_01m8kj7743bhs03f"
       ],
-      "updated_at": "1795953026Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1795953144Z"
     },
     "trajectory": {
       "active_boundaries": [
