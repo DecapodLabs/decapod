@@ -989,6 +989,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/releases/tag/v0.170.0"
       ]
+    },
+    {
+      "id": "reconcile-2028-release-01701",
+      "summary": "Reconcile contributor PR #2028 with accepted v0.170.1 and current GitHub proof inventory",
+      "input_digest": "sha256:bba7676cede7a9e014f8a0bf740014c099716d2305cf5437b82efd2212f428f9",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2028"
+      ]
     }
   ],
   "intents": {
@@ -1033,22 +1041,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing client, transport and hosted authorization boundaries own the operation.",
-          "reviewed_code_fingerprint": "33aa31772cba431256076d4dc03544c958d585210673b2c8629f0323e1c7c662",
-          "spec_material_hash": "1bd098d505058bfe5aec9fe4c3575b702361f0585214039974fab91bbdd1ee73"
+          "reviewed_code_fingerprint": "fbaaa67e105810556bb1ab83b5e4504db3f94cf10d2a82c9f389c67e79eb1b65",
+          "spec_material_hash": "2eb433a71a155d59960df6a6295f29d32b2142233e4dae1e011dd1c044befd9a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The contributor route activates verified authority for the originating repository.",
-          "reviewed_code_fingerprint": "33aa31772cba431256076d4dc03544c958d585210673b2c8629f0323e1c7c662",
-          "spec_material_hash": "497fa618cdc2364f0419c8d95a5e06e56af6274cbd34edadae6eee7860d0d1c0"
+          "reviewed_code_fingerprint": "fbaaa67e105810556bb1ab83b5e4504db3f94cf10d2a82c9f389c67e79eb1b65",
+          "spec_material_hash": "593e4bb46b1a723a02028c4770627c22f149a6ca4682362117c79f7641e082d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "All grants still require verified managed identity and server admission.",
-          "reviewed_code_fingerprint": "33aa31772cba431256076d4dc03544c958d585210673b2c8629f0323e1c7c662",
-          "spec_material_hash": "423e837aa040802dd6c0e18e91007c7bff4356ccd14b7496e5f572818b7073f8"
+          "reviewed_code_fingerprint": "fbaaa67e105810556bb1ab83b5e4504db3f94cf10d2a82c9f389c67e79eb1b65",
+          "spec_material_hash": "a7c4e5ce1d466cce5bbd43fbd8a63e537df7b6db4a4497ff14a000ed14c8ee77"
         }
       ],
       "state": "APPROVED",
@@ -1059,13 +1067,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795952375Z"
+      "updated_at": "1795993790Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1b1df9e6f05e2e0b5b6354fa73f6bb2280487f8ebefa9dadbe007ddb6530b0e8",
+      "artifact_hash": "sha256:3692832276066f003c507f2ce01d0bd42651412f4ffdf377438c1fdeb008c8ae",
       "checks": [
         {
           "name": "current accepted source controls and Dactyl pin preservation",
@@ -1082,6 +1090,10 @@
         {
           "name": "prior Supabase consumer quota-denial fixture",
           "status": "failed"
+        },
+        {
+          "name": "proof_inventory_review",
+          "status": "passed"
         },
         {
           "name": "v0.170.0 release and Dactyl dependency exact inventory",
@@ -1123,10 +1135,17 @@
             "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8G19S80B6CPC1KJGFDK98Z0": {
@@ -1184,6 +1203,25 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Cargo.lock",
+                  "Cargo.toml",
+                  "MODULE.bazel.lock",
+                  ".decapod/config.toml",
+                  "Verified official v0.170.1. Compared its 114 discovered source, build and release inputs with accepted master a8e808207 and previous contributor head dea032b. Candidate differs from accepted only in the released Dactyl 0.22.0 Cargo and Bazel pin. Diff from former candidate is only Decapod package version in two Cargo files. Preserved the accepted GitHub source CI qualification and merged current living specifications."
+                ],
+                "proof_refs": [
+                  "proof_inventory_review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1194,7 +1232,8 @@
       "evidence": [
         "Merged accepted d498cdae6 without feature source conflicts. All 114 discovered input hashes checked against Git. Only the original Dactyl v0.22.0 pin and two lock inputs differ. The accepted GitHub quota changes are present and fresh configured proof is required.",
         "The official v0.170.0 native archive was verified externally; kernel inspection requires no datastore migrations. Accepted Git merge 6fc80eae changes only the Decapod version and changelog. Compared and hashed all 114 candidate proof files. Preserve original contributor/Dactyl code, lock and required checks.",
-        "The previous independent receipt authenticated 49 real stages on d498cdae6 and is historical. Main advanced to 2f3ee677. Preserve the current contribution, directly merged new modules, and all reviewed validation inputs."
+        "The previous independent receipt authenticated 49 real stages on d498cdae6 and is historical. Main advanced to 2f3ee677. Preserve the current contribution, directly merged new modules, and all reviewed validation inputs.",
+        "Verified official v0.170.1. Compared its 114 discovered source, build and release inputs with accepted master a8e808207 and previous contributor head dea032b. Candidate differs from accepted only in the released Dactyl 0.22.0 Cargo and Bazel pin. Diff from former candidate is only Decapod package version in two Cargo files. Preserved the accepted GitHub source CI qualification and merged current living specifications."
       ],
       "inspected_files": [
         "Cargo.lock",
@@ -1209,6 +1248,7 @@
         "Checkpoint and obtain exact configured source readiness",
         "Obtain exact configured source validation and open normal PR",
         "Refine plan and declare falsifiable checks",
+        "Refresh exact configured source validation and complete PR #2028 through normal review",
         "Run configured exact proof on the newly accepted target"
       ],
       "repo_scope": [
