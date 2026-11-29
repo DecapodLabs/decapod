@@ -7,6 +7,7 @@
 //! - `#1983`: Carry short outcome requests through authorized commit, push, and merge
 //! - `#1367`: Durable continuation recovery of derived duties and intended endpoint
 
+use crate::core::completion_evidence::CompletionEvidenceRecord;
 use crate::core::obligation_ledger::{
     MainMergeAuthorizationDecision, MainMergeAuthorizationInput, evaluate_main_merge_authorization,
 };
@@ -14,6 +15,9 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 pub const PROFESSIONAL_DEFAULTS_SCHEMA: &str = "decapod.professional-defaults.v1";
+pub const OUTCOME_HANDOFF_SCHEMA: &str = "decapod.outcome-handoff.v1";
+const MAX_HANDOFF_TEXT_CHARS: usize = 280;
+const MAX_HANDOFF_EVIDENCE_LINKS: usize = 32;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[serde(rename_all = "snake_case")]
@@ -141,6 +145,7 @@ pub enum DeliveryPhaseStatus {
     MergeRequested,
     UnknownPendingReadback,
     Merged,
+    ClosedUnmerged,
     StoppedMissingAuthority,
     Blocked,
     Cancelled,
@@ -1412,6 +1417,21 @@ pub fn advance_delivery_progression(
         };
     }
 
+    if input.phase_status == DeliveryPhaseStatus::ClosedUnmerged {
+        return DeliveryProgressionDecision {
+            terminal_reached: false,
+            permitted_to_advance: false,
+            requires_human_followup_prompt: false,
+            status: DeliveryPhaseStatus::ClosedUnmerged,
+            next_action: "inspect_closed_unmerged_pr_before_new_delivery".to_string(),
+            blocking_code: Some("PR_CLOSED_UNMERGED".to_string()),
+            must_query_remote_first: true,
+            reuse_operation_id: input.operation_id.clone(),
+            reuse_pr_number: input.pr_number,
+            direct_merge_decision: None,
+        };
+    }
+
     if !input.duty_coverage_ready {
         return DeliveryProgressionDecision {
             terminal_reached: false,
@@ -1641,6 +1661,653 @@ pub fn advance_delivery_progression(
             }
         }
         DeliveryEndpointKind::Cancelled => unreachable!(),
+    }
+}
+
+/// Truthful terminal or non-terminal outcome state for the concise canonical
+/// handoff summary (#1983). Every state stays explicitly distinct.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum OutcomeHandoffState {
+    VerifiedComplete,
+    PendingExternalWork,
+    BlockedAuthorityOrEnvironment,
+    FailedWork,
+    UnknownEffect,
+    Cancelled,
+    BudgetOrHostTerminated,
+}
+
+/// Freshness and authority applicability of recorded evidence against live
+/// candidate, target, and policy state. Historical receipts remain preserved
+/// even when applicability is no longer current.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum EvidenceApplicability {
+    Current,
+    StaleSource,
+    StaleTarget,
+    RevokedAuthority,
+    AbsentEvidence,
+}
+
+/// Single concise human decision request emitted only when genuine human
+/// authority or an irreducible product decision remains.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ActionableHumanRequest {
+    pub missing_decision: String,
+    pub scope: String,
+    pub completed_work_summary: String,
+    pub resumes_after: String,
+}
+
+/// Resolved evidence link backing a substantive handoff claim without copying
+/// raw transcripts or secrets.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OutcomeEvidenceLink {
+    pub claim_id: String,
+    pub status: String,
+    pub evidence_ref: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub evidence_hash: Option<String>,
+}
+
+/// Input to build the canonical read-only outcome handoff summary (#1983).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OutcomeHandoffInput {
+    pub original_request: String,
+    pub contract: ResolvedDeliveryContract,
+    pub phase_status: DeliveryPhaseStatus,
+    pub duty_coverage: DutyCoverageReport,
+    #[serde(default)]
+    pub duties: Vec<DerivedProfessionalDuty>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub completion_evidence: Option<CompletionEvidenceRecord>,
+    pub validated_candidate_commit: String,
+    pub current_candidate_commit: String,
+    pub validated_target_commit: String,
+    pub current_target_commit: String,
+    pub full_validation_passed: bool,
+    #[serde(default)]
+    pub authority_revoked: bool,
+    #[serde(default)]
+    pub budget_or_host_terminated: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pr_number: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pr_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivered_commit: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub operation_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub missing_human_decision: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub human_decision_scope: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resumes_after: Option<String>,
+}
+
+/// Concise, evidence-backed canonical outcome handoff summary (`decapod.outcome-handoff.v1`).
+/// Suitable for CLI, RPC, and downstream repository-authorized UI projections
+/// (`Propodus #288`). Never grants new authority and never leaks raw transcripts or secrets.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OutcomeHandoffSummary {
+    pub schema: String,
+    pub state: OutcomeHandoffState,
+    pub outcome_summary: String,
+    pub governing_request_summary: String,
+    pub delivery_endpoint: DeliveryEndpointKind,
+    pub delivery_phase: DeliveryPhaseStatus,
+    pub evidence_applicability: EvidenceApplicability,
+    pub historical_receipts_preserved: bool,
+    pub grants_new_authority: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blocking_code: Option<String>,
+    pub next_action: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pr_number: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pr_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivered_commit: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub operation_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub completion_evidence_hash: Option<String>,
+    #[serde(default)]
+    pub verified_evidence_links: Vec<OutcomeEvidenceLink>,
+    #[serde(default)]
+    pub unmet_duty_ids: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub actionable_human_request: Option<ActionableHumanRequest>,
+}
+
+fn token_looks_sensitive(token: &str) -> bool {
+    let trimmed = token.trim_matches(|c: char| matches!(c, '"' | '\'' | ',' | ';' | ')' | '('));
+    let lower = trimmed.to_ascii_lowercase();
+    if trimmed.starts_with("ghp_")
+        || trimmed.starts_with("github_pat_")
+        || trimmed.starts_with("gho_")
+        || trimmed.starts_with("sk-")
+        || trimmed.starts_with("eyJ")
+        || lower.starts_with("postgres://")
+        || lower.starts_with("postgresql://")
+        || lower.starts_with("mysql://")
+        || lower.starts_with("mongodb://")
+        || lower.contains("decapod_session_password")
+    {
+        return true;
+    }
+    if let Some((key, val)) = trimmed.split_once('=') {
+        let key_lower = key.to_ascii_lowercase();
+        if !val.is_empty()
+            && [
+                "token",
+                "secret",
+                "password",
+                "apikey",
+                "api_key",
+                "authorization",
+                "bearer",
+                "cookie",
+                "credential",
+            ]
+            .iter()
+            .any(|needle| key_lower.contains(needle))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// Sanitize and bound handoff text so credentials, DSNs, JWTs, and raw
+/// transcripts cannot leak into concise outcome summaries.
+pub fn sanitize_handoff_text(raw: &str) -> String {
+    let mut cleaned_tokens: Vec<String> = Vec::new();
+    let mut redact_next = false;
+    for token in raw.split_whitespace() {
+        let lower = token.to_ascii_lowercase();
+        if redact_next {
+            cleaned_tokens.push("[REDACTED]".to_string());
+            redact_next = false;
+            continue;
+        }
+        if lower == "bearer" || lower == "basic" {
+            cleaned_tokens.push(token.to_string());
+            redact_next = true;
+            continue;
+        }
+        if token_looks_sensitive(token) {
+            cleaned_tokens.push("[REDACTED]".to_string());
+        } else {
+            let safe: String = token.chars().filter(|c| !c.is_control()).collect();
+            if !safe.is_empty() {
+                cleaned_tokens.push(safe);
+            }
+        }
+    }
+    let joined = cleaned_tokens.join(" ");
+    let mut chars = joined.chars();
+    let prefix: String = chars.by_ref().take(MAX_HANDOFF_TEXT_CHARS).collect();
+    if chars.next().is_some() {
+        let mut bounded: String = prefix
+            .chars()
+            .take(MAX_HANDOFF_TEXT_CHARS.saturating_sub(3))
+            .collect();
+        bounded.push_str("...");
+        bounded
+    } else {
+        prefix
+    }
+}
+
+fn sanitize_pr_url(raw: Option<&str>) -> Option<String> {
+    let url = raw?.trim();
+    if url.is_empty() {
+        return None;
+    }
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
+    let authority = rest.split('/').next().unwrap_or("");
+    if authority.is_empty() || authority.contains('@') {
+        return None;
+    }
+    Some(sanitize_handoff_text(url))
+}
+
+fn sanitize_commit_or_op(raw: Option<&str>) -> Option<String> {
+    let value = raw?.trim();
+    if value.is_empty() || token_looks_sensitive(value) {
+        return None;
+    }
+    Some(sanitize_handoff_text(value))
+}
+
+/// Build the concise, evidence-backed canonical outcome handoff summary (#1983).
+/// Reuses recorded CompletionEvidenceRecord, duty coverage, standing delivery
+/// policy, and live candidate/target checks without granting new authority.
+pub fn build_outcome_handoff(input: &OutcomeHandoffInput) -> OutcomeHandoffSummary {
+    let historical_receipts_preserved = input.completion_evidence.is_some();
+    let completion_evidence_hash = input.completion_evidence.as_ref().and_then(|record| {
+        if record.evidence_hash.is_empty() {
+            record.computed_hash_hex().ok()
+        } else {
+            Some(record.evidence_hash.clone())
+        }
+    });
+
+    let mut verified_evidence_links = Vec::new();
+    if let Some(record) = input.completion_evidence.as_ref() {
+        for proof in record.proof_results.iter().take(MAX_HANDOFF_EVIDENCE_LINKS) {
+            verified_evidence_links.push(OutcomeEvidenceLink {
+                claim_id: sanitize_handoff_text(&proof.gate),
+                status: sanitize_handoff_text(&proof.status),
+                evidence_ref: sanitize_handoff_text(
+                    proof
+                        .artifact_ref
+                        .as_deref()
+                        .unwrap_or("completion_evidence"),
+                ),
+                evidence_hash: proof
+                    .artifact
+                    .as_ref()
+                    .map(|a| a.sha256.clone())
+                    .or_else(|| completion_evidence_hash.clone()),
+            });
+        }
+    } else {
+        for duty in input
+            .duties
+            .iter()
+            .filter(|d| d.check_executed && d.check_passed && d.evidence_ref.is_some())
+            .take(MAX_HANDOFF_EVIDENCE_LINKS)
+        {
+            verified_evidence_links.push(OutcomeEvidenceLink {
+                claim_id: sanitize_handoff_text(&duty.duty_id),
+                status: "passed".to_string(),
+                evidence_ref: sanitize_handoff_text(duty.evidence_ref.as_deref().unwrap_or("")),
+                evidence_hash: duty.subject_commit.clone(),
+            });
+        }
+    }
+
+    let (record_head_matches, record_base_matches, record_proofs_ok, record_claims_ok) =
+        if let Some(record) = input.completion_evidence.as_ref() {
+            let head_ok = input.current_candidate_commit.is_empty()
+                || record.repository.head_revision == input.current_candidate_commit;
+            let base_ok = input.current_target_commit.is_empty()
+                || record
+                    .repository
+                    .base_revision
+                    .as_deref()
+                    .is_none_or(|b| b == input.current_target_commit);
+            let proofs_ok = !record.proof_results.is_empty()
+                && record.proof_results.iter().all(|p| {
+                    matches!(
+                        p.status.to_ascii_lowercase().as_str(),
+                        "pass" | "passed" | "verified" | "ok"
+                    )
+                });
+            let claims_ok = record.unresolved_claims.is_empty();
+            (head_ok, base_ok, proofs_ok, claims_ok)
+        } else {
+            (true, true, true, true)
+        };
+
+    let evidence_applicability = if input.authority_revoked {
+        EvidenceApplicability::RevokedAuthority
+    } else if input.validated_candidate_commit != input.current_candidate_commit
+        || !record_head_matches
+    {
+        EvidenceApplicability::StaleSource
+    } else if input.validated_target_commit != input.current_target_commit || !record_base_matches {
+        EvidenceApplicability::StaleTarget
+    } else if !input.full_validation_passed && input.completion_evidence.is_none() {
+        EvidenceApplicability::AbsentEvidence
+    } else {
+        EvidenceApplicability::Current
+    };
+
+    let unmet_duty_ids: Vec<String> = input
+        .duty_coverage
+        .unmet_duties
+        .iter()
+        .take(MAX_HANDOFF_EVIDENCE_LINKS)
+        .map(|g| sanitize_handoff_text(&g.duty_id))
+        .collect();
+
+    let completed_work_summary = {
+        let pr_part = input
+            .pr_number
+            .map(|n| format!("; PR #{n} open"))
+            .unwrap_or_default();
+        sanitize_handoff_text(&format!(
+            "{} duty checks passed ({} behavior-covered){pr_part}",
+            input.duty_coverage.check_passed_count,
+            input.duty_coverage.requested_behavior_covered_count
+        ))
+    };
+
+    let governing_request_summary = sanitize_handoff_text(&input.original_request);
+    let pr_url = sanitize_pr_url(input.pr_url.as_deref());
+    let delivered_commit = sanitize_commit_or_op(input.delivered_commit.as_deref());
+    let operation_id = sanitize_commit_or_op(input.operation_id.as_deref());
+
+    let (state, outcome_summary, blocking_code, next_action, actionable_human_request) = if input
+        .contract
+        .endpoint
+        == DeliveryEndpointKind::Cancelled
+        || input.phase_status == DeliveryPhaseStatus::Cancelled
+    {
+        (
+            OutcomeHandoffState::Cancelled,
+            "Work was cancelled before terminal delivery.".to_string(),
+            Some("EXPLICIT_CANCELLATION".to_string()),
+            "none".to_string(),
+            None,
+        )
+    } else if input.budget_or_host_terminated {
+        (
+            OutcomeHandoffState::BudgetOrHostTerminated,
+            "Execution stopped due to host or budget termination before terminal delivery."
+                .to_string(),
+            Some("BUDGET_OR_HOST_TERMINATED".to_string()),
+            "inspect_persisted_state_before_resuming".to_string(),
+            None,
+        )
+    } else if input.phase_status == DeliveryPhaseStatus::UnknownPendingReadback {
+        (
+                OutcomeHandoffState::UnknownEffect,
+                "Remote delivery outcome is unknown; read back persisted operation and forge state before retrying."
+                    .to_string(),
+                Some("REMOTE_OUTCOME_UNKNOWN".to_string()),
+                "query_operation_journal_and_forge_state_before_retry".to_string(),
+                None,
+            )
+    } else if input.authority_revoked {
+        (
+                OutcomeHandoffState::BlockedAuthorityOrEnvironment,
+                "Delivery authority was revoked; historical receipts remain preserved but cannot authorize delivery."
+                    .to_string(),
+                Some("AUTHORITY_REVOKED".to_string()),
+                "restore_authority_and_revalidate".to_string(),
+                Some(ActionableHumanRequest {
+                    missing_decision: sanitize_handoff_text(
+                        input
+                            .missing_human_decision
+                            .as_deref()
+                            .unwrap_or("Restore repository or merge authority for this target"),
+                    ),
+                    scope: sanitize_handoff_text(
+                        input
+                            .human_decision_scope
+                            .as_deref()
+                            .unwrap_or(&input.contract.standing_delegation_source),
+                    ),
+                    completed_work_summary: completed_work_summary.clone(),
+                    resumes_after: sanitize_handoff_text(
+                        input
+                            .resumes_after
+                            .as_deref()
+                            .unwrap_or("Revalidate exact candidate and resume authorized delivery"),
+                    ),
+                }),
+            )
+    } else if input.phase_status == DeliveryPhaseStatus::ClosedUnmerged {
+        (
+                OutcomeHandoffState::FailedWork,
+                "Pull request closed without merging; inspect closure reason before starting new delivery."
+                    .to_string(),
+                Some("PR_CLOSED_UNMERGED".to_string()),
+                "inspect_closed_unmerged_pr_before_new_delivery".to_string(),
+                None,
+            )
+    } else if matches!(
+        evidence_applicability,
+        EvidenceApplicability::StaleSource | EvidenceApplicability::StaleTarget
+    ) {
+        (
+                OutcomeHandoffState::FailedWork,
+                "Recorded evidence is stale for the current candidate or accepted target; historical receipts are preserved."
+                    .to_string(),
+                Some("STALE_CANDIDATE_OR_TARGET_EVIDENCE".to_string()),
+                "run_decapod_validate_for_exact_candidate_and_target".to_string(),
+                None,
+            )
+    } else if !input.duty_coverage.ready {
+        (
+            OutcomeHandoffState::FailedWork,
+            format!(
+                "Outcome verification is incomplete: {} derived professional duties remain unmet.",
+                input.duty_coverage.unmet_duties.len()
+            ),
+            Some("DUTY_COVERAGE_INCOMPLETE".to_string()),
+            "repair_or_verify_unmet_professional_duties".to_string(),
+            None,
+        )
+    } else if evidence_applicability == EvidenceApplicability::AbsentEvidence
+        || !input.full_validation_passed
+    {
+        (
+                OutcomeHandoffState::FailedWork,
+                "Full validation evidence for the current candidate and accepted target is absent or failed."
+                    .to_string(),
+                Some("VALIDATION_EVIDENCE_ABSENT_OR_FAILED".to_string()),
+                "run_decapod_validate_for_exact_candidate_and_target".to_string(),
+                None,
+            )
+    } else if !record_proofs_ok || !record_claims_ok {
+        (
+            OutcomeHandoffState::FailedWork,
+            "Completion evidence record has failed proofs or unresolved claims.".to_string(),
+            Some("COMPLETION_EVIDENCE_UNRESOLVED".to_string()),
+            "resolve_claims_and_reverify_completion_evidence".to_string(),
+            None,
+        )
+    } else if input.phase_status == DeliveryPhaseStatus::Blocked {
+        let human_req =
+            input
+                .missing_human_decision
+                .as_deref()
+                .map(|decision| ActionableHumanRequest {
+                    missing_decision: sanitize_handoff_text(decision),
+                    scope: sanitize_handoff_text(
+                        input
+                            .human_decision_scope
+                            .as_deref()
+                            .unwrap_or(&input.contract.standing_delegation_source),
+                    ),
+                    completed_work_summary: completed_work_summary.clone(),
+                    resumes_after: sanitize_handoff_text(
+                        input
+                            .resumes_after
+                            .as_deref()
+                            .unwrap_or("Resume delivery after resolving blocker"),
+                    ),
+                });
+        (
+            OutcomeHandoffState::BlockedAuthorityOrEnvironment,
+            "Delivery is blocked on missing authority or external environment prerequisites."
+                .to_string(),
+            Some("DELIVERY_BLOCKED".to_string()),
+            "resolve_delivery_blocker".to_string(),
+            human_req,
+        )
+    } else if input.phase_status == DeliveryPhaseStatus::StoppedMissingAuthority
+        || (input.contract.endpoint == DeliveryEndpointKind::PullRequest
+            && input.pr_number.is_some()
+            && !matches!(
+                input.phase_status,
+                DeliveryPhaseStatus::Merged
+                    | DeliveryPhaseStatus::QueuedForMerge
+                    | DeliveryPhaseStatus::MergeRequested
+            ))
+        || (matches!(
+            input.contract.endpoint,
+            DeliveryEndpointKind::CommitOnly | DeliveryEndpointKind::PushOnly
+        ) && input.phase_status == DeliveryPhaseStatus::Pushed)
+    {
+        let default_decision = if input.contract.candidate_attempted_elevation {
+            "Accept standing merge policy on the target base or merge the validated PR manually"
+        } else if let Some(pr) = input.pr_number {
+            return OutcomeHandoffSummary {
+                schema: OUTCOME_HANDOFF_SCHEMA.to_string(),
+                state: OutcomeHandoffState::BlockedAuthorityOrEnvironment,
+                outcome_summary: sanitize_handoff_text(&format!(
+                    "Validated candidate is ready on PR #{pr}; merge authority remains with the human reviewer."
+                )),
+                governing_request_summary,
+                delivery_endpoint: input.contract.endpoint,
+                delivery_phase: input.phase_status,
+                evidence_applicability,
+                historical_receipts_preserved,
+                grants_new_authority: false,
+                blocking_code: Some("MERGE_DELEGATION_NOT_GRANTED".to_string()),
+                next_action: "await_human_pr_merge_approval".to_string(),
+                pr_number: input.pr_number,
+                pr_url,
+                delivered_commit,
+                operation_id,
+                completion_evidence_hash,
+                verified_evidence_links,
+                unmet_duty_ids,
+                actionable_human_request: Some(ActionableHumanRequest {
+                    missing_decision: sanitize_handoff_text(
+                        input
+                            .missing_human_decision
+                            .as_deref()
+                            .unwrap_or(&format!("Review and merge PR #{pr}")),
+                    ),
+                    scope: sanitize_handoff_text(
+                        input
+                            .human_decision_scope
+                            .as_deref()
+                            .unwrap_or(&input.contract.standing_delegation_source),
+                    ),
+                    completed_work_summary,
+                    resumes_after: sanitize_handoff_text(
+                        input
+                            .resumes_after
+                            .as_deref()
+                            .unwrap_or("Target branch receives validated PR commit upon merge"),
+                    ),
+                }),
+            };
+        } else {
+            "Grant merge authority on accepted target policy or review and merge the branch"
+        };
+        let code = if input.contract.candidate_attempted_elevation {
+            "POLICY_SELF_AUTHORIZATION_REJECTED"
+        } else {
+            "MAIN_MERGE_AUTHORITY_MISSING"
+        };
+        (
+            OutcomeHandoffState::BlockedAuthorityOrEnvironment,
+            "Validated candidate stopped cleanly at the standing authority boundary.".to_string(),
+            Some(code.to_string()),
+            "await_accepted_merge_authority".to_string(),
+            Some(ActionableHumanRequest {
+                missing_decision: sanitize_handoff_text(
+                    input
+                        .missing_human_decision
+                        .as_deref()
+                        .unwrap_or(default_decision),
+                ),
+                scope: sanitize_handoff_text(
+                    input
+                        .human_decision_scope
+                        .as_deref()
+                        .unwrap_or(&input.contract.standing_delegation_source),
+                ),
+                completed_work_summary: completed_work_summary.clone(),
+                resumes_after: sanitize_handoff_text(
+                    input
+                        .resumes_after
+                        .as_deref()
+                        .unwrap_or("Advance delivery to accepted target branch"),
+                ),
+            }),
+        )
+    } else if matches!(
+        input.phase_status,
+        DeliveryPhaseStatus::QueuedForMerge | DeliveryPhaseStatus::MergeRequested
+    ) || (input.contract.endpoint == DeliveryEndpointKind::PullRequestThenMerge
+        && input.phase_status == DeliveryPhaseStatus::PrOpened)
+    {
+        (
+            OutcomeHandoffState::PendingExternalWork,
+            "Validated candidate is waiting on external PR checks or merge queue completion."
+                .to_string(),
+            None,
+            "observe_external_checks_or_merge_completion".to_string(),
+            None,
+        )
+    } else if input.phase_status == DeliveryPhaseStatus::Merged
+        || (input.contract.endpoint == DeliveryEndpointKind::AnalysisOnly
+            && input.phase_status == DeliveryPhaseStatus::Validated)
+        || (input.contract.endpoint == DeliveryEndpointKind::DraftOnly
+            && input.phase_status == DeliveryPhaseStatus::PrOpened
+            && input.pr_number.is_some())
+    {
+        let summary = match input.contract.endpoint {
+                DeliveryEndpointKind::AnalysisOnly => {
+                    "Analysis completed and verified against current source without repository mutation."
+                        .to_string()
+                }
+                DeliveryEndpointKind::DraftOnly => format!(
+                    "Draft PR #{} created and verified against current candidate and target.",
+                    input.pr_number.unwrap_or(0)
+                ),
+                _ => {
+                    let ref_note = delivered_commit
+                        .as_deref()
+                        .map(|c| format!(" at commit {c}"))
+                        .or_else(|| input.pr_number.map(|n| format!(" via PR #{n}")))
+                        .unwrap_or_default();
+                    format!("Verified outcome delivered and observed merged{ref_note}.")
+                }
+            };
+        (
+            OutcomeHandoffState::VerifiedComplete,
+            summary,
+            None,
+            "none".to_string(),
+            None,
+        )
+    } else {
+        (
+            OutcomeHandoffState::PendingExternalWork,
+            "Validated work is ready to advance to its standing authorized delivery endpoint."
+                .to_string(),
+            None,
+            "advance_authorized_delivery_endpoint".to_string(),
+            None,
+        )
+    };
+
+    OutcomeHandoffSummary {
+        schema: OUTCOME_HANDOFF_SCHEMA.to_string(),
+        state,
+        outcome_summary: sanitize_handoff_text(&outcome_summary),
+        governing_request_summary,
+        delivery_endpoint: input.contract.endpoint,
+        delivery_phase: input.phase_status,
+        evidence_applicability,
+        historical_receipts_preserved,
+        grants_new_authority: false,
+        blocking_code,
+        next_action,
+        pr_number: input.pr_number,
+        pr_url,
+        delivered_commit,
+        operation_id,
+        completion_evidence_hash,
+        verified_evidence_links,
+        unmet_duty_ids,
+        actionable_human_request,
     }
 }
 
@@ -1900,5 +2567,148 @@ mod tests {
         assert!(unknown.must_query_remote_first);
         assert_eq!(unknown.reuse_operation_id.as_deref(), Some("op-99"));
         assert_eq!(unknown.reuse_pr_number, Some(99));
+    }
+
+    #[test]
+    fn unit_1983_closed_unmerged_and_canonical_outcome_handoff_states() {
+        let pr_del = resolve_delivery_endpoint(&DeliveryResolutionInput {
+            governing_request: "roll the dice on the agy tui ux".to_string(),
+            ..base_policy(false, false, true, true)
+        });
+        let closed = advance_delivery_progression(&DeliveryProgressionInput {
+            contract: pr_del.clone(),
+            phase_status: DeliveryPhaseStatus::ClosedUnmerged,
+            duty_coverage_ready: true,
+            main_merge_input: MainMergeAuthorizationInput {
+                accepted_base_main_merge: false,
+                candidate_main_merge: false,
+                validated_candidate_commit: "c1".to_string(),
+                current_candidate_commit: "c1".to_string(),
+                validated_target_commit: "t1".to_string(),
+                current_target_commit: "t1".to_string(),
+                full_validation_passed: true,
+            },
+            pr_number: Some(42),
+            pr_checks_green: true,
+            pr_reviews_satisfied: true,
+            operation_id: Some("op-42".to_string()),
+            forge_merge_observed: Some(false),
+        });
+        assert!(!closed.terminal_reached);
+        assert!(!closed.permitted_to_advance);
+        assert_eq!(closed.status, DeliveryPhaseStatus::ClosedUnmerged);
+        assert_eq!(closed.blocking_code.as_deref(), Some("PR_CLOSED_UNMERGED"));
+        assert!(closed.must_query_remote_first);
+
+        let ok_cov = DutyCoverageReport {
+            ready: true,
+            represented_in_plan_count: 6,
+            check_executed_count: 6,
+            check_passed_count: 6,
+            requested_behavior_covered_count: 6,
+            unmet_duties: vec![],
+        };
+
+        // Verified complete with secret redaction on raw request text and zero authority grant.
+        let verified = build_outcome_handoff(&OutcomeHandoffInput {
+            original_request: "roll the dice ghp_secret1234567890 Bearer eyJtoken.val DECAPOD_SESSION_PASSWORD=leak"
+                .to_string(),
+            contract: pr_del.clone(),
+            phase_status: DeliveryPhaseStatus::Merged,
+            duty_coverage: ok_cov.clone(),
+            duties: vec![],
+            completion_evidence: None,
+            validated_candidate_commit: "c1".to_string(),
+            current_candidate_commit: "c1".to_string(),
+            validated_target_commit: "t1".to_string(),
+            current_target_commit: "t1".to_string(),
+            full_validation_passed: true,
+            authority_revoked: false,
+            budget_or_host_terminated: false,
+            pr_number: Some(42),
+            pr_url: Some("https://github.com/DecapodLabs/decapod/pull/42".to_string()),
+            delivered_commit: Some("c1".to_string()),
+            operation_id: Some("op-42".to_string()),
+            missing_human_decision: None,
+            human_decision_scope: None,
+            resumes_after: None,
+        });
+        assert_eq!(verified.schema, OUTCOME_HANDOFF_SCHEMA);
+        assert_eq!(verified.state, OutcomeHandoffState::VerifiedComplete);
+        assert!(!verified.grants_new_authority);
+        assert!(verified.actionable_human_request.is_none());
+        assert!(!verified.governing_request_summary.contains("ghp_secret"));
+        assert!(!verified.governing_request_summary.contains("eyJtoken"));
+        assert!(!verified.governing_request_summary.contains("leak"));
+
+        // Stale candidate commit downgrades to FailedWork with StaleSource applicability.
+        let stale = build_outcome_handoff(&OutcomeHandoffInput {
+            original_request: "roll the dice".to_string(),
+            contract: pr_del.clone(),
+            phase_status: DeliveryPhaseStatus::Merged,
+            duty_coverage: ok_cov.clone(),
+            duties: vec![],
+            completion_evidence: None,
+            validated_candidate_commit: "c1".to_string(),
+            current_candidate_commit: "c2".to_string(),
+            validated_target_commit: "t1".to_string(),
+            current_target_commit: "t1".to_string(),
+            full_validation_passed: true,
+            authority_revoked: false,
+            budget_or_host_terminated: false,
+            pr_number: Some(42),
+            pr_url: None,
+            delivered_commit: None,
+            operation_id: None,
+            missing_human_decision: None,
+            human_decision_scope: None,
+            resumes_after: None,
+        });
+        assert_eq!(stale.state, OutcomeHandoffState::FailedWork);
+        assert_eq!(
+            stale.evidence_applicability,
+            EvidenceApplicability::StaleSource
+        );
+
+        // Missing merge delegation emits exactly one actionable human request.
+        let pr_only = resolve_delivery_endpoint(&DeliveryResolutionInput {
+            governing_request: "roll the dice".to_string(),
+            ..base_policy(false, false, true, false)
+        });
+        let human_gate = build_outcome_handoff(&OutcomeHandoffInput {
+            original_request: "roll the dice".to_string(),
+            contract: pr_only,
+            phase_status: DeliveryPhaseStatus::PrOpened,
+            duty_coverage: ok_cov,
+            duties: vec![],
+            completion_evidence: None,
+            validated_candidate_commit: "c1".to_string(),
+            current_candidate_commit: "c1".to_string(),
+            validated_target_commit: "t1".to_string(),
+            current_target_commit: "t1".to_string(),
+            full_validation_passed: true,
+            authority_revoked: false,
+            budget_or_host_terminated: false,
+            pr_number: Some(77),
+            pr_url: Some("https://user:pass@github.com/DecapodLabs/decapod/pull/77".to_string()),
+            delivered_commit: None,
+            operation_id: None,
+            missing_human_decision: None,
+            human_decision_scope: None,
+            resumes_after: None,
+        });
+        assert_eq!(
+            human_gate.state,
+            OutcomeHandoffState::BlockedAuthorityOrEnvironment
+        );
+        assert!(
+            human_gate.pr_url.is_none(),
+            "URL with embedded creds must be dropped"
+        );
+        let req = human_gate
+            .actionable_human_request
+            .expect("human merge gate must emit one actionable request");
+        assert!(req.missing_decision.contains("PR #77"));
+        assert!(!human_gate.grants_new_authority);
     }
 }

@@ -1,3 +1,9 @@
+## Canonical Outcome Handoff Projection & Closed-Unmerged PR Fail-Closed Delivery (`#1981`, `#1982`, `#1983`)
+
+- **Closed-unmerged PR delivery state (`src/decapod/core/professional_defaults.rs::DeliveryPhaseStatus::ClosedUnmerged`, `advance_delivery_progression`)**: Adds `#1996`-compatible `closed_unmerged` status and fails closed (`terminal_reached: false`, `permitted_to_advance: false`, `blocking_code: Some("PR_CLOSED_UNMERGED")`, `must_query_remote_first: true`) so a closed unmerged PR is never reported as merged or terminal.
+- **Canonical outcome handoff builder (`src/decapod/core/professional_defaults.rs::build_outcome_handoff`, `OutcomeHandoffSummary`, `sanitize_handoff_text`)**: Reuses `CompletionEvidenceRecord`, `DutyCoverageReport`, `ResolvedDeliveryContract`, and live candidate/target inspection to produce a bounded, redacted `decapod.outcome-handoff.v1` projection separating `verified_complete`, `pending_external_work`, `blocked_authority_or_environment`, `failed_work`, `unknown_effect`, `cancelled`, and `budget_or_host_terminated` while keeping `grants_new_authority: false` and preserving historical completion receipts when current source, target, or authority drifts.
+- **Read-only governance wiring (`src/decapod/plan_governance.rs::build_plan_delivery_handoff`, `src/decapod/lib.rs::command_requires_worktree`)**: Exempts `PlanCommand::DeliveryHandoff` from exclusive authoring-lease mutation gates so cold replacement actors and downstream repository-authorized consumers can read the concise evidence-backed outcome summary without mutating workspace state.
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.
@@ -2305,8 +2311,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
+- Repository signal fingerprint: `a79f99619cfa8d34aff0f9052cab147f86423213d2e955854f66dd3900ac6d31`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (302 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

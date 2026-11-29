@@ -1,3 +1,9 @@
+## `#1981`/`#1982`/`#1983` Canonical Outcome Handoff CLI & Delivery Phase Contracts (`src/decapod/cli.rs`, `src/decapod/plan_governance.rs`, `src/decapod/core/professional_defaults.rs`)
+
+- **CLI subcommand (`decapod govern plan delivery-handoff`)**: Read-only `PlanCommand::DeliveryHandoff` accepting `--task-id`, `--phase-status` (including `closed-unmerged`), `--pr-number`, `--pr-url`, `--delivered-commit`, `--operation-id`, `--validated-candidate-commit`, `--current-candidate-commit`, `--validated-target-commit`, `--current-target-commit`, `--full-validation-passed`, `--authority-revoked`, `--budget-or-host-terminated`, `--missing-human-decision`, `--human-decision-scope`, and `--resumes-after`.
+- **Projection schema (`decapod.outcome-handoff.v1`)**: Emits `OutcomeHandoffSummary` with `state` (`verified_complete`, `pending_external_work`, `blocked_authority_or_environment`, `failed_work`, `unknown_effect`, `cancelled`, `budget_or_host_terminated`), `evidence_applicability` (`current`, `stale_source`, `stale_target`, `revoked_authority`, `absent_evidence`), `historical_receipts_preserved`, `grants_new_authority: false`, bounded `verified_evidence_links`, secret-redacted text fields, and at most one `actionable_human_request` when genuine human authority remains.
+- **Verification (`tests/professional_outcome_delivery_1981_1983.rs`, `tests/professional_defaults_1981_1983.rs`)**: Actual-binary integration tests verify short-outcome derivation parity, duty evidence falsifiers, `closed-unmerged` fail-closed progression, all seven `OutcomeHandoffState` values, fresh target/source/revocation invalidation with preserved historical receipt hashes, secret redaction, unresolved-claim gating, and cold-observer read-only inspection.
+
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
@@ -2856,8 +2862,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (301 files)
+- Repository signal fingerprint: `a79f99619cfa8d34aff0f9052cab147f86423213d2e955854f66dd3900ac6d31`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (289 files), `tests/` (302 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -880,6 +880,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "claim-1981-1983-outcome-handoff": {
+      "statement": "ClosedUnmerged fail-closed PR delivery state and decapod.outcome-handoff.v1 canonical outcome handoff summary enforce fresh applicability, secret redaction, and zero new authority grant",
+      "falsifier": "Any test failure in core::professional_defaults, professional_defaults_1981_1983, or professional_outcome_delivery_1981_1983",
+      "status": "supported",
+      "proof_refs": [
+        "tests/professional_outcome_delivery_1981_1983.rs"
+      ]
+    },
     "claim:docs-nav-proof-research": {
       "statement": "Decapod mdBook theme shell exposes Proof (https://decapodlabs.ai/proof.html) and Research (https://decapodlabs.ai/research/) across header, footer, and right-rail Quick routes with zero decapodlabs.ai/writing or /pricing links and zero src/, tests/, or docs_seo.py edits.",
       "falsifier": "Any decapodlabs.ai/writing or decapodlabs.ai/pricing link appears in docs/book/ source or rendered HTML, any header/footer/rail Proof or Research link is missing, or any file under src/, tests/, or assets/ is modified.",
@@ -916,6 +924,11 @@
         "docs/book/src/index.md",
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "cp-1981-1983-outcome-handoff",
+      "summary": "Add ClosedUnmerged PR delivery phase, decapod.outcome-handoff.v1 canonical outcome handoff builder and CLI, integration tests, and living spec updates (#1981, #1982, #1983)",
+      "input_digest": "sha256:b64ec7fa2b6f21f4196d1b9660f70b433c128b539b9ef889c15aeda24ad69bbd"
     }
   ],
   "intents": {
@@ -959,22 +972,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-em-dash and no-ai-slop editorial cleanup across docs/book and tests/doc_alignment.rs on PR #2022",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
-          "spec_material_hash": "da197c0d6c4088e5b64c9fa78a53504dc68ebce4c8998e514cf8187a60600641"
+          "reason": "Documented ClosedUnmerged delivery state and decapod.outcome-handoff.v1 outcome handoff builder",
+          "reviewed_code_fingerprint": "a79f99619cfa8d34aff0f9052cab147f86423213d2e955854f66dd3900ac6d31",
+          "spec_material_hash": "1b1ddf02b44feb467b2159bcca1ffd902ae29ed306f2f8b8b0a11c1ee24dab63"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated book.toml title, index.md METACOGNITION FOR CODING AGENTS H1, ?v=20261128-noslop token, and zero em-dash contract",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
-          "spec_material_hash": "e9d1c033f56a6f884b9f642f92128cf4f1e5fb3b4ddc7b81a0df6628e976748e"
+          "reason": "Documented decapod govern plan delivery-handoff CLI and decapod.outcome-handoff.v1 schema",
+          "reviewed_code_fingerprint": "a79f99619cfa8d34aff0f9052cab147f86423213d2e955854f66dd3900ac6d31",
+          "spec_material_hash": "06065456fc8b2fa7538714d319f6cfd4db9008f1bbd20a6df3b4c7efaba25296"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Docs-only editorial cleanup under docs/book/ and doc_alignment assertion update in tests/doc_alignment.rs; zero src/, assets/tools/, auth, egress, or credential changes",
-          "reviewed_code_fingerprint": "19c9870c226b6603837d3af817f9339cb0ef972255cc06f75a8e0bb9f4b67477",
+          "reason": "Outcome handoff is read-only, secret-redacted, and sets grants_new_authority=false without widening privilege boundaries",
+          "reviewed_code_fingerprint": "a79f99619cfa8d34aff0f9052cab147f86423213d2e955854f66dd3900ac6d31",
           "spec_material_hash": "2934d605387dda3f38a903e36e324d1e57d2d07a87abe9ab4da1c6e12b210290"
         }
       ],
@@ -986,7 +999,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795921713Z"
+      "updated_at": "1795931001Z"
     },
     "trajectory": {
       "active_boundaries": [

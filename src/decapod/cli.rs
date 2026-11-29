@@ -2192,6 +2192,41 @@ pub(crate) enum PlanCommand {
         #[clap(long, default_value_t = false)]
         full_validation_passed: bool,
     },
+    /// Emit the concise, evidence-backed canonical outcome handoff summary (#1983)
+    DeliveryHandoff {
+        #[clap(long)]
+        task_id: Option<String>,
+        #[clap(long, value_enum)]
+        phase_status: Option<crate::core::professional_defaults::DeliveryPhaseStatus>,
+        #[clap(long)]
+        pr_number: Option<u64>,
+        #[clap(long)]
+        pr_url: Option<String>,
+        #[clap(long)]
+        delivered_commit: Option<String>,
+        #[clap(long)]
+        operation_id: Option<String>,
+        #[clap(long)]
+        validated_candidate_commit: Option<String>,
+        #[clap(long)]
+        current_candidate_commit: Option<String>,
+        #[clap(long)]
+        validated_target_commit: Option<String>,
+        #[clap(long)]
+        current_target_commit: Option<String>,
+        #[clap(long, default_value_t = false)]
+        full_validation_passed: bool,
+        #[clap(long, default_value_t = false)]
+        authority_revoked: bool,
+        #[clap(long, default_value_t = false)]
+        budget_or_host_terminated: bool,
+        #[clap(long)]
+        missing_human_decision: Option<String>,
+        #[clap(long)]
+        human_decision_scope: Option<String>,
+        #[clap(long)]
+        resumes_after: Option<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]

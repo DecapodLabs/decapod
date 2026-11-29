@@ -4840,7 +4840,7 @@ fn command_requires_worktree(command: &Command) -> bool {
             command:
                 GovernCommand::Policy(_)
                 | GovernCommand::Plan(PlanCli {
-                    command: PlanCommand::Status,
+                    command: PlanCommand::Status | PlanCommand::DeliveryHandoff { .. },
                 })
                 | GovernCommand::Workunit(WorkunitCli {
                     command:
@@ -11605,6 +11605,47 @@ fn run_plan_command(
                 },
             )?;
             println!("{}", serde_json::to_string_pretty(&decision).unwrap());
+        }
+        PlanCommand::DeliveryHandoff {
+            task_id,
+            phase_status,
+            pr_number,
+            pr_url,
+            delivered_commit,
+            operation_id,
+            validated_candidate_commit,
+            current_candidate_commit,
+            validated_target_commit,
+            current_target_commit,
+            full_validation_passed,
+            authority_revoked,
+            budget_or_host_terminated,
+            missing_human_decision,
+            human_decision_scope,
+            resumes_after,
+        } => {
+            let summary = plan_governance::build_plan_delivery_handoff(
+                project_root,
+                plan_governance::PlanDeliveryHandoffOptions {
+                    task_id,
+                    phase_status,
+                    pr_number,
+                    pr_url,
+                    delivered_commit,
+                    operation_id,
+                    validated_candidate_commit,
+                    current_candidate_commit,
+                    validated_target_commit,
+                    current_target_commit,
+                    full_validation_passed,
+                    authority_revoked,
+                    budget_or_host_terminated,
+                    missing_human_decision,
+                    human_decision_scope,
+                    resumes_after,
+                },
+            )?;
+            println!("{}", serde_json::to_string_pretty(&summary).unwrap());
         }
     }
 
