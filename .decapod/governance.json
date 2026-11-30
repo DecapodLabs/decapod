@@ -914,6 +914,11 @@
       "id": "ckpt-cloud-init-300-304-01701",
       "summary": "Regenerate release-bound 0.170.1 entrypoints, Dockerfile pin, and specs manifest",
       "input_digest": "sha256:6fc3f58e35daf43f643e0ac99d37537d2b32157fae3107714c3baf550dd463ff"
+    },
+    {
+      "id": "ckpt-cloud-init-300-304-dockerfile",
+      "summary": "Update managed Dockerfile pin to v0.170.1",
+      "input_digest": "sha256:174ac709b8222ec46759c25be0e324ac5692afa34c8ad88a9395f0ae59254df8"
     }
   ],
   "intents": {
@@ -955,14 +960,14 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md with 0.170.1 regenerated specs manifest and entrypoints.",
+          "reason": "Verified ARCHITECTURE.md with 0.170.1 Dockerfile pin.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "98e41dbbcc0881b5e2c31edf7339e97b823406eae9673d7034d0d234b5e6dd1d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md with 0.170.1 regenerated specs manifest and entrypoints.",
+          "reason": "Verified INTERFACES.md with 0.170.1 Dockerfile pin.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "8c8bb48b09e64dc6b3464277d4d4227d77da5c5703000370d01d62de9e1150cc"
         },
@@ -982,7 +987,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796007345Z"
+      "updated_at": "1796007642Z"
     },
     "trajectory": {
       "active_boundaries": [
