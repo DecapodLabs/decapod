@@ -7,6 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.1](https://github.com/DecapodLabs/decapod/compare/v0.171.0...v0.171.1) - 2026-11-30
+
+### Added
+
+- *(cloud)* use exact repository admission for contributors
+
+### Fixed
+
+- *(build)* lock the released Dactyl dependency for Bazel
+- *(docs)* generate the contributor Cloud contract
+- *(cloud)* use released Dactyl contributor transport
+
+### Other
+
+- Reconcile continuation after contributor admission
+- Reconcile Cloud contributor login with Decapod 0.171.0
+- Refresh the manifest after the proof inventory update
+- Refresh the proof inventory for Decapod 0.171.0
+- Refresh the managed Docker projection for continuation
+- Reconcile task-bound continuation with Decapod 0.171.0
+- Refresh the managed Docker projection for Decapod 0.170.1
+- Reconcile continuation with the accepted v0.170.1 release
+- Reconcile Cloud contributor activation with Decapod 0.170.1
+- Refresh continuation proof material for the accepted v0.170.0 release
+- Merge Decapod v0.170.0 into contributor admission
+- Reconcile task-bound continuation with current accepted source
+- Merge current accepted master into contributor admission
+- Preserve the task-bound original during continuation orientation
+- Merge accepted master into Cloud contributor admission
+- Merge accepted storage contract into contributor change
+- *(build)* audit the published Dactyl v0.22.0 crate
+- *(governance)* bind current contributor spec reviews
+- *(governance)* record current falsifiable claim
+- *(cloud)* reconcile proof inputs for Dactyl v0.22.0
+- Merge accepted Decapod v0.169.5 release
+- Merge accepted documentation and preserve contributor admission
+- *(cloud)* clarify contributor grant activation and agent continuation
+
 ## [0.171.0](https://github.com/DecapodLabs/decapod/compare/v0.170.1...v0.171.0) - 2026-11-30
 
 ### Added
