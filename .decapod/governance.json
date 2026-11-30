@@ -950,6 +950,14 @@
       "proof_refs": [
         "All discovered proof source hashes match accepted master; no workflow or adapter changed."
       ]
+    },
+    {
+      "id": "continuation-inventory-projection-01710",
+      "summary": "Regenerate the managed manifest after changing the reviewed inventory digest.",
+      "input_digest": "sha256:b3788350755c562b9048dbbccf71007e162ff9ea39348770a4662d16b5064cfb",
+      "proof_refs": [
+        "Exact source-CI log reported only config_input_hash projection drift after successful prerequisites"
+      ]
     }
   ],
   "intents": {
