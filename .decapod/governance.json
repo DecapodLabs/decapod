@@ -909,6 +909,11 @@
       "id": "ckpt-cloud-init-300-304-digest",
       "summary": "Reconcile reviewed_sources_digest for v0.170.1 and refresh specs manifest",
       "input_digest": "sha256:2cf97f6c2d333bf6227407e402088a6b15499d00a7b80d1bfa20a1a38cb896f6"
+    },
+    {
+      "id": "ckpt-cloud-init-300-304-01701",
+      "summary": "Regenerate release-bound 0.170.1 entrypoints, Dockerfile pin, and specs manifest",
+      "input_digest": "sha256:6fc3f58e35daf43f643e0ac99d37537d2b32157fae3107714c3baf550dd463ff"
     }
   ],
   "intents": {
@@ -950,21 +955,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md after v0.170.1 reviewed_sources_digest reconciliation.",
+          "reason": "Verified ARCHITECTURE.md with 0.170.1 regenerated specs manifest and entrypoints.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "98e41dbbcc0881b5e2c31edf7339e97b823406eae9673d7034d0d234b5e6dd1d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md after v0.170.1 reviewed_sources_digest reconciliation.",
+          "reason": "Verified INTERFACES.md with 0.170.1 regenerated specs manifest and entrypoints.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "8c8bb48b09e64dc6b3464277d4d4227d77da5c5703000370d01d62de9e1150cc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fail-closed security model unchanged after digest reconciliation.",
+          "reason": "Fail-closed security model preserved.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "194c1bede6e327e5d905972a6dfe3c7fe523e482eab1f9cba6c1a878f1ed9cef"
         }
@@ -977,7 +982,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796007015Z"
+      "updated_at": "1796007345Z"
     },
     "trajectory": {
       "active_boundaries": [
