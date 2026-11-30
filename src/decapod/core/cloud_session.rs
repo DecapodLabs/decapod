@@ -133,9 +133,18 @@ struct StoredRecord {
     state: SessionState,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OriginSessionRecord {
+    version: u16,
+    origin: String,
+    session: Session,
+}
+
 #[derive(Clone)]
 pub struct SessionStore {
     directory: PathBuf,
+    origin_directory: PathBuf,
     binding: Binding,
     project_root: PathBuf,
     main_root: PathBuf,
@@ -197,13 +206,95 @@ impl SessionStore {
         let directory = machine_directory
             .join("cloud-sessions")
             .join(format!("{:x}", Sha256::digest(scope)));
+        let origin_scope = serde_json::to_vec(&(RECORD_VERSION, origin))
+            .map_err(|_| invalid("cloud origin session scope could not be encoded"))?;
+        let origin_directory = machine_directory
+            .join("cloud-sessions")
+            .join(format!("origin-{:x}", Sha256::digest(origin_scope)));
         reject_repository_storage(&directory, &project_root, &main_root)?;
+        reject_repository_storage(&origin_directory, &project_root, &main_root)?;
         Ok(Self {
             directory,
+            origin_directory,
             binding,
             project_root,
             main_root,
         })
+    }
+
+    /// Read-only inspection of the repository's current saved session state
+    /// without acquiring the mutation lock or touching disk.
+    pub fn peek_state(&self) -> Result<SessionState, DecapodError> {
+        read_record(&self.directory.join("state.json"), &self.binding)
+    }
+
+    /// Load a previously saved machine-wide human session for this verified
+    /// Cloud origin. Reusing an identity session never establishes repository
+    /// authorization; the server still verifies access on every repository.
+    pub fn load_origin_session(&self) -> Result<Option<Session>, DecapodError> {
+        let path = self.origin_directory.join("session.json");
+        let file = match open_secret_file(&path, OpenOptions::new().read(true)) {
+            Ok(file) => file,
+            Err(DecapodError::IoError(error)) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(None);
+            }
+            Err(_) => return Ok(None),
+        };
+        let mut bytes = Vec::new();
+        if file.take(MAX_RECORD_BYTES + 1).read_to_end(&mut bytes).is_err()
+            || bytes.len() as u64 > MAX_RECORD_BYTES
+        {
+            return Ok(None);
+        }
+        let Ok(record) = serde_json::from_slice::<OriginSessionRecord>(&bytes) else {
+            return Ok(None);
+        };
+        if record.version != RECORD_VERSION
+            || record.origin != self.binding.origin
+            || validate_session_fields(&record.session).is_err()
+        {
+            return Ok(None);
+        }
+        Ok(Some(record.session))
+    }
+
+    /// Persist a verified human session for reuse across repositories on this
+    /// machine targeting the same verified Cloud origin.
+    pub fn save_origin_session(&self, session: &Session) -> Result<(), DecapodError> {
+        validate_session_fields(session)?;
+        reject_repository_storage(&self.origin_directory, &self.project_root, &self.main_root)?;
+        crate::core::fs_permissions::ensure_private_dir(&self.origin_directory)?;
+        check_private_directory(&self.origin_directory)?;
+        let path = self.origin_directory.join("session.json");
+        let record = OriginSessionRecord {
+            version: RECORD_VERSION,
+            origin: self.binding.origin.clone(),
+            session: session.clone(),
+        };
+        let bytes = serde_json::to_vec(&record)
+            .map_err(|_| invalid("cloud origin session record could not be encoded"))?;
+        if bytes.len() as u64 > MAX_RECORD_BYTES {
+            return Err(invalid("cloud origin session record exceeds its size bound"));
+        }
+        crate::core::atomic::write_atomic(&path, &bytes)?;
+        Ok(())
+    }
+
+    /// Clear the machine-wide origin session (either unconditionally or only if
+    /// its stored access token matches `matching_token`).
+    pub fn clear_origin_session(&self, matching_token: Option<&str>) -> Result<(), DecapodError> {
+        let path = self.origin_directory.join("session.json");
+        if let Some(target_token) = matching_token
+            && let Ok(Some(existing)) = self.load_origin_session()
+            && existing.access_token != target_token
+        {
+            return Ok(());
+        }
+        match fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(DecapodError::IoError(error)),
+        }
     }
 
     /// The stable sidecar inode stays locked across load, network mutation and

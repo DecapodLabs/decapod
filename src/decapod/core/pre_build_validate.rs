@@ -159,33 +159,46 @@ pub fn evaluate(repo_root: &Path) -> PreBuildValidateReport {
     match fs::read_to_string(&gov_path) {
         Ok(raw) => match serde_json::from_str::<Value>(&raw) {
             Ok(doc) => {
-                let mut missing = Vec::new();
-                if doc.get("claims").is_none() {
-                    missing.push("claims");
-                }
-                let sections = doc.get("sections");
-                for key in ["plan", "trajectory"] {
-                    if sections.and_then(|s| s.get(key)).is_none() {
-                        missing.push(key);
-                    }
-                }
-                if missing.is_empty() {
+                let is_fresh_baseline = doc.get("change").is_none()
+                    && crate::core::governance_document::load(repo_root)
+                        .ok()
+                        .flatten()
+                        .is_some();
+                if is_fresh_baseline {
                     push_pass(
                         &mut checks,
                         "governance_document",
-                        ".decapod/governance.json is valid and contains claims, plan, and trajectory sections".to_string(),
+                        ".decapod/governance.json is a valid initial baseline document".to_string(),
                     );
                 } else {
-                    push_fail(
-                        &mut checks,
-                        &mut failures,
-                        "governance_document",
-                        format!(
-                            ".decapod/governance.json is missing required section(s): {}",
-                            missing.join(", ")
-                        ),
-                        "Run `decapod govern artifacts inventory --repair` and populate plan/claims/trajectory",
-                    );
+                    let mut missing = Vec::new();
+                    if doc.get("claims").is_none() {
+                        missing.push("claims");
+                    }
+                    let sections = doc.get("sections");
+                    for key in ["plan", "trajectory"] {
+                        if sections.and_then(|s| s.get(key)).is_none() {
+                            missing.push(key);
+                        }
+                    }
+                    if missing.is_empty() {
+                        push_pass(
+                            &mut checks,
+                            "governance_document",
+                            ".decapod/governance.json is valid and contains claims, plan, and trajectory sections".to_string(),
+                        );
+                    } else {
+                        push_fail(
+                            &mut checks,
+                            &mut failures,
+                            "governance_document",
+                            format!(
+                                ".decapod/governance.json is missing required section(s): {}",
+                                missing.join(", ")
+                            ),
+                            "Run `decapod govern artifacts inventory --repair` and populate plan/claims/trajectory",
+                        );
+                    }
                 }
             }
             Err(err) => {
@@ -529,5 +542,38 @@ pub(crate) fn run(repo_root: &Path, format: &str) -> Result<(), DecapodError> {
             report.fail_count,
             report.failures.join("; ")
         )))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fresh_baseline_governance_document_passes_pre_build_check() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let decapod_dir = dir.path().join(".decapod");
+        std::fs::create_dir_all(&decapod_dir).expect("mkdir .decapod");
+        std::fs::write(
+            decapod_dir.join("governance.json"),
+            "{\n  \"schema_version\": \"1.0.0\",\n  \"baseline\": {}\n}\n",
+        )
+        .expect("write governance.json");
+        let report = evaluate(dir.path());
+        let gov = report
+            .checks
+            .iter()
+            .find(|c| c.id == "governance_document")
+            .expect("governance_document check");
+        assert_eq!(gov.status, "pass", "expected pass, got: {:?}", gov);
+    }
+
+    #[test]
+    fn strip_inline_markdown_cleans_readme_summary() {
+        let raw = "**The Decapod Cockpit** - a `read-only` [web app](https://example.com) for *operators*.";
+        assert_eq!(
+            crate::core::project_specs::strip_inline_markdown(raw),
+            "The Decapod Cockpit - a read-only web app for operators."
+        );
     }
 }
