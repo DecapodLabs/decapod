@@ -904,6 +904,11 @@
       "id": "ckpt-cloud-init-300-304",
       "summary": "Implemented interactive Cloud init/login polling, origin session reuse, workspace cloud blocker, TUI copy polish, README Markdown stripping, and pre-build baseline pass",
       "input_digest": "sha256:460c2552659b884943b0c80f984723c35f4c6fcef1ea6e51eb7ba9af99b1fb28"
+    },
+    {
+      "id": "ckpt-cloud-init-300-304-digest",
+      "summary": "Reconcile reviewed_sources_digest for v0.170.1 and refresh specs manifest",
+      "input_digest": "sha256:2cf97f6c2d333bf6227407e402088a6b15499d00a7b80d1bfa20a1a38cb896f6"
     }
   ],
   "intents": {
@@ -945,21 +950,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented interactive Cloud sign-in walkthrough, origin-scoped machine session reuse, cloud_auth_required workspace blocker, Markdown stripping, and fresh baseline pre-build pass.",
+          "reason": "Re-verified ARCHITECTURE.md after v0.170.1 reviewed_sources_digest reconciliation.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "98e41dbbcc0881b5e2c31edf7339e97b823406eae9673d7034d0d234b5e6dd1d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented interactive init/login polling, BlockerKind::CloudAuthRequired, SessionStore origin helpers, and pre-build baseline contract.",
+          "reason": "Re-verified INTERFACES.md after v0.170.1 reviewed_sources_digest reconciliation.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "8c8bb48b09e64dc6b3464277d4d4227d77da5c5703000370d01d62de9e1150cc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Origin session reuse keeps private 0600 machine storage and never bypasses server-side per-repository authorization.",
+          "reason": "Fail-closed security model unchanged after digest reconciliation.",
           "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
           "spec_material_hash": "194c1bede6e327e5d905972a6dfe3c7fe523e482eab1f9cba6c1a878f1ed9cef"
         }
@@ -972,7 +977,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796006907Z"
+      "updated_at": "1796007015Z"
     },
     "trajectory": {
       "active_boundaries": [
