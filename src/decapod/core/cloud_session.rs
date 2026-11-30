@@ -241,7 +241,10 @@ impl SessionStore {
             Err(_) => return Ok(None),
         };
         let mut bytes = Vec::new();
-        if file.take(MAX_RECORD_BYTES + 1).read_to_end(&mut bytes).is_err()
+        if file
+            .take(MAX_RECORD_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .is_err()
             || bytes.len() as u64 > MAX_RECORD_BYTES
         {
             return Ok(None);
@@ -274,7 +277,9 @@ impl SessionStore {
         let bytes = serde_json::to_vec(&record)
             .map_err(|_| invalid("cloud origin session record could not be encoded"))?;
         if bytes.len() as u64 > MAX_RECORD_BYTES {
-            return Err(invalid("cloud origin session record exceeds its size bound"));
+            return Err(invalid(
+                "cloud origin session record exceeds its size bound",
+            ));
         }
         crate::core::atomic::write_atomic(&path, &bytes)?;
         Ok(())

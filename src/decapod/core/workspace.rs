@@ -345,9 +345,8 @@ pub fn get_workspace_status(repo_root: &Path) -> Result<WorkspaceStatus, Decapod
             message: "Decapod Cloud authentication is required before governed Cloud operations can run in this repository.".to_string(),
             resolve_hint: "Run `decapod cloud login` to sign in and confirm Decapod Cloud access for this repository.".to_string(),
         });
-        required_actions.push(
-            "Run `decapod cloud login` to authenticate Decapod Cloud access".to_string(),
-        );
+        required_actions
+            .push("Run `decapod cloud login` to authenticate Decapod Cloud access".to_string());
     }
     let credentials = resolve_workspace_credentials_report(repo_root);
 

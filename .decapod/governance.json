@@ -919,6 +919,11 @@
       "id": "ckpt-cloud-init-300-304-dockerfile",
       "summary": "Update managed Dockerfile pin to v0.170.1",
       "input_digest": "sha256:174ac709b8222ec46759c25be0e324ac5692afa34c8ad88a9395f0ae59254df8"
+    },
+    {
+      "id": "ckpt-cloud-init-300-304-fmt-tests",
+      "summary": "Apply rustfmt and update terminal_onboarding arrow navigation test for Step 1 Decapod Cloud option",
+      "input_digest": "sha256:653dc370a0c5141dd44060d2196be1f4f1c20e46778988e4b76184a878e289a6"
     }
   ],
   "intents": {
@@ -960,22 +965,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md with 0.170.1 Dockerfile pin.",
-          "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
+          "reason": "Verified ARCHITECTURE.md after formatting and cli_contracts onboarding navigation update.",
+          "reviewed_code_fingerprint": "e03f4e9ecbea14ef95625c6e917cd0ed72f90e81098d3382ff47d506ed36f5f2",
           "spec_material_hash": "98e41dbbcc0881b5e2c31edf7339e97b823406eae9673d7034d0d234b5e6dd1d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md with 0.170.1 Dockerfile pin.",
-          "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
+          "reason": "Verified INTERFACES.md after formatting and cli_contracts onboarding navigation update.",
+          "reviewed_code_fingerprint": "e03f4e9ecbea14ef95625c6e917cd0ed72f90e81098d3382ff47d506ed36f5f2",
           "spec_material_hash": "8c8bb48b09e64dc6b3464277d4d4227d77da5c5703000370d01d62de9e1150cc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Fail-closed security model preserved.",
-          "reviewed_code_fingerprint": "6c2bad696d48a4bd33f7b827b3559c545bf53dde9f58839f6e2cb57d561594f0",
+          "reviewed_code_fingerprint": "e03f4e9ecbea14ef95625c6e917cd0ed72f90e81098d3382ff47d506ed36f5f2",
           "spec_material_hash": "194c1bede6e327e5d905972a6dfe3c7fe523e482eab1f9cba6c1a878f1ed9cef"
         }
       ],
@@ -987,7 +992,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796007642Z"
+      "updated_at": "1796008732Z"
     },
     "trajectory": {
       "active_boundaries": [
