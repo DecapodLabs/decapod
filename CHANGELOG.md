@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.0](https://github.com/DecapodLabs/decapod/compare/v0.170.1...v0.171.0) - 2026-11-30
+
+### Added
+
+- *(cloud)* interactive init/login walkthrough, origin session reuse, workspace cloud blocker, and baseline pre-build (#300, #301, #303, #304)
+
+### Fixed
+
+- *(tests)* apply rustfmt and update terminal_onboarding step-1 navigation
+
+### Other
+
+- *(specs)* pin managed Dockerfile to v0.170.1
+- *(specs)* refresh 0.170.1 release-bound manifest and entrypoints
+- *(governance)* reconcile reviewed_sources_digest for v0.170.1
+
 ## [0.170.1](https://github.com/DecapodLabs/decapod/compare/v0.170.0...v0.170.1) - 2026-11-29
 
 ### Other
