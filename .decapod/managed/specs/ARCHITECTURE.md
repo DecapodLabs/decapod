@@ -2305,7 +2305,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df53411c3c9a506213be64611e30b350c2cff778986362c2c8e9cfd9d1295147`
+- Repository signal fingerprint: `9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2369,3 +2369,11 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Cloud contributor admission and interactive login
 
 The CLI uses contributor admission for the exact originating GitHub repository from a checkout with committed Cloud configuration. Explicit Cloud initialization sends the browser through administrator setup. Interactive login uses the same admission path at sign-in start and during polling.
+
+## Task-bound orientation after interruption (#1367)
+
+`run_infer_orientation` selects the recorded original before composing the
+governing request when a single-task plan is approved, executing, or done,
+the current instruction readiness passes, and the recorded original agrees
+with the unamended lineage at its reported instruction revision. The existing
+professional duty and delivery endpoint derivation consumes that composition.

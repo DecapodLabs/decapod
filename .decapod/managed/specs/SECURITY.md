@@ -1633,7 +1633,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df53411c3c9a506213be64611e30b350c2cff778986362c2c8e9cfd9d1295147`
+- Repository signal fingerprint: `9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1684,3 +1684,14 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 ## Cloud contributor admission and interactive login
 
 Contributor sign-in grants access only when the service authorizes the verified GitHub identity for the originating repository. Contributor login does not substitute administrator setup, account listing, or checkout for that grant.
+
+## Recorded request scope during continuation (#1367)
+
+Orientation checks the plan binding and revision agreement before using a
+recorded original. The existing `instruction_lineage_for_plan` returns
+lineage for a member of the plan, so precedence requires a single task.
+`InstructionLineage` records provenance and revision history. Admission
+of an effective amendment requires independent authority. Plans with
+instruction revisions continue through existing composition and
+reconciliation. This read carries the authority limits of the underlying
+plan and lineage.

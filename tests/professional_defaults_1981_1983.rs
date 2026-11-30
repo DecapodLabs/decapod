@@ -176,6 +176,90 @@ fn setup_repo_with_worktree(
 }
 
 #[test]
+fn issue_1367_bound_original_rejects_conflicting_resume_intent() {
+    let original = "Repair keyboard navigation in the terminal onboarding flow";
+    let conflicting = "Analysis only: investigate invoice history";
+    let (_dir, xdg, _root, worktree, task, password) =
+        setup_repo_with_worktree(None, true, original, None);
+    run_json(
+        xdg.path(),
+        &worktree,
+        &[
+            "govern",
+            "plan",
+            "init",
+            "--title",
+            original,
+            "--intent",
+            original,
+            "--todo-id",
+            &task,
+            "--derive-duties",
+            "--original-request",
+            original,
+        ],
+        "agent-main",
+        Some(&password),
+    );
+    let orient = |intent| {
+        run_json(
+            xdg.path(),
+            &worktree,
+            &[
+                "infer",
+                "orientation",
+                "--task-id",
+                &task,
+                "--intent",
+                intent,
+                "--format",
+                "json",
+            ],
+            "agent-main",
+            Some(&password),
+        )
+    };
+    assert!(
+        orient(conflicting)["user_goal"]
+            .as_str()
+            .unwrap()
+            .contains(conflicting),
+        "draft plans preserve fresh input"
+    );
+    run_json(
+        xdg.path(),
+        &worktree,
+        &["govern", "plan", "approve"],
+        "agent-main",
+        Some(&password),
+    );
+
+    let baseline = orient(original);
+    assert_eq!(
+        baseline["governed_plan"]["instruction_lineage"]["original_intent"],
+        original
+    );
+    let governance = worktree.join(".decapod/governance.json");
+    let before = fs::read(&governance).unwrap();
+    let resumed = orient(conflicting);
+    assert_eq!(resumed["user_goal"], original);
+    assert_eq!(resumed["original_request"], original);
+    assert_eq!(resumed["derived_duties"], baseline["derived_duties"]);
+    assert_eq!(resumed["delivery_endpoint"], baseline["delivery_endpoint"]);
+    assert!(
+        resumed["known_unknowns"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|note| note
+                .as_str()
+                .unwrap_or("")
+                .contains("conflicts with the task's approved original request"))
+    );
+    assert_eq!(fs::read(governance).unwrap(), before);
+}
+
+#[test]
 fn issue_1981_terse_request_parity_and_lossless_request_preservation() {
     let (_d1, xdg1, _root1, wt1, task1, pw1) = setup_repo_with_worktree(
         None,

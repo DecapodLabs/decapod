@@ -19384,19 +19384,54 @@ fn run_infer_orientation(
         }
     }
 
+    let plan = &packet.governed_plan;
+    // The lineage reader checks membership in the plan, so a multi-task
+    // plan alone cannot identify which task owns this instruction history.
+    let accepted_original = plan.original_request.as_deref().filter(|original| {
+        !original.trim().is_empty()
+            && plan.task_binding == "bound"
+            && plan.todo_ids.len() == 1
+            && matches!(
+                plan.state.as_deref(),
+                Some("APPROVED" | "EXECUTING" | "DONE")
+            )
+            && plan.instruction_lineage.as_ref().is_some_and(|lineage| {
+                lineage.revisions.is_empty()
+                    && lineage.original_intent.trim() == original.trim()
+                    && plan
+                        .instruction_readiness
+                        .as_ref()
+                        .is_some_and(|readiness| {
+                            readiness.verdict == core::validation_rules::RuleVerdict::Pass
+                                && readiness.instruction_revision.as_deref()
+                                    == Some(lineage.revision.as_str())
+                        })
+            })
+    });
+    let intent_conflict =
+        accepted_original
+            .zip(cli.intent.as_deref())
+            .is_some_and(|(original, supplied)| {
+                !supplied.trim().is_empty() && supplied.trim() != original.trim()
+            });
+    const INTENT_CONFLICT: &str = "The supplied intent conflicts with the task's approved original request. Use governed intent reconciliation to record a change.";
+    if intent_conflict {
+        packet.known_unknowns.push(INTENT_CONFLICT.to_string());
+    }
+    let governing_intent = accepted_original.or(cli.intent.as_deref());
     let mut clarifications = cli.clarifications.clone();
     if let Some(ref plan_req) = packet.governed_plan.original_request
-        && cli.intent.as_deref().is_none_or(|i| i.trim().is_empty())
+        && governing_intent.is_none_or(|i| i.trim().is_empty())
     {
         task_title = task_title.or_else(|| Some(plan_req.clone()));
     }
     let full_governing_request = core::professional_defaults::compose_governing_request(
-        cli.intent.as_deref(),
+        governing_intent,
         task_title.as_deref(),
         task_description.as_deref(),
         &clarifications,
     );
-    if cli.intent.is_some() || task_title.is_some() || task_description.is_some() {
+    if governing_intent.is_some() || task_title.is_some() || task_description.is_some() {
         packet.user_goal = full_governing_request.clone();
         packet.original_request = Some(full_governing_request.clone());
     }
@@ -19545,6 +19580,9 @@ fn run_infer_orientation(
             packet.allowed_scope, packet.forbidden_scope
         );
         println!("Proof:   {:?}", packet.proof_required);
+        if intent_conflict {
+            println!("{INTENT_CONFLICT}");
+        }
         if let Some(ref outcome) = packet.reflection {
             println!(
                 "Reflection: {:?}; {} rounds remain",

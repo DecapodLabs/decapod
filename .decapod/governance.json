@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7312190817a7bdccddbb2ebe4904dd1ffe662785",
+    "accepted_commit": "d498cdae6c33afd6b0b57790a8748b79b1a15749",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -877,168 +877,118 @@
     }
   },
   "change": {
-    "id": "change_01M8G19S0EVY90E11R1HQ0SHGW",
-    "base_commit": "7312190817a7bdccddbb2ebe4904dd1ffe662785",
+    "id": "change_01M8KD039B87R4B61BDRAQACC6",
+    "base_commit": "d498cdae6c33afd6b0b57790a8748b79b1a15749",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:checked-in-cloud-uses-repository-grant": {
-      "statement": "A minimally configured Cloud checkout resolves the Git repository and asks Propodus to activate the verified identity's existing grant through released Dactyl transport.",
-      "falsifier": "A managed Cloud contributor request requires project selection or purchase before its exact repository grant is checked, or a denied grant is admitted.",
-      "status": "open",
+    "task-bound-original-1367": {
+      "statement": "Continuation orientation preserves an approved original for a single matching task when the existing unamended instruction lineage corroborates it.",
+      "falsifier": "Fresh draft input is discarded, a conflicting resume hint replaces the corroborated original, or a read changes governed state.",
+      "status": "supported",
       "proof_refs": [
-        "tests/common/cloud_managed_scenarios.rs"
-      ]
-    },
-    "contributor-repo-admission": {
-      "statement": "Ordinary Cloud requests attempt the service's exact repository contributor activation without project selection or administrator setup.",
-      "falsifier": "A denied contributor reaches the directory, Signup, another repository, or Local SQLite.",
-      "status": "open",
-      "proof_refs": [
-        "tests/common/cloud_managed_scenarios.rs"
+        "tests/professional_defaults_1981_1983.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "contributor-repo-route",
-      "summary": "Connect ordinary Cloud clones through exact contributor admission and retain administrator initialization",
-      "input_digest": "sha256:8b9cba05b786c82258a3804b2d47b919650ea188bfc5fe0fce834939515d5042",
+      "id": "task-bound-original-1367",
+      "summary": "Preserve approved task-bound original only where the existing lineage corroborates it.",
+      "input_digest": "sha256:56d9c74c1df4df7fe64d6d9cabae4f724695defaadb9ec3e247bf51b0150ab3f",
       "proof_refs": [
-        "tests/common/cloud_managed_scenarios.rs"
+        "tests/professional_defaults_1981_1983.rs"
       ]
     },
     {
-      "id": "contributor-v0-169-4",
-      "summary": "Carry reviewed release projections and report contributor refusals consistently",
-      "input_digest": "sha256:b45b4c722b97e97f10b5deacb675297cb3a790e4431db6f154bf3471f5e026c8",
+      "id": "accepted-2f3ee677-reconciliation",
+      "summary": "Reconcile the task-bound original orientation with accepted question continuity and retain historical CI separately from current validation.",
+      "input_digest": "sha256:983d6bdbcdb4be921365afaa2dffc2654413998108dc783b4d9d2d82c7934f5a",
       "proof_refs": [
-        "tests/common/cloud_managed_scenarios.rs"
+        "https://github.com/DecapodLabs/decapod/actions/runs/46252376744",
+        "tests/professional_defaults_1981_1983.rs"
       ]
     },
     {
-      "id": "contributor-guide",
-      "summary": "Document repository-scoped contributor authorization and agent-owned exact-action continuation.",
-      "input_digest": "sha256:6c2e8f5465afd7d2734fa9e720ec7cf74e1edef1d7ba711c42777514966f6717"
-    },
-    {
-      "id": "accepted-docs-integration",
-      "summary": "Preserve contributor admission and the accepted documentation revision.",
-      "input_digest": "sha256:64bd842739904ca8798ba36e119bad18d361ce15c829e8008cc90d7705f41e5d"
-    },
-    {
-      "id": "accepted-v01695-release",
-      "summary": "Integrate the accepted v0.169.5 release and refresh release-bound verification inputs.",
-      "input_digest": "sha256:fa6c2b85d224850728d95cfff3ab499fa31eac512ac39763bd7ad086199fdcf7"
-    },
-    {
-      "id": "released-dactyl022",
-      "summary": "Pin the checksum-verified Dactyl 0.22.0 transport for repository contributor admission.",
-      "input_digest": "sha256:ac623d7ebc72ad0d9a7c67dca19845ba4b36005a9d8115e6095f6bb0ed4ecfef"
-    },
-    {
-      "id": "reviewed-dactyl022-inventory",
-      "summary": "Reconcile the proof inventory after verifying that only the published Dactyl dependency inputs changed.",
-      "input_digest": "sha256:f001fd8b3c4f3d2398852e984f2e72d6a929699985b32d957e49dd68a64a5a6b"
-    },
-    {
-      "id": "contributor-generated-guidance",
-      "summary": "Regenerate contributor configuration and command guidance with the source-built candidate.",
-      "input_digest": "sha256:7bc360f0ed7811cf99747555c7a601233752f3673a49d7b92411e97b21675d54"
-    },
-    {
-      "id": "current-pr-falsifiable-claim",
-      "summary": "Preserve the exact candidate and record its current falsifiable publication claim.",
-      "input_digest": "sha256:c566a524ee471b64fd78c56f1c318f1956d654bacae7a5f37b30e2b9c4155f1f"
-    },
-    {
-      "id": "release-current-spec-review",
-      "summary": "Bind contributor admission and its generated guidance to the current reviewed contract.",
-      "input_digest": "sha256:74a030eca5ace3751ac0905ea3c822ec831efa325667df3b98e430391bc71032"
-    },
-    {
-      "id": "released-dactyl-bazel-pin",
-      "summary": "Regenerate the Bazel crate-universe lock for the verified Dactyl package and bind the current reviews.",
-      "input_digest": "sha256:69783955841eefd8ccda0f0e001af77276819a02bc36df467e27c531cdd3488c"
-    },
-    {
-      "id": "dactyl022-release-policy",
-      "summary": "Keep exact registry provenance checks and audit the checksum-verified Dactyl v0.22.0 artifact.",
-      "input_digest": "sha256:47eae05c920c40110e571d3381e6eb00a514b978ae756417f4aa7fc3437ce75e"
-    },
-    {
-      "id": "accepted-storage-integration",
-      "summary": "Preserve the contributor changes while integrating the accepted storage contract.",
-      "input_digest": "sha256:16549e74d1b1913cacaa4dbc70a2df787d54c986fdd61583f41eca6ea4b891c5"
-    },
-    {
-      "id": "integrate-current-admission-d498cdae6",
-      "summary": "Integrate accepted Decapod master while retaining exact GitHub contributor activation and released Dactyl v0.22.0",
-      "input_digest": "sha256:cc81d342d23824abc00efb918fc2f8a4d453d5b6c544ea8094de0fb9dc4c27b2",
+      "id": "accepted-6fc80eae-release",
+      "summary": "Integrate accepted v0.170.0 package release and refresh only the reviewed inventory and managed release projections.",
+      "input_digest": "sha256:65c82a4021b85cd4f8b7317f2a5996b34fda5c690c221205e4207633a116b1fe",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/46124849665/job/140931027581"
+        ".decapod/config.toml",
+        "https://github.com/DecapodLabs/decapod/pull/1999"
       ]
     },
     {
-      "id": "integrate-current-admission-2f3ee677",
-      "summary": "Merge accepted claims and question-continuity changes without altering Cloud contributor behavior or the required source controls",
-      "input_digest": "sha256:cc29368bc0d730422bd5e1be44214cb4b95a9e974877f86eff914a027510dd4e",
+      "id": "accepted-a8e808207-release",
+      "summary": "Reconcile current protected master and refresh reviewed v0.170.1 release material with the task-bound orientation intact.",
+      "input_digest": "sha256:0e150c439906525db2a9beb86b05bba3800dbedb6d4a4cd4a70ab5bd792f6728",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/46251933376"
+        ".decapod/config.toml",
+        "https://github.com/DecapodLabs/decapod/actions/runs/46258641809"
       ]
     },
     {
-      "id": "integrate-admission-release-v01700",
-      "summary": "Preserve repository contributor activation while integrating the accepted v0.170.0 release and proof inputs",
-      "input_digest": "sha256:d1b83c27c2cb7f1f5dec45e0a17f54e307bd2bcde66e80d7e9622ae015349131",
+      "id": "continuation-current-01710",
+      "summary": "Reconcile task-bound continuation with accepted Decapod 0.171.0.",
+      "input_digest": "sha256:d4459b0834d5abad7886fb89e438ff00853bc3a4b4171b997357f14a639b560d",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/releases/tag/v0.170.0"
+        "Reviewed actual source merge and preserved source-level regression"
       ]
     },
     {
-      "id": "reconcile-2028-release-01701",
-      "summary": "Reconcile contributor PR #2028 with accepted v0.170.1 and current GitHub proof inventory",
-      "input_digest": "sha256:bba7676cede7a9e014f8a0bf740014c099716d2305cf5437b82efd2212f428f9",
+      "id": "continuation-docker-01710",
+      "summary": "Checkpoint the required Docker projection generated by Decapod 0.171.0.",
+      "input_digest": "sha256:4498768aeb10859bb80fd439512fca8fe8c5fb843d6393bc736a0cc9130f84d8",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/pull/2028"
+        "Validation requested committing the synchronized managed Dockerfile"
       ]
     },
     {
-      "id": "project-docker-projection-01701",
-      "summary": "Refresh the Dockerfile projection with the evaluating Decapod v0.170.1 release",
-      "input_digest": "sha256:3535f109199237ae69afb6fa234dcb24fffd7b35a39d1095b39f9f13cff8af1a",
+      "id": "continuation-source-inventory-01710",
+      "summary": "Refresh the reviewed source inventory to match every file on accepted Decapod 0.171.0 master.",
+      "input_digest": "sha256:100faca84a086d24e53df6bc130d0a94bf1bb079356f5c444f22378c8c9f837b",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/46321894756"
+        "All discovered proof source hashes match accepted master; no workflow or adapter changed."
       ]
     },
     {
-      "id": "contributor-current-01710",
-      "summary": "Reconcile contributor admission with the accepted interactive sign-in flow and released toolchain.",
-      "input_digest": "sha256:ad5a2a54ee6cdad13e4743468a5efd3f6a19ff7fad3f363ab40ad27cf9406d74",
+      "id": "continuation-inventory-projection-01710",
+      "summary": "Regenerate the managed manifest after changing the reviewed inventory digest.",
+      "input_digest": "sha256:b3788350755c562b9048dbbccf71007e162ff9ea39348770a4662d16b5064cfb",
       "proof_refs": [
-        "Reviewed interactive admission wiring and exact Dactyl dependency inputs"
+        "Exact source-CI log reported only config_input_hash projection drift after successful prerequisites"
+      ]
+    },
+    {
+      "id": "continuation-after-contributor-merge",
+      "summary": "Reconcile continuation with the accepted contributor admission merge.",
+      "input_digest": "sha256:b4961d77dfffd76f654d20eeb653c736bc0766b401d8b2439dac2bc0143aaed6",
+      "proof_refs": [
+        "Reviewed candidate diff against the accepted master and preserved both source changes"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M8G19S0EVY90E11R1HQ0SHGW": {
+    "intent:change_01M8KD039B87R4B61BDRAQACC6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/decapod/lib.rs",
+        "tests/professional_defaults_1981_1983.rs",
+        ".decapod/managed/specs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+      "id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Resume contributor clone operations with repository authorization (GH #1896)\n\nConnect the ordinary Cloud client path to exact repository contributor authorization without entering the purchase flow. Preserve purchaser initialization and private device custody.",
-      "refined_intent": "Resume contributor clone operations with repository authorization (GH #1896)\n\nConnect the ordinary Cloud client path to exact repository contributor authorization without entering the purchase flow. Preserve purchaser initialization and private device custody.",
+      "raw_intent": "Preserve the task-bound request during continuation orientation\n\nDecapod #1367 narrow conflict behavior. Reuse accepted intent lineage and keep fresh and amended intent paths distinct.",
+      "refined_intent": "Preserve the task-bound request during continuation orientation\n\nDecapod #1367 narrow conflict behavior. Reuse accepted intent lineage and keep fresh and amended intent paths distinct.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1051,77 +1001,65 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bind ordinary connection setup to the current checkout repository and authenticated contributor without administrator enrollment. Continue legitimate administrator initialization through its existing path.",
+      "intent": "Retain a matching unamended recorded original in continuation orientation when the task-bound approved plan and lineage agree.",
       "phases": [],
       "proof_hooks": [
-        "Managed HTTP fixture uses a committed minimal backend selector, exact repository activation, private session reuse, denial without directory fallback, and no Local database."
+        "cargo test --test professional_defaults_1981_1983 issue_1367_bound_original_rejects_conflicting_resume_intent"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documents contributor repository admission and consistent administrator setup in interactive and headless initialization.",
-          "reviewed_code_fingerprint": "df53411c3c9a506213be64611e30b350c2cff778986362c2c8e9cfd9d1295147",
-          "spec_material_hash": "f667a70d2dd531f1d6abc4133e191519bb0b1e1d367d28f47b1e934a7c556d85"
+          "reason": "Retains task-bound continuation and the accepted contributor login architecture.",
+          "reviewed_code_fingerprint": "9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f",
+          "spec_material_hash": "c755a4bae4cc6fd248213d3f478e8128426938f753437b271221acff2fd16919"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documents the contact-admin recovery displayed by interactive contributor login and the exact repository result.",
-          "reviewed_code_fingerprint": "df53411c3c9a506213be64611e30b350c2cff778986362c2c8e9cfd9d1295147",
-          "spec_material_hash": "4652dc075402d325fc787da3b0492172a3ec9e8b991b064ea56f1de9fecfcad8"
+          "reason": "Preserves continuation diagnostics as well as the accepted contributor login interface.",
+          "reviewed_code_fingerprint": "9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f",
+          "spec_material_hash": "7d6593572822aee3f6b69200709c7b270fab19a49da4947151b0cf6f285bd95e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves verified identity and exact repository authorization while keeping the purchaser and contributor journeys distinct.",
-          "reviewed_code_fingerprint": "df53411c3c9a506213be64611e30b350c2cff778986362c2c8e9cfd9d1295147",
-          "spec_material_hash": "4b65647c0cbba36d4819449aa661f1dcb9fc0f7b7d38d1e02bde0ab9ddddc83a"
+          "reason": "Retains current contributor admission and the independent instruction-revision checks for continuation.",
+          "reviewed_code_fingerprint": "9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f",
+          "spec_material_hash": "58e6671b81671614ccf9a8b538dbe21bf0449985a9cf4d70a2b094ddf0c314f3"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Honor previous GitHub authorization for a Cloud clone",
+      "title": "Preserve the task-bound request during continuation orientation",
       "todo_ids": [
-        "secu_01m8g1525c78rbdz"
+        "code_01m8kcxwfh0d8dpr"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796053612Z"
+      "updated_at": "1796058486Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:609eef6ce158b0310ebd9e0ffae912fbfeb354c81241eb37a4302f07cdbf3b51",
+      "artifact_hash": "sha256:33df241cb8583a55b52883ca5d003c8e1d1bc7aad89d481cda5f25f21b3a4321",
       "checks": [
         {
-          "name": "current accepted source controls and Dactyl pin preservation",
+          "name": "historical-project-check-stale-workspaces",
+          "status": "unavailable"
+        },
+        {
+          "name": "historical-source-ci-40466a759",
           "status": "passed"
         },
         {
-          "name": "current source inventory byte comparison",
+          "name": "historical-v170-publication-ready",
           "status": "passed"
         },
         {
-          "name": "preceding exact contributor source gate",
-          "status": "passed"
-        },
-        {
-          "name": "prior Supabase consumer quota-denial fixture",
-          "status": "failed"
-        },
-        {
-          "name": "proof_inventory_review",
-          "status": "passed"
-        },
-        {
-          "name": "source_projection_drift",
-          "status": "failed"
-        },
-        {
-          "name": "v0.170.0 release and Dactyl dependency exact inventory",
+          "name": "native-orientation",
           "status": "passed"
         }
       ],
@@ -1130,55 +1068,55 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
             "event_id": "event:6",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 6
           },
           {
-            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
             "event_id": "event:7",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 7
           },
           {
-            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
             "event_id": "event:8",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 8
           },
           {
-            "detail": "trajectory:branch_01M8G19S80B6CPC1KJGFDK98Z0",
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
             "event_id": "event:9",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 9
           }
@@ -1187,58 +1125,60 @@
         "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8G19S80B6CPC1KJGFDK98Z0": {
+          "branch_01M8KD03F8ZEKYV6KT7CTATS9Q": {
             "evidence_only": true,
-            "id": "branch_01M8G19S80B6CPC1KJGFDK98Z0",
-            "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
+            "id": "branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  ".decapod/config.toml",
-                  "Merged accepted d498cdae6 without feature source conflicts. All 114 discovered input hashes checked against Git. Only the original Dactyl v0.22.0 pin and two lock inputs differ. The accepted GitHub quota changes are present and fresh configured proof is required."
+                  "Actual CLI regression passed. Fresh draft input is retained; conflicting resumed intent is excluded when the approved task original and unamended instruction lineage agree. Duty and endpoint outputs match the baseline and the governance document is unchanged."
                 ],
                 "proof_refs": [
-                  "current source inventory byte comparison",
-                  "prior Supabase consumer quota-denial fixture"
+                  "native-orientation"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "The previous independent receipt authenticated 49 real stages on d498cdae6 and is historical. Main advanced to 2f3ee677. Preserve the current contribution, directly merged new modules, and all reviewed validation inputs."
+                  "src/decapod/core/question_continuity.rs",
+                  "src/decapod/lib.rs",
+                  "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation."
                 ],
                 "proof_refs": [
-                  "preceding exact contributor source gate",
-                  "current accepted source controls and Dactyl pin preservation"
+                  "historical-source-ci-40466a759"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
                 ],
                 "sequence": 5,
                 "validation_findings": []
               },
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:6",
                 "observations": [
-                  "The official v0.170.0 native archive was verified externally; kernel inspection requires no datastore migrations. Accepted Git merge 6fc80eae changes only the Decapod version and changelog. Compared and hashed all 114 candidate proof files. Preserve original contributor/Dactyl code, lock and required checks."
+                  "Merged exact accepted v0.170.0 source target 6fc80eae. Inventory review found only the release version lines in Cargo.toml and Cargo.lock changed. Official v0.170.0 refreshed managed Docker and spec projections; bounded project-check later timed out at stale-workspace inspection and grants no readiness. Prior CI 46255389422 reevaluated its merge base after master moved; current source requires fresh exact configured validation."
                 ],
                 "proof_refs": [
-                  "v0.170.0 release and Dactyl dependency exact inventory"
+                  "historical-project-check-stale-workspaces"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
                 ],
                 "sequence": 6,
                 "validation_findings": []
@@ -1247,17 +1187,15 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:7",
                 "observations": [
-                  "Cargo.lock",
-                  "Cargo.toml",
-                  "MODULE.bazel.lock",
-                  ".decapod/config.toml",
-                  "Verified official v0.170.1. Compared its 114 discovered source, build and release inputs with accepted master a8e808207 and previous contributor head dea032b. Candidate differs from accepted only in the released Dactyl 0.22.0 Cargo and Bazel pin. Diff from former candidate is only Decapod package version in two Cargo files. Preserved the accepted GitHub source CI qualification and merged current living specifications."
+                  "Historical candidate f61a0862d against 6fc80eae earned full publication_ready from official v0.170.0 and exact CI 46258641809. The current accepted a8e808207 release and authored orientation source are reconciled. Inventory bytes changed only in own Cargo package version. The current candidate requires fresh exact validation."
                 ],
                 "proof_refs": [
-                  "proof_inventory_review"
+                  "historical-v170-publication-ready"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
                 ],
                 "sequence": 7,
                 "validation_findings": []
@@ -1266,14 +1204,13 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:8",
                 "observations": [
-                  ".decapod/managed/Dockerfile.decapod",
-                  "Exact GitHub runs 46321894756 and 46321900949 identified only the generated 0.170.0 Docker image and version. The verified official v0.170.1 project check regenerated exactly those two lines. Local container prerequisites were absent. Exact hosted source validation must run on the new checkpoint."
+                  "Resolved upstream conflicts by retaining accepted master and reapplying the PR’s four authored spec sections. Staged diff against master contains only the original Rust implementation, its regression, and required governance."
                 ],
-                "proof_refs": [
-                  "source_projection_drift"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
                 ],
                 "sequence": 8,
                 "validation_findings": []
@@ -1282,11 +1219,13 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:9",
                 "observations": [
-                  "Merged the accepted interactive login and retained the exact repository contributor path before and during polling. Explicit init uses administrator setup. Reviewed all 114 proof inputs; only the Dactyl dependency changed."
+                  "The previous candidate passed against the then-accepted target. Decapod PR 2028 advanced master; its source and signed inventory are preserved and the current candidate requires fresh validation."
                 ],
                 "proof_refs": [],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
                 ],
                 "sequence": 9,
                 "validation_findings": []
@@ -1298,38 +1237,31 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Exact GitHub runs 46321894756 and 46321900949 identified only the generated 0.170.0 Docker image and version. The verified official v0.170.1 project check regenerated exactly those two lines. Local container prerequisites were absent. Exact hosted source validation must run on the new checkpoint.",
-        "Merged accepted d498cdae6 without feature source conflicts. All 114 discovered input hashes checked against Git. Only the original Dactyl v0.22.0 pin and two lock inputs differ. The accepted GitHub quota changes are present and fresh configured proof is required.",
-        "Merged the accepted interactive login and retained the exact repository contributor path before and during polling. Explicit init uses administrator setup. Reviewed all 114 proof inputs; only the Dactyl dependency changed.",
-        "The official v0.170.0 native archive was verified externally; kernel inspection requires no datastore migrations. Accepted Git merge 6fc80eae changes only the Decapod version and changelog. Compared and hashed all 114 candidate proof files. Preserve original contributor/Dactyl code, lock and required checks.",
-        "The previous independent receipt authenticated 49 real stages on d498cdae6 and is historical. Main advanced to 2f3ee677. Preserve the current contribution, directly merged new modules, and all reviewed validation inputs.",
-        "Verified official v0.170.1. Compared its 114 discovered source, build and release inputs with accepted master a8e808207 and previous contributor head dea032b. Candidate differs from accepted only in the released Dactyl 0.22.0 Cargo and Bazel pin. Diff from former candidate is only Decapod package version in two Cargo files. Preserved the accepted GitHub source CI qualification and merged current living specifications."
+        "Actual CLI regression passed. Fresh draft input is retained; conflicting resumed intent is excluded when the approved task original and unamended instruction lineage agree. Duty and endpoint outputs match the baseline and the governance document is unchanged.",
+        "Historical candidate f61a0862d against 6fc80eae earned full publication_ready from official v0.170.0 and exact CI 46258641809. The current accepted a8e808207 release and authored orientation source are reconciled. Inventory bytes changed only in own Cargo package version. The current candidate requires fresh exact validation.",
+        "Merged exact accepted v0.170.0 source target 6fc80eae. Inventory review found only the release version lines in Cargo.toml and Cargo.lock changed. Official v0.170.0 refreshed managed Docker and spec projections; bounded project-check later timed out at stale-workspace inspection and grants no readiness. Prior CI 46255389422 reevaluated its merge base after master moved; current source requires fresh exact configured validation.",
+        "Resolved upstream conflicts by retaining accepted master and reapplying the PR’s four authored spec sections. Staged diff against master contains only the original Rust implementation, its regression, and required governance.",
+        "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation.",
+        "The previous candidate passed against the then-accepted target. Decapod PR 2028 advanced master; its source and signed inventory are preserved and the current candidate requires fresh validation."
       ],
       "inspected_files": [
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock"
+        "src/decapod/core/question_continuity.rs",
+        "src/decapod/lib.rs"
       ],
-      "intent_id": "intent:change_01M8G19S0EVY90E11R1HQ0SHGW",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/Dockerfile.decapod"
-      ],
+      "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
+      "modified_files": [],
       "next_transitions": [
-        "Checkpoint and obtain exact configured source readiness",
-        "Collect exact configured GitHub source readiness after pushing generated release projection",
-        "Obtain exact configured source validation and open normal PR",
-        "Refine plan and declare falsifiable checks",
-        "Refresh exact configured source validation and complete PR #2028 through normal review",
-        "Run configured exact proof on the newly accepted target"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs",
+        "src/decapod/lib.rs",
+        "tests/professional_defaults_1981_1983.rs"
       ],
-      "run_id": "branch_01M8G19S80B6CPC1KJGFDK98Z0",
+      "run_id": "branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01m8g1525c78rbdz",
+      "task_id": "code_01m8kcxwfh0d8dpr",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
