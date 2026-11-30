@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6fc80eae90d8f1b843c3940a165b85ef55930fae",
+    "accepted_commit": "a8e808207190fef7c959833f1fd7d15bcae8823b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -113,6 +113,11 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-v0170-gha-only-publication": {
+        "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
+        "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
         "status": "open"
       },
       "claim:claim:container-work-preservation": {
@@ -872,46 +877,57 @@
     }
   },
   "change": {
-    "id": "change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
-    "base_commit": "6fc80eae90d8f1b843c3940a165b85ef55930fae",
+    "id": "change_01M8N5J91XHER5T9HX3HVX8R1F",
+    "base_commit": "a8e808207190fef7c959833f1fd7d15bcae8823b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-v0170-gha-only-publication": {
-      "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
-      "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
-      "status": "open"
+    "claim-300-303-init-ux": {
+      "statement": "Interactive decapod init surfaces Decapod Cloud at Step 1, strips README inline Markdown, removes stale experimental label, routes TUI copy around /pricing while preserving CLOUD_PRICING_URL, and polls interactively in TTYs without raw agent exit-1 dumps",
+      "falsifier": "cargo test --lib pre_build_validate::tests or cargo test --test doc_alignment fails",
+      "status": "supported",
+      "proof_refs": [
+        "cmd:cargo test --lib pre_build_validate::tests && cargo test --test doc_alignment"
+      ]
+    },
+    "claim-301-304-session-and-prebuild": {
+      "statement": "SessionStore supports origin-scoped machine session reuse with server-side repo verification, workspace status emits cloud_auth_required when Cloud auth is missing, and pre_build_validate passes fresh baseline governance.json documents",
+      "falsifier": "cargo test --lib cloud_session or cargo test --lib pre_build_validate::tests fails",
+      "status": "supported",
+      "proof_refs": [
+        "cmd:cargo test --lib cloud_session && cargo test --lib pre_build_validate::tests"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-v0170-gha-qualification",
-      "summary": "Refresh v0.170.0 entrypoints/manifest and reconcile living specs for live GHA-only OfficialCli qualification (#1069, #1070, #1398, #1573, #1890)",
-      "input_digest": "sha256:0825f5eb49230b4424a493e0088fcac56ef1552de85ffa7daba0981c2a97d113"
+      "id": "ckpt-cloud-init-300-304",
+      "summary": "Implemented interactive Cloud init/login polling, origin session reuse, workspace cloud blocker, TUI copy polish, README Markdown stripping, and pre-build baseline pass",
+      "input_digest": "sha256:460c2552659b884943b0c80f984723c35f4c6fcef1ea6e51eb7ba9af99b1fb28"
     },
     {
-      "id": "cp-v0170-gha-qualification-reviewed",
-      "summary": "Record spec reviews and plan approval for v0.170.0 GHA-only publication qualification",
-      "input_digest": "sha256:37c93321cc4774e4408b03e5e6cb42c4a897407fe9c9d37b1f0136a37874cadd"
+      "id": "ckpt-cloud-init-300-304-digest",
+      "summary": "Reconcile reviewed_sources_digest for v0.170.1 and refresh specs manifest",
+      "input_digest": "sha256:2cf97f6c2d333bf6227407e402088a6b15499d00a7b80d1bfa20a1a38cb896f6"
     },
     {
-      "id": "cp-v0170-claim-ready",
-      "summary": "Add falsifiable claim for live v0.170.0 GHA-only publication readiness qualification",
-      "input_digest": "sha256:a5941701d8e83421a1b9806f3541db3e8fc05008c37cfd33def4bab95ce519e8"
+      "id": "ckpt-cloud-init-300-304-01701",
+      "summary": "Regenerate release-bound 0.170.1 entrypoints, Dockerfile pin, and specs manifest",
+      "input_digest": "sha256:6fc3f58e35daf43f643e0ac99d37537d2b32157fae3107714c3baf550dd463ff"
     },
     {
-      "id": "cp-v0170-reconcile-sources-digest",
-      "summary": "Reconcile reviewed_sources_digest for v0.170.0 Cargo.toml/Cargo.lock/Dockerfile.decapod bump",
-      "input_digest": "sha256:364d308c8cf02ebffb3e14875744efcb836bcc5a959da7c0ca1086fa05ef5af8"
+      "id": "ckpt-cloud-init-300-304-dockerfile",
+      "summary": "Update managed Dockerfile pin to v0.170.1",
+      "input_digest": "sha256:174ac709b8222ec46759c25be0e324ac5692afa34c8ad88a9395f0ae59254df8"
     },
     {
-      "id": "cp-v0170-manifest-sync",
-      "summary": "Refresh .decapod/managed/.manifest.json config_input_hash after reviewed_sources_digest reconciliation",
-      "input_digest": "sha256:32ce17e95ca84be95fff529653b18e4aec02e6432ef9940568ba666e0a8d891d"
+      "id": "ckpt-cloud-init-300-304-fmt-tests",
+      "summary": "Apply rustfmt and update terminal_onboarding arrow navigation test for Step 1 Decapod Cloud option",
+      "input_digest": "sha256:653dc370a0c5141dd44060d2196be1f4f1c20e46778988e4b76184a878e289a6"
     }
   ],
   "intents": {
-    "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9": {
+    "intent:change_01M8N5J91XHER5T9HX3HVX8R1F": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -921,14 +937,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
+      "id": "intent:change_01M8N5J91XHER5T9HX3HVX8R1F",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
-      "refined_intent": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
+      "raw_intent": "Fix #300 #301 #303 #304: interactive Cloud init UX, machine-wide session reuse, workspace status cloud blocker, init TUI copy, and pre-build governance seed",
+      "refined_intent": "Fix #300 #301 #303 #304: interactive Cloud init UX, machine-wide session reuse, workspace status cloud blocker, init TUI copy, and pre-build governance seed",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -941,88 +957,140 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
+      "intent": "Make interactive decapod init surface Decapod Cloud early, open the browser and poll cleanly, reuse machine-wide origin sessions across repos while keeping per-repo server authorization, surface cloud_auth_required in workspace status, route interactive TUI copy around /pricing without removing pricing code, strip README inline Markdown, and pass pre-build validation on fresh init baselines.",
       "phases": [],
-      "proof_hooks": [
-        "decapod validate"
-      ],
+      "proof_hooks": [],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed ARCHITECTURE.md for v0.170.0 release refresh and live GHA-only OfficialCli ETag/304 qualification; no architectural/interface/security contract changes beyond INTENT.md update",
-          "reviewed_code_fingerprint": "12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344",
-          "spec_material_hash": "48632c92ff9d0b8379296f34fc26b2dfb06bb5c29529f3053d01ce51f2478957"
+          "reason": "Verified ARCHITECTURE.md after formatting and cli_contracts onboarding navigation update.",
+          "reviewed_code_fingerprint": "e03f4e9ecbea14ef95625c6e917cd0ed72f90e81098d3382ff47d506ed36f5f2",
+          "spec_material_hash": "98e41dbbcc0881b5e2c31edf7339e97b823406eae9673d7034d0d234b5e6dd1d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed INTERFACES.md for v0.170.0 release refresh and live GHA-only OfficialCli ETag/304 qualification; no architectural/interface/security contract changes beyond INTENT.md update",
-          "reviewed_code_fingerprint": "12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344",
-          "spec_material_hash": "a939d82eb4be2524e2aa2a0a467ead8845ab309cf2fee24de7e3bc747918d56c"
+          "reason": "Verified INTERFACES.md after formatting and cli_contracts onboarding navigation update.",
+          "reviewed_code_fingerprint": "e03f4e9ecbea14ef95625c6e917cd0ed72f90e81098d3382ff47d506ed36f5f2",
+          "spec_material_hash": "8c8bb48b09e64dc6b3464277d4d4227d77da5c5703000370d01d62de9e1150cc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md for v0.170.0 release refresh and live GHA-only OfficialCli ETag/304 qualification; no architectural/interface/security contract changes beyond INTENT.md update",
-          "reviewed_code_fingerprint": "12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344",
+          "reason": "Fail-closed security model preserved.",
+          "reviewed_code_fingerprint": "e03f4e9ecbea14ef95625c6e917cd0ed72f90e81098d3382ff47d506ed36f5f2",
           "spec_material_hash": "194c1bede6e327e5d905972a6dfe3c7fe523e482eab1f9cba6c1a878f1ed9cef"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Refresh v0.170.0 entrypoints and qualify live GHA-only publication readiness (#1069, #1070, #1398, #1573, #1890)",
+      "title": "Fix propodus#300 #301 #303 #304: interactive Cloud init UX, origin session reuse, workspace cloud blocker, TUI copy, and pre-build baseline",
       "todo_ids": [
-        "code_01m8kj7743bhs03f"
+        "bugs_01m8n2w1ax74kvxw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795953144Z"
+      "updated_at": "1796008732Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6c39872ebb25cbbec2a5ed0e98b4ed354e8c661d309fc09df077123ecff52339",
-      "checks": [],
+      "artifact_hash": "sha256:0f5862f70021f4c0c264d9205c223396f50f45f087a34c175006f3a1b37e6e21",
+      "checks": [
+        {
+          "name": "cargo-test-doc-alignment",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-lib",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
+            "intent_id": "intent:change_01M8N5J91XHER5T9HX3HVX8R1F",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
+            "intent_id": "intent:change_01M8N5J91XHER5T9HX3HVX8R1F",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M8N5J95TN75FXA0TKW4P1R5T",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M8N5J91XHER5T9HX3HVX8R1F",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M8N5J95TN75FXA0TKW4P1R5T": {
+            "evidence_only": true,
+            "id": "branch_01M8N5J95TN75FXA0TKW4P1R5T",
+            "intent_id": "intent:change_01M8N5J91XHER5T9HX3HVX8R1F",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "src/decapod/onboarding.rs",
+                  "src/decapod/core/cloud_session.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/pre_build_validate.rs",
+                  "src/decapod/core/project_specs.rs"
+                ],
+                "proof_refs": [
+                  "cargo-test-lib",
+                  "cargo-test-doc-alignment"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8KJ8RWFHMV7HTY3TPBDJJP9",
-      "modified_files": [],
+      "intent_id": "intent:change_01M8N5J91XHER5T9HX3HVX8R1F",
+      "modified_files": [
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_session.rs",
+        "src/decapod/core/pre_build_validate.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/onboarding.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8KJ8S095J9HGS5SAQNXVXDG",
+      "run_id": "branch_01M8N5J95TN75FXA0TKW4P1R5T",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8kj7743bhs03f",
+      "task_id": "bugs_01m8n2w1ax74kvxw",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
