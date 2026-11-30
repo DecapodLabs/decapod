@@ -498,6 +498,8 @@ mod terminal_onboarding {
                 "selector did not enter raw mode (controlling terminal attached: {attach_controlling_terminal})"
             );
             terminal.send("\x1b[B");
+            terminal.expect("› Decapod Cloud");
+            terminal.send("\x1b[B");
             terminal.expect("› Customize");
             terminal.send("\x1b");
             assert!(!terminal.finish().success());

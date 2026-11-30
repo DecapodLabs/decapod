@@ -322,6 +322,215 @@ fn bootstrap_cloud_session(
     }
 }
 
+fn try_open_browser_url(url: &str) -> bool {
+    if std::env::var("DECAPOD_TEST_MODE").as_deref() == Ok("1")
+        || std::env::var("DECAPOD_NO_BROWSER")
+            .ok()
+            .is_some_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
+    {
+        return false;
+    }
+    #[cfg(target_os = "macos")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("open");
+        c.arg(url);
+        c
+    };
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut cmd = {
+        let mut c = std::process::Command::new("xdg-open");
+        c.arg(url);
+        c
+    };
+    #[cfg(target_os = "windows")]
+    let mut cmd = {
+        let mut c = std::process::Command::new("cmd");
+        c.args(["/C", "start", "", url]);
+        c
+    };
+    cmd.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .is_ok()
+}
+
+fn cloud_interactive_poll_timeout() -> std::time::Duration {
+    let secs = std::env::var("DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .unwrap_or(300)
+        .min(600);
+    std::time::Duration::from_secs(secs)
+}
+
+/// Interactive human Cloud sign-in walkthrough for live TTY `decapod init` and
+/// `decapod cloud login`. Opens the browser, polls `/status` every 2 seconds
+/// until sign-in completes, and renders clean human status instead of raw
+/// agent JSON errors.
+fn bootstrap_cloud_session_interactive(
+    project_root: &Path,
+    restart: bool,
+    administrator_setup: bool,
+) -> Result<bool, error::DecapodError> {
+    use core::error::{CloudAuthDiagnostic, CloudAuthStatus};
+    let identity = core::repo_identity::resolve_repository_identity(project_root)?;
+    let connect = |restart| {
+        if administrator_setup {
+            core::cloud_client::connect_for_setup(project_root, &identity, restart)
+        } else {
+            core::cloud_client::connect(project_root, &identity, restart, true)
+        }
+    };
+    let show_admin_approval = |diagnostic: &CloudAuthDiagnostic| {
+        if diagnostic.status != CloudAuthStatus::AdminApprovalRequired
+            || diagnostic.enrollment_url.is_some()
+        {
+            return false;
+        }
+        onboarding::card(
+            "Decapod Cloud access",
+            &[
+                ("Repository", identity.canonical_name.clone()),
+                ("Status", diagnostic.message.clone()),
+                ("Next step", diagnostic.next_action.clone()),
+            ],
+        );
+        true
+    };
+    let initial = connect(restart);
+    let diag = match initial {
+        Ok(_) => {
+            onboarding::card(
+                "Decapod Cloud",
+                &[
+                    ("Repository", identity.canonical_name.clone()),
+                    ("Status", "Connected and authorized".to_string()),
+                ],
+            );
+            return Ok(true);
+        }
+        Err(error::DecapodError::CloudAuth(diag)) => diag,
+        Err(error) => return Err(error),
+    };
+
+    if show_admin_approval(&diag) {
+        return Ok(false);
+    }
+
+    if diag.status != CloudAuthStatus::OnboardingPending {
+        let mut rows = vec![
+            ("Repository", identity.canonical_name.clone()),
+            ("Status", diag.message.clone()),
+        ];
+        if let Some(url) = diag.enrollment_url.as_deref() {
+            rows.push(("Enroll URL", url.to_string()));
+        } else {
+            rows.push((
+                "Signup URL",
+                format!(
+                    "{}?repo={}",
+                    core::cloud_client::CLOUD_SIGNUP_URL,
+                    identity.canonical_name.replace('/', "%2F")
+                ),
+            ));
+        }
+        onboarding::card("Decapod Cloud setup", &rows);
+        onboarding::note(
+            "Complete sign-in or repository enrollment in your browser, then run `decapod cloud login` to verify access.",
+        );
+        return Ok(false);
+    }
+
+    let Some(auth_url) = diag.authorization_url.clone() else {
+        onboarding::note(&diag.message);
+        onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
+        return Ok(false);
+    };
+
+    let opened = try_open_browser_url(&auth_url);
+    onboarding::card(
+        "Sign in to Decapod Cloud",
+        &[
+            ("Repository", identity.canonical_name.clone()),
+            ("Sign in URL", auth_url.clone()),
+            (
+                "Browser",
+                if opened {
+                    "Opened in your default browser".to_string()
+                } else {
+                    "Open the URL above in your browser to sign in".to_string()
+                },
+            ),
+        ],
+    );
+
+    let timeout = cloud_interactive_poll_timeout();
+    if timeout.is_zero() {
+        onboarding::note(
+            "Your sign-in link is active. After completing browser sign-in, run `decapod cloud login` to finish connecting.",
+        );
+        return Ok(false);
+    }
+
+    onboarding::note("Waiting for browser sign-in to complete (press Ctrl-C to leave pending)...");
+    let started = std::time::Instant::now();
+    let poll_interval = std::time::Duration::from_secs(2);
+    loop {
+        if started.elapsed() >= timeout {
+            onboarding::note(
+                "Sign-in is still pending in your browser. Your pending connection is saved; run `decapod cloud login` once you finish signing in.",
+            );
+            return Ok(false);
+        }
+        std::thread::sleep(poll_interval.min(timeout.saturating_sub(started.elapsed())));
+        match connect(false) {
+            Ok(_) => {
+                onboarding::card(
+                    "Decapod Cloud",
+                    &[
+                        ("Repository", identity.canonical_name.clone()),
+                        ("Status", "Connected and authorized".to_string()),
+                    ],
+                );
+                return Ok(true);
+            }
+            Err(error::DecapodError::CloudAuth(next_diag))
+                if next_diag.status == CloudAuthStatus::OnboardingPending =>
+            {
+                continue;
+            }
+            Err(error::DecapodError::CloudAuth(next_diag)) => {
+                if show_admin_approval(&next_diag) {
+                    return Ok(false);
+                }
+                let mut rows = vec![
+                    ("Repository", identity.canonical_name.clone()),
+                    ("Status", next_diag.message.clone()),
+                ];
+                let signup_url = next_diag
+                    .enrollment_url
+                    .as_deref()
+                    .map(str::to_string)
+                    .unwrap_or_else(|| {
+                        format!(
+                            "{}?repo={}",
+                            core::cloud_client::CLOUD_SIGNUP_URL,
+                            identity.canonical_name.replace('/', "%2F")
+                        )
+                    });
+                rows.push(("Enroll URL", signup_url));
+                onboarding::card("Decapod Cloud setup", &rows);
+                onboarding::note(
+                    "Browser sign-in succeeded. Complete repository enrollment at the URL above, then run `decapod cloud login`.",
+                );
+                return Ok(false);
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
 fn print_cloud_auth_json_if_needed(
     diagnostic: &core::error::CloudAuthDiagnostic,
     format: Option<&str>,
@@ -345,6 +554,15 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
             // actionable origin error rather than a misleading config error.
             core::repo_identity::resolve_repository_identity(&current_dir)?;
             let project_root = find_decapod_project_root(&current_dir)?;
+            let interactive_login = format != "json"
+                && io::stdin().is_terminal()
+                && io::stdout().is_terminal()
+                && std::env::var_os("DECAPOD_HEADLESS").is_none()
+                && std::env::var_os("GITHUB_ACTIONS").is_none();
+            if interactive_login {
+                bootstrap_cloud_session_interactive(&project_root, restart, false)?;
+                return Ok(());
+            }
             match bootstrap_cloud_session(&project_root, restart, false) {
                 Ok(()) => Ok(()),
                 Err(error @ error::DecapodError::CloudAuth(_)) => {
@@ -2943,7 +3161,7 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
         (
             "Storage",
             if init.backend.is_cloud() {
-                "Decapod Cloud (cloud) · experimental · account required".into()
+                "Decapod Cloud (cloud) · account required".into()
             } else {
                 "Decapod Local (local) · free · no account needed".into()
             },
@@ -2952,7 +3170,7 @@ fn setup_review_rows(repo: &RepoContext, init: &InitWithCli) -> Vec<(&'static st
     if init.backend.is_cloud() {
         rows.push((
             "Cloud setup",
-            "Sign in and enroll at decapodlabs.ai/pricing if prompted; the service confirms repository access and resumes automatically (no Admin setup wizard)".into(),
+            "Sign in and enroll at decapodlabs.ai/signup/ if prompted; the service confirms repository access and resumes automatically (no Admin setup wizard)".into(),
         ));
     }
     let selected = config_from_init_with(init, repo.clone());
@@ -3083,7 +3301,7 @@ fn customize_setup(
                 )?;
                 init.backend = if storage == "Decapod Cloud" {
                     onboarding::note(
-                        "After you apply, sign in and subscribe at decapodlabs.ai/pricing if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
+                        "After you apply, sign in and enroll at decapodlabs.ai/signup/ if prompted; once authorized, governed work resumes automatically with no Admin setup wizard.",
                     );
                     BackendType::Cloud
                 } else {
@@ -3193,14 +3411,22 @@ fn enrich_repo_context_interactive(
     );
     let choice = prompt_setup_choice(
         "How would you like to set up?",
-        &["Recommended", "Customize"],
+        &["Recommended", "Decapod Cloud", "Customize"],
         &[
             "Keep the settings shown in your review. Local by default, no account needed.",
+            "Keep detected project settings and store governed task state in Decapod Cloud.",
             "Adjust project details, workspace isolation, connections, or advanced settings.",
         ],
-        "Recommended",
+        if init.backend.is_cloud() {
+            "Decapod Cloud"
+        } else {
+            "Recommended"
+        },
     )?;
-    if choice == "Customize" {
+    if choice == "Decapod Cloud" {
+        init.backend = BackendType::Cloud;
+        repo.set_backend(BackendType::Cloud);
+    } else if choice == "Customize" {
         customize_setup(repo, init)?;
     }
     Ok(())
@@ -4162,11 +4388,12 @@ pub fn run() -> Result<(), error::DecapodError> {
                     if config.repo.effective_backend().is_cloud() {
                         println!(
                             "Your agent will guide you through browser sign-in and enrollment at {} when needed, then resume automatically without an Admin setup wizard.",
-                            core::cloud_client::CLOUD_PRICING_URL
+                            core::cloud_client::CLOUD_SIGNUP_URL
                         );
                     }
                 }
             }
+            let mut cloud_connected = false;
             if !init_with.dry_run && config.repo.effective_backend().is_cloud() {
                 if init_with.proof {
                     // Explicit fixture/scaffolding mode prepares configuration
@@ -4174,6 +4401,12 @@ pub fn run() -> Result<(), error::DecapodError> {
                     println!(
                         "Cloud configuration prepared for proof; sign-in and server readiness were not evaluated."
                     );
+                } else if is_interactive {
+                    cloud_connected = bootstrap_cloud_session_interactive(
+                        &target_dir,
+                        init_with.restart_cloud_signin,
+                        true,
+                    )?;
                 } else if let Err(error) =
                     bootstrap_cloud_session(&target_dir, init_with.restart_cloud_signin, true)
                 {
@@ -4181,6 +4414,8 @@ pub fn run() -> Result<(), error::DecapodError> {
                         print_cloud_auth_json_if_needed(diagnostic, None);
                     }
                     return Err(error);
+                } else {
+                    cloud_connected = true;
                 }
             }
             if is_interactive {
@@ -4189,6 +4424,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                     init_with.dry_run,
                     reconciliation.repair_tasks.len(),
                     config.repo.effective_backend().is_cloud(),
+                    cloud_connected,
                 );
             }
         }

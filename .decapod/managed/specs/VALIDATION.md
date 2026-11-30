@@ -1,9 +1,5 @@
 # Validation
 
-## Exact contributor admission integration on d498cdae6
-
-The configured proof inventory has 114 entries. Only the already reviewed exact Dactyl v0.22.0 pin, Cargo lock and generated Bazel lock differ from accepted master. The accepted workflows and source selectors are retained. The previous candidate's Supabase consumer workflow reached 2,085 passing library tests and failed the independently maintained GitHub quota denial fixture. The merged target now carries the quota parser update. The independently accepted Linux controller authenticated 49 required stages for the prior signed contributor commit. The accepted target then advanced to `2f3ee677` with separate claim and question-continuity changes. Its executor and proof inputs match the preceding accepted target. The v0.170.0 release on accepted target `6fc80eae` changes only the root package version and changelog. The 114-entry inventory confirms the release version and original Dactyl pin without a generated dependency-lock change. The released native controller owns fresh exact candidate validation.
-
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
 Verified in `WT_B` (`agent/decapod-ci-seo/test_01m8fksbstm838m1-ci-sharding-latency` off `origin/master@78b9c0f18a`, `CARGO_BUILD_JOBS=2`):
@@ -2927,8 +2923,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fbaaa67e105810556bb1ab83b5e4504db3f94cf10d2a82c9f389c67e79eb1b65`
+- Repository signal fingerprint: `df53411c3c9a506213be64611e30b350c2cff778986362c2c8e9cfd9d1295147`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
-- Repository signal fingerprint: `12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344`

@@ -501,8 +501,6 @@ publication readiness; the configured exact-candidate checks still govern releas
 
 ## Bounded context and host observations
 
-An ordinary Cloud connection from a checkout with committed project configuration looks up only the current GitHub origin through `account-register` with `operation: contributor_access`. The managed human session supplies the authenticated identity and the service returns the operational repository reference. A denial tells the contributor to contact their organization administrator. The CLI omits the account directory and checkout routes for this operation. Explicit administrator initialization retains the purchaser setup path.
-
 `context.resolve` retains its fragment contract and adds selection reasons, stable source identities, a scoped advisory knowledge projection, and current governed-plan context with explicit task binding. It returns an explicit no-match result for advisory queries and retains mandatory obligations. New capsule and bundle fields are versioned. Legacy hashes stay stable when the optional fields are absent. The complete context envelope is capped at 262,144 bytes, with at most twelve fragments and 8,192 excerpt bytes.
 
 `infer boundary --input` accepts a bounded `decapod.native-boundary.v1` request with a host agent ID. `trace flight-recorder compare --input` reads compact outcome observations and preserves missing metrics and incomplete runs. `trace flight-recorder acceptance --capture` continues to correlate the independently captured observer inputs.
@@ -2858,7 +2856,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fbaaa67e105810556bb1ab83b5e4504db3f94cf10d2a82c9f389c67e79eb1b65`
+- Repository signal fingerprint: `df53411c3c9a506213be64611e30b350c2cff778986362c2c8e9cfd9d1295147`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2910,6 +2908,16 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::counterexample` benchmark additions**: Exposes `COUNTEREXAMPLE_BENCHMARK_SCHEMA`, `BenchmarkRunStatus`, `HeldOutTaskPair`, `ProducerActivationBudget`, `HeldOutBenchmarkReport`, and `evaluate_held_out_counterexample_benchmark`; reports keep `authorizes_publication: false` and fail closed on `EMPTY_HELD_OUT_SET` or `TASK_ID_PAIR_MISMATCH`.
 - These modules add no CLI subcommand, RPC operation, or network egress in this change.
 
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
-- Repository signal fingerprint: `12d61af4469f9f56d995855b28eaed06eec532a6c3c5c2794e9ec2aa217bb344`
+## Interactive Cloud Onboarding, Workspace Blocker & Pre-Build Contracts (`propodus#300`, `#301`, `#303`, `#304`)
+
+- **Interactive `decapod init` & `decapod cloud login`**: Presents `Recommended`, `Decapod Cloud`, and `Customize` at Step 1; opens the sign-in URL in the browser (disabled by `DECAPOD_NO_BROWSER=1` or `DECAPOD_TEST_MODE=1`) and polls every 2 seconds (bounded by `DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS`) in interactive TTYs; preserves `CLOUD_PRICING_URL` while routing interactive TUI hints to `CLOUD_SIGNUP_URL` (`https://decapodlabs.ai/signup/`).
+- **`decapod workspace status` (`BlockerKind::CloudAuthRequired`)**: Serializes `"cloud_auth_required"` in `workspace.blockers` with `can_work: false` whenever `[repo].backend = "cloud"` and no valid local repository or origin-scoped Cloud session is ready.
+- **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
+- **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
+
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
+
+## Cloud contributor admission and interactive login
+
+The managed human session supplies the verified identity to the contributor access operation. The service resolves the exact originating repository and returns its operational reference. When approval is required, the terminal directs the contributor to their organization administrator.

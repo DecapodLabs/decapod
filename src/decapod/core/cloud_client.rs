@@ -17,6 +17,7 @@ const LOCK_TIMEOUT: Duration = Duration::from_secs(3);
 const REFRESH_LEAD_SECONDS: i64 = 60;
 const RESTART: &str = "Agent: preserve the interrupted task and operation ID, then run `decapod cloud login --restart` to start a fresh sign-in without replaying the interrupted exchange. Share its browser link with the user, resume the saved flow, and retry the original task. The user does not need another CLI command.";
 pub const CLOUD_PRICING_URL: &str = "https://decapodlabs.ai/pricing";
+pub const CLOUD_SIGNUP_URL: &str = "https://decapodlabs.ai/signup/";
 
 fn valid_repo_segment(segment: &str) -> bool {
     !segment.is_empty()
@@ -908,6 +909,7 @@ pub fn record_rejected_credential(
         .as_ref()
         .is_some_and(|session| session.access_token == rejected)
     {
+        let _ = store.clear_origin_session(Some(rejected));
         state.phase = crate::core::cloud_session::Phase::RestartRequired;
         guard.replace(state)?;
     }
@@ -1010,6 +1012,22 @@ fn acquire_for_journey(
     let mut state = guard.state().clone();
     if state.phase == Phase::RestartRequired {
         return Err(restart_required());
+    }
+
+    // Reuse an authenticated machine-wide human session for the exact same
+    // verified Cloud origin when initializing a new repository on this machine.
+    // Reusing an identity session never establishes repository authorization;
+    // the server verifies access for this repository immediately afterward.
+    if !restart
+        && state.phase == Phase::Empty
+        && state.session.is_none()
+        && state.bootstrap.is_none()
+        && let Ok(Some(reused)) = store.load_origin_session()
+        && reused.expires_at > now().saturating_add(REFRESH_LEAD_SECONDS)
+    {
+        state.session = Some(reused);
+        state.phase = Phase::Ready;
+        guard.replace(state.clone())?;
     }
 
     if state
@@ -1232,7 +1250,46 @@ fn acquire_for_journey(
     if session.expires_at <= now() || state.phase != Phase::Ready {
         return Err(restart_required());
     }
+    let _ = store.save_origin_session(session);
     Ok((connector, guard, discover_meta))
+}
+
+/// Fast local non-blocking readiness check for `decapod workspace status` on
+/// Cloud-backed repositories. Performs zero network I/O and returns `false`
+/// when no valid ready repository or machine-wide origin session exists.
+#[cfg(feature = "supabase-cloud")]
+pub fn local_session_ready_for_workspace(project_root: &Path) -> Result<bool, DecapodError> {
+    let Ok(origin) = selected_origin() else {
+        return Ok(false);
+    };
+    let Ok(identity) = crate::core::repo_identity::resolve_repository_identity(project_root) else {
+        return Ok(false);
+    };
+    let Ok(store) = SessionStore::for_project(&origin, &identity.canonical_name, project_root)
+    else {
+        return Ok(false);
+    };
+    let current_ts = now();
+    if let Ok(state) = store.peek_state()
+        && state.phase == Phase::Ready
+        && state
+            .session
+            .as_ref()
+            .is_some_and(|s| s.expires_at > current_ts)
+    {
+        return Ok(true);
+    }
+    if let Ok(Some(origin_session)) = store.load_origin_session()
+        && origin_session.expires_at > current_ts
+    {
+        return Ok(true);
+    }
+    Ok(false)
+}
+
+#[cfg(not(feature = "supabase-cloud"))]
+pub fn local_session_ready_for_workspace(_project_root: &Path) -> Result<bool, DecapodError> {
+    Ok(false)
 }
 
 #[cfg(feature = "supabase-cloud")]
