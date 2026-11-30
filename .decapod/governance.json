@@ -115,6 +115,11 @@
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
         "status": "open"
       },
+      "claim:claim-v0170-gha-only-publication": {
+        "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
+        "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
+        "status": "open"
+      },
       "claim:claim:container-work-preservation": {
         "falsifier": "A failed or interrupted command, local-only history, dirty tracked or untracked work, or unreadable Git status is deleted automatically; or eligible clean successful work cannot be removed.",
         "proof_refs": [
@@ -921,6 +926,14 @@
         ".decapod/config.toml",
         "https://github.com/DecapodLabs/decapod/actions/runs/46258641809"
       ]
+    },
+    {
+      "id": "continuation-current-01710",
+      "summary": "Reconcile task-bound continuation with accepted Decapod 0.171.0.",
+      "input_digest": "sha256:d4459b0834d5abad7886fb89e438ff00853bc3a4b4171b997357f14a639b560d",
+      "proof_refs": [
+        "Reviewed actual source merge and preserved source-level regression"
+      ]
     }
   ],
   "intents": {
@@ -966,23 +979,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconfirm the authored orientation scope and reconcile current accepted qualification and release.",
-          "reviewed_code_fingerprint": "793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5",
-          "spec_material_hash": "2ba67e17f433b38891a83a2e1669fd6e7ca26d072ba26d3dcc3382c9f5d5e769"
+          "reason": "Carries the continuation composition logic into the current release and documents the approved single-task lineage requirement.",
+          "reviewed_code_fingerprint": "e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9",
+          "spec_material_hash": "8a4d58acdf4f1ef4d3e35f98047af0e36507edd36f6bb4b14fb52630ec8ff3d3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconfirm the conflicting resume hint contract on current accepted source.",
-          "reviewed_code_fingerprint": "793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5",
-          "spec_material_hash": "725ddc5cf483d33b98a566c95a83b1f9ee7d264c0de4fb0c3b318fbb1e4b83df"
+          "reason": "Describes the informational conflict warning and the existing reconciliation route for an authorized request change.",
+          "reviewed_code_fingerprint": "e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9",
+          "spec_material_hash": "f769f6b0391b399b161480f77018d134c148bcaf66ae68de5880448833da0e25"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconfirm task-bound lineage restrictions and refreshed exact code fingerprint.",
-          "reviewed_code_fingerprint": "793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5",
-          "spec_material_hash": "39259848a6fef54b820ab5c2776d825b082b2933057fd792bf6573c6b41fe7b4"
+          "reason": "Documents the task identity, readiness, and revision agreement checks that govern recorded-request precedence.",
+          "reviewed_code_fingerprint": "e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9",
+          "spec_material_hash": "def535e74d943db5e2c97838b8026daf7fd67f09d2b6db34cea45e6b45a09814"
         }
       ],
       "state": "APPROVED",
@@ -993,13 +1006,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795993980Z"
+      "updated_at": "1796052870Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6249e6fe03f96a64f4ed50332d484b0d5f43c911e6e7e64af231ad37b18f0b52",
+      "artifact_hash": "sha256:fee6ae740521ac8bc6e16aaba8283cd5b8ad8baad9becb82bba3b349a06bb859",
       "checks": [
         {
           "name": "historical-project-check-stale-workspaces",
@@ -1060,10 +1073,17 @@
             "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8KD03F8ZEKYV6KT7CTATS9Q": {
@@ -1140,6 +1160,21 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Resolved upstream conflicts by retaining accepted master and reapplying the PR’s four authored spec sections. Staged diff against master contains only the original Rust implementation, its regression, and required governance."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1151,6 +1186,7 @@
         "Actual CLI regression passed. Fresh draft input is retained; conflicting resumed intent is excluded when the approved task original and unamended instruction lineage agree. Duty and endpoint outputs match the baseline and the governance document is unchanged.",
         "Historical candidate f61a0862d against 6fc80eae earned full publication_ready from official v0.170.0 and exact CI 46258641809. The current accepted a8e808207 release and authored orientation source are reconciled. Inventory bytes changed only in own Cargo package version. The current candidate requires fresh exact validation.",
         "Merged exact accepted v0.170.0 source target 6fc80eae. Inventory review found only the release version lines in Cargo.toml and Cargo.lock changed. Official v0.170.0 refreshed managed Docker and spec projections; bounded project-check later timed out at stale-workspace inspection and grants no readiness. Prior CI 46255389422 reevaluated its merge base after master moved; current source requires fresh exact configured validation.",
+        "Resolved upstream conflicts by retaining accepted master and reapplying the PR’s four authored spec sections. Staged diff against master contains only the original Rust implementation, its regression, and required governance.",
         "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation."
       ],
       "inspected_files": [

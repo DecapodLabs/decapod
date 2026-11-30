@@ -335,6 +335,19 @@ pub fn get_workspace_status(repo_root: &Path) -> Result<WorkspaceStatus, Decapod
         .is_main_repo
         .then(|| root_isolation(repo_root))
         .transpose()?;
+    if let Ok(cfg) = crate::cli::DecapodProjectConfig::load(repo_root)
+        && cfg.repo.effective_backend().is_cloud()
+        && !crate::core::cloud_client::local_session_ready_for_workspace(repo_root).unwrap_or(false)
+    {
+        can_work = false;
+        blockers.push(Blocker {
+            kind: BlockerKind::CloudAuthRequired,
+            message: "Decapod Cloud authentication is required before governed Cloud operations can run in this repository.".to_string(),
+            resolve_hint: "Run `decapod cloud login` to sign in and confirm Decapod Cloud access for this repository.".to_string(),
+        });
+        required_actions
+            .push("Run `decapod cloud login` to authenticate Decapod Cloud access".to_string());
+    }
     let credentials = resolve_workspace_credentials_report(repo_root);
 
     Ok(WorkspaceStatus {

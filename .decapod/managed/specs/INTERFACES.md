@@ -1,10 +1,3 @@
-## Conflicting continuation hints (#1367)
-
-`decapod infer orientation --task-id` reports a conflicting `--intent` in
-`known_unknowns` and in text output when the approved original is corroborated
-by the matching unamended instruction lineage. A request to change the goal
-uses the existing governed intent reconciliation flow.
-
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
@@ -2863,7 +2856,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5`
+- Repository signal fingerprint: `e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2915,5 +2908,19 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::counterexample` benchmark additions**: Exposes `COUNTEREXAMPLE_BENCHMARK_SCHEMA`, `BenchmarkRunStatus`, `HeldOutTaskPair`, `ProducerActivationBudget`, `HeldOutBenchmarkReport`, and `evaluate_held_out_counterexample_benchmark`; reports keep `authorizes_publication: false` and fail closed on `EMPTY_HELD_OUT_SET` or `TASK_ID_PAIR_MISMATCH`.
 - These modules add no CLI subcommand, RPC operation, or network egress in this change.
 
+## Interactive Cloud Onboarding, Workspace Blocker & Pre-Build Contracts (`propodus#300`, `#301`, `#303`, `#304`)
+
+- **Interactive `decapod init` & `decapod cloud login`**: Presents `Recommended`, `Decapod Cloud`, and `Customize` at Step 1; opens the sign-in URL in the browser (disabled by `DECAPOD_NO_BROWSER=1` or `DECAPOD_TEST_MODE=1`) and polls every 2 seconds (bounded by `DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS`) in interactive TTYs; preserves `CLOUD_PRICING_URL` while routing interactive TUI hints to `CLOUD_SIGNUP_URL` (`https://decapodlabs.ai/signup/`).
+- **`decapod workspace status` (`BlockerKind::CloudAuthRequired`)**: Serializes `"cloud_auth_required"` in `workspace.blockers` with `can_work: false` whenever `[repo].backend = "cloud"` and no valid local repository or origin-scoped Cloud session is ready.
+- **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
+- **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
+
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
+
+## Conflicting continuation hints (#1367)
+
+`decapod infer orientation --task-id` reports a conflicting `--intent` in
+`known_unknowns` and in text output when the approved original is corroborated
+by the matching unamended instruction lineage. A request to change the goal
+uses the existing governed intent reconciliation flow.

@@ -1,9 +1,3 @@
-## Carry the recorded request across continuation (#1367)
-
-An agent resuming a task keeps the original request when its approved plan
-and matching instruction lineage agree. A conflicting resume hint is
-surfaced for the existing intent reconciliation flow.
-
 ## Eliminate Em-Dashes and Apply `no-ai-slop` Editorial Polish Across `docs/book/` (`docs_01m8jh7yhrezrq7q`)
 
 Appends a zero-em-dash and `petergyang/no-ai-slop` editorial cleanup pass across `docs/book/` onto PR #2022 (`docs_01m8jh7yhrezrq7q`) while keeping `src/` and `assets/tools/docs_seo.py` untouched:
@@ -1617,7 +1611,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `793910dc0fc513d8b94166ab5b5fcd3693015a9a81b0fd808393f590e56e55b5`
+- Repository signal fingerprint: `e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1654,3 +1648,9 @@ Decapod should help agents state what they know at the strength the evidence sup
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
 - Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
+
+## Carry the recorded request across continuation (#1367)
+
+An agent resuming a task keeps the original request when its approved plan
+and matching instruction lineage agree. A conflicting resume hint is
+surfaced for the existing intent reconciliation flow.

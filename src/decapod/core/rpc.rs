@@ -1096,6 +1096,7 @@ pub enum BlockerKind {
     ValidationFailed,
     WorkspaceRequired,
     ProtectedBranch,
+    CloudAuthRequired,
 }
 
 /// RPC error details

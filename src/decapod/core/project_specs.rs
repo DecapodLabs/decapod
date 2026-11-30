@@ -187,11 +187,60 @@ pub fn project_purpose_summary(markdown: &str) -> Option<String> {
     )
 }
 
+/// Strip common inline Markdown formatting (`**bold**`, `__bold__`, `` `code` ``,
+/// `[label](url)`, `*italic*`) so inferred README summaries stay clean plain text.
+pub fn strip_inline_markdown(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    let chars: Vec<char> = input.chars().collect();
+    let len = chars.len();
+    let mut i = 0;
+    while i < len {
+        // Inline link `[label](url)` -> `label`
+        if chars[i] == '['
+            && let Some(close_bracket) = (i + 1..len).find(|&j| chars[j] == ']')
+            && close_bracket + 1 < len
+            && chars[close_bracket + 1] == '('
+            && let Some(close_paren) = (close_bracket + 2..len).find(|&j| chars[j] == ')')
+        {
+            let label: String = chars[i + 1..close_bracket].iter().collect();
+            out.push_str(&strip_inline_markdown(&label));
+            i = close_paren + 1;
+            continue;
+        }
+        // Double emphasis markers `**` or `__`
+        if i + 1 < len
+            && ((chars[i] == '*' && chars[i + 1] == '*')
+                || (chars[i] == '_' && chars[i + 1] == '_'))
+        {
+            i += 2;
+            continue;
+        }
+        // Inline code backticks `` ` ``
+        if chars[i] == '`' {
+            i += 1;
+            continue;
+        }
+        // Single `*italic*` when flanking non-whitespace
+        if chars[i] == '*' {
+            let prev_space = i == 0 || chars[i - 1].is_whitespace();
+            let next_space = i + 1 >= len || chars[i + 1].is_whitespace();
+            if !(prev_space && next_space) {
+                i += 1;
+                continue;
+            }
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// A README may introduce the product directly beneath its title. Preserve
 /// that established input without searching arbitrary task/changelog sections.
 pub fn readme_project_summary(markdown: &str) -> Option<String> {
     if let Some(summary) = project_purpose_summary(markdown) {
-        return Some(summary);
+        let cleaned = strip_inline_markdown(&summary);
+        return (!cleaned.is_empty()).then_some(cleaned);
     }
     let mut introduction = String::new();
     let mut in_fence = false;
@@ -206,6 +255,8 @@ pub fn readme_project_summary(markdown: &str) -> Option<String> {
         introduction.push('\n');
     }
     first_markdown_content_line(&introduction)
+        .map(|s| strip_inline_markdown(&s))
+        .filter(|s| !s.is_empty())
 }
 
 pub fn project_architecture_summary(markdown: &str) -> Option<String> {
