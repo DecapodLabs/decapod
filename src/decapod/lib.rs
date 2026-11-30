@@ -299,9 +299,18 @@ fn ensure_project_cloud_session(
     Ok(identity)
 }
 
-fn bootstrap_cloud_session(project_root: &Path, restart: bool) -> Result<(), error::DecapodError> {
+fn bootstrap_cloud_session(
+    project_root: &Path,
+    restart: bool,
+    administrator_setup: bool,
+) -> Result<(), error::DecapodError> {
     let identity = core::repo_identity::resolve_repository_identity(project_root)?;
-    match core::cloud_client::connect(project_root, &identity, restart, true).map(|_| identity) {
+    let session = if administrator_setup {
+        core::cloud_client::connect_for_setup(project_root, &identity, restart)
+    } else {
+        core::cloud_client::connect(project_root, &identity, restart, true)
+    };
+    match session.map(|_| identity) {
         Ok(identity) => {
             println!(
                 "Cloud setup ready for {}; the service confirmed repository read access. Credentials remain machine-private.",
@@ -362,10 +371,34 @@ fn cloud_interactive_poll_timeout() -> std::time::Duration {
 fn bootstrap_cloud_session_interactive(
     project_root: &Path,
     restart: bool,
+    administrator_setup: bool,
 ) -> Result<bool, error::DecapodError> {
-    use core::error::CloudAuthStatus;
+    use core::error::{CloudAuthDiagnostic, CloudAuthStatus};
     let identity = core::repo_identity::resolve_repository_identity(project_root)?;
-    let initial = core::cloud_client::connect(project_root, &identity, restart, true);
+    let connect = |restart| {
+        if administrator_setup {
+            core::cloud_client::connect_for_setup(project_root, &identity, restart)
+        } else {
+            core::cloud_client::connect(project_root, &identity, restart, true)
+        }
+    };
+    let show_admin_approval = |diagnostic: &CloudAuthDiagnostic| {
+        if diagnostic.status != CloudAuthStatus::AdminApprovalRequired
+            || diagnostic.enrollment_url.is_some()
+        {
+            return false;
+        }
+        onboarding::card(
+            "Decapod Cloud access",
+            &[
+                ("Repository", identity.canonical_name.clone()),
+                ("Status", diagnostic.message.clone()),
+                ("Next step", diagnostic.next_action.clone()),
+            ],
+        );
+        true
+    };
+    let initial = connect(restart);
     let diag = match initial {
         Ok(_) => {
             onboarding::card(
@@ -380,6 +413,10 @@ fn bootstrap_cloud_session_interactive(
         Err(error::DecapodError::CloudAuth(diag)) => diag,
         Err(error) => return Err(error),
     };
+
+    if show_admin_approval(&diag) {
+        return Ok(false);
+    }
 
     if diag.status != CloudAuthStatus::OnboardingPending {
         let mut rows = vec![
@@ -447,7 +484,7 @@ fn bootstrap_cloud_session_interactive(
             return Ok(false);
         }
         std::thread::sleep(poll_interval.min(timeout.saturating_sub(started.elapsed())));
-        match core::cloud_client::connect(project_root, &identity, false, true) {
+        match connect(false) {
             Ok(_) => {
                 onboarding::card(
                     "Decapod Cloud",
@@ -464,6 +501,9 @@ fn bootstrap_cloud_session_interactive(
                 continue;
             }
             Err(error::DecapodError::CloudAuth(next_diag)) => {
+                if show_admin_approval(&next_diag) {
+                    return Ok(false);
+                }
                 let mut rows = vec![
                     ("Repository", identity.canonical_name.clone()),
                     ("Status", next_diag.message.clone()),
@@ -520,10 +560,10 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 && std::env::var_os("DECAPOD_HEADLESS").is_none()
                 && std::env::var_os("GITHUB_ACTIONS").is_none();
             if interactive_login {
-                bootstrap_cloud_session_interactive(&project_root, restart)?;
+                bootstrap_cloud_session_interactive(&project_root, restart, false)?;
                 return Ok(());
             }
-            match bootstrap_cloud_session(&project_root, restart) {
+            match bootstrap_cloud_session(&project_root, restart, false) {
                 Ok(()) => Ok(()),
                 Err(error @ error::DecapodError::CloudAuth(_)) => {
                     if let error::DecapodError::CloudAuth(diagnostic) = &error {
@@ -4365,9 +4405,10 @@ pub fn run() -> Result<(), error::DecapodError> {
                     cloud_connected = bootstrap_cloud_session_interactive(
                         &target_dir,
                         init_with.restart_cloud_signin,
+                        true,
                     )?;
                 } else if let Err(error) =
-                    bootstrap_cloud_session(&target_dir, init_with.restart_cloud_signin)
+                    bootstrap_cloud_session(&target_dir, init_with.restart_cloud_signin, true)
                 {
                     if let error::DecapodError::CloudAuth(diagnostic) = &error {
                         print_cloud_auth_json_if_needed(diagnostic, None);

@@ -958,6 +958,14 @@
       "proof_refs": [
         "Exact source-CI log reported only config_input_hash projection drift after successful prerequisites"
       ]
+    },
+    {
+      "id": "continuation-after-contributor-merge",
+      "summary": "Reconcile continuation with the accepted contributor admission merge.",
+      "input_digest": "sha256:b4961d77dfffd76f654d20eeb653c736bc0766b401d8b2439dac2bc0143aaed6",
+      "proof_refs": [
+        "Reviewed candidate diff against the accepted master and preserved both source changes"
+      ]
     }
   ],
   "intents": {
@@ -1003,23 +1011,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Carries the continuation composition logic into the current release and documents the approved single-task lineage requirement.",
-          "reviewed_code_fingerprint": "e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9",
-          "spec_material_hash": "8a4d58acdf4f1ef4d3e35f98047af0e36507edd36f6bb4b14fb52630ec8ff3d3"
+          "reason": "Retains task-bound continuation and the accepted contributor login architecture.",
+          "reviewed_code_fingerprint": "9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f",
+          "spec_material_hash": "c755a4bae4cc6fd248213d3f478e8128426938f753437b271221acff2fd16919"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Describes the informational conflict warning and the existing reconciliation route for an authorized request change.",
-          "reviewed_code_fingerprint": "e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9",
-          "spec_material_hash": "f769f6b0391b399b161480f77018d134c148bcaf66ae68de5880448833da0e25"
+          "reason": "Preserves continuation diagnostics as well as the accepted contributor login interface.",
+          "reviewed_code_fingerprint": "9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f",
+          "spec_material_hash": "7d6593572822aee3f6b69200709c7b270fab19a49da4947151b0cf6f285bd95e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documents the task identity, readiness, and revision agreement checks that govern recorded-request precedence.",
-          "reviewed_code_fingerprint": "e97b1bf2d1833963f6a5765db3c6b031536bb13d58322ff6dd6b9660b7a14bc9",
-          "spec_material_hash": "def535e74d943db5e2c97838b8026daf7fd67f09d2b6db34cea45e6b45a09814"
+          "reason": "Retains current contributor admission and the independent instruction-revision checks for continuation.",
+          "reviewed_code_fingerprint": "9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f",
+          "spec_material_hash": "58e6671b81671614ccf9a8b538dbe21bf0449985a9cf4d70a2b094ddf0c314f3"
         }
       ],
       "state": "APPROVED",
@@ -1030,13 +1038,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796052870Z"
+      "updated_at": "1796058486Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:fee6ae740521ac8bc6e16aaba8283cd5b8ad8baad9becb82bba3b349a06bb859",
+      "artifact_hash": "sha256:33df241cb8583a55b52883ca5d003c8e1d1bc7aad89d481cda5f25f21b3a4321",
       "checks": [
         {
           "name": "historical-project-check-stale-workspaces",
@@ -1104,10 +1112,17 @@
             "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M8KD03F8ZEKYV6KT7CTATS9Q",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M8KD039B87R4B61BDRAQACC6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8KD03F8ZEKYV6KT7CTATS9Q": {
@@ -1199,6 +1214,21 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "The previous candidate passed against the then-accepted target. Decapod PR 2028 advanced master; its source and signed inventory are preserved and the current candidate requires fresh validation."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/professional_defaults_1981_1983.rs"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1211,7 +1241,8 @@
         "Historical candidate f61a0862d against 6fc80eae earned full publication_ready from official v0.170.0 and exact CI 46258641809. The current accepted a8e808207 release and authored orientation source are reconciled. Inventory bytes changed only in own Cargo package version. The current candidate requires fresh exact validation.",
         "Merged exact accepted v0.170.0 source target 6fc80eae. Inventory review found only the release version lines in Cargo.toml and Cargo.lock changed. Official v0.170.0 refreshed managed Docker and spec projections; bounded project-check later timed out at stale-workspace inspection and grants no readiness. Prior CI 46255389422 reevaluated its merge base after master moved; current source requires fresh exact configured validation.",
         "Resolved upstream conflicts by retaining accepted master and reapplying the PR’s four authored spec sections. Staged diff against master contains only the original Rust implementation, its regression, and required governance.",
-        "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation."
+        "Source CI 46252376744 passed on 40466a759 against historical accepted d498cdae6. Current accepted 2f3ee677 adds separate question continuity and no changes to orientation or the CLI regression. Current exact candidate requires fresh validation.",
+        "The previous candidate passed against the then-accepted target. Decapod PR 2028 advanced master; its source and signed inventory are preserved and the current candidate requires fresh validation."
       ],
       "inspected_files": [
         "src/decapod/core/question_continuity.rs",
