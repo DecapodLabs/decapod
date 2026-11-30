@@ -942,6 +942,14 @@
       "proof_refs": [
         "Validation requested committing the synchronized managed Dockerfile"
       ]
+    },
+    {
+      "id": "continuation-source-inventory-01710",
+      "summary": "Refresh the reviewed source inventory to match every file on accepted Decapod 0.171.0 master.",
+      "input_digest": "sha256:100faca84a086d24e53df6bc130d0a94bf1bb079356f5c444f22378c8c9f837b",
+      "proof_refs": [
+        "All discovered proof source hashes match accepted master; no workflow or adapter changed."
+      ]
     }
   ],
   "intents": {
