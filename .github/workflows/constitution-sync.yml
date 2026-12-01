@@ -9,6 +9,14 @@ on:
 
 jobs:
   validate-constitution:
+    # A forced release-plz refresh is verified by its exact pull request.
+    # Initial release-branch creation still uses the normal push checks.
+    if: ${{
+      !(github.event_name == 'push' &&
+        github.event.forced == true &&
+        github.actor == 'decapod-release-manager[bot]' &&
+        startsWith(github.ref, 'refs/heads/release-plz-'))
+      }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
