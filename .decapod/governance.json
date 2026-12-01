@@ -1266,6 +1266,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for the reviewed docs workflow digest",
+      "input_digest": "sha256:dae45920fb4fb3557c68c9f4c8412cd92d749d6b0fd6162fc806cfec80cc62b9",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
