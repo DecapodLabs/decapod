@@ -10079,23 +10079,25 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
         } => {
             let task_id = resolve_task_id_arg(id, id_positional, "todo done")?;
             let project_root = workspace_root.to_path_buf();
-            crate::core::effective_grant::enforce_task_operation_if_delegated(
-                &project_root,
-                &store.root,
-                "todo.done",
-                &crate::current_agent_id(),
-                &task_id,
-                None,
-                &[],
-            )?;
-            if commit.is_none() && crate::plan_governance::load_plan(&project_root)?.is_some() {
-                crate::plan_governance::ensure_execute_ready(
-                    crate::plan_governance::ExecuteCheckInput {
-                        project_root: &project_root,
-                        store_root: &store.root,
-                        todo_id: Some(&task_id),
-                    },
+            if commit.is_none() {
+                crate::core::effective_grant::enforce_task_operation_if_delegated(
+                    &project_root,
+                    &store.root,
+                    "todo.done",
+                    &crate::current_agent_id(),
+                    &task_id,
+                    None,
+                    &[],
                 )?;
+                if crate::plan_governance::load_plan(&project_root)?.is_some() {
+                    crate::plan_governance::ensure_execute_ready(
+                        crate::plan_governance::ExecuteCheckInput {
+                            project_root: &project_root,
+                            store_root: &store.root,
+                            todo_id: Some(&task_id),
+                        },
+                    )?;
+                }
             }
             // Preparation executes actual verification while the task remains open.
             // The final transition rechecks dependencies and task revision under lock.

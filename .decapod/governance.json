@@ -1044,7 +1044,10 @@
     "github-preflight-timing": {
       "statement": "GitHub snapshot validation records candidate-bound provider wait, custody and terminal recheck times as diagnostics.",
       "falsifier": "A record loses candidate or base identity, or incomplete GitHub custody becomes ready when timing exists.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs#automatic_github_actions_rejects_missing_shard_skipped_cancelled_and_skipped_upload"
+      ]
     }
   },
   "checkpoints": [
@@ -1107,6 +1110,11 @@
       "id": "github-timing-spec-manifest",
       "summary": "Refresh .manifest.json for GitHub timing diagnostics",
       "input_digest": "sha256:24654173bd344e2affb1cc5dd1dc9d378485a8ee7a9079600110a1e323234739"
+    },
+    {
+      "id": "integrate-2066",
+      "summary": "Reconcile the accepted shard and historical completion fixes",
+      "input_digest": "sha256:ba2000eca85828d952d66b5a477831f900aafaff39c89c42c5fa093fc8dbd92a"
     }
   ],
   "intents": {
@@ -1313,23 +1321,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed GitHub timing boundaries, exact revisions, and optional evidence retention.",
-          "reviewed_code_fingerprint": "7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e",
-          "spec_material_hash": "e6f9ea5d392b5b611fe2915f33a6f5943a3e235062f0d3d1aa5c95999c476dd3"
+          "reason": "Reviewed timing measurements alongside accepted #2066 source proof. The local timing file carries no evidence authority.",
+          "reviewed_code_fingerprint": "f5c813361403f2e3ec3362f736e0db6204fa9be91739f6dc92ea1690e5124c7d",
+          "spec_material_hash": "479f8f3250eb9fa7171fae9c702b567b9323be9c61c7fa804b79adbf16dc71fa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed GitHub timing boundaries, exact revisions, and optional evidence retention.",
-          "reviewed_code_fingerprint": "7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e",
-          "spec_material_hash": "8da95dcfc915b613ab0ceabf23e7c845f9c6664f647039d2dd7e670995ab96d4"
+          "reason": "Reviewed timing measurements alongside accepted #2066 source proof. The local timing file carries no evidence authority.",
+          "reviewed_code_fingerprint": "f5c813361403f2e3ec3362f736e0db6204fa9be91739f6dc92ea1690e5124c7d",
+          "spec_material_hash": "da9c2ff265211975217f0f9b2676805f31edc0bd4caeecbe8feeae85c10f298a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Provider authorization, custody, proof and freshness remain enforced separately. The timing file is local and informational.",
-          "reviewed_code_fingerprint": "7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e",
-          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+          "reason": "Reviewed timing measurements alongside accepted #2066 source proof. The local timing file carries no evidence authority.",
+          "reviewed_code_fingerprint": "f5c813361403f2e3ec3362f736e0db6204fa9be91739f6dc92ea1690e5124c7d",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
       "state": "APPROVED",
@@ -1340,16 +1348,21 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796130735Z"
+      "updated_at": "1796131359Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Measurements are informational. Preserve proof, required checks, freshness and budget. No Buildkite execution."
       ],
-      "artifact_hash": "sha256:f0cb1516b634a23d5fe32a56d8eaba8c2cca17a093a862474eaa55f7460e2aa8",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:c48bda9009e590562fcc27deb6dcdc2c61d2944a238b6046a560a02942de84ea",
+      "checks": [
+        {
+          "name": "github_timing_and_custody_fixture",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1384,10 +1397,17 @@
             "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RVEKWNFX5N9ZBQRYD5NXEC": {
@@ -1436,6 +1456,22 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Two focused GitHub-only snapshot tests passed before merging the accepted #2066 update. Fresh combined proof remains required."
+                ],
+                "proof_refs": [
+                  "github_timing_and_custody_fixture"
+                ],
+                "scope": [
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1443,7 +1479,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Two focused GitHub-only snapshot tests passed before merging the accepted #2066 update. Fresh combined proof remains required."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
       "modified_files": [
