@@ -991,6 +991,11 @@
       "id": "v01712-README",
       "summary": "Refresh README for accepted v0.171.2",
       "input_digest": "sha256:0d7097a52cbb760c30d553bafbbb243145f9f6a3a499495651bccc304a75f765"
+    },
+    {
+      "id": "v01712-SECURITY",
+      "summary": "Refresh SECURITY for accepted v0.171.2",
+      "input_digest": "sha256:766244f4fa202a60cfd51b010fa8cab21e0d425427e7ed904c9834a3fa341ede"
     }
   ],
   "intents": {
