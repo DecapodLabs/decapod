@@ -1083,6 +1083,11 @@
       "id": "issue-2045-spec-projection-4",
       "summary": "Refresh the generated .decapod/managed/specs/INTERFACES.md projection",
       "input_digest": "sha256:e8f8fd9b029f412191a2382d5c55bc4d75dc11eab211a6d1bed5995ed729e21d"
+    },
+    {
+      "id": "issue-2045-spec-projection-5",
+      "summary": "Refresh the generated .decapod/managed/specs/OPERATIONS.md projection",
+      "input_digest": "sha256:d8dd51eb7ae5f3d0afaa4b4bdaf53f959e7263df6619869a46c93ecd3efd0c77"
     }
   ],
   "intents": {
