@@ -1199,6 +1199,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-19",
+      "summary": "Refresh the generated SEMANTICS.md projection",
+      "input_digest": "sha256:c0926527cb9082863cc67005a3e60c4da176ed78c5734183753872d2b3ce9380",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
