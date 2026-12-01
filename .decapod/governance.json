@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-11",
+      "summary": "Refresh the generated README.md projection",
+      "input_digest": "sha256:b74a217205e18c819b9e196f745c47f718de72c8bfc926aa7fc6b1859b7f556b",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
