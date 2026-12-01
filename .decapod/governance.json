@@ -1107,6 +1107,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2080-projection-INTENT.md",
+      "summary": "Attest INTENT.md for release refresh validation",
+      "input_digest": "sha256:a9c6cf285aee3c176a19bf43ffa46ddde0acd30879a4badfc8fae20129120ea7",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
