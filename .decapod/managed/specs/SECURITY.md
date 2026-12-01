@@ -1705,6 +1705,13 @@ instruction revisions continue through existing composition and
 reconciliation. This read carries the authority limits of the underlying
 plan and lineage.
 
+## GitHub retry and raw archive authority (#2076)
+
+Each retry reuses the sealed artifact request and inherits the original
+deadline and cancellation check. Authentication denial and byte-integrity
+failures still block proof. A raw archive handoff must reauthenticate
+provider metadata and match the expected archive digest.
+
 ## Task scope during an upstream merge
 
 Scope checks require exactly one accepted merge source and no unresolved index entries. The branch history check still counts candidate edits even if the staged merge restores the accepted contents.

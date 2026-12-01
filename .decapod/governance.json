@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-zip-transport-6",
+      "summary": "Record independent archive authority across retries",
+      "input_digest": "sha256:7c85a873b5072c423bb39421b99fe33770ad60b93622ad647d878355671d7e53",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
