@@ -1546,3 +1546,97 @@ fn stale_accepted_base_reconciliation_cli_roundtrip() {
         "expected ACCEPTED_REPOSITORY_CONTRACT_CHANGED mentioning scripts/check.sh; got:\n{combined}"
     );
 }
+
+#[test]
+fn single_file_trailer_is_accepted_by_checkpoint_cli() {
+    use decapod::core::governance_document::{GOVERNANCE_PATH, begin_pr, checkpoint};
+
+    let (_tmp, root, password) = setup_repo();
+    let git = |args: &[&str]| {
+        let output = Command::new("git")
+            .current_dir(&root)
+            .args([
+                "-c",
+                "user.name=Validation Fixture",
+                "-c",
+                "user.email=validation@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+            ])
+            .args(args)
+            .output()
+            .expect("run git");
+        assert!(
+            output.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8(output.stdout).unwrap().trim().to_owned()
+    };
+    git(&["add", "-A"]);
+    git(&["commit", "-m", "Seed accepted fixture"]);
+    let base = git(&["rev-parse", "HEAD"]);
+    git(&["switch", "-c", "work"]);
+    begin_pr(&root, "one-file-history", "master").unwrap();
+    checkpoint(&root, "seed", "Commit the workstream journal", vec![]).unwrap();
+    git(&["add", GOVERNANCE_PATH]);
+    git(&["commit", "-m", "Commit the workstream journal"]);
+    let parent = git(&["rev-parse", "HEAD"]);
+
+    fs::write(root.join("implementation.txt"), "one authored file\n").unwrap();
+    git(&["add", "implementation.txt"]);
+    let auth = [
+        ("DECAPOD_AGENT_ID", "unknown"),
+        ("DECAPOD_SESSION_PASSWORD", password.as_str()),
+    ];
+    let subject = "Add the implementation file";
+    let trailer = run_decapod(
+        &root,
+        &[
+            "govern",
+            "artifacts",
+            "checkpoint",
+            "--id",
+            "implementation",
+            "--summary",
+            subject,
+            "--trailer",
+        ],
+        &auth,
+    );
+    assert!(
+        trailer.status.success(),
+        "{}",
+        String::from_utf8_lossy(&trailer.stderr)
+    );
+    let trailer = String::from_utf8(trailer.stdout).unwrap();
+    assert!(trailer.starts_with("Decapod-Checkpoint: "));
+    git(&["commit", "-m", subject, "--trailer", trailer.trim()]);
+    assert_eq!(
+        git(&["diff", "--name-only", &parent, "HEAD"]),
+        "implementation.txt"
+    );
+    let verified = run_decapod(
+        &root,
+        &[
+            "govern",
+            "artifacts",
+            "verify-checkpoints",
+            "--base-branch",
+            &base,
+            "--target-base",
+            "master",
+            "--format",
+            "json",
+        ],
+        &auth,
+    );
+    assert!(
+        verified.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verified.stderr)
+    );
+    let report: Value = serde_json::from_slice(&verified.stdout).unwrap();
+    assert_eq!(report["history_proven"], true);
+    assert_eq!(report["verified_commits"].as_array().unwrap().len(), 2);
+}

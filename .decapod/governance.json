@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ]
+    },
+    {
+      "id": "single-file-cli-test",
+      "summary": "Exercise exact one-file checkpoints through the CLI",
+      "input_digest": "sha256:f3014d01c47f8a452fefe90823bcb15fedf14ed8b1789b501bbfc0f7b9776a66",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2057"
+      ]
     }
   ],
   "intents": {
