@@ -1230,6 +1230,11 @@
       "id": "historical-test-refresh-VALIDATION.md",
       "summary": "Refresh VALIDATION.md after the test assertion repair",
       "input_digest": "sha256:3e035790f433c8dafbae1c55cb452d8a11a9c10cf3f2ef43d5cf83b580daeeb9"
+    },
+    {
+      "id": "historical-test-refresh-.manifest.json",
+      "summary": "Refresh .manifest.json after the test assertion repair",
+      "input_digest": "sha256:6cd79a48b2515afd24f2be189353a1220a125c7f265f1cf35faa25d7765a2378"
     }
   ],
   "intents": {
