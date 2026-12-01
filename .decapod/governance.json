@@ -1115,6 +1115,11 @@
       "id": "issue-2048-synchronize-v01712",
       "summary": "Integrate the accepted v0.171.2 release metadata and preserve prior checkpoints",
       "input_digest": "sha256:19e65fd2d6383eba7f64feb7b58d19865a82b7e51efaf31b1cc4278ded2e72b6"
+    },
+    {
+      "id": "v01712-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE for accepted v0.171.2",
+      "input_digest": "sha256:d1b94970d39737d517367a81e59cd8fa70124f4cd2e3d827fe676aad8d25f886"
     }
   ],
   "intents": {
@@ -1159,22 +1164,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The change constructs the response after existing local arbitration. Task storage, transaction boundaries and the backend dispatch remain the same.",
-          "reviewed_code_fingerprint": "f689cbe878e624108ae0b8b296cd7c2fc38d6cde35e21608f3cb091a4a9827a1",
+          "reason": "Revalidated the local response-only change against the existing single transaction and storage routing.",
+          "reviewed_code_fingerprint": "f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a",
           "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The authored contract describes the added conflict fields, complementary-work action and incumbent ownership as exercised by the local CLI and race fixture.",
-          "reviewed_code_fingerprint": "f689cbe878e624108ae0b8b296cd7c2fc38d6cde35e21608f3cb091a4a9827a1",
+          "reason": "The conflict result fields and recovery action match the local CLI and concurrent claim fixtures at the synchronized source.",
+          "reviewed_code_fingerprint": "f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a",
           "spec_material_hash": "792f9f63765f34922982e286863b13f8d2f477f9a83b3261dacae2598d08a149"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The denied claim remains non-mutating. Existing dependency, lease and shared-resource authorization decisions are preserved. The race and resource fixtures check those outcomes.",
-          "reviewed_code_fingerprint": "f689cbe878e624108ae0b8b296cd7c2fc38d6cde35e21608f3cb091a4a9827a1",
+          "reason": "Verified the change continues to return before mutation on denial and preserves lease, dependency and resource checks.",
+          "reviewed_code_fingerprint": "f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a",
           "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
         }
       ],
@@ -1186,7 +1191,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796108686Z"
+      "updated_at": "1796109777Z"
     },
     "trajectory": {
       "active_boundaries": [
