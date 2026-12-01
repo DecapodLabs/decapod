@@ -1671,6 +1671,12 @@ An agent resuming a task keeps the original request when its approved plan
 and matching instruction lineage agree. A conflicting resume hint is
 surfaced for the existing intent reconciliation flow.
 
+## Intent decisions during a handoff (#2053)
+
+A replacement agent sees the selected intent's recorded lifecycle, boundaries,
+and revision. The original request and the authority of any instruction
+remain available through the existing instruction lineage.
+
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.

@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "tests/unit/core/state_knowledge_tests.rs"
       ]
+    },
+    {
+      "id": "2053-spec-INTENT",
+      "summary": "Specify INTENT.md for intent decision handoff",
+      "input_digest": "sha256:b6023d953457ecd0064fcba445799d30f85bea678ee0ea831bdb54affb1c10fd",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
