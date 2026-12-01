@@ -11,7 +11,7 @@ use super::{
 use crate::cli::DecapodProjectConfig;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::{io::IsTerminal, path::Path, process::Command, time::Duration};
+use std::{fmt::Write, io::IsTerminal, path::Path, process::Command, time::Duration};
 
 const SCHEMA: &str = "decapod.workspace-diagnostic.v1";
 const OVERRIDE: &str = ".decapod/OVERRIDE.md";
@@ -89,6 +89,47 @@ fn observe_pr_review(root: &Path, slug: &str, pr: &Value) -> Option<&'static str
     }
     let review = super::json::unique_value(&output.stdout).ok()?;
     bound_review_decision(pr, &review)
+}
+
+fn update_rule_ids(rules: &Value) -> Option<Vec<u64>> {
+    let mut ids = Vec::new();
+    for rule in rules.as_array()? {
+        if rule.get("type")?.as_str()? == "update" {
+            let id = rule.get("ruleset_id")?.as_u64().filter(|id| *id != 0)?;
+            ids.push(id);
+        }
+    }
+    ids.sort_unstable();
+    ids.dedup();
+    Some(ids)
+}
+
+fn branch_api_segment(branch: &str) -> String {
+    let mut segment = String::with_capacity(branch.len());
+    for byte in branch.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            segment.push(char::from(byte));
+        } else {
+            let _ = write!(segment, "%{byte:02X}");
+        }
+    }
+    segment
+}
+
+fn observe_ref_update_rules(root: &Path, slug: &str, branch: &str) -> Option<Vec<u64>> {
+    let branch = branch_api_segment(branch);
+    let endpoint = format!("repos/{slug}/rules/branches/{branch}");
+    let output = Command::new("gh")
+        .current_dir(root)
+        .env("GH_PROMPT_DISABLED", "1")
+        .args(["api", "--hostname", "github.com", &endpoint])
+        .bounded_output(Duration::from_secs(10))
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let rules = super::json::unique_value(&output.stdout).ok()?;
+    update_rule_ids(&rules)
 }
 
 /// Proposal comparison only. These bytes never select policy or grant a role.
@@ -423,20 +464,24 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
     let passing_checks = forge_checks.is_some_and(|checks| {
         !checks.is_empty() && checks.iter().all(|check| check["bucket"] == "pass")
     });
-    let review = target_pr
+    let exact_pr = target_pr
         .as_ref()
         .zip(repository.as_ref())
         .filter(|(pr, _)| {
             operation == "workspace.publish"
                 && checkout_matches_pr
-                && passing_checks
                 && pr["state"] == "open"
                 && pr["draft"] == false
                 && observed_base.as_deref().is_some_and(|base| {
                     local_base.as_deref() == Some(base) && pr["base"].as_str() == Some(base)
                 })
-        })
+        });
+    let review = exact_pr
+        .filter(|_| passing_checks)
         .and_then(|(pr, repository)| observe_pr_review(&root, &repository.canonical_name, pr));
+    let update_rule_ids = exact_pr.and_then(|(_, repository)| {
+        observe_ref_update_rules(&root, &repository.canonical_name, base_branch)
+    });
     let container_required = accepted.map(|c| c.repo.container_workspaces);
     let in_container = status.as_ref().map(|s| s.container.in_container);
     if operation == "workspace.publish" {
@@ -559,18 +604,25 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
             "Retry diagnosis after completing the candidate edit",
         );
     }
-    let review = review.filter(|_| {
-        schema_valid
-            && checkout_unchanged
-            && candidate["status"] != "changed_during_diagnosis"
-            && proposed_override["status"] != "changed_during_diagnosis"
-            && authority["status"] == "resolved"
-    });
+    let observation_current = schema_valid
+        && checkout_unchanged
+        && candidate["status"] != "changed_during_diagnosis"
+        && proposed_override["status"] != "changed_during_diagnosis"
+        && authority["status"] == "resolved";
+    let review = review.filter(|_| observation_current);
+    let update_rule_ids = update_rule_ids.filter(|_| observation_current);
     if review == Some("review_required") {
         block(
             &mut blockers,
             "INDEPENDENT_PR_REVIEW_REQUIRED",
             "Have an independent reviewer approve the exact PR head in GitHub",
+        );
+    }
+    if update_rule_ids.as_ref().is_some_and(|ids| !ids.is_empty()) {
+        block(
+            &mut blockers,
+            "PROTECTED_REF_UPDATE_RESTRICTION_OBSERVED",
+            "Have a repository administrator verify the ordinary protected-branch update route",
         );
     }
     let exit_code = if !schema_valid {
@@ -616,6 +668,15 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
             pr["review_observation"] = json!({
                 "status": review.unwrap_or("unavailable"),
                 "source": "github_pr_review_decision"
+            });
+            pr["ref_update_observation"] = json!({
+                "status": match update_rule_ids.as_deref() {
+                    Some([]) => "no_update_rule_observed",
+                    Some(_) => "restricted",
+                    None => "unavailable",
+                },
+                "ruleset_ids": update_rule_ids,
+                "source": "github_active_branch_rules"
             });
         }
     }
@@ -719,6 +780,28 @@ pub(crate) fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn branch_rules_distinguish_update_restrictions_from_review_requirements() {
+        let rules = json!([
+            {"type":"pull_request","ruleset_id": 7},
+            {"type":"update","ruleset_id": 12},
+            {"type":"update","ruleset_id": 7},
+            {"type":"update","ruleset_id": 12},
+            {"type":"required_status_checks","ruleset_id": 7}
+        ]);
+        assert_eq!(update_rule_ids(&rules), Some(vec![7, 12]));
+        assert_eq!(
+            update_rule_ids(&json!([{"type":"pull_request"}])),
+            Some(vec![])
+        );
+        assert_eq!(update_rule_ids(&json!([{"type":"update"}])), None);
+        assert_eq!(update_rule_ids(&json!({"message":"Not Found"})), None);
+        assert_eq!(
+            branch_api_segment("release/2026#ops%"),
+            "release%2F2026%23ops%25"
+        );
+    }
 
     #[test]
     fn exact_pr_review_requires_the_same_open_subject() {

@@ -1046,6 +1046,15 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "authoritative-update-dependency": {
+      "statement": "Online diagnosis reports an active protected-ref update rule separately from required checks and exact review",
+      "falsifier": "The active update rule is omitted, a stale/offline PR gains a rule observation, or the diagnostic authorizes merge",
+      "status": "supported",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/rules/12701816",
+        "src/decapod/core/workspace_diagnostic.rs"
+      ]
+    },
     "exact-pr-review-observation": {
       "statement": "Workspace diagnosis reports independent review required only for a matching open exact PR with passing required checks and live accepted base.",
       "falsifier": "A stale head, base, closed or draft subject, missing review decision or failing checks becomes an actionable review.",
@@ -1248,6 +1257,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2061"
       ]
+    },
+    {
+      "id": "2054-ref-update-source",
+      "summary": "Report active GitHub protected ref update restrictions",
+      "input_digest": "sha256:02ac09252f3f5b8e88930ed021dbb5ff208ab4f34d3ef7153856cfe2859e997b",
+      "proof_refs": [
+        "src/decapod/core/workspace_diagnostic.rs"
+      ]
     }
   ],
   "intents": {
@@ -1343,11 +1360,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Surface one review dependency when GitHub reports REVIEW_REQUIRED for the exact current open PR with passing required checks. Require current local and observed accepted base and retain the read-only diagnostic boundary. Leave broader dependency projection under GitHub 2054.",
+      "intent": "Part of #2054. Keep independent review tied to the exact current PR and separately report an observed protected ref update rule as an administrative dependency. Preserve offline and mismatch behavior, and keep the command read-only.",
       "original_request": "Resolve and deploy Decapod GitHub issues through one-file content commits and ordinary PR approval. Skip Buildkite tests. Continue until all are closed.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Check active rule IDs, unavailable rules and URL-safe branch names. Confirm exact GitHub ruleset evidence for the recent #2061 merge."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1375,20 +1392,20 @@
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Expose exact independent PR review in workspace diagnostics",
+      "title": "Show exact GitHub review and protected ref dependencies",
       "todo_ids": [
         "code_01m8s1j2x6nbyt3y"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796139503Z"
+      "updated_at": "1796147999Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read only, existing approval, direct Git policy, task and proof authorities unchanged"
       ],
-      "artifact_hash": "sha256:bf7376f41a2c6b4e1506f46bfebd7b6d84ce69103da386a3580e5d1d450c7d04",
+      "artifact_hash": "sha256:cd6b35fdde4f4476aaa7e2fb42c02126671d1a2dd65657acd5e64346a32abcc0",
       "checks": [
         {
           "name": "clippy-preflight-first-attempt",
@@ -1407,11 +1424,23 @@
           "status": "passed"
         },
         {
+          "name": "mismatched-and-offline-diagnostics",
+          "status": "passed"
+        },
+        {
+          "name": "restricted-live-pr-diagnostics",
+          "status": "passed"
+        },
+        {
           "name": "review_identity_contract",
+          "status": "passed"
+        },
+        {
+          "name": "workspace-diagnostic-regressions",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1453,10 +1482,17 @@
             "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S1KH6QZMEHEQVQ66X1F02K": {
@@ -1529,6 +1565,25 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "src/decapod/core/workspace_diagnostic.rs",
+                  "Live #2082 on current master reports the observed active update restriction independently of pending checks. Mismatched #2062 and offline probes expose unavailable observations. The exact ref update rule is 12701816."
+                ],
+                "proof_refs": [
+                  "workspace-diagnostic-regressions",
+                  "restricted-live-pr-diagnostics",
+                  "mismatched-and-offline-diagnostics"
+                ],
+                "scope": [
+                  "One exact GitHub PR review observation on existing workspace diagnostics",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1537,6 +1592,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Live #2082 on current master reports the observed active update restriction independently of pending checks. Mismatched #2062 and offline probes expose unavailable observations. The exact ref update rule is 12701816.",
         "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks.",
         "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
@@ -1547,7 +1603,8 @@
         "src/decapod/core/workspace_diagnostic.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "exact-current-hosted-readiness"
       ],
       "repo_scope": [
         "One exact GitHub PR review observation on existing workspace diagnostics",
