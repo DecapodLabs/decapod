@@ -1055,6 +1055,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-1",
       "summary": "Keep explicit no-term knowledge queries selective",
       "input_digest": "sha256:2edfcc95b9580f4c3cc2fa15ce17e7c3f1039e488c23fd5c9e5b122d5e76232a"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-2",
+      "summary": "Test explicit no-term and omitted knowledge queries",
+      "input_digest": "sha256:fbc7c8cabd5113ca5983b75fb68620b6ea8ed04ef65b42bfd7d24919eb492e4e"
     }
   ],
   "intents": {
