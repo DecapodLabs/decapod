@@ -913,6 +913,11 @@
       "id": "provider-spec-INTERFACES",
       "summary": "Document the remote validation provider label",
       "input_digest": "sha256:2770ca919d16ab3b44569b2302b49d8be5ad200f067c7e0050e6d4c8380f4dbb"
+    },
+    {
+      "id": "provider-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE spec attestation",
+      "input_digest": "sha256:72b698e924f3c799da72c6c14dab08d1cf143448e55778d6818974982ed9d62f"
     }
   ],
   "intents": {
