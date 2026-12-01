@@ -1044,7 +1044,10 @@
     "local-claim-recovery": {
       "statement": "Denied local exclusive claims describe how to find complementary work while preserving the incumbent claim.",
       "falsifier": "A losing claim lacks a typed remediation action or changes the incumbent owner.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "github:DecapodLabs/decapod#2057"
+      ]
     }
   },
   "checkpoints": [
@@ -1057,6 +1060,11 @@
       "id": "claim-regression",
       "summary": "Check recovery guidance under concurrent claims",
       "input_digest": "sha256:7454d952ea9cf99293089da65ca980e70fb9ffc5b8cf6b6adb581f969c670d2b"
+    },
+    {
+      "id": "claim-spec-INTERFACES",
+      "summary": "Document exclusive claim recovery guidance",
+      "input_digest": "sha256:c8ccaf5f90170d61f4359372a4fb82798bb4b4a3ba2d83431a12b27ce27983bd"
     }
   ],
   "intents": {
@@ -1111,8 +1119,25 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a01916de587cb269eacd9b8e6d7c78829d12c4d0d0e31757c278336892019ddf",
-      "checks": [],
+      "artifact_hash": "sha256:9c6afa326b9c77eeecb4f11c5aa2c5b77c4f063b990409bafa851a31fa8525a3",
+      "checks": [
+        {
+          "name": "advisory_overlap_regression",
+          "status": "passed"
+        },
+        {
+          "name": "concurrent_claim_regression",
+          "status": "passed"
+        },
+        {
+          "name": "local_cli_claim_conflict",
+          "status": "passed"
+        },
+        {
+          "name": "shared_resource_regression",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1134,10 +1159,17 @@
             "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8R5ZH7NMAVME74K5HAEFKVZ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8R5ZH7NMAVME74K5HAEFKVZ": {
@@ -1159,6 +1191,27 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/todo.rs",
+                  "tests/plugins/todo.rs",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "verified-identical-source:97f56f7c946281b1cc6d3a310920de04ba0d0c27"
+                ],
+                "proof_refs": [
+                  "concurrent_claim_regression",
+                  "shared_resource_regression",
+                  "advisory_overlap_regression",
+                  "local_cli_claim_conflict"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1167,14 +1220,19 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "github:DecapodLabs/decapod#2057"
+        "github:DecapodLabs/decapod#2057",
+        "verified-identical-source:97f56f7c946281b1cc6d3a310920de04ba0d0c27"
       ],
       "inspected_files": [
         "src/decapod/core/todo.rs",
         "tests/plugins/todo.rs"
       ],
       "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        "src/decapod/core/todo.rs",
+        "tests/plugins/todo.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
