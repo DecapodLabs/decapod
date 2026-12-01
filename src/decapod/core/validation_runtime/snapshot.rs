@@ -15,6 +15,8 @@ mod source_import;
 #[allow(dead_code)]
 mod source_policy;
 
+pub(super) const GITHUB_STAGE_TIMING_FILE: &str = "github-stage-timing.json";
+
 #[derive(Debug, Clone, Copy)]
 pub enum SnapshotMode {
     /// Persist exact H/T/B/current-ref/tags for an authorized same-branch push.
@@ -337,9 +339,12 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                 ));
             }
             let reader = &mut self.public_buildkite;
-            if !github {
-                eprintln!("Buildkite validation: stage=provider_terminal_wait");
-            }
+            let provider_name = if github {
+                "GitHub Actions"
+            } else {
+                "Buildkite"
+            };
+            eprintln!("{provider_name} validation: stage=provider_terminal_wait");
             let provider_started = Instant::now();
             let terminal = automatic::wait_for_source_runs(
                 &mut self.runner,
@@ -348,13 +353,14 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                 &plan,
                 Duration::from_secs(5),
                 &provider_budget,
-            )?;
+            );
             let provider_terminal_wait_ms = provider_started.elapsed().as_millis();
-            if !github {
+            if github || terminal.is_ok() {
                 eprintln!(
-                    "Buildkite validation: stage=provider_terminal_wait elapsed_ms={provider_terminal_wait_ms}"
+                    "{provider_name} validation: stage=provider_terminal_wait elapsed_ms={provider_terminal_wait_ms}"
                 );
             }
+            let terminal = terminal?;
             let collection_started = Instant::now();
             let collection = if github {
                 source_import::github_sources(
@@ -391,13 +397,14 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     &directory,
                     &provider_budget,
                 )
-            }?;
+            };
             let custody_collection_ms = collection_started.elapsed().as_millis();
-            if !github {
+            if github || collection.is_ok() {
                 eprintln!(
-                    "Buildkite validation: stage=custody_collection elapsed_ms={custody_collection_ms}"
+                    "{provider_name} validation: stage=custody_collection elapsed_ms={custody_collection_ms}"
                 );
             }
+            let collection = collection?;
             self.verified_checks = collection.checks;
             self.github_artifacts = collection.github_artifacts;
             blockers.extend(collection.blockers);
@@ -408,15 +415,39 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     .is_none_or(|key| !self.verified_checks.contains_key(key))
             });
             let recheck_started = Instant::now();
-            terminal.recheck(&mut self.runner, reader, &snapshot, &plan, &provider_budget)?;
-            if !github {
+            let recheck =
+                terminal.recheck(&mut self.runner, reader, &snapshot, &plan, &provider_budget);
+            let terminal_recheck_ms = recheck_started.elapsed().as_millis();
+            if github {
+                eprintln!(
+                    "GitHub Actions validation: stage=terminal_recheck elapsed_ms={terminal_recheck_ms}"
+                );
+            }
+            recheck?;
+            if github {
+                let timing = serde_json::json!({
+                    "schema": "decapod.github-stage-timing.v1",
+                    "provider_terminal_wait_ms": provider_terminal_wait_ms,
+                    "custody_collection_ms": custody_collection_ms,
+                    "terminal_recheck_ms": terminal_recheck_ms,
+                    "source_head": snapshot.transport_head(),
+                    "accepted_base": state.accepted_base_revision,
+                    "measurement_only": true
+                });
+                let result = serde_json::to_vec_pretty(&timing)
+                    .map_err(io::Error::other)
+                    .and_then(|bytes| write_new(&directory.join(GITHUB_STAGE_TIMING_FILE), &bytes));
+                if let Err(error) = result {
+                    eprintln!("GitHub Actions validation: timing record unavailable: {error}");
+                }
+            } else {
                 write_new(
                     &directory.join("buildkite-stage-timing.json"),
                     &serde_json::to_vec_pretty(&serde_json::json!({
                         "schema": "decapod.buildkite-stage-timing.v1",
                         "provider_terminal_wait_ms": provider_terminal_wait_ms,
                         "custody_collection_ms": custody_collection_ms,
-                        "terminal_recheck_ms": recheck_started.elapsed().as_millis(),
+                        "terminal_recheck_ms": terminal_recheck_ms,
                         "source_head": snapshot.transport_head(),
                         "measurement_only": true
                     }))
