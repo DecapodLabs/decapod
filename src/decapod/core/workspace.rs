@@ -3299,16 +3299,27 @@ pub(crate) fn publish_workspace_with_options(
 }
 
 pub fn extract_task_ids_from_branch(branch: &str) -> Vec<String> {
-    // Managed branches are agent/<actor>/<topic>. Task-shaped actor names
-    // identify the owner, not an additional task. Keep legacy unscoped refs.
-    let topic = match branch.strip_prefix("agent/") {
-        Some(scoped) => scoped.split_once('/').map_or(scoped, |(_, topic)| topic),
-        None => branch,
-    };
+    let scoped = branch.strip_prefix("agent/");
+    let managed_topic = scoped.and_then(|scoped| scoped.split_once('/').map(|(_, topic)| topic));
+    let topic = managed_topic.or(scoped).unwrap_or(branch);
     let re = Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}").expect("static regex");
-    let mut out: Vec<String> = re
-        .find_iter(topic)
-        .filter_map(|m| m.ok())
+    // Generated task IDs use the first 16 Crockford characters of a ULID.
+    // A leading generated ID defines the managed topic boundary.
+    let is_generated_id = |spelling: &str| {
+        spelling.split_once(['_', '-']).is_some_and(|(_, body)| {
+            body.len() == 16
+                && body.bytes().all(|byte| {
+                    b"0123456789ABCDEFGHJKMNPQRSTVWXYZ".contains(&byte.to_ascii_uppercase())
+                })
+        })
+    };
+    let mut matches = re.find_iter(topic).filter_map(|m| m.ok()).peekable();
+    let has_managed_task = managed_topic.is_some()
+        && matches
+            .peek()
+            .is_some_and(|m| m.start() == 0 && is_generated_id(m.as_str()));
+    let mut out: Vec<String> = matches
+        .filter(|m| !has_managed_task || is_generated_id(m.as_str()))
         .map(|m| m.as_str().replace('-', "_").to_lowercase())
         .collect();
     out.sort();

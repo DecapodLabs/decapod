@@ -86,6 +86,36 @@ fn branch_task_ids_do_not_match_inside_agent_names() {
 }
 
 #[test]
+fn extract_task_ids_from_branch_ignores_task_like_managed_topics() {
+    for branch in [
+        "agent/worker/docs_01m8s3txnqf6zbsw-docs-autosync-recovery",
+        "agent/worker/DOCS-01M8S3TXNQF6ZBSW-scheduled-docs_recovery",
+    ] {
+        assert_eq!(
+            extract_task_ids_from_branch(branch),
+            vec!["docs_01m8s3txnqf6zbsw".to_string()]
+        );
+    }
+}
+
+#[test]
+fn extract_task_ids_from_branch_keeps_ambiguous_full_ids_and_legacy_refs() {
+    assert_eq!(
+        extract_task_ids_from_branch(
+            "agent/worker/docs_01m8s3txnqf6zbsw-docs-autosync-code_01kvw852x5g72pmc"
+        ),
+        vec![
+            "code_01kvw852x5g72pmc".to_string(),
+            "docs_01m8s3txnqf6zbsw".to_string()
+        ]
+    );
+    assert_eq!(
+        extract_task_ids_from_branch("legacy/docs_654321-code_987654"),
+        vec!["code_987654".to_string(), "docs_654321".to_string()]
+    );
+}
+
+#[test]
 fn stale_workspace_dirty_check_collapses_untracked_directories() {
     assert!(
         WORKTREE_DIRTY_STATUS_ARGS.contains(&"--untracked-files=normal"),

@@ -704,6 +704,10 @@ required after integrating accepted v0.145.3 source.
 
 ## Concurrent custody and diagnostic scope (#1469, #1661)
 
+A task-owned managed branch can use a descriptive topic after its full
+generated task ID. Topic words such as `docs-autosync` leave the task and
+its recorded custody binding intact.
+
 Independent tasks can author concurrently in distinct admitted worktrees. A task
 lease has one live checkout binding; transfer, retirement and renewal preserve
 fencing. Explicit shared-resource reservations govern integration and release
@@ -1623,7 +1627,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `169e5e1d20c93a5764415a11f5a3925e44bcbda069bec5cb75e7d1400fbd1668`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

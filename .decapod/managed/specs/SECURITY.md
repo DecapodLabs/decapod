@@ -1508,6 +1508,11 @@ Legacy provenance-free `pending` events, partial provenance lacking `writer_star
 
 ## Actor custody enforcement and unknown-claim recovery (#1737)
 
+The leading generated task ID in a scoped branch determines which task the
+topic describes. Publication still verifies the active lease, repository and
+trajectory binding. A second full task identifier preserves the ambiguity
+check.
+
 `core::authoring::is_missing_or_unknown_actor` and
 `core::authoring::authoring_actor_required_error` close the `"unknown"` / empty
 actor bypass across task claiming, lease lifecycle (`renew`, `yield`), explicit
@@ -1642,7 +1647,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `169e5e1d20c93a5764415a11f5a3925e44bcbda069bec5cb75e7d1400fbd1668`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
