@@ -961,6 +961,11 @@
       "id": "provider-publication-spec-review",
       "summary": "Record exact-content publication spec reviews",
       "input_digest": "sha256:d6db14392e9fe1d1fc9ff212afb3987ea164e6b6efb851ac050f088df0a047cd"
+    },
+    {
+      "id": "issue-2058-synchronize-v01712",
+      "summary": "Integrate the accepted v0.171.2 release metadata and preserve prior checkpoints",
+      "input_digest": "sha256:19e767ac2c184798e43f8f944f46bfc1130dfb6e602e0471405f1ad1c2240eb6"
     }
   ],
   "intents": {
