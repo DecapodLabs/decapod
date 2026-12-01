@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-INTENT.md",
+      "summary": "Attest INTENT.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:fabb3e8905b6aad511eb2c0f0a3ad442e28235902c5bdb3f498684d2643609ee",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
