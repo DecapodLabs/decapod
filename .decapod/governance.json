@@ -1191,6 +1191,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-18",
+      "summary": "Refresh the generated SEMANTICS.md projection",
+      "input_digest": "sha256:efc8364c34c5f667e0c2aae0225889b61ce9fec8dabc26ac0655a8b4df135e17",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
