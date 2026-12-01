@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-deadline-2",
+      "summary": "Verify context refresh at scoped temporal transitions",
+      "input_digest": "sha256:26086120b6e30f93f4ba9c7144c8d992bd21c62a703e45b4b3e764c981d66d6c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
