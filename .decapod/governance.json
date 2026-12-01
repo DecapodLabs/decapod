@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1237,6 +1242,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/actions/runs/46708035417/job/142860265855"
       ]
+    },
+    {
+      "id": "issue-2057-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:727cefeed7e140d4c284ebad152c84e0e5559a7c2ed4a28378a2945c36fff2f6"
     }
   ],
   "intents": {
