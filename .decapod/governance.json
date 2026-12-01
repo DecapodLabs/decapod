@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1116,6 +1121,11 @@
       "id": "issue-2085-spec-review",
       "summary": "Record feature-boundary spec dispositions and local verification",
       "input_digest": "sha256:e2a45cab156a412c706e5898cfef0dd74aa8d9ab47d4c65b3938457b02dfa2b5"
+    },
+    {
+      "id": "issue-2085-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:2783b88107b0d1743ec6b33e433003031efae1b911886045fabf24a5f0e647fc"
     }
   ],
   "intents": {
