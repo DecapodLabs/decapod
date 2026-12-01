@@ -1173,6 +1173,11 @@
       "id": "issue-2080-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:0a2d11fc53479832826635eef3b4ccb021488483c4d8cfdf802cd9df777601bf"
+    },
+    {
+      "id": "issue-2080-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:07fdd12cb4cb4d8a7cdc6b26eff7ac97fcfe09449d580876a59710698f19512a"
     }
   ],
   "intents": {
@@ -1218,22 +1223,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified the exact release GitHub App guard and the immutable PR path against the current Constitution workflow",
-          "reviewed_code_fingerprint": "bdce5228bba676ad83e99f5e8721e30393349325d77909a5a2872fe102de92fa",
-          "spec_material_hash": "59528cde33bd0df77fa0776fdc7f64933b6a92c859466f30456552b2f12080c1"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "29ef8f8946a47b4cacfc5ae950e1068794aee17fd69de1f7d148adae5410842e",
+          "spec_material_hash": "61f8d18983c7cc76ee84db74e59475301a8843de9061fd897b452aa63194c36e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified the exact release GitHub App guard and the immutable PR path against the current Constitution workflow",
-          "reviewed_code_fingerprint": "bdce5228bba676ad83e99f5e8721e30393349325d77909a5a2872fe102de92fa",
-          "spec_material_hash": "06ee813f154d268fcb99c3b947ed4d694d9861f030aedde2ea9baa29671e72f6"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "29ef8f8946a47b4cacfc5ae950e1068794aee17fd69de1f7d148adae5410842e",
+          "spec_material_hash": "a9e74f0607b9ea62cdb6e520ce61a74393dd47ffbb8e828dd714d13caebd55c5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "All existing immutable-object, ancestry and protected PR checks retain their enforcement",
-          "reviewed_code_fingerprint": "bdce5228bba676ad83e99f5e8721e30393349325d77909a5a2872fe102de92fa",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "29ef8f8946a47b4cacfc5ae950e1068794aee17fd69de1f7d148adae5410842e",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1245,7 +1250,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796147075Z"
+      "updated_at": "1796160080Z"
     },
     "trajectory": {
       "active_boundaries": [
