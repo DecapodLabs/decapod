@@ -1273,6 +1273,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTENT.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-spec-ARCHITECTURE",
+      "summary": "Specify ARCHITECTURE.md for the GitHub update dependency",
+      "input_digest": "sha256:b7db91b356b67174005320ea8451904ebb81fe6e81376e446e7da8d2ad4b6668",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {

@@ -2223,8 +2223,10 @@ owners without introducing another admission authority.
 
 `core::workspace_diagnostic` queries GitHub review state after the existing
 PR identity and required-check readback. A matching open PR, head, accepted
-base and URL bind the observation. The final local policy and checkout
-checks discard it if inputs change during diagnosis.
+base and URL bind the review observation. On that same path, the diagnostic
+reads active GitHub rules for the accepted branch and reports the ruleset IDs
+that restrict ref updates. The final local policy and checkout checks discard
+both observations if inputs change during diagnosis.
 
 ## Selected work and actual behavior
 
