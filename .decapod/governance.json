@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for Local context deadlines",
+      "input_digest": "sha256:2c1d24c2a5f646d9d39cc317c53163af58ccef9cfc810adc41257ff8a2263af5",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
