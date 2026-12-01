@@ -1085,6 +1085,11 @@
       "id": "accepted-release-spec-OPERATIONS",
       "summary": "Refresh OPERATIONS for accepted release inventory reuse",
       "input_digest": "sha256:fca7e584a9099f5eae71fa054925631c9436b5b3b560426b8561b1f05841ef96"
+    },
+    {
+      "id": "accepted-release-spec-README",
+      "summary": "Refresh README for accepted release inventory reuse",
+      "input_digest": "sha256:5438698964cbce27e74c4a765ff0467d01cb251bbadf722d838aeb31e872c89f"
     }
   ],
   "intents": {
