@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-dry-run-fixture",
+      "summary": "Cover report-only checks after a docs branch diverges",
+      "input_digest": "sha256:3761b7376ae5219628d54d6f7e7d0ab2e0e2a8eb88d69dfae527191e1431cfd0",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {

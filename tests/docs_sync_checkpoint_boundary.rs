@@ -89,6 +89,10 @@ fn scheduled_docs_autosync_workflow_uses_governed_lifecycle_not_raw_pr_action() 
     );
     assert!(autosync.contains("bash assets/tools/docs_autosync_governed.sh"));
     assert!(autosync.contains("docs-autosync-drift-report"));
+    assert!(autosync.contains("DOCS_AUTOSYNC_DRY_RUN: 'true'"));
+    assert!(autosync.contains("contents: read"));
+    assert!(autosync.contains("persist-credentials: false"));
+    assert!(!autosync.contains("gh pr "));
     for required in [
         "govern artifacts begin-pr",
         "govern trajectory init",
@@ -111,7 +115,7 @@ fn scheduled_docs_autosync_workflow_uses_governed_lifecycle_not_raw_pr_action() 
 
 #[cfg(unix)]
 #[test]
-fn scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios() {
+fn scheduled_docs_autosync_governed_lifecycle_preserves_remote_history() {
     use std::fs;
     use std::os::unix::fs::{PermissionsExt, symlink};
     use std::path::Path;
@@ -360,5 +364,40 @@ fn scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios() {
     assert_eq!(
         git(&work, &["rev-parse", "origin/docs-autosync"]),
         after_merge_tip
+    );
+
+    let accepted_base = git(&work, &["rev-parse", "origin/master"]);
+    let remote_heads = git(&work, &["ls-remote", "--heads", "origin"]);
+    let dry_run = [("DOCS_AUTOSYNC_DRY_RUN", "true")];
+    let no_drift_report = tmp.path().join("dry-no-drift.md");
+    let no_drift = run_sync("true", &no_drift_report, &dry_run);
+    assert!(
+        no_drift.status.success(),
+        "report-only run could not check the accepted base: {}",
+        String::from_utf8_lossy(&no_drift.stderr)
+    );
+    let report = fs::read_to_string(no_drift_report).unwrap();
+    assert!(report.contains("no_drift"));
+    assert!(report.contains(&accepted_base));
+
+    let drift_report = tmp.path().join("dry-drift.md");
+    let drift = run_sync(
+        "printf '# Guide v7\\n' > docs/guide.md",
+        &drift_report,
+        &dry_run,
+    );
+    assert!(
+        drift.status.success(),
+        "report-only drift failed: {}",
+        String::from_utf8_lossy(&drift.stderr)
+    );
+    let report = fs::read_to_string(drift_report).unwrap();
+    assert!(report.contains("verified_drift"));
+    assert!(report.contains(&accepted_base));
+    assert!(report.contains("docs/guide.md"));
+    assert!(report.contains("governed PR path"));
+    assert_eq!(
+        git(&work, &["ls-remote", "--heads", "origin"]),
+        remote_heads
     );
 }
