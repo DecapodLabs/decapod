@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:f744d4d63cba0d74a820abc39693a51c8ba5cde05df4101b8d4b1c7573e4fcb4",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
