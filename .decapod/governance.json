@@ -1190,6 +1190,11 @@
       "id": "issue-2051-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:7c23b1907fde0ceb352feb5093f24a505d280a076d3fc44e22e131f49929f476"
+    },
+    {
+      "id": "issue-2051-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:a0c1a4e35ce4ece60ed885d63160423a01b86efe92d2d01e6f92692451e99648"
     }
   ],
   "intents": {
@@ -1398,22 +1403,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Describes the resolver’s scoped temporal bounds before selecting cached advisory context.",
-          "reviewed_code_fingerprint": "d4e5b7f54b0fb70c5c3e98162f0a2dca63c1b42682985034f7853914aaa78a53",
-          "spec_material_hash": "212f5b347b8eb090ed9ed354a62e79c0c47279a194826a8d8f54d4fec3b69e40"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "784ac5f43c5b6c9975db810bf58a8eb7503b4047f91f4d0a2c8153f588e44e53",
+          "spec_material_hash": "9282111152d07a74905b8ec2f36d93d10e6539c5dc04a8b8d89680fdd20c0877"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documents the existing valid_until field at future start or end boundaries.",
-          "reviewed_code_fingerprint": "d4e5b7f54b0fb70c5c3e98162f0a2dca63c1b42682985034f7853914aaa78a53",
-          "spec_material_hash": "03ba92837d42216911a94335bd37bc80bb7666bd08e444b215d7ee3351152cba"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "784ac5f43c5b6c9975db810bf58a8eb7503b4047f91f4d0a2c8153f588e44e53",
+          "spec_material_hash": "0935636c4fb5c356275297fc813a27f0132c64aab0c2633ec18ed33e2a6259f2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Scoped transition deadlines preserve the existing advisory authority and eligibility rules.",
-          "reviewed_code_fingerprint": "d4e5b7f54b0fb70c5c3e98162f0a2dca63c1b42682985034f7853914aaa78a53",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "784ac5f43c5b6c9975db810bf58a8eb7503b4047f91f4d0a2c8153f588e44e53",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1425,7 +1430,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796157089Z"
+      "updated_at": "1796158735Z"
     },
     "trajectory": {
       "active_boundaries": [
