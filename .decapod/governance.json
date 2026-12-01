@@ -1080,6 +1080,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-6",
       "summary": "Attest OPERATIONS.md for Local knowledge filtering",
       "input_digest": "sha256:b3a30972da6c3b4b9fe099e96d5b92f2a9efcbb1ac9e0ad410fcbe81dfb9ba19"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-7",
+      "summary": "Attest README.md for Local knowledge filtering",
+      "input_digest": "sha256:695da3db2c603b67941145b95de621daee90936d85162c37bfd524624ed8320c"
     }
   ],
   "intents": {
