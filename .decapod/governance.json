@@ -1147,6 +1147,11 @@
       "id": "inventory-repair-VALIDATION",
       "summary": "Attest VALIDATION.md after inventory parser repair",
       "input_digest": "sha256:df89bc45f024a27b2073c085124412f2150a936ea414778e69d6f3c97a201437"
+    },
+    {
+      "id": "inventory-repair-manifest",
+      "summary": "Attest .manifest.json after inventory parser repair",
+      "input_digest": "sha256:af82798bef2b24d579fbf1d1dc82cd4fb6e93f84d91df6b5f7efe9ff049febbd"
     }
   ],
   "intents": {
