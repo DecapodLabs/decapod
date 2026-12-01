@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-INTENT.md",
+      "summary": "Attest INTENT.md for managed branch task binding",
+      "input_digest": "sha256:041bbb1410711f6046d335f9cc42dc85e75a3fcbae9474e10dec93ea537d3100",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
