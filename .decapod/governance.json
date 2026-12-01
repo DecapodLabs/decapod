@@ -1107,6 +1107,11 @@
       "id": "normalize-inventory-key",
       "summary": "Normalize paths when reading Git inventory records",
       "input_digest": "sha256:354c73641dc6ccabe904c75fccd155e33dbc307d3cecaa3b99a5ce031c60b357"
+    },
+    {
+      "id": "inventory-repair-INTENT",
+      "summary": "Attest INTENT.md after inventory parser repair",
+      "input_digest": "sha256:b925c4387575fc4f3c9c75f5a8ba313d7c0af950874c550d2e6d3c206dd460ef"
     }
   ],
   "intents": {
@@ -1313,22 +1318,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed normalized Git inventory and preservation of current lookup scope and report behavior.",
-          "reviewed_code_fingerprint": "a209111b2c6f1f844d8d7fdd90714da3c1647ec46adc414f16374f311236e42c",
+          "reason": "Reviewed one-pass normalized Git inventory and preserved lookup scope and report behavior.",
+          "reviewed_code_fingerprint": "6e5f22005e18868828834dd0a36a8d844cabdd69d3aec30de7797e62db45c73f",
           "spec_material_hash": "9d72410c2d142310531bf998b727f6a1c95d88d8d4de4b6e0f08071e52d1383e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed normalized Git inventory and preservation of current lookup scope and report behavior.",
-          "reviewed_code_fingerprint": "a209111b2c6f1f844d8d7fdd90714da3c1647ec46adc414f16374f311236e42c",
+          "reason": "Reviewed one-pass normalized Git inventory and preserved lookup scope and report behavior.",
+          "reviewed_code_fingerprint": "6e5f22005e18868828834dd0a36a8d844cabdd69d3aec30de7797e62db45c73f",
           "spec_material_hash": "4965b7c4d5dbcf3a1cfc8eca7be9a7c6ab49e1177a4285f84310b0a989e9965e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The one-pass lookup preserves the former first match and all process, task, ownership, ancestry, and removal checks. It grants no new cleanup authority.",
-          "reviewed_code_fingerprint": "a209111b2c6f1f844d8d7fdd90714da3c1647ec46adc414f16374f311236e42c",
+          "reviewed_code_fingerprint": "6e5f22005e18868828834dd0a36a8d844cabdd69d3aec30de7797e62db45c73f",
           "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
         }
       ],
@@ -1340,7 +1345,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796129419Z"
+      "updated_at": "1796129654Z"
     },
     "trajectory": {
       "active_boundaries": [
