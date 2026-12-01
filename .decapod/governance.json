@@ -1329,6 +1329,14 @@
       "proof_refs": [
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-README.md",
+      "summary": "Attest README.md for the GitHub update dependency",
+      "input_digest": "sha256:4aaeffd327f66a780f7de57c4482303db6dcf52a0d0810aa905a48cdf098e230",
+      "proof_refs": [
+        ".decapod/managed/specs/README.md"
+      ]
     }
   ],
   "intents": {
