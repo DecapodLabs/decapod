@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-3",
+      "summary": "Verify Grok native package output and existing RPC generation",
+      "input_digest": "sha256:c4504decd732a845d47d3a2f6d0dc9d862b91e7fd36e2612409e72e1ff3c9f7d",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {

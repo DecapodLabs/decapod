@@ -1726,6 +1726,52 @@ fn capability_registry_skill_discovery_manifest_compiler_fragment_composition_an
 }
 
 #[test]
+fn grok_native_project_mcp_package_uses_literal_read_only_command() {
+    let project = tempfile::tempdir().unwrap();
+    let generate = |harness: &str, executable: &str, extra: &[&str]| {
+        Command::new(decapod_bin())
+            .current_dir(project.path())
+            .args(["integration", "harness", "generate", "--harness", harness])
+            .args(["--executable", executable])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let executable = "/tools/with spaces/decapod";
+    let native = generate("grok-build", executable, &["--native-mcp"]);
+    assert!(native.status.success(), "{:?}", native);
+    let config: toml::Table = toml::from_str(std::str::from_utf8(&native.stdout).unwrap()).unwrap();
+    let server = config["mcp_servers"]["decapod"].as_table().unwrap();
+    assert_eq!(server["command"].as_str(), Some(executable));
+    assert_eq!(
+        server["args"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|arg| arg.as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["mcp", "serve"]
+    );
+    assert_eq!(server.len(), 2);
+    assert!(!project.path().join(".grok").exists());
+
+    let rpc = generate("grok-build", executable, &[]);
+    assert!(rpc.status.success(), "{:?}", rpc);
+    let fallback: serde_json::Value = serde_json::from_slice(&rpc.stdout).unwrap();
+    assert_eq!(fallback["config_path_hint"], ".grok/decapod-rpc.json");
+    assert_eq!(
+        fallback["config_payload"]["decapod"]["adapter"],
+        "rpc-stdin"
+    );
+    let interpolated = generate("grok-build", "${DECAPOD_BIN}", &["--native-mcp"]);
+    assert!(!interpolated.status.success());
+    assert!(interpolated.stdout.is_empty());
+    let other_host = generate("pi", executable, &["--native-mcp"]);
+    assert!(!other_host.status.success());
+    assert!(other_host.stdout.is_empty());
+}
+
+#[test]
 fn rule_metadata_precedence_and_injection_rejection() {
     // ---- #1724: Taxonomy completeness ----
     let matrix = rules::coding_rule_taxonomy_matrix();
