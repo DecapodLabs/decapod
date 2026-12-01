@@ -1077,6 +1077,11 @@
       "id": "exact-pr-review-spec-SECURITY",
       "summary": "Refresh SECURITY.md for exact PR review diagnostics",
       "input_digest": "sha256:7f418f0fdc693bbfa442fe9ed739251b9e55ef31b0fca3777c2685706f544f0f"
+    },
+    {
+      "id": "exact-pr-review-spec-OPERATIONS",
+      "summary": "Refresh OPERATIONS.md for exact PR review diagnostics",
+      "input_digest": "sha256:bb57200a7c5a241167722bb998688829944e4d114b3e13fe1e7d63400d8172ee"
     }
   ],
   "intents": {
