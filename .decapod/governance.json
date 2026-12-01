@@ -1436,6 +1436,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2061"
       ]
+    },
+    {
+      "id": "reviewed-transitions-current-base-proof",
+      "summary": "Record exact transition coverage on the current accepted base",
+      "input_digest": "sha256:558fd69464244aaa850f2eded9440d33d56dafde684c0c3495606af650a203be",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {
@@ -1676,7 +1684,7 @@
         "Current claimed task and isolated work branch",
         "Do not activate workflow until an accepted released controller includes reviewed exact digest"
       ],
-      "artifact_hash": "sha256:2acd586e18c50ef678585c679bdcf7a930291c334001476a6a23f885ea28150d",
+      "artifact_hash": "sha256:ed018c3c1a3c2d33ac5e08639f860b79dfe5e3a89814bcd72410b58880d8cac8",
       "blockers": [
         "Released v0.171.2 cannot authenticate the selected core shard. Wait for the controller update in release PR 2062 before full validation."
       ],
@@ -1714,12 +1722,16 @@
           "status": "passed"
         },
         {
+          "name": "reviewed-workflow-digests-current-base",
+          "status": "passed"
+        },
+        {
           "name": "workflow-digests-path-scoped",
           "status": "passed"
         }
       ],
       "completion_claim": "The exact CI recovery and report-only docs variants are independently admitted by path in the local controller fixture. Unknown variants are refused. The active workflows, hosted validation and later activation require ordinary independently released controller proof.",
-      "current_phase": "implementation",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1796,10 +1808,17 @@
             "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "trajectory_step_recorded",
             "sequence": 12
+          },
+          {
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
+            "event_id": "event:13",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
+            "kind": "trajectory_step_recorded",
+            "sequence": 13
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 12,
+        "next_sequence": 13,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RTW8DMQJRGCGBQJXV3YCEA": {
@@ -1955,6 +1974,23 @@
                 ],
                 "sequence": 12,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:13",
+                "observations": [
+                  "src/decapod/core/readiness_profile/tests.rs"
+                ],
+                "proof_refs": [
+                  "reviewed-workflow-digests-current-base"
+                ],
+                "scope": [
+                  "Frozen dependency-lint workflow digest and accepted verifier tests",
+                  "Reviewed CI workflow transition for public archive retry and attempt-scoped integration artifact names",
+                  "root"
+                ],
+                "sequence": 13,
+                "validation_findings": []
               }
             ]
           }
@@ -1980,6 +2016,7 @@
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
         "independent-controller-release",
+        "independent-release-verifier",
         "independently-released-controller"
       ],
       "repo_scope": [
