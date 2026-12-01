@@ -1596,6 +1596,12 @@ forge checks alone cannot establish Decapod admission.
 
 ## Source development release boundary
 
+Strict workbranch readiness can recover an existing source review from
+version-only transitions in the accepted first-parent history. The candidate
+must inherit both accepted Cargo files and the accepted review declaration.
+Any change to dependencies or the measured workflow and check inventory still
+requires independent reconciliation.
+
 Preserving canonical source entrypoint metadata is conditional on the existing repository/origin/ancestry/template proof, not a configuration flag or caller-computed digest alone. The release verifier additionally compares the current entrypoint to the immutable classified head. This prevents a valid-looking replacement version from gaining authority during refresh. Existing exact current manifest, Dockerfile, source/configuration inventory and staged-edit checks remain enforced. The regression uses the existing published-root source fixture and includes header replacement, payload tampering and foreign-origin refusals; successful CI execution remains distinct from test registration.
 
 The full Supabase-enabled library execution caught a test-fixture identity omission: the release-version helper must retain the canonical Cargo package repository field when it reuses the existing published-root source fixture. The correction changes fixture construction only; origin, ungrafted ancestry, committed template and immutable entrypoint checks remain strict. Prior failed candidate eee794ba and actual job136182283538 remain preserved.

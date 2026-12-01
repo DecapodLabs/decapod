@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "sha256:a20c74de05a184be1885765e6d0cd75cacf923c7c0629cad11b20017929af626 focused validation_runtime::tests 47 passed and 2 toolchain-dependent ignores"
       ]
+    },
+    {
+      "id": "release-review-spec-reviews-2059",
+      "summary": "Record exact publication spec reviews and release-reconciliation verification",
+      "input_digest": "sha256:e88fcbd4912e5729d49a707a19896d5879c73a5140457e21573697197e3637a9",
+      "proof_refs": [
+        "Focused release admission cases and managed spec review"
+      ]
     }
   ],
   "intents": {
@@ -1103,6 +1111,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified bounded first-parent traversal, exact regular blobs, canonical lock and manifest comparisons, and current-inventory binding against the independently accepted executor.",
+          "reviewed_code_fingerprint": "2b1c3a5db8ab095ce4ac720a9f64af902d6a5a9cadf75bbdb944f094fb6a6adb",
+          "spec_material_hash": "df6baeec47af7e89b33f1c4d075b83ecf2cfc492530e67f4ae34dc41df4683bb"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed acceptance of the exact current workbranch after canonical Cargo releases. The declared digest and provider interface remain stable, and evidence retains exact source and target identities.",
+          "reviewed_code_fingerprint": "2b1c3a5db8ab095ce4ac720a9f64af902d6a5a9cadf75bbdb944f094fb6a6adb",
+          "spec_material_hash": "103ae8867de0cbba87034dc81b99c7cd27cae31f38f31569ecad3e7cc71fd4e2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified candidate changes cannot supply the release witness or rewrite the declared review. Dependency and workflow changes continue to require reconciliation.",
+          "reviewed_code_fingerprint": "2b1c3a5db8ab095ce4ac720a9f64af902d6a5a9cadf75bbdb944f094fb6a6adb",
+          "spec_material_hash": "ed96dde4a38de911e47a65cd6139b839103acf799596af63258d5104bdc1aee6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve reviewed readiness across accepted metadata-only releases (GitHub #2059)",
@@ -1111,16 +1142,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796134930Z"
+      "updated_at": "1796137605Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d62a07bc30b64b39daec327b3ad9dad6a1f448513bde25b39d46b145cfd379f5",
+      "artifact_hash": "sha256:590c1381ced389c0e611c6b099d1e10b11eb319a7431daa26ffd7b7eb72454ad",
       "checks": [
         {
           "name": "diff-whitespace",
+          "status": "passed"
+        },
+        {
+          "name": "publication-spec-review",
           "status": "passed"
         },
         {
@@ -1153,10 +1188,17 @@
             "intent_id": "intent:change_01M8RZNZ3E2T16184SCJEJAZEJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RZNZ704CJ16FZY59RCKHYF",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RZNZ3E2T16184SCJEJAZEJ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RZNZ704CJ16FZY59RCKHYF": {
@@ -1188,6 +1230,21 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Three current-content reviews recorded with govern plan review-spec after inspecting accepted authority and candidate inventory code"
+                ],
+                "proof_refs": [
+                  "publication-spec-review"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1198,6 +1255,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Three current-content reviews recorded with govern plan review-spec after inspecting accepted authority and candidate inventory code",
         "local cargo validation_runtime::tests: 47 passed, 2 toolchain-dependent ignores; log sha256:a20c74de05a184be1885765e6d0cd75cacf923c7c0629cad11b20017929af626"
       ],
       "inspected_files": [

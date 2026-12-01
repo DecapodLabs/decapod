@@ -1911,6 +1911,12 @@ own actual evidence; source tests do not establish them.
 
 ## Immutable CI and version-only release command proof (#1397)
 
+The strict workbranch regression exercises provider admission after two
+accepted Cargo version-only releases and a subsequent source commit. It
+checks the exact raw candidate inventory and accepted executor at dispatch.
+Negative cases cover a candidate-only version bump, mixed accepted source
+changes, file mode drift, dependency changes, and new workflow bytes.
+
 `ci_event_context_policy` preserves its existing accepted-carrier tests, including
 regular committed configuration custody. Its original local run exposed the
 legacy carrier's unavailable `tomllib` on the host interpreter (52 passed, one
