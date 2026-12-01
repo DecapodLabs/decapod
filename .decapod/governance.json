@@ -1160,6 +1160,14 @@
       "id": "exact-pr-review-readback",
       "summary": "Record exact live GitHub review verification",
       "input_digest": "sha256:d16778f9bfe37fd142ba1b9083ebf3b8b129511fb9b08f1b178966f9cde8ca2f"
+    },
+    {
+      "id": "2054-pr-review-clippy",
+      "summary": "Keep the positive PR number check without a negated predicate",
+      "input_digest": "sha256:d4e968e63df7df77b473aa12964cb9b0fd2b4269b1c3970a76bdbd228727c82f",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
+      ]
     }
   ],
   "intents": {
@@ -1300,8 +1308,12 @@
         "Current claimed task and isolated work branch",
         "Read only, existing approval, direct Git policy, task and proof authorities unchanged"
       ],
-      "artifact_hash": "sha256:f1f611b2f49734e39b70bfd868b001167c0689476500fdcc535daed580410d74",
+      "artifact_hash": "sha256:bf7376f41a2c6b4e1506f46bfebd7b6d84ce69103da386a3580e5d1d450c7d04",
       "checks": [
+        {
+          "name": "clippy-preflight-first-attempt",
+          "status": "failed"
+        },
         {
           "name": "diagnostic_readonly_regression",
           "status": "passed"
@@ -1354,10 +1366,17 @@
             "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S1KH6QZMEHEQVQ66X1F02K": {
@@ -1413,6 +1432,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/workspace_diagnostic.rs",
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
+                ],
+                "proof_refs": [
+                  "clippy-preflight-first-attempt"
+                ],
+                "scope": [
+                  "One exact GitHub PR review observation on existing workspace diagnostics",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1422,7 +1458,8 @@
       "destination": "pull request",
       "evidence": [
         "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks.",
-        "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout."
+        "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout.",
+        "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",

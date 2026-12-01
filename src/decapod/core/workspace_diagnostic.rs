@@ -47,7 +47,7 @@ fn bound_review_decision(pr: &Value, review: &Value) -> Option<&'static str> {
         .zip(review["url"].as_str())
         .is_some_and(|(expected, observed)| expected.eq_ignore_ascii_case(observed));
     if !same_url
-        || !pr["number"].as_u64().is_some_and(|number| number > 0)
+        || pr["number"].as_u64().unwrap_or_default() == 0
         || review["number"] != pr["number"]
         || !pr["head"].is_string()
         || review["headRefOid"] != pr["head"]
