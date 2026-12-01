@@ -1337,6 +1337,14 @@
       "proof_refs": [
         ".decapod/managed/specs/README.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-SECURITY.md",
+      "summary": "Attest SECURITY.md for the GitHub update dependency",
+      "input_digest": "sha256:e0bdd5793da2b440a8a19690b18a026ff3dcc382bdc1b9f8f068cd8ef2dab6b2",
+      "proof_refs": [
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
