@@ -1185,6 +1185,11 @@
       "id": "issue-2051-current-temporal-proof",
       "summary": "Record Local effective-time and typed-conflict verification against current master",
       "input_digest": "sha256:41420386b025f88aaf4fdf9fcda5f2759649733c7c220452f8236e2f3b6abe54"
+    },
+    {
+      "id": "issue-2051-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:7c23b1907fde0ceb352feb5093f24a505d280a076d3fc44e22e131f49929f476"
     }
   ],
   "intents": {
