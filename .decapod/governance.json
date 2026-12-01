@@ -1167,6 +1167,11 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-spec-review",
+      "summary": "Record reviewed Grok native package scope",
+      "input_digest": "sha256:1e186b3bd6b0089f95ed78abc921a19dbb8c452100ca4484c82e4586e65e4c7c"
     }
   ],
   "intents": {
@@ -1206,6 +1211,29 @@
         "Use actual Grok Build 1.0.77 in an isolated project and separate home to discover the generated TOML while preserving an unrelated existing server. Exercise executable quoting and reject Grok environment interpolation in strict native output."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing CLI generator emits the Grok project config and the existing MCP adapter owns execution.",
+          "reviewed_code_fingerprint": "0e7dac3733acec704f6727b43ece03b4ca47685f432a52baf7654f3030352490",
+          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Describe the selected Grok TOML output and literal executable contract.",
+          "reviewed_code_fingerprint": "0e7dac3733acec704f6727b43ece03b4ca47685f432a52baf7654f3030352490",
+          "spec_material_hash": "7d712e0698a6800378383ef3ce009e31411a20f4da33b36130dae10af831db33"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The generated entry uses the default read-only server and the host applies normal project trust.",
+          "reviewed_code_fingerprint": "0e7dac3733acec704f6727b43ece03b4ca47685f432a52baf7654f3030352490",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Generate a Grok Build native project MCP configuration",
@@ -1214,7 +1242,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796167694Z"
+      "updated_at": "1796168205Z"
     },
     "trajectory": {
       "active_boundaries": [
