@@ -1061,6 +1061,11 @@
       "id": "provider-guard-SECURITY",
       "summary": "Refresh SECURITY after the validation guard repair",
       "input_digest": "sha256:2d6d0e7cbe00a45f5b34cd58bf9032bdef049741ec0abc6757c2aefd28490f9a"
+    },
+    {
+      "id": "provider-guard-SEMANTICS",
+      "summary": "Refresh SEMANTICS after the validation guard repair",
+      "input_digest": "sha256:ca0720a81655cc4837a0db822b48f1921f510df16a719f4cd2f590e49f2b22dc"
     }
   ],
   "intents": {
