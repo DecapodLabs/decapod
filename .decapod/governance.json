@@ -1126,6 +1126,11 @@
       "id": "issue-2085-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:2783b88107b0d1743ec6b33e433003031efae1b911886045fabf24a5f0e647fc"
+    },
+    {
+      "id": "issue-2085-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:1f334c5e58f9532cb93ddb9b106a5e90f32af99a24b001d7e2cea4d97483817f"
     }
   ],
   "intents": {
@@ -1171,22 +1176,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Architecture retains the existing feature authority and route boundaries.",
-          "reviewed_code_fingerprint": "a394775b71992a5378b66da74d3cc5e009e8b254248ba58cfa92edcdb87f243c",
-          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "e585a172c02627767817c9a55d6fe781a6ece35e2a47c16ba2163f3fb3af1f24",
+          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented the optional connector origin and the persisted task-custody fallback.",
-          "reviewed_code_fingerprint": "a394775b71992a5378b66da74d3cc5e009e8b254248ba58cfa92edcdb87f243c",
-          "spec_material_hash": "d1715c2ce95398cea4d2b4ae1a4fbf54cada6003b75a9def18362bf2d86aed8c"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "e585a172c02627767817c9a55d6fe781a6ece35e2a47c16ba2163f3fb3af1f24",
+          "spec_material_hash": "83b8e9dc792ab0797b46d590bd83eeaf9ffdb0b8f24477ebb919c1ee2cb8b88a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The established declared-host and loopback egress rules continue in both build modes.",
-          "reviewed_code_fingerprint": "a394775b71992a5378b66da74d3cc5e009e8b254248ba58cfa92edcdb87f243c",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "e585a172c02627767817c9a55d6fe781a6ece35e2a47c16ba2163f3fb3af1f24",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1198,7 +1203,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796156545Z"
+      "updated_at": "1796158673Z"
     },
     "trajectory": {
       "active_boundaries": [
