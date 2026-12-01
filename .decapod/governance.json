@@ -1045,6 +1045,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-authored-1",
       "summary": "Register the exclusive todo claim RPC operation",
       "input_digest": "sha256:475714f0897eb42beaff79fa66f05842c8f47ab79d8a9c13c971198db0279754"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-2",
+      "summary": "Define typed exclusive claim RPC parameters and refusals",
+      "input_digest": "sha256:559ca8eca922c8d1410607528b107388ac0fe986c631f3a6f19c5ca088de7133"
     }
   ],
   "intents": {

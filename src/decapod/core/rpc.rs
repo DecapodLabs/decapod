@@ -146,6 +146,15 @@ pub struct ToolSummary {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkspaceStatusParams {}
 
+/// Exclusive claims use the authenticated RPC actor.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoClaimParams {
+    pub id: String,
+    pub lease_seconds: Option<u64>,
+    pub intent_anchor: Option<String>,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkspaceStatusResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1551,6 +1560,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "todo.claim".to_string(),
+                description: "Attempt an authenticated exclusive TODO claim over RPC".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "session.acquire".to_string(),
                 description: "Acquire or renew an agent session token".to_string(),
                 stability: "stable".to_string(),
@@ -2035,6 +2050,7 @@ enum FailureClass {
     AuthorityRequired,
     UnknownOutcome,
     StaleState,
+    TaskClaimConflict,
     WorkspaceCustody,
     SessionCustody,
     FailedProof,
@@ -2049,6 +2065,7 @@ impl FailureClass {
             Self::AuthorityRequired => "authority_required",
             Self::UnknownOutcome => "unknown_outcome_readback_required",
             Self::StaleState => "stale_state_reread_required",
+            Self::TaskClaimConflict => "task_claim_conflict",
             Self::WorkspaceCustody => "workspace_custody_required",
             Self::SessionCustody => "session_custody_required",
             Self::FailedProof => "failed_proof_repair_required",
@@ -2063,6 +2080,7 @@ impl FailureClass {
             Self::AuthorityRequired => "principal_authority_required",
             Self::UnknownOutcome => "readback_before_retry",
             Self::StaleState => "reread_and_reconcile",
+            Self::TaskClaimConflict => "inspect_canonical_claim",
             Self::WorkspaceCustody => "acquire_isolated_worktree",
             Self::SessionCustody => "acquire_session_or_awareness",
             Self::FailedProof => "repair_and_revalidate",
@@ -2093,6 +2111,10 @@ fn contains_any(haystack_lc: &str, needles: &[&str]) -> bool {
 fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker>) -> FailureClass {
     let code_lc = code.to_ascii_lowercase();
     let msg_lc = message.to_ascii_lowercase();
+
+    if code_lc == "task_claim_conflict" {
+        return FailureClass::TaskClaimConflict;
+    }
 
     // Unknown-after-send outcomes must never recommend blind mutation replay.
     if contains_any(
@@ -2453,6 +2475,12 @@ pub fn derive_failure_recovery(
                 "Fresh state read and new exact-commit validation receipt (old proof never carries forward)",
             )
         }
+        FailureClass::TaskClaimConflict => (
+            BlockerKind::Conflict,
+            "Inspect the canonical claim refusal and current TODO state before attempting another claim.",
+            Vec::new(),
+            "Current TODO ownership, scope, and dependency evidence",
+        ),
         FailureClass::WorkspaceCustody => {
             let kind = if code_lc.contains("protected") || msg_lc.contains("protected branch") {
                 BlockerKind::ProtectedBranch
@@ -2683,19 +2711,21 @@ pub fn derive_failure_recovery(
         standards: Some(standards),
     };
 
-    let single_symptom = crate::core::recovery_plan::RefusalSymptom {
-        code: code.to_string(),
-        message: safe_msg.clone(),
-        source: Some(format!("rpc.{op}")),
-        current_revision: None,
-        blocker: Some(blocker.clone()),
-    };
-    let recovery_input = crate::core::recovery_plan::build_recovery_input_from_symptoms(
-        op,
-        &[single_symptom],
-        crate::core::recovery_plan::RecoveryBinding::default(),
-    );
-    let recovery_plan = crate::core::recovery_plan::solve_minimal_recovery_plan(&recovery_input);
+    let recovery_plan = (class != FailureClass::TaskClaimConflict).then(|| {
+        let symptom = crate::core::recovery_plan::RefusalSymptom {
+            code: code.to_string(),
+            message: safe_msg.clone(),
+            source: Some(format!("rpc.{op}")),
+            current_revision: None,
+            blocker: Some(blocker.clone()),
+        };
+        let input = crate::core::recovery_plan::build_recovery_input_from_symptoms(
+            op,
+            &[symptom],
+            crate::core::recovery_plan::RecoveryBinding::default(),
+        );
+        crate::core::recovery_plan::solve_minimal_recovery_plan(&input)
+    });
 
     let details = serde_json::json!({
         "failure_class": class.as_str(),
