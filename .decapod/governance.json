@@ -1183,6 +1183,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-17",
+      "summary": "Refresh the generated README.md projection",
+      "input_digest": "sha256:c7a9c22739c2ea47bb8a8e432778c3691b3ef5a4cde750a53c250be9df090f24",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
