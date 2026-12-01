@@ -1150,6 +1150,11 @@
       "id": "atomic-task-lineage-clippy",
       "summary": "Pass the already borrowed task priority directly",
       "input_digest": "sha256:43df7898925c5105c0e96fd35459e6bac0a873f1d5640c69b437ce0ffeea71b2"
+    },
+    {
+      "id": "atomic-task-lineage-clippy-projection-0",
+      "summary": "chore(specs): refresh .manifest.json after task lineage lint correction",
+      "input_digest": "sha256:87931bf98a61e826982af1c67589e2323d61c998944aaa7e198b97538c2bf01d"
     }
   ],
   "intents": {
@@ -1226,7 +1231,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:870462ca04906da90b67a0db67f0333ad0210eb03fcedd8ffb1e131f8d3b5781",
+      "artifact_hash": "sha256:8cca2d2ffcf41ffd3d77f1cf523e8ecea75eb3e7f7c1319e0620567bd60c4f73",
       "checks": [
         {
           "name": "atomic_commitment_failure_injection",
@@ -1234,6 +1239,10 @@
         },
         {
           "name": "canonical_event_recovery_idempotency",
+          "status": "passed"
+        },
+        {
+          "name": "exact_candidate_projection_regeneration",
           "status": "passed"
         },
         {
@@ -1276,10 +1285,17 @@
             "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3": {
@@ -1337,6 +1353,21 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "The GitHub standalone validator measured stale tracked source fingerprints after the Clippy source correction. Supported local specs refresh produced the same efb04749 candidate fingerprint and the affected generated file set."
+                ],
+                "proof_refs": [
+                  "exact_candidate_projection_regeneration"
+                ],
+                "scope": [
+                  "task-lineage-atomic"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1346,6 +1377,7 @@
       "destination": "pull request",
       "evidence": [
         "A disposable SQLite fixture denied the commitment write after staging the task and canonical creation event. Both rolled back. Successful creation retained the valid boundary title. Recovery distinguished a projection gap from a missing canonical commitment and settled two executions to one derived commitment event.",
+        "The GitHub standalone validator measured stale tracked source fingerprints after the Clippy source correction. Supported local specs refresh produced the same efb04749 candidate fingerprint and the affected generated file set.",
         "The accepted GitHub executor reported one needless borrow at the new task commitment call. The follow-up removes the unnecessary borrow and keeps the same dereferenced argument and transaction behavior."
       ],
       "inspected_files": [],
