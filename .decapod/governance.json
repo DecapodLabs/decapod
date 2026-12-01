@@ -1072,6 +1072,11 @@
       "id": "exact-pr-review-spec-INTERFACES",
       "summary": "Refresh INTERFACES.md for exact PR review diagnostics",
       "input_digest": "sha256:8ee160fdc3f172e58f166be3c247a7caaa668ee554883f904a2c26bd89005aaf"
+    },
+    {
+      "id": "exact-pr-review-spec-SECURITY",
+      "summary": "Refresh SECURITY.md for exact PR review diagnostics",
+      "input_digest": "sha256:7f418f0fdc693bbfa442fe9ed739251b9e55ef31b0fca3777c2685706f544f0f"
     }
   ],
   "intents": {
