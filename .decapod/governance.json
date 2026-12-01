@@ -1090,6 +1090,11 @@
       "id": "atomic-task-lineage-7",
       "summary": "docs(specs): record creation acknowledgement and recovery interfaces",
       "input_digest": "sha256:eaf0c93ad14c1e80b53eb90aa3ba050ba40d8e24f295ce8dd6d36d0bfcfabc6f"
+    },
+    {
+      "id": "atomic-task-lineage-8",
+      "summary": "docs(specs): preserve federation authority during lineage recovery",
+      "input_digest": "sha256:086b03faf9ac3a52cd476863b13402d034e3d53fdf9ac5995aba923c29f1741f"
     }
   ],
   "intents": {

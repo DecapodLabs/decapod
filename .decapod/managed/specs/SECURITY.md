@@ -1708,3 +1708,7 @@ plan and lineage.
 ## Task scope during an upstream merge
 
 Scope checks require exactly one accepted merge source and no unresolved index entries. The branch history check still counts candidate edits even if the staged merge restores the accepted contents.
+
+## Authority for generated task commitments
+
+The local task transaction creates only the fixed commitment derived from the creation event. The standalone federation write retains its existing trust policy. Recovery accepts a bounded set of successful canonical task creation events and refers existing federation-event projection gaps to the federation rebuild path.
