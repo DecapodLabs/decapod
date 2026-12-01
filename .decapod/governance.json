@@ -1100,6 +1100,11 @@
       "id": "code_01m8sggnc9beg36g-scope-projection-6",
       "summary": "Attest SECURITY.md for Local session expiry",
       "input_digest": "sha256:aa6fbf756884248045f0983ecba16d42e7bfba92fa6fd16374774cb3ee774e8d"
+    },
+    {
+      "id": "code_01m8sggnc9beg36g-scope-projection-7",
+      "summary": "Attest SEMANTICS.md for Local session expiry",
+      "input_digest": "sha256:c8d4df8bbae9b2a14852258fffb1af952d925b5533167ad1591952ce29dc5299"
     }
   ],
   "intents": {
