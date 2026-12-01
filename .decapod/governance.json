@@ -1198,6 +1198,11 @@
       "id": "code_01m8s331ar7rxwzf-after-2061-review",
       "summary": "Record exact merged draft feedback spec review",
       "input_digest": "sha256:b631a2a96863316ac1127aa06bc957a78b7f873699efaf94dc091a3e4d7531a8"
+    },
+    {
+      "id": "issue-1989-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve the existing candidate",
+      "input_digest": "sha256:242e6045249952342e14292727ded5b09bf3c91bb58231b80a15efda7faae1e2"
     }
   ],
   "intents": {
