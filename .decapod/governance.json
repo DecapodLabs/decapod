@@ -1066,6 +1066,11 @@
       "id": "cloud-resource-1",
       "summary": "Fail closed on an incomplete resource availability receipt",
       "input_digest": "sha256:eb76532b383f2a2610e1cdf3d167781c90f0149c416b9df3e56d024c2a23af1f"
+    },
+    {
+      "id": "cloud-resource-2",
+      "summary": "Preserve known resource refusal and ambiguous native outcomes",
+      "input_digest": "sha256:d231d0f9ae75400147ebe372f38b4d110545f363d3acee96853768c2bca6be9e"
     }
   ],
   "intents": {
