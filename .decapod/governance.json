@@ -1147,6 +1147,11 @@
       "id": "exact-pr-review-repair-VALIDATION",
       "summary": "Attest VALIDATION.md after PR review freshness repair",
       "input_digest": "sha256:77caabfd41bcd7ef3d31006815475c4338073cf692710264b78a61a193ba2563"
+    },
+    {
+      "id": "exact-pr-review-repair-manifest",
+      "summary": "Attest .manifest.json after PR review freshness repair",
+      "input_digest": "sha256:20ededa44d339f71f9f1cc98113b9f74ec17b54c30274eddcddec21cbff48cca"
     }
   ],
   "intents": {
