@@ -1082,6 +1082,11 @@
       "id": "mcp-cli-docs",
       "summary": "Document the MCP tool listing limit in the CLI reference",
       "input_digest": "sha256:a240cd5b046e521b26e8f3d6efcae9ac77b760a522bb6658baabe245a03e78a6"
+    },
+    {
+      "id": "mcp-tool-spec-INTENT",
+      "summary": "Refresh INTENT.md for bounded MCP tool discovery",
+      "input_digest": "sha256:d7c0763c349a314708ae83541d29a941540543941597f1c4608e183b0f887f7a"
     }
   ],
   "intents": {
@@ -1284,6 +1289,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed byte bounds, cursor scope and continued tool admission through the existing guards.",
+          "reviewed_code_fingerprint": "b41be5c6e3877f8b21fdea96080160d1569b63f92c3db129cab7f47bd5b30abe",
+          "spec_material_hash": "98f391ae1a0a34d871c4d4325b100dc08a5d2203c6c6f6a9cee3f358984bffc6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed byte bounds, cursor scope and continued tool admission through the existing guards.",
+          "reviewed_code_fingerprint": "b41be5c6e3877f8b21fdea96080160d1569b63f92c3db129cab7f47bd5b30abe",
+          "spec_material_hash": "3fe7bbc15792f03ca901f9475c42e58108b216dcf63377eef41c224d43da8540"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed byte bounds, cursor scope and continued tool admission through the existing guards.",
+          "reviewed_code_fingerprint": "b41be5c6e3877f8b21fdea96080160d1569b63f92c3db129cab7f47bd5b30abe",
+          "spec_material_hash": "313d1637d4575b7b85d1a5ec7aca8d5e69e646392c80b2d2a74f5c1b6d10f50e"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Page MCP tool discovery within a byte limit",
@@ -1292,7 +1320,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796134361Z"
+      "updated_at": "1796134652Z"
     },
     "trajectory": {
       "active_boundaries": [

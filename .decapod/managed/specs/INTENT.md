@@ -31,6 +31,13 @@ Sharpens the public mdBook documentation (`docs/book/`, published at `https://de
 - **Book title, shell metadata & sidebar identity (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`)**: Updates the book title to `"Decapod Docs — Metacognition for AI Coding Agents"` and fallback description, updates the sidebar brand subtitle to `"Metacognitive kernel"`, adds preserved `og:locale` (`en_US`), `og:image:width` (`1200`), `og:image:height` (`630`), and `<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt">` tags in `<head>`, bumps `?v=20261128-metacog` on `additional_css`, and styles the `.decapod-metacog-callout` architectural callout cleanly for light/dark themes.
 - **Metacognition callout, FAQ & 110–158 char search-optimized chapter leads (`docs/book/src/{index,introduction,mental-model,quickstart}.md`, `docs/book/src/concepts/{convergence,agent-first,intent,constitution,proof,faq}.md`, `docs/book/src/workflows/multi-agent.md`)**: Sharpens the hero lead `<p>` and adds a `"Why Metacognition?"` callout on `index.md`, adds `"What does metacognition mean in Decapod?"` at the top of `concepts/faq.md`, retitles `concepts/convergence.md` to `"Closed-Loop Metacognitive Governance"`, and writes untruncated 110–158 char lead paragraphs across all 11 chapters so `assets/tools/docs_seo.py` emits crisp, complete `<meta name="description">`, OpenGraph/Twitter tags, JSON-LD descriptions, and `/decapod/llms.txt` entries while preserving every `tests/doc_alignment.rs` invariant and zero `/pricing` or `$50` leaks.
 
+## Bounded MCP schema discovery (#2033)
+
+Hosts can load the MCP tool catalog in byte-bounded responses when the full
+listing exceeds their budget. Each successful page carries complete schemas.
+Invocation still uses the tool's ordinary session and worktree checks.
+Cross-host token accounting and task-relevant discovery require further work.
+
 ## Reconcile shipped MCP/A2A adapters with agent and book docs & version-qualified Grok Build guidance (`#2007`)
 
 Replaces stale pre-MCP/A2A claims across embedded agent docs (`docs/agent/mcp.md`), human book guides (`docs/book/src/concepts/{mcp,interoperability,agent-first}.md`, `docs/book/src/reference/cli.md`), and `docs/agent/llms.txt` with the exact shipped CLI/protocol boundaries without introducing any daemon, mandatory account, or new authority surface:
@@ -1623,7 +1630,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `b41be5c6e3877f8b21fdea96080160d1569b63f92c3db129cab7f47bd5b30abe`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
