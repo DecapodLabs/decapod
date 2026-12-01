@@ -1117,6 +1117,11 @@
       "id": "mcp-tool-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS.md for bounded MCP tool discovery",
       "input_digest": "sha256:1bf6a376eb3225b54ec2ce430f8c7631f71f62157a6e5f66ab712808da54dd71"
+    },
+    {
+      "id": "mcp-tool-spec-VALIDATION",
+      "summary": "Refresh VALIDATION.md for bounded MCP tool discovery",
+      "input_digest": "sha256:79c30ea8436eaa185585bd8837d824e28b419a6e7fd14b47f68a60089490f572"
     }
   ],
   "intents": {
