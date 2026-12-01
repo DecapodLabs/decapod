@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "src/decapod/core/state.rs"
       ]
+    },
+    {
+      "id": "2053-test",
+      "summary": "Exercise isolated intent handoff through state resolution",
+      "input_digest": "sha256:bfc2eacde2ba87ae8132189226239dec868ce01deee13fc086d8d619d6987cd1",
+      "proof_refs": [
+        "tests/unit/core/state_knowledge_tests.rs"
+      ]
     }
   ],
   "intents": {

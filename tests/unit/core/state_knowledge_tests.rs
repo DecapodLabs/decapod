@@ -2,6 +2,141 @@ use super::*;
 use crate::plugins::{federation, federation_ext};
 
 #[test]
+fn handoff_projects_only_the_selected_custody_decision_with_recorded_provenance() {
+    use crate::core::custody::{Custody, IntentRefinement};
+    use std::process::Command;
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    assert!(
+        Command::new("git")
+            .current_dir(root)
+            .args(["init", "--quiet"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(
+        Command::new("git")
+            .current_dir(root)
+            .args([
+                "-c",
+                "user.email=handoff@example.invalid",
+                "-c",
+                "user.name=Handoff fixture",
+                "-c",
+                "commit.gpgsign=false",
+                "commit",
+                "--quiet",
+                "--allow-empty",
+                "-m",
+                "Start handoff fixture",
+            ])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let mut artifact = trajectory::init_trajectory(
+        root,
+        trajectory::TrajectoryInit {
+            run_id: "handoff".into(),
+            task_id: Some("task:selected".into()),
+            intent_id: Some("intent:selected".into()),
+            original_intent: "Preserve existing visibility".into(),
+            derived_intent: "Keep the default visible".into(),
+            active_boundaries: vec![],
+            repo_scope: vec![],
+            destination: None,
+            current_phase: None,
+            next_transitions: vec![],
+            blockers: vec![],
+        },
+    )
+    .unwrap();
+    let mut custody = Custody::in_memory();
+    for (id, request, interpretation) in [
+        (
+            "intent:selected",
+            "Preserve existing visibility",
+            "Keep the default visible",
+        ),
+        (
+            "intent:unrelated",
+            "Change a different default",
+            "Change the unrelated default",
+        ),
+    ] {
+        custody.create_intent(id, request.into()).unwrap();
+        custody
+            .refine(
+                id,
+                IntentRefinement {
+                    refined_intent: interpretation.into(),
+                    boundaries: vec![format!("Boundary for {id}")],
+                    ..IntentRefinement::default()
+                },
+            )
+            .unwrap();
+        custody.approve(id).unwrap();
+    }
+    artifact.custody = custody.into_state();
+    trajectory::write_trajectory(root, &artifact).unwrap();
+
+    let params = StateResolveParams {
+        workunit_id: None,
+        trajectory_run_id: None,
+        intent_id: artifact.intent_id.clone(),
+        obligation_id: None,
+        include_proof_details: None,
+        include_obligation_graph: None,
+    };
+    let resolution = resolve_state(root, &params).unwrap();
+    assert_eq!(
+        resolution.objective.original_intent,
+        "Preserve existing visibility"
+    );
+    let decisions = resolution.decisions;
+    let selected = &artifact.custody.intents["intent:selected"];
+    assert_eq!(
+        decisions
+            .iter()
+            .map(|decision| decision.id.as_str())
+            .collect::<Vec<_>>(),
+        ["intent:selected"]
+    );
+    let decision = serde_json::to_value(&decisions[0]).unwrap();
+    assert_eq!(decision["proposition"], "Keep the default visible");
+    assert_eq!(
+        decision["scope"],
+        serde_json::json!(["Boundary for intent:selected"])
+    );
+    assert!(decision["created_at"].is_null());
+    assert!(decision["updated_at"].is_null());
+    assert_eq!(
+        decision["intent_custody"],
+        serde_json::json!({
+            "recorded_status": "approved",
+            "instruction_revision": selected.instruction_revision().unwrap(),
+            "created_sequence": selected.created_sequence,
+            "updated_sequence": selected.updated_sequence,
+            "independent_authority": "unverifiable"
+        })
+    );
+    assert_eq!(resolve_state(root, &params).unwrap().decisions, decisions);
+
+    let unrelated = StateResolveParams {
+        intent_id: Some("intent:missing".into()),
+        ..params
+    };
+    assert!(
+        resolve_state(root, &unrelated)
+            .unwrap()
+            .decisions
+            .is_empty()
+    );
+}
+
+#[test]
 fn recorded_lineage_is_selected_by_identity_without_inheriting_another_task() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();
