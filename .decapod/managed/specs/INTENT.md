@@ -1674,3 +1674,9 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Exclusive claim recovery through RPC (#2048)
+
+An authenticated RPC caller can attempt an exclusive TODO claim and receive
+the existing custody outcome. A denied claimant can use the scoped recovery
+guidance to pursue complementary work under its own claim.

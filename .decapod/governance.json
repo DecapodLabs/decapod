@@ -1060,6 +1060,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-authored-4",
       "summary": "Exercise exclusive RPC claims from a protected checkout",
       "input_digest": "sha256:fcd368521da13b15be7c95723ff73f62f4b4dc8bdaf004b671199a2607c3ff2e"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-5",
+      "summary": "Specify exclusive claim recovery through RPC",
+      "input_digest": "sha256:6f315942740544af84117a9ceb760a55b9fd6269e53546a1207bde6887a22dfc"
     }
   ],
   "intents": {
