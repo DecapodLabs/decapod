@@ -1084,6 +1084,11 @@
       "id": "historical-completion-INTENT",
       "summary": "Record INTENT for historical completion",
       "input_digest": "sha256:f875c0e516779daddf76d11b9c42dda91287b7c63383efca8bb36d4ee6a8da44"
+    },
+    {
+      "id": "historical-completion-ARCHITECTURE",
+      "summary": "Record ARCHITECTURE for historical completion",
+      "input_digest": "sha256:d24e908734b99814ec18949524daa003327e18d2bc1564d82c8ded0c16090f75"
     }
   ],
   "intents": {
