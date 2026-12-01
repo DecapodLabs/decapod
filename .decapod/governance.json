@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-4",
+      "summary": "Document the existing prune report preservation",
+      "input_digest": "sha256:e8fadf8d3e2cf1df052f8740eb5475f4cc323a19a9ea5ac0984ba45e05ed2456",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {

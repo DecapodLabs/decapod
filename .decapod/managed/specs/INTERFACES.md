@@ -2811,6 +2811,14 @@ digests before revalidation; no override or second policy store is added.
 forge. The default publication diagnosis lists blockers and sends agents
 to the live publisher for exact validation and readback.
 
+## Workspace prune reports (#2034)
+
+`decapod workspace prune` and validation's cleanup step reuse the same
+worktree inventory. Prune reports carry the stable workspace path and reason
+for each reported removal or skipped candidate. The current process workspace
+and unknown directories are preserved. The existing ancestry check protects
+registered branches with unpublished commits.
+
 ## Readiness and evidence scope
 
 Cold state readers expose instruction identity and revision. Preparation, approval, execution checkpointing, validation and publication apply the same recorded blocker and remediation. An actual native-call observation binds its terminal result to the current candidate, accepted base and policy, instructions, task custody and measured producer. Retained denial evidence remains available after a legitimate repair. Publication verifies final head and live target independently. Hosted or unobserved effects retain unresolved coverage.
