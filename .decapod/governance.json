@@ -890,7 +890,10 @@
     "provider-text": {
       "statement": "Remote validate text identifies the configured provider on failure and the accepted execution provider on success.",
       "falsifier": "GitHub Actions-only validation is labeled Buildkite or provider selection alters readiness decisions.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "test:remote_validate_names_the_configured_provider_on_early_failure"
+      ]
     }
   },
   "checkpoints": [
@@ -953,6 +956,11 @@
       "id": "provider-spec-manifest",
       "summary": "Refresh the living-spec manifest",
       "input_digest": "sha256:b548aa30d753a7de3aeb9de72c0c4b1412179063dbe28768a22254110e67aad9"
+    },
+    {
+      "id": "provider-publication-spec-review",
+      "summary": "Record exact-content publication spec reviews",
+      "input_digest": "sha256:d6db14392e9fe1d1fc9ff212afb3987ea164e6b6efb851ac050f088df0a047cd"
     }
   ],
   "intents": {
@@ -993,6 +1001,29 @@
         "Exact current GitHub Actions readiness"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The change passes a presentation label into the existing renderer. Provider selection, required source graph and artifact collection stay on the existing readiness path.",
+          "reviewed_code_fingerprint": "6ac68d07c4ebbbd38175bfc73c21ab935bdd6c94b4261c6dfdc413d219836200",
+          "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The authored contract matches GitHub Actions and Buildkite labels on the shared text route. The regression verifies early refusal under both configured modes.",
+          "reviewed_code_fingerprint": "6ac68d07c4ebbbd38175bfc73c21ab935bdd6c94b4261c6dfdc413d219836200",
+          "spec_material_hash": "1543a06437dfecf23697f167d6199423b3a94bccda8520b9c0060d369064cf32"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The accepted-provider and proof gates are unchanged. A configured provider label cannot authorize execution, create a success claim, or satisfy publication readiness.",
+          "reviewed_code_fingerprint": "6ac68d07c4ebbbd38175bfc73c21ab935bdd6c94b4261c6dfdc413d219836200",
+          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "2058: Report the selected remote readiness provider",
@@ -1001,17 +1032,21 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796108294Z"
+      "updated_at": "1796108697Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d82240119544ba00949ad349c9e28e184e4cff0edcb47787a9ffc7b84d1f1b01",
+      "artifact_hash": "sha256:9bba540bd912f3ad2ce4c3919fdd210379773b66054784255ffd9b3fd41665c1",
       "checks": [
         {
           "name": "released_baseline_provider_label",
           "status": "failed"
+        },
+        {
+          "name": "remote_provider_label_regression",
+          "status": "passed"
         }
       ],
       "current_phase": "intent",
@@ -1042,10 +1077,17 @@
             "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8R6A0WV7XMZYZ14YBH1FCGX": {
@@ -1085,6 +1127,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "test:remote_validate_names_the_configured_provider_on_early_failure"
+                ],
+                "proof_refs": [
+                  "remote_provider_label_regression"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1094,6 +1151,7 @@
       "destination": "pull request",
       "evidence": [
         "github:DecapodLabs/decapod#2058",
+        "test:remote_validate_names_the_configured_provider_on_early_failure",
         "v0.171.1 GitHub-only scratch project printed Buildkite and refused unprofiled readiness before contacting a provider."
       ],
       "inspected_files": [
