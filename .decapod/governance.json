@@ -1071,6 +1071,11 @@
       "id": "issue-2085-projection-ARCHITECTURE.md",
       "summary": "Refresh ARCHITECTURE.md for the feature boundary repair",
       "input_digest": "sha256:d4f2a2846f1b93dc19eed426037e4f3cb88bf5c3fff0a5f1e657fcbb3eb0fb3c"
+    },
+    {
+      "id": "issue-2085-projection-INTENT.md",
+      "summary": "Refresh INTENT.md for the feature boundary repair",
+      "input_digest": "sha256:1b7297e96ef228a7d0650a64389a6471269da4211c8ddf4b9893946c727b6262"
     }
   ],
   "intents": {
