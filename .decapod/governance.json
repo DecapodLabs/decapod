@@ -1082,6 +1082,11 @@
       "id": "exact-pr-review-spec-OPERATIONS",
       "summary": "Refresh OPERATIONS.md for exact PR review diagnostics",
       "input_digest": "sha256:bb57200a7c5a241167722bb998688829944e4d114b3e13fe1e7d63400d8172ee"
+    },
+    {
+      "id": "exact-pr-review-spec-README",
+      "summary": "Refresh README.md for exact PR review diagnostics",
+      "input_digest": "sha256:a4171200de780ead59a5560e118c91b520568a10e09ffcedd0115cf35c394c32"
     }
   ],
   "intents": {
