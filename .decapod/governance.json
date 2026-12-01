@@ -896,6 +896,14 @@
       "proof_refs": [
         "Reviewed scope baselines and added real Git regression fixtures"
       ]
+    },
+    {
+      "id": "scope-release-docker-projection",
+      "summary": "Commit the generated Dockerfile pin required by the evaluating Decapod release.",
+      "input_digest": "sha256:665f0ac4c4073a51f3854cdf8ca390838bb35e4722d1e83f3e797bd0a163ded7",
+      "proof_refs": [
+        "Standalone CI observed only the stale Dockerfile release projection after passing 193 prerequisites"
+      ]
     }
   ],
   "intents": {
