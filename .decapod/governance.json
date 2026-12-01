@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-6",
+      "summary": "Preserve the exact next-hop consumer workflow patch",
+      "input_digest": "sha256:68a65a7db9195c3b7ab6b2ea64f14c942c541993702d40de082cea11e420027f",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
