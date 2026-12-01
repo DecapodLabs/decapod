@@ -1040,6 +1040,16 @@
     "base_commit": "c335f39152e889c313cd870726fc51c286745697",
     "target_base": "origin/master"
   },
+  "claims": {
+    "exclusive-todo-claim-rpc-custody": {
+      "statement": "The authenticated exclusive claim RPC returns canonical conflict guidance and preserves incumbent custody when the contender claims approved complementary work.",
+      "falsifier": "A protected-checkout RPC rejects the claim as requiring an existing workspace, accepts an actor override, or changes the incumbent lease under a conflicting request.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/interop_conformance.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "code_01m8scva3r5kdbtf-rpc-authored-1",
@@ -1125,6 +1135,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-review",
       "summary": "Record exact RPC claim spec review and local verification",
       "input_digest": "sha256:3b2559becf4f9226b334f04dd4160fddf2c555848d75dea4be19264e691d6ee6"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-claim-proof",
+      "summary": "Bind the protected-checkout RPC test to a falsifiable custody claim",
+      "input_digest": "sha256:2ce1d8892cea9241acb68647041dea58eb9a9e6af581a76bee06131823282d03"
     }
   ],
   "intents": {
