@@ -543,6 +543,14 @@ The required dependency check exposed RUSTSEC-2026-0386 in the accepted Tokio
 version and registry checksum without relaxing advisory policy or changing
 dependency edges. Fresh exact-candidate provider proof is still required.
 
+## Dependency-lint archive verification (#2064)
+
+The admitted next-hop workflow downloads the two public archives into files
+over HTTPS under the existing attempt and time limits. An archive must still
+pass the pinned digest check, named binary extraction, and exact version
+probe before any dependency check can use it. A persistent download error
+fails the job and identifies the affected tool.
+
 ## Native receipt and dependency repair boundaries
 
 Native success receipts are produced only after the complete selected proof and
@@ -1633,7 +1641,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `5b7c130d5303afecff8008c31087186ca57e8a0f8311c6942a48fa35c40df69f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
