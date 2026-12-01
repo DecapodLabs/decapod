@@ -1117,6 +1117,11 @@
       "id": "combined-ci-workflow-digest",
       "summary": "Prepare a reviewed transition for both CI recovery fixes",
       "input_digest": "sha256:060ab6d33c96d77fa178d8e7a523889225e70b29e7b219f871bf414824f2a0c1"
+    },
+    {
+      "id": "combined-ci-spec-INTENT",
+      "summary": "Refresh INTENT.md for the combined CI recovery transition",
+      "input_digest": "sha256:26ae9f38d66f286dc332d55f0cbf6e1a86af08cecb80213d648a843c93a5af26"
     }
   ],
   "intents": {
@@ -1323,23 +1328,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the path-bound retry digest and preserved installer checks with the accepted #2066 updates.",
-          "reviewed_code_fingerprint": "bdafd893b4a485c257885eb06e47e75fcf1c87de71d2daf5412e92e49c3c232a",
-          "spec_material_hash": "b1770a3fa2720caf8cf9de7da6ea3256974d1cc9fa5d7262f370995799894ccf"
+          "reason": "Reviewed the path-bound combined retry and attempt artifact digest. Existing archive and receipt verification remains required.",
+          "reviewed_code_fingerprint": "ef4bbdef1155c6bae1769e64420d3397e6e1bf8d610c9d538db37f80a4c712b4",
+          "spec_material_hash": "c3fd74d085c56ae3c03ce2bc1aef69bae89ae6cf43f54e14001fcc075fe448e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the path-bound retry digest and preserved installer checks with the accepted #2066 updates.",
-          "reviewed_code_fingerprint": "bdafd893b4a485c257885eb06e47e75fcf1c87de71d2daf5412e92e49c3c232a",
-          "spec_material_hash": "d36c7ea731b298a87808ca86d431982902aaf2387b74abbccc69ca8b4fb67869"
+          "reason": "Reviewed the path-bound combined retry and attempt artifact digest. Existing archive and receipt verification remains required.",
+          "reviewed_code_fingerprint": "ef4bbdef1155c6bae1769e64420d3397e6e1bf8d610c9d538db37f80a4c712b4",
+          "spec_material_hash": "26ab6d47dfa66e49e0374b00657f8228dd8be82d68265cef13d7973c8f0f2a5b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the path-bound retry digest and preserved installer checks with the accepted #2066 updates.",
-          "reviewed_code_fingerprint": "bdafd893b4a485c257885eb06e47e75fcf1c87de71d2daf5412e92e49c3c232a",
-          "spec_material_hash": "7b5de50a7879b86d10f3e6c20eb56191bf001eef4ee91a2bbe52b6d08e9a4289"
+          "reason": "Reviewed the path-bound combined retry and attempt artifact digest. Existing archive and receipt verification remains required.",
+          "reviewed_code_fingerprint": "ef4bbdef1155c6bae1769e64420d3397e6e1bf8d610c9d538db37f80a4c712b4",
+          "spec_material_hash": "178ac782883d4b5975b48032ff1bc8e60dcff63f49632a641ac77b99e673bb19"
         }
       ],
       "state": "APPROVED",
@@ -1350,7 +1355,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796137777Z"
+      "updated_at": "1796138001Z"
     },
     "trajectory": {
       "active_boundaries": [

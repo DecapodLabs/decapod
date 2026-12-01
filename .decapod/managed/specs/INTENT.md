@@ -702,12 +702,14 @@ reuse and the five-minute timing requirement remain open under #1672; this
 coverage prerequisite does not claim them. Exact-candidate validation remains
 required after integrating accepted v0.145.3 source.
 
-## Dependency-lint download recovery (#2064)
+## Dependency-lint and integration rerun recovery (#2064, #2071)
 
 A temporary release CDN failure should allow a bounded repeat of the public
 archive download. Required dependency checks still depend on the reviewed
 artifact bytes and tool versions. An independently reviewed controller must
 recognize the exact recovery workflow before that workflow can run.
+Integration reruns also need an artifact namespace for the current
+attempt so retained earlier receipts cannot collide with new receipts.
 
 ## Concurrent custody and diagnostic scope (#1469, #1661)
 
@@ -1630,7 +1632,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bdafd893b4a485c257885eb06e47e75fcf1c87de71d2daf5412e92e49c3c232a`
+- Repository signal fingerprint: `ef4bbdef1155c6bae1769e64420d3397e6e1bf8d610c9d538db37f80a4c712b4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
