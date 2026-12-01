@@ -1100,6 +1100,11 @@
       "id": "accepted-release-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS for accepted release inventory reuse",
       "input_digest": "sha256:982fbc311ed7fbe0cb2e6ac3085da17aa0689b4ffa06a1085411f0c0f66e34f5"
+    },
+    {
+      "id": "accepted-release-spec-VALIDATION",
+      "summary": "Refresh VALIDATION for accepted release inventory reuse",
+      "input_digest": "sha256:a57cf022bb1ae3667d9e9c565b3925b39495e30dfefc9677ea6dea5274c478ff"
     }
   ],
   "intents": {
