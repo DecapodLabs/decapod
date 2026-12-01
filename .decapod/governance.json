@@ -1245,6 +1245,11 @@
       "id": "merge-2060-spec-INTENT",
       "summary": "Refresh INTENT after integrating accepted claim guidance",
       "input_digest": "sha256:6fc360ef3d8681da993a2c9e4c3b0fb4b7e702e1fc1d1d1c6593473b74922fde"
+    },
+    {
+      "id": "merge-2060-spec-INTERFACES",
+      "summary": "Refresh INTERFACES after integrating accepted claim guidance",
+      "input_digest": "sha256:0530e8a541e3fe0d0b4cf700bdf9b300df35fb566c4b00c2344a3bb7acb90f08"
     }
   ],
   "intents": {

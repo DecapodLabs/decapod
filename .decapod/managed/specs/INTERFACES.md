@@ -5,7 +5,6 @@ provider, GitHub Actions or Buildkite. A passing proof message identifies the
 provider only after the accepted readiness policy and execution evidence pass.
 An early refusal still reports its blocker and exits unsuccessfully.
 
-
 ## Local exclusive TODO claim recovery (#2048)
 
 A denied exclusive `decapod todo claim` against an already owned local task returns
@@ -2874,7 +2873,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
