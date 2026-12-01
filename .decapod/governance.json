@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for the GitHub retry workflow",
+      "input_digest": "sha256:1e96d66fe6ba8ca9b8ddfd3bf42fb836770ffd581dbcb87dbdbca85f8ab6145f",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
