@@ -1240,6 +1240,11 @@
       "id": "merge-2060-spec-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE after integrating accepted claim guidance",
       "input_digest": "sha256:b5c6181676d331a2a66eee632771b6848b6e4a801cbac14df789bc6014ce5ebe"
+    },
+    {
+      "id": "merge-2060-spec-INTENT",
+      "summary": "Refresh INTENT after integrating accepted claim guidance",
+      "input_digest": "sha256:6fc360ef3d8681da993a2c9e4c3b0fb4b7e702e1fc1d1d1c6593473b74922fde"
     }
   ],
   "intents": {
