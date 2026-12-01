@@ -1226,6 +1226,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for the reviewed docs workflow digest",
+      "input_digest": "sha256:a1dd69270dfc63d4bb28de874c13413667558db9b42798ba4644a7f86cb6c71a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
