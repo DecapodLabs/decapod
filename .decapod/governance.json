@@ -1080,6 +1080,11 @@
       "id": "github-matrix-README",
       "summary": "Record README for selective GitHub proof",
       "input_digest": "sha256:5f145c3f30d0a4895eb906d7f6fb9a7bc9467788e518e017255e9c3ad7a903eb"
+    },
+    {
+      "id": "github-matrix-SECURITY",
+      "summary": "Record SECURITY for selective GitHub proof",
+      "input_digest": "sha256:72b31ce26baad6d2861f2110e1a9d88b7b731a90ab9f4324a056f4cb239356e5"
     }
   ],
   "intents": {
