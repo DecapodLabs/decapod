@@ -1240,6 +1240,11 @@
       "id": "atomic-task-lin-target-projection-7",
       "summary": "chore(specs): refresh SEMANTICS.md on the accepted task-binding base",
       "input_digest": "sha256:e4ce061fe3325bfd1f81bb20c96a110700d1f98ca977672cf2e77f11f0086d93"
+    },
+    {
+      "id": "atomic-task-lin-target-projection-8",
+      "summary": "chore(specs): refresh VALIDATION.md on the accepted task-binding base",
+      "input_digest": "sha256:79397c8d7f94138df172713702754ab423db610bfb60e8cf6a977c79c631b7e3"
     }
   ],
   "intents": {
