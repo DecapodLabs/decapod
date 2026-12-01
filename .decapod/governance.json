@@ -1076,6 +1076,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-intent",
+      "summary": "Record the intent of verified draft feedback",
+      "input_digest": "sha256:d695b0fadbed1da8d8966cd3d728110c0123e5238c98a360c082cbcfa8257086",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {

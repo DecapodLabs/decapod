@@ -1674,3 +1674,9 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Report verified draft publication (#1989)
+
+A successful GitHub publication tells the caller when the verified pull request
+is still a draft, so the caller can identify the next delivery step from the
+publication result.
