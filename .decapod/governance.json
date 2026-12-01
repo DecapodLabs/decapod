@@ -1131,6 +1131,14 @@
       "proof_refs": [
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "2080-projection-README.md",
+      "summary": "Attest README.md for release refresh validation",
+      "input_digest": "sha256:e79593bdc177469282da633c12dd8c9dfbf2bb55ebbe6805285e7f918f98215b",
+      "proof_refs": [
+        ".decapod/managed/specs/README.md"
+      ]
     }
   ],
   "intents": {
