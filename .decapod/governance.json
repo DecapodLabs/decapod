@@ -1055,6 +1055,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-authored-3",
       "summary": "Route authenticated RPC claims through the CLI custody transition",
       "input_digest": "sha256:841c45b2d0d3be6ea80a08dc8b4c4c8d87ad15dd761e62a7ff4e9186b1fdfe51"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-4",
+      "summary": "Exercise exclusive RPC claims from a protected checkout",
+      "input_digest": "sha256:fcd368521da13b15be7c95723ff73f62f4b4dc8bdaf004b671199a2607c3ff2e"
     }
   ],
   "intents": {
