@@ -3255,7 +3255,7 @@ pub(crate) fn publish_workspace_with_options(
     let (pr_url, pr_reused, mut warnings) = if let Some(slug) =
         github_repo_slug(&publication::redact_remote(&publish_remote.url))
     {
-        let (url, reused) = publication::ensure_and_verify_pr_for_target(
+        let pr = publication::ensure_and_verify_pr_for_target(
             repo_root,
             &publish_remote.url,
             &slug,
@@ -3270,7 +3270,14 @@ pub(crate) fn publish_workspace_with_options(
         .map_err(publication::after_push)?;
         // The publisher's final admission callback rechecks remote and local
         // proof; failures there quarantine the existing PR before returning.
-        (Some(url), reused, pr_admission_warnings(repo_root))
+        let mut warnings = pr_admission_warnings(repo_root);
+        if pr.draft {
+            warnings.push(format!(
+                "GitHub reports {} as a draft pull request. Mark it ready for review when appropriate.",
+                pr.url
+            ));
+        }
+        (Some(pr.url), pr.reused, warnings)
     } else {
         (
             None,

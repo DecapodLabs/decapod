@@ -1060,6 +1060,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-publication-warning",
+      "summary": "Report verified GitHub drafts in publication warnings",
+      "input_digest": "sha256:9cfaf8584c316b0954573c48e9e4153b00b5259047742c8b6571352dab9e76a5",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
