@@ -1142,6 +1142,11 @@
       "id": "combined-ci-spec-OPERATIONS",
       "summary": "Refresh OPERATIONS.md for the combined CI recovery transition",
       "input_digest": "sha256:e28ef913f6b987cc0028e5082ff020ff0999f2d2871c9a43f73f16588a20f290"
+    },
+    {
+      "id": "combined-ci-spec-README",
+      "summary": "Refresh README.md for the combined CI recovery transition",
+      "input_digest": "sha256:2b9f65526db912990adaf16113ab0383eeb24eb9e57f0498796ed9936e0b62e4"
     }
   ],
   "intents": {
