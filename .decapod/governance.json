@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-6",
+      "summary": "Refresh the generated .manifest.json projection",
+      "input_digest": "sha256:02ed9dad91a573f0170a5b5e7bfb7a0c843ac824543546fc6f43e82d6510aed4",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
