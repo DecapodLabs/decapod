@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-5",
+      "summary": "Refresh the generated .manifest.json projection",
+      "input_digest": "sha256:70e13c7d21e86eb032f5601c0c05708795807cc404b83c9b98a0b7f657cc4789",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
