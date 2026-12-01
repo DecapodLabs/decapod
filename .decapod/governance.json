@@ -1135,6 +1135,11 @@
       "id": "issue-1400-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:691da6b0ba3de2433f08e4db3ebd35875d0eca09eb654eddaa516af4058b2c7b"
+    },
+    {
+      "id": "issue-1400-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:c57d5df17d115ba13c0a37bf2f874b5362f9f817a3fd6adf12eda30af5d85efe"
     }
   ],
   "intents": {
@@ -1341,22 +1346,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The exact accepted provider state flows into the GitHub stage timing classifier.",
-          "reviewed_code_fingerprint": "68733ca3612401deb8d88d511c51e58a5430b8f843e690e494cbcd2104085854",
-          "spec_material_hash": "479f8f3250eb9fa7171fae9c702b567b9323be9c61c7fa804b79adbf16dc71fa"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "28c6d1e7997db7a5bd5874dab533f4a9c85862feda8a50b04d4a209b5f643333",
+          "spec_material_hash": "3bb2da14fded8afbda092e6cf095b56a4145abec0c4cb458b03f8a56fadac8fd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The refreshed timing diagnostics describe proof stages and the current provider behavior.",
-          "reviewed_code_fingerprint": "68733ca3612401deb8d88d511c51e58a5430b8f843e690e494cbcd2104085854",
-          "spec_material_hash": "1ce2e87c7a3f81aeaf070b7c59630a6b9e0f58c0ae80a41044d781ff3b72c998"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "28c6d1e7997db7a5bd5874dab533f4a9c85862feda8a50b04d4a209b5f643333",
+          "spec_material_hash": "44d945677a4d28ce765f401f5700152e6f55901870b680a3ee2247424e9e8209"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Observations remain bound to the exact provider execution and grant no publishing authority.",
-          "reviewed_code_fingerprint": "68733ca3612401deb8d88d511c51e58a5430b8f843e690e494cbcd2104085854",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "28c6d1e7997db7a5bd5874dab533f4a9c85862feda8a50b04d4a209b5f643333",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1368,7 +1373,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796152678Z"
+      "updated_at": "1796159231Z"
     },
     "trajectory": {
       "active_boundaries": [
