@@ -2856,7 +2856,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d9ebcc546ad0b9083d06d90a8ce057e952aad16b365795d792778590902a39f`
+- Repository signal fingerprint: `b4dfac56288005cc83ae9933e89737f0d9575b038e2ebba1a295ddc7f863ea66`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2928,3 +2928,7 @@ The managed human session supplies the verified identity to the contributor acce
 `known_unknowns` and in text output when the approved original is corroborated
 by the matching unamended instruction lineage. A request to change the goal
 uses the existing governed intent reconciliation flow.
+
+## Task scope during an upstream merge
+
+`decapod govern plan check-execute` reports `SCOPE_EVIDENCE_UNAVAILABLE` for an unresolved merge, a merge from an unaccepted target, or ambiguous merge ancestry.
