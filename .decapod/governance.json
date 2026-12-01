@@ -1090,6 +1090,11 @@
       "id": "claim-spec-SECURITY",
       "summary": "Refresh SECURITY spec attestation",
       "input_digest": "sha256:49fc1b8d4f2a0ee355a91a78970f008cb48c77cf0362958c4e1b1fb6d28a3088"
+    },
+    {
+      "id": "claim-spec-SEMANTICS",
+      "summary": "Refresh SEMANTICS spec attestation",
+      "input_digest": "sha256:ed11223fb599c6e7943d8628a5e864d2de11c07b521d1ede3b956aba6350bb56"
     }
   ],
   "intents": {
