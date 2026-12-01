@@ -1081,6 +1081,11 @@
       "id": "cloud-resource-4",
       "summary": "Preserve the resource refusal code across the RPC boundary",
       "input_digest": "sha256:c3835b0d06d99ef007cbcfeeede029e99531f2ce0a12502135c805286bb183a1"
+    },
+    {
+      "id": "cloud-resource-5",
+      "summary": "Verify explicit and malformed managed resource preflight receipts",
+      "input_digest": "sha256:527827d92f3fed097a359fb67d2324f0eb835a75a930431d9cc02bda3f914ea7"
     }
   ],
   "intents": {
