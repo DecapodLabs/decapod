@@ -1091,6 +1091,11 @@
       "id": "issue-2085-projection-README.md",
       "summary": "Refresh README.md for the feature boundary repair",
       "input_digest": "sha256:bd1ee0cb40b6396de87b0e07f5a565d5d084a2bbf46a6afda21f0d59e338df6a"
+    },
+    {
+      "id": "issue-2085-projection-SECURITY.md",
+      "summary": "Refresh SECURITY.md for the feature boundary repair",
+      "input_digest": "sha256:540272b99757210a24c03c0c2771d454881615f618312d293a60fc27e33c2d39"
     }
   ],
   "intents": {
