@@ -1153,6 +1153,11 @@
       "id": "trailer-.manifest.json",
       "summary": "Record .manifest.json for exact one-file checkpoints",
       "input_digest": "sha256:3ea47c1f06c2200f2f951e5a6585cd2ad131b3c96ce864ddf3edb1fe1d61bac5"
+    },
+    {
+      "id": "one-file-generated-docs",
+      "summary": "Generate the checkpoint trailer documentation from the CLI source",
+      "input_digest": "sha256:b0727c85bf873fdb2229f10b55b1d65cfe0545c7932e6c6dddb2d00a4e34dc12"
     }
   ],
   "intents": {
@@ -1398,9 +1403,22 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9310c2540d5c574f5e08d4abebc9c63fb3955d9d7fbdcdfda945336b18550a22",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:083565cf81a2b038104dd06d66bb51bca734d687976d16014757be1432c2aee7",
+      "checks": [
+        {
+          "name": "initial CLI fixture",
+          "status": "failed"
+        },
+        {
+          "name": "initial checkpoint core regression",
+          "status": "passed"
+        },
+        {
+          "name": "initial generated documentation proof",
+          "status": "failed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1421,10 +1439,17 @@
             "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RRD39FEG2X7VHKPNCC51MP",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RRD39FEG2X7VHKPNCC51MP": {
@@ -1453,6 +1478,29 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46645604534/job/142635898289"
+                ],
+                "proof_refs": [
+                  "initial checkpoint core regression",
+                  "initial CLI fixture",
+                  "initial generated documentation proof"
+                ],
+                "scope": [
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/governance_document/checkpoint_history.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/governance_document_tests.rs",
+                  "tests/validate_termination.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1463,6 +1511,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46645604534/job/142635898289",
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ],
       "inspected_files": [],
@@ -1477,6 +1526,7 @@
       "repo_scope": [
         "docs/agent/command-contracts.md",
         "src/decapod/cli.rs",
+        "src/decapod/core/docs_cli.rs",
         "src/decapod/core/governance_document.rs",
         "src/decapod/core/governance_document/checkpoint_history.rs",
         "src/decapod/lib.rs",

@@ -1158,6 +1158,22 @@ without replacing history. Record changed work with a new ID. This check runs
 under the existing governance-document lock; independent history verification
 still rejects erased or rewritten records in authored commits.
 
+For an exact one-file commit, first commit the current workstream journal with
+the usual checkpoint. Stage the single material path, then attach a checkpoint
+trailer using the same one-line text as the Git commit subject:
+
+```sh
+subject='Fix the parser edge case'
+trailer="$(decapod govern artifacts checkpoint --id parser-fix --summary "$subject" --trailer)" &&
+  git commit -m "$subject" --trailer "$trailer"
+```
+
+The trailer command leaves the canonical journal unchanged. History verification
+recomputes the full staged material digest from the commit, checks its subject,
+first parent and workstream, and verifies that exactly one material path changed.
+Use the cumulative journal checkpoint for governance changes and merges. A
+controller that supports commit trailers must run the ordinary publication gate.
+
 Historical inspection is available without task acquisition:
 `verify-checkpoints --base-branch <accepted> --head-ref <source> --target-base <target> --format json`
 reports exact commits, material obligations and recovery dispositions. A missing
