@@ -1163,6 +1163,11 @@
       "id": "one-file-governed-fixture",
       "summary": "Use a claimed worktree for the checkpoint trailer integration test",
       "input_digest": "sha256:f72dc3962f6a2ecfbdad72d460e28a3132730cbad17a69b6a5ef23918342ba87"
+    },
+    {
+      "id": "trailer-repair-INTENT.md",
+      "summary": "Record INTENT.md after the checkpoint fixture repair",
+      "input_digest": "sha256:1811b015bbeaaa76e12dfe27fd8bed76bf71b4230b3e4e127c5a570c8f281d8c"
     }
   ],
   "intents": {
@@ -1375,22 +1380,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed checkpoint trailer semantics, exact Git inputs, and the unchanged independent publication gates for one-file commits.",
-          "reviewed_code_fingerprint": "ba11a33f986ad144cfb15631c994b02f24c457db55643be007b91d32444b7b44",
+          "reason": "Rechecked the one-file proof contract after aligning the generated documentation and using a genuine claimed fixture.",
+          "reviewed_code_fingerprint": "92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8",
           "spec_material_hash": "1be2dafc1f8719594e0a99522a66dc0e952d3236d95bbb8ebe312d0e47920e34"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed checkpoint trailer semantics, exact Git inputs, and the unchanged independent publication gates for one-file commits.",
-          "reviewed_code_fingerprint": "ba11a33f986ad144cfb15631c994b02f24c457db55643be007b91d32444b7b44",
+          "reason": "Rechecked the one-file proof contract after aligning the generated documentation and using a genuine claimed fixture.",
+          "reviewed_code_fingerprint": "92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8",
           "spec_material_hash": "a2535965086c65634c97b5324e5b8bb50f96c0aaa1943777076b25c6702d9735"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed checkpoint trailer semantics, exact Git inputs, and the unchanged independent publication gates for one-file commits.",
-          "reviewed_code_fingerprint": "ba11a33f986ad144cfb15631c994b02f24c457db55643be007b91d32444b7b44",
+          "reason": "Rechecked the one-file proof contract after aligning the generated documentation and using a genuine claimed fixture.",
+          "reviewed_code_fingerprint": "92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8",
           "spec_material_hash": "108676a21bf8d787e526457f3bf0a7bc30bbdc4172d076d5f6a544a0db80da32"
         }
       ],
@@ -1402,7 +1407,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796127600Z"
+      "updated_at": "1796128141Z"
     },
     "trajectory": {
       "active_boundaries": [
