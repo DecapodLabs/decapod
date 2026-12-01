@@ -1155,6 +1155,11 @@
       "id": "combined-history-INTERFACES",
       "summary": "Record INTERFACES for combined proof and completion fixes",
       "input_digest": "sha256:533386805ee096291b5181a00260fc39cf962f3fd554e7e70a9670fde0af6b01"
+    },
+    {
+      "id": "combined-history-SECURITY",
+      "summary": "Record SECURITY for combined proof and completion fixes",
+      "input_digest": "sha256:61af6e5c5c502997e6134f69ff2337c9388f2384912058051b927ff0ebed34f3"
     }
   ],
   "intents": {
