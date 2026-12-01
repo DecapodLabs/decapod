@@ -1540,7 +1540,9 @@ with the existing governed operations.
 Agents can identify when an exact open pull request with passing required
 checks needs an independent reviewer. The diagnostic keeps this constraint
 tied to the observed candidate, accepted base and current GitHub review
-decision. Broader dependency views and cross-host evaluation remain open.
+decision. An active protected-branch update restriction can require separate
+administrator action. Broader dependency views and cross-host evaluation
+remain open.
 
 ## Recorded instructions and independently accepted requirements
 

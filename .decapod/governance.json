@@ -1265,6 +1265,14 @@
       "proof_refs": [
         "src/decapod/core/workspace_diagnostic.rs"
       ]
+    },
+    {
+      "id": "2054-ref-update-spec-INTENT",
+      "summary": "Specify INTENT.md for the GitHub update dependency",
+      "input_digest": "sha256:750839bdaba07c4b2900d24ea390df5a907a558f56a548d8bd67bf0485415b52",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
