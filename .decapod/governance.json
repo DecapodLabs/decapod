@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for scheduled docs recovery",
+      "input_digest": "sha256:3dcdc05c57e586378c29034f7b5bb28549ea59ce8b0a2958008a55d2b89d7f1a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
