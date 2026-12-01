@@ -1110,6 +1110,11 @@
       "id": "code_01m8sfq261nk6ee4-horizon-review",
       "summary": "Record publication session horizon spec and evidence review",
       "input_digest": "sha256:89a4f260fe92980e399669914505c790da9c2a6cc1ff429f9c8c5345ae283843"
+    },
+    {
+      "id": "issue-2083-warning-macos-capacity",
+      "summary": "Record canceled macOS acquisition and prepare a fresh exact attempt",
+      "input_digest": "sha256:871aad7e13458c34c93265be681128cabf2d0d6ce3317b0dd9e6e649c1dcb803"
     }
   ],
   "intents": {
@@ -1188,7 +1193,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5184d92a31ff1deb150bc1b7d79230b441559146b14be3d9a699d70653f2c0b1",
+      "artifact_hash": "sha256:9719a4db0fe4300f3f64170fd0b05187e2a46b8be1a1f5080948cece7856549c",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1197,6 +1202,10 @@
         {
           "name": "disposable-live-session-transition",
           "status": "unavailable"
+        },
+        {
+          "name": "github_macos_runner_acquisition",
+          "status": "failed"
         },
         {
           "name": "session-budget-boundaries",
@@ -1224,10 +1233,17 @@
             "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SFT6WDB8YMK07Z8DZ5J2BN": {
@@ -1254,6 +1270,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46724887249/job/142930353416"
+                ],
+                "proof_refs": [
+                  "github_macos_runner_acquisition"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/validate_termination.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1262,7 +1295,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The targeted unit test passed for one second, expired, exact budget, and above-budget session horizons. The advisory runs after authenticated Local task binding and keeps existing revocation and validation checks."
+        "The targeted unit test passed for one second, expired, exact budget, and above-budget session horizons. The advisory runs after authenticated Local task binding and keeps existing revocation and validation checks.",
+        "https://github.com/DecapodLabs/decapod/actions/runs/46724887249/job/142930353416"
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
@@ -1270,7 +1304,8 @@
         "src/decapod/lib.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run a fresh exact GitHub attempt after the previous runner-acquisition failure"
       ],
       "repo_scope": [
         ".decapod/managed/specs",
