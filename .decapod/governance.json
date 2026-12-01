@@ -1065,6 +1065,11 @@
       "id": "accepted-release-regression",
       "summary": "Exercise strict release inventory acceptance and refusals",
       "input_digest": "sha256:ab51f0d76a43fc218493864f1d1c1caa49dfd25a29febb18154df9370b16b338"
+    },
+    {
+      "id": "accepted-release-spec-INTERFACES",
+      "summary": "Refresh INTERFACES for accepted release inventory reuse",
+      "input_digest": "sha256:4111bee0bddc74747835729728af953f5723fb875962bccebec49b180054f517"
     }
   ],
   "intents": {
@@ -1105,6 +1110,29 @@
         "Current authorized GitHub Actions publication readiness"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Strict GitHub Actions keeps the existing accepted executor and same proof job selection. The new replay is limited to catalog admission.",
+          "reviewed_code_fingerprint": "d2c95964d1792508aca3aa492e20601bd377c49b4d37a9803337613bedb46638",
+          "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Describes when accepted metadata history can preserve the strict inventory pin and how current execution evidence remains exact.",
+          "reviewed_code_fingerprint": "d2c95964d1792508aca3aa492e20601bd377c49b4d37a9803337613bedb46638",
+          "spec_material_hash": "bf4fdc6b0329769ca4c9a36a3fdc55c4b75d5e0e266584fc58c3416567c31396"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed the fail-closed replay guard: exact accepted pin equality, unchanged candidate source definition paths, accepted first-parent ancestry, and the complete inventory digest comparison. Dependency or workflow changes still block.",
+          "reviewed_code_fingerprint": "d2c95964d1792508aca3aa492e20601bd377c49b4d37a9803337613bedb46638",
+          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "2059: Preserve reviewed proof across accepted metadata releases",
@@ -1113,7 +1141,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796118356Z"
+      "updated_at": "1796118976Z"
     },
     "trajectory": {
       "active_boundaries": [

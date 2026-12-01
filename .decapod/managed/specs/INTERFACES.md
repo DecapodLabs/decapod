@@ -1,3 +1,13 @@
+## Reviewed proof inventory after accepted releases (#2059)
+
+Strict GitHub Actions readiness can reuse a reviewed inventory across accepted
+Decapod package-version updates. It checks that the candidate preserves the
+accepted build and CI inputs, then compares the entire inventory with the
+recorded digest using the Cargo metadata from verified first-parent releases.
+Dependency changes, altered workflow inputs, and unrecognized release changes
+still require inventory reconciliation. Validation binds execution evidence to
+the current candidate and its current input hashes.
+
 ## Local exclusive TODO claim recovery (#2048)
 
 A denied exclusive `decapod todo claim` against an already owned local task returns
@@ -2866,8 +2876,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Repository signal fingerprint: `d2c95964d1792508aca3aa492e20601bd377c49b4d37a9803337613bedb46638`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
