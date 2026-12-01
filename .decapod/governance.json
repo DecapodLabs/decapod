@@ -1066,6 +1066,11 @@
       "id": "issue-2085-interfaces",
       "summary": "Document the compile-time connector and custody boundaries",
       "input_digest": "sha256:8e5abe1397bbde4031bb3361d2a2adf7b49813b12d023df8b2b173a996b2fcd8"
+    },
+    {
+      "id": "issue-2085-projection-ARCHITECTURE.md",
+      "summary": "Refresh ARCHITECTURE.md for the feature boundary repair",
+      "input_digest": "sha256:d4f2a2846f1b93dc19eed426037e4f3cb88bf5c3fff0a5f1e657fcbb3eb0fb3c"
     }
   ],
   "intents": {
