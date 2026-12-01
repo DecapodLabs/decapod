@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-autosync-architecture",
+      "summary": "Describe the report-only docs workflow",
+      "input_digest": "sha256:ff7398bb14248ebff64bb09819cd29384681de264fa5066247cf2f579f1d359d",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
