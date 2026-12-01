@@ -24,7 +24,7 @@ use decapod::core::interop::{self, ImplementationStatus, VerificationState};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Write;
+use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
@@ -774,6 +774,84 @@ fn observed_conformance_receipt_rejects_stale_wrong_binary_and_self_declared() {
             .state,
         VerificationState::Stale
     );
+}
+
+#[test]
+fn mcp_tool_discovery_pages_respect_the_wire_limit_and_session() {
+    const LIMIT: usize = 950;
+    let mut child = Command::new(decapod_bin())
+        .args(["mcp", "serve", "--framing", "jsonl", "--tool-list-bytes"])
+        .arg(LIMIT.to_string())
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("spawn bounded MCP server");
+    let mut writer = child.stdin.take().unwrap();
+    let mut reader = BufReader::new(child.stdout.take().unwrap());
+    let mut call = |method: &str, params: Value| {
+        let request = json!({
+            "jsonrpc": "2.0",
+            "id": "tool-discovery-wire-budget",
+            "method": method,
+            "params": params,
+        });
+        writeln!(writer, "{request}").unwrap();
+        writer.flush().unwrap();
+        let mut line = String::new();
+        assert!(reader.read_line(&mut line).unwrap() > 0);
+        let bytes = line.trim_end_matches('\n').len();
+        let response: Value = serde_json::from_str(&line).unwrap();
+        (response, bytes)
+    };
+    let initialize = || json!({"protocolVersion": "2025-03-26"});
+    assert!(call("initialize", initialize()).0["result"].is_object());
+
+    let expected = serde_json::to_value(mcp::mcp_tools()).unwrap();
+    let (mut page, mut bytes) = call("tools/list", json!({}));
+    let first_cursor = page["result"]["nextCursor"].as_str().unwrap().to_owned();
+    assert_eq!(
+        call("tools/list", json!({})).0["result"]["nextCursor"],
+        first_cursor
+    );
+    let mut tools = Vec::new();
+    for _ in 0..expected.as_array().unwrap().len() {
+        assert!(
+            bytes <= LIMIT,
+            "the full JSON-RPC frame reached {bytes} bytes"
+        );
+        tools.extend(page["result"]["tools"].as_array().unwrap().iter().cloned());
+        let Some(cursor) = page["result"]["nextCursor"].as_str() else {
+            break;
+        };
+        (page, bytes) = call("tools/list", json!({"cursor": cursor}));
+    }
+    assert_eq!(json!(tools), expected);
+    assert!(page["result"].get("nextCursor").is_none());
+
+    let altered = format!("0{first_cursor}");
+    assert_eq!(
+        call("tools/list", json!({"cursor": altered})).0["error"]["code"],
+        -32602
+    );
+    let denied = call(
+        "tools/call",
+        json!({"name": "decapod_governed_mutate", "arguments": {"op": "store.upsert"}}),
+    )
+    .0;
+    assert_eq!(
+        denied["result"]["structuredContent"]["code"],
+        "read_only_session_denied"
+    );
+
+    assert!(call("initialize", initialize()).0["result"].is_object());
+    let new_page = call("tools/list", json!({})).0;
+    assert_ne!(new_page["result"]["nextCursor"], first_cursor);
+    assert_eq!(
+        call("tools/list", json!({"cursor": first_cursor})).0["error"]["code"],
+        -32602
+    );
+    drop(writer);
+    assert!(child.wait().unwrap().success());
 }
 
 #[test]
