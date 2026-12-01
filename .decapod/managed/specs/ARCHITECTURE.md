@@ -848,6 +848,11 @@ fingerprint, and verifier come from `state::canonical_snapshot`, which is the
 same revision and provenance resolver used by `state.resolve`. The judgment
 does not keep a second definition of that identity.
 
+The read-only decision projection in `core::state::resolve_decisions`
+selects the matching typed custody record by intent ID. It exposes that
+record's sequence bounds and validated instruction revision. Project-level
+federation decisions retain their independent source and recorded timestamps.
+
 `plan_governance::instruction_readiness` evaluates recorded instructions from
 the current governance plan. Orientation projects those same blockers and
 remediation, and approval, execution checkpoints, validation, and publication

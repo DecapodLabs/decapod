@@ -1079,6 +1079,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTENT.md"
       ]
+    },
+    {
+      "id": "2053-spec-ARCHITECTURE",
+      "summary": "Specify ARCHITECTURE.md for intent decision handoff",
+      "input_digest": "sha256:34b922965a9adb7d27459cab58fa18caca75374ad0b9cf0281a7f776e11c3e44",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
