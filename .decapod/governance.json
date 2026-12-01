@@ -1072,6 +1072,11 @@
       "id": "inventory-spec-INTERFACES",
       "summary": "Refresh INTERFACES.md for workspace inventory indexing",
       "input_digest": "sha256:cbec5ae639310f2420a48a9198715147d20bbe4b25e15febb1a135fcf104138b"
+    },
+    {
+      "id": "inventory-spec-SECURITY",
+      "summary": "Refresh SECURITY.md for workspace inventory indexing",
+      "input_digest": "sha256:965fa4663e99ea3d0aa5b7b1c73af23bf2356a50f6bf806d9394b36f8176d39d"
     }
   ],
   "intents": {
