@@ -23,7 +23,7 @@ use crate::plugins::container;
 use crate::plugins::eval;
 use fancy_regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -4034,12 +4034,13 @@ fn prune_workspaces_report_with_process_dir(
     }
 
     struct WorktreeInfo {
-        path: PathBuf,
         branch: Option<String>,
         head: Option<String>,
     }
 
-    let mut worktrees = Vec::new();
+    // Index the Git snapshot once instead of resolving every registered path
+    // again for each directory entry. Keep the first record for any alias.
+    let mut worktrees = HashMap::new();
     let mut current_path = None;
     let mut current_branch = None;
     let mut current_head = None;
@@ -4047,11 +4048,12 @@ fn prune_workspaces_report_with_process_dir(
     for line in String::from_utf8_lossy(&worktrees_output.stdout).lines() {
         if let Some(p) = line.strip_prefix("worktree ") {
             if let Some(path) = current_path.take() {
-                worktrees.push(WorktreeInfo {
-                    path,
-                    branch: current_branch.take(),
-                    head: current_head.take(),
-                });
+                worktrees
+                    .entry(normalize_path_for_compare(&path))
+                    .or_insert(WorktreeInfo {
+                        branch: current_branch.take(),
+                        head: current_head.take(),
+                    });
             }
             current_path = Some(PathBuf::from(p.trim()));
         } else if let Some(b) = line.strip_prefix("branch ") {
@@ -4061,11 +4063,12 @@ fn prune_workspaces_report_with_process_dir(
         }
     }
     if let Some(path) = current_path {
-        worktrees.push(WorktreeInfo {
-            path,
-            branch: current_branch,
-            head: current_head,
-        });
+        worktrees
+            .entry(normalize_path_for_compare(&path))
+            .or_insert(WorktreeInfo {
+                branch: current_branch,
+                head: current_head,
+            });
     }
 
     // 2) Get all tasks from todo database (skip SQLite entirely under Cloud backend)
@@ -4076,6 +4079,19 @@ fn prune_workspaces_report_with_process_dir(
         } else {
             vec![]
         };
+
+    // Local clones are absent from Git's worktree list, but active task
+    // claims protect them even before registration and during --force.
+    let active_refs: Vec<AssignedTodoRef> = tasks
+        .iter()
+        .filter(|task| {
+            !task.assigned_to.is_empty() && !matches!(task.status.as_str(), "done" | "archived")
+        })
+        .map(|task| AssignedTodoRef {
+            id: task.id.clone(),
+            hash: task.hash.clone(),
+        })
+        .collect();
 
     let mut pruned = Vec::new();
     let mut skipped = Vec::new();
@@ -4107,25 +4123,10 @@ fn prune_workspaces_report_with_process_dir(
             .unwrap_or("")
             .to_string();
 
-        // Local clones intentionally have their own .git and are absent from
-        // git worktree list. An active claim protects them even during --force
-        // recovery and even before registration has completed.
-        let active_refs: Vec<AssignedTodoRef> = tasks
-            .iter()
-            .filter(|task| {
-                !task.assigned_to.is_empty() && !matches!(task.status.as_str(), "done" | "archived")
-            })
-            .map(|task| AssignedTodoRef {
-                id: task.id.clone(),
-                hash: task.hash.clone(),
-            })
-            .collect();
         let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
 
         // Check if registered as a worktree in git
-        let matching_wt = worktrees
-            .iter()
-            .find(|wt| normalize_path_for_compare(&wt.path) == normalized_dir);
+        let matching_wt = worktrees.get(&normalized_dir);
         let ownership = match crate::core::workspace_lifecycle::acquire(&main_repo, &dir_path) {
             Ok(owned) => owned,
             Err(error) => {
