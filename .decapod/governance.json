@@ -1130,6 +1130,11 @@
       "id": "workspace-disk-SEMANTICS.md",
       "summary": "Record SEMANTICS.md for worktree disk headroom",
       "input_digest": "sha256:24145ce2bdf1b00ad3e1767183f1af20ec3f8b4a2ab65e907cdf37bcc4765f4f"
+    },
+    {
+      "id": "workspace-disk-VALIDATION.md",
+      "summary": "Record VALIDATION.md for worktree disk headroom",
+      "input_digest": "sha256:939187bd086c9fc9614981b00b0c2ce1b110f29b488088ccd28856e8059ca2b0"
     }
   ],
   "intents": {
