@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-mcp-negotiation-7",
+      "summary": "Specify the supported MCP version response",
+      "input_digest": "sha256:915b35f52910ffff11cddcf83e3991713acd4c0ad87c6c828700dd17b1599aab",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
