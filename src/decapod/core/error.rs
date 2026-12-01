@@ -334,6 +334,68 @@ impl StorageFailureKind {
     }
 }
 
+/// Outcomes supported by the managed named-resource claim contract.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CloudResourceFailure {
+    ResourceOccupied,
+    InvalidResourceScope,
+    InvalidResourceReceipt,
+}
+
+impl CloudResourceFailure {
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::ResourceOccupied => "resource_occupied",
+            Self::InvalidResourceScope => "invalid_resource_scope",
+            Self::InvalidResourceReceipt => "invalid_resource_receipt",
+        }
+    }
+}
+
+/// A bounded refusal from the managed resource read or claim path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct CloudResourceDiagnostic {
+    schema_version: u32,
+    pub status: CloudResourceFailure,
+    phase: &'static str,
+}
+
+impl CloudResourceDiagnostic {
+    pub fn preflight(status: CloudResourceFailure) -> Self {
+        Self {
+            schema_version: 1,
+            status,
+            phase: "preflight",
+        }
+    }
+
+    pub fn claim(status: CloudResourceFailure) -> Self {
+        Self {
+            schema_version: 1,
+            status,
+            phase: "claim",
+        }
+    }
+}
+
+impl fmt::Display for CloudResourceDiagnostic {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let message = match self.status {
+            CloudResourceFailure::ResourceOccupied => {
+                "The repository resource is already reserved."
+            }
+            CloudResourceFailure::InvalidResourceScope => {
+                "The repository resource declaration is invalid."
+            }
+            CloudResourceFailure::InvalidResourceReceipt => {
+                "The managed resource service returned an incomplete reservation status."
+            }
+        };
+        write!(f, "{}: {message}", self.status.code())
+    }
+}
+
 /// Canonical error type for all Decapod operations.
 #[derive(Debug)]
 pub enum DecapodError {
@@ -371,6 +433,8 @@ pub enum DecapodError {
     CloudAuth(CloudAuthDiagnostic),
     /// Non-secret cloud mutation outcome and exact retry identity.
     CloudTodo(crate::core::cloud_todo_operation::Diagnostic),
+    /// A named-resource claim or preflight refusal from managed Cloud.
+    CloudResource(CloudResourceDiagnostic),
 }
 
 impl fmt::Display for DecapodError {
@@ -414,6 +478,7 @@ impl fmt::Display for DecapodError {
             Self::ContextPackError(s) => write!(f, "Context pack error: {s}"),
             Self::SessionError(s) => write!(f, "Session error: {s}"),
             Self::CloudTodo(diagnostic) => write!(f, "{diagnostic}"),
+            Self::CloudResource(diagnostic) => write!(f, "{diagnostic}"),
             Self::CloudAuth(diagnostic) => {
                 write!(
                     f,
