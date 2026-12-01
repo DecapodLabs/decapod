@@ -1225,6 +1225,11 @@
       "id": "historical-test-refresh-SEMANTICS.md",
       "summary": "Refresh SEMANTICS.md after the test assertion repair",
       "input_digest": "sha256:c3c46f66b554c1a88a7ff5a28c5d849635e97ac96298c17f34e3ed974c60bb52"
+    },
+    {
+      "id": "historical-test-refresh-VALIDATION.md",
+      "summary": "Refresh VALIDATION.md after the test assertion repair",
+      "input_digest": "sha256:3e035790f433c8dafbae1c55cb452d8a11a9c10cf3f2ef43d5cf83b580daeeb9"
     }
   ],
   "intents": {
