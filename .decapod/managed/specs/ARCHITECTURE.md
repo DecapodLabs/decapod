@@ -2331,7 +2331,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `68733ca3612401deb8d88d511c51e58a5430b8f843e690e494cbcd2104085854`
+- Repository signal fingerprint: `28c6d1e7997db7a5bd5874dab533f4a9c85862feda8a50b04d4a209b5f643333`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2403,6 +2403,13 @@ governing request when a single-task plan is approved, executing, or done,
 the current instruction readiness passes, and the recorded original agrees
 with the unamended lineage at its reported instruction revision. The existing
 professional duty and delivery endpoint derivation consumes that composition.
+
+## Managed branch task binding (#2075)
+
+`workspace::extract_task_ids_from_branch` recognizes a leading generated task
+ID in a managed topic. The parser keeps subsequent explicit underscore IDs and
+generated IDs visible to existing custody checks. Legacy branch parsing still
+uses the existing extraction rules.
 
 ## Task scope during an upstream merge
 
