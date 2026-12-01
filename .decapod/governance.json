@@ -1175,6 +1175,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-16",
+      "summary": "Refresh the generated OPERATIONS.md projection",
+      "input_digest": "sha256:8309037fd04abcac494d83198c98397e9825be9db8bb600c90eccde1b74e7609",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
