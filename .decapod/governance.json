@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for MCP version negotiation",
+      "input_digest": "sha256:43f1856452afe551c914f53324cdc3e298b3cca0f31813d7470b37b69cd38494",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
