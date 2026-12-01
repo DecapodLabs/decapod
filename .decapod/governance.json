@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-10",
+      "summary": "Refresh the generated OPERATIONS.md projection",
+      "input_digest": "sha256:77d1b2c49737cb08351c3c3b77a3b1e0c337cc4428ff2e0b3979835cde0522b3",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
