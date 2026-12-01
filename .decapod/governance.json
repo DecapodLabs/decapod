@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-7",
+      "summary": "Document the advisory Laya configuration and receipts",
+      "input_digest": "sha256:80f0ee28007c49b14691e913d9fc7e5b33ac8387fb525d4f461663f25663ff3a",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {

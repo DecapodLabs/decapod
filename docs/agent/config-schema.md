@@ -85,9 +85,11 @@ until Decapod Cloud verifies a repository-privileged human principal, raw SQL /
 `sqlite3` / vacuum / restore remain unmodeled, and every attempt writes a
 redacted NDJSON audit entry (`implies_validation_ready = false`).
 
-`[laya] mode = "disabled"` is the default. Set `mode = "required"`
-and install the reviewed profile to opt in to post-proof Laya judgment.
-Required accepted policy cannot be silently disabled.
+`[laya] mode = "disabled"` is the default. Set `mode = "advisory"` to record
+a post-proof Laya assessment while keeping the deterministic readiness result.
+Set `mode = "required"` to require an affirmative assessment as an additional
+condition. Both enabled modes use the reviewed model manifest. Accepted required
+policy continues to govern candidate branches.
 
 ## Direct main-merge policy (#1468)
 
@@ -357,10 +359,15 @@ unimplemented guarantee.
 mode = "disabled" # default; no model/runtime needed
 ```
 
-Explicit opt-in uses `mode = "required"` and the reviewed `model_manifest_digest`
-printed by `decapod setup laya`. Init can select that reviewed digest without
-installing or executing a model. Omitted options preserve current Laya policy,
-backend preference, CPU fallback and local binding settings. Dry-run is read-only.
+Explicit opt-in uses `mode = "advisory"` or `mode = "required"` and the reviewed
+`model_manifest_digest` printed by `decapod setup laya`. Advisory mode records
+`unavailable` if the runtime cannot be located and `not_run` if the remaining
+budget is reserved for deterministic proof. A worker assessment runs after
+current deterministic proof. Its result remains advisory and proof is rechecked
+when a worker has run. Required mode additionally requires a valid affirmative
+assessment. Init can select the reviewed digest without installing or executing
+a model. Omitted options preserve current Laya policy, backend preference,
+CPU fallback and local binding settings. Dry-run is read-only.
 
 ### Diagnostic gate overrides and full readiness
 
