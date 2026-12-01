@@ -1155,6 +1155,11 @@
       "id": "v01712-VALIDATION",
       "summary": "Refresh VALIDATION for accepted v0.171.2",
       "input_digest": "sha256:31f5b423b54e8bca3d6685f682f96c153f02e88b51838d46ea85da4e29433900"
+    },
+    {
+      "id": "v01712-dockerfile",
+      "summary": "Refresh dockerfile for accepted v0.171.2",
+      "input_digest": "sha256:5fd68e6c0dd9ef0270bacb09fd8a26122a82f084f8f888abc262dedfbc4504e0"
     }
   ],
   "intents": {
