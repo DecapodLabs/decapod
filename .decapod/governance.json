@@ -1242,6 +1242,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-README.md",
+      "summary": "Attest README.md for the reviewed docs workflow digest",
+      "input_digest": "sha256:5e15e8a4616991ade7aba676545ff53c3f76110822b6015b6466c0fee38295f5",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
