@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for managed branch task binding",
+      "input_digest": "sha256:03646cf14ac7fdcbbdbd2f7936944076d1c7197f6268f29d8468dcb38244dd29",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
