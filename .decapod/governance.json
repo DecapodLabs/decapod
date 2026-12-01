@@ -1122,6 +1122,11 @@
       "id": "inventory-repair-INTERFACES",
       "summary": "Attest INTERFACES.md after inventory parser repair",
       "input_digest": "sha256:de43cd2ba368e943e17b79657c9671dd1dc74c2ebb75c7fd6e2d050b672ea2e5"
+    },
+    {
+      "id": "inventory-repair-SECURITY",
+      "summary": "Attest SECURITY.md after inventory parser repair",
+      "input_digest": "sha256:8a934155d59ede6c6817b6661fbb0576c5101e924afd77b9bad23eb32629601d"
     }
   ],
   "intents": {
