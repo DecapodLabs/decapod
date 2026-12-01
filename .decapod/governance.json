@@ -1105,6 +1105,11 @@
       "id": "workspace-disk-ARCHITECTURE.md",
       "summary": "Record ARCHITECTURE.md for worktree disk headroom",
       "input_digest": "sha256:94651af858249f29feff1256f3630d2a215234d2c8eaf518c25d6b382da3a54f"
+    },
+    {
+      "id": "workspace-disk-INTERFACES.md",
+      "summary": "Record INTERFACES.md for worktree disk headroom",
+      "input_digest": "sha256:7cf43d0b0287d1fd54d5fad0f42509a3d6cf9a4a0edab11a6f559d767eaaa74c"
     }
   ],
   "intents": {
