@@ -1135,6 +1135,14 @@
       "proof_refs": [
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "2053-projection-README.md",
+      "summary": "Attest README.md for intent decision handoff",
+      "input_digest": "sha256:f71593389a5a21f320f6a6eb90f44d9d1ed98046f7990d6a8c5e58a8db23da48",
+      "proof_refs": [
+        ".decapod/managed/specs/README.md"
+      ]
     }
   ],
   "intents": {
