@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-9",
+      "summary": "Refresh the generated INTERFACES.md projection",
+      "input_digest": "sha256:b87e929a80e829a75c27845247d6950764798a519d7089fee9c35178d9d38daf",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
