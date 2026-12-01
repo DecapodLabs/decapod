@@ -62,7 +62,9 @@ git fetch "$REMOTE_NAME" "$TARGET_BASE" --quiet
 BASE_SHA="$(git rev-parse --verify "${BASE_REF}^{commit}")"
 
 REMOTE_TIP=""
-if git ls-remote --exit-code --heads "$REMOTE_NAME" "$SYNC_BRANCH" >/dev/null 2>&1; then
+# Report-only runs check the accepted base independently of any previous PR.
+if [[ "$DRY_RUN" != "true" ]] \
+  && git ls-remote --exit-code --heads "$REMOTE_NAME" "$SYNC_BRANCH" >/dev/null 2>&1; then
   git fetch "$REMOTE_NAME" "$SYNC_BRANCH" --quiet
   REMOTE_TIP="$(git rev-parse --verify "${REMOTE_NAME}/${SYNC_BRANCH}^{commit}")"
 fi
@@ -294,31 +296,27 @@ if ! "$DECAPOD_BIN" govern artifacts verify-checkpoints \
   exit 1
 fi
 
-# Re-verify remote branch did not move concurrently before non-force push.
-CURRENT_REMOTE_TIP=""
-if git ls-remote --exit-code --heads "$REMOTE_NAME" "$SYNC_BRANCH" >/dev/null 2>&1; then
-  git fetch "$REMOTE_NAME" "$SYNC_BRANCH" --quiet
-  CURRENT_REMOTE_TIP="$(git rev-parse --verify "${REMOTE_NAME}/${SYNC_BRANCH}^{commit}")"
-fi
-if [[ "$CURRENT_REMOTE_TIP" != "$REMOTE_TIP" ]]; then
-  write_report "failed_closed" \
-    "Concurrent branch movement detected on ${SYNC_BRANCH} (expected ${REMOTE_TIP:-absent}, observed ${CURRENT_REMOTE_TIP:-absent}); refusing to force-push." \
+if [[ "$DRY_RUN" == "true" ]]; then
+  write_report "verified_drift" \
+    'Generated docs differ at the accepted base and the local candidate passed checkpoint verification. Run `decapod docs build` from the current accepted base and publish through the governed PR path.' \
     "$BASE_SHA" "$HEAD_SHA" "$CHANGED_DOCS"
-  echo "::error::docs-autosync: concurrent branch movement on ${SYNC_BRANCH}; failing closed without force-push." >&2
-  exit 1
-fi
-
-if [[ "$DRY_RUN" != "true" ]]; then
-  if [[ "$MODE" == "reset_after_merge" ]]; then
-    # Previous branch tip is strictly an ancestor of BASE_SHA (already merged);
-    # HEAD_SHA descends from BASE_SHA, so a fast-forward push succeeds cleanly without --force!
-    git push "$REMOTE_NAME" "HEAD:refs/heads/${SYNC_BRANCH}"
-  else
-    git push "$REMOTE_NAME" "HEAD:refs/heads/${SYNC_BRANCH}"
+else
+  # Re-verify remote branch did not move concurrently before non-force push.
+  CURRENT_REMOTE_TIP=""
+  if git ls-remote --exit-code --heads "$REMOTE_NAME" "$SYNC_BRANCH" >/dev/null 2>&1; then
+    git fetch "$REMOTE_NAME" "$SYNC_BRANCH" --quiet
+    CURRENT_REMOTE_TIP="$(git rev-parse --verify "${REMOTE_NAME}/${SYNC_BRANCH}^{commit}")"
   fi
+  if [[ "$CURRENT_REMOTE_TIP" != "$REMOTE_TIP" ]]; then
+    write_report "failed_closed" \
+      "Concurrent branch movement detected on ${SYNC_BRANCH} (expected ${REMOTE_TIP:-absent}, observed ${CURRENT_REMOTE_TIP:-absent}); refusing to force-push." \
+      "$BASE_SHA" "$HEAD_SHA" "$CHANGED_DOCS"
+    echo "::error::docs-autosync: concurrent branch movement on ${SYNC_BRANCH}; failing closed without force-push." >&2
+    exit 1
+  fi
+  git push "$REMOTE_NAME" "HEAD:refs/heads/${SYNC_BRANCH}"
+  write_report "verified_sync" "Governed docs sync commit ${HEAD_SHA} passed verify-checkpoints." "$BASE_SHA" "$HEAD_SHA" "$CHANGED_DOCS"
 fi
-
-write_report "verified_sync" "Governed docs sync commit ${HEAD_SHA} passed verify-checkpoints." "$BASE_SHA" "$HEAD_SHA" "$CHANGED_DOCS"
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   printf 'drift=true\nmode=%s\nbase_sha=%s\nhead_sha=%s\ncheckpoint_id=%s\n' \
     "$MODE" "$BASE_SHA" "$HEAD_SHA" "$CHECKPOINT_ID" >> "$GITHUB_OUTPUT"
