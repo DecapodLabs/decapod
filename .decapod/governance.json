@@ -1096,6 +1096,11 @@
       "id": "issue-2085-projection-SECURITY.md",
       "summary": "Refresh SECURITY.md for the feature boundary repair",
       "input_digest": "sha256:540272b99757210a24c03c0c2771d454881615f618312d293a60fc27e33c2d39"
+    },
+    {
+      "id": "issue-2085-projection-SEMANTICS.md",
+      "summary": "Refresh SEMANTICS.md for the feature boundary repair",
+      "input_digest": "sha256:870ade400264dc46dab27b6c7110475c3af80b9e8bae083ec397642e2b860343"
     }
   ],
   "intents": {
