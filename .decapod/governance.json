@@ -1080,6 +1080,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-generated-1",
       "summary": "Attest ARCHITECTURE.md for exclusive RPC claims",
       "input_digest": "sha256:0f2fe5f141912e92e98726b6dac71526d5cccb2d96fe28402eb9f95491d8b74d"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-2",
+      "summary": "Attest INTENT.md for exclusive RPC claims",
+      "input_digest": "sha256:72bf37ed536e561157e1d0b2caa027b0359749ec42f88a8ec80ecf59da1e4bf2"
     }
   ],
   "intents": {
