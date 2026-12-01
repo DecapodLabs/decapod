@@ -1056,6 +1056,11 @@
       "id": "issue-2088-validation-spec",
       "summary": "Document the active GitHub Actions merge checks",
       "input_digest": "sha256:e2229b0dfcb0b785ed4ddfb6f6668dc09f9fce40dbed88b003f90602a78ad486"
+    },
+    {
+      "id": "issue-2088-historical-acceptance",
+      "summary": "Label the original Buildkite proof in the acceptance record",
+      "input_digest": "sha256:f58abc06cfcd69af99d6c240387793a626b2926ee998728b0af710cbd2440ebf"
     }
   ],
   "intents": {

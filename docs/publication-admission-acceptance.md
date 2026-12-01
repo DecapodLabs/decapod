@@ -68,13 +68,12 @@ Actual command execution and Git objects are real in these tests; forge I/O and
 the fixture's project-prerequisite/accepted-target host are controlled seams.
 Passing them alone does not prove the complete real-forge workflow.
 
-The live `master` ruleset is
-[12701816](https://github.com/DecapodLabs/decapod/rules/12701816). It was inspected
-and backed up before adding the observed `CI / test (target="core") (push)`
-check and `CI / supabase-consumer (push)` (the actual library-unit-test owner)
-from Buildkite App 805657 with strict target freshness. Existing rules and
-the OrganizationAdmin bypass were preserved. A bypass actor retains explicit
-authority; do not describe that as unconditionally enforced against admins.
+In the original qualification, the `master` ruleset was inspected and backed
+up before adding the observed `CI / test (target="core") (push)` and
+`CI / supabase-consumer (push)` checks from Buildkite App 805657 with strict
+target freshness. The consumer check owned the library unit suite. The
+OrganizationAdmin bypass was preserved. The living validation spec records the
+current GitHub Actions requirements. [GitHub ruleset 12701816](https://github.com/DecapodLabs/decapod/rules/12701816) · [Validation spec](../.decapod/managed/specs/VALIDATION.md)
 
 ## Real-forge acceptance
 
