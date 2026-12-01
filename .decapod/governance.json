@@ -1151,6 +1151,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "2053-projection-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for intent decision handoff",
+      "input_digest": "sha256:105f065fe9a350fc380e86f39e4635a5de684deaea4e6e2959cc738f7f57d6e1",
+      "proof_refs": [
+        ".decapod/managed/specs/SEMANTICS.md"
+      ]
     }
   ],
   "intents": {
