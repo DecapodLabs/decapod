@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ]
+    },
+    {
+      "id": "single-file-option",
+      "summary": "Add a checkpoint trailer CLI option",
+      "input_digest": "sha256:1889fc2cf2c6af744cc98d6f0d4aa0eac107312f217053264d7ed4c823efde75",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2057"
+      ]
     }
   ],
   "intents": {
