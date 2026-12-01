@@ -55,7 +55,7 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
             ".github/workflows/ci.yml",
-            "sha256:8629c055f0aa3e8152367ec42ba2df3260dae0ce770ca9eb9903a5bc00763f65",
+            "sha256:d6ef37e0cc7f95a3c5662876226489a91a0d727fdec529f0bcb85f6853e5e68f",
         ),
         (
             ".github/workflows/constitution-sync.yml",

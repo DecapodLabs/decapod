@@ -563,18 +563,17 @@ jobs:
           install_tool() {
             local repository="$1" tag="$2" tool="$3" expected_version="$4" digest="$5"
             local package="$tool-$tag-x86_64-unknown-linux-musl"
-            local archive="$staging/$tool.tar.gz" started=$SECONDS exit_code
-            # This GET writes to a private file. Retry CDN errors outside curl's default HTTP list.
-            curl --proto '=https' --proto-redir '=https' --tlsv1.2 \
+            local archive="$staging/$tool.tar.gz" started=$SECONDS
+            # Retry this read-only download into a file, including nonstandard
+            # CDN failures such as HTTP 618. Keep the attempt and time limits.
+            if ! curl --proto '=https' --proto-redir '=https' --tlsv1.2 \
               --fail --silent --show-error --location \
-              --connect-timeout 15 --max-time 90 --retry 2 --retry-max-time 180 \
-              --retry-all-errors --remove-on-error \
+              --connect-timeout 15 --max-time 90 --retry 2 --retry-all-errors --retry-max-time 180 \
               "https://github.com/$repository/releases/download/$tag/$package.tar.gz" \
-              --output "$archive" || {
-                exit_code=$?
-                printf '::error::%s %s release archive download failed (curl exit %s)\n' "$tool" "$tag" "$exit_code" >&2
-                return "$exit_code"
-              }
+              --output "$archive"; then
+              printf '::error::%s release archive download failed (%s %s)\n' "$tool" "$repository" "$tag" >&2
+              return 1
+            fi
             printf '%s download_seconds=%s\n' "$tool" "$((SECONDS - started))"
             started=$SECONDS
             if ! printf '%s  %s\n' "$digest" "$archive" | sha256sum --check; then

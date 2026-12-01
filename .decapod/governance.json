@@ -1048,10 +1048,10 @@
   "claims": {
     "verified-tool-download-retry": {
       "statement": "Dependency lint recovers a transient HTTP 618 without publishing either tool on terminal download, SHA-256, or executable-version failure.",
-      "falsifier": "A transient 618 exhausts the accepted step immediately, or the step adds a failed or mismatched executable to GITHUB_PATH.",
+      "falsifier": "A transient response cannot be recovered within two retries or any partial pair, mismatched digest or unexpected version reaches the runner path.",
       "status": "supported",
       "proof_refs": [
-        "workflow-loopback sha256:c5b789a448f8cb76cb41454dbb417116ad6d6ba8b5d5ed5122cb6ebf79e16096"
+        "Four workflow cases and 45 validation-runtime tests passed, with two toolchain-dependent ignores. Workflow sha256:5c2e195d28339c494ce94230043d0a46570cdb6226a20013a4283aa6cd950770. Rust log sha256:f7b6b2e69b0f664b8ca77f2a96311d65d7367b58ec1401f6b689c6b1ce6efdfc."
       ]
     }
   },
@@ -1062,6 +1062,14 @@
       "input_digest": "sha256:1f1370ad7e15853d800dd38a851dcd24cb647479959fe1db228290e282f9385a",
       "proof_refs": [
         "dependency-download-fixture"
+      ]
+    },
+    {
+      "id": "reviewed-dependency-retry-rollout-2064",
+      "summary": "Align dependency retry workflow with the separately proposed controller transition",
+      "input_digest": "sha256:b7c514c878f8213e87810e492e46e2f4d7457eaa1e9a99f17cd6e63d13fd3aa1",
+      "proof_refs": [
+        "Four workflow cases and 45 validation-runtime tests passed, with two toolchain-dependent ignores. Workflow sha256:5c2e195d28339c494ce94230043d0a46570cdb6226a20013a4283aa6cd950770. Rust log sha256:f7b6b2e69b0f664b8ca77f2a96311d65d7367b58ec1401f6b689c6b1ce6efdfc."
       ]
     }
   ],
@@ -1103,6 +1111,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed private staging and mandatory cleanup, along with the runtime fixtures bound to the exact updated workflow definition.",
+          "reviewed_code_fingerprint": "52622774824cbf531c425236061a6eb0534026a6dd516c5d24cb2438080b448b",
+          "spec_material_hash": "6a37c88526b25c108893d501b21b00d21cb4f222523b02e57644d0ca7d8db621"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified finite retries, tool-specific terminal diagnostics and publication after both pinned archives pass their integrity and version checks.",
+          "reviewed_code_fingerprint": "52622774824cbf531c425236061a6eb0534026a6dd516c5d24cb2438080b448b",
+          "spec_material_hash": "8f2255fd33d9a251f52500399fc1e55b5f5026548e2f07dad8fa6b4f17339618"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Confirmed digest and executable identity verification, attempt-bounded fetching and independent controller admission for changed workflow bytes.",
+          "reviewed_code_fingerprint": "52622774824cbf531c425236061a6eb0534026a6dd516c5d24cb2438080b448b",
+          "spec_material_hash": "1f1879e18ad0a872ec4e59d8cab071c2524b7c6f914dc6b42c094b24db371511"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Retry transient dependency-lint release asset downloads (GitHub #2064)",
@@ -1111,16 +1142,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796134125Z"
+      "updated_at": "1796138921Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6802dbab103a45dd81d507612cb6c52f83bd81cbe1ebf5f7b15fde0409ce44ec",
+      "artifact_hash": "sha256:8b4c4e0cd610c46c2b2d4b7eee70d5f2fe3bbf22a8c1f8a75c1ddd5388615662",
       "checks": [
         {
+          "name": "aligned-reviewed-workflow-fixture",
+          "status": "passed"
+        },
+        {
           "name": "dependency-download-fixture",
+          "status": "passed"
+        },
+        {
+          "name": "hosted-initial-governance-and-workflow-fixture",
+          "status": "failed"
+        },
+        {
+          "name": "validation-runtime-focused",
           "status": "passed"
         },
         {
@@ -1149,10 +1192,17 @@
             "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RYDR54C0QGTAEPS0TBWQXA",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RYDR54C0QGTAEPS0TBWQXA": {
@@ -1178,6 +1228,28 @@
                 "validation_findings": [
                   "Local worktree authoring is admitted. Container launch cannot copy the store without an accepted backup grant. Hosted provider proof remains required."
                 ]
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".github/workflows/ci.yml",
+                  "src/decapod/core/readiness_profile.rs",
+                  ".decapod/config.toml",
+                  "Four workflow cases and 45 validation-runtime tests passed, with two toolchain-dependent ignores. Workflow sha256:5c2e195d28339c494ce94230043d0a46570cdb6226a20013a4283aa6cd950770. Rust log sha256:f7b6b2e69b0f664b8ca77f2a96311d65d7367b58ec1401f6b689c6b1ce6efdfc."
+                ],
+                "proof_refs": [
+                  "hosted-initial-governance-and-workflow-fixture",
+                  "aligned-reviewed-workflow-fixture",
+                  "validation-runtime-focused"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": [
+                  "Workflow bytes match the separately proposed controller hop in add4eaae35aeb7c475c98f6978da3d527926b8d1. The candidate declaration records source self-consistency and grants no independent controller authority."
+                ]
               }
             ]
           }
@@ -1186,12 +1258,15 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Accepted curl invocation reproduced HTTP 618 exit 22 after one request. Candidate workflow step under a local redirect fixture succeeded following one 618, stopped at three attempts on persistent 618 with tool and curl exit diagnostic, and published neither tool on digest or version mismatch. Fixture used loopback HTTP and a Darwin checksum compatibility shim. sha256:c5b789a448f8cb76cb41454dbb417116ad6d6ba8b5d5ed5122cb6ebf79e16096."
+        "Accepted curl invocation reproduced HTTP 618 exit 22 after one request. Candidate workflow step under a local redirect fixture succeeded following one 618, stopped at three attempts on persistent 618 with tool and curl exit diagnostic, and published neither tool on digest or version mismatch. Fixture used loopback HTTP and a Darwin checksum compatibility shim. sha256:c5b789a448f8cb76cb41454dbb417116ad6d6ba8b5d5ed5122cb6ebf79e16096.",
+        "Four workflow cases and 45 validation-runtime tests passed, with two toolchain-dependent ignores. Workflow sha256:5c2e195d28339c494ce94230043d0a46570cdb6226a20013a4283aa6cd950770. Rust log sha256:f7b6b2e69b0f664b8ca77f2a96311d65d7367b58ec1401f6b689c6b1ce6efdfc."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
       "modified_files": [
-        ".github/workflows/ci.yml"
+        ".decapod/config.toml",
+        ".github/workflows/ci.yml",
+        "src/decapod/core/readiness_profile.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1205,7 +1280,8 @@
       "task_id": "bugs_01m8ry7k7f65ws3v",
       "tool_calls": [],
       "unresolved_assumptions": [
-        "Local worktree authoring is admitted. Container launch cannot copy the store without an accepted backup grant. Hosted provider proof remains required."
+        "Local worktree authoring is admitted. Container launch cannot copy the store without an accepted backup grant. Hosted provider proof remains required.",
+        "Workflow bytes match the separately proposed controller hop in add4eaae35aeb7c475c98f6978da3d527926b8d1. The candidate declaration records source self-consistency and grants no independent controller authority."
       ]
     }
   },

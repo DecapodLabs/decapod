@@ -2819,7 +2819,7 @@ The release projection checker remains read-only and returns a failure for any u
 
 ### Dependency-lint release downloads
 
-The `Install verified dependency lint tools` step in `.github/workflows/ci.yml` allows up to two retries for each archive. A terminal curl failure reports the tool, tag and exit status. The step exposes the verified pair on the job path only after both digest and version checks pass.
+The `Install verified dependency lint tools` step in `.github/workflows/ci.yml` allows up to two retries for each archive. A terminal curl failure reports the tool, repository and release tag. The step exposes the verified pair on the job path only after both digest and version checks pass.
 
 ## Versioned encoding-plane artifacts
 
@@ -2884,7 +2884,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5915caf205c98eb96508eec823e140fdd7094538d67794883256c1593775cf9f`
+- Repository signal fingerprint: `52622774824cbf531c425236061a6eb0534026a6dd516c5d24cb2438080b448b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
