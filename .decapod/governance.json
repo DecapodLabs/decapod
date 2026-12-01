@@ -908,6 +908,11 @@
       "id": "provider-fixture-admission",
       "summary": "Run the label regression through ordinary readiness admission",
       "input_digest": "sha256:a577917339b8123a6ec6c239c4ad268e886ca0ea36116ae595c1502dbdc8a47c"
+    },
+    {
+      "id": "provider-spec-INTERFACES",
+      "summary": "Document the remote validation provider label",
+      "input_digest": "sha256:2770ca919d16ab3b44569b2302b49d8be5ad200f067c7e0050e6d4c8380f4dbb"
     }
   ],
   "intents": {
@@ -962,8 +967,13 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a8b7ac187489e3e89bb28ff6868dac94fa691c98a0a7c4522cf3608e72fd7bb3",
-      "checks": [],
+      "artifact_hash": "sha256:d82240119544ba00949ad349c9e28e184e4cff0edcb47787a9ffc7b84d1f1b01",
+      "checks": [
+        {
+          "name": "released_baseline_provider_label",
+          "status": "failed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -985,10 +995,17 @@
             "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8R6A0WV7XMZYZ14YBH1FCGX": {
@@ -1012,6 +1029,22 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "v0.171.1 GitHub-only scratch project printed Buildkite and refused unprofiled readiness before contacting a provider."
+                ],
+                "proof_refs": [
+                  "released_baseline_provider_label"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1020,7 +1053,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "github:DecapodLabs/decapod#2058"
+        "github:DecapodLabs/decapod#2058",
+        "v0.171.1 GitHub-only scratch project printed Buildkite and refused unprofiled readiness before contacting a provider."
       ],
       "inspected_files": [
         "src/decapod/core/validation_runtime.rs",
@@ -1028,6 +1062,7 @@
       ],
       "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
       "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/lib.rs",
         "tests/validate_termination.rs"
       ],
