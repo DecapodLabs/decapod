@@ -1070,6 +1070,11 @@
       "id": "cloud-prune-2",
       "summary": "Specify Cloud workspace retirement authority",
       "input_digest": "sha256:2a25ed334d4d3b45db1779ad61371c94993c52188f1e938343305b25b74871af"
+    },
+    {
+      "id": "cloud-prune-3",
+      "summary": "Describe the Cloud checkout cleanup boundary",
+      "input_digest": "sha256:5d0d94ab9ec71fc40918b4d610e2dd6582ed0af3c2ea7b138534dd7e2b401667"
     }
   ],
   "intents": {
