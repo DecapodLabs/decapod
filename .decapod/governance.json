@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-README.md",
+      "summary": "Attest README.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:57323803347e6289a9f5bbc474b7f14bd1dbb157c41eaa3d440ab9272d458842",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
