@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-README.md",
+      "summary": "Attest README.md for MCP version negotiation",
+      "input_digest": "sha256:701ff907ce358785c63f019ecb5bb2d5d65d9d9424a3e17da6f4680b40508f45",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
