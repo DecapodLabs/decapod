@@ -1121,6 +1121,11 @@
       "proof_refs": [
         "tests/agent_rpc_suite.rs"
       ]
+    },
+    {
+      "id": "issue-2045-final-projection-1",
+      "summary": "Refresh the generated .decapod/managed/.manifest.json projection for the acceptance specification",
+      "input_digest": "sha256:b5a681afa6fa96be9debcb3728038b3563b74f7901aa8f3775c79ab1b564ba34"
     }
   ],
   "intents": {
