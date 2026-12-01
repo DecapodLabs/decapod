@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for scheduled docs recovery",
+      "input_digest": "sha256:8e6fe6b14e57d083febc5c7f86aaaa2b4a636b4c2c34408e537fca769c066fd7",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
