@@ -1041,6 +1041,11 @@
       "id": "provider-guard-INTENT",
       "summary": "Refresh INTENT after the validation guard repair",
       "input_digest": "sha256:d485d9f685b14c288583dda34bda4e17803f2c1d69325856e524f0a53959c470"
+    },
+    {
+      "id": "provider-guard-INTERFACES",
+      "summary": "Refresh INTERFACES after the validation guard repair",
+      "input_digest": "sha256:42f6e5e3c8651788ff8285309073360ee99ffe8836c8145cf09fed5aaf45b429"
     }
   ],
   "intents": {
