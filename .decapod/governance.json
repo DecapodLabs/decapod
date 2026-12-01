@@ -1044,7 +1044,10 @@
     "prune-inventory-index": {
       "statement": "One inventory pass resolves each registered worktree path once, and preserves current, unpublished, and unknown checkout classification.",
       "falsifier": "A registered unpublished checkout is classified unregistered, an unknown directory is adopted, the process checkout is considered removable, or worktree matching repeats canonicalization during directory traversal.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs#prune_inventory_preserves_current_unpublished_and_unknown_workspaces"
+      ]
     }
   },
   "checkpoints": [
@@ -1152,6 +1155,11 @@
       "id": "inventory-repair-manifest",
       "summary": "Attest .manifest.json after inventory parser repair",
       "input_digest": "sha256:af82798bef2b24d579fbf1d1dc82cd4fb6e93f84d91df6b5f7efe9ff049febbd"
+    },
+    {
+      "id": "inventory-fixture-proof",
+      "summary": "Record mixed workspace inventory verification",
+      "input_digest": "sha256:1a132f37d707837029c69c308848ef982f0ec921e11da832d9752b905620f5a8"
     }
   ],
   "intents": {
@@ -1392,14 +1400,18 @@
         "Current claimed task and isolated work branch",
         "No new cleanup authority, no custody or deletion changes, no Buildkite execution"
       ],
-      "artifact_hash": "sha256:2095df05828c0c65494b13e41ab0479b9ca12495064aa8623d6b5984146a4176",
+      "artifact_hash": "sha256:73f2bec003e7ba5139943ff9517e2324db8cdb76ecebee53f7a7b124bdcb3608",
       "checks": [
         {
           "name": "initial_inventory_compilation",
           "status": "failed"
+        },
+        {
+          "name": "prune_inventory_fixture",
+          "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1441,10 +1453,17 @@
             "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8RT6Y2W141PPEEN880A3QQ7",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RT6Y2W141PPEEN880A3QQ7": {
@@ -1510,6 +1529,22 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Cargo regression passed in a temporary Git repository with an active process checkout, an unpublished branch and an unregistered directory."
+                ],
+                "proof_refs": [
+                  "prune_inventory_fixture"
+                ],
+                "scope": [
+                  "core/workspace, unit fixture and living specs",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1518,6 +1553,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Cargo regression passed in a temporary Git repository with an active process checkout, an unpublished branch and an unregistered directory.",
         "The first indexing edit inferred unsized Path in the parser. Parse the normalized key directly and rerun the focused test."
       ],
       "inspected_files": [
