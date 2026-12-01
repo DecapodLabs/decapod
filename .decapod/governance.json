@@ -1116,6 +1116,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for verified draft feedback",
+      "input_digest": "sha256:cb5b34530d5dbab5278b5fbaea0aee9563c9a23032d49261b1b4bbbae8054c96",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
