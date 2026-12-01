@@ -21,7 +21,14 @@ fn is_single_material_edit(
     parent: &str,
     revision: Option<&str>,
 ) -> Result<bool, DecapodError> {
-    let mut args = vec!["diff", "--no-renames", "--no-ext-diff", "--name-only", "-z"];
+    let mut args = vec![
+        "diff",
+        "--no-renames",
+        "--no-ext-diff",
+        "--ignore-submodules=none",
+        "--name-only",
+        "-z",
+    ];
     if revision.is_none() {
         args.push("--cached");
     }
@@ -127,7 +134,15 @@ fn validate_commit_trailer(
     let format = format!("--format=%(trailers:key={CHECKPOINT_TRAILER_KEY},valueonly)");
     let encoded = git(
         root,
-        &["-c", "trailer.separators=:", "show", "-s", &format, commit],
+        &[
+            "-c",
+            "trailer.separators=:",
+            "show",
+            "-s",
+            "--no-show-signature",
+            &format,
+            commit,
+        ],
     )?;
     if encoded.is_empty() {
         return Ok(false);
@@ -157,7 +172,11 @@ fn validate_commit_trailer(
             .checkpoints
             .iter()
             .any(|prior| prior.id == recorded.checkpoint.id)
-        || recorded.checkpoint.summary != git(root, &["show", "-s", "--format=%s", commit])?
+        || recorded.checkpoint.summary
+            != git(
+                root,
+                &["show", "-s", "--no-show-signature", "--format=%s", commit],
+            )?
         || !is_single_material_edit(root, parent, Some(commit))?
     {
         return Err(invalid_trailer());

@@ -1103,6 +1103,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ]
+    },
+    {
+      "id": "exact-git-trailer-inputs",
+      "summary": "Read the full Git delta independently of repository presentation settings",
+      "input_digest": "sha256:b52154806504440fa309fe4c8a61f58f02090fe90cf95915189a66ab96d4d444"
     }
   ],
   "intents": {
