@@ -1105,6 +1105,11 @@
       "id": "cloud-prune-projection-3",
       "summary": "Refresh SEMANTICS.md projection for Cloud workspace pruning",
       "input_digest": "sha256:c23cab6e8fa7e8e06153f644e6486807f5120c64e461934989fdc59c41bc2087"
+    },
+    {
+      "id": "cloud-prune-projection-4",
+      "summary": "Refresh VALIDATION.md projection for Cloud workspace pruning",
+      "input_digest": "sha256:85b6ecd93f8f558ef210e22484b6528190615ad7779ced7c6417437088b78e14"
     }
   ],
   "intents": {
