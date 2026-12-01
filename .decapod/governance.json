@@ -1123,6 +1123,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "2079-docs-projection-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for the mdBook installer",
+      "input_digest": "sha256:1681f970994ec13ca4028480dc96a4277f1cf8dc47eb32d47fef95604756d4e3",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
