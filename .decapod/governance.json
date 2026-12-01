@@ -1207,6 +1207,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-20",
+      "summary": "Refresh the generated VALIDATION.md projection",
+      "input_digest": "sha256:e8a7602ee0553f913243ed70022c8881aad86797be74284b4437dfc0b6661aa5",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
