@@ -1139,6 +1139,14 @@
       "proof_refs": [
         ".decapod/managed/specs/README.md"
       ]
+    },
+    {
+      "id": "2079-docs-projection-SECURITY.md",
+      "summary": "Attest SECURITY.md for the mdBook installer",
+      "input_digest": "sha256:f208632b0b2dfa15eb9b71d1fc60afb1b3276b959ed55618caf15ebe5ed5453d",
+      "proof_refs": [
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
