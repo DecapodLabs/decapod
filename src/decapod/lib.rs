@@ -18115,6 +18115,11 @@ fn classify_decapod_error_for_rpc(
             None,
             serde_json::to_value(diag).ok(),
         ),
+        error::DecapodError::CloudResource(diag) => (
+            diag.status.code().to_string(),
+            None,
+            serde_json::to_value(diag).ok(),
+        ),
         error::DecapodError::ValidationError(msg) => {
             let lower = msg.to_ascii_lowercase();
             let code = if lower.starts_with("invalid params:") {

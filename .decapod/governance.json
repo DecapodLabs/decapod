@@ -1076,6 +1076,11 @@
       "id": "cloud-resource-3",
       "summary": "Emit typed resource diagnostics for managed todo commands",
       "input_digest": "sha256:0838a3ce9897c6b5ef08ed869e6af8a432bd482833a6f37345378429426e7829"
+    },
+    {
+      "id": "cloud-resource-4",
+      "summary": "Preserve the resource refusal code across the RPC boundary",
+      "input_digest": "sha256:c3835b0d06d99ef007cbcfeeede029e99531f2ce0a12502135c805286bb183a1"
     }
   ],
   "intents": {
