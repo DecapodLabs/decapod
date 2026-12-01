@@ -1192,6 +1192,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-clippy-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md after the PR number lint repair",
+      "input_digest": "sha256:891a50759672d59801564c0842adc3a29572e2a9966b9bced3261f39c06abb8b",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
