@@ -1122,6 +1122,11 @@
       "id": "exact-pr-review-repair-INTERFACES",
       "summary": "Attest INTERFACES.md after PR review freshness repair",
       "input_digest": "sha256:84f7156e81ab9e9e4890e53ea59b58b8169306c9b77d88bebdea9d66e8a76c87"
+    },
+    {
+      "id": "exact-pr-review-repair-SECURITY",
+      "summary": "Attest SECURITY.md after PR review freshness repair",
+      "input_digest": "sha256:3886ec537a1be96d09dcc0807a1900cf830a21e77b6789ded06cc38f9b0a51c3"
     }
   ],
   "intents": {
