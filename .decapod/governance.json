@@ -1229,6 +1229,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2061"
       ]
+    },
+    {
+      "id": "2057-macos-capacity-retry",
+      "summary": "Record unavailable hosted macOS runner and retry with fresh custody",
+      "input_digest": "sha256:fca619175cc66e1da7c77ea4aeff690c8b55f4649d8ec66392ff6c8d838a4c10",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46708035417/job/142860265855"
+      ]
     }
   ],
   "intents": {
@@ -1474,8 +1482,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:083565cf81a2b038104dd06d66bb51bca734d687976d16014757be1432c2aee7",
+      "artifact_hash": "sha256:2d51ccc8187759319c3feec30e835d913d122f4f30772ee475859a9c0e25d156",
       "checks": [
+        {
+          "name": "github-macos-attempt-1",
+          "status": "unavailable"
+        },
         {
           "name": "initial CLI fixture",
           "status": "failed"
@@ -1489,7 +1501,7 @@
           "status": "failed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1517,10 +1529,17 @@
             "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8RRD39FEG2X7VHKPNCC51MP",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RRD39FEG2X7VHKPNCC51MP": {
@@ -1572,6 +1591,28 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "GitHub run 46708035417 canceled the required macOS job after 16m57s without assigning a runner or executing steps. Independent validation returned SNAPSHOT_NOT_READY. Issues #2069 and #2071 retain the failures. A new checkpoint creates a fresh exact candidate with first-attempt custody."
+                ],
+                "proof_refs": [
+                  "github-macos-attempt-1"
+                ],
+                "scope": [
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/governance_document/checkpoint_history.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/governance_document_tests.rs",
+                  "tests/validate_termination.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1582,6 +1623,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "GitHub run 46708035417 canceled the required macOS job after 16m57s without assigning a runner or executing steps. Independent validation returned SNAPSHOT_NOT_READY. Issues #2069 and #2071 retain the failures. A new checkpoint creates a fresh exact candidate with first-attempt custody.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46645604534/job/142635898289",
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ],
@@ -1592,7 +1634,8 @@
         "tests/validate_termination.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "fresh-exact-github-proof"
       ],
       "repo_scope": [
         "docs/agent/command-contracts.md",
