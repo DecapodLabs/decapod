@@ -1157,6 +1157,11 @@
       "id": "combined-ci-spec-VALIDATION",
       "summary": "Refresh VALIDATION.md for the combined CI recovery transition",
       "input_digest": "sha256:1a8d2e7098cd6531c232178b3aeaba5f8612668789688062a6822a1f4a9293f6"
+    },
+    {
+      "id": "combined-ci-spec-manifest",
+      "summary": "Refresh .manifest.json for the combined CI recovery transition",
+      "input_digest": "sha256:88b91fc0cc76422d66b738ef36d6cc2868cbb1047c8104ef1ea480ec950ec970"
     }
   ],
   "intents": {
