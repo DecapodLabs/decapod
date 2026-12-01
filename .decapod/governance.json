@@ -1210,6 +1210,11 @@
       "id": "historical-test-refresh-SECURITY.md",
       "summary": "Refresh SECURITY.md after the test assertion repair",
       "input_digest": "sha256:81e338419f0d504792c1e1c503b1e45d06840f075095219f7d9e4547d653b266"
+    },
+    {
+      "id": "historical-test-refresh-OPERATIONS.md",
+      "summary": "Refresh OPERATIONS.md after the test assertion repair",
+      "input_digest": "sha256:d4f909a58891c7671e12e3ad5137fedb61a699b52b3840d2b72bf836d57c7130"
     }
   ],
   "intents": {
