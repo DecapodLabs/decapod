@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c63187cfb4cad0f8a5b73cba9ca51f17e7b5ce26",
+    "accepted_commit": "c335f39152e889c313cd870726fc51c286745697",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1036,281 +1036,52 @@
     }
   },
   "change": {
-    "id": "change_01M8R6A0S11WXHKN1TFH3CRDQW",
-    "base_commit": "c63187cfb4cad0f8a5b73cba9ca51f17e7b5ce26",
+    "id": "change_01M8S9P0PJ0HRP3F9M5N0KT6PG",
+    "base_commit": "c335f39152e889c313cd870726fc51c286745697",
     "target_base": "origin/master"
   },
   "claims": {
-    "provider-text": {
-      "statement": "Remote validate text identifies the configured provider on failure and the accepted execution provider on success.",
-      "falsifier": "GitHub Actions-only validation is labeled Buildkite or provider selection alters readiness decisions.",
+    "2079-pinned-mdbook-download": {
+      "statement": "The exact installer retries bounded temporary transfer failures and authenticates the pinned archive before extracting its single named binary.",
+      "falsifier": "An altered archive creates an executable path, persistent failures exceed three transfers, or the workflow publishes Pages from a PR or a non-native environment.",
       "status": "supported",
       "proof_refs": [
-        "test:remote_validate_names_the_configured_provider_on_early_failure"
+        ".github/workflows/docs.yml",
+        "https://github.com/rust-lang/mdBook/releases/tag/v0.4.40"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "provider-label",
-      "summary": "Report the configured remote validation provider",
-      "input_digest": "sha256:c1dfe5f63b1030b4add25865a7b9261ded4cd0b48b8a9f80a7d80e467bb35906"
-    },
-    {
-      "id": "provider-regression",
-      "summary": "Test remote provider labels before execution",
-      "input_digest": "sha256:68a3f5c2bad84a9315907c02f269835bb552343d8c9e6abab673c3cca5939ad7"
-    },
-    {
-      "id": "provider-fixture-admission",
-      "summary": "Run the label regression through ordinary readiness admission",
-      "input_digest": "sha256:a577917339b8123a6ec6c239c4ad268e886ca0ea36116ae595c1502dbdc8a47c"
-    },
-    {
-      "id": "provider-spec-INTERFACES",
-      "summary": "Document the remote validation provider label",
-      "input_digest": "sha256:2770ca919d16ab3b44569b2302b49d8be5ad200f067c7e0050e6d4c8380f4dbb"
-    },
-    {
-      "id": "provider-spec-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE spec attestation",
-      "input_digest": "sha256:72b698e924f3c799da72c6c14dab08d1cf143448e55778d6818974982ed9d62f"
-    },
-    {
-      "id": "provider-spec-INTENT",
-      "summary": "Refresh INTENT spec attestation",
-      "input_digest": "sha256:80fe610cdea707b77dfb3969a50237f56b170e9ce93fde24bc51cd40164f6c48"
-    },
-    {
-      "id": "provider-spec-OPERATIONS",
-      "summary": "Refresh OPERATIONS spec attestation",
-      "input_digest": "sha256:39d5f443d4615e1157afe39689f44b2a440331326b32b46f9ab54fb7ec2bf488"
-    },
-    {
-      "id": "provider-spec-README",
-      "summary": "Refresh README spec attestation",
-      "input_digest": "sha256:e1387b941b5c720e13cb80560fa0e1886e43b06adf57392f59d359efc152feb5"
-    },
-    {
-      "id": "provider-spec-SECURITY",
-      "summary": "Refresh SECURITY spec attestation",
-      "input_digest": "sha256:a8c99219bfa80ca09675a92abde1a04040afd7b0a8f44266a9afdaa199c85a40"
-    },
-    {
-      "id": "provider-spec-SEMANTICS",
-      "summary": "Refresh SEMANTICS spec attestation",
-      "input_digest": "sha256:3c75d2214e8df91f0cb633753e2e9c1b483ba0563bf0503cf36254717a853773"
-    },
-    {
-      "id": "provider-spec-VALIDATION",
-      "summary": "Refresh VALIDATION spec attestation",
-      "input_digest": "sha256:aa0f383bcc33418cf6ffb5ea2d2b7c7fa5b241563a0f23192c36022856705e8f"
-    },
-    {
-      "id": "provider-spec-manifest",
-      "summary": "Refresh the living-spec manifest",
-      "input_digest": "sha256:b548aa30d753a7de3aeb9de72c0c4b1412179063dbe28768a22254110e67aad9"
-    },
-    {
-      "id": "provider-publication-spec-review",
-      "summary": "Record exact-content publication spec reviews",
-      "input_digest": "sha256:d6db14392e9fe1d1fc9ff212afb3987ea164e6b6efb851ac050f088df0a047cd"
-    },
-    {
-      "id": "issue-2058-synchronize-v01712",
-      "summary": "Integrate the accepted v0.171.2 release metadata and preserve prior checkpoints",
-      "input_digest": "sha256:19e767ac2c184798e43f8f944f46bfc1130dfb6e602e0471405f1ad1c2240eb6"
-    },
-    {
-      "id": "v01712-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE for accepted v0.171.2",
-      "input_digest": "sha256:067b098b6e698b97f487a6331976accb008d653ef60d8416cbdcfd82d2f77c1f"
-    },
-    {
-      "id": "v01712-INTENT",
-      "summary": "Refresh INTENT for accepted v0.171.2",
-      "input_digest": "sha256:ec69bfd5d11f5862e7cd251b0376af9a59c8dfea078084450dfa3838db416cce"
-    },
-    {
-      "id": "v01712-INTERFACES",
-      "summary": "Refresh INTERFACES for accepted v0.171.2",
-      "input_digest": "sha256:c03c2cb3b47f5e782347200d5956749f3e415e160ace93be24f0338cce3efcb1"
-    },
-    {
-      "id": "v01712-OPERATIONS",
-      "summary": "Refresh OPERATIONS for accepted v0.171.2",
-      "input_digest": "sha256:243beac21a16581891189cbbc8033ac48647abc95282c29af453e8ee4c7359d6"
-    },
-    {
-      "id": "v01712-README",
-      "summary": "Refresh README for accepted v0.171.2",
-      "input_digest": "sha256:0d7097a52cbb760c30d553bafbbb243145f9f6a3a499495651bccc304a75f765"
-    },
-    {
-      "id": "v01712-SECURITY",
-      "summary": "Refresh SECURITY for accepted v0.171.2",
-      "input_digest": "sha256:766244f4fa202a60cfd51b010fa8cab21e0d425427e7ed904c9834a3fa341ede"
-    },
-    {
-      "id": "v01712-SEMANTICS",
-      "summary": "Refresh SEMANTICS for accepted v0.171.2",
-      "input_digest": "sha256:3da4e6b6dc95b7a1be44993ea45b8ab4a7815ca3254286dcf056fd5dbd20def0"
-    },
-    {
-      "id": "v01712-VALIDATION",
-      "summary": "Refresh VALIDATION for accepted v0.171.2",
-      "input_digest": "sha256:42a2ad2e129565c881da053e3069a537aa74af67b732cc4eb255fad20f17c886"
-    },
-    {
-      "id": "v01712-dockerfile",
-      "summary": "Refresh dockerfile for accepted v0.171.2",
-      "input_digest": "sha256:659566a3b38b3ef797d09cc0482b19745f1b1c9ac19640fecfd79256f1164bc5"
-    },
-    {
-      "id": "v01712-manifest",
-      "summary": "Refresh manifest for accepted v0.171.2",
-      "input_digest": "sha256:895167a590d29cf35f9c7fc5eeff9cd2e62072cc77bbddf7f086d06fa5e22660"
-    },
-    {
-      "id": "v01712-reviewed-source-pin",
-      "summary": "Reconcile the reviewed inventory after the accepted metadata-only release",
-      "input_digest": "sha256:54180eed3357657ca7877ef61e94b5edaf783622bb38fc27d590bf9dc6c2a57e"
-    },
-    {
-      "id": "v01712-reviewed-source-manifest",
-      "summary": "Refresh the living-spec manifest for the reviewed inventory pin",
-      "input_digest": "sha256:2564306f0d528c3069760300ea7f19fa21096014aed62fc7fae3a4a837578ebb"
-    },
-    {
-      "id": "provider-label-wiring-guard",
-      "summary": "Anchor the existing dispatch assertions to the function boundary",
-      "input_digest": "sha256:9e9e17862b85003b572236d91c4b5187fb97eaa5666e2d67a5bd3a7cefad13f2"
-    },
-    {
-      "id": "provider-guard-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE after the validation guard repair",
-      "input_digest": "sha256:5154d68493c8bad973a75afc4ba8e1dd833fce034599fed49f6c5b58106ef227"
-    },
-    {
-      "id": "provider-guard-INTENT",
-      "summary": "Refresh INTENT after the validation guard repair",
-      "input_digest": "sha256:d485d9f685b14c288583dda34bda4e17803f2c1d69325856e524f0a53959c470"
-    },
-    {
-      "id": "provider-guard-INTERFACES",
-      "summary": "Refresh INTERFACES after the validation guard repair",
-      "input_digest": "sha256:42f6e5e3c8651788ff8285309073360ee99ffe8836c8145cf09fed5aaf45b429"
-    },
-    {
-      "id": "provider-guard-OPERATIONS",
-      "summary": "Refresh OPERATIONS after the validation guard repair",
-      "input_digest": "sha256:f4a12dd959477e1c3cc4b4c9195a7fe210fd13df6302becaa36739769c3f2573"
-    },
-    {
-      "id": "provider-guard-README",
-      "summary": "Refresh README after the validation guard repair",
-      "input_digest": "sha256:89ab5ae2bc4553d87b1fc02682b3aaecc421fd574a07f1d0637fee93bd22f61b"
-    },
-    {
-      "id": "provider-guard-SECURITY",
-      "summary": "Refresh SECURITY after the validation guard repair",
-      "input_digest": "sha256:2d6d0e7cbe00a45f5b34cd58bf9032bdef049741ec0abc6757c2aefd28490f9a"
-    },
-    {
-      "id": "provider-guard-SEMANTICS",
-      "summary": "Refresh SEMANTICS after the validation guard repair",
-      "input_digest": "sha256:ca0720a81655cc4837a0db822b48f1921f510df16a719f4cd2f590e49f2b22dc"
-    },
-    {
-      "id": "provider-guard-VALIDATION",
-      "summary": "Refresh VALIDATION after the validation guard repair",
-      "input_digest": "sha256:0812aab149ad3d73155b5ce2f638d3a228790bb023b7b5b03d227e82fc6dda0f"
-    },
-    {
-      "id": "provider-guard-manifest",
-      "summary": "Refresh manifest after the validation guard repair",
-      "input_digest": "sha256:7269e1dedf80e2ea2e873f2d9e1a7f8ed102e3ba689f6ae1d73ac955ee0b80cf"
-    },
-    {
-      "id": "merge-2060-accepted",
-      "summary": "Integrate accepted claim guidance and preserve both interface contracts",
-      "input_digest": "sha256:37880c8740a0ff2b2a5a4b22504e20f2aa6b975244435d1e1c062a8a71bdfd9d"
-    },
-    {
-      "id": "merge-2060-spec-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE after integrating accepted claim guidance",
-      "input_digest": "sha256:b5c6181676d331a2a66eee632771b6848b6e4a801cbac14df789bc6014ce5ebe"
-    },
-    {
-      "id": "merge-2060-spec-INTENT",
-      "summary": "Refresh INTENT after integrating accepted claim guidance",
-      "input_digest": "sha256:6fc360ef3d8681da993a2c9e4c3b0fb4b7e702e1fc1d1d1c6593473b74922fde"
-    },
-    {
-      "id": "merge-2060-spec-INTERFACES",
-      "summary": "Refresh INTERFACES after integrating accepted claim guidance",
-      "input_digest": "sha256:0530e8a541e3fe0d0b4cf700bdf9b300df35fb566c4b00c2344a3bb7acb90f08"
-    },
-    {
-      "id": "merge-2060-spec-OPERATIONS",
-      "summary": "Refresh OPERATIONS after integrating accepted claim guidance",
-      "input_digest": "sha256:7a00f11b6b35a7115f46ccee8ea64aeffe17708458591397570f83a3535b11da"
-    },
-    {
-      "id": "merge-2060-spec-README",
-      "summary": "Refresh README after integrating accepted claim guidance",
-      "input_digest": "sha256:4e0c1155f416570a900e8ca6977f46076c3c51189d21dd96a1d586be6a815346"
-    },
-    {
-      "id": "merge-2060-spec-SECURITY",
-      "summary": "Refresh SECURITY after integrating accepted claim guidance",
-      "input_digest": "sha256:ab3a23db1a68be948c80f21ab4566d5d0e99bea662585567bbee0f14adcaf234"
-    },
-    {
-      "id": "merge-2060-spec-SEMANTICS",
-      "summary": "Refresh SEMANTICS after integrating accepted claim guidance",
-      "input_digest": "sha256:a71bb251cb85919ec9a1dde3919d5bf9e2b9093fa5f29ae45f90770ac3ab7605"
-    },
-    {
-      "id": "merge-2060-spec-VALIDATION",
-      "summary": "Refresh VALIDATION after integrating accepted claim guidance",
-      "input_digest": "sha256:c0456b0c93868ffa141e093fc539c406584994fd3a33888ca38cfc657285e38a"
-    },
-    {
-      "id": "merge-2060-spec-manifest",
-      "summary": "Refresh manifest after integrating accepted claim guidance",
-      "input_digest": "sha256:44f59fa98c3a2af42beffdf4ec38cc9cfae1049ce036517dbdb30c60efa94b80"
-    },
-    {
-      "id": "integrate-2066",
-      "summary": "Reconcile the accepted shard and historical completion fixes",
-      "input_digest": "sha256:af2db1a0393d7fe49254d9d70bfab0af5221ade9b1fb5e36748d55dba56cd632"
-    },
-    {
-      "id": "provider-diagnostic-spec-review",
-      "summary": "Record provider diagnostic spec review",
-      "input_digest": "sha256:65bca58e26fe85435d41aa1130fddcd1883ef4a8809ab9a5965262f21c01b338"
+      "id": "2079-pin-mdbook-workflow",
+      "summary": "Retry and verify the pinned mdBook release asset",
+      "input_digest": "sha256:61db6de2c2585202ca449cad1f51097200f4e2f8692f83ab5dd227a6b0b14206",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2079"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW": {
+    "intent:change_01M8S9P0PJ0HRP3F9M5N0KT6PG": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".github/workflows/docs.yml",
+        ".decapod/config.toml",
+        ".decapod/managed/specs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+      "id": "intent:change_01M8S9P0PJ0HRP3F9M5N0KT6PG",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "2058: Report the selected remote readiness provider\n\nFix mode-specific text in the shared validate remote route. Exercise both provider labels on an early fail-closed fixture without invoking Buildkite or mutating admission policy.",
-      "refined_intent": "2058: Report the selected remote readiness provider\n\nFix mode-specific text in the shared validate remote route. Exercise both provider labels on an early fail-closed fixture without invoking Buildkite or mutating admission policy.",
+      "raw_intent": "Bound and verify the Deploy Docs mdBook download\n\nGitHub #2079. Keep the same GitHub Pages boundary and pinned mdBook version. Download the expected archive with bounded retries, verify exact upstream bytes, and extract the named executable only. Verify the live action after a current independently released controller accepts the exact workflow.",
+      "refined_intent": "Bound and verify the Deploy Docs mdBook download\n\nGitHub #2079. Keep the same GitHub Pages boundary and pinned mdBook version. Download the expected archive with bounded retries, verify exact upstream bytes, and extract the named executable only. Verify the live action after a current independently released controller accepts the exact workflow.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1323,207 +1094,86 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "2058: Report the selected remote readiness provider\n\nFix mode-specific text in the shared validate remote route. Exercise both provider labels on an early fail-closed fixture without invoking Buildkite or mutating admission policy.",
+      "intent": "Fix #2079. Retry temporary release transfer errors within fixed limits. Match the reviewed mdBook archive before extracting its named binary. Preserve Pages permissions, deployment context, source proof and the pinned version.",
       "phases": [],
       "proof_hooks": [
-        "Remote validate text tests cover GitHub Actions and Buildkite selection on early readiness failures",
-        "Exact current GitHub Actions readiness"
+        "Run actionlint, exercise exact shell with authentic and rejected archives and transient and persistent responses, and obtain independent hosted proof after controller review"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The provider label follows the existing preflight selection. Interface prose documents the public message. Architecture has generated attestation changes only.",
-          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
-          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed configured-provider diagnostics alongside the accepted GitHub shard and historical completion changes.",
-          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
-          "spec_material_hash": "87f2717119d83a33c834a22785288c342d74a7df83599f6fb6fa55c9d59d23a2"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Validation dispatch and admission remain enforced by current policy. This issue changes diagnostic provider identity.",
-          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "2058: Report the selected remote readiness provider",
+      "title": "Verify and retry the pinned Deploy Docs mdBook archive",
       "todo_ids": [
-        "code_01m8r68mhaejscvd"
+        "docs_01m8s94e2v2y9zzv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796131703Z"
+      "updated_at": "1796145493Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ec28166ddbcd1cc07ef736e8a65485068185698947de160e088a1732fc17086f",
+      "artifact_hash": "sha256:46479a6356081b1122dd096a3f3db0ca1e7ac9eb6106a65321189b8310e26a29",
       "checks": [
         {
-          "name": "hosted_validation_wiring_guard",
-          "status": "failed"
-        },
-        {
-          "name": "inventory_matches_accepted_v01712",
+          "name": "actionlint",
           "status": "passed"
         },
         {
-          "name": "released_baseline_provider_label",
-          "status": "failed"
-        },
-        {
-          "name": "remote_provider_label_regression",
+          "name": "mdbook-positive-retry-and-negative-fixtures",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "intent_id": "intent:change_01M8S9P0PJ0HRP3F9M5N0KT6PG",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "intent_id": "intent:change_01M8S9P0PJ0HRP3F9M5N0KT6PG",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
+            "detail": "trajectory:branch_01M8S9P0V5J8RW34RBP6VRGG7X",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "intent_id": "intent:change_01M8S9P0PJ0HRP3F9M5N0KT6PG",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8R6A0WV7XMZYZ14YBH1FCGX": {
+          "branch_01M8S9P0V5J8RW34RBP6VRGG7X": {
             "evidence_only": true,
-            "id": "branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
-            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "id": "branch_01M8S9P0V5J8RW34RBP6VRGG7X",
+            "intent_id": "intent:change_01M8S9P0PJ0HRP3F9M5N0KT6PG",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/lib.rs",
-                  "tests/validate_termination.rs",
-                  "github:DecapodLabs/decapod#2058"
+                  ".github/workflows/docs.yml",
+                  "GitHub Release asset 168411777 had identical bytes on the public download URL and authenticated release asset API. Exact shell fixture used one successful request, two for a transient 618, three for a persistent 618, and rejected a malformed HTTP 200 archive."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "actionlint",
+                  "mdbook-positive-retry-and-negative-fixtures"
+                ],
                 "scope": [
-                  "root"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs",
+                  ".github/workflows/docs.yml"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "v0.171.1 GitHub-only scratch project printed Buildkite and refused unprofiled readiness before contacting a provider."
-                ],
-                "proof_refs": [
-                  "released_baseline_provider_label"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "test:remote_validate_names_the_configured_provider_on_early_failure"
-                ],
-                "proof_refs": [
-                  "remote_provider_label_regression"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:7",
-                "observations": [
-                  ".decapod/config.toml",
-                  "github:DecapodLabs/decapod#2059"
-                ],
-                "proof_refs": [
-                  "inventory_matches_accepted_v01712"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "src/decapod/validation_scope.rs",
-                  "https://github.com/DecapodLabs/decapod/actions/runs/46599140408/job/142476164529"
-                ],
-                "proof_refs": [
-                  "hosted_validation_wiring_guard"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 8,
                 "validation_findings": []
               }
             ]
@@ -1533,34 +1183,26 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "github:DecapodLabs/decapod#2058",
-        "github:DecapodLabs/decapod#2059",
-        "https://github.com/DecapodLabs/decapod/actions/runs/46599140408/job/142476164529",
-        "test:remote_validate_names_the_configured_provider_on_early_failure",
-        "v0.171.1 GitHub-only scratch project printed Buildkite and refused unprofiled readiness before contacting a provider."
+        "GitHub Release asset 168411777 had identical bytes on the public download URL and authenticated release asset API. Exact shell fixture used one successful request, two for a transient 618, three for a persistent 618, and rejected a malformed HTTP 200 archive."
       ],
-      "inspected_files": [
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/lib.rs"
-      ],
-      "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8S9P0PJ0HRP3F9M5N0KT6PG",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/lib.rs",
-        "src/decapod/validation_scope.rs",
-        "tests/validate_termination.rs"
+        ".github/workflows/docs.yml"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "reconcile-reviewed-source-inventory"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        ".github/workflows/docs.yml"
       ],
-      "run_id": "branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
+      "run_id": "branch_01M8S9P0V5J8RW34RBP6VRGG7X",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8r68mhaejscvd",
+      "task_id": "docs_01m8s94e2v2y9zzv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
