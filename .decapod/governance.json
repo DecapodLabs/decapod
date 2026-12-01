@@ -1412,6 +1412,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SEMANTICS.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-projection-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for the reviewed workflow transitions",
+      "input_digest": "sha256:77e283dc3368747369393b2baadd96a8b3a80be4dda8b6265392b31a3c6c432a",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
