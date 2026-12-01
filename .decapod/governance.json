@@ -1092,6 +1092,11 @@
       "id": "exact-pr-review-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS.md for exact PR review diagnostics",
       "input_digest": "sha256:4165773c01f5f0a208ec232b452ce80f7dfa27532a4dbfc2818b48528bb808e8"
+    },
+    {
+      "id": "exact-pr-review-spec-VALIDATION",
+      "summary": "Refresh VALIDATION.md for exact PR review diagnostics",
+      "input_digest": "sha256:d48e14cf416b3c7ad729d7da129a2b7c40b6b317efe93ea42a8ae9dbbf34e765"
     }
   ],
   "intents": {
