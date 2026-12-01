@@ -1168,6 +1168,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
       ]
+    },
+    {
+      "id": "2054-clippy-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md after the PR number lint repair",
+      "input_digest": "sha256:c3f3b5d1f456ab249107c4b487b9c30b9e45f7e9f21e4e6116d8d41b04791525",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
@@ -1274,22 +1282,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed exact PR choice and review state after local input freshness checks.",
-          "reviewed_code_fingerprint": "e80176b3f73d577953e44d1443a7af9dbec85c8932b3e38687cbad1bf27971d3",
+          "reason": "Review the current exact-subject observation after the Clippy repair. The numeric ID check still requires a positive integer.",
+          "reviewed_code_fingerprint": "95b6e2cdf3323b369edc28c1e1f26389f8cbc898416702f6851aaeef4a506cdf",
           "spec_material_hash": "8b7d432746c25218c8bc744f2b351cd3e8af553eb05f2be6e2ba3bc6bde2489e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed exact PR choice and review state after local input freshness checks.",
-          "reviewed_code_fingerprint": "e80176b3f73d577953e44d1443a7af9dbec85c8932b3e38687cbad1bf27971d3",
+          "reason": "Review the current exact-subject observation after the Clippy repair. The numeric ID check still requires a positive integer.",
+          "reviewed_code_fingerprint": "95b6e2cdf3323b369edc28c1e1f26389f8cbc898416702f6851aaeef4a506cdf",
           "spec_material_hash": "39b2611d92e7462173aa007e767cc8c8cbc9072d8b9e3d1aabd1b526cc6334af"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed exact PR choice and review state after local input freshness checks.",
-          "reviewed_code_fingerprint": "e80176b3f73d577953e44d1443a7af9dbec85c8932b3e38687cbad1bf27971d3",
+          "reason": "Review the current exact-subject observation after the Clippy repair. The numeric ID check still requires a positive integer.",
+          "reviewed_code_fingerprint": "95b6e2cdf3323b369edc28c1e1f26389f8cbc898416702f6851aaeef4a506cdf",
           "spec_material_hash": "6b5dfc23e66064329b3f7d9feb5f7a37a71e1d8dbb69e5bd8bf9c9277228d599"
         }
       ],
@@ -1301,7 +1309,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796137371Z"
+      "updated_at": "1796139503Z"
     },
     "trajectory": {
       "active_boundaries": [
