@@ -1125,6 +1125,11 @@
       "id": "workspace-disk-README.md",
       "summary": "Record README.md for worktree disk headroom",
       "input_digest": "sha256:1267f474fb1b71d097588b40527ef06ba459c42d24b48e607996d1243e36e2d5"
+    },
+    {
+      "id": "workspace-disk-SEMANTICS.md",
+      "summary": "Record SEMANTICS.md for worktree disk headroom",
+      "input_digest": "sha256:24145ce2bdf1b00ad3e1767183f1af20ec3f8b4a2ab65e907cdf37bcc4765f4f"
     }
   ],
   "intents": {
