@@ -1623,7 +1623,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c1d7d23ad81f64187d7b13a4a6c8189d627f07ccbb2722dc0b4dfa74f4c59d4f`
+- Repository signal fingerprint: `e4a1304ae53d94258b9c91e456133769d4fbf2ecb9e72d06e6b17efb29fc4334`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1674,3 +1674,8 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Managed branch topics (#2075)
+
+A task can keep its canonical branch subject while using an ordinary
+hyphenated topic. Readiness still verifies the actual task and custody.
