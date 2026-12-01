@@ -1183,6 +1183,11 @@
       "id": "trailer-repair-SECURITY.md",
       "summary": "Record SECURITY.md after the checkpoint fixture repair",
       "input_digest": "sha256:5d3483e63caede8abef56dd7fb0937204101f0a6658d82c6e326069392244fec"
+    },
+    {
+      "id": "trailer-repair-OPERATIONS.md",
+      "summary": "Record OPERATIONS.md after the checkpoint fixture repair",
+      "input_digest": "sha256:e3f7c4195358baa91145906c6149912338fd9c6ea1bdaa2f246f888f708b07bf"
     }
   ],
   "intents": {
