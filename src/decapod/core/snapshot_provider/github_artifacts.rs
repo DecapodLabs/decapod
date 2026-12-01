@@ -153,6 +153,28 @@ fn artifact_zip_spec(
     Ok(spec)
 }
 
+pub(crate) fn retryable_zip_transport_error(error: &io::Error) -> bool {
+    matches!(
+        error.kind(),
+        io::ErrorKind::TimedOut | io::ErrorKind::ConnectionAborted | io::ErrorKind::ConnectionReset
+    )
+}
+
+fn retry_zip_transport(
+    runner: &mut impl Runner,
+    spec: &CommandSpec,
+    budget: &Budget<'_>,
+    first: Result<Reply>,
+) -> Result<Reply> {
+    match first {
+        Err(error) if retryable_zip_transport_error(&error) => {
+            budget.remaining()?;
+            runner.execute(spec, budget)
+        }
+        result => result,
+    }
+}
+
 fn verify_zip_reply(
     reply: Reply,
     selection: &GithubArtifactSelection,
@@ -160,11 +182,25 @@ fn verify_zip_reply(
     expected_digest: &str,
     budget: &Budget<'_>,
 ) -> Result<ArtifactFiles> {
-    if reply.exit_code != 0 {
-        return Err(io::Error::new(
-            io::ErrorKind::PermissionDenied,
-            "configured GitHub artifact download failed; authorization or provider availability must be resolved without extracting tokens",
-        ));
+    match reply.exit_code {
+        0 => {}
+        2 => {
+            return Err(io::Error::new(
+                io::ErrorKind::Interrupted,
+                "configured GitHub artifact download was cancelled",
+            ));
+        }
+        4 => {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "configured GitHub CLI authentication is required for the artifact",
+            ));
+        }
+        exit_code => {
+            return Err(io::Error::other(format!(
+                "configured GitHub artifact download failed (exit code {exit_code})"
+            )));
+        }
     }
     ensure(
         reply.stdout.len() as u64 == expected_bytes,
@@ -196,7 +232,8 @@ fn download_zip_verified(
     budget: &Budget<'_>,
 ) -> Result<ArtifactFiles> {
     let spec = artifact_zip_spec(root, selection, expected_bytes, budget)?;
-    let reply = runner.execute(&spec, budget)?;
+    let first = runner.execute(&spec, budget);
+    let reply = retry_zip_transport(runner, &spec, budget, first)?;
     verify_zip_reply(reply, selection, expected_bytes, expected_digest, budget)
 }
 
@@ -553,11 +590,12 @@ impl GithubWorkflowInventory {
                 Entry::Fetch {
                     selection,
                     meta,
-                    spec: _,
+                    spec,
                 } => {
-                    let reply = replies
+                    let first = replies
                         .next()
-                        .unwrap_or_else(|| Err(invalid("batch runner returned too few replies")))?;
+                        .unwrap_or_else(|| Err(invalid("batch runner returned too few replies")));
+                    let reply = retry_zip_transport(runner, &spec, budget, first)?;
                     let files = verify_zip_reply(
                         reply,
                         &selection,
@@ -1237,10 +1275,38 @@ mod tests {
                 assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
                 assert_eq!(runner.downloads, 1);
             }
+            if matches!(mode, 1 | 2) {
+                assert_eq!(runner.downloads, 1);
+            }
             if mode == 5 {
                 assert_eq!(error.kind(), io::ErrorKind::Interrupted);
                 assert_eq!(runner.downloads, 0);
             }
+        }
+    }
+
+    #[test]
+    fn github_cli_artifact_errors_keep_authentication_and_cancellation_distinct() {
+        let cancellation = Cancellation::default();
+        let budget = Budget::new(Duration::from_secs(3), 4096, &cancellation).unwrap();
+        for (exit_code, kind) in [
+            (1, io::ErrorKind::Other),
+            (2, io::ErrorKind::Interrupted),
+            (4, io::ErrorKind::PermissionDenied),
+        ] {
+            let result = verify_zip_reply(
+                Reply {
+                    exit_code,
+                    stdout: b"provider-supplied failure detail".to_vec(),
+                },
+                &selection(),
+                1,
+                &hash(b""),
+                &budget,
+            );
+            let error = result.unwrap_err();
+            assert_eq!(error.kind(), kind);
+            assert!(!error.to_string().contains("provider-supplied"));
         }
     }
     #[test]
@@ -1358,12 +1424,19 @@ mod tests {
             discovery: DiscoveryMock,
             zip_bytes: Vec<u8>,
             calls: usize,
+            transient_failures: usize,
         }
         impl Runner for BatchRunner {
             fn execute(&mut self, spec: &CommandSpec, b: &Budget<'_>) -> Result<Reply> {
-                if let Some(ProviderRequest::GithubArtifactZip { .. }) = spec.provider_request() {
+                if let Some(ProviderRequest::GithubArtifactZip { artifact_id, .. }) =
+                    spec.provider_request()
+                {
                     spec.authorize_provider_read()?;
+                    assert_eq!(*artifact_id, 9);
                     self.calls += 1;
+                    if self.calls <= self.transient_failures {
+                        return Err(io::Error::new(io::ErrorKind::TimedOut, "fixture timeout"));
+                    }
                     return Ok(Reply {
                         exit_code: 0,
                         stdout: self.zip_bytes.clone(),
@@ -1381,6 +1454,7 @@ mod tests {
             discovery: r,
             zip_bytes: zip_bytes.clone(),
             calls: 0,
+            transient_failures: 1,
         };
         let outcomes = inventory.download_artifacts_batch(
             &mut runner,
@@ -1398,6 +1472,14 @@ mod tests {
             files.file("fmt/preparation/preparation.json").unwrap(),
             b"{}"
         );
-        assert_eq!(runner.calls, 1);
+        assert_eq!(runner.calls, 2);
+
+        runner.calls = 0;
+        runner.transient_failures = 2;
+        let outcomes =
+            inventory.download_artifacts_batch(&mut runner, Path::new("."), &["source-proof"], &b);
+        let error = outcomes[0].as_ref().err().unwrap();
+        assert_eq!(error.kind(), io::ErrorKind::TimedOut);
+        assert_eq!(runner.calls, 2);
     }
 }
