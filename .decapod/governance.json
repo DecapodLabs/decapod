@@ -1454,6 +1454,11 @@
       "id": "issue-2064-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:6b58872dcefcea5ea58de6f294dc0fa67a55456063d6ab0afca7e660e4302146"
+    },
+    {
+      "id": "issue-2064-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:b2cfc7c542f7593d3c1664abd2294c2900e6cef64c4c70021d6bb79f92f22d39"
     }
   ],
   "intents": {
@@ -1660,22 +1665,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rechecked the combined exact workflow admissions and accepted provider diagnostics against the current source",
-          "reviewed_code_fingerprint": "e32be843074df0901bab93e54d292de84fc7f463586f2fa1d5cb911785c6e72d",
-          "spec_material_hash": "ef34d8ddf1a617b8122856e10f45ce9f4127fbc91691526eca5e61e298703372"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "a5247d4eb7ca016d727a25a95d6429fa5802a439dc58ca85973c1cc2b015570b",
+          "spec_material_hash": "7b6c4097f04c63f45166e43a97737ae5b448f0ecf8233363723fb0a70632dfc4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked the combined exact workflow admissions and accepted provider diagnostics against the current source",
-          "reviewed_code_fingerprint": "e32be843074df0901bab93e54d292de84fc7f463586f2fa1d5cb911785c6e72d",
-          "spec_material_hash": "371ed0ce527577400c36ffb4fb7fe5a24e1eee68750f8c663cca3be7a097c2b2"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "a5247d4eb7ca016d727a25a95d6429fa5802a439dc58ca85973c1cc2b015570b",
+          "spec_material_hash": "d86150d4c284923f78cb15b9b79e5611ff190f68993db44f1f2572b2a9ee052b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The combined patch preserves the finite independently trusted workflow admission boundary",
-          "reviewed_code_fingerprint": "e32be843074df0901bab93e54d292de84fc7f463586f2fa1d5cb911785c6e72d",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "a5247d4eb7ca016d727a25a95d6429fa5802a439dc58ca85973c1cc2b015570b",
           "spec_material_hash": "178ac782883d4b5975b48032ff1bc8e60dcff63f49632a641ac77b99e673bb19"
         }
       ],
@@ -1687,7 +1692,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796147741Z"
+      "updated_at": "1796160136Z"
     },
     "trajectory": {
       "active_boundaries": [
