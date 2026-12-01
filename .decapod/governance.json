@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for managed branch task binding",
+      "input_digest": "sha256:da4d3c33daf5f38a5ec98985aa1ff78c59ae530ddc3e81401380a7460c429bea",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
