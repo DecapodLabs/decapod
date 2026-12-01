@@ -933,6 +933,11 @@
       "id": "provider-spec-README",
       "summary": "Refresh README spec attestation",
       "input_digest": "sha256:e1387b941b5c720e13cb80560fa0e1886e43b06adf57392f59d359efc152feb5"
+    },
+    {
+      "id": "provider-spec-SECURITY",
+      "summary": "Refresh SECURITY spec attestation",
+      "input_digest": "sha256:a8c99219bfa80ca09675a92abde1a04040afd7b0a8f44266a9afdaa199c85a40"
     }
   ],
   "intents": {
