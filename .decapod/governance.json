@@ -1102,6 +1102,11 @@
       "id": "exact-pr-review-spec-manifest",
       "summary": "Refresh .manifest.json for exact PR review diagnostics",
       "input_digest": "sha256:aa15633fbece23afa42df0b96c18f0d286885bc791ecc6debc3e8a4c518ccee7"
+    },
+    {
+      "id": "exact-review-freshness-order",
+      "summary": "Evaluate review after checkout and policy freshness checks",
+      "input_digest": "sha256:69804fbcbc59795b314ae10f46c9eb0bb2f8b9f82c95bdc0508a7ca700ed9514"
     }
   ],
   "intents": {
@@ -1242,8 +1247,13 @@
         "Current claimed task and isolated work branch",
         "Read only, existing approval, direct Git policy, task and proof authorities unchanged"
       ],
-      "artifact_hash": "sha256:8e30cbf7ccc72c85764b7dcb378b63c206b8145d7a24dae0292a978b25e8997f",
-      "checks": [],
+      "artifact_hash": "sha256:1b95a6c90fa9b2cceefd2535f10ec479b29c5c190c76ea88e796d9759ef70c24",
+      "checks": [
+        {
+          "name": "initial_review_diagnostic_compile",
+          "status": "failed"
+        }
+      ],
       "current_phase": "implementation",
       "custody": {
         "events": [
@@ -1265,10 +1275,17 @@
             "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S1KH6QZMEHEQVQ66X1F02K": {
@@ -1289,6 +1306,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/workspace_diagnostic.rs",
+                  "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks."
+                ],
+                "proof_refs": [
+                  "initial_review_diagnostic_compile"
+                ],
+                "scope": [
+                  "One exact GitHub PR review observation on existing workspace diagnostics",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1296,7 +1330,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
       "modified_files": [

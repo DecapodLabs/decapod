@@ -541,20 +541,6 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
             "Retry diagnosis after completing the candidate edit",
         );
     }
-    let review = review.filter(|_| {
-        schema_valid
-            && checkout_unchanged
-            && candidate["status"] != "changed_during_diagnosis"
-            && proposed_override["status"] != "changed_during_diagnosis"
-            && authority["status"] == "resolved"
-    });
-    if review == Some("review_required") {
-        block(
-            &mut blockers,
-            "INDEPENDENT_PR_REVIEW_REQUIRED",
-            "Have an independent reviewer approve the exact PR head in GitHub",
-        );
-    }
     let checkout_unchanged = git(&root, &["rev-parse", "--verify", "HEAD"]) == head
         && git(&root, &["symbolic-ref", "--quiet", "--short", "HEAD"]) == branch;
     if final_candidate
@@ -571,6 +557,20 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
             &mut blockers,
             "DIAGNOSTIC_INPUTS_CHANGED",
             "Retry diagnosis after completing the candidate edit",
+        );
+    }
+    let review = review.filter(|_| {
+        schema_valid
+            && checkout_unchanged
+            && candidate["status"] != "changed_during_diagnosis"
+            && proposed_override["status"] != "changed_during_diagnosis"
+            && authority["status"] == "resolved"
+    });
+    if review == Some("review_required") {
+        block(
+            &mut blockers,
+            "INDEPENDENT_PR_REVIEW_REQUIRED",
+            "Have an independent reviewer approve the exact PR head in GitHub",
         );
     }
     let exit_code = if !schema_valid {
