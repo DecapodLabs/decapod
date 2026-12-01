@@ -1316,6 +1316,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile.rs"
       ]
+    },
+    {
+      "id": "reviewed-transitions-regression",
+      "summary": "Exercise path-scoped Docs and Constitution admission",
+      "input_digest": "sha256:51aaf2094e354fc8a0f642814a4c43c73143ed9f7514c95e0bf25d507704ea21",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   ],
   "intents": {

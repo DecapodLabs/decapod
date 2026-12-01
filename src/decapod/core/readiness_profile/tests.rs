@@ -327,7 +327,11 @@ fn reviewed_next_hop_workflow_digests_are_path_scoped() {
             "reviewed transition {path} {next_digest}"
         );
         assert!(
-            !is_reviewed_workflow_digest(".github/workflows/docs.yml", "", Some(next_digest)),
+            !is_reviewed_workflow_digest(
+                ".github/workflows/security-audit.yml",
+                "",
+                Some(next_digest),
+            ),
             "the review is specific to its workflow path"
         );
     }
@@ -345,6 +349,8 @@ fn reviewed_next_hop_workflow_digests_are_path_scoped() {
 
     for path in [
         ".github/workflows/ci.yml",
+        ".github/workflows/constitution-sync.yml",
+        ".github/workflows/docs.yml",
         ".github/workflows/docs_autosync.yml",
     ] {
         let (mut declaration, mut sources, facts) = accepted_executor_inputs();
