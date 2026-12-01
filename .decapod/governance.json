@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for Local context deadlines",
+      "input_digest": "sha256:9697176d4e688e6f0818e764db54d980dd817f2dca3a53d773cf3a2493e10dd7",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
