@@ -1,3 +1,10 @@
+## Recorded custody for historical completion (#2065)
+
+The historical completion grant admits the original task's time-only lease
+expiry using an internally loaded validation record. Repository and delegation
+policy, actor authentication, task and generation matching, and current
+transactional verification remain required.
+
 # Security
 
 ## Section 12 Host Integration, Caller Isolation, and Privacy Boundaries (#875, #1277, #1095, #880, #1888)
@@ -1633,7 +1640,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `1530a31f91223900d1ac69ca8d1c13a26e61d1c8becccb2b6c6d08bc74e22da9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
