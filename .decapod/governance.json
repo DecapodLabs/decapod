@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for MCP version negotiation",
+      "input_digest": "sha256:f7d5816d48e5e6bec2e2d66c11552eafb87c303c24070aa2be8ed0c0d9da3a64",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
