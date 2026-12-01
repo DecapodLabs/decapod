@@ -1150,6 +1150,11 @@
       "id": "code_01m8rsdrd4zrv2hk-after-2061-reconcile",
       "summary": "Reconcile the accepted validation provider with the workspace capacity change",
       "input_digest": "sha256:3f0599164416ac6b2a74aa117400afb1deee0f603b326d1e70215ed1e9ce05ba"
+    },
+    {
+      "id": "code_01m8rsdrd4zrv2hk-after-2061-review",
+      "summary": "Record exact merged workspace capacity spec review",
+      "input_digest": "sha256:44e8fd21245a2de3a1718fe5a44e2019c0f982dd2ab6103142f04155dd65b6dd"
     }
   ],
   "intents": {
@@ -1361,22 +1366,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed disk-floor policy and worktree reuse behavior with the accepted #2066 updates.",
-          "reviewed_code_fingerprint": "53e5afe7c00d5d4e09446cd309b60444c72752d04e3cba9f14abcf77be71ef43",
+          "reason": "Reviewed the accepted-base capacity guard in the current candidate.",
+          "reviewed_code_fingerprint": "59d25a50c5ec9ac6a27902b30fcc3bc9f8f456e06b281b3a12012891c969ef4c",
           "spec_material_hash": "2675e9c31cda3a97a5ec0be4c585a9542b93c07c7a18bd3b6d500cf054e24918"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed disk-floor policy and worktree reuse behavior with the accepted #2066 updates.",
-          "reviewed_code_fingerprint": "53e5afe7c00d5d4e09446cd309b60444c72752d04e3cba9f14abcf77be71ef43",
-          "spec_material_hash": "fe4665a28e2bf214bce6ddaa75b2ac00952c2c19d9081ec81cfe7dab03fcb56f"
+          "reason": "Retains disk headroom and provider error documentation from both ancestry sides.",
+          "reviewed_code_fingerprint": "59d25a50c5ec9ac6a27902b30fcc3bc9f8f456e06b281b3a12012891c969ef4c",
+          "spec_material_hash": "c369afd951e6834250cec6dd02a2796dd1ca507b9cfb37fe8fe8e66fbce8463c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed disk-floor policy and worktree reuse behavior with the accepted #2066 updates.",
-          "reviewed_code_fingerprint": "53e5afe7c00d5d4e09446cd309b60444c72752d04e3cba9f14abcf77be71ef43",
+          "reason": "The capacity refusal reads accepted policy before allocation and does not grant workspace or publication authority.",
+          "reviewed_code_fingerprint": "59d25a50c5ec9ac6a27902b30fcc3bc9f8f456e06b281b3a12012891c969ef4c",
           "spec_material_hash": "be5ce41f334e599bf038a1b143607aadda5a8fa7cb371086baf42b8d2836f010"
         }
       ],
@@ -1388,7 +1393,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796131358Z"
+      "updated_at": "1796151532Z"
     },
     "trajectory": {
       "active_boundaries": [
