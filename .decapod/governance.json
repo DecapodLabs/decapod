@@ -1128,6 +1128,11 @@
       "id": "trailer-SECURITY.md",
       "summary": "Record SECURITY.md for exact one-file checkpoints",
       "input_digest": "sha256:5f00de3434936408db24773f01206150638aa53cbeaac2128028dffadfe22d4e"
+    },
+    {
+      "id": "trailer-OPERATIONS.md",
+      "summary": "Record OPERATIONS.md for exact one-file checkpoints",
+      "input_digest": "sha256:d31969d1b81103daaa1fae1916b2d9db6f327790d60e6bd2bd4534a4cc3e820a"
     }
   ],
   "intents": {
