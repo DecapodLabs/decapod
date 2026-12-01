@@ -1215,6 +1215,11 @@
       "id": "historical-test-refresh-OPERATIONS.md",
       "summary": "Refresh OPERATIONS.md after the test assertion repair",
       "input_digest": "sha256:d4f909a58891c7671e12e3ad5137fedb61a699b52b3840d2b72bf836d57c7130"
+    },
+    {
+      "id": "historical-test-refresh-README.md",
+      "summary": "Refresh README.md after the test assertion repair",
+      "input_digest": "sha256:7404832ba77a1fc3368678ff974e320003c313c5069d3dd41a08e04c0cd02408"
     }
   ],
   "intents": {
