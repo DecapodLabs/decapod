@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-7",
+      "summary": "Refresh the generated INTENT.md projection",
+      "input_digest": "sha256:9395b221ed77592e8846b3a7bbe141536ea44273180d4e3872d9f7801cef7901",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
