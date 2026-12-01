@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-.manifest.json",
+      "summary": "Attest .manifest.json for Local context deadlines",
+      "input_digest": "sha256:cf576c7896000d97ac2925d9025878ee03dac3f6a2693c5103145aaceab97be6",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
