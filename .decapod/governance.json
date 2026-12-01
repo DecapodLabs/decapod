@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-12",
+      "summary": "Refresh the generated ARCHITECTURE.md projection",
+      "input_digest": "sha256:b1b40627d04dfde5d23cc20232148b332c3c7a4d7f3193e0535375b1218a8725",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
