@@ -196,7 +196,10 @@ mod tests {
     fn cli_rpc_and_publish_wiring_leave_local_suite_outside_true_path() {
         let source = include_str!("lib.rs");
         for (entry, end) in [
-            ("fn run_validate_command(", "/// Buildkite owns"),
+            (
+                "fn run_validate_command(",
+                "fn run_validate_command_remote(",
+            ),
             (
                 "pub(crate) fn handle_validate_run(",
                 "fn handle_validate_run_remote(",

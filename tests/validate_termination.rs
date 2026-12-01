@@ -163,6 +163,53 @@ fn validation_task_dir(task_id: &str) -> PathBuf {
     std::env::temp_dir().join("decapod_validate").join(task_id)
 }
 
+#[test]
+fn remote_validate_names_the_configured_provider_on_early_failure() {
+    let (_tmp, dir, password) = setup_repo();
+    let config_path = dir.join(".decapod/config.toml");
+    let mut config: toml::Value =
+        toml::from_str(&fs::read_to_string(&config_path).unwrap()).unwrap();
+    let config_table = config.as_table_mut().unwrap();
+
+    for (github_actions, provider) in [(true, "GitHub Actions"), (false, "Buildkite")] {
+        // The missing proof profile stops readiness before any provider runs.
+        config_table.insert(
+            "proof".into(),
+            toml::Value::Table(toml::map::Map::from_iter([
+                (
+                    "validation_github_actions_preflights".into(),
+                    toml::Value::Boolean(github_actions),
+                ),
+                (
+                    "validation_buildkite_preflights".into(),
+                    toml::Value::Boolean(!github_actions),
+                ),
+            ])),
+        );
+        fs::write(&config_path, toml::to_string(&config_table).unwrap()).unwrap();
+        let result = decapod_command(
+            &dir,
+            &["validate"],
+            &[
+                ("DECAPOD_AGENT_ID", "unknown"),
+                ("DECAPOD_SESSION_PASSWORD", &password),
+            ],
+        )
+        .env_remove("DECAPOD_VALIDATE_SKIP_GIT_GATES")
+        .output()
+        .expect("run remote validate");
+        let stdout = String::from_utf8_lossy(&result.stdout);
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success(), "{stdout}\n{stderr}");
+        assert!(stderr.contains("READINESS_PROFILE_REQUIRED"), "{stderr}");
+        assert!(
+            stdout.contains(&format!("Configured validation backend: {provider}.")),
+            "{stdout}"
+        );
+        assert!(!stdout.contains("proof passed"), "{stdout}");
+    }
+}
+
 fn commit_validation_journal(root: &Path) {
     for args in [
         vec!["add", ".decapod/governance.json"],
