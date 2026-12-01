@@ -1139,6 +1139,14 @@
       "proof_refs": [
         ".decapod/managed/specs/README.md"
       ]
+    },
+    {
+      "id": "2080-projection-SECURITY.md",
+      "summary": "Attest SECURITY.md for release refresh validation",
+      "input_digest": "sha256:37a887ebe1a25c01e774140e11cddab0cceefa5aacbd92d049a9ba2714491522",
+      "proof_refs": [
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
