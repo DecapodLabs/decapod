@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-7",
+      "summary": "Refresh the generated ARCHITECTURE.md projection",
+      "input_digest": "sha256:d63bc883de301c59353d81449157df395caf3b1967a41225e06aa7bf62cba794",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
