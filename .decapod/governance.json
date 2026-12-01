@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-README.md",
+      "summary": "Attest README.md for managed branch task binding",
+      "input_digest": "sha256:3e55145bf05fd714d1f71cbde556c9da633e053ed7c4abb4334c33f2d796fae6",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
