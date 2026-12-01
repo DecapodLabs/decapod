@@ -1761,6 +1761,8 @@ mandatory supplemental worker. Laya remains separately configured and optional.
 
 ## Immutable target configuration in source CI
 
+The dependency-lint workflow downloads each official release archive into a private staging file. Curl retries failed GETs after a redirect or an uncommon CDN response. CI removes incomplete files, verifies the reviewed SHA-256 before extracting the named executable, and installs the staged pair only after both version probes agree.
+
 The accepted CI context action continues to bind workbranch pushes to the
 regular committed configuration blob, exact checkout and accepted ancestry.
 Its carrier bytes remain unchanged because the installed controller independently
@@ -2322,7 +2324,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `5915caf205c98eb96508eec823e140fdd7094538d67794883256c1593775cf9f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
