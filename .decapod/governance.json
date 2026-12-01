@@ -1155,6 +1155,11 @@
       "id": "atomic-task-lineage-clippy-projection-0",
       "summary": "chore(specs): refresh .manifest.json after task lineage lint correction",
       "input_digest": "sha256:87931bf98a61e826982af1c67589e2323d61c998944aaa7e198b97538c2bf01d"
+    },
+    {
+      "id": "atomic-task-lineage-clippy-projection-1",
+      "summary": "chore(specs): refresh ARCHITECTURE.md after task lineage lint correction",
+      "input_digest": "sha256:95e153cb5537003dc4f6d0085df8f72cb534a9f87075581a86e8abc8991c28c9"
     }
   ],
   "intents": {
