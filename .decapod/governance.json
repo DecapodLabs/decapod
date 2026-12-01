@@ -1056,6 +1056,11 @@
       "id": "issue-2085-propodus",
       "summary": "Guard the optional Propodus connector origin",
       "input_digest": "sha256:19e18e17f6f18eeb1c7a15d5df9115bd66881c94a1799fd792b7d0748e1ea3c3"
+    },
+    {
+      "id": "issue-2085-todo",
+      "summary": "Type the feature-disabled task custody fallback",
+      "input_digest": "sha256:22a3cc4156be908698d5ecc334076b39689b97537aecd8f91e1785c5fc084356"
     }
   ],
   "intents": {

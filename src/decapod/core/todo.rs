@@ -9236,7 +9236,7 @@ async fn run_cloud_todo_command_with_store_async(
                     "id": id,
                 }));
             };
-            let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
+            let (_project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
             let custody_store = crate::core::cloud_workspace::CloudCustodyStore::machine()?;
             let bound = custody_store.find_custody_for_task(
                 &main_repo,
@@ -9246,12 +9246,15 @@ async fn run_cloud_todo_command_with_store_async(
                 None,
             )?;
             let meta = custody_store.load_lease_metadata(repo_id, id)?;
+            #[cfg(feature = "supabase-cloud")]
             let mut live_custody = None;
+            #[cfg(not(feature = "supabase-cloud"))]
+            let live_custody = None::<crate::core::cloud_proof::CustodyBindReceipt>;
             #[cfg(feature = "supabase-cloud")]
             if let Some(rec) = &bound
                 && let (Some(rev), Some(fence_gen)) = (rec.task_revision, rec.fencing_generation)
                 && let Ok(identity) =
-                    crate::core::repo_identity::resolve_repository_identity(&project_root)
+                    crate::core::repo_identity::resolve_repository_identity(&_project_root)
                 && let Ok((transport, routed)) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_context(
                         &main_repo, &identity,
