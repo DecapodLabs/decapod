@@ -1095,6 +1095,11 @@
       "id": "github-matrix-VALIDATION",
       "summary": "Record VALIDATION for selective GitHub proof",
       "input_digest": "sha256:ce7856f02a491b27e6e3e7023a4381f850eaf3cf2b9bd83390f9e6f2eb915986"
+    },
+    {
+      "id": "github-matrix-spec-manifest",
+      "summary": "Record the reviewed selective readiness spec manifest",
+      "input_digest": "sha256:26be66ec5680638e2f874545d2493e465fd77a8f8b7f71f53525303f64a39ef7"
     }
   ],
   "intents": {
@@ -1336,14 +1341,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bc4be8d430fd3d2737bdb6a6771a77ac5e6784267742a3b36196fe3f635bb2bc",
+      "artifact_hash": "sha256:e60cbde58468f7a05330bf79d4c45612c6c9165bdb29a7e7cb1314ffea3ed166",
       "checks": [
         {
           "name": "git diff --check",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1364,10 +1369,17 @@
             "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RJW1K7N4JSYYEKQ2F56F85": {
@@ -1393,12 +1405,31 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "cargo test --locked --lib selective_github_proof_preserves_names_from_the_complete_reviewed_matrix",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo test --locked --lib selective_github_proof_preserves_names_from_the_complete_reviewed_matrix",
+        "decapod validate --format json"
+      ],
       "destination": "pull request",
       "evidence": [
         "https://github.com/DecapodLabs/decapod/issues/2063"
@@ -1410,10 +1441,14 @@
       ],
       "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/core/validation_runtime/snapshot/source_import.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Verify the exact branch with the released independent controller"
       ],
       "repo_scope": [
         "src/decapod/core/validation_runtime/snapshot/source_import.rs"
