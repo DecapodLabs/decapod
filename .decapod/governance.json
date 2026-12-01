@@ -1353,6 +1353,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SEMANTICS.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for the GitHub update dependency",
+      "input_digest": "sha256:0d97d7d57bafceab4d5f0768aed7d2b389ecb00ceed9ac1870f05988c3788528",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
