@@ -1137,6 +1137,11 @@
       "id": "inventory-repair-README",
       "summary": "Attest README.md after inventory parser repair",
       "input_digest": "sha256:73fc12836ec437c6165ab8e10686e05c1aa4d5003171f2b44bdee4050f432cbe"
+    },
+    {
+      "id": "inventory-repair-SEMANTICS",
+      "summary": "Attest SEMANTICS.md after inventory parser repair",
+      "input_digest": "sha256:4e84d36cb4d7d844231034764c9f18fd10163176517608b553f58d95c78540fb"
     }
   ],
   "intents": {
