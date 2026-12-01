@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1444,6 +1449,11 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    {
+      "id": "issue-2064-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:6b58872dcefcea5ea58de6f294dc0fa67a55456063d6ab0afca7e660e4302146"
     }
   ],
   "intents": {
