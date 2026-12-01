@@ -2873,6 +2873,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 ## Egress Inventory & Model Download Interface Guarantees (#1944)
 
 - **`model_assets::download_public_asset` (`src/decapod/core/model_assets.rs`)**: Rejects undeclared hosts, plaintext `http://`, `@`-userinfo, URL fragments, and invalid authority ports via `trust_egress::validate_egress_url(url, &[])` with `io::ErrorKind::Other` before filesystem writes or `/usr/bin/curl` execution.
+- **Propodus curl transport** applies the declared egress inventory and loopback policy in every build. Builds with `supabase-cloud` also declare the host from the Dactyl default connector origin.
+- **Dactyl task claim status** can read live custody in `supabase-cloud` builds. Its persisted custody fallback remains available when the live connector is disabled at compile time.
 - **`docs/trust-and-egress-inventory.md`**: Lists all reviewed outbound `curl`/`gh` sinks (`validate.rs`, `workspace_publication.rs`, `snapshot_provider/{mod,public_buildkite}.rs`, `model_assets.rs`, `propodus.rs`, `rpc.rs`, `lib.rs`) alongside `container_signer.rs` and `derived_release_driver.rs`.
 
 <!-- decapod:codebase-contract:start -->

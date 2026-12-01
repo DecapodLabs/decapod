@@ -1061,6 +1061,11 @@
       "id": "issue-2085-todo",
       "summary": "Type the feature-disabled task custody fallback",
       "input_digest": "sha256:22a3cc4156be908698d5ecc334076b39689b97537aecd8f91e1785c5fc084356"
+    },
+    {
+      "id": "issue-2085-interfaces",
+      "summary": "Document the compile-time connector and custody boundaries",
+      "input_digest": "sha256:8e5abe1397bbde4031bb3361d2a2adf7b49813b12d023df8b2b173a996b2fcd8"
     }
   ],
   "intents": {
