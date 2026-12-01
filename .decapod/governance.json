@@ -1095,6 +1095,11 @@
       "id": "code_01m8sfq261nk6ee4-horizon-projection-7",
       "summary": "Attest SEMANTICS.md for the publication session horizon",
       "input_digest": "sha256:e50c17b909aa86294c958c31edab4d924652fa6399a22ee287eed38029e5feb9"
+    },
+    {
+      "id": "code_01m8sfq261nk6ee4-horizon-projection-8",
+      "summary": "Attest VALIDATION.md for the publication session horizon",
+      "input_digest": "sha256:289ee8ecb2364c3a52686a1cfda376f6067f93e110d4d99d7cbd4f28ab51f40d"
     }
   ],
   "intents": {
