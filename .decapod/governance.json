@@ -1131,6 +1131,14 @@
       "proof_refs": [
         ".decapod/managed/specs/OPERATIONS.md"
       ]
+    },
+    {
+      "id": "2079-docs-projection-README.md",
+      "summary": "Attest README.md for the mdBook installer",
+      "input_digest": "sha256:5123f476183716065294c7f0ca95aa19479519f7c8d020abf3a9d64a3f404ecd",
+      "proof_refs": [
+        ".decapod/managed/specs/README.md"
+      ]
     }
   ],
   "intents": {
