@@ -1147,6 +1147,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "2080-projection-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for release refresh validation",
+      "input_digest": "sha256:df244e2e7f8963033c00a2cb8a3d1f32ecf8276cff0f2b393ed56d91526d1e32",
+      "proof_refs": [
+        ".decapod/managed/specs/SEMANTICS.md"
+      ]
     }
   ],
   "intents": {
