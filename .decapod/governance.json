@@ -1127,6 +1127,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "2053-projection-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for intent decision handoff",
+      "input_digest": "sha256:b4f586bac45d2ca9cffef49657023c9adccb78f58a91eba9322ed8d73cf51aee",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
