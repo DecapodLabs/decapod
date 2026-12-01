@@ -1052,6 +1052,11 @@
       "id": "claim-response",
       "summary": "Guide denied exclusive TODO claimants",
       "input_digest": "sha256:6c0e6c097770871497ed55710e6bead7df19459bc35abd97feb2c26d61f9681b"
+    },
+    {
+      "id": "claim-regression",
+      "summary": "Check recovery guidance under concurrent claims",
+      "input_digest": "sha256:7454d952ea9cf99293089da65ca980e70fb9ffc5b8cf6b6adb581f969c670d2b"
     }
   ],
   "intents": {

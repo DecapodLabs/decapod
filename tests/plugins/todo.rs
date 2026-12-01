@@ -2526,6 +2526,30 @@ fn concurrent_same_task_claims_commit_one_owner_and_one_success_event() {
         1,
         "{results:?}"
     );
+    let winner = results.iter().find(|v| v["status"] == "ok").unwrap();
+    let denied = results.iter().find(|v| v["status"] == "conflict").unwrap();
+    let conflict = &denied["result"];
+    assert_eq!(conflict["conflict_class"], "exclusive_task");
+    assert_eq!(conflict["task_id"], id);
+    assert_eq!(conflict["task_status"], "open");
+    assert_eq!(conflict["scope"], "root");
+    assert_eq!(conflict["assigned_to"], winner["result"]["assigned_to"]);
+    assert_eq!(conflict["resolution"], "none");
+    assert_eq!(conflict["remediation"]["action"], "find_complementary_work");
+    let guidance = conflict["remediation"]["message"].as_str().unwrap();
+    for command in [
+        "decapod todo get",
+        "decapod todo list",
+        "decapod todo claim",
+    ] {
+        assert!(guidance.contains(command), "{guidance}");
+    }
+    let task = get_task(root, &id).unwrap().unwrap();
+    assert_eq!(
+        Some(task.assigned_to.as_str()),
+        winner["result"]["assigned_to"].as_str()
+    );
+    assert_eq!(task.owners.len(), 1);
     let db = Connection::open(root.join(schemas::LOCAL_DB_NAME)).unwrap();
     let count:i64=db.query_row("SELECT count(*) FROM events WHERE stream='todo' AND event_type='task.claim' AND subject_id=?1",[&id],|r|r.get(0)).unwrap();
     assert_eq!(count, 1);
@@ -2562,6 +2586,7 @@ fn named_resource_custody_excludes_even_the_same_agent() {
         let blocked = claim_task(root, &b, actor, ClaimMode::Exclusive).unwrap();
         assert_eq!(blocked["status"], "conflict");
         assert_eq!(blocked["result"]["conflict_class"], "shared_resource");
+        assert!(blocked["result"].get("remediation").is_none());
     }
     assert_eq!(
         claim_task(root, &c, "beta", ClaimMode::Exclusive).unwrap()["status"],
