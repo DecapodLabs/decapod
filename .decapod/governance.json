@@ -1092,6 +1092,11 @@
       "id": "inventory-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS.md for workspace inventory indexing",
       "input_digest": "sha256:820fdabeaa74edd892b056ab4656c5c9b19a70d71934c977115f6b59d436bfda"
+    },
+    {
+      "id": "inventory-spec-VALIDATION",
+      "summary": "Refresh VALIDATION.md for workspace inventory indexing",
+      "input_digest": "sha256:c24553ed051ff9820daf2b22620a854f81e0ff04124c5ecd8933dc1d2b5b44fc"
     }
   ],
   "intents": {
