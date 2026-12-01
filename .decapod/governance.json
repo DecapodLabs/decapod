@@ -1119,6 +1119,11 @@
       "id": "historical-completion-VALIDATION",
       "summary": "Record VALIDATION for historical completion",
       "input_digest": "sha256:5d6b3fcaae4042259af1f8584a04f7a084ea61b1f4981d7881964c17382bfe2c"
+    },
+    {
+      "id": "historical-completion-manifest",
+      "summary": "Record the historical completion spec manifest",
+      "input_digest": "sha256:7071f5a7e8fe91430f76389e5859095248b4d3529043ead33bf00f1576bc6c46"
     }
   ],
   "intents": {
@@ -1360,9 +1365,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:00a784df3b9ea96bc682c0eb12a182c56f0f6a8a908c14374ad2920152597a8f",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:760c3c2ea5f929c3d4c1a22a32c65a9f381ef343daeafd65389fdcb910c74fb0",
+      "checks": [
+        {
+          "name": "cargo fmt --all -- --check",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1383,10 +1393,17 @@
             "intent_id": "intent:change_01M8RM9T4TVEK5QYYQSZAA51WS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RM9T8NY31DQ7XVPBED9E4V",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RM9T4TVEK5QYYQSZAA51WS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RM9T8NY31DQ7XVPBED9E4V": {
@@ -1414,12 +1431,33 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "cargo test --locked --lib scoped_historical_completion",
+                "custody_event_id": "event:5",
+                "observations": [],
+                "proof_refs": [
+                  "cargo fmt --all -- --check"
+                ],
+                "scope": [
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/plugins/todo.rs",
+                  "tests/unit/plugins/verify_historical_tests.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo test --locked --lib scoped_historical_completion",
+        "decapod validate --format json"
+      ],
       "destination": "pull request",
       "evidence": [
         "https://github.com/DecapodLabs/decapod/issues/2065"
@@ -1436,7 +1474,8 @@
         "tests/unit/plugins/verify_historical_tests.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Verify exact historical completion candidate on the independent GitHub Actions profile"
       ],
       "repo_scope": [
         "src/decapod/core/effective_grant.rs",
