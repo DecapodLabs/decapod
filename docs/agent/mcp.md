@@ -32,6 +32,15 @@ Redacted read-only resources (`resources/read` blocks path traversal, non-`decap
 3. `decapod://rules/taxonomy` (`application/json`)
 4. `decapod://harness/matrix` (`application/json`)
 
+### Grok Build project configuration
+
+Run `decapod integration harness generate --harness grok-build --native-mcp --executable decapod`
+to print the read-only Decapod server entry in Grok Build's project TOML format.
+Use an executable available to Grok Build, review and back up any existing
+`.grok/config.toml`, and add the generated `mcp_servers.decapod` entry alongside
+other servers. Use `grok mcp list --json` from the project to confirm discovery.
+[Grok Build project MCP configuration](https://docs.grok.com/build/features/mcp-servers#project-scope).
+
 ## Authority boundary and non-goals
 
 - The MCP adapter is a narrow transport adapter boundary over Decapod's local repository governance kernel; MCP transport state is never authoritative.

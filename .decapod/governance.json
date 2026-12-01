@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-4",
+      "summary": "Document Grok project server discovery",
+      "input_digest": "sha256:ad6063b0bf51fdc45890fee3e645baae80b0a07c9862288b62ba476eebaafa53",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
