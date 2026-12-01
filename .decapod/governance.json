@@ -938,6 +938,11 @@
       "id": "provider-spec-SECURITY",
       "summary": "Refresh SECURITY spec attestation",
       "input_digest": "sha256:a8c99219bfa80ca09675a92abde1a04040afd7b0a8f44266a9afdaa199c85a40"
+    },
+    {
+      "id": "provider-spec-SEMANTICS",
+      "summary": "Refresh SEMANTICS spec attestation",
+      "input_digest": "sha256:3c75d2214e8df91f0cb633753e2e9c1b483ba0563bf0503cf36254717a853773"
     }
   ],
   "intents": {
