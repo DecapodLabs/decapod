@@ -172,6 +172,13 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 - **`readiness_profile::reviewed_next_hop_workflow_digests` & `is_reviewed_workflow_digest`**:
   - Exports the exact next-hop `.github/workflows/release.yml` SHA-256 (`sha256:6cb40c461a58e84aa507fad13fe328d91ecb49dfca36ce4759809691f11c9310`) evaluated alongside `reviewed_workflow_digests()` in `required_source_catalog_with_executor` and `init_reconciliation::reconcile`.
 
+## Dependency-lint workflow digest (#2064)
+
+`is_reviewed_workflow_digest` recognizes the future dependency-lint retry
+digest only for `.github/workflows/ci.yml`. Unknown workflow bytes still
+produce `CONTROLLER_CONTRACT_UNSUPPORTED`. The dependency-lint check names
+and the workflow's current download behavior stay in effect until activation.
+
 ## Recovery workflow documentation & end-to-end verification surfaces (`#1956`, `#1957`)
 
 - **Embedded agent documentation (`docs/agent/error-recovery.md`, `docs/agent/state-model.md`)**:
@@ -2866,7 +2873,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `5b7c130d5303afecff8008c31087186ca57e8a0f8311c6942a48fa35c40df69f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1067,6 +1067,11 @@
       "id": "dependency-retry-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE.md for dependency retry admission",
       "input_digest": "sha256:241022b87e15c2e9d17353cdacfeae20b29af65cb6480544109af0850085dd09"
+    },
+    {
+      "id": "dependency-retry-INTERFACES",
+      "summary": "Refresh INTERFACES.md for dependency retry admission",
+      "input_digest": "sha256:c46eddcd84d521647e141a45d87cec6d98dedf759f2ef4193802bd4f6026a430"
     }
   ],
   "intents": {
