@@ -1285,6 +1285,11 @@
       "id": "integrate-2066",
       "summary": "Reconcile the accepted shard and historical completion fixes",
       "input_digest": "sha256:af2db1a0393d7fe49254d9d70bfab0af5221ade9b1fb5e36748d55dba56cd632"
+    },
+    {
+      "id": "provider-diagnostic-spec-review",
+      "summary": "Record provider diagnostic spec review",
+      "input_digest": "sha256:65bca58e26fe85435d41aa1130fddcd1883ef4a8809ab9a5965262f21c01b338"
     }
   ],
   "intents": {
@@ -1327,9 +1332,9 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed configured-provider diagnostics alongside the accepted GitHub shard and historical completion changes.",
+          "reason": "The provider label follows the existing preflight selection. Interface prose documents the public message. Architecture has generated attestation changes only.",
           "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
           "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
         },
@@ -1356,7 +1361,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796131618Z"
+      "updated_at": "1796131703Z"
     },
     "trajectory": {
       "active_boundaries": [
