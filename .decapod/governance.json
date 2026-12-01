@@ -1200,6 +1200,11 @@
       "id": "atomic-task-lineage-accepted-target-sync",
       "summary": "Integrate accepted managed-branch topic handling and retain task lineage proof",
       "input_digest": "sha256:94e46c0b3deac807587be16ca6d2831cea265746a0d144f604f558513295f47d"
+    },
+    {
+      "id": "atomic-task-lin-target-projection-0",
+      "summary": "chore(specs): refresh .manifest.json on the accepted task-binding base",
+      "input_digest": "sha256:9de081e0cdd990d481f30108c08bc8e3cfe9397bea6a38bb7547379c15f81735"
     }
   ],
   "intents": {
@@ -1243,22 +1248,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Records the shared task and commitment transaction boundary.",
-          "reviewed_code_fingerprint": "810c0b5cf8cb144c87fec0f29db765fd050dcd756ab5e5cf95061a7664833ba1",
-          "spec_material_hash": "148d2535d6d145526be849316af2dc9e70922eadb6cd393125a9be4b040980ba"
+          "reason": "Preserves accepted branch-task binding alongside atomic task commitment recovery.",
+          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Defines same-request recovery and supported activation.",
-          "reviewed_code_fingerprint": "810c0b5cf8cb144c87fec0f29db765fd050dcd756ab5e5cf95061a7664833ba1",
-          "spec_material_hash": "d9bc40073c61e6600fbc6fc3b2d27704cc0b868605d46b6f16567daf46e5dc76"
+          "reason": "Preserves both canonical branch topic handling and same-request lineage recovery.",
+          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves ordinary federation trust and canonical creation provenance.",
-          "reviewed_code_fingerprint": "810c0b5cf8cb144c87fec0f29db765fd050dcd756ab5e5cf95061a7664833ba1",
+          "reason": "Accepted topic changes preserve current task custody and do not widen federation mutation policy.",
+          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
           "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
@@ -1270,7 +1275,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796149611Z"
+      "updated_at": "1796157983Z"
     },
     "trajectory": {
       "active_boundaries": [
