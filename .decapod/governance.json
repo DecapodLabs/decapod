@@ -1047,9 +1047,9 @@
   },
   "claims": {
     "branch-task-topic": {
-      "statement": "A managed branch with a leading canonical task preserves its true subject when followed by a descriptive hyphenated topic.",
-      "falsifier": "The parser returns docs_autosync for the reproduced branch or suppresses an explicit secondary/legacy task ID.",
-      "status": "open",
+      "statement": "The reproduced managed branch identifies its genuine subject and preserves explicit secondary and legacy IDs.",
+      "falsifier": "The parser produces docs_autosync as a task or drops a supported secondary or legacy ID.",
+      "status": "supported",
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
@@ -1166,6 +1166,14 @@
       "input_digest": "sha256:d4cdaf8348166f67e728a1aefb34e5f6b27a21730d204e769602cba3e63b8fac",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
+    },
+    {
+      "id": "2075-branch-proof",
+      "summary": "Record the canonical task and legacy branch regressions",
+      "input_digest": "sha256:1d993900c13f073c8c8b3c699545b9203ce80d5f61e32ecbbb8bd322525cf630",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
       ]
     }
   ],
@@ -1408,9 +1416,18 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:94e03205aaf8225b8f2eb06986a54c6d5c4ce0993f338c212d4d55791d624974",
-      "checks": [],
-      "current_phase": "execution",
+      "artifact_hash": "sha256:c9cf3ba3cc025824a1b457b9c0cf01d88e634299cb1a5ac8985956df38892455",
+      "checks": [
+        {
+          "name": "branch-extractor-legacy-compatibility",
+          "status": "passed"
+        },
+        {
+          "name": "branch-topic-canonical-regression",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1431,10 +1448,17 @@
             "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8S5T8BW7Y18T405AWXN8Q4J",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S5T8BW7Y18T405AWXN8Q4J": {
@@ -1458,6 +1482,25 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/unit/core/workspace_tests.rs",
+                  "https://github.com/DecapodLabs/decapod/issues/2075#issuecomment-7317143198"
+                ],
+                "proof_refs": [
+                  "branch-topic-canonical-regression",
+                  "branch-extractor-legacy-compatibility"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/core/workspace.rs",
+                  "tests/unit/core/workspace_tests.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1466,7 +1509,9 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
+        "https://github.com/DecapodLabs/decapod/issues/2075",
+        "https://github.com/DecapodLabs/decapod/issues/2075#issuecomment-7317143198",
+        "tests/unit/core/workspace_tests.rs"
       ],
       "inspected_files": [
         "src/decapod/core/workspace.rs",
@@ -1476,7 +1521,8 @@
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
-        "branch-parser-regression"
+        "branch-parser-regression",
+        "independent-native-readiness"
       ],
       "repo_scope": [
         ".decapod/",
