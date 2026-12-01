@@ -1100,6 +1100,11 @@
       "id": "code_01m8sfq261nk6ee4-horizon-projection-8",
       "summary": "Attest VALIDATION.md for the publication session horizon",
       "input_digest": "sha256:289ee8ecb2364c3a52686a1cfda376f6067f93e110d4d99d7cbd4f28ab51f40d"
+    },
+    {
+      "id": "code_01m8sfq261nk6ee4-horizon-projection-9",
+      "summary": "Attest .manifest.json for the publication session horizon",
+      "input_digest": "sha256:15a9fad2ed73aa6adb2c199138d0ed93bc4f299fad41e7c0b48d4e0a9807d468"
     }
   ],
   "intents": {
