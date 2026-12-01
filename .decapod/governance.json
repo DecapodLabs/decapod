@@ -1071,6 +1071,11 @@
       "id": "provider-guard-VALIDATION",
       "summary": "Refresh VALIDATION after the validation guard repair",
       "input_digest": "sha256:0812aab149ad3d73155b5ce2f638d3a228790bb023b7b5b03d227e82fc6dda0f"
+    },
+    {
+      "id": "provider-guard-manifest",
+      "summary": "Refresh manifest after the validation guard repair",
+      "input_digest": "sha256:7269e1dedf80e2ea2e873f2d9e1a7f8ed102e3ba689f6ae1d73ac955ee0b80cf"
     }
   ],
   "intents": {
