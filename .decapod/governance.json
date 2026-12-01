@@ -1138,6 +1138,11 @@
       "id": "trailer-README.md",
       "summary": "Record README.md for exact one-file checkpoints",
       "input_digest": "sha256:e6b9118e0d644e2ee2c64bc55bfd03a64da70236e015306c46f331b8d4c32cf9"
+    },
+    {
+      "id": "trailer-SEMANTICS.md",
+      "summary": "Record SEMANTICS.md for exact one-file checkpoints",
+      "input_digest": "sha256:05389256a2f9551d77651fed7dac455a347b76a78250839eb9d50f81e2994fe0"
     }
   ],
   "intents": {
