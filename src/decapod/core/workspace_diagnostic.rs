@@ -41,6 +41,56 @@ fn block(blockers: &mut Vec<Value>, code: &str, action: &str) {
     }
 }
 
+fn bound_review_decision(pr: &Value, review: &Value) -> Option<&'static str> {
+    let same_url = pr["url"]
+        .as_str()
+        .zip(review["url"].as_str())
+        .is_some_and(|(expected, observed)| expected.eq_ignore_ascii_case(observed));
+    if !same_url
+        || !pr["number"].as_u64().is_some_and(|number| number > 0)
+        || review["number"] != pr["number"]
+        || !pr["head"].is_string()
+        || review["headRefOid"] != pr["head"]
+        || !pr["base"].is_string()
+        || review["baseRefOid"] != pr["base"]
+        || pr["state"] != "open"
+        || pr["draft"] != false
+        || review["state"] != "OPEN"
+        || review["isDraft"] != false
+    {
+        return None;
+    }
+    match review["reviewDecision"].as_str()? {
+        "REVIEW_REQUIRED" => Some("review_required"),
+        "APPROVED" => Some("approved"),
+        "CHANGES_REQUESTED" => Some("changes_requested"),
+        _ => None,
+    }
+}
+
+fn observe_pr_review(root: &Path, slug: &str, pr: &Value) -> Option<&'static str> {
+    let number = pr["number"].as_u64()?;
+    let output = Command::new("gh")
+        .current_dir(root)
+        .env("GH_PROMPT_DISABLED", "1")
+        .args([
+            "pr",
+            "view",
+            &number.to_string(),
+            "--repo",
+            &format!("github.com/{slug}"),
+            "--json",
+            "number,url,state,isDraft,headRefOid,baseRefOid,reviewDecision",
+        ])
+        .bounded_output(Duration::from_secs(10))
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let review = super::json::unique_value(&output.stdout).ok()?;
+    bound_review_decision(pr, &review)
+}
+
 /// Proposal comparison only. These bytes never select policy or grant a role.
 fn proposal(
     root: &Path,
@@ -373,6 +423,20 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
     let passing_checks = forge_checks.is_some_and(|checks| {
         !checks.is_empty() && checks.iter().all(|check| check["bucket"] == "pass")
     });
+    let review = target_pr
+        .as_ref()
+        .zip(repository.as_ref())
+        .filter(|(pr, _)| {
+            operation == "workspace.publish"
+                && checkout_matches_pr
+                && passing_checks
+                && pr["state"] == "open"
+                && pr["draft"] == false
+                && observed_base.as_deref().is_some_and(|base| {
+                    local_base.as_deref() == Some(base) && pr["base"].as_str() == Some(base)
+                })
+        })
+        .and_then(|(pr, repository)| observe_pr_review(&root, &repository.canonical_name, pr));
     let container_required = accepted.map(|c| c.repo.container_workspaces);
     let in_container = status.as_ref().map(|s| s.container.in_container);
     if operation == "workspace.publish" {
@@ -477,6 +541,20 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
             "Retry diagnosis after completing the candidate edit",
         );
     }
+    let review = review.filter(|_| {
+        schema_valid
+            && checkout_unchanged
+            && candidate["status"] != "changed_during_diagnosis"
+            && proposed_override["status"] != "changed_during_diagnosis"
+            && authority["status"] == "resolved"
+    });
+    if review == Some("review_required") {
+        block(
+            &mut blockers,
+            "INDEPENDENT_PR_REVIEW_REQUIRED",
+            "Have an independent reviewer approve the exact PR head in GitHub",
+        );
+    }
     let checkout_unchanged = git(&root, &["rev-parse", "--verify", "HEAD"]) == head
         && git(&root, &["symbolic-ref", "--quiet", "--short", "HEAD"]) == branch;
     if final_candidate
@@ -534,6 +612,12 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
         .unwrap_or(json!({"status":"unavailable"}));
     if let Some(pr) = target_pr.as_mut() {
         pr["matches_workspace_candidate"] = json!(checkout_matches_pr && checkout_unchanged);
+        if operation == "workspace.publish" {
+            pr["review_observation"] = json!({
+                "status": review.unwrap_or("unavailable"),
+                "source": "github_pr_review_decision"
+            });
+        }
     }
     super::trace::redact(
         json!({"schema_version":SCHEMA,"exit_code":exit_code,"read_only":true,
@@ -629,5 +713,50 @@ pub(crate) fn run(
     match report["exit_code"].as_i64().unwrap_or(3) {
         0 => Ok(()),
         code => Err(DecapodError::DiagnosticExit(code as i32)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exact_pr_review_requires_the_same_open_subject() {
+        let url = "https://github.com/example/project/pull/7";
+        let pr = json!({
+            "number": 7,
+            "url": url,
+            "head": "head-revision",
+            "base": "base-revision",
+            "state": "open",
+            "draft": false
+        });
+        let review = json!({
+            "number": 7,
+            "url": url,
+            "headRefOid": "head-revision",
+            "baseRefOid": "base-revision",
+            "state": "OPEN",
+            "isDraft": false,
+            "reviewDecision": "REVIEW_REQUIRED"
+        });
+        assert_eq!(bound_review_decision(&pr, &review), Some("review_required"));
+
+        for (field, incorrect) in [
+            ("number", json!(8)),
+            ("url", json!("https://github.com/another/project/pull/7")),
+            ("headRefOid", json!("updated-head")),
+            ("baseRefOid", json!("updated-base")),
+            ("isDraft", json!(true)),
+            ("state", json!("CLOSED")),
+            ("reviewDecision", Value::Null),
+        ] {
+            let mut mismatched = review.clone();
+            mismatched[field] = incorrect;
+            assert_eq!(bound_review_decision(&pr, &mismatched), None, "{field}");
+        }
+        let mut approved = review;
+        approved["reviewDecision"] = json!("APPROVED");
+        assert_eq!(bound_review_decision(&pr, &approved), Some("approved"));
     }
 }
