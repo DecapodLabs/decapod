@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-11",
+      "summary": "Refresh the generated SECURITY.md projection",
+      "input_digest": "sha256:8a6ff72b0c59a4bc9ae3a082bb96d51791c170d773bccad894be0e248542575e",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
