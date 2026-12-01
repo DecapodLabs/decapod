@@ -258,7 +258,7 @@ mod dependency_tool_installation {
         assert_eq!(script.matches(MACHETE_SHA).count(), 1);
         assert_eq!(script.matches(DENY_SHA).count(), 1);
         assert!(script.contains("--proto '=https' --proto-redir '=https'"));
-        assert!(script.contains("--max-time 90 --retry 2 --retry-max-time 180"));
+        assert!(script.contains("--max-time 90 --retry 2 --retry-all-errors --retry-max-time 180"));
         assert!(script.find("sha256sum --check").unwrap() < script.find("tar -xzOf").unwrap());
         assert!(!script.contains("sha256sum --check --status"));
         assert!(script.contains("cargo-machete '0.9.2'"));

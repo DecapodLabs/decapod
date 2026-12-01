@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "Four workflow cases and 45 validation-runtime tests passed, with two toolchain-dependent ignores. Workflow sha256:5c2e195d28339c494ce94230043d0a46570cdb6226a20013a4283aa6cd950770. Rust log sha256:f7b6b2e69b0f664b8ca77f2a96311d65d7367b58ec1401f6b689c6b1ce6efdfc."
       ]
+    },
+    {
+      "id": "dependency-release-policy-fixture-2064",
+      "summary": "Update the dependency-lint policy fixture for bounded retries",
+      "input_digest": "sha256:0d8ec815235dd3010ffd4f650bfc7f751cd7607e798361480df01a82aba62457",
+      "proof_refs": [
+        "Both extracted dependency installer Rust fixture cases ran and passed on this Mac using verified GNU sha256sum. The repository Linux-only lane still requires hosted execution. Local fixture log sha256:d9f0f7d37742fd802cfae6cdc031fd7b4fdf3b090c0dd81ab8a086dfdd14dc15."
+      ]
     }
   ],
   "intents": {
@@ -1115,22 +1123,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed private staging and mandatory cleanup, along with the runtime fixtures bound to the exact updated workflow definition.",
-          "reviewed_code_fingerprint": "52622774824cbf531c425236061a6eb0534026a6dd516c5d24cb2438080b448b",
+          "reason": "Verified the private staging and the exact bounded retry sequence in the source fixture.",
+          "reviewed_code_fingerprint": "35bf7874d9cb386e8bce9bcad79fae22da9ff75945afef66a782aef897f3e273",
           "spec_material_hash": "6a37c88526b25c108893d501b21b00d21cb4f222523b02e57644d0ca7d8db621"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified finite retries, tool-specific terminal diagnostics and publication after both pinned archives pass their integrity and version checks.",
-          "reviewed_code_fingerprint": "52622774824cbf531c425236061a6eb0534026a6dd516c5d24cb2438080b448b",
+          "reason": "Verified the dependency-lint fixture checks terminal archive failure and late publication of both verified executables.",
+          "reviewed_code_fingerprint": "35bf7874d9cb386e8bce9bcad79fae22da9ff75945afef66a782aef897f3e273",
           "spec_material_hash": "8f2255fd33d9a251f52500399fc1e55b5f5026548e2f07dad8fa6b4f17339618"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed digest and executable identity verification, attempt-bounded fetching and independent controller admission for changed workflow bytes.",
-          "reviewed_code_fingerprint": "52622774824cbf531c425236061a6eb0534026a6dd516c5d24cb2438080b448b",
+          "reason": "Reviewed the fixed official digest and authenticated extraction and version checks before either dependency tool is published.",
+          "reviewed_code_fingerprint": "35bf7874d9cb386e8bce9bcad79fae22da9ff75945afef66a782aef897f3e273",
           "spec_material_hash": "1f1879e18ad0a872ec4e59d8cab071c2524b7c6f914dc6b42c094b24db371511"
         }
       ],
@@ -1142,13 +1150,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796138921Z"
+      "updated_at": "1796141010Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8b4c4e0cd610c46c2b2d4b7eee70d5f2fe3bbf22a8c1f8a75c1ddd5388615662",
+      "artifact_hash": "sha256:2cb42bc3d2fb9854d8a255b98187dceac85c368bcd53211eda464af97c4cd876",
       "checks": [
         {
           "name": "aligned-reviewed-workflow-fixture",
@@ -1159,8 +1167,20 @@
           "status": "passed"
         },
         {
+          "name": "dependency-tool-installation-regression",
+          "status": "unavailable"
+        },
+        {
           "name": "hosted-initial-governance-and-workflow-fixture",
           "status": "failed"
+        },
+        {
+          "name": "hosted-release-policy-stale-retry-assertion",
+          "status": "failed"
+        },
+        {
+          "name": "isolated-dependency-installer-fixtures",
+          "status": "passed"
         },
         {
           "name": "validation-runtime-focused",
@@ -1199,10 +1219,31 @@
             "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8RYDR54C0QGTAEPS0TBWQXA",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RYDR54C0QGTAEPS0TBWQXA",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8RYDR54C0QGTAEPS0TBWQXA",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RYDR54C0QGTAEPS0TBWQXA": {
@@ -1250,6 +1291,56 @@
                 "validation_findings": [
                   "Workflow bytes match the separately proposed controller hop in add4eaae35aeb7c475c98f6978da3d527926b8d1. The candidate declaration records source self-consistency and grants no independent controller authority."
                 ]
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "tests/source_ci_profile_policy.rs",
+                  "Focused dependency_tool_installation release-policy tests passed on the exact source. Test log sha256:a07e37f8343f111df8cd6e5a715cd5eac6892fa0cf313c929243aacd2d91ea2f.",
+                  "GitHub Actions job 142764671861 identified the outdated expected flag sequence. The reviewed workflow bytes and required retry limits remain exact."
+                ],
+                "proof_refs": [
+                  "hosted-release-policy-stale-retry-assertion",
+                  "dependency-tool-installation-regression"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Correction to the focused Cargo observation above. The Linux-gated module is excluded on this macOS host, so zero tests ran and the result does not establish execution."
+                ],
+                "proof_refs": [
+                  "dependency-tool-installation-regression"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "tests/source_ci_profile_policy.rs",
+                  "Both extracted dependency installer Rust fixture cases ran and passed on this Mac using verified GNU sha256sum. The repository Linux-only lane still requires hosted execution. Local fixture log sha256:d9f0f7d37742fd802cfae6cdc031fd7b4fdf3b090c0dd81ab8a086dfdd14dc15."
+                ],
+                "proof_refs": [
+                  "dependency-tool-installation-regression",
+                  "isolated-dependency-installer-fixtures"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1259,14 +1350,19 @@
       "destination": "pull request",
       "evidence": [
         "Accepted curl invocation reproduced HTTP 618 exit 22 after one request. Candidate workflow step under a local redirect fixture succeeded following one 618, stopped at three attempts on persistent 618 with tool and curl exit diagnostic, and published neither tool on digest or version mismatch. Fixture used loopback HTTP and a Darwin checksum compatibility shim. sha256:c5b789a448f8cb76cb41454dbb417116ad6d6ba8b5d5ed5122cb6ebf79e16096.",
-        "Four workflow cases and 45 validation-runtime tests passed, with two toolchain-dependent ignores. Workflow sha256:5c2e195d28339c494ce94230043d0a46570cdb6226a20013a4283aa6cd950770. Rust log sha256:f7b6b2e69b0f664b8ca77f2a96311d65d7367b58ec1401f6b689c6b1ce6efdfc."
+        "Both extracted dependency installer Rust fixture cases ran and passed on this Mac using verified GNU sha256sum. The repository Linux-only lane still requires hosted execution. Local fixture log sha256:d9f0f7d37742fd802cfae6cdc031fd7b4fdf3b090c0dd81ab8a086dfdd14dc15.",
+        "Correction to the focused Cargo observation above. The Linux-gated module is excluded on this macOS host, so zero tests ran and the result does not establish execution.",
+        "Focused dependency_tool_installation release-policy tests passed on the exact source. Test log sha256:a07e37f8343f111df8cd6e5a715cd5eac6892fa0cf313c929243aacd2d91ea2f.",
+        "Four workflow cases and 45 validation-runtime tests passed, with two toolchain-dependent ignores. Workflow sha256:5c2e195d28339c494ce94230043d0a46570cdb6226a20013a4283aa6cd950770. Rust log sha256:f7b6b2e69b0f664b8ca77f2a96311d65d7367b58ec1401f6b689c6b1ce6efdfc.",
+        "GitHub Actions job 142764671861 identified the outdated expected flag sequence. The reviewed workflow bytes and required retry limits remain exact."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8RYDR0HS249RJ0NWH3S0ZT8",
       "modified_files": [
         ".decapod/config.toml",
         ".github/workflows/ci.yml",
-        "src/decapod/core/readiness_profile.rs"
+        "src/decapod/core/readiness_profile.rs",
+        "tests/source_ci_profile_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
