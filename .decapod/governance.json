@@ -1135,6 +1135,11 @@
       "id": "workspace-disk-VALIDATION.md",
       "summary": "Record VALIDATION.md for worktree disk headroom",
       "input_digest": "sha256:939187bd086c9fc9614981b00b0c2ce1b110f29b488088ccd28856e8059ca2b0"
+    },
+    {
+      "id": "workspace-disk-.manifest.json",
+      "summary": "Record .manifest.json for worktree disk headroom",
+      "input_digest": "sha256:36db85ed74e743671a3196b289dfd12e5b10b1808dbc467f9935ab8c97d62b70"
     }
   ],
   "intents": {
