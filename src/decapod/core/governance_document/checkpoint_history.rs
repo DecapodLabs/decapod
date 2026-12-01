@@ -2,6 +2,169 @@
 //! Missing historical proof is an evidence gap, not proof that can be invented at HEAD.
 use super::*;
 
+const CHECKPOINT_TRAILER_KEY: &str = "Decapod-Checkpoint";
+const MAX_CHECKPOINT_TRAILER_BYTES: usize = 8192;
+
+/// Attached to an immutable commit that changes exactly one material path.
+/// Its checkpoint binds the same inputs as the cumulative journal form.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CommitCheckpoint {
+    version: u8,
+    parent: String,
+    change_id: String,
+    checkpoint: Checkpoint,
+}
+
+fn is_single_material_edit(
+    root: &Path,
+    parent: &str,
+    revision: Option<&str>,
+) -> Result<bool, DecapodError> {
+    let mut args = vec!["diff", "--no-renames", "--no-ext-diff", "--name-only", "-z"];
+    if revision.is_none() {
+        args.push("--cached");
+    }
+    args.push(parent);
+    args.extend(revision);
+    args.push("--");
+    let output = crate::core::entrypoint_integrity::history_git(root, &args)
+        .filter(|output| output.status.success())
+        .ok_or_else(|| invalid("GOVERNANCE_GIT_PROOF_UNAVAILABLE: cannot read one-file delta"))?;
+    let paths = std::str::from_utf8(&output.stdout)
+        .map_err(|_| invalid("Non-UTF-8 Git path is unsupported by governance proof"))?;
+    let mut paths = paths.split_terminator('\0');
+    Ok(paths
+        .next()
+        .is_some_and(|path| !path.is_empty() && material_path(path))
+        && paths.next().is_none())
+}
+
+fn valid_trailer_fields(checkpoint: &Checkpoint) -> bool {
+    !checkpoint.id.trim().is_empty()
+        && !checkpoint.summary.is_empty()
+        && checkpoint.summary.trim() == checkpoint.summary
+        && !checkpoint.summary.contains(['\n', '\r', '\0'])
+        && checkpoint
+            .proof_refs
+            .iter()
+            .all(|reference| !reference.trim().is_empty())
+}
+
+/// Produce the trailer from the staged source and its unchanged parent journal.
+/// This is read-only. Ordinary Git commit creation attaches the result.
+pub fn checkpoint_trailer(
+    root: &Path,
+    id: &str,
+    summary: &str,
+    mut proof_refs: Vec<String>,
+) -> Result<String, DecapodError> {
+    crate::core::entrypoint_integrity::ensure_ungrafted(root).map_err(invalid)?;
+    proof_refs.sort();
+    proof_refs.dedup();
+    with_lock(root, || {
+        require_staged_material(root)?;
+        let parent = git(root, &["rev-parse", "--verify", "HEAD^{commit}"])?;
+        if !is_single_material_edit(root, &parent, None)?
+            || !git(root, &["diff", "--name-only", "--", GOVERNANCE_PATH])?.is_empty()
+        {
+            return Err(invalid(
+                "GOVERNANCE_CHECKPOINT_TRAILER_SCOPE: stage exactly one material path and record any outstanding governance changes separately",
+            ));
+        }
+        let document =
+            parse(git(root, &["show", &format!("{parent}:{GOVERNANCE_PATH}")])?.as_bytes())?;
+        let change_id = document
+            .change
+            .as_ref()
+            .ok_or_else(|| {
+                invalid(
+                    "GOVERNANCE_PR_IDENTITY_MISSING: commit the current workstream journal first",
+                )
+            })?
+            .id
+            .clone();
+        let checkpoint = Checkpoint {
+            id: id.into(),
+            summary: summary.into(),
+            input_digest: material_digest(root, &document, None)?,
+            proof_refs,
+        };
+        if !valid_trailer_fields(&checkpoint)
+            || document
+                .checkpoints
+                .iter()
+                .any(|prior| prior.id == checkpoint.id)
+        {
+            return Err(invalid(
+                "GOVERNANCE_CHECKPOINT_TRAILER_INVALID: use a new ID, one-line commit subject and nonempty proof references",
+            ));
+        }
+        let value = serde_json::to_string(&CommitCheckpoint {
+            version: 1,
+            parent,
+            change_id,
+            checkpoint,
+        })
+        .map_err(|error| invalid(error.to_string()))?;
+        if value.len() > MAX_CHECKPOINT_TRAILER_BYTES {
+            return Err(invalid(
+                "GOVERNANCE_CHECKPOINT_TRAILER_INVALID: trailer exceeds the size limit",
+            ));
+        }
+        Ok(format!("{CHECKPOINT_TRAILER_KEY}: {value}"))
+    })
+}
+
+fn validate_commit_trailer(
+    root: &Path,
+    commit: &str,
+    parents: &[&str],
+    document: &GovernanceDocument,
+    change: &ChangeIdentity,
+    expected: &str,
+) -> Result<bool, HistoryFault> {
+    let format = format!("--format=%(trailers:key={CHECKPOINT_TRAILER_KEY},valueonly)");
+    let encoded = git(
+        root,
+        &["-c", "trailer.separators=:", "show", "-s", &format, commit],
+    )?;
+    if encoded.is_empty() {
+        return Ok(false);
+    }
+    let invalid_trailer = || {
+        HistoryFault::invalid(
+            HistoryObligation::CheckpointForMaterial,
+            format!(
+                "GOVERNANCE_CHECKPOINT_TRAILER_INVALID: commit {commit} does not bind a single material edit to its exact parent, subject, and workstream",
+            ),
+        )
+    };
+    if encoded.len() > MAX_CHECKPOINT_TRAILER_BYTES || encoded.contains(['\n', '\r']) {
+        return Err(invalid_trailer());
+    }
+    let recorded: CommitCheckpoint =
+        serde_json::from_str(&encoded).map_err(|_| invalid_trailer())?;
+    let [parent] = parents else {
+        return Err(invalid_trailer());
+    };
+    if recorded.version != 1
+        || recorded.change_id != change.id
+        || recorded.parent != *parent
+        || recorded.checkpoint.input_digest != expected
+        || !valid_trailer_fields(&recorded.checkpoint)
+        || document
+            .checkpoints
+            .iter()
+            .any(|prior| prior.id == recorded.checkpoint.id)
+        || recorded.checkpoint.summary != git(root, &["show", "-s", "--format=%s", commit])?
+        || !is_single_material_edit(root, parent, Some(commit))?
+    {
+        return Err(invalid_trailer());
+    }
+    Ok(true)
+}
+
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum HistoryDisposition {
@@ -284,7 +447,8 @@ fn inspect_commit(
     let expected = material_digest(root, &document, Some(commit))?;
     if !document.checkpoints.iter().any(|entry| {
         entry.input_digest == expected && (unchanged_transport || !prior_ids.contains(&entry.id))
-    }) {
+    }) && !validate_commit_trailer(root, commit, &parents, &document, change, &expected)?
+    {
         return Err(HistoryFault::missing_checkpoint(commit, expected));
     }
     Ok(true)
@@ -410,21 +574,27 @@ pub fn inspect_checkpoint_history(
             HistoryFault::missing_record(&head_commit),
         )?);
     }
-    let expected = material_digest(root, &head, Some(&head_commit))?;
-    if !head
-        .checkpoints
+    if !report
+        .verified_commits
         .iter()
-        .any(|entry| entry.input_digest == expected)
+        .any(|commit| commit == &head_commit)
         && !report
             .findings
             .iter()
             .any(|finding| finding.commit == head_commit)
     {
-        report.findings.push(finding(
-            root,
-            &head_commit,
-            HistoryFault::missing_checkpoint(&head_commit, expected),
-        )?);
+        let expected = material_digest(root, &head, Some(&head_commit))?;
+        if !head
+            .checkpoints
+            .iter()
+            .any(|entry| entry.input_digest == expected)
+        {
+            report.findings.push(finding(
+                root,
+                &head_commit,
+                HistoryFault::missing_checkpoint(&head_commit, expected),
+            )?);
+        }
     }
     report.history_proven = report.findings.is_empty();
     report.disposition = if report.history_proven {
