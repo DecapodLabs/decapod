@@ -1297,6 +1297,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for the GitHub update dependency",
+      "input_digest": "sha256:6fd4d080f461f48b9f04160fd62e6893a6b8aaa8b29a740d492976b971b4cc8f",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
