@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-3",
+      "summary": "Preserve current proof when the advisory worker cannot run",
+      "input_digest": "sha256:64e96df2838762d67da838c5af9fcee732da5f06f1adbd0b3e1cc80d8e979f12",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {

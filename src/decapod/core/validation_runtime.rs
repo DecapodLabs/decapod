@@ -211,7 +211,7 @@ impl ValidationGuidance {
         if !proof_ready {
             return Self::for_outcome(false);
         }
-        if mode == Mode::Disabled && decision == Decision::Disabled {
+        if mode == Mode::Advisory || (mode == Mode::Disabled && decision == Decision::Disabled) {
             return Self::for_outcome(true);
         }
         let (next_action, instruction) = match (mode, decision) {
@@ -1543,6 +1543,13 @@ fn run(
             .map(|trajectory| trajectory.run_id)
             .unwrap_or_default()
     };
+    let assessment_budget = budget.remaining()?;
+    let assessment_budget = if config.mode == super::laya_readiness::Mode::Advisory {
+        // Leave time for the independent proof recheck after a model process.
+        assessment_budget.saturating_sub(Duration::from_secs(30))
+    } else {
+        assessment_budget
+    };
     let mut decision = super::laya_readiness::assess(
         &options.root,
         &directory,
@@ -1564,12 +1571,18 @@ fn run(
             configuration_digest: String::new(),
             trajectory_run_id,
         },
-        budget.remaining()?,
+        assessment_budget,
         budget.cancel,
     )?;
-    // Disabled mode must retain existing behavior, including no additional
-    // provider calls. Required inference gets a fresh independent proof check.
-    let final_proof = if config.mode == super::laya_readiness::Mode::Disabled {
+    // Unavailable and budget-omitted advisory assessments return before
+    // launching a worker. Actual assessment paths recheck independent proof.
+    let no_advisory_worker = config.mode == super::laya_readiness::Mode::Advisory
+        && matches!(
+            decision.decision,
+            super::laya_readiness::Decision::Unavailable | super::laya_readiness::Decision::NotRun
+        );
+    let final_proof = if config.mode == super::laya_readiness::Mode::Disabled || no_advisory_worker
+    {
         Ok(verdict)
     } else {
         (|| -> io::Result<Verdict> {
