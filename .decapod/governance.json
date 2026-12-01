@@ -1060,6 +1060,11 @@
       "id": "github-matrix-INTENT",
       "summary": "Record INTENT for selective GitHub proof",
       "input_digest": "sha256:f0af2fe2258890a3f58fa6dc108603958137d9abe1c191224b86fade6b6776ef"
+    },
+    {
+      "id": "github-matrix-ARCHITECTURE",
+      "summary": "Record ARCHITECTURE for selective GitHub proof",
+      "input_digest": "sha256:a80f68985f0ce01a6b08697c2046fc093f3122a9995b01227aa9ad57d0c63876"
     }
   ],
   "intents": {
