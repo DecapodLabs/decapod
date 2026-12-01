@@ -186,12 +186,13 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 - **`readiness_profile::reviewed_next_hop_workflow_digests` & `is_reviewed_workflow_digest`**:
   - Exports the exact next-hop `.github/workflows/release.yml` SHA-256 (`sha256:6cb40c461a58e84aa507fad13fe328d91ecb49dfca36ce4759809691f11c9310`) evaluated alongside `reviewed_workflow_digests()` in `required_source_catalog_with_executor` and `init_reconciliation::reconcile`.
 
-## Dependency-lint workflow digest (#2064)
+## CI recovery workflow digest (#2064, #2071)
 
-`is_reviewed_workflow_digest` recognizes the future dependency-lint retry
-digest only for `.github/workflows/ci.yml`. Unknown workflow bytes still
-produce `CONTROLLER_CONTRACT_UNSUPPORTED`. The dependency-lint check names
-and the workflow's current download behavior stay in effect until activation.
+`is_reviewed_workflow_digest` recognizes the future workflow digest only
+for `.github/workflows/ci.yml`. Unknown workflow bytes still produce
+`CONTROLLER_CONTRACT_UNSUPPORTED`. The future workflow keeps the check names
+and carries the attempt in integration bootstrap, archive, verifier and
+receipt artifact names. Both producer and consumer use the same names.
 
 ## Recovery workflow documentation & end-to-end verification surfaces (`#1956`, `#1957`)
 
@@ -2887,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bdafd893b4a485c257885eb06e47e75fcf1c87de71d2daf5412e92e49c3c232a`
+- Repository signal fingerprint: `ef4bbdef1155c6bae1769e64420d3397e6e1bf8d610c9d538db37f80a4c712b4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1127,6 +1127,11 @@
       "id": "combined-ci-spec-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE.md for the combined CI recovery transition",
       "input_digest": "sha256:7d9d72969df7c6a0be3adabd9ebec56ed6aa00d403c79f0da9ebf1dc801de4ab"
+    },
+    {
+      "id": "combined-ci-spec-INTERFACES",
+      "summary": "Refresh INTERFACES.md for the combined CI recovery transition",
+      "input_digest": "sha256:d5e0764036d10b9637b9d31470ef56e7b69629d273fed7fdfdf53f29c2a73fff"
     }
   ],
   "intents": {
