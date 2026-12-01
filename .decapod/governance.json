@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-5",
+      "summary": "Verify independent Cargo scopes and release coverage",
+      "input_digest": "sha256:35ecb2a82be08fb592caf21f2726852615ea6365eced74983e96cded780b9869",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
