@@ -1085,6 +1085,11 @@
       "id": "cloud-prune-5",
       "summary": "Require authoritative custody before Cloud checkout cleanup",
       "input_digest": "sha256:6c987de6312de2d47bd9832ff99b090690ea77d5617a7ba008557ea24ffacfb3"
+    },
+    {
+      "id": "cloud-prune-projection-0",
+      "summary": "Refresh .manifest.json projection for Cloud workspace pruning",
+      "input_digest": "sha256:ecdfaee029ef5e86e4d73daa449ad60d99597750b1f9003bc51644727bffc29c"
     }
   ],
   "intents": {
@@ -1124,6 +1129,29 @@
         "A disposable Cloud repository with a clean linked checkout at an accepted commit survives both modes while offline and never opens Local SQLite. Current Local cleanup regression suite still passes."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documents where Cloud retirement is required.",
+          "reviewed_code_fingerprint": "1d215afd831481f6f235544432ab031ce8ba9dcc070ac166f9b550df9ebbf30f",
+          "spec_material_hash": "c018afe1c508ec68b495311e7784679c587dffc7543291b0487f7d70f97cac57"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents the explicit skipped result for regular and forced pruning.",
+          "reviewed_code_fingerprint": "1d215afd831481f6f235544432ab031ce8ba9dcc070ac166f9b550df9ebbf30f",
+          "spec_material_hash": "7d9666304b03cb65482465c474b90c95294f66452772dbf942eb5cb7d3a95252"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the service custody requirement and durable preservation.",
+          "reviewed_code_fingerprint": "1d215afd831481f6f235544432ab031ce8ba9dcc070ac166f9b550df9ebbf30f",
+          "spec_material_hash": "ea7c4d588aa4f7b7587d7749eea30afd226f6735c76b2310e7faef7a1dee8687"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve Cloud workspaces without current custody retirement",
@@ -1132,7 +1160,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796142685Z"
+      "updated_at": "1796143047Z"
     },
     "trajectory": {
       "active_boundaries": [
