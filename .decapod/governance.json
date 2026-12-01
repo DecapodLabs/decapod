@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-14",
+      "summary": "Refresh the generated INTENT.md projection",
+      "input_digest": "sha256:731d794fbc39a567c82d9925af8a7a29371cc83172549a528724fa13e2f6f078",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
