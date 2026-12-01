@@ -1275,6 +1275,11 @@
       "id": "merge-2060-spec-VALIDATION",
       "summary": "Refresh VALIDATION after integrating accepted claim guidance",
       "input_digest": "sha256:c0456b0c93868ffa141e093fc539c406584994fd3a33888ca38cfc657285e38a"
+    },
+    {
+      "id": "merge-2060-spec-manifest",
+      "summary": "Refresh manifest after integrating accepted claim guidance",
+      "input_digest": "sha256:44f59fa98c3a2af42beffdf4ec38cc9cfae1049ce036517dbdb30c60efa94b80"
     }
   ],
   "intents": {
