@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-zip-transport-2",
+      "summary": "Point unresolved artifact transport errors to the verified handoff",
+      "input_digest": "sha256:900b755531a0ab5a137c631678281713615b1ab616ffb5d3b055e426146552e1",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
