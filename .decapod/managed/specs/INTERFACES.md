@@ -123,6 +123,14 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
   - `POST /a2a/v1/handoff` returns HTTP `200` (`accepted: true`) or `422` (`accepted: false`) with `imported_authority_granted: false` and `local_custody_modified: false`; `POST /a2a/v1/tasks/inspect` and `POST /a2a/v1/tasks/cancel` inspect or mark external handoff artifacts `Canceled` without mutating repository todo custody.
   - `interop.rs` `transport:a2a` adds `"cli:decapod a2a serve"` and `"cli:decapod a2a send"` while keeping `VerificationState::NotRun` until observed execution.
 
+## MCP tool discovery byte limit (#2033)
+
+`mcp serve --tool-list-bytes <N>` selects a positive response budget up to
+the adapter's maximum response size. `tools/list` returns `nextCursor`
+when further schemas remain. Send it as `params.cursor` in the same
+initialized session. Invalid cursors fail with `-32602`; a limit that cannot
+fit the next schema returns a budget error.
+
 ## Harness packaging CLI & compatibility matrix interfaces (`#875`)
 
 - **New CLI subcommands (`src/decapod/cli.rs::HarnessCommand`, `src/decapod/lib.rs::run_harness_integration_command`)**:
@@ -2880,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `b41be5c6e3877f8b21fdea96080160d1569b63f92c3db129cab7f47bd5b30abe`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
