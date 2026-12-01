@@ -2953,6 +2953,13 @@ The managed human session supplies the verified identity to the contributor acce
 by the matching unamended instruction lineage. A request to change the goal
 uses the existing governed intent reconciliation flow.
 
+## GitHub recovery workflow output (#2064, #2071)
+
+An exhausted dependency download identifies the affected tool. Integration
+artifacts include an `attempt-<github.run_attempt>` suffix and shard receipts
+also include the shard name. The aggregate uses the same names as the
+current upload steps.
+
 ## Task scope during an upstream merge
 
 `decapod govern plan check-execute` reports `SCOPE_EVIDENCE_UNAVAILABLE` for an unresolved merge, a merge from an unaccepted target, or ambiguous merge ancestry.

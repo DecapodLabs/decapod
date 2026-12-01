@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-activation-4",
+      "summary": "Specify the workflow retry outputs and artifact names",
+      "input_digest": "sha256:2f589894038c19271d08b9b238a5b38c0cd6be3e818299f10fc0d49e01648bb9",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
