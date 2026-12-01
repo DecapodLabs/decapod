@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ]
+    },
+    {
+      "id": "workspace-disk-doc-output",
+      "summary": "Document the worktree disk floor in the config schema",
+      "input_digest": "sha256:5072b84d2b81a4d6c12753df337dcc70460b20b919379d161ed0160ef937dc71",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2035"
+      ]
     }
   ],
   "intents": {

@@ -42,6 +42,16 @@ pub struct DecapodProjectConfig {
 }
 ```
 
+## Minimum disk space for new linked worktrees
+
+Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
+that holds the managed worktree directory. Decapod reads the value from the
+exact committed base selected for the new worktree. An absent or zero value
+leaves the check disabled. A configured floor denies new allocation when the
+available bytes fall below it or the filesystem measurement is unavailable.
+Reusing an existing registered worktree does not allocate another checkout.
+The measurement is a point-in-time check. It does not reserve filesystem space.
+
 ## Invalid configuration and repair (#1771)
 
 A repository can commit a minimal `[repo]` section with `backend = "cloud"`.
