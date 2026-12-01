@@ -1067,6 +1067,11 @@
       "id": "github-timing-spec-INTENT",
       "summary": "Refresh INTENT.md for GitHub timing diagnostics",
       "input_digest": "sha256:8e155020eccdfec45f949f62c66b2f0c587807327b42e532a203c5b0def90471"
+    },
+    {
+      "id": "github-timing-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for GitHub timing diagnostics",
+      "input_digest": "sha256:9276492e5cf74c3f4a0c9acf33080d70f342b1af3279f5315ffd241e66f38478"
     }
   ],
   "intents": {

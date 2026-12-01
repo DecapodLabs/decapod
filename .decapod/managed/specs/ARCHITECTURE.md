@@ -1742,6 +1742,15 @@ source custody and recorded outcomes. These are deterministic project checks,
 not an alternate post-validation model evaluator. This repository declares no
 mandatory supplemental worker. Laya remains separately configured and optional.
 
+## GitHub source preflight timings (#1400)
+
+`validation_runtime::snapshot` uses monotonic timers around terminal provider
+polling, custody collection, and the first terminal recheck. The snapshot host
+writes an informational record in its private evidence directory. The runtime
+copies that record to the final readiness evidence directory when available.
+The existing provider identity, custody, and freshness checks retain their
+normal error paths.
+
 ## Immutable target configuration in source CI
 
 The accepted CI context action continues to bind workbranch pushes to the
@@ -2305,7 +2314,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
