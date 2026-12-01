@@ -1115,6 +1115,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTENT.md"
       ]
+    },
+    {
+      "id": "2080-projection-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for release refresh validation",
+      "input_digest": "sha256:6eb329f0eb0e57864cbdd428086f25422b2a51e5da20b7949122fc6d7e565d3e",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
