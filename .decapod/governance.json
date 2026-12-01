@@ -1095,6 +1095,11 @@
       "id": "claim-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS spec attestation",
       "input_digest": "sha256:ed11223fb599c6e7943d8628a5e864d2de11c07b521d1ede3b956aba6350bb56"
+    },
+    {
+      "id": "claim-spec-VALIDATION",
+      "summary": "Refresh VALIDATION spec attestation",
+      "input_digest": "sha256:6e7b6c2568cf4329b2185cfc3fc8a1e099016d5d7490184a070e309d1165c7b7"
     }
   ],
   "intents": {
