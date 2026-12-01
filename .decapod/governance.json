@@ -1070,6 +1070,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-4",
       "summary": "Attest ARCHITECTURE.md for Local knowledge filtering",
       "input_digest": "sha256:c54b5c1ef4d2522abf10481ecd64882ae309fe610535afe16b8788bc099ab714"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-5",
+      "summary": "Attest INTENT.md for Local knowledge filtering",
+      "input_digest": "sha256:2ed30e70fbc83afaf7609dbda1c317513b36d988a40fd3c4a70dc6390b3f0221"
     }
   ],
   "intents": {
