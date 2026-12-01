@@ -1216,6 +1216,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-clippy-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md after the PR number lint repair",
+      "input_digest": "sha256:4f049733394f6714a7c38a1c4e4581c20e4c0ec9ff94f04a02a405c0495a6342",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
