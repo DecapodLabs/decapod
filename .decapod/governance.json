@@ -986,6 +986,11 @@
       "id": "v01712-OPERATIONS",
       "summary": "Refresh OPERATIONS for accepted v0.171.2",
       "input_digest": "sha256:243beac21a16581891189cbbc8033ac48647abc95282c29af453e8ee4c7359d6"
+    },
+    {
+      "id": "v01712-README",
+      "summary": "Refresh README for accepted v0.171.2",
+      "input_digest": "sha256:0d7097a52cbb760c30d553bafbbb243145f9f6a3a499495651bccc304a75f765"
     }
   ],
   "intents": {
