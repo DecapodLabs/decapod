@@ -1156,6 +1156,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for verified draft feedback",
+      "input_digest": "sha256:a0fabce9fb52797d48a207dce134d024ccd9387afb1a08b54378204aa1a1363a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
