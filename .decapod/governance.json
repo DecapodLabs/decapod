@@ -1170,6 +1170,14 @@
       "id": "combined-ci-transition-verification",
       "summary": "Record combined CI workflow scope and verification",
       "input_digest": "sha256:a26f22eac0411b3b50c8dc1f9213fa5040e0418b03d03f4f97833fe823148c4e"
+    },
+    {
+      "id": "2073-controller-digest-1",
+      "summary": "Prepare exact reviewed digest for the report-only docs workflow",
+      "input_digest": "sha256:d124f7daddf0d7a8df5456e77464b1b68b653aa7e9cad3e076fa3a5f7122f423",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
@@ -1365,7 +1373,7 @@
         }
       ],
       "human_questions": [],
-      "intent": "Propose the exact combined workflow digest for bounded dependency archive retries in GitHub 2064 and attempt-scoped integration artifacts in GitHub 2071. Both repairs share the protected CI carrier and one independent controller rollout. Activate them through a separate reviewed workflow PR after the supporting controller is released.",
+      "intent": "Prepare exact next-hop workflow digests for bounded dependency downloads (#2064), attempt-scoped integration evidence (#2071), and the report-only docs recovery workflow (#2073). Current carrier files remain on the independently accepted versions. Each workflow activation requires the released supporting controller and fresh proof.",
       "original_request": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests.",
       "phases": [],
       "proof_hooks": [
@@ -1403,7 +1411,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796138001Z"
+      "updated_at": "1796140557Z"
     },
     "trajectory": {
       "active_boundaries": [

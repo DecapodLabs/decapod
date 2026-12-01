@@ -93,8 +93,8 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
 }
 
 /// Reviewed next-hop transition digests admitted alongside `reviewed_workflow_digests()`
-/// so a controller cut before a workflow rollout can still validate that single
-/// reviewed transition without breaking concurrent PRs or lowering policy checks.
+/// so a controller cut before a workflow rollout can validate the exact
+/// reviewed transitions while retaining the accepted workflow digests.
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
@@ -106,6 +106,11 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         (
             ".github/workflows/ci.yml",
             "sha256:54f04075a44c7db59914d3b5dcf5d3ed6ec4474488b52064e2ef0b39829c6d35",
+        ),
+        // #2073: report-only scheduled documentation drift checks.
+        (
+            ".github/workflows/docs_autosync.yml",
+            "sha256:425a1a04a33ba3d41dc3078db5d20b7b76ca53b2560d2ac0bbf7b00046a5da99",
         ),
     ]
 }
