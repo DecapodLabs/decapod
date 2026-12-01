@@ -1,3 +1,15 @@
+## Post-merge TODO completion after lease expiry (#2065)
+
+A Local task owner can complete an accepted, previously validated commit after
+the original lease expires by time alone. The completion consumes recorded
+proof and applies current repository and task policy.
+
+## Preserve selective GitHub Actions readiness (#2063)
+
+A candidate with one applicable source shard must be able to prove that shard
+under the workflow’s reviewed job name. The collector authenticates each required
+row and the profile still records inapplicable rows as exclusions.
+
 ## Eliminate Em-Dashes and Apply `no-ai-slop` Editorial Polish Across `docs/book/` (`docs_01m8jh7yhrezrq7q`)
 
 Appends a zero-em-dash and `petergyang/no-ai-slop` editorial cleanup pass across `docs/book/` onto PR #2022 (`docs_01m8jh7yhrezrq7q`) while keeping `src/` and `assets/tools/docs_seo.py` untouched:
@@ -1611,7 +1623,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -141,16 +141,8 @@ pub(super) fn github_sources(
         }
         // Authenticated shared-binary producers are consumed before dependent
         // health/governance jobs. Ordering never changes catalog obligations.
-        let core_total = obligations
-            .iter()
-            .filter(|o| o.key.workflow == workflow && o.key.job == "test-core")
-            .count()
-            .max(1);
-        let cli_total = obligations
-            .iter()
-            .filter(|o| o.key.workflow == workflow && o.key.job == "test-cli")
-            .count()
-            .max(1);
+        let core_total = reviewed_shard_count(&project.catalog, workflow, "test-core");
+        let cli_total = reviewed_shard_count(&project.catalog, workflow, "test-cli");
         let mut jobs: Vec<_> = jobs.into_iter().collect();
         jobs.sort_by_key(|((job, _), _)| match job.as_str() {
             "setup" => 0,
@@ -183,7 +175,9 @@ pub(super) fn github_sources(
                     .filter(|j| j.name() == name)
                     .collect();
                 if matched_jobs.len() != 1 {
-                    return Err(invalid("actual source job missing or ambiguous"));
+                    return Err(invalid(format!(
+                        "actual source job {name:?} missing or ambiguous"
+                    )));
                 }
                 let job = matched_jobs[0];
                 if job.status() != "completed" || job.conclusion() != Some("success") {
@@ -628,6 +622,24 @@ pub(super) fn source_dependencies(
         ));
     }
     Ok(dependencies)
+}
+
+fn reviewed_shard_count(catalog: &profile::RequiredCatalog, workflow: &str, job: &str) -> usize {
+    // GitHub names a row using the complete reviewed matrix. Applicability
+    // controls which rows need proof and leaves their display names intact.
+    catalog
+        .obligations()
+        .iter()
+        .map(|row| &row.key)
+        .chain(catalog.exclusions().iter().map(|row| &row.key))
+        .filter(|key| {
+            key.provider == evidence::Provider::GithubActions
+                && key.workflow == workflow
+                && key.job == job
+        })
+        .filter_map(|key| key.matrix.get("shard"))
+        .collect::<BTreeSet<_>>()
+        .len()
 }
 
 /// Names are finite reviewed workflow contracts; no expression/YAML interpreter
@@ -1205,6 +1217,50 @@ mod tests {
         }
         assert!(job_name(".github/workflows/ci.yml", "fmt", Some("foreign")).is_err());
         assert!(job_name(".github/workflows/ci.yml", "new-green-job", None).is_err());
+    }
+
+    #[test]
+    fn selective_github_proof_preserves_names_from_the_complete_reviewed_matrix() {
+        let fixture = super::super::tests::project(Path::new("."));
+        let facts = ApplicabilityFacts {
+            changed_paths: BTreeSet::from(["src/decapod/core/readiness_profile.rs".into()]),
+            ..fixture.facts
+        };
+        let catalog = profile::required_source_catalog_for_provider(
+            fixture.configuration.required_profile.as_ref(),
+            &fixture.sources,
+            &facts,
+            None,
+            evidence::Provider::GithubActions,
+        )
+        .unwrap();
+        let workflow = ".github/workflows/ci.yml";
+        let applicable_core: Vec<_> = catalog
+            .obligations()
+            .iter()
+            .filter(|row| row.key.job == "test-core")
+            .collect();
+        assert_eq!(applicable_core.len(), 1);
+        assert_eq!(applicable_core[0].key.matrix["shard"], "core-1");
+        assert!(
+            !catalog
+                .obligations()
+                .iter()
+                .any(|row| row.key.job == "test-cli")
+        );
+
+        let core_total = reviewed_shard_count(&catalog, workflow, "test-core");
+        let cli_total = reviewed_shard_count(&catalog, workflow, "test-cli");
+        assert_eq!(cli_total, 3);
+        assert_eq!(
+            job_name_with_counts(workflow, "test-core", Some("core-1"), core_total, cli_total)
+                .unwrap(),
+            "Tests (core 1/3)"
+        );
+        assert!(
+            job_name_with_counts(workflow, "test-core", Some("core-4"), core_total, cli_total)
+                .is_err()
+        );
     }
     #[test]
     fn static_integration_matrix_keeps_inactive_row_indices() {
