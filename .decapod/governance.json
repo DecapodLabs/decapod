@@ -1203,6 +1203,11 @@
       "id": "trailer-repair-VALIDATION.md",
       "summary": "Record VALIDATION.md after the checkpoint fixture repair",
       "input_digest": "sha256:6d69575f5fa56292e1fb6b511b3278c5c591599905878824e70139e49553c216"
+    },
+    {
+      "id": "trailer-repair-.manifest.json",
+      "summary": "Record .manifest.json after the checkpoint fixture repair",
+      "input_digest": "sha256:f91f14a1a95cdc518fefca3a3fd603ba798b312f7b9e17d69fd7bdb6f3a15757"
     }
   ],
   "intents": {
