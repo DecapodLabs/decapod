@@ -1081,6 +1081,11 @@
       "id": "issue-2085-projection-INTERFACES.md",
       "summary": "Refresh INTERFACES.md for the feature boundary repair",
       "input_digest": "sha256:18a1d28f5d221701042d103e8c8a6897ef83e36e0350e4bce2f0e07615e2ab46"
+    },
+    {
+      "id": "issue-2085-projection-OPERATIONS.md",
+      "summary": "Refresh OPERATIONS.md for the feature boundary repair",
+      "input_digest": "sha256:82b2a10dc18d7ffc678ffd979326cb6f3e5eca48299fec0be848bf208e4c9d44"
     }
   ],
   "intents": {
