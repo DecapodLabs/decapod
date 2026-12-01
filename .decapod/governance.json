@@ -1055,6 +1055,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2063"
       ]
+    },
+    {
+      "id": "github-matrix-INTENT",
+      "summary": "Record INTENT for selective GitHub proof",
+      "input_digest": "sha256:f0af2fe2258890a3f58fa6dc108603958137d9abe1c191224b86fade6b6776ef"
     }
   ],
   "intents": {
@@ -1257,6 +1262,29 @@
         "A core-only source change authenticates the reviewed core 1/3 job and leaves core 2/3 and 3/3 excluded."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documents the independently compiled catalog as the source of the complete shard matrix.",
+          "reviewed_code_fingerprint": "84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b",
+          "spec_material_hash": "5d1c465b3741c0d28310ce207c6f79217a2e4f26c13eaeca95e81e916b2a3d13"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the exact GitHub job naming and blocker diagnostic behavior.",
+          "reviewed_code_fingerprint": "84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b",
+          "spec_material_hash": "0f24fa1222a737b7cf8f298a6153e0e19268b7a230d1b229bd13d1656b9b4913"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The collector still authenticates a unique job and valid custody artifact under the same provider and executor boundaries.",
+          "reviewed_code_fingerprint": "84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b",
+          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [
         "Preserve any exact readiness or required review blocker"
@@ -1267,7 +1295,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796121477Z"
+      "updated_at": "1796121636Z"
     },
     "trajectory": {
       "active_boundaries": [
