@@ -2923,7 +2923,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e5262c6b53ef51b7eeef8846694e41b18f16699bc2913a4d1a25b8bc540dfbcd`
+- Repository signal fingerprint: `e026979add8234fef51bbe3efef8c3f78cc6407848a10770225f76f3ee9e0fcb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

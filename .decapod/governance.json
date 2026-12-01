@@ -1188,6 +1188,11 @@
       "proof_refs": [
         "tests/unit/core/workspace_publication_tests.rs"
       ]
+    },
+    {
+      "id": "code_01m8s331ar7rxwzf-after-2061-reconcile",
+      "summary": "Reconcile exact upstream publication-provider diagnostics with draft feedback",
+      "input_digest": "sha256:d61fea16ce9c587fd88ecdc197575b552f20ebe7cc7a1733191468eefc60b8f6"
     }
   ],
   "intents": {
