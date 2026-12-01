@@ -9979,6 +9979,19 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 }
                 return Err(error);
             }
+            Err(error @ error::DecapodError::CloudSharedResourceOccupied { .. }) => {
+                if let error::DecapodError::CloudSharedResourceOccupied { task_id, conflict } =
+                    &error
+                    && matches!(cli.format, OutputFormat::Json)
+                {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&conflict.claim_refusal(task_id))
+                            .expect("resource conflict serializes")
+                    );
+                }
+                return Err(error);
+            }
             Err(error) => return Err(error),
         };
         match cli.format {

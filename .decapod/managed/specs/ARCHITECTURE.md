@@ -88,6 +88,11 @@ each applicable job.
 
 ## Hosted Cloud lease fencing, crash-safe custody reconciliation, and proof-state client (#1809)
 
+The managed Cloud claim adapter converts an occupied `resource_check` into a
+typed Decapod refusal before constructing a mutation. The Cloud todo error
+boundary carries that refusal and the authorized blocker fields to the CLI.
+The Dactyl adapter continues to own responses from submitted mutations.
+
 - **Custody transport extensions (`src/decapod/core/cloud_proof.rs`)**:
   - Adds `DactylProofControlTransport::from_storage_context(&StorageContext)` and typed client RPCs `custody_renew`, `custody_handoff`, `custody_release`, and `check_shared_resources` targeting `propodus_proof_acceptance_v1` (writes) and `propodus_proof_acceptance_get_v1` (reads).
   - Expands `reconcile_operation_after_unknown` terminal/committed receipt recognition across `custody_bound`, `custody_current`, `custody_renewed`, `custody_handed_off`, `custody_released`, `custody_yielded`, and `custody_revoked`, keeping `heartbeat = true` pinned to `(expected_task_revision, expected_fencing_generation)` (`LEASE_HEARTBEAT_STALE` on mismatch).
@@ -2322,7 +2327,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `ce76c5c265ddf0365aa49af37cc961ec258b0c2372ff95e8968aaf5c32f1766d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

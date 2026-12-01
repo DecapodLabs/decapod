@@ -32,6 +32,8 @@ const ACCOUNT_REGISTER: &str = "/functions/v1/decapod-onboarding/account-registe
 const ACCOUNT: &str = "00000000-0000-0000-0000-000000000404";
 const PROJECT: &str = "workspace-reference/project-reference";
 const QUERY: &str = "/rest/v1/rpc/dactyl_query_v1";
+const RESOURCE_CHECK: &str = "/rest/v1/rpc/propodus_proof_acceptance_get_v1";
+const RESOURCE_WAITING_TASK: &str = "todo_resource_waiter";
 const FLOW: &str = "c09528a3-2921-4a90-ae55-398a215974a8";
 const CODE: &str = "synthetic-one-time-auth-code-secret";
 const ROTATED_ACCESS: &str = "synthetic-rotated-access-secret";
@@ -100,6 +102,7 @@ struct Service {
     lose_response: Option<&'static str>,
     complete_error: Option<&'static str>,
     read_error: Option<&'static str>,
+    resource_check_reply: Option<(u16, Value)>,
     slow_refresh: bool,
     account: String,
     account_status: &'static str,
@@ -149,7 +152,7 @@ impl Service {
         }
         if !matches!(
             request.path.as_str(),
-            COMPLETE | QUERY | ACCOUNT_STATUS | ACCOUNT_REGISTER
+            COMPLETE | QUERY | RESOURCE_CHECK | ACCOUNT_STATUS | ACCOUNT_REGISTER
         ) {
             assert!(!request.headers.contains_key("authorization"));
         }
@@ -315,7 +318,44 @@ impl Service {
                         json!({"code":code,"message":format!("private service detail {CODE} {}",managed::ACCESS)}),
                     ));
                 }
+                if request.body["request"]["params"] == json!([RESOURCE_WAITING_TASK]) {
+                    let row = json!({
+                        "repo_id": self.repository, "id": RESOURCE_WAITING_TASK, "hash": "waiter",
+                        "title": "Needs the reserved writer", "description": null, "status": "open",
+                        "assignee": null, "scope": "resource:writer", "dir_path": "",
+                        "priority": "medium", "category": "", "tags": "",
+                        "created_at": "2026-11-01T00:00:00Z", "updated_at": "2026-11-01T00:00:00Z",
+                        "version": 1
+                    });
+                    return Some((
+                        200,
+                        json!({
+                            "columns": row.as_object().unwrap().keys().collect::<Vec<_>>(),
+                            "rows": [row],
+                            "affected_rows": 0,
+                            "generated_keys": []
+                        }),
+                    ));
+                }
                 json!({"columns":[],"rows":[],"affected_rows":0,"generated_keys":[]})
+            }
+            RESOURCE_CHECK => {
+                assert_eq!(
+                    request.headers["authorization"],
+                    format!("Bearer {}", managed::ACCESS)
+                );
+                assert_eq!(
+                    request.body["request"],
+                    json!({
+                        "version": 1, "action": "resource_check", "project_id": self.repository,
+                        "resources": ["resource:writer"], "exclude_task_id": RESOURCE_WAITING_TASK
+                    })
+                );
+                return Some(
+                    self.resource_check_reply
+                        .clone()
+                        .expect("resource check reply"),
+                );
             }
             other => panic!("unexpected managed fixture route: {other}"),
         };
@@ -362,6 +402,7 @@ impl Fixture {
             lose_response: None,
             complete_error: None,
             read_error: None,
+            resource_check_reply: None,
             slow_refresh: false,
             account: ACCOUNT.into(),
             account_status: "registered",
@@ -775,6 +816,55 @@ fn cached_session_reuse_rechecks_access_without_repeating_signin() {
         assert_eq!(fixture.count(route), 0);
     }
     assert_eq!(fixture.count(QUERY), 2);
+    fixture.assert_no_fallback();
+}
+
+#[test]
+fn managed_claim_returns_typed_resource_occupancy_without_submitting_a_mutation() {
+    let fixture = Fixture::new("example/managed-proof");
+    fixture.proof();
+    fixture.seed(false);
+    fixture.service.lock().unwrap().resource_check_reply = Some((
+        200,
+        json!({
+            "occupied": true, "blocking_resource": "resource:writer",
+            "blocking_task_id": "todo_incumbent", "blocking_holder": "incumbent"
+        }),
+    ));
+    let args = [
+        "todo",
+        "claim",
+        "--id",
+        RESOURCE_WAITING_TASK,
+        "--format",
+        "json",
+    ];
+
+    let refused = fixture.run(&args);
+    failed(&refused, "SHARED_RESOURCE_OCCUPIED");
+    let diagnostic: Value = serde_json::from_slice(&refused.stdout).expect("claim JSON");
+    assert_eq!(diagnostic["status"], "conflict");
+    assert_eq!(diagnostic["code"], "shared_resource_occupied");
+    assert_eq!(diagnostic["conflict_class"], "shared_resource");
+    assert_eq!(diagnostic["task_id"], RESOURCE_WAITING_TASK);
+    assert_eq!(diagnostic["blocking"]["resource"], "resource:writer");
+    assert_eq!(diagnostic["blocking"]["task_id"], "todo_incumbent");
+    assert_eq!(diagnostic["blocking"]["holder"], "incumbent");
+    assert_eq!(diagnostic["resolution"], "wait_for_resource_custody");
+    assert_eq!(fixture.count(RESOURCE_CHECK), 1);
+
+    for (status, code, expected) in [
+        (403, "scope_denied", "CLOUD_ENTITLEMENT_DENIED"),
+        (400, "invalid_scope", "CLOUD_PROOF_INVALID"),
+        (503, "storage_unavailable", "CLOUD_CONTROL_UNAVAILABLE"),
+    ] {
+        fixture.service.lock().unwrap().resource_check_reply =
+            Some((status, json!({ "code": code })));
+        let denied = fixture.run(&args);
+        failed(&denied, expected);
+        assert!(!output(&denied).contains("SHARED_RESOURCE_OCCUPIED"));
+    }
+    assert_eq!(fixture.count("/rest/v1/rpc/dactyl_batch_v1"), 0);
     fixture.assert_no_fallback();
 }
 

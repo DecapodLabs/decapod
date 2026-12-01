@@ -195,6 +195,11 @@ The cooperative adapter accepts bounded regular files and delegates fixed operat
 
 ## Device key custody, container signing isolation, and fail-closed cloud boundaries (#1778, #1066, #1590, #1809, #1808)
 
+Hosted resource-claim refusal details come from the current authenticated,
+repository-scoped occupancy read. The diagnostic carries the resource,
+blocking task, holder and available expiry. The refused command submits no
+claim mutation and acquires no custody.
+
 - **Key custody outside repositories**: `DeviceKeyStore` rejects any key path
   that resolves inside the repository checkout (including through non-existent
   path tails on macOS `/var` -> `/private/var`), rejects symlinks, enforces
@@ -1642,7 +1647,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `ce76c5c265ddf0365aa49af37cc961ec258b0c2372ff95e8968aaf5c32f1766d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

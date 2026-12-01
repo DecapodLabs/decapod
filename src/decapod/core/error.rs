@@ -371,6 +371,11 @@ pub enum DecapodError {
     CloudAuth(CloudAuthDiagnostic),
     /// Non-secret cloud mutation outcome and exact retry identity.
     CloudTodo(crate::core::cloud_todo_operation::Diagnostic),
+    /// The authorized cloud preflight observed an incumbent resource holder.
+    CloudSharedResourceOccupied {
+        task_id: String,
+        conflict: crate::core::cloud_proof::ResourceConflict,
+    },
 }
 
 impl fmt::Display for DecapodError {
@@ -414,6 +419,11 @@ impl fmt::Display for DecapodError {
             Self::ContextPackError(s) => write!(f, "Context pack error: {s}"),
             Self::SessionError(s) => write!(f, "Session error: {s}"),
             Self::CloudTodo(diagnostic) => write!(f, "{diagnostic}"),
+            Self::CloudSharedResourceOccupied { task_id, conflict } => write!(
+                f,
+                "SHARED_RESOURCE_OCCUPIED: task {task_id:?} requires resource {:?}, held by hosted task {:?} (holder {:?})",
+                conflict.resource, conflict.task_id, conflict.holder
+            ),
             Self::CloudAuth(diagnostic) => {
                 write!(
                     f,

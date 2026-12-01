@@ -689,6 +689,19 @@ pub struct ResourceConflict {
     pub expires_at: Option<String>,
 }
 
+impl ResourceConflict {
+    pub(crate) fn claim_refusal(&self, task_id: &str) -> JsonValue {
+        json!({
+            "status": "conflict",
+            "code": "shared_resource_occupied",
+            "conflict_class": "shared_resource",
+            "task_id": task_id,
+            "blocking": self,
+            "resolution": "wait_for_resource_custody",
+        })
+    }
+}
+
 /// Renew or heartbeat an existing active Cloud custody lease using
 /// server-authoritative time while preserving legitimate same-authority fences.
 pub fn custody_renew<T: ProofControlTransport>(

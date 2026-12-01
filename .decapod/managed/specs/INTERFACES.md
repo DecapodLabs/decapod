@@ -104,6 +104,11 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 
 ## `#1809` Hosted Cloud lease fencing & candidate proof CLI/RPC contracts (`src/decapod/core/cloud_proof.rs`, `cloud_workspace.rs`, `dactyl_todo.rs`, `todo.rs`, `cli.rs`)
 
+For an occupied resource found in preflight, `decapod todo claim --format json`
+exits unsuccessfully with `status=conflict`, `code=shared_resource_occupied`,
+the requested task ID, and the service's blocker details. The diagnostic
+identifies waiting for resource custody as the resolution.
+
 - **Cloud `todo` lease flags & parity matrix (`src/decapod/core/todo.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/cloud_parity_matrix.rs`)**:
   - `decapod todo add` / `claim` / `renew` / `heartbeat` / `release` / `yield` / `handoff`: rejects `--mode shared` (`CLOUD_CLAIM_MODE_UNSUPPORTED`), out-of-range `--lease-seconds` (`CLOUD_LEASE_TTL_INVALID`, `60..=86400`), and empty `resource:` `--scope` (`CLOUD_RESOURCE_SCOPE_INVALID`); forwards valid `mode`, `lease_ttl_seconds`, and `intent_anchor` into `DactylTodoStore::claim_task_with_options_blocking` and `check_shared_resources` (`SHARED_RESOURCE_OCCUPIED` on active cross-task conflict).
   - `cloud_parity_matrix::build_parity_matrix`: classifies `todo.lease.lifecycle` under `supported_logical_operations` and keeps `todo.claim.shared` in `unsupported_cloud_operations` (`never_falls_back_to_sqlite: true`).
@@ -2880,7 +2885,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `ce76c5c265ddf0365aa49af37cc961ec258b0c2372ff95e8968aaf5c32f1766d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

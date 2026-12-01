@@ -432,8 +432,7 @@ impl DactylTodoStore {
                 let (transport, routed) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_storage_context(
                         &self.context,
-                    )
-                    .map_err(|err| anyhow!("{err}"))?;
+                    )?;
                 let resources: Vec<String> = existing
                     .scope
                     .split([',', '|'])
@@ -448,15 +447,14 @@ impl DactylTodoStore {
                         resources,
                         exclude_task_id: Some(id.to_string()),
                     },
-                )
-                .map_err(|err| anyhow!("{err}"))?
-                {
-                    return Err(anyhow!(
-                        "SHARED_RESOURCE_OCCUPIED: task '{id}' requires shared resource '{}', which is exclusively reserved by active hosted task '{}' (holder '{}')",
-                        conflict.resource,
-                        conflict.task_id,
-                        conflict.holder
-                    ));
+                )? {
+                    return Err(
+                        crate::core::error::DecapodError::CloudSharedResourceOccupied {
+                            task_id: id.to_owned(),
+                            conflict,
+                        }
+                        .into(),
+                    );
                 }
             }
         }
