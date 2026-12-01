@@ -1280,6 +1280,11 @@
       "id": "merge-2060-spec-manifest",
       "summary": "Refresh manifest after integrating accepted claim guidance",
       "input_digest": "sha256:44f59fa98c3a2af42beffdf4ec38cc9cfae1049ce036517dbdb30c60efa94b80"
+    },
+    {
+      "id": "integrate-2066",
+      "summary": "Reconcile the accepted shard and historical completion fixes",
+      "input_digest": "sha256:af2db1a0393d7fe49254d9d70bfab0af5221ade9b1fb5e36748d55dba56cd632"
     }
   ],
   "intents": {
@@ -1322,25 +1327,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified the merge integrates accepted local TODO claim handling without changing the remote validation dispatcher or provider selection.",
-          "reviewed_code_fingerprint": "1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80",
-          "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
+          "reason": "Reviewed configured-provider diagnostics alongside the accepted GitHub shard and historical completion changes.",
+          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
+          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved the accepted local claim recovery contract and the candidate provider label contract. The two behaviors use independent paths.",
-          "reviewed_code_fingerprint": "1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80",
-          "spec_material_hash": "f7ad6dbb5ba4c44eca6f5466d857b9b332eb12073d9cdf650456a442d1af7601"
+          "reason": "Reviewed configured-provider diagnostics alongside the accepted GitHub shard and historical completion changes.",
+          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
+          "spec_material_hash": "87f2717119d83a33c834a22785288c342d74a7df83599f6fb6fa55c9d59d23a2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The provider label and dispatch test preserve the accepted proof gate. The incoming claim response preserves existing ownership enforcement.",
-          "reviewed_code_fingerprint": "1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80",
-          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+          "reason": "Validation dispatch and admission remain enforced by current policy. This issue changes diagnostic provider identity.",
+          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
       "state": "APPROVED",
@@ -1351,7 +1356,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796118179Z"
+      "updated_at": "1796131618Z"
     },
     "trajectory": {
       "active_boundaries": [

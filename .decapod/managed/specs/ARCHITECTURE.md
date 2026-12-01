@@ -1,3 +1,20 @@
+## Historical task completion grants (#2065)
+
+The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
+canonical validation record to the grant evaluator. In `validate_task_custody`,
+only `todo.done` can use that record to satisfy time-only expiry when the task,
+owner, and lease generation still match. The completion transaction rechecks
+the task contract, dependencies, canonical proof, and integration witness.
+
+## GitHub proof shard identity under selective execution (#2063)
+
+The GitHub source importer in
+`src/decapod/core/validation_runtime/snapshot/source_import.rs` derives each core
+and CLI shard denominator from the distinct shard keys in the full reviewed
+source catalog. The catalog supplies applicable obligations and proven exclusions.
+The importer authenticates the uniquely named job and its custody upload for
+each applicable job.
+
 ## Zero-Em-Dash & `no-ai-slop` mdBook Editorial Cleanup (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Book title, theme cache token & prose rewrite (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/custom.css`, `docs/book/src/**/*.md`)**: Removes every em-dash (`—`) across raw Markdown/TOML/CSS and rendered mdBook HTML + `llms.txt`, rewrites `index.md` hero H1 (`METACOGNITION FOR CODING AGENTS.`) and prose banned words (`harness`/`harnesses`/`elevate`) without altering literal `decapod integration harness` CLI invocations or `decapod://harness/matrix` resource contracts, bumps `?v=20261128-noslop`, and keeps `src/` and `assets/tools/docs_seo.py` untouched.
@@ -2305,7 +2322,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80`
+- Repository signal fingerprint: `1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

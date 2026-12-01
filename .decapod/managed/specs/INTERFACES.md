@@ -5,6 +5,20 @@ provider, GitHub Actions or Buildkite. A passing proof message identifies the
 provider only after the accepted readiness policy and execution evidence pass.
 An early refusal still reports its blocker and exits unsuccessfully.
 
+## Exact-commit TODO completion after lease expiry (#2065)
+
+Use `decapod todo done --id <task> --validated --commit <candidate>` for
+accepted previously validated source. A still-matching original owner can
+complete after time-only expiry. The live completion path continues to apply
+its current lease requirements.
+
+## Selective GitHub Actions job names (#2063)
+
+The proof controller expects the reviewed GitHub job name even when the matrix
+contains inapplicable rows. The sole required `core-1` row in a three-row catalog
+matches `Tests (core 1/3)`. A missing or ambiguous required job reports the exact
+expected name in `SOURCE_EXECUTION_CUSTODY_BLOCKED`.
+
 ## Local exclusive TODO claim recovery (#2048)
 
 A denied exclusive `decapod todo claim` against an already owned local task returns
@@ -2873,7 +2887,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80`
+- Repository signal fingerprint: `1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
