@@ -1100,6 +1100,11 @@
       "id": "atomic-task-lineage-9",
       "summary": "docs(specs): record rollback and replay regression evidence",
       "input_digest": "sha256:b700036e3773366eb4125afffac4aa4bb3ec398ddd41653b5e7e6807a5a9e5c5"
+    },
+    {
+      "id": "atomic-task-lineage-projection-0",
+      "summary": "chore(specs): refresh .manifest.json for task commitment lineage",
+      "input_digest": "sha256:2489bb5fa232a99f69a93f1de76374d7876f76813666297a55b322d733abdc57"
     }
   ],
   "intents": {
@@ -1139,6 +1144,29 @@
         "Interruption after task insertion rolls back all canonical effects. Replaying a confirmed task creation finds one commitment. Recovery only fills matching canonical lineage and remains idempotent."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the shared task and commitment transaction boundary.",
+          "reviewed_code_fingerprint": "810c0b5cf8cb144c87fec0f29db765fd050dcd756ab5e5cf95061a7664833ba1",
+          "spec_material_hash": "148d2535d6d145526be849316af2dc9e70922eadb6cd393125a9be4b040980ba"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Defines same-request recovery and supported activation.",
+          "reviewed_code_fingerprint": "810c0b5cf8cb144c87fec0f29db765fd050dcd756ab5e5cf95061a7664833ba1",
+          "spec_material_hash": "d9bc40073c61e6600fbc6fc3b2d27704cc0b868605d46b6f16567daf46e5dc76"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves ordinary federation trust and canonical creation provenance.",
+          "reviewed_code_fingerprint": "810c0b5cf8cb144c87fec0f29db765fd050dcd756ab5e5cf95061a7664833ba1",
+          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Atomic task commitment lineage",
@@ -1147,7 +1175,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796148421Z"
+      "updated_at": "1796149611Z"
     },
     "trajectory": {
       "active_boundaries": [
