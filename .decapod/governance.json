@@ -1145,6 +1145,11 @@
       "id": "v01712-SECURITY",
       "summary": "Refresh SECURITY for accepted v0.171.2",
       "input_digest": "sha256:e460fe344a11c261f6b0e756f5aa2ffd8bfc209699cbc32cef931e2295473ca1"
+    },
+    {
+      "id": "v01712-SEMANTICS",
+      "summary": "Refresh SEMANTICS for accepted v0.171.2",
+      "input_digest": "sha256:57fab8168dc6f64fa1382b455afb9af9651fff1494742ed51e636851aba2572f"
     }
   ],
   "intents": {
