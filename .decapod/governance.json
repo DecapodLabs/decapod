@@ -1047,9 +1047,9 @@
   },
   "claims": {
     "bounded-github-artifact-transport": {
-      "statement": "A typed temporary artifact read failure retries the same authorized ZIP once and keeps failed integrity and access gates closed.",
-      "falsifier": "The retry can change the artifact ID, exceed the original bound, retry an access denial, or turn a mismatched digest into passing proof.",
-      "status": "open",
+      "statement": "Temporary typed GitHub ZIP transport failure retries the identical authorized read under its original budget. Denial, mismatch and persistent failure still stop proof.",
+      "falsifier": "A retry changes the artifact, extends the deadline, retries denial, or admits stale or tampered bytes.",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/snapshot_provider/github_artifacts.rs"
       ]
@@ -1174,6 +1174,14 @@
       "input_digest": "sha256:2ede9e30fd9dacac41c4e31c65428345777627a944c48eff368956a9589d50f3",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
+    },
+    {
+      "id": "2076-zip-transport-proof",
+      "summary": "Record exact bounded artifact transport verification",
+      "input_digest": "sha256:dacb1bd2b65289a93980bca06edef9272ea484a02dc3c48e42687d747050911c",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/github_artifacts.rs"
       ]
     }
   ],
@@ -1416,9 +1424,19 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f7fa7dff1efb03ddecf1bda3d29e1dedb86fa9b754b50b821a87e57147a13061",
-      "checks": [],
-      "current_phase": "execution",
+      "artifact_hash": "sha256:46c0a8ab9a39b3353f2842ee654447470ecc01883342ef067dc67fe247ac8d01",
+      "checks": [
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "github-artifact-unit-tests",
+          "status": "passed"
+        }
+      ],
+      "completion_claim": "Twelve provider artifact tests passed. A temporary read retries the same exact artifact, persistent timeout stays bounded, CLI denial and cancellation retain distinct errors, and malformed digests still fail. Raw archives need live provider metadata and the current attempt. Hosted validation remains pending.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1439,10 +1457,17 @@
             "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8S7SEEAZWM9Y7V43VQYHN5X",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S7SEEAZWM9Y7V43VQYHN5X": {
@@ -1466,6 +1491,24 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/snapshot_provider/github_artifacts.rs"
+                ],
+                "proof_refs": [
+                  "github-artifact-unit-tests",
+                  "cargo-fmt"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1474,7 +1517,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
+        "https://github.com/DecapodLabs/decapod/issues/2076",
+        "src/decapod/core/snapshot_provider/github_artifacts.rs"
       ],
       "inspected_files": [
         "src/decapod/core/snapshot_provider/github_artifacts.rs",
@@ -1484,7 +1528,8 @@
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
-        "exact-transport-fixtures"
+        "exact-transport-fixtures",
+        "independently-released-controller"
       ],
       "repo_scope": [
         ".decapod/",
