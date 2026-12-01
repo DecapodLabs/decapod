@@ -189,9 +189,11 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 ## CI recovery workflow digest (#2064, #2071)
 
 `is_reviewed_workflow_digest` recognizes the future workflow digest only
-for `.github/workflows/ci.yml`. It recognizes the report-only docs digest
-only for `.github/workflows/docs_autosync.yml` (#2073). Unknown workflow bytes still produce
-`CONTROLLER_CONTRACT_UNSUPPORTED`. The future workflow keeps the check names
+for `.github/workflows/ci.yml`. It recognizes the report-only docs digest for
+`.github/workflows/docs_autosync.yml` (#2073) and the mdBook download digest for
+`.github/workflows/docs.yml` (#2079). The release refresh digest applies to
+`.github/workflows/constitution-sync.yml` (#2080). Unknown workflow bytes still produce
+`CONTROLLER_CONTRACT_UNSUPPORTED`. The CI workflow keeps the check names
 and carries the attempt in integration bootstrap, archive, verifier and
 receipt artifact names. Both producer and consumer use the same names.
 

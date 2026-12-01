@@ -1340,6 +1340,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-spec-INTERFACES",
+      "summary": "Specify INTERFACES.md for the reviewed workflow transitions",
+      "input_digest": "sha256:fa3359bd14025dd27d6ce64d1f8763fd24f35169b475df51287bd4a038b33004",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
