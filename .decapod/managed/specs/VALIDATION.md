@@ -388,15 +388,17 @@ and post-creation rejection. Additional quarantine tests cover lost replies,
 permission denial and unrelated PR protection. These fixtures do not establish
 real GitHub publication. The separately documented disposable-repository
 acceptance records actual CLI/forge evidence and its limitations.
-The existing always-selected `supabase-consumer` recipe owns these library
-tests, including test-only changes; `tests/source_ci_profile_policy.rs` protects
-that full-suite obligation without changing the accepted executor. GitHub
-ruleset 12701816 requires Buildkite's
-`CI / test (target="core") (push)` from App 805657 and strict target freshness;
-`CI / supabase-consumer (push)` from the same App is also required: its actual
-`cargo test --lib` recipe owns the library-unit publication regressions. The
-core integration recipe alone does not execute those unit tests. The existing
-OrganizationAdmin bypass remains a separate explicit authority.
+The always-selected `supabase-consumer` recipe runs this library suite, including
+test-only changes. `tests/source_ci_profile_policy.rs` protects that coverage.
+The consumer job's `cargo test --lib` invocation
+executes the library-unit publication regressions. The core integration job
+executes its own integration targets.
+
+On December 1, 2026, the active `master` ruleset required the GitHub Actions
+checks `Tests (core)` and `Supabase consumer (offline fixtures)` from integration
+15368 with strict target freshness. It also required an approving review and
+restricted updates to `master`. The OrganizationAdmin bypass is configured
+separately. [GitHub ruleset 12701816](https://github.com/DecapodLabs/decapod/rules/12701816)
 
 ## Real recovery fixture prerequisites (#1696)
 
