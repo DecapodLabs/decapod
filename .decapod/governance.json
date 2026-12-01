@@ -1095,6 +1095,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ]
+    },
+    {
+      "id": "workspace-disk-INTENT.md",
+      "summary": "Record INTENT.md for worktree disk headroom",
+      "input_digest": "sha256:73ffbc7b0ed647f1c77ebd0c259085f295f8275cf64ae0a369ec833c527f5d92"
     }
   ],
   "intents": {
@@ -1302,6 +1307,29 @@
         "An impossible accepted floor cleanly denies a new worktree and branch despite an uncommitted policy edit. Restoring adequate headroom allows creation and existing registered worktrees remain reusable."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Checked the committed floor, filesystem measurement, and scope of linked workspace admission.",
+          "reviewed_code_fingerprint": "be8047a3715a4714e93c490452fd4fcb18d7b9aa46113b9d1b45be592b4342f1",
+          "spec_material_hash": "c71d690ad1a15e2cd4ea068cd9525a46f3770e61a89196dbf9e06b4f7a2d7bcb"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Checked the committed floor, filesystem measurement, and scope of linked workspace admission.",
+          "reviewed_code_fingerprint": "be8047a3715a4714e93c490452fd4fcb18d7b9aa46113b9d1b45be592b4342f1",
+          "spec_material_hash": "f25a35dafdc0a5b5b8ab7c2c4fd94013a98a26369a50ad6c45a752352f16abb6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Checked the committed floor, filesystem measurement, and scope of linked workspace admission.",
+          "reviewed_code_fingerprint": "be8047a3715a4714e93c490452fd4fcb18d7b9aa46113b9d1b45be592b4342f1",
+          "spec_material_hash": "79c2325191fae1be1c4ace3644e718dbbd897a900a9d6d1ca2660cedec782af1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Check the configured local filesystem floor before creating worktrees",
@@ -1310,7 +1338,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796128429Z"
+      "updated_at": "1796128666Z"
     },
     "trajectory": {
       "active_boundaries": [
