@@ -1112,6 +1112,11 @@
       "id": "exact-pr-review-repair-INTENT",
       "summary": "Attest INTENT.md after PR review freshness repair",
       "input_digest": "sha256:767c88538c26322333acd12ed74cd9e1a5ac1bdd6fac08d7b6c9786eb57d2da3"
+    },
+    {
+      "id": "exact-pr-review-repair-ARCHITECTURE",
+      "summary": "Attest ARCHITECTURE.md after PR review freshness repair",
+      "input_digest": "sha256:8b303bcfebc909e526c390371b6ca711139bfb28f82adf0e4c131c76f5c19328"
     }
   ],
   "intents": {
