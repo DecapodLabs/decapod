@@ -1087,6 +1087,11 @@
       "id": "dependency-retry-README",
       "summary": "Refresh README.md for dependency retry admission",
       "input_digest": "sha256:2bd8ae8cbf70cacc9fdf9a494e84f1c3b7ef4c88fd50a320480c56b4568d0c68"
+    },
+    {
+      "id": "dependency-retry-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md for dependency retry admission",
+      "input_digest": "sha256:394ad395847752aca42189cb334f83c7b3cd8e99d505095e27e4c6e3f5848ee9"
     }
   ],
   "intents": {
