@@ -1084,6 +1084,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-architecture",
+      "summary": "Describe reuse of the verified PR readback",
+      "input_digest": "sha256:1d5b69a11cf26f9d865a7d924793d418444229a338a65b9f7a57b57dc2542132",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
