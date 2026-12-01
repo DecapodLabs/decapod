@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-README.md",
+      "summary": "Attest README.md for the GitHub retry workflow",
+      "input_digest": "sha256:0933082e2d0e9d58386efa0454331d913049a019757b822dfd5840ca869dbc1c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
