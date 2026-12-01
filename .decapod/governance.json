@@ -1150,6 +1150,11 @@
       "id": "v01712-SEMANTICS",
       "summary": "Refresh SEMANTICS for accepted v0.171.2",
       "input_digest": "sha256:57fab8168dc6f64fa1382b455afb9af9651fff1494742ed51e636851aba2572f"
+    },
+    {
+      "id": "v01712-VALIDATION",
+      "summary": "Refresh VALIDATION for accepted v0.171.2",
+      "input_digest": "sha256:31f5b423b54e8bca3d6685f682f96c153f02e88b51838d46ea85da4e29433900"
     }
   ],
   "intents": {
