@@ -1274,6 +1274,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-.manifest.json",
+      "summary": "Attest .manifest.json for the reviewed docs workflow digest",
+      "input_digest": "sha256:af018e9d5ca23bc40b5a39b62c49e50e1ea39f1a5b08b4a36c61e5f1c4d9d566",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
