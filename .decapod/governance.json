@@ -1132,6 +1132,11 @@
       "id": "exact-pr-review-repair-OPERATIONS",
       "summary": "Attest OPERATIONS.md after PR review freshness repair",
       "input_digest": "sha256:55de8463945443ab55e180923a5fccd3ca143ecc1b65bbfdbb8bfd69f7e0ebe3"
+    },
+    {
+      "id": "exact-pr-review-repair-README",
+      "summary": "Attest README.md after PR review freshness repair",
+      "input_digest": "sha256:dddb07e48cbc3128986188381fb2a4685ea03df868316ba2c485eabd7b07fa2e"
     }
   ],
   "intents": {
