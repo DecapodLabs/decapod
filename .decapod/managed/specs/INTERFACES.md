@@ -2888,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5665939f7a4ce57fb9d8eadc820a1f6455fdfe6fc4306ab33bf90d1425b6d022`
+- Repository signal fingerprint: `f428e5da914b55a22095adb48b2866df6ce9516b0034c68c5fae5da313504847`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2960,6 +2960,12 @@ The managed human session supplies the verified identity to the contributor acce
 `known_unknowns` and in text output when the approved original is corroborated
 by the matching unamended instruction lineage. A request to change the goal
 uses the existing governed intent reconciliation flow.
+
+## Descriptive managed branch topics (#2075)
+
+A branch such as `agent/worker/docs_01m8s3txnqf6zbsw-docs-autosync-recovery`
+identifies `docs_01m8s3txnqf6zbsw`. A subsequent explicit or generated task ID
+still participates in the existing task-binding checks.
 
 ## Task scope during an upstream merge
 

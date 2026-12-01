@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1115,6 +1120,11 @@
       "id": "issue-2083-warning-macos-capacity",
       "summary": "Record canceled macOS acquisition and prepare a fresh exact attempt",
       "input_digest": "sha256:871aad7e13458c34c93265be681128cabf2d0d6ce3317b0dd9e6e649c1dcb803"
+    },
+    {
+      "id": "issue-2083-warning-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:1e1f41aebc6f43311538c38ff575138eee9d15329109fef2e0754f13368a6d88"
     }
   ],
   "intents": {
