@@ -4068,14 +4068,15 @@ fn prune_workspaces_report_with_process_dir(
         });
     }
 
-    // 2) Get all tasks from todo database (skip SQLite entirely under Cloud backend)
+    // 2) Load local custody only for Local repositories. Cloud custody requires
+    // an authoritative retirement decision before host cleanup can proceed.
+    let cloud_project = crate::core::cloud_workspace::is_cloud_project(&main_repo);
     let store_root = main_repo.join(".decapod").join("data");
-    let tasks =
-        if !crate::core::cloud_workspace::is_cloud_project(&main_repo) && store_root.exists() {
-            todo::list_tasks(&store_root, None, None, None, None, None)?
-        } else {
-            vec![]
-        };
+    let tasks = if !cloud_project && store_root.exists() {
+        todo::list_tasks(&store_root, None, None, None, None, None)?
+    } else {
+        vec![]
+    };
 
     let mut pruned = Vec::new();
     let mut skipped = Vec::new();
@@ -4097,6 +4098,15 @@ fn prune_workspaces_report_with_process_dir(
                 path: persisted_path.clone(),
                 reason: "current_workspace".to_string(),
                 detail: "workspace contains the current process; rerun prune from the host checkout after leaving this workspace so Git can release the branch".to_string(),
+            });
+            continue;
+        }
+
+        if cloud_project {
+            skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "cloud_custody_unverified".into(),
+                detail: "Cloud custody retirement is unverified. Workspace preserved.".into(),
             });
             continue;
         }
