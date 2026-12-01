@@ -1109,6 +1109,11 @@
       "id": "historical-completion-README",
       "summary": "Record README for historical completion",
       "input_digest": "sha256:287fe4d97ec3e84a0dfce9a3b748404dc71b58c7b778ec205ee31c7c06fa952b"
+    },
+    {
+      "id": "historical-completion-SEMANTICS",
+      "summary": "Record SEMANTICS for historical completion",
+      "input_digest": "sha256:b0ca6c86f317c51df37de4bc7a171a8a6cc0055d484a47143a846d2e0b543e57"
     }
   ],
   "intents": {
