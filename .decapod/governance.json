@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-workflow-report",
+      "summary": "Run scheduled docs checks with read-only repository access",
+      "input_digest": "sha256:cdbc10b28cc023efd39e01276182dc438f3e15c537d5d1fd5564af9de72dbf33",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
