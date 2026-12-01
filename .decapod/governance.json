@@ -1095,6 +1095,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-9",
       "summary": "Attest SEMANTICS.md for Local knowledge filtering",
       "input_digest": "sha256:70eada61af728400522527212bed34dc647da358c15a0c9e89a28122d211f018"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-10",
+      "summary": "Attest VALIDATION.md for Local knowledge filtering",
+      "input_digest": "sha256:8c662376b4def14a16eab83fb79bbab0330d49f68fb472d96592ef5ec814c691"
     }
   ],
   "intents": {
