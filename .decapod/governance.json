@@ -1167,6 +1167,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "2053-integrate-2061",
+      "summary": "Reconcile selected intent decision proof with the accepted provider changes",
+      "input_digest": "sha256:1723d745bcdbc6d3e982f33a9f1f95802316416ea314a5dfeb64b0751e0adb37",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2061"
+      ]
     }
   ],
   "intents": {

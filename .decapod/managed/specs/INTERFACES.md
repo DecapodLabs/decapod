@@ -1,3 +1,10 @@
+## Remote validation provider text (#2058)
+
+The text output of `decapod validate` names the configured remote preflight
+provider, GitHub Actions or Buildkite. A passing proof message identifies the
+provider only after the accepted readiness policy and execution evidence pass.
+An early refusal still reports its blocker and exits unsuccessfully.
+
 ## Exact-commit TODO completion after lease expiry (#2065)
 
 Use `decapod todo done --id <task> --validated --commit <candidate>` for
@@ -2884,7 +2891,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fd614cec75520f2cfdc8984e4c28f7427472fcbfe6a9734d4f7452469b7b0284`
+- Repository signal fingerprint: `f239cd92ec82b63055f6dbc4b1637d71aba3273556854e73122da9be817c5f51`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
