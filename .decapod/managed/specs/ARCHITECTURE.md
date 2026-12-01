@@ -2395,6 +2395,13 @@ the current instruction readiness passes, and the recorded original agrees
 with the unamended lineage at its reported instruction revision. The existing
 professional duty and delivery endpoint derivation consumes that composition.
 
+## Managed branch task binding (#2075)
+
+`workspace::extract_task_ids_from_branch` recognizes a leading generated task
+ID in a managed topic. The parser keeps subsequent explicit underscore IDs and
+generated IDs visible to existing custody checks. Legacy branch parsing still
+uses the existing extraction rules.
+
 ## Task scope during an upstream merge
 
 `collect_candidate_changed_files` reads the staged merge from Git. It checks prior committed changes from the common ancestor and uses the accepted target for the prospective index and working-tree differences.

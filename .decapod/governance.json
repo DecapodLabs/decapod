@@ -1195,6 +1195,11 @@
       "id": "atomic-task-lineage-clippy-projection-8",
       "summary": "chore(specs): refresh VALIDATION.md after task lineage lint correction",
       "input_digest": "sha256:56ec9d911eda556fee5438cb883baef4b7c8b6ea4c1bb899452aa810f1ea0083"
+    },
+    {
+      "id": "atomic-task-lineage-accepted-target-sync",
+      "summary": "Integrate accepted managed-branch topic handling and retain task lineage proof",
+      "input_digest": "sha256:94e46c0b3deac807587be16ca6d2831cea265746a0d144f604f558513295f47d"
     }
   ],
   "intents": {
@@ -1271,8 +1276,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8cca2d2ffcf41ffd3d77f1cf523e8ecea75eb3e7f7c1319e0620567bd60c4f73",
+      "artifact_hash": "sha256:a281fb240e7c5ce388b7346ea4fcff5c7b44f68785ac0ff6c6aae8af2f9a0de5",
       "checks": [
+        {
+          "name": "accepted_source_reconciliation",
+          "status": "passed"
+        },
         {
           "name": "atomic_commitment_failure_injection",
           "status": "passed"
@@ -1332,10 +1341,17 @@
             "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3": {
@@ -1408,6 +1424,21 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Integrated the accepted managed-branch topic fix. The merged graph contains both histories. The living specs retain both task topic and atomic commitment semantics. The previous native snapshot was stale when the accepted target advanced."
+                ],
+                "proof_refs": [
+                  "accepted_source_reconciliation"
+                ],
+                "scope": [
+                  "task-lineage-atomic"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1417,6 +1448,7 @@
       "destination": "pull request",
       "evidence": [
         "A disposable SQLite fixture denied the commitment write after staging the task and canonical creation event. Both rolled back. Successful creation retained the valid boundary title. Recovery distinguished a projection gap from a missing canonical commitment and settled two executions to one derived commitment event.",
+        "Integrated the accepted managed-branch topic fix. The merged graph contains both histories. The living specs retain both task topic and atomic commitment semantics. The previous native snapshot was stale when the accepted target advanced.",
         "The GitHub standalone validator measured stale tracked source fingerprints after the Clippy source correction. Supported local specs refresh produced the same efb04749 candidate fingerprint and the affected generated file set.",
         "The accepted GitHub executor reported one needless borrow at the new task commitment call. The follow-up removes the unnecessary borrow and keeps the same dereferenced argument and transaction behavior."
       ],

@@ -1678,3 +1678,8 @@ An agent can incorporate the accepted upstream branch during an owned task while
 ## Task creation and provenance continuity
 
 Decapod commits a local task and its original commitment together. Recovery establishes a missing commitment from durable source evidence while preserving the actual task history.
+
+## Managed branch topics (#2075)
+
+A task can keep its canonical branch subject while using an ordinary
+hyphenated topic. Readiness still verifies the actual task and custody.
