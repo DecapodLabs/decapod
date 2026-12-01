@@ -1091,6 +1091,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "2079-docs-projection-.manifest.json",
+      "summary": "Attest .manifest.json for the mdBook installer",
+      "input_digest": "sha256:28a6d2b02163a13f4b66fd15d12deda786a6e8c522331ef43796b06c6189141e",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
@@ -1132,6 +1140,29 @@
         "Run actionlint, exercise exact shell with authentic and rejected archives and transient and persistent responses, and obtain independent hosted proof after controller review"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified the pinned mdBook acquisition step, digest, retries and failure reporting against the current workflow",
+          "reviewed_code_fingerprint": "cb366de8b3ccafaaf402bdc61a4f29657b9c3952f24160a8a08aa595bc085325",
+          "spec_material_hash": "3bbd420b7de7318665bb072e50ae02fa62d81a148da03bb67de6700e3a564298"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified the pinned mdBook acquisition step, digest, retries and failure reporting against the current workflow",
+          "reviewed_code_fingerprint": "cb366de8b3ccafaaf402bdc61a4f29657b9c3952f24160a8a08aa595bc085325",
+          "spec_material_hash": "9ff9995421a6a8420d56ad73b47b27b3bf98bf4f270e24ec5c5b7ec8e751715a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The Pages GitHub Actions trust boundary and permissions are preserved by the exact changed workflow",
+          "reviewed_code_fingerprint": "cb366de8b3ccafaaf402bdc61a4f29657b9c3952f24160a8a08aa595bc085325",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Verify and retry the pinned Deploy Docs mdBook archive",
@@ -1140,7 +1171,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796145493Z"
+      "updated_at": "1796146202Z"
     },
     "trajectory": {
       "active_boundaries": [
