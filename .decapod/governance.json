@@ -1164,6 +1164,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-.manifest.json",
+      "summary": "Attest .manifest.json for verified draft feedback",
+      "input_digest": "sha256:5c52d7e050cc3d3c3a6de0b4a2e7371e7d76577b358ddc3320b10af9a968db83",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
