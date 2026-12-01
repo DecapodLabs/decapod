@@ -1057,6 +1057,11 @@
       "id": "exact-review-diagnostic",
       "summary": "Report exact independent GitHub review in workspace diagnosis",
       "input_digest": "sha256:5a86bb580302ee1cf0c2569955ae20bf7f3ac1fd28667773cea54b76b98952ef"
+    },
+    {
+      "id": "exact-pr-review-spec-INTENT",
+      "summary": "Refresh INTENT.md for exact PR review diagnostics",
+      "input_digest": "sha256:59621178343d0bfc971c071d23fc72f02d9b3139500f4fa0dc9f4103920e60bb"
     }
   ],
   "intents": {
@@ -1159,6 +1164,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed matching PR review observations, current-state fences and the existing read-only policy boundary.",
+          "reviewed_code_fingerprint": "05e6c737ddecada4d0a6b52af666818356d850ab62df15cf270eb61d4be82a4b",
+          "spec_material_hash": "8b7d432746c25218c8bc744f2b351cd3e8af553eb05f2be6e2ba3bc6bde2489e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed matching PR review observations, current-state fences and the existing read-only policy boundary.",
+          "reviewed_code_fingerprint": "05e6c737ddecada4d0a6b52af666818356d850ab62df15cf270eb61d4be82a4b",
+          "spec_material_hash": "39b2611d92e7462173aa007e767cc8c8cbc9072d8b9e3d1aabd1b526cc6334af"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed matching PR review observations, current-state fences and the existing read-only policy boundary.",
+          "reviewed_code_fingerprint": "05e6c737ddecada4d0a6b52af666818356d850ab62df15cf270eb61d4be82a4b",
+          "spec_material_hash": "6b5dfc23e66064329b3f7d9feb5f7a37a71e1d8dbb69e5bd8bf9c9277228d599"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Expose exact independent PR review in workspace diagnostics",
@@ -1167,7 +1195,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796136939Z"
+      "updated_at": "1796137155Z"
     },
     "trajectory": {
       "active_boundaries": [
