@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-zip-transport-3",
+      "summary": "Record bounded GitHub artifact recovery intent",
+      "input_digest": "sha256:6bd2cde7b58cd36d9497202bf497673160e00accf0ec73b4561433edb43558b5",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {

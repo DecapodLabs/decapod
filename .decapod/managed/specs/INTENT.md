@@ -1674,3 +1674,9 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Recover temporary GitHub artifact reads (#2076)
+
+A transient read failure during source-proof collection can retry the exact
+artifact within the original budget. The workflow attempt and proof remain
+bound to the same candidate.
