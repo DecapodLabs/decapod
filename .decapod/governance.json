@@ -1107,6 +1107,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2079-docs-projection-INTENT.md",
+      "summary": "Attest INTENT.md for the mdBook installer",
+      "input_digest": "sha256:6ad42d83288302cd31df37441310e5d3da86f6765ed3ab1820462f00e4a65e26",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
