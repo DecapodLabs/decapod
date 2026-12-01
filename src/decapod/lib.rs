@@ -5533,6 +5533,7 @@ fn run_mcp_command(mcp_cli: McpCli) -> Result<(), error::DecapodError> {
             one_shot,
             max_requests,
             max_frame_bytes,
+            tool_list_bytes,
             framing,
             allow_mutations,
         } => {
@@ -5575,6 +5576,9 @@ fn run_mcp_command(mcp_cli: McpCli) -> Result<(), error::DecapodError> {
                 }
             }
             let mut server = McpServer::new(cfg);
+            if let Some(limit) = tool_list_bytes {
+                server.limit_tool_list_bytes(limit.get());
+            }
             let stdin = io::stdin();
             let stdout = io::stdout();
             server.serve_stdio(stdin.lock(), stdout.lock())?;
