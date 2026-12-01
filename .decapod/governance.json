@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-INTENT.md",
+      "summary": "Attest INTENT.md for MCP version negotiation",
+      "input_digest": "sha256:aced905c76a190db4b5775ddf9eeef5a259adde934a9f30db1fff15e9daff70b",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
