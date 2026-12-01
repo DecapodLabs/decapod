@@ -310,10 +310,10 @@ fn accepted_executor_never_authorizes_changed_candidate_workflows_or_carriers() 
 }
 
 #[test]
-fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests() {
+fn reviewed_next_hop_workflow_digests_are_path_scoped() {
     let executor = accepted_executor();
-    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
     for &(path, next_digest) in reviewed_next_hop_workflow_digests() {
+        let (mut declaration, mut sources, facts) = accepted_executor_inputs();
         sources.files.insert(path.into(), next_digest.into());
         declaration.reviewed_sources_digest = sources.digest().unwrap();
         assert!(
@@ -328,11 +328,11 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
         );
         assert!(
             !is_reviewed_workflow_digest(".github/workflows/docs.yml", "", Some(next_digest)),
-            "the CI review is specific to its workflow path"
+            "the review is specific to its workflow path"
         );
     }
 
-    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let (declaration, sources, facts) = accepted_executor_inputs();
     assert!(
         required_source_catalog_with_executor(
             Some(&declaration),
@@ -343,21 +343,25 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
         .is_ok()
     );
 
-    sources.files.insert(
-        ".github/workflows/ci.yml".into(),
-        d("unreviewed ci workflow edit"),
-    );
-    declaration.reviewed_sources_digest = sources.digest().unwrap();
-    assert!(matches!(
-        required_source_catalog_with_executor(
-            Some(&declaration),
-            &sources,
-            &facts,
-            Some(&executor),
-        ),
-        Err(PlanningFailure::ControllerContractUnsupported(rejected))
-            if rejected == ".github/workflows/ci.yml"
-    ));
+    for path in [
+        ".github/workflows/ci.yml",
+        ".github/workflows/docs_autosync.yml",
+    ] {
+        let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+        sources
+            .files
+            .insert(path.into(), d("unreviewed workflow edit"));
+        declaration.reviewed_sources_digest = sources.digest().unwrap();
+        assert!(matches!(
+            required_source_catalog_with_executor(
+                Some(&declaration),
+                &sources,
+                &facts,
+                Some(&executor),
+            ),
+            Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == path
+        ));
+    }
 }
 
 #[test]

@@ -1178,6 +1178,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-digest-2",
+      "summary": "Verify independent workflow digest admission and rejection",
+      "input_digest": "sha256:27c5726541b0e50cb0a4016eb50f67eec099154816c96df9697776816858aed2",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
