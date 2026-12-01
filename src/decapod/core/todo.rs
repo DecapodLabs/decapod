@@ -9957,6 +9957,15 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             journal.as_ref(),
         ) {
             Ok(out) => out,
+            Err(error::DecapodError::CloudResource(diagnostic)) => {
+                if matches!(cli.format, OutputFormat::Json) || !std::io::stdin().is_terminal() {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&diagnostic).expect("diagnostic serializes")
+                    );
+                }
+                return Err(error::DecapodError::CloudResource(diagnostic));
+            }
             Err(error @ error::DecapodError::CloudTodo(_)) => {
                 if let error::DecapodError::CloudTodo(diagnostic) = &error
                     && (matches!(cli.format, OutputFormat::Json) || !std::io::stdin().is_terminal())

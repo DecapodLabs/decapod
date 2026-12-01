@@ -1071,6 +1071,11 @@
       "id": "cloud-resource-2",
       "summary": "Preserve known resource refusal and ambiguous native outcomes",
       "input_digest": "sha256:d231d0f9ae75400147ebe372f38b4d110545f363d3acee96853768c2bca6be9e"
+    },
+    {
+      "id": "cloud-resource-3",
+      "summary": "Emit typed resource diagnostics for managed todo commands",
+      "input_digest": "sha256:0838a3ce9897c6b5ef08ed869e6af8a432bd482833a6f37345378429426e7829"
     }
   ],
   "intents": {
