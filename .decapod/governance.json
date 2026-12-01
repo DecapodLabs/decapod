@@ -1085,6 +1085,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-generated-2",
       "summary": "Attest INTENT.md for exclusive RPC claims",
       "input_digest": "sha256:72bf37ed536e561157e1d0b2caa027b0359749ec42f88a8ec80ecf59da1e4bf2"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-3",
+      "summary": "Attest INTERFACES.md for exclusive RPC claims",
+      "input_digest": "sha256:b82f8f60ed1cf937dffb16f9bcad69bace11975bbf242eb10f1f57d48a812ab5"
     }
   ],
   "intents": {
