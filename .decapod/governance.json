@@ -1106,6 +1106,11 @@
       "id": "issue-2085-projection-VALIDATION.md",
       "summary": "Refresh VALIDATION.md for the feature boundary repair",
       "input_digest": "sha256:f31571ae10d5720759662728617a42475134ce56b51fbba58c5cadfb785c1369"
+    },
+    {
+      "id": "issue-2085-projection-.manifest.json",
+      "summary": "Refresh .manifest.json for the feature boundary repair",
+      "input_digest": "sha256:d4622ecd0eac38eb07eb9a33373ad76967b80bc0d3b25d4cd820edb0ab09d457"
     }
   ],
   "intents": {
