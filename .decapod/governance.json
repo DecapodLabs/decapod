@@ -1175,6 +1175,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-projected-.manifest.json",
+      "summary": "Attest .manifest.json for scheduled docs recovery",
+      "input_digest": "sha256:f335ddc2b84e03cef49721ac3173072f8f9dc4f9e380dd6ad06af7e25b51b0b6",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
