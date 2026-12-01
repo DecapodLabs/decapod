@@ -1208,6 +1208,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-clippy-SECURITY.md",
+      "summary": "Attest SECURITY.md after the PR number lint repair",
+      "input_digest": "sha256:a9d653a5b5453d1e1ad8ef04b2577edc41f1e482033a29071f94b0febfc5533c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
