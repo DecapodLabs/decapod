@@ -1122,6 +1122,11 @@
       "id": "mcp-tool-spec-VALIDATION",
       "summary": "Refresh VALIDATION.md for bounded MCP tool discovery",
       "input_digest": "sha256:79c30ea8436eaa185585bd8837d824e28b419a6e7fd14b47f68a60089490f572"
+    },
+    {
+      "id": "mcp-tool-spec-manifest",
+      "summary": "Refresh .manifest.json for bounded MCP tool discovery",
+      "input_digest": "sha256:bf654117f5293ca3c573f39e71f203594adeb3a58dc26967fb0e56e8956ec0de"
     }
   ],
   "intents": {
