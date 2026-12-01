@@ -1137,6 +1137,11 @@
       "id": "exact-pr-review-repair-README",
       "summary": "Attest README.md after PR review freshness repair",
       "input_digest": "sha256:dddb07e48cbc3128986188381fb2a4685ea03df868316ba2c485eabd7b07fa2e"
+    },
+    {
+      "id": "exact-pr-review-repair-SEMANTICS",
+      "summary": "Attest SEMANTICS.md after PR review freshness repair",
+      "input_digest": "sha256:ae3df6afeac51099e3972d5bca504b6f2a89dc5bef7fa9a85143d7cbb65bfefb"
     }
   ],
   "intents": {
