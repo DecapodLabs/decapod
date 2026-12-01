@@ -1087,6 +1087,11 @@
       "id": "exact-pr-review-spec-README",
       "summary": "Refresh README.md for exact PR review diagnostics",
       "input_digest": "sha256:a4171200de780ead59a5560e118c91b520568a10e09ffcedd0115cf35c394c32"
+    },
+    {
+      "id": "exact-pr-review-spec-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md for exact PR review diagnostics",
+      "input_digest": "sha256:4165773c01f5f0a208ec232b452ce80f7dfa27532a4dbfc2818b48528bb808e8"
     }
   ],
   "intents": {
