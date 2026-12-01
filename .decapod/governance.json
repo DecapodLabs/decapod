@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-deadline-5",
+      "summary": "Specify the Local context temporal freshness bound",
+      "input_digest": "sha256:2f9e724c3706a83bc15ebe5703a666a17a0a996eacf78b11b8e017521f218045",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
