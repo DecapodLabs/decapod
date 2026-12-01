@@ -1110,6 +1110,11 @@
       "id": "claim-publication-spec-review",
       "summary": "Record exact-content publication spec reviews",
       "input_digest": "sha256:7e9b1de57ff732e1faea51fae2273cc077a8718ed3a66418955334120a6dcb9e"
+    },
+    {
+      "id": "issue-2048-synchronize-v01712",
+      "summary": "Integrate the accepted v0.171.2 release metadata and preserve prior checkpoints",
+      "input_digest": "sha256:19e65fd2d6383eba7f64feb7b58d19865a82b7e51efaf31b1cc4278ded2e72b6"
     }
   ],
   "intents": {
