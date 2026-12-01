@@ -5,6 +5,15 @@ workstream history. Missing, stale, duplicate, and mismatched trailers fail
 history verification. The trailer records checkpoint material, while execution
 proof and protected-ref approval retain their existing gates.
 
+## Recorded custody for historical completion (#2065)
+
+The historical completion grant admits the original task's time-only lease
+expiry using an internally loaded validation record. Repository and delegation
+policy, actor authentication, task and generation matching, and current
+transactional verification remain required.
+
+# Security
+
 # Security
 
 ## Section 12 Host Integration, Caller Isolation, and Privacy Boundaries (#875, #1277, #1095, #880, #1888)
@@ -1640,7 +1649,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8`
+- Repository signal fingerprint: `a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

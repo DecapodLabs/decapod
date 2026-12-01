@@ -1208,6 +1208,11 @@
       "id": "trailer-repair-.manifest.json",
       "summary": "Record .manifest.json after the checkpoint fixture repair",
       "input_digest": "sha256:f91f14a1a95cdc518fefca3a3fd603ba798b312f7b9e17d69fd7bdb6f3a15757"
+    },
+    {
+      "id": "integrate-2066",
+      "summary": "Reconcile the accepted shard and historical completion fixes",
+      "input_digest": "sha256:e2731d44486be70f1787d5ac035bcfc87e936ae9528e308a83b570172b5f6dd9"
     }
   ],
   "intents": {
@@ -1420,23 +1425,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rechecked the one-file proof contract after aligning the generated documentation and using a genuine claimed fixture.",
-          "reviewed_code_fingerprint": "92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8",
-          "spec_material_hash": "1be2dafc1f8719594e0a99522a66dc0e952d3236d95bbb8ebe312d0e47920e34"
+          "reason": "Reviewed exact checkpoint trailer semantics alongside the accepted GitHub shard and historical completion updates.",
+          "reviewed_code_fingerprint": "a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60",
+          "spec_material_hash": "944da0a6d62e17116dfd6d973199101d3acea3c810e65be7dcfec42d63fbfaf2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked the one-file proof contract after aligning the generated documentation and using a genuine claimed fixture.",
-          "reviewed_code_fingerprint": "92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8",
-          "spec_material_hash": "a2535965086c65634c97b5324e5b8bb50f96c0aaa1943777076b25c6702d9735"
+          "reason": "Reviewed exact checkpoint trailer semantics alongside the accepted GitHub shard and historical completion updates.",
+          "reviewed_code_fingerprint": "a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60",
+          "spec_material_hash": "02946691be646bc6db43337c134f908c0bce53b0213aed020ca316c8c7fcc988"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rechecked the one-file proof contract after aligning the generated documentation and using a genuine claimed fixture.",
-          "reviewed_code_fingerprint": "92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8",
-          "spec_material_hash": "108676a21bf8d787e526457f3bf0a7bc30bbdc4172d076d5f6a544a0db80da32"
+          "reason": "Reviewed exact checkpoint trailer semantics alongside the accepted GitHub shard and historical completion updates.",
+          "reviewed_code_fingerprint": "a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60",
+          "spec_material_hash": "db8faf485309e8e44c6a51a604ece21b4e3cfcdacd41e7d5f57d60cbd1697aef"
         }
       ],
       "state": "APPROVED",
@@ -1447,7 +1452,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796128141Z"
+      "updated_at": "1796131282Z"
     },
     "trajectory": {
       "active_boundaries": [

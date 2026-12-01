@@ -4,6 +4,18 @@ An author can keep a source or spec edit in an exact one-file commit and carry
 its material checkpoint in Git commit metadata. The workstream first commits
 its canonical journal and continues to record governance changes separately.
 
+## Post-merge TODO completion after lease expiry (#2065)
+
+A Local task owner can complete an accepted, previously validated commit after
+the original lease expires by time alone. The completion consumes recorded
+proof and applies current repository and task policy.
+
+## Preserve selective GitHub Actions readiness (#2063)
+
+A candidate with one applicable source shard must be able to prove that shard
+under the workflow’s reviewed job name. The collector authenticates each required
+row and the profile still records inapplicable rows as exclusions.
+
 ## Eliminate Em-Dashes and Apply `no-ai-slop` Editorial Polish Across `docs/book/` (`docs_01m8jh7yhrezrq7q`)
 
 Appends a zero-em-dash and `petergyang/no-ai-slop` editorial cleanup pass across `docs/book/` onto PR #2022 (`docs_01m8jh7yhrezrq7q`) while keeping `src/` and `assets/tools/docs_seo.py` untouched:
@@ -1617,7 +1629,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8`
+- Repository signal fingerprint: `a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

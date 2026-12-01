@@ -5,6 +5,20 @@ trailer for one staged material path. Attach it with Git's `--trailer` and use
 the checkpoint summary as the commit subject. The usual cumulative checkpoint
 covers commits that update the canonical journal and merges.
 
+## Exact-commit TODO completion after lease expiry (#2065)
+
+Use `decapod todo done --id <task> --validated --commit <candidate>` for
+accepted previously validated source. A still-matching original owner can
+complete after time-only expiry. The live completion path continues to apply
+its current lease requirements.
+
+## Selective GitHub Actions job names (#2063)
+
+The proof controller expects the reviewed GitHub job name even when the matrix
+contains inapplicable rows. The sole required `core-1` row in a three-row catalog
+matches `Tests (core 1/3)`. A missing or ambiguous required job reports the exact
+expected name in `SOURCE_EXECUTION_CUSTODY_BLOCKED`.
+
 ## Local exclusive TODO claim recovery (#2048)
 
 A denied exclusive `decapod todo claim` against an already owned local task returns
@@ -2873,7 +2887,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `92f4ac551b07419ba386d8a025c723a125eeec661fdc7bb270ddaffdb18c40c8`
+- Repository signal fingerprint: `a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
