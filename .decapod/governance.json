@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-13",
+      "summary": "Refresh the generated VALIDATION.md projection",
+      "input_digest": "sha256:8ce7c213ef52ccc8c9f31de9b10ceb75868baa227b5f1b3c66de9b0e5ecf9291",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
