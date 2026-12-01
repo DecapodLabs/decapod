@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-projected-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for scheduled docs recovery",
+      "input_digest": "sha256:79dcf3e945075c379f1d114b2347caa61e23abfcc3a7d9d3ad91b955ef9e766f",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
@@ -1316,6 +1324,29 @@
         "docs_sync_checkpoint_boundary"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Review report-only workflow, diagnostic output and preserved non-force publication boundary.",
+          "reviewed_code_fingerprint": "8ac88ba7e3a78fb09ad0a86362a0d135f9cc2ecbc37ce0f60827c8a4a818cff1",
+          "spec_material_hash": "aefa3bc71c8bd9a55d7e0bbed773e9010c49e7314002bf4bf60dfb3b0dea9558"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Review report-only workflow, diagnostic output and preserved non-force publication boundary.",
+          "reviewed_code_fingerprint": "8ac88ba7e3a78fb09ad0a86362a0d135f9cc2ecbc37ce0f60827c8a4a818cff1",
+          "spec_material_hash": "74b5104a2681961d0dd738700827106de63750ad108158ad15eae7ceca50bcbf"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Review report-only workflow, diagnostic output and preserved non-force publication boundary.",
+          "reviewed_code_fingerprint": "8ac88ba7e3a78fb09ad0a86362a0d135f9cc2ecbc37ce0f60827c8a4a818cff1",
+          "spec_material_hash": "03cd5874abfc515b6cd09138a61690fe2843e916c5c2bdf22f921e442b1432bc"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Check scheduled documentation drift without stranding a PR branch",
@@ -1324,7 +1355,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796139468Z"
+      "updated_at": "1796139932Z"
     },
     "trajectory": {
       "active_boundaries": [
