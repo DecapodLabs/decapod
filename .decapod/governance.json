@@ -1100,6 +1100,11 @@
       "id": "workspace-disk-INTENT.md",
       "summary": "Record INTENT.md for worktree disk headroom",
       "input_digest": "sha256:73ffbc7b0ed647f1c77ebd0c259085f295f8275cf64ae0a369ec833c527f5d92"
+    },
+    {
+      "id": "workspace-disk-ARCHITECTURE.md",
+      "summary": "Record ARCHITECTURE.md for worktree disk headroom",
+      "input_digest": "sha256:94651af858249f29feff1256f3630d2a215234d2c8eaf518c25d6b382da3a54f"
     }
   ],
   "intents": {
