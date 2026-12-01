@@ -1500,7 +1500,10 @@ This no-delta execution produces no measured candidate custody receipt.
 `core/laya_readiness.rs` runs only after required deterministic proof succeeds.
 `core/readiness_assessment.rs` owns the bounded production projection and common
 binding types; `core/laya_protocol.rs` defines the external worker protocol.
-Disabled mode is the default. Required mode needs the reviewed manifest and a
+Disabled mode is the default. Advisory mode records missing-runtime and
+budget-omission receipts before worker dispatch and leaves current proof
+authoritative. A worker path triggers an independent source and accepted-target
+recheck before publication. Required mode needs the reviewed manifest and a
 private, verified runtime registration. Only a current affirmative decision can
 permit the already-authorized publication step; abstention and rejection block.
 No replay fixture or model response establishes build, custody or merge authority.

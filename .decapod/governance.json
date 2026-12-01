@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-10",
+      "summary": "Describe independent proof rechecks after Laya execution",
+      "input_digest": "sha256:4faa2e1853825a92ce25f09fff7043ceae69ec7af6e8c20ce1ca766f831e251a",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
