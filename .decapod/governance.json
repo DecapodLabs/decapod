@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-4",
+      "summary": "Test the exact next-hop consumer and library proof graph",
+      "input_digest": "sha256:f5a9037d3dc36e48cd5092cc29ae0f2aa46432c02a7169d238777cfb5ada578d",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
