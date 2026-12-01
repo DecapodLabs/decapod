@@ -24,6 +24,83 @@ fn required_configuration_requires_a_reviewed_manifest() {
 }
 
 #[test]
+fn advisory_laya_reports_absence_without_authorizing_proof() {
+    let root = tempfile::tempdir().unwrap();
+    let manifest_digest = laya_assets::manifest_digest(&laya_assets::baseline()).unwrap();
+    let policy = configuration_from_bytes(
+        format!("[laya]\nmode='advisory'\nmodel_manifest_digest='{manifest_digest}'\n").as_bytes(),
+    )
+    .unwrap();
+    assert_eq!(Configuration::default().mode, Mode::Disabled);
+    assert_eq!(policy.mode, Mode::Advisory);
+    assert!(configuration_from_bytes(b"[laya]\nmode='advisory'\n").is_err());
+    let required = Configuration {
+        mode: Mode::Required,
+        ..policy.clone()
+    };
+    assert!(verify_policy_acceptance(&policy, &required).is_err());
+
+    let fixture = test_fixture::fixture("baseline").unwrap();
+    let validation = ValidationSummary {
+        scope: &fixture.scope,
+        evidence: &fixture.evidence,
+        dispositions: &fixture.dispositions,
+        blockers: &fixture.blockers,
+    };
+    let missing = Err(io::Error::new(
+        io::ErrorKind::NotFound,
+        "fixture runtime missing",
+    ));
+    let run = |configuration, timeout| {
+        assess(
+            root.path(),
+            root.path(),
+            AssessmentConfig {
+                policy: configuration,
+                captured_installation: &missing,
+            },
+            &validation,
+            fixture.binding.clone(),
+            timeout,
+            &Cancellation::default(),
+        )
+        .unwrap()
+    };
+    for (budget, expected) in [
+        (Duration::from_secs(5), Decision::Unavailable),
+        (Duration::ZERO, Decision::NotRun),
+    ] {
+        let receipt = run(&policy, budget);
+        assert_eq!(receipt.decision, expected);
+        assert_eq!(receipt.request_id, digest(&receipt.binding).unwrap());
+        assert!(receipt.attempts.is_empty());
+        assert!(receipt.judgment.is_none());
+        assert!(permits_publication(true, &receipt));
+        assert!(!permits_publication(false, &receipt));
+    }
+    assert!(!shared::permits_decision(
+        false,
+        Mode::Advisory,
+        Decision::Accept
+    ));
+    assert!(shared::permits_decision(
+        true,
+        Mode::Advisory,
+        Decision::Reject
+    ));
+    assert!(!shared::permits_decision(
+        true,
+        Mode::Required,
+        Decision::Reject
+    ));
+
+    let required_receipt = run(&required, Duration::from_secs(5));
+    assert_eq!(required_receipt.decision, Decision::Abstain);
+    assert!(!permits_publication(true, &required_receipt));
+    assert_eq!(fs::read_dir(root.path()).unwrap().count(), 0);
+}
+
+#[test]
 #[ignore = "requires verified external original model; exercises real offline installation without runtime registration"]
 fn actual_offline_install_reuses_single_link_assets_and_recovers_failure()
 -> Result<(), Box<dyn std::error::Error>> {
