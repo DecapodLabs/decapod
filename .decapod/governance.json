@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for managed branch task binding",
+      "input_digest": "sha256:6c365d90387f43567186b9ecb031b78b6960a621acbf073b2ca6081030098324",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
