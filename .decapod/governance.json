@@ -1083,6 +1083,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2079-docs-authored-INTERFACES.md",
+      "summary": "Specify INTERFACES.md for mdBook recovery",
+      "input_digest": "sha256:62e767cfb0cd35211b1c630f0e87a3bda00befe7f5d27dd331854c6eff6fa85c",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {

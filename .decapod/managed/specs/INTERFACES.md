@@ -2963,3 +2963,9 @@ uses the existing governed intent reconciliation flow.
 ## Task scope during an upstream merge
 
 `decapod govern plan check-execute` reports `SCOPE_EVIDENCE_UNAVAILABLE` for an unresolved merge, a merge from an unaccepted target, or ambiguous merge ancestry.
+
+## mdBook installer diagnostics (#2079)
+
+`Deploy Docs` reports failed downloads and SHA-256 mismatches in the
+`Install mdBook` step. The step updates the job's executable path after
+extracting and marking the reviewed binary executable.
