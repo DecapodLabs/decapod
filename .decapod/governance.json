@@ -1356,6 +1356,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "reviewed-transitions-projection-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for the reviewed workflow transitions",
+      "input_digest": "sha256:c179f0e07c9973f36ec72f008af85eab5b77241564549c7b91097031478b8978",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
