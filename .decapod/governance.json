@@ -1105,6 +1105,11 @@
       "id": "accepted-release-spec-VALIDATION",
       "summary": "Refresh VALIDATION for accepted release inventory reuse",
       "input_digest": "sha256:a57cf022bb1ae3667d9e9c565b3925b39495e30dfefc9677ea6dea5274c478ff"
+    },
+    {
+      "id": "accepted-release-spec-manifest",
+      "summary": "Refresh the release inventory spec manifest",
+      "input_digest": "sha256:97f145fc062dc20d7d300f4a13ac2674b1519e13ec50b27de7528ff9db7f36e4"
     }
   ],
   "intents": {
