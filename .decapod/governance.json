@@ -1021,6 +1021,11 @@
       "id": "v01712-reviewed-source-pin",
       "summary": "Reconcile the reviewed inventory after the accepted metadata-only release",
       "input_digest": "sha256:54180eed3357657ca7877ef61e94b5edaf783622bb38fc27d590bf9dc6c2a57e"
+    },
+    {
+      "id": "v01712-reviewed-source-manifest",
+      "summary": "Refresh the living-spec manifest for the reviewed inventory pin",
+      "input_digest": "sha256:2564306f0d528c3069760300ea7f19fa21096014aed62fc7fae3a4a837578ebb"
     }
   ],
   "intents": {
