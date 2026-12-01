@@ -1087,6 +1087,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2053-spec-INTERFACES",
+      "summary": "Specify INTERFACES.md for intent decision handoff",
+      "input_digest": "sha256:d2f0f87c3d436af1d8ab207dd1dac8f35ba8bb41b587f69a8e72c3877596c45d",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {

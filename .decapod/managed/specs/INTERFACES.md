@@ -808,7 +808,7 @@ the ordinary release-bound refresh rule and blocking diagnostics.
 
 ## Timestamp compatibility (#1755)
 
-Task, KnowledgeEntry and Decision timestamps remain RFC3339 strings normalized
+Recorded Task, KnowledgeEntry and Decision timestamps are RFC3339 strings normalized
 to UTC with Z and 0/3/6/9 fractional digits. Explicit observation timestamps keep
 +00:00; Dactyl operation markers keep nine fractional digits and Z. Legacy SQL
 UTC timestamps remain accepted at the Dactyl read boundary only. Expiry inputs
@@ -894,6 +894,10 @@ token, context digest, round/remaining budget, terminal/execution-blocked flags,
 next action and always-false completion proof. Challenges expose a stable ID,
 bounded question, trigger, source references, investigation and binding flag.
 `state.resolve` decision records add optional `knowledge` provenance.
+For a decision drawn from intent custody, CLI and RPC return optional
+`intent_custody` with the recorded status, instruction revision, creation
+and update sequence, and independent authority verdict. `created_at` and
+`updated_at` are null when the source keeps sequence numbers only (#2053).
 The default round limit is three; one plan supports one current local task
 continuation. Source/path/input limits fail explicitly. No new RPC operation,
 authority hierarchy or persistence format is introduced.
