@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:dd290f5b4dbff6ea519e64394b28304da06de6fe7818c8654994146fb9e5e3da",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
@@ -1307,6 +1315,29 @@
         "github_artifact_read_retry"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Review typed retry, verified handoff and preserved independent archive admission.",
+          "reviewed_code_fingerprint": "d1089423aa04517d6bc74acbbb16ec4c991bec7e62b4dfb8495da5a51f8719a0",
+          "spec_material_hash": "3fb457cb1d8f5c943ce1c1286dbc889e5b4325a3cf7d167f95076a2f2e22c684"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Review typed retry, verified handoff and preserved independent archive admission.",
+          "reviewed_code_fingerprint": "d1089423aa04517d6bc74acbbb16ec4c991bec7e62b4dfb8495da5a51f8719a0",
+          "spec_material_hash": "148ba6d40d4d29aeb61791a565c9cdabeb2e1c25033fa5c9f8e390e48567a147"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Review typed retry, verified handoff and preserved independent archive admission.",
+          "reviewed_code_fingerprint": "d1089423aa04517d6bc74acbbb16ec4c991bec7e62b4dfb8495da5a51f8719a0",
+          "spec_material_hash": "edf000232fc4ad787c00d1637e008dcac632321311046a8e44fc241cfcdde9ed"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Recover typed temporary GitHub artifact read failures",
@@ -1315,7 +1346,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796143432Z"
+      "updated_at": "1796143687Z"
     },
     "trajectory": {
       "active_boundaries": [
