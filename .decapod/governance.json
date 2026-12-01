@@ -1140,6 +1140,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for verified draft feedback",
+      "input_digest": "sha256:0b7d6b78ccfafc19d25265ff83940df1c9344f7f65140ec0f7ec4c80ddadb841",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
