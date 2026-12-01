@@ -1729,10 +1729,83 @@ pub(crate) fn enforce_scope_paths(
     }
     Ok(())
 }
+fn scope_git_output(root: &Path, args: &[&str]) -> Result<Vec<u8>, error::DecapodError> {
+    use crate::core::bounded_process::BoundedCommand;
+
+    let mut command = Command::new("git");
+    for (key, _) in std::env::vars_os() {
+        if key.to_string_lossy().starts_with("GIT_") {
+            command.env_remove(key);
+        }
+    }
+    let output = command
+        .arg("--no-replace-objects")
+        .args(args)
+        .current_dir(root)
+        .bounded_output(std::time::Duration::from_secs(30))
+        .map_err(error::DecapodError::IoError)?;
+    if !output.status.success() {
+        return Err(marker_error(
+            "SCOPE_EVIDENCE_UNAVAILABLE",
+            "Cannot read the complete candidate path inventory; repair Git state and retry.",
+            None,
+        ));
+    }
+    Ok(output.stdout)
+}
+
+fn scope_git_text(root: &Path, args: &[&str]) -> Result<String, error::DecapodError> {
+    String::from_utf8(scope_git_output(root, args)?).map_err(|_| {
+        marker_error(
+            "SCOPE_EVIDENCE_UNAVAILABLE",
+            "Git scope evidence must be valid UTF-8.",
+            None,
+        )
+    })
+}
+
+fn staged_scope_baselines(
+    root: &Path,
+    base: &str,
+) -> Result<(String, String), error::DecapodError> {
+    let git_path = scope_git_text(root, &["rev-parse", "--git-path", "MERGE_HEAD"])?;
+    let merge_head_path = root.join(git_path.trim_end_matches(['\r', '\n']));
+    let merge_head = match fs::read_to_string(merge_head_path) {
+        Ok(merge_head) => merge_head,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+            return Ok((base.to_owned(), base.to_owned()));
+        }
+        Err(err) => return Err(error::DecapodError::IoError(err)),
+    };
+    let accepted = scope_git_text(
+        root,
+        &["rev-parse", "--verify", &format!("{base}^{{commit}}")],
+    )?;
+    let accepted = accepted.trim();
+    if merge_head.trim() != accepted
+        || !scope_git_output(root, &["ls-files", "--unmerged", "-z"])?.is_empty()
+    {
+        return Err(marker_error(
+            "SCOPE_EVIDENCE_UNAVAILABLE",
+            "Execution scope requires a fully staged merge with the single accepted target.",
+            None,
+        ));
+    }
+    let merge_bases = scope_git_text(root, &["merge-base", "--all", accepted, "HEAD"])?;
+    let mut merge_bases = merge_bases.split_ascii_whitespace();
+    match (merge_bases.next(), merge_bases.next()) {
+        (Some(committed_base), None) => Ok((committed_base.to_owned(), accepted.to_owned())),
+        _ => Err(marker_error(
+            "SCOPE_EVIDENCE_UNAVAILABLE",
+            "The staged merge must have one common base for checking prior branch changes.",
+            None,
+        )),
+    }
+}
+
 pub(crate) fn collect_candidate_changed_files(
     project_root: &Path,
 ) -> Result<std::collections::BTreeSet<String>, error::DecapodError> {
-    use crate::core::bounded_process::BoundedCommand;
     let base_branch = crate::core::workspace::resolve_base_branch(project_root, None);
     let base = crate::core::workspace::base_ref_for_branch(project_root, &base_branch).ok_or_else(
         || {
@@ -1743,46 +1816,43 @@ pub(crate) fn collect_candidate_changed_files(
             )
         },
     )?;
+    let (committed_base, prospective_base) = staged_scope_baselines(project_root, &base)?;
     let mut changed_files = std::collections::BTreeSet::new();
     // Include committed, staged, unstaged and untracked work. Disabling rename
     // detection counts source and destination. NUL framing preserves path bytes.
+    // During an accepted merge, the common ancestor preserves prior branch
+    // changes, while the accepted target excludes inherited staged bytes.
     for args in [
         vec![
             "diff",
             "--name-only",
             "-z",
             "--no-renames",
-            &base,
+            &committed_base,
             "HEAD",
             "--",
         ],
-        vec!["diff", "--name-only", "-z", "--no-renames", &base, "--"],
+        vec![
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            &prospective_base,
+            "--",
+        ],
         vec![
             "diff",
             "--cached",
             "--name-only",
             "-z",
             "--no-renames",
-            &base,
+            &prospective_base,
             "--",
         ],
         vec!["ls-files", "--others", "--exclude-standard", "-z"],
     ] {
-        let mut command = Command::new("git");
-        for (key, _) in std::env::vars_os() {
-            if key.to_string_lossy().starts_with("GIT_") {
-                command.env_remove(key);
-            }
-        }
-        let output = command
-            .arg("--no-replace-objects")
-            .args(&args)
-            .current_dir(project_root)
-            .bounded_output(std::time::Duration::from_secs(30))
-            .map_err(error::DecapodError::IoError)?;
-        if !output.status.success()
-            || (!output.stdout.is_empty() && output.stdout.last() != Some(&0))
-        {
+        let output = scope_git_output(project_root, &args)?;
+        if !output.is_empty() && output.last() != Some(&0) {
             return Err(marker_error(
                 "SCOPE_EVIDENCE_UNAVAILABLE",
                 "Cannot read the complete candidate path inventory; repair Git state and retry.",
@@ -1790,7 +1860,6 @@ pub(crate) fn collect_candidate_changed_files(
             ));
         }
         for path in output
-            .stdout
             .split(|byte| *byte == 0)
             .filter(|path| !path.is_empty())
         {

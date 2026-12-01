@@ -861,6 +861,92 @@ fn staged_revert_cannot_hide_a_forbidden_committed_head_from_execution_scope() {
     );
 }
 
+#[test]
+fn scope_checks_staged_accepted_merge_without_counting_inherited_edits() {
+    let dir = scope_repo();
+    let root = dir.path();
+    let protected_path = "protected/original file.txt";
+    fs::write(root.join("allowed.txt"), "candidate").unwrap();
+    scope_git(root, &["add", "allowed.txt"]);
+    scope_git(root, &["commit", "-qm", "candidate change"]);
+    scope_git(root, &["checkout", "-q", "master"]);
+    fs::write(root.join(protected_path), "accepted upstream").unwrap();
+    scope_git(root, &["commit", "-qam", "advance accepted target"]);
+    scope_git(root, &["checkout", "-q", "candidate"]);
+    scope_git(root, &["merge", "--no-ff", "--no-commit", "master"]);
+
+    let constraints = ScopeConstraints {
+        forbidden_paths: vec!["protected".into()],
+        file_touch_budget: Some(1),
+    };
+    enforce_scope_constraints(root, &constraints).unwrap();
+
+    fs::write(root.join(protected_path), "forbidden candidate change").unwrap();
+    let denied = ScopeConstraints {
+        file_touch_budget: None,
+        ..constraints
+    };
+    assert!(
+        enforce_scope_constraints(root, &denied)
+            .unwrap_err()
+            .to_string()
+            .contains("SCOPE_VIOLATION")
+    );
+    scope_git(root, &["add", protected_path]);
+    fs::write(root.join(protected_path), "accepted upstream").unwrap();
+    assert!(
+        enforce_scope_constraints(root, &denied)
+            .unwrap_err()
+            .to_string()
+            .contains("SCOPE_VIOLATION")
+    );
+}
+
+#[test]
+fn scope_refuses_unaccepted_or_unresolved_merge_sources() {
+    let dir = scope_repo();
+    let root = dir.path();
+    let protected_path = "protected/original file.txt";
+    scope_git(root, &["checkout", "-qb", "other", "master"]);
+    fs::write(root.join(protected_path), "unaccepted").unwrap();
+    scope_git(root, &["commit", "-qam", "unaccepted change"]);
+    scope_git(root, &["checkout", "-q", "candidate"]);
+    scope_git(root, &["merge", "--no-ff", "--no-commit", "other"]);
+    assert!(
+        collect_candidate_changed_files(root)
+            .unwrap_err()
+            .to_string()
+            .contains("SCOPE_EVIDENCE_UNAVAILABLE")
+    );
+    scope_git(root, &["merge", "--abort"]);
+
+    fs::write(root.join(protected_path), "candidate conflict").unwrap();
+    scope_git(root, &["commit", "-qam", "candidate change"]);
+    scope_git(root, &["checkout", "-q", "master"]);
+    fs::write(root.join(protected_path), "accepted conflict").unwrap();
+    scope_git(root, &["commit", "-qam", "accepted change"]);
+    scope_git(root, &["checkout", "-q", "candidate"]);
+    let merge = Command::new("git")
+        .current_dir(root)
+        .args(["merge", "--no-ff", "--no-commit", "master"])
+        .output()
+        .unwrap();
+    assert!(!merge.status.success());
+    assert!(
+        collect_candidate_changed_files(root)
+            .unwrap_err()
+            .to_string()
+            .contains("SCOPE_EVIDENCE_UNAVAILABLE")
+    );
+    fs::write(root.join(protected_path), "accepted conflict").unwrap();
+    scope_git(root, &["add", protected_path]);
+    assert!(
+        collect_candidate_changed_files(root)
+            .unwrap()
+            .contains(protected_path)
+    );
+}
+
 fn approve_plan(root: &Path) {
     patch_plan(
         root,
