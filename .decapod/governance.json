@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-12",
+      "summary": "Refresh the generated SEMANTICS.md projection",
+      "input_digest": "sha256:47a1f2cd1df34e114b2e89bc458662007a988ddf812b03722b0bbc4068618be5",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
