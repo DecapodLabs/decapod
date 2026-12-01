@@ -2398,3 +2398,11 @@ professional duty and delivery endpoint derivation consumes that composition.
 ## Task scope during an upstream merge
 
 `collect_candidate_changed_files` reads the staged merge from Git. It checks prior committed changes from the common ancestor and uses the accepted target for the prospective index and working-tree differences.
+
+## Deploy Docs tool acquisition (#2079)
+
+`.github/workflows/docs.yml` downloads the pinned mdBook v0.4.40 Linux archive
+into runner scratch space with fixed connection, transfer, and retry limits.
+SHA-256 verification precedes extraction of the named executable into its
+own directory. The existing protected Pages deployment job consumes the docs
+build output.

@@ -1075,6 +1075,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTENT.md"
       ]
+    },
+    {
+      "id": "2079-docs-authored-ARCHITECTURE.md",
+      "summary": "Specify ARCHITECTURE.md for mdBook recovery",
+      "input_digest": "sha256:ffc8807d0b12667993cda42ccbb195004bedae01da553c4fc8c91d25f36631bd",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
