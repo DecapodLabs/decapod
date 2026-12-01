@@ -1120,6 +1120,11 @@
       "id": "code_01m8sggnc9beg36g-scope-review",
       "summary": "Record the Local session cleanup controls and spec review",
       "input_digest": "sha256:c7498cdc507aad924638ffcdc9130bbf7eb28e7e380d5114588d004ab343de97"
+    },
+    {
+      "id": "code_01m8sggnc9beg36g-scope-architecture-review",
+      "summary": "Record the architecture review disposition for the linked session fix",
+      "input_digest": "sha256:5cab68b06b57b233db951791be4032390d4306331ea725030906bae01a03e685"
     }
   ],
   "intents": {
@@ -1164,9 +1169,9 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing checkout binding now limits the task journal selection during linked session expiration.",
+          "reason": "The existing architecture already describes the registered checkout and lease binding used by this cleanup.",
           "reviewed_code_fingerprint": "c8332ef20484e59584e6934b50175d628adaf0ec16b9135752273efbe0c10e58",
           "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
         },
@@ -1193,7 +1198,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796153752Z"
+      "updated_at": "1796153985Z"
     },
     "trajectory": {
       "active_boundaries": [
