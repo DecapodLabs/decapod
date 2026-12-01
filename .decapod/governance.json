@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for managed branch task binding",
+      "input_digest": "sha256:270f0ca2c6a44191dcb6d7de405dd68641622798c3bca26403b9b8228ea7a974",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
@@ -1299,6 +1307,29 @@
         "branch_topic_after_generated_task_id"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Review generated task subject and descriptive topic parsing while retaining explicit secondary IDs.",
+          "reviewed_code_fingerprint": "9a8c5491321661899eceb435f77ebf84ab9baea11fb193ce906ca7f58bd3a562",
+          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Review generated task subject and descriptive topic parsing while retaining explicit secondary IDs.",
+          "reviewed_code_fingerprint": "9a8c5491321661899eceb435f77ebf84ab9baea11fb193ce906ca7f58bd3a562",
+          "spec_material_hash": "ba7290877c35d97a784dc8aa8068d1006ee80ddec5de3e8cd8aef8d140cfbb77"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Active task ownership and lease checks stay authoritative. The change distinguishes descriptive words from recognized task IDs.",
+          "reviewed_code_fingerprint": "9a8c5491321661899eceb435f77ebf84ab9baea11fb193ce906ca7f58bd3a562",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve exact task binding in descriptive branch names",
@@ -1307,7 +1338,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796141382Z"
+      "updated_at": "1796141725Z"
     },
     "trajectory": {
       "active_boundaries": [
