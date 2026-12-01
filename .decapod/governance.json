@@ -1200,6 +1200,11 @@
       "id": "historical-test-refresh-ARCHITECTURE.md",
       "summary": "Refresh ARCHITECTURE.md after the test assertion repair",
       "input_digest": "sha256:f4220b32594badcc509044c96ccc48711455a5a7fd4adf479a8a4422823f528b"
+    },
+    {
+      "id": "historical-test-refresh-INTERFACES.md",
+      "summary": "Refresh INTERFACES.md after the test assertion repair",
+      "input_digest": "sha256:ce3fef7a6d8a9aca39f757192d6c74c8ac642d88e08bc4ea2e4ab35350245fad"
     }
   ],
   "intents": {
