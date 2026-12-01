@@ -1060,6 +1060,11 @@
       "id": "code_01m8sggnc9beg36g-scope-authored-2",
       "summary": "Scope session expiry transactions to the bound task",
       "input_digest": "sha256:76feed67c4fe2a057b1f52cd81ccdd5e3b81462e3808aa8d3e67dece55e1f380"
+    },
+    {
+      "id": "code_01m8sggnc9beg36g-scope-authored-3",
+      "summary": "Exercise linked checkout session expiry and replacement",
+      "input_digest": "sha256:3c943bb3566eadcb29327382adac0885e3fc0d4cdb6e6387e457b35eb105a619"
     }
   ],
   "intents": {
