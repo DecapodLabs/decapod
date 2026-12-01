@@ -1062,6 +1062,11 @@
       "id": "inventory-spec-INTENT",
       "summary": "Refresh INTENT.md for workspace inventory indexing",
       "input_digest": "sha256:1c469ae5fc4d2b44a0ed2b3f88da73e637f25e2a96187109f162b118cec7c4e3"
+    },
+    {
+      "id": "inventory-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for workspace inventory indexing",
+      "input_digest": "sha256:6d20beb472f5addb321af4dd3e3b63cf170438b76ace1d4c2610033585e97cad"
     }
   ],
   "intents": {
