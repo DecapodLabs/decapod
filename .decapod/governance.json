@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-source-inventory",
+      "summary": "Bind the candidate profile to the inspected workflow bytes",
+      "input_digest": "sha256:ae39412d81c0213151193fe1756314c88b55a640dbd1d19ce3547e4e420b5dba",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
