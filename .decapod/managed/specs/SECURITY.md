@@ -559,6 +559,9 @@ over HTTPS under the existing attempt and time limits. An archive must still
 pass the pinned digest check, named binary extraction, and exact version
 probe before any dependency check can use it. A persistent download error
 fails the job and identifies the affected tool.
+Current-attempt integration artifact names keep the verifier's inputs on
+the same attempt. The existing verifier still checks the measured context,
+archive digest, shard identity and success record before accepting a receipt.
 
 ## Native receipt and dependency repair boundaries
 
@@ -1650,7 +1653,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bdafd893b4a485c257885eb06e47e75fcf1c87de71d2daf5412e92e49c3c232a`
+- Repository signal fingerprint: `ef4bbdef1155c6bae1769e64420d3397e6e1bf8d610c9d538db37f80a4c712b4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1132,6 +1132,11 @@
       "id": "combined-ci-spec-INTERFACES",
       "summary": "Refresh INTERFACES.md for the combined CI recovery transition",
       "input_digest": "sha256:d5e0764036d10b9637b9d31470ef56e7b69629d273fed7fdfdf53f29c2a73fff"
+    },
+    {
+      "id": "combined-ci-spec-SECURITY",
+      "summary": "Refresh SECURITY.md for the combined CI recovery transition",
+      "input_digest": "sha256:5e677fdcec975583963fccb29478700107d320ba2a274c2291c5ed7a2c0762e1"
     }
   ],
   "intents": {
