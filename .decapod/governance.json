@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for MCP version negotiation",
+      "input_digest": "sha256:6130458b5982523a09d15f81a86febaec709a0cd23b3fdf438bed9c3084fab26",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
