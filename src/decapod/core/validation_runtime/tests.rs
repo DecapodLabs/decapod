@@ -246,6 +246,129 @@ fn accepted_executor_fixture() -> Fixture {
     fixture
 }
 
+#[test]
+fn accepted_metadata_releases_keep_strict_source_inventory_review() {
+    let fixture = accepted_executor_fixture();
+    let root = &fixture.options.root;
+    let cancel = Cancellation::default();
+    let mut budget = RuntimeBudget {
+        deadline: Instant::now() + Duration::from_secs(60),
+        cancel: &cancel,
+        max_output_bytes: fixture.options.max_output_bytes,
+        bytes_left: fixture.options.max_input_bytes,
+    };
+    let write_release = |version: &str, dependency: bool| {
+        let manifest = format!(
+            "[package]\nname = \"decapod\"\nversion = \"{version}\"\nedition = \"2024\"\n{}",
+            if dependency {
+                "\n[dependencies]\nserde = \"1\"\n"
+            } else {
+                ""
+            }
+        );
+        let lock =
+            format!("version = 4\n\n[[package]]\nname = \"decapod\"\nversion = \"{version}\"\n");
+        write_source(&fixture, "Cargo.toml", manifest.as_bytes());
+        write_source(&fixture, "Cargo.lock", lock.as_bytes());
+        write_source(
+            &fixture,
+            "CHANGELOG.md",
+            format!("# {version}\n").as_bytes(),
+        );
+    };
+    let commit = |message| {
+        run(root, &["add", "."]);
+        run(root, &["commit", "-m", message]);
+    };
+    write_release("0.1.0", false);
+    let pinned = discover_source_inventory(&fixture.options, &cancel)
+        .unwrap()
+        .digest()
+        .unwrap();
+    write_source(
+        &fixture,
+        CONFIG,
+        format!(
+            "[proof]\nvalidation_github_actions_preflights = true\n[proof.required_profile]\nid = {:?}\nreviewed_sources_digest = {pinned:?}\n",
+            profile::REQUIRED_PROFILE,
+        )
+        .as_bytes(),
+    );
+    commit("review strict GitHub inventory");
+    accept_current_base(&fixture);
+
+    write_release("0.1.1", false);
+    commit("publish the first metadata-only version");
+    write_source(&fixture, "src/main.rs", b"fn main() {}\n");
+    commit("accept an ordinary source change between releases");
+    write_release("0.1.2", false);
+    commit("publish the second metadata-only version");
+    let base = accept_current_base(&fixture);
+
+    write_source(
+        &fixture,
+        "src/main.rs",
+        b"fn main() { println!(\"work\"); }\n",
+    );
+    commit("ordinary work after the releases");
+    let project = load_project(&fixture.options, &mut budget).unwrap();
+    let actual_digest = discover_source_inventory(&fixture.options, &cancel)
+        .unwrap()
+        .digest()
+        .unwrap();
+    assert_ne!(actual_digest, pinned);
+    assert_eq!(project.sources.digest().unwrap(), actual_digest);
+    assert_eq!(
+        project
+            .configuration
+            .required_profile
+            .unwrap()
+            .reviewed_sources_digest,
+        pinned,
+    );
+    assert!(project.executor.is_some(), "retain the accepted executor");
+
+    write_release("0.1.3", false);
+    commit("candidate tries to change release inputs");
+    assert!(
+        load_project(&fixture.options, &mut budget)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("PROOF_PROFILE_RECONCILIATION_REQUIRED")
+    );
+
+    run(root, &["checkout", "--detach", &base]);
+    let discovered_workflow = ".github/workflows/docs.yml";
+    fs::remove_file(root.join(discovered_workflow)).unwrap();
+    commit("candidate drops a reviewed workflow");
+    assert!(
+        load_project(&fixture.options, &mut budget)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("PROOF_PROFILE_RECONCILIATION_REQUIRED")
+    );
+
+    run(root, &["checkout", "--detach", &base]);
+    write_release("0.1.3", true);
+    commit("accepted dependency change alongside a version bump");
+    accept_current_base(&fixture);
+    write_source(
+        &fixture,
+        "src/main.rs",
+        b"fn main() { println!(\"later work\"); }\n",
+    );
+    commit("ordinary work after the dependency change");
+    assert!(
+        load_project(&fixture.options, &mut budget)
+            .err()
+            .unwrap()
+            .to_string()
+            .contains("PROOF_PROFILE_RECONCILIATION_REQUIRED")
+    );
+}
+
 fn change_candidate_helpers(fixture: &Fixture, remote: bool) {
     for path in [
         "assets/tools/source_ci_profile.rs",

@@ -1060,6 +1060,11 @@
       "id": "accepted-release-dispatch",
       "summary": "Retain exact proof planning after accepted metadata releases",
       "input_digest": "sha256:74915f6a9b29b441cf83292faa88c56f5c7187dff50b73f0317d1052449a499c"
+    },
+    {
+      "id": "accepted-release-regression",
+      "summary": "Exercise strict release inventory acceptance and refusals",
+      "input_digest": "sha256:ab51f0d76a43fc218493864f1d1c1caa49dfd25a29febb18154df9370b16b338"
     }
   ],
   "intents": {
