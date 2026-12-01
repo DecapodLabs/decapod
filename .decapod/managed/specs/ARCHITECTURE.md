@@ -2066,6 +2066,12 @@ The existing `repository_profile::RepositoryContract` review digest optionally b
 
 ## Concurrent isolated authoring and combined-candidate admission (#1469)
 
+The `todo.claim` RPC handler uses the normal session gate and
+`core::todo::claim_task_with_lease` with the authenticated actor. The
+handler carries the underlying conflict in the existing RPC refusal
+envelope. The claim transition continues to own arbitration and storage
+routing, and workspace admission checks authoring custody separately.
+
 Concurrent authoring across isolated worktrees separates task custody, isolated editing, and shared integration/release admission without introducing a global source lock:
 
 1. **Advisory source overlap vs. enforced custody/resource fencing:** `core/fleet_coord.rs::detect_overlaps` emits `enforced = false` (`advisory_category_overlap`, `advisory_scope_overlap`, `advisory_path_overlap`) for source categories and repository path declarations, while setting `enforced = true` (`resource_reservation`) only for named shared resources (`resource:release`, `resource:integration`, `resource:integration:<branch>`). `core/todo.rs::claim_task_with_lease` admits distinct tasks across overlapping source footprints with `integration_readiness = "combined_candidate_reconciliation_required"` while rejecting duplicate exclusive claims on an active task lease (`status = "conflict"`, `lease_state = "active"`) and competing shared-resource reservations (`conflict_class = "shared_resource"`, `resolution = "wait_for_resource_custody"`).

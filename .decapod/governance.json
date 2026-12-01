@@ -1065,6 +1065,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-authored-5",
       "summary": "Specify exclusive claim recovery through RPC",
       "input_digest": "sha256:6f315942740544af84117a9ceb760a55b9fd6269e53546a1207bde6887a22dfc"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-6",
+      "summary": "Document RPC session and custody admission",
+      "input_digest": "sha256:ccfce44d64d2af011ad60a1688f1a70db3cbe7b4ce4849216513fd6ca5ad43fc"
     }
   ],
   "intents": {
