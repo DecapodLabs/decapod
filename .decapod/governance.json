@@ -1097,6 +1097,11 @@
       "id": "exact-pr-review-spec-VALIDATION",
       "summary": "Refresh VALIDATION.md for exact PR review diagnostics",
       "input_digest": "sha256:d48e14cf416b3c7ad729d7da129a2b7c40b6b317efe93ea42a8ae9dbbf34e765"
+    },
+    {
+      "id": "exact-pr-review-spec-manifest",
+      "summary": "Refresh .manifest.json for exact PR review diagnostics",
+      "input_digest": "sha256:aa15633fbece23afa42df0b96c18f0d286885bc791ecc6debc3e8a4c518ccee7"
     }
   ],
   "intents": {
