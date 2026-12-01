@@ -1108,6 +1108,11 @@
       "id": "exact-git-trailer-inputs",
       "summary": "Read the full Git delta independently of repository presentation settings",
       "input_digest": "sha256:b52154806504440fa309fe4c8a61f58f02090fe90cf95915189a66ab96d4d444"
+    },
+    {
+      "id": "trailer-INTENT.md",
+      "summary": "Record INTENT.md for exact one-file checkpoints",
+      "input_digest": "sha256:f18507d0786a38757d7c42453e8794846501a9859b19b6a0f4fbd3b97c0715df"
     }
   ],
   "intents": {
@@ -1316,6 +1321,29 @@
         "Normal checkpoint verification accepts a seeded workstream plus valid one-file trailer commits and rejects missing, stale-parent, extra-file, and forged digest cases."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed checkpoint trailer semantics, exact Git inputs, and the unchanged independent publication gates for one-file commits.",
+          "reviewed_code_fingerprint": "ba11a33f986ad144cfb15631c994b02f24c457db55643be007b91d32444b7b44",
+          "spec_material_hash": "1be2dafc1f8719594e0a99522a66dc0e952d3236d95bbb8ebe312d0e47920e34"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed checkpoint trailer semantics, exact Git inputs, and the unchanged independent publication gates for one-file commits.",
+          "reviewed_code_fingerprint": "ba11a33f986ad144cfb15631c994b02f24c457db55643be007b91d32444b7b44",
+          "spec_material_hash": "a2535965086c65634c97b5324e5b8bb50f96c0aaa1943777076b25c6702d9735"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed checkpoint trailer semantics, exact Git inputs, and the unchanged independent publication gates for one-file commits.",
+          "reviewed_code_fingerprint": "ba11a33f986ad144cfb15631c994b02f24c457db55643be007b91d32444b7b44",
+          "spec_material_hash": "108676a21bf8d787e526457f3bf0a7bc30bbdc4172d076d5f6a544a0db80da32"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Prove exact one-file commits with a Git checkpoint trailer",
@@ -1324,7 +1352,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796127258Z"
+      "updated_at": "1796127600Z"
     },
     "trajectory": {
       "active_boundaries": [
