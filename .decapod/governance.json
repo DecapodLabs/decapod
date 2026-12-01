@@ -1056,6 +1056,11 @@
       "id": "provider-guard-README",
       "summary": "Refresh README after the validation guard repair",
       "input_digest": "sha256:89ab5ae2bc4553d87b1fc02682b3aaecc421fd574a07f1d0637fee93bd22f61b"
+    },
+    {
+      "id": "provider-guard-SECURITY",
+      "summary": "Refresh SECURITY after the validation guard repair",
+      "input_digest": "sha256:2d6d0e7cbe00a45f5b34cd58bf9032bdef049741ec0abc6757c2aefd28490f9a"
     }
   ],
   "intents": {
