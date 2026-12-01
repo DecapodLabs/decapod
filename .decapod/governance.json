@@ -1097,6 +1097,11 @@
       "id": "dependency-retry-VALIDATION",
       "summary": "Refresh VALIDATION.md for dependency retry admission",
       "input_digest": "sha256:c54cb428d58ae008c509f0e1686f900be348e5b450bf8072e0ca1cbcbbe94a82"
+    },
+    {
+      "id": "dependency-retry-manifest",
+      "summary": "Refresh .manifest.json for dependency retry admission",
+      "input_digest": "sha256:3a8a5fb8f7da9e33a6c6c4c079f4a9b89d716bf2ab07e5100120f4e0b47d4212"
     }
   ],
   "intents": {
