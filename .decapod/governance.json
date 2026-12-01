@@ -1178,6 +1178,11 @@
       "id": "trailer-repair-INTERFACES.md",
       "summary": "Record INTERFACES.md after the checkpoint fixture repair",
       "input_digest": "sha256:f1428999a0937cf0847b9c3fd080d81deb6dfb55ffbb98e80fc2f2dd1f69da03"
+    },
+    {
+      "id": "trailer-repair-SECURITY.md",
+      "summary": "Record SECURITY.md after the checkpoint fixture repair",
+      "input_digest": "sha256:5d3483e63caede8abef56dd7fb0937204101f0a6658d82c6e326069392244fec"
     }
   ],
   "intents": {
