@@ -1142,6 +1142,11 @@
       "id": "inventory-repair-SEMANTICS",
       "summary": "Attest SEMANTICS.md after inventory parser repair",
       "input_digest": "sha256:4e84d36cb4d7d844231034764c9f18fd10163176517608b553f58d95c78540fb"
+    },
+    {
+      "id": "inventory-repair-VALIDATION",
+      "summary": "Attest VALIDATION.md after inventory parser repair",
+      "input_digest": "sha256:df89bc45f024a27b2073c085124412f2150a936ea414778e69d6f3c97a201437"
     }
   ],
   "intents": {
