@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-5",
+      "summary": "Record the Grok native project package interface",
+      "input_digest": "sha256:7b677c0dc481232390d13d7f2fe2699a3d32c682d5f0546a96e695384e6d9374",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {

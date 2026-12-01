@@ -1,3 +1,11 @@
+## Grok Build project MCP package generation (#875)
+
+`decapod integration harness generate --harness grok-build --native-mcp`
+prints TOML for the project `.grok/config.toml`. The `mcp_servers.decapod`
+entry launches the selected literal executable with `mcp serve` in read-only
+mode. Native generation rejects Grok environment substitutions in the
+executable path. Default generation returns the existing RPC package JSON.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
