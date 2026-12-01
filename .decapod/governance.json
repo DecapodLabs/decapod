@@ -1111,6 +1111,11 @@
       "id": "cloud-resource-10",
       "summary": "Record fail-closed resource preflight and uncertain effect handling",
       "input_digest": "sha256:6c63185308885ff3f61f404f99700c236e76c60eb3ca5d7c30314144917a1389"
+    },
+    {
+      "id": "cloud-resource-projection-0",
+      "summary": "Refresh .manifest.json projection for managed resource refusal",
+      "input_digest": "sha256:30465792e91267c38adf9914987e6381e2d51ac21a91b693d0fef59947a901f6"
     }
   ],
   "intents": {
@@ -1150,6 +1155,29 @@
         "Focused resource parser and claim error boundary tests prove occupied, clear, malformed and unknown outcomes with no fabricated lease or retry."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documents the receipt validation and authoritative claim separation.",
+          "reviewed_code_fingerprint": "3bb442441f4b96d9ad224776b9bdca694e7c22e1ca1c6f1aeea66b9645a37753",
+          "spec_material_hash": "fd42f0d05bc8874f81d10225e524f81a77e6db7d80e27fdf9206684e3312ecb6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents the typed managed claim output and its phases.",
+          "reviewed_code_fingerprint": "3bb442441f4b96d9ad224776b9bdca694e7c22e1ca1c6f1aeea66b9645a37753",
+          "spec_material_hash": "71a9dcf74e0fb03b9f134e08a803600cbd83327b84f6a5727896e84f6d870088"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documents preservation of uncertain effects and refusal of malformed availability.",
+          "reviewed_code_fingerprint": "3bb442441f4b96d9ad224776b9bdca694e7c22e1ca1c6f1aeea66b9645a37753",
+          "spec_material_hash": "a656624eb9b65edc43b65c042c3748f55c2c92a7e26e78d0feda078501fd827f"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve typed Cloud resource contention for Decapod claim (#2067)",
@@ -1158,7 +1186,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796139180Z"
+      "updated_at": "1796139994Z"
     },
     "trajectory": {
       "active_boundaries": [
