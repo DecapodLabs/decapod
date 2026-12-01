@@ -1321,6 +1321,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for the GitHub update dependency",
+      "input_digest": "sha256:93ddbd581530c1971a45791d78423e48d89df8c8f0c7e330a6b25f63b23115aa",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
