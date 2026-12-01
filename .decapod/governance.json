@@ -1112,6 +1112,11 @@
       "id": "inventory-repair-INTENT",
       "summary": "Attest INTENT.md after inventory parser repair",
       "input_digest": "sha256:b925c4387575fc4f3c9c75f5a8ba313d7c0af950874c550d2e6d3c206dd460ef"
+    },
+    {
+      "id": "inventory-repair-ARCHITECTURE",
+      "summary": "Attest ARCHITECTURE.md after inventory parser repair",
+      "input_digest": "sha256:b51ac490053f3c2ff5b2ca47405cd1ba5190255e4942ef75e4144c86e5737075"
     }
   ],
   "intents": {
