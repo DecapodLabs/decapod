@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-activation-3",
+      "summary": "Describe current-attempt workflow custody",
+      "input_digest": "sha256:9ff1f4079eee8329d18d9d320a3026a5db60e6be3dd9d74a0aa8c73f684ab527",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {

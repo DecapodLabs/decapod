@@ -2395,6 +2395,13 @@ the current instruction readiness passes, and the recorded original agrees
 with the unamended lineage at its reported instruction revision. The existing
 professional duty and delivery endpoint derivation consumes that composition.
 
+## GitHub workflow retry custody (#2064, #2071)
+
+The GitHub CI workflow retries pinned release archive downloads to a local
+file under the existing attempt and elapsed-time bounds. Integration
+bootstrap, verifier, archive and shard receipts all include the source
+revision and GitHub workflow attempt in their upload and download names.
+
 ## Task scope during an upstream merge
 
 `collect_candidate_changed_files` reads the staged merge from Git. It checks prior committed changes from the common ancestor and uses the accepted target for the prospective index and working-tree differences.
