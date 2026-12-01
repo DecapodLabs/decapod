@@ -1090,6 +1090,11 @@
       "id": "cloud-prune-projection-0",
       "summary": "Refresh .manifest.json projection for Cloud workspace pruning",
       "input_digest": "sha256:ecdfaee029ef5e86e4d73daa449ad60d99597750b1f9003bc51644727bffc29c"
+    },
+    {
+      "id": "cloud-prune-projection-1",
+      "summary": "Refresh OPERATIONS.md projection for Cloud workspace pruning",
+      "input_digest": "sha256:2b31b1175fcba180516028289968d40dfe2c1193a6d52ab055dfbb416498b174"
     }
   ],
   "intents": {
