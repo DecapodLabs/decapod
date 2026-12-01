@@ -971,6 +971,22 @@ fn automatic_github_actions_rejects_missing_shard_skipped_cancelled_and_skipped_
         );
         assert!(host.verified_checks.is_empty(), "{fault:?}");
         let state = fixture.state.borrow();
+        let timing_path = host
+            .evidence_directory()
+            .unwrap()
+            .join(GITHUB_STAGE_TIMING_FILE);
+        let timing: Value = serde_json::from_slice(&fs::read(timing_path).unwrap()).unwrap();
+        assert_eq!(timing["schema"], "decapod.github-stage-timing.v1");
+        assert_eq!(timing["source_head"], state.source_head);
+        assert_eq!(timing["accepted_base"], state.base);
+        assert_eq!(timing["measurement_only"], true);
+        for key in [
+            "provider_terminal_wait_ms",
+            "custody_collection_ms",
+            "terminal_recheck_ms",
+        ] {
+            assert!(timing[key].as_u64().is_some(), "{key}: {timing}");
+        }
         assert_eq!(state.count("publish"), 1, "{fault:?}");
         assert!(
             !state
