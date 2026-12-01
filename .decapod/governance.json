@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c63187cfb4cad0f8a5b73cba9ca51f17e7b5ce26",
+    "accepted_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1036,149 +1036,26 @@
     }
   },
   "change": {
-    "id": "change_01M8R5ZH46HGWCBBEREY77Z9BG",
-    "base_commit": "c63187cfb4cad0f8a5b73cba9ca51f17e7b5ce26",
+    "id": "change_01M8RTW84CVNF64NSK0M0MN614",
+    "base_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
     "target_base": "origin/master"
   },
   "claims": {
-    "local-claim-recovery": {
-      "statement": "Denied local exclusive claims describe how to find complementary work while preserving the incumbent claim.",
-      "falsifier": "A losing claim lacks a typed remediation action or changes the incumbent owner.",
-      "status": "supported",
-      "proof_refs": [
-        "github:DecapodLabs/decapod#2057"
-      ]
+    "dependency-retry-next-hop": {
+      "statement": "The accepted verifier admits the exact retry workflow as a next hop only at the reviewed CI workflow path.",
+      "falsifier": "An unrelated workflow can reuse the digest, an unknown digest is admitted, or the accepted baseline stops being recognized.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "claim-response",
-      "summary": "Guide denied exclusive TODO claimants",
-      "input_digest": "sha256:6c0e6c097770871497ed55710e6bead7df19459bc35abd97feb2c26d61f9681b"
-    },
-    {
-      "id": "claim-regression",
-      "summary": "Check recovery guidance under concurrent claims",
-      "input_digest": "sha256:7454d952ea9cf99293089da65ca980e70fb9ffc5b8cf6b6adb581f969c670d2b"
-    },
-    {
-      "id": "claim-spec-INTERFACES",
-      "summary": "Document exclusive claim recovery guidance",
-      "input_digest": "sha256:c8ccaf5f90170d61f4359372a4fb82798bb4b4a3ba2d83431a12b27ce27983bd"
-    },
-    {
-      "id": "claim-spec-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE spec attestation",
-      "input_digest": "sha256:8bc61cb0825aa361ca582d3fb31d294c9fa8a27ff85e27f5517dd0edc8014b14"
-    },
-    {
-      "id": "claim-spec-INTENT",
-      "summary": "Refresh INTENT spec attestation",
-      "input_digest": "sha256:0d592dded9d05ef3be5fff7bc4361e9d76ffec2544a2fa8d927316931a904f41"
-    },
-    {
-      "id": "claim-spec-OPERATIONS",
-      "summary": "Refresh OPERATIONS spec attestation",
-      "input_digest": "sha256:0d0301dc630ec7715bfc63ba3ed1d7d8ecf00b7a059f45215de338e2dd2394e7"
-    },
-    {
-      "id": "claim-spec-README",
-      "summary": "Refresh README spec attestation",
-      "input_digest": "sha256:42695c48d6c63bbfc4269d1480b6beef48ae8d7070d1c4920fc17414d0c6a4a0"
-    },
-    {
-      "id": "claim-spec-SECURITY",
-      "summary": "Refresh SECURITY spec attestation",
-      "input_digest": "sha256:49fc1b8d4f2a0ee355a91a78970f008cb48c77cf0362958c4e1b1fb6d28a3088"
-    },
-    {
-      "id": "claim-spec-SEMANTICS",
-      "summary": "Refresh SEMANTICS spec attestation",
-      "input_digest": "sha256:ed11223fb599c6e7943d8628a5e864d2de11c07b521d1ede3b956aba6350bb56"
-    },
-    {
-      "id": "claim-spec-VALIDATION",
-      "summary": "Refresh VALIDATION spec attestation",
-      "input_digest": "sha256:6e7b6c2568cf4329b2185cfc3fc8a1e099016d5d7490184a070e309d1165c7b7"
-    },
-    {
-      "id": "claim-spec-manifest",
-      "summary": "Refresh the living-spec manifest",
-      "input_digest": "sha256:f568f507712613cb18813a1423149d3b6bdc90d1845b310b7f20cd5e330d03c8"
-    },
-    {
-      "id": "claim-publication-spec-review",
-      "summary": "Record exact-content publication spec reviews",
-      "input_digest": "sha256:7e9b1de57ff732e1faea51fae2273cc077a8718ed3a66418955334120a6dcb9e"
-    },
-    {
-      "id": "issue-2048-synchronize-v01712",
-      "summary": "Integrate the accepted v0.171.2 release metadata and preserve prior checkpoints",
-      "input_digest": "sha256:19e65fd2d6383eba7f64feb7b58d19865a82b7e51efaf31b1cc4278ded2e72b6"
-    },
-    {
-      "id": "v01712-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE for accepted v0.171.2",
-      "input_digest": "sha256:d1b94970d39737d517367a81e59cd8fa70124f4cd2e3d827fe676aad8d25f886"
-    },
-    {
-      "id": "v01712-INTENT",
-      "summary": "Refresh INTENT for accepted v0.171.2",
-      "input_digest": "sha256:d3e61a7915917985babc2cc0107514f7199aff9eb0c4c5390a62276b040e002d"
-    },
-    {
-      "id": "v01712-INTERFACES",
-      "summary": "Refresh INTERFACES for accepted v0.171.2",
-      "input_digest": "sha256:ec2eb0c3f38cb0d9bff692b04a2e49dc00fe3ab729dc66121933e8f289267931"
-    },
-    {
-      "id": "v01712-OPERATIONS",
-      "summary": "Refresh OPERATIONS for accepted v0.171.2",
-      "input_digest": "sha256:d47d7e8f21890ecf46fb854479c63a1452a25e7deed05acb81fbef04f4b0bec6"
-    },
-    {
-      "id": "v01712-README",
-      "summary": "Refresh README for accepted v0.171.2",
-      "input_digest": "sha256:221ca0e2d07b4408fea0df2e49be168575628800a508013df19da18e814a687e"
-    },
-    {
-      "id": "v01712-SECURITY",
-      "summary": "Refresh SECURITY for accepted v0.171.2",
-      "input_digest": "sha256:e460fe344a11c261f6b0e756f5aa2ffd8bfc209699cbc32cef931e2295473ca1"
-    },
-    {
-      "id": "v01712-SEMANTICS",
-      "summary": "Refresh SEMANTICS for accepted v0.171.2",
-      "input_digest": "sha256:57fab8168dc6f64fa1382b455afb9af9651fff1494742ed51e636851aba2572f"
-    },
-    {
-      "id": "v01712-VALIDATION",
-      "summary": "Refresh VALIDATION for accepted v0.171.2",
-      "input_digest": "sha256:31f5b423b54e8bca3d6685f682f96c153f02e88b51838d46ea85da4e29433900"
-    },
-    {
-      "id": "v01712-dockerfile",
-      "summary": "Refresh dockerfile for accepted v0.171.2",
-      "input_digest": "sha256:5fd68e6c0dd9ef0270bacb09fd8a26122a82f084f8f888abc262dedfbc4504e0"
-    },
-    {
-      "id": "v01712-manifest",
-      "summary": "Refresh manifest for accepted v0.171.2",
-      "input_digest": "sha256:39eb8b9821c93449dfff295cdd6caeed3cd133b7460c4b161ffd2275c052a908"
-    },
-    {
-      "id": "v01712-reviewed-source-pin",
-      "summary": "Reconcile the reviewed inventory after the accepted metadata-only release",
-      "input_digest": "sha256:982ec3b0dd1dcf605836e3aaba3cefe4f1ed7a63c772fa024ae24be669dc5b57"
-    },
-    {
-      "id": "v01712-reviewed-source-manifest",
-      "summary": "Refresh the living-spec manifest for the reviewed inventory pin",
-      "input_digest": "sha256:13747d914bebf71915c6c4cee8d1310dcae3dc0c2546d9d5789ecfc4e1e60f08"
+      "id": "dependency-digest",
+      "summary": "Prepare exact dependency download retry workflow admission",
+      "input_digest": "sha256:267fcb985309add7b8adbfb5799eddb5248e36783fb7bc0fcfc34f2915c9b0cd"
     }
   ],
   "intents": {
-    "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG": {
+    "intent:change_01M8RTW84CVNF64NSK0M0MN614": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1188,14 +1065,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+      "id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "2048 publication recovery: deliver local claim-conflict guidance\n\nReauthor the verified local claim-conflict response, tests and interface spec in a fresh workstream with a generated checkpoint beside each independently committed file. Use GitHub Actions readiness and preserve the original one-file history for issue 2057.",
-      "refined_intent": "2048 publication recovery: deliver local claim-conflict guidance\n\nReauthor the verified local claim-conflict response, tests and interface spec in a fresh workstream with a generated checkpoint beside each independently committed file. Use GitHub Actions readiness and preserve the original one-file history for issue 2057.",
+      "raw_intent": "Prepare independent admission for the bounded dependency download retry in GitHub #2064",
+      "refined_intent": "Prepare independent admission for the bounded dependency download retry in GitHub #2064",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1207,129 +1084,246 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "2048 publication recovery: deliver local claim-conflict guidance\n\nReauthor the verified local claim-conflict response, tests and interface spec in a fresh workstream with a generated checkpoint beside each independently committed file. Use GitHub Actions readiness and preserve the original one-file history for issue 2057.",
-      "phases": [],
-      "proof_hooks": [
-        "Concurrent exclusive-claim regression, shared-resource and advisory-overlap regressions, and the local CLI smoke test",
-        "Exact checkpoint history and current GitHub Actions publication readiness"
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Revalidated the local response-only change against the existing single transaction and storage routing.",
-          "reviewed_code_fingerprint": "f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a",
-          "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests. | Prepare independent admission for the bounded dependency download retry | Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The conflict result fields and recovery action match the local CLI and concurrent claim fixtures at the synchronized source.",
-          "reviewed_code_fingerprint": "f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a",
-          "spec_material_hash": "792f9f63765f34922982e286863b13f8d2f477f9a83b3261dacae2598d08a149"
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests. | Prepare independent admission for the bounded dependency download retry | Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified the change continues to return before mutation on denial and preserves lease, dependency and resource checks.",
-          "reviewed_code_fingerprint": "f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a",
-          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests. | Prepare independent admission for the bounded dependency download retry | Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests. | Prepare independent admission for the bounded dependency download retry | Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests. | Prepare independent admission for the bounded dependency download retry | Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests. | Prepare independent admission for the bounded dependency download retry | Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests. | Prepare independent admission for the bounded dependency download retry | Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
         }
       ],
+      "human_questions": [],
+      "intent": "Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+      "original_request": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests.",
+      "phases": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "2048 publication recovery: deliver local claim-conflict guidance",
+      "title": "Prepare independent admission for the bounded dependency download retry",
       "todo_ids": [
-        "fend_01m8r5y319yygeed"
+        "code_01m8rtsqrbkg67gb"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796109777Z"
+      "updated_at": "1796129911Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Do not activate workflow until an accepted released controller includes reviewed exact digest"
       ],
-      "artifact_hash": "sha256:889a9f929918f2a4d6a46131b5f64b2c50a9023d8415ef7138d1a55ac90c3151",
+      "artifact_hash": "sha256:85ade22bcddecbfc7bfea178171c0886abd8c0288ec3a59c6628d8a0d136c7f3",
       "checks": [
         {
-          "name": "advisory_overlap_regression",
-          "status": "passed"
-        },
-        {
-          "name": "concurrent_claim_regression",
-          "status": "passed"
-        },
-        {
-          "name": "inventory_matches_accepted_v01712",
-          "status": "passed"
-        },
-        {
-          "name": "local_cli_claim_conflict",
-          "status": "passed"
-        },
-        {
-          "name": "shared_resource_regression",
+          "name": "http_618_local_retry_observation",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8R5ZH7NMAVME74K5HAEFKVZ",
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8R5ZH7NMAVME74K5HAEFKVZ",
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "trajectory_step_recorded",
             "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8R5ZH7NMAVME74K5HAEFKVZ",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8R5ZH7NMAVME74K5HAEFKVZ": {
+          "branch_01M8RTW8DMQJRGCGBQJXV3YCEA": {
             "evidence_only": true,
-            "id": "branch_01M8R5ZH7NMAVME74K5HAEFKVZ",
-            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+            "id": "branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/todo.rs",
-                  "tests/plugins/todo.rs",
-                  "github:DecapodLabs/decapod#2057"
+                  "Local curl fixture recorded one failure with former flags, two requests to recover HTTP 618, and three requests before persistent failure."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "http_618_local_retry_observation"
+                ],
                 "scope": [
                   "root"
                 ],
@@ -1340,37 +1334,14 @@
                 "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "src/decapod/core/todo.rs",
-                  "tests/plugins/todo.rs",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "verified-identical-source:97f56f7c946281b1cc6d3a310920de04ba0d0c27"
+                  "src/decapod/core/readiness_profile.rs"
                 ],
-                "proof_refs": [
-                  "concurrent_claim_regression",
-                  "shared_resource_regression",
-                  "advisory_overlap_regression",
-                  "local_cli_claim_conflict"
-                ],
+                "proof_refs": [],
                 "scope": [
+                  "Frozen dependency-lint workflow digest and accepted verifier tests",
                   "root"
                 ],
                 "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  ".decapod/config.toml",
-                  "github:DecapodLabs/decapod#2059"
-                ],
-                "proof_refs": [
-                  "inventory_matches_accepted_v01712"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -1380,31 +1351,24 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "github:DecapodLabs/decapod#2057",
-        "github:DecapodLabs/decapod#2059",
-        "verified-identical-source:97f56f7c946281b1cc6d3a310920de04ba0d0c27"
+        "Local curl fixture recorded one failure with former flags, two requests to recover HTTP 618, and three requests before persistent failure."
       ],
-      "inspected_files": [
-        "src/decapod/core/todo.rs",
-        "tests/plugins/todo.rs"
-      ],
-      "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/todo.rs",
-        "tests/plugins/todo.rs"
+        "src/decapod/core/readiness_profile.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        "Frozen dependency-lint workflow digest and accepted verifier tests",
         "root"
       ],
-      "run_id": "branch_01M8R5ZH7NMAVME74K5HAEFKVZ",
+      "run_id": "branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m8r5y319yygeed",
+      "task_id": "code_01m8rtsqrbkg67gb",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

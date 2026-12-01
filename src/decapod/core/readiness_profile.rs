@@ -96,10 +96,18 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
 /// so a controller cut before a workflow rollout can still validate that single
 /// reviewed transition without breaking concurrent PRs or lowering policy checks.
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
-    &[(
-        ".github/workflows/ci.yml",
-        "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
-    )]
+    &[
+        (
+            ".github/workflows/ci.yml",
+            "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
+        ),
+        // #2064: bounded retries and tool-specific failure reporting for
+        // the two pinned public dependency-lint archives.
+        (
+            ".github/workflows/ci.yml",
+            "sha256:d6ef37e0cc7f95a3c5662876226489a91a0d727fdec529f0bcb85f6853e5e68f",
+        ),
+    ]
 }
 
 pub fn is_reviewed_workflow_digest(path: &str, expected: &str, actual: Option<&str>) -> bool {
