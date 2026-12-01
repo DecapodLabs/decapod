@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:352f53208fbe50e136e5fc6ddeda674a1989497bc8ca609dca93d868491d1642",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
