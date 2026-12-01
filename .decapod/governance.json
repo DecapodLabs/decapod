@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-10",
+      "summary": "Refresh the generated README.md projection",
+      "input_digest": "sha256:0ecf5cb13aafe13684459b0abbf349e2292c031ac9b409e1ff77019b95fe463f",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
