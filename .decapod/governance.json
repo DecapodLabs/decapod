@@ -1101,6 +1101,11 @@
       "id": "cloud-resource-8",
       "summary": "Describe the authoritative resource claim and advisory read",
       "input_digest": "sha256:8979fc395d725acaba7465542e7db8dcf850539a86c8dc81b34cf791cd7bcde8"
+    },
+    {
+      "id": "cloud-resource-9",
+      "summary": "Specify the managed resource CLI receipt",
+      "input_digest": "sha256:22b9455f6b001af2fddcd8b1e1cb8c1c5e621980dc5241319e4e7e0794a76d3e"
     }
   ],
   "intents": {

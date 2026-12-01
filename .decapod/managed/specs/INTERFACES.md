@@ -1,5 +1,9 @@
 ## Exact-commit TODO completion after lease expiry (#2065)
 
+## Managed named-resource claim refusals (#2067)
+
+Managed `todo claim --format json` emits a version 1 resource diagnostic with `status` and `phase`. `resource_occupied` can be observed during `preflight` or `claim`. A malformed availability response returns `invalid_resource_receipt` before the claim is submitted.
+
 Use `decapod todo done --id <task> --validated --commit <candidate>` for
 accepted previously validated source. A still-matching original owner can
 complete after time-only expiry. The live completion path continues to apply
@@ -105,7 +109,7 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 ## `#1809` Hosted Cloud lease fencing & candidate proof CLI/RPC contracts (`src/decapod/core/cloud_proof.rs`, `cloud_workspace.rs`, `dactyl_todo.rs`, `todo.rs`, `cli.rs`)
 
 - **Cloud `todo` lease flags & parity matrix (`src/decapod/core/todo.rs`, `src/decapod/core/dactyl_todo.rs`, `src/decapod/core/cloud_parity_matrix.rs`)**:
-  - `decapod todo add` / `claim` / `renew` / `heartbeat` / `release` / `yield` / `handoff`: rejects `--mode shared` (`CLOUD_CLAIM_MODE_UNSUPPORTED`), out-of-range `--lease-seconds` (`CLOUD_LEASE_TTL_INVALID`, `60..=86400`), and empty `resource:` `--scope` (`CLOUD_RESOURCE_SCOPE_INVALID`); forwards valid `mode`, `lease_ttl_seconds`, and `intent_anchor` into `DactylTodoStore::claim_task_with_options_blocking` and `check_shared_resources` (`SHARED_RESOURCE_OCCUPIED` on active cross-task conflict).
+  - `decapod todo add` / `claim` / `renew` / `heartbeat` / `release` / `yield` / `handoff`: rejects `--mode shared` (`CLOUD_CLAIM_MODE_UNSUPPORTED`), out-of-range `--lease-seconds` (`CLOUD_LEASE_TTL_INVALID`, `60..=86400`), and empty `resource:` `--scope` (`CLOUD_RESOURCE_SCOPE_INVALID`); forwards valid `mode`, `lease_ttl_seconds`, and `intent_anchor` into `DactylTodoStore::claim_task_with_options_blocking` and `check_shared_resources` (`resource_occupied` on a managed cross-task conflict).
   - `cloud_parity_matrix::build_parity_matrix`: classifies `todo.lease.lifecycle` under `supported_logical_operations` and keeps `todo.claim.shared` in `unsupported_cloud_operations` (`never_falls_back_to_sqlite: true`).
 - **`decapod cloud proof` subcommands (`src/decapod/cli.rs::CloudProofCommand`, `src/decapod/lib.rs::run_cloud_proof_command`)**:
   - `capture` (`--task`, `--artifact`, `--commit`), `verify` (`--task`, `--attestation`, `--fingerprint`, `--evidence-digest`, `--verifier-scope`, `--commit`), `admit` & `publish` (`--task`, `--attestation`, `--fingerprint`, `--accepted-commit`), `retire` (`--attestation`, `--fingerprint`, `--reason`), and `inspect` (`--attestation` / `--task`).
