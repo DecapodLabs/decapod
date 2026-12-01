@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-11",
+      "summary": "Refresh the generated .manifest.json projection",
+      "input_digest": "sha256:26d069de863b9e95491ab05d211437a70e21642ef8a74145511c02b6416802cc",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
