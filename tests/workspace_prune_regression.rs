@@ -395,6 +395,50 @@ fn test_workspace_prune_unmerged_prevention() {
 }
 
 #[test]
+fn test_cloud_prune_preserves_merged_worktree_without_custody_retirement() {
+    let tmp = tempdir().expect("tempdir");
+    let main_root = tmp.path().join("cloud_repo");
+    let workspace_dir = main_root.join(".decapod").join("workspaces");
+    fs::create_dir_all(&workspace_dir).expect("create workspaces directory");
+    git_init(&main_root);
+    fs::write(
+        main_root.join(".decapod/config.toml"),
+        "[repo]\nbackend = \"cloud\"\n",
+    )
+    .expect("configure Cloud fixture");
+    git_commit(&main_root, "configure Cloud repo");
+    run_git_cmd(&main_root, &["branch", "-M", "main"]);
+
+    // The worktree starts at the protected tip. Local Git acceptance alone
+    // would otherwise make this clean checkout a pruning candidate.
+    let checkout = workspace_dir.join("cloud-workstream");
+    run_git_cmd(
+        &main_root,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/test-cloud-prune",
+            checkout.to_str().unwrap(),
+        ],
+    );
+    let report_path = canonical_path_string(&checkout);
+    for force in [false, true] {
+        let report = workspace::prune_workspaces_report(&main_root, force).expect("prune report");
+        assert!(report.pruned.is_empty());
+        assert!(report.skipped.iter().any(|candidate| {
+            candidate.path == report_path && candidate.reason == "cloud_custody_unverified"
+        }));
+        assert!(checkout.join(".git").exists(), "Cloud checkout was removed");
+        assert!(
+            !main_root.join(".decapod/data/todo.db").exists()
+                && !main_root.join(".decapod/data/decapod.db").exists(),
+            "Cloud prune created a local database"
+        );
+    }
+}
+
+#[test]
 fn test_workspace_prune_non_force_preserves_dirty_and_unregistered_data() {
     let tmp = tempdir().expect("tempdir");
     let main_root = tmp.path().join("main_repo");

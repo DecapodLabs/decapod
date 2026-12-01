@@ -1060,6 +1060,11 @@
       "id": "cloud-prune-0",
       "summary": "Preserve Cloud checkouts while custody retirement is unresolved",
       "input_digest": "sha256:697a2682948e7c13121e89c8acd47786e9fd5d696343568fcbccdb8f008c9f5b"
+    },
+    {
+      "id": "cloud-prune-1",
+      "summary": "Prove protected Cloud checkout preservation in both prune modes",
+      "input_digest": "sha256:d6673adc882281588fc8e040421f0a6ae923eece282fdbd113fce1ab3cc904c2"
     }
   ],
   "intents": {
