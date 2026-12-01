@@ -1057,6 +1057,11 @@
       "id": "dependency-digest-test",
       "summary": "Verify all reviewed workflow transitions",
       "input_digest": "sha256:87b9e8ae7a22564980ef974454b70686b9d3c587a01551dbde46ec7fdcae8c44"
+    },
+    {
+      "id": "dependency-retry-INTENT",
+      "summary": "Refresh INTENT.md for dependency retry admission",
+      "input_digest": "sha256:0768d687ac745c54435accf58c390172b96ead91fa7ac6065338d5873ec0369b"
     }
   ],
   "intents": {
@@ -1259,6 +1264,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed the exact path-bound dependency-lint digest, independent rollout and unchanged archive verification.",
+          "reviewed_code_fingerprint": "5b7c130d5303afecff8008c31087186ca57e8a0f8311c6942a48fa35c40df69f",
+          "spec_material_hash": "6290f9076eca02990a1aa1bb74ffff0fce597987c8df5ef687ca5331edc904f6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed the exact path-bound dependency-lint digest, independent rollout and unchanged archive verification.",
+          "reviewed_code_fingerprint": "5b7c130d5303afecff8008c31087186ca57e8a0f8311c6942a48fa35c40df69f",
+          "spec_material_hash": "34000d2c91999cae27db470c4ae7cddf8a282fff8ea6029fdec3fd8866124728"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed the exact path-bound dependency-lint digest, independent rollout and unchanged archive verification.",
+          "reviewed_code_fingerprint": "5b7c130d5303afecff8008c31087186ca57e8a0f8311c6942a48fa35c40df69f",
+          "spec_material_hash": "1ee782694fbe792326cc6517baf60a8e7f5d3c7081eb19da7faef744f7b6fca7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Prepare independent admission for the bounded dependency download retry",
@@ -1267,7 +1295,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796129911Z"
+      "updated_at": "1796130109Z"
     },
     "trajectory": {
       "active_boundaries": [
