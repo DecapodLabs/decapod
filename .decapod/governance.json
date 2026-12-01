@@ -1065,6 +1065,11 @@
       "id": "cloud-prune-1",
       "summary": "Prove protected Cloud checkout preservation in both prune modes",
       "input_digest": "sha256:d6673adc882281588fc8e040421f0a6ae923eece282fdbd113fce1ab3cc904c2"
+    },
+    {
+      "id": "cloud-prune-2",
+      "summary": "Specify Cloud workspace retirement authority",
+      "input_digest": "sha256:2a25ed334d4d3b45db1779ad61371c94993c52188f1e938343305b25b74871af"
     }
   ],
   "intents": {
