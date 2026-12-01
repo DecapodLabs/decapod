@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-2",
+      "summary": "Admit the exact reviewed consumer split workflow digest",
+      "input_digest": "sha256:974987edf5f83a85ce9546913e1fc78319d8cb793322f81e293154b272ee50b5",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
