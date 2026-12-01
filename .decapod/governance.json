@@ -1203,6 +1203,11 @@
       "id": "issue-1989-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve the existing candidate",
       "input_digest": "sha256:242e6045249952342e14292727ded5b09bf3c91bb58231b80a15efda7faae1e2"
+    },
+    {
+      "id": "issue-1989-review-after-2082",
+      "summary": "Review the existing candidate against the new accepted base",
+      "input_digest": "sha256:70b5230596e59d5f6d60ead9b853b8f5e4aa7ed88cb101502458e2ffb6038f83"
     }
   ],
   "intents": {
@@ -1409,22 +1414,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed verified draft readback at the merged provider-aware candidate.",
-          "reviewed_code_fingerprint": "e026979add8234fef51bbe3efef8c3f78cc6407848a10770225f76f3ee9e0fcb",
-          "spec_material_hash": "19954606651544109a33aacaf139d41a9ee04b65bb94615d6b63b0f5bdd092b0"
+          "reason": "Reviewed the existing candidate architecture against the accepted task-branch scope and preserved the material disposition.",
+          "reviewed_code_fingerprint": "73c29a0f75f216f1c188ceb137b86b9b2911c9884d8d2627edac1f27f1c0c96a",
+          "spec_material_hash": "0163f13576485aa06ca28d69a4a2dd28ccd6de7fbcf973b7a5a423ebaca484a2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed current draft output and create-versus-update behavior at the accepted target.",
-          "reviewed_code_fingerprint": "e026979add8234fef51bbe3efef8c3f78cc6407848a10770225f76f3ee9e0fcb",
-          "spec_material_hash": "98ed56bc5b2baf83cdc3ac66a0b535ef2904f48f5f3d9a9c1173ff6659d1bd7b"
+          "reason": "Reviewed the existing candidate interface behavior against the accepted task-branch scope.",
+          "reviewed_code_fingerprint": "73c29a0f75f216f1c188ceb137b86b9b2911c9884d8d2627edac1f27f1c0c96a",
+          "spec_material_hash": "e856fdc9cd0e25afd7277be4c16a310a5aa3beb9744c846b10b390907c7b2acb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Draft readback uses only independently verified PR state and retains all source and authority gates.",
-          "reviewed_code_fingerprint": "e026979add8234fef51bbe3efef8c3f78cc6407848a10770225f76f3ee9e0fcb",
+          "reason": "The candidate retains the accepted custody and publication authority boundaries.",
+          "reviewed_code_fingerprint": "73c29a0f75f216f1c188ceb137b86b9b2911c9884d8d2627edac1f27f1c0c96a",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1436,7 +1441,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796150265Z"
+      "updated_at": "1796158475Z"
     },
     "trajectory": {
       "active_boundaries": [
