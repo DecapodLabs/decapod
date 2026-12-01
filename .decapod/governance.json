@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-README.md",
+      "summary": "Attest README.md for Local context deadlines",
+      "input_digest": "sha256:f10449c0752f6218dea02c0899a0e12c9f5b88c3253aa9ba513bdfb74f1532eb",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
