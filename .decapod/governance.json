@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-5",
+      "summary": "Preserve advisory mode across project configuration refresh",
+      "input_digest": "sha256:1f484685167b6969f7892552acf5949a4f5b8a5d6c71c64c284fc977bf6adf30",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {

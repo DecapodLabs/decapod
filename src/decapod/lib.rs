@@ -2776,7 +2776,11 @@ fn init_with_from_config(
             .clone(),
         existing_readme_badge: Some(config.init.readme_badge),
         existing_laya: config.laya.clone(),
-        laya_decisions: Some(config.laya.mode == core::laya_readiness::Mode::Required),
+        laya_decisions: match config.laya.mode {
+            core::laya_readiness::Mode::Disabled => Some(false),
+            core::laya_readiness::Mode::Advisory => None,
+            core::laya_readiness::Mode::Required => Some(true),
+        },
         validation_buildkite_preflights: Some(config.proof.validation_buildkite_preflights),
         restart_cloud_signin: false,
         backend: if config.repo.effective_backend().is_cloud() {
@@ -3353,10 +3357,16 @@ fn customize_setup(
                 onboarding::note(
                     "Laya requires a separately installed runtime and pinned model data.",
                 );
-                init.laya_decisions = Some(prompt_yes_no(
-                    "Require optional Laya readiness decisions?",
-                    init.laya_decisions.unwrap_or(false),
-                )?);
+                if init.existing_laya.mode == core::laya_readiness::Mode::Advisory
+                    && init.laya_decisions.is_none()
+                {
+                    onboarding::note("This repository uses Laya in advisory mode.");
+                } else {
+                    init.laya_decisions = Some(prompt_yes_no(
+                        "Require optional Laya readiness decisions?",
+                        init.laya_decisions.unwrap_or(false),
+                    )?);
+                }
                 onboarding::note("No runs the full proof suite on this machine.");
                 init.validation_buildkite_preflights = Some(prompt_yes_no(
                     "Run the full proof suite on Buildkite?",
