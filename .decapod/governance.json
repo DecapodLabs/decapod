@@ -1127,6 +1127,11 @@
       "id": "inventory-repair-SECURITY",
       "summary": "Attest SECURITY.md after inventory parser repair",
       "input_digest": "sha256:8a934155d59ede6c6817b6661fbb0576c5101e924afd77b9bad23eb32629601d"
+    },
+    {
+      "id": "inventory-repair-OPERATIONS",
+      "summary": "Attest OPERATIONS.md after inventory parser repair",
+      "input_digest": "sha256:1dd4345f073c0e2c81218da1698708409ae8866ad0f5a80ee1d28fc8391e7be0"
     }
   ],
   "intents": {
