@@ -1067,6 +1067,11 @@
       "id": "exact-pr-review-spec-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE.md for exact PR review diagnostics",
       "input_digest": "sha256:fb02fcfc6a6714835f4abae779508e03cef8cfd1b9c9145d4bbe9ba965da7762"
+    },
+    {
+      "id": "exact-pr-review-spec-INTERFACES",
+      "summary": "Refresh INTERFACES.md for exact PR review diagnostics",
+      "input_digest": "sha256:8ee160fdc3f172e58f166be3c247a7caaa668ee554883f904a2c26bd89005aaf"
     }
   ],
   "intents": {
