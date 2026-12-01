@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-9",
+      "summary": "Refresh the generated OPERATIONS.md projection",
+      "input_digest": "sha256:caeafcab89db2cf22c5aaf9a6c964f1ed0e3685e157d95ce688c6f1f600083e6",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
