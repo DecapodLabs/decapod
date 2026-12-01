@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for the GitHub retry workflow",
+      "input_digest": "sha256:aec041eea2c3fc3503ebda58d3ddd7a3c21d8c1c94f4ef5c7fb431598f335785",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
