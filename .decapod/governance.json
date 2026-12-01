@@ -1046,6 +1046,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "publication-draft-feedback": {
+      "statement": "Workspace publication reports a verified draft in its existing warnings based on the final GitHub readback.",
+      "falsifier": "The reported draft state follows the first observation or a mismatched readback instead of the final verified PR, or publication mutates the draft state.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/workspace_publication_tests.rs"
+      ]
+    },
     "verified-pr-draft-feedback": {
       "statement": "The publisher carries the final observed draft state into its result and surfaces a warning for a draft.",
       "falsifier": "The initial PR observation overrides final state, a draft is presented as ready, or a further API call is needed to know what the publisher observed.",
@@ -1171,6 +1179,14 @@
       "input_digest": "sha256:5c52d7e050cc3d3c3a6de0b4a2e7371e7d76577b358ddc3320b10af9a968db83",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
+    },
+    {
+      "id": "1989-draft-proof",
+      "summary": "Record local publication verification for draft feedback",
+      "input_digest": "sha256:3629bf7448039a8707da43979566b07b869421ea2b1816a9a9f864481065a500",
+      "proof_refs": [
+        "tests/unit/core/workspace_publication_tests.rs"
       ]
     }
   ],
@@ -1412,9 +1428,19 @@
         "Current claimed task and isolated work branch",
         "No new approval or GitHub mutation; existing publisher result shape and merge gates"
       ],
-      "artifact_hash": "sha256:61048e826af7d119f639b1b4d90b1bb6fc03323a4d170d77ebe5fa4a3b4e955a",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:9814a42d914b510332f6e3a44d0e4d80fb6da4b94abea958c7055e4e36b377c4",
+      "checks": [
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "workspace-publication-unit-suite",
+          "status": "passed"
+        }
+      ],
+      "completion_claim": "The 44 local publication tests passed. PR draft state is carried from the final verified readback and reported in the existing warnings. Whole-run host acceptance remains open.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1428,21 +1454,56 @@
             "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M8S36405E8M5874ND680VR57",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M8S36405E8M5874ND680VR57": {
+            "evidence_only": true,
+            "id": "branch_01M8S36405E8M5874ND680VR57",
+            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "steps": [
+              {
+                "action": "validation",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "tests/unit/core/workspace_publication_tests.rs"
+                ],
+                "proof_refs": [
+                  "workspace-publication-unit-suite",
+                  "cargo-fmt"
+                ],
+                "scope": [
+                  "Report draft status from the verified GitHub PR readback through existing warnings",
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "tests/unit/core/workspace_publication_tests.rs"
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
       "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "independent-native-readiness"
       ],
       "repo_scope": [
         "Report draft status from the verified GitHub PR readback through existing warnings",
