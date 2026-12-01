@@ -1188,6 +1188,11 @@
       "id": "issue-2053-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:73a0f91309b9b93eb14b402680da47eea010ddacdc71cf441aa03d2a004ae597"
+    },
+    {
+      "id": "issue-2053-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:f5bc1eb4d7cef54e5c3b2b92026a452e85f086adf2707589facf3b1b8eeb8191"
     }
   ],
   "intents": {
@@ -1234,22 +1239,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rechecked selected intent decision semantics against the combined source after the accepted provider diagnostic merge",
-          "reviewed_code_fingerprint": "f239cd92ec82b63055f6dbc4b1637d71aba3273556854e73122da9be817c5f51",
-          "spec_material_hash": "741149c4f8ae22dd108f3a8ef80a46d35ca177f09c0b712a803d51644cd66ac5"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "96c61bf1063522ed0f7f1762063040ecc24609682c84acdb738d87889648b079",
+          "spec_material_hash": "aa9f9eb16343fce0043d15a0424b2366aa7e2e4695517e16ea4d586b88806f05"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked selected intent decision semantics against the combined source after the accepted provider diagnostic merge",
-          "reviewed_code_fingerprint": "f239cd92ec82b63055f6dbc4b1637d71aba3273556854e73122da9be817c5f51",
-          "spec_material_hash": "420230406c8f4e7e47aaa2246c5acc50ffd4c00895abda27d892f4a4598e5cc5"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "96c61bf1063522ed0f7f1762063040ecc24609682c84acdb738d87889648b079",
+          "spec_material_hash": "5f5cbd6fe9c308235ee7e40194d9f8710d13e45d42d5c1d80d77053c7cf6de9f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Neither combined change confers mutation authority on the read-only intent decision projection",
-          "reviewed_code_fingerprint": "f239cd92ec82b63055f6dbc4b1637d71aba3273556854e73122da9be817c5f51",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "96c61bf1063522ed0f7f1762063040ecc24609682c84acdb738d87889648b079",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1261,7 +1266,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796146880Z"
+      "updated_at": "1796160079Z"
     },
     "trajectory": {
       "active_boundaries": [
