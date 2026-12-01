@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-9",
+      "summary": "Refresh the generated OPERATIONS.md projection",
+      "input_digest": "sha256:c154560bc03844c854d485e26952a194508b6a3fb5522d0f76f8c1dd0358ebb4",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
