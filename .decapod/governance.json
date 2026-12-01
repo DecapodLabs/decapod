@@ -1077,6 +1077,11 @@
       "id": "dependency-retry-SECURITY",
       "summary": "Refresh SECURITY.md for dependency retry admission",
       "input_digest": "sha256:5ae36f75fe11bb76f4bed6a6104ed9a64f06b4595b206aa86d244444552f96ee"
+    },
+    {
+      "id": "dependency-retry-OPERATIONS",
+      "summary": "Refresh OPERATIONS.md for dependency retry admission",
+      "input_digest": "sha256:38daef37b2133430ad0002a78929ab72e141eddbee97f48b5b3797b275d6f90e"
     }
   ],
   "intents": {
