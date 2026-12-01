@@ -966,6 +966,11 @@
       "id": "issue-2058-synchronize-v01712",
       "summary": "Integrate the accepted v0.171.2 release metadata and preserve prior checkpoints",
       "input_digest": "sha256:19e767ac2c184798e43f8f944f46bfc1130dfb6e602e0471405f1ad1c2240eb6"
+    },
+    {
+      "id": "v01712-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE for accepted v0.171.2",
+      "input_digest": "sha256:067b098b6e698b97f487a6331976accb008d653ef60d8416cbdcfd82d2f77c1f"
     }
   ],
   "intents": {
@@ -1010,22 +1015,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The change passes a presentation label into the existing renderer. Provider selection, required source graph and artifact collection stay on the existing readiness path.",
-          "reviewed_code_fingerprint": "6ac68d07c4ebbbd38175bfc73c21ab935bdd6c94b4261c6dfdc413d219836200",
+          "reason": "The text label is passed to the existing renderer, leaving authenticated provider selection and execution on the same path.",
+          "reviewed_code_fingerprint": "10fdbb6c9682691a2f63e1dd3d1878ede303ba517aafef285c736a8833adac91",
           "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The authored contract matches GitHub Actions and Buildkite labels on the shared text route. The regression verifies early refusal under both configured modes.",
-          "reviewed_code_fingerprint": "6ac68d07c4ebbbd38175bfc73c21ab935bdd6c94b4261c6dfdc413d219836200",
+          "reason": "Rechecked both remote labels and their early-refusal behavior against the synchronized source.",
+          "reviewed_code_fingerprint": "10fdbb6c9682691a2f63e1dd3d1878ede303ba517aafef285c736a8833adac91",
           "spec_material_hash": "1543a06437dfecf23697f167d6199423b3a94bccda8520b9c0060d369064cf32"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted-provider and proof gates are unchanged. A configured provider label cannot authorize execution, create a success claim, or satisfy publication readiness.",
-          "reviewed_code_fingerprint": "6ac68d07c4ebbbd38175bfc73c21ab935bdd6c94b4261c6dfdc413d219836200",
+          "reason": "The label reports configuration. The existing accepted provider gate and authenticated evidence still determine readiness.",
+          "reviewed_code_fingerprint": "10fdbb6c9682691a2f63e1dd3d1878ede303ba517aafef285c736a8833adac91",
           "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
         }
       ],
@@ -1037,7 +1042,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796108697Z"
+      "updated_at": "1796109776Z"
     },
     "trajectory": {
       "active_boundaries": [
