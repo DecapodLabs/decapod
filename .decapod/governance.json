@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1140,6 +1145,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-claim-proof",
       "summary": "Bind the protected-checkout RPC test to a falsifiable custody claim",
       "input_digest": "sha256:2ce1d8892cea9241acb68647041dea58eb9a9e6af581a76bee06131823282d03"
+    },
+    {
+      "id": "issue-2048-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve the existing candidate",
+      "input_digest": "sha256:8875fbff35de79d1c94fbc195e2af96b24ab9831236456d158361ee1b82fe3dc"
     }
   ],
   "intents": {
