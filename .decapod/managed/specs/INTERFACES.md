@@ -1,3 +1,10 @@
+## Exact-commit TODO completion after lease expiry (#2065)
+
+Use `decapod todo done --id <task> --validated --commit <candidate>` for
+accepted previously validated source. A still-matching original owner can
+complete after time-only expiry. The live completion path continues to apply
+its current lease requirements.
+
 ## Selective GitHub Actions job names (#2063)
 
 The proof controller expects the reviewed GitHub job name even when the matrix
@@ -2873,7 +2880,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b`
+- Repository signal fingerprint: `ab1a7253843b177d6d0dc0a0d8d64fffa3e31a76a28cc693f188ecc2054eaf80`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

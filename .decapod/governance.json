@@ -1150,6 +1150,11 @@
       "id": "combined-history-ARCHITECTURE",
       "summary": "Record ARCHITECTURE for combined proof and completion fixes",
       "input_digest": "sha256:05bad5d439d2a3a6aaa4be7da155c6b38579a6fbad4ebaa1375ea13dcf97fc68"
+    },
+    {
+      "id": "combined-history-INTERFACES",
+      "summary": "Record INTERFACES for combined proof and completion fixes",
+      "input_digest": "sha256:533386805ee096291b5181a00260fc39cf962f3fd554e7e70a9670fde0af6b01"
     }
   ],
   "intents": {
