@@ -1404,6 +1404,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-projection-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for the reviewed workflow transitions",
+      "input_digest": "sha256:8e279367b54ee59bba0f020fa0fb91bfae98a9d4bae4bba6e2e0c7ebd0630c5b",
+      "proof_refs": [
+        ".decapod/managed/specs/SEMANTICS.md"
+      ]
     }
   ],
   "intents": {
