@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-9",
+      "summary": "Record the intent of advisory post-proof assessment",
+      "input_digest": "sha256:f1ce832e7126bb7d6b6b1101601a515cc2aafda5b51026f176a9059363071af8",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {

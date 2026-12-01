@@ -1061,9 +1061,11 @@ The kernel remains daemonless and local-first; model installation and inference
 are not required for ordinary disabled-mode operation. No retired scientific
 corpus, calibration threshold or old runtime implementation is current policy.
 
-## Optional team publication gate
+## Optional post-proof assessment and team publication policy
 
-Teams opt into `[laya] mode = "required"` with the reviewed model manifest and
+Teams may opt into `[laya] mode = "advisory"` to inspect a current assessment
+with its own disposition and provenance. Runtime unavailability and budget-based
+omission preserve the completed deterministic proof result. Teams opt into `[laya] mode = "required"` with the reviewed model manifest and
 private runtime registration. Current deterministic proof remains mandatory;
 only an affirmative Laya decision may permit an already-authorized PR step.
 Rejection, abstention and missing/stale evidence retain repair/revalidation
