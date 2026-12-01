@@ -1060,6 +1060,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-2",
       "summary": "Test explicit no-term and omitted knowledge queries",
       "input_digest": "sha256:fbc7c8cabd5113ca5983b75fb68620b6ea8ed04ef65b42bfd7d24919eb492e4e"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-3",
+      "summary": "Document explicit no-term Local retrieval",
+      "input_digest": "sha256:7ffa6a61c8cdfedbe199ee6b24f4b53cea76f0738a4705a822c3aea2b52ddd0e"
     }
   ],
   "intents": {
