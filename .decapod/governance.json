@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for the GitHub retry workflow",
+      "input_digest": "sha256:4883d21d237b59bffd1fa8229b5d5c27b5a9c30578821ab479e42b5a58f32c1c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
