@@ -1180,6 +1180,11 @@
       "id": "issue-2051-accepted-master-2061",
       "summary": "Integrate accepted GitHub provider behavior with the Local temporal context repair",
       "input_digest": "sha256:0f5059a455a4adf69b8bcd1ad596832a6443883fd8efd4fa7ab90e9da6dad2ee"
+    },
+    {
+      "id": "issue-2051-current-temporal-proof",
+      "summary": "Record Local effective-time and typed-conflict verification against current master",
+      "input_digest": "sha256:41420386b025f88aaf4fdf9fcda5f2759649733c7c220452f8236e2f3b6abe54"
     }
   ],
   "intents": {
@@ -1388,22 +1393,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the earliest Local advisory deadline after scoped effective-window parsing.",
-          "reviewed_code_fingerprint": "cb866845b36364317d0c23f42e452744220c459b1056b7b6c9c834015f2ae7ac",
+          "reason": "Describes the resolver’s scoped temporal bounds before selecting cached advisory context.",
+          "reviewed_code_fingerprint": "d4e5b7f54b0fb70c5c3e98162f0a2dca63c1b42682985034f7853914aaa78a53",
           "spec_material_hash": "212f5b347b8eb090ed9ed354a62e79c0c47279a194826a8d8f54d4fec3b69e40"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the earliest Local advisory deadline after scoped effective-window parsing.",
-          "reviewed_code_fingerprint": "cb866845b36364317d0c23f42e452744220c459b1056b7b6c9c834015f2ae7ac",
-          "spec_material_hash": "f49f0c71344248d3287dcc9f1ab3db653dd892936eec2ecf1d5331879c9065b0"
+          "reason": "Documents the existing valid_until field at future start or end boundaries.",
+          "reviewed_code_fingerprint": "d4e5b7f54b0fb70c5c3e98162f0a2dca63c1b42682985034f7853914aaa78a53",
+          "spec_material_hash": "03ba92837d42216911a94335bd37bc80bb7666bd08e444b215d7ee3351152cba"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same repository scopes and advisory authority apply. The Local deadline excludes out-of-scope federation records.",
-          "reviewed_code_fingerprint": "cb866845b36364317d0c23f42e452744220c459b1056b7b6c9c834015f2ae7ac",
+          "reason": "Scoped transition deadlines preserve the existing advisory authority and eligibility rules.",
+          "reviewed_code_fingerprint": "d4e5b7f54b0fb70c5c3e98162f0a2dca63c1b42682985034f7853914aaa78a53",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1415,14 +1420,26 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796142244Z"
+      "updated_at": "1796157089Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ed94ed16a9755de3efa51918ae7877391fae8479f0eede62657b6fb8f84ffa0e",
+      "artifact_hash": "sha256:335894a20f1c7edb21c0944fe9f458a1030cecbf60ad2d3931149ff880b01176",
       "checks": [
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "current_local_effective_transition",
+          "status": "passed"
+        },
+        {
+          "name": "current_local_typed_conflict",
+          "status": "passed"
+        },
         {
           "name": "existing-typed-conflict",
           "status": "passed"
@@ -1461,10 +1478,17 @@
             "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S6CHKREJY93QDK6Z302192": {
@@ -1506,6 +1530,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [],
+                "proof_refs": [
+                  "current_local_effective_transition",
+                  "current_local_typed_conflict",
+                  "cargo_fmt"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/unit/plugins/knowledge_tests.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1525,6 +1566,7 @@
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
+        "Run exact hosted proof against the accepted source",
         "deterministic-local-regression",
         "independently-released-controller"
       ],
