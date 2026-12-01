@@ -1674,3 +1674,9 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Local advisory context freshness (#2051)
+
+Local context expires at the next effective boundary of an in-scope
+decision, preference, or lesson when that boundary comes before its
+existing expiry. A calendar boundary preserves advisory status.

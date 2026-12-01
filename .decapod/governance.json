@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-deadline-3",
+      "summary": "Record the Local context freshness intent",
+      "input_digest": "sha256:5a0bdf6b189d1cd13d4cc07f32ddf1af06b690fec65547394cba8fe01910d538",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
