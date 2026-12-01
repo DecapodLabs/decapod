@@ -1055,6 +1055,11 @@
       "id": "code_01m8sfq261nk6ee4-horizon-authored-1",
       "summary": "Report the Local publication session budget",
       "input_digest": "sha256:9f2992f2ffafbe33421447eb56c9b7277c3b56404bc602b15076728517b682a6"
+    },
+    {
+      "id": "code_01m8sfq261nk6ee4-horizon-authored-2",
+      "summary": "Document the Local publication session advisory",
+      "input_digest": "sha256:895faeb61209e015833413ddbefa32c4378626211a5f5d9b8afcc7f00400635e"
     }
   ],
   "intents": {
