@@ -2963,3 +2963,10 @@ uses the existing governed intent reconciliation flow.
 ## Task scope during an upstream merge
 
 `decapod govern plan check-execute` reports `SCOPE_EVIDENCE_UNAVAILABLE` for an unresolved merge, a merge from an unaccepted target, or ambiguous merge ancestry.
+
+## Constitution workflow event results (#2080)
+
+Forced release-branch updates by `decapod-release-manager[bot]` use the
+Constitution Sync and Validation pull-request job for the exact PR head and base.
+The optional push job reports skipped for that event. Initial release branch
+creation, other pushes, and pull requests continue through the verifier.

@@ -1083,6 +1083,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2080-authored-INTERFACES.md",
+      "summary": "Specify INTERFACES.md for release refresh validation",
+      "input_digest": "sha256:63502cd4dd7bb770d98feafb47ef520c138cba53283be7894afa778379ab81c2",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
