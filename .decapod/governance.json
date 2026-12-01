@@ -1184,6 +1184,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-clippy-INTERFACES.md",
+      "summary": "Attest INTERFACES.md after the PR number lint repair",
+      "input_digest": "sha256:ce4b2457d84f0d0b6abcf155f79b14bdff45798ceb61a85c825455ba077d8ba2",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
