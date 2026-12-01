@@ -1026,6 +1026,11 @@
       "id": "v01712-reviewed-source-manifest",
       "summary": "Refresh the living-spec manifest for the reviewed inventory pin",
       "input_digest": "sha256:2564306f0d528c3069760300ea7f19fa21096014aed62fc7fae3a4a837578ebb"
+    },
+    {
+      "id": "provider-label-wiring-guard",
+      "summary": "Anchor the existing dispatch assertions to the function boundary",
+      "input_digest": "sha256:9e9e17862b85003b572236d91c4b5187fb97eaa5666e2d67a5bd3a7cefad13f2"
     }
   ],
   "intents": {
@@ -1103,8 +1108,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f2d210c7876bcd4451b29c3e8021db158acba087fa3276fe7e6e0f69ecdb8ba1",
+      "artifact_hash": "sha256:ec28166ddbcd1cc07ef736e8a65485068185698947de160e088a1732fc17086f",
       "checks": [
+        {
+          "name": "hosted_validation_wiring_guard",
+          "status": "failed"
+        },
         {
           "name": "inventory_matches_accepted_v01712",
           "status": "passed"
@@ -1160,10 +1169,17 @@
             "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8R6A0WV7XMZYZ14YBH1FCGX": {
@@ -1234,6 +1250,22 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "src/decapod/validation_scope.rs",
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46599140408/job/142476164529"
+                ],
+                "proof_refs": [
+                  "hosted_validation_wiring_guard"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1244,6 +1276,7 @@
       "evidence": [
         "github:DecapodLabs/decapod#2058",
         "github:DecapodLabs/decapod#2059",
+        "https://github.com/DecapodLabs/decapod/actions/runs/46599140408/job/142476164529",
         "test:remote_validate_names_the_configured_provider_on_early_failure",
         "v0.171.1 GitHub-only scratch project printed Buildkite and refused unprofiled readiness before contacting a provider."
       ],
@@ -1256,6 +1289,7 @@
         ".decapod/config.toml",
         ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/lib.rs",
+        "src/decapod/validation_scope.rs",
         "tests/validate_termination.rs"
       ],
       "next_transitions": [
