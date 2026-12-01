@@ -2398,3 +2398,11 @@ professional duty and delivery endpoint derivation consumes that composition.
 ## Task scope during an upstream merge
 
 `collect_candidate_changed_files` reads the staged merge from Git. It checks prior committed changes from the common ancestor and uses the accepted target for the prospective index and working-tree differences.
+
+## Release refresh event routing (#2080)
+
+`.github/workflows/constitution-sync.yml` defers its push job only when
+GitHub identifies a forced push by the release manager to a `release-plz-*`
+branch. The existing pull-request job continues verifying its immutable range.
+The event-context verifier still rejects missing objects and non-ancestor
+push ranges.

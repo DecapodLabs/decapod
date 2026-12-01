@@ -1075,6 +1075,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTENT.md"
       ]
+    },
+    {
+      "id": "2080-authored-ARCHITECTURE.md",
+      "summary": "Specify ARCHITECTURE.md for release refresh validation",
+      "input_digest": "sha256:58d480a51bc17c6622708bf0cc25d99873dff9693571b07ecc5456ac87006c68",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
