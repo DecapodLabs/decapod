@@ -58,6 +58,17 @@ fn context_json(value: &impl Serialize) -> Result<Vec<u8>, error::DecapodError> 
     })
 }
 
+fn include_context_deadline(valid_until: &mut Option<String>, deadline: &str) {
+    if let Ok(deadline_epoch) = parse_epoch_z(deadline)
+        && valid_until
+            .as_deref()
+            .and_then(|current| parse_epoch_z(current).ok())
+            .is_none_or(|current| deadline_epoch < current)
+    {
+        *valid_until = Some(deadline.to_string());
+    }
+}
+
 /// Resolve advisory knowledge at the repository backend boundary.
 /// Current plan/policy authority remains in its canonical sibling surfaces.
 pub fn resolve_context(
@@ -200,12 +211,8 @@ pub fn resolve_context(
                 .or_default() += 1;
             continue;
         }
-        if let Some(expiry) = &entry.expires_ts
-            && packet.valid_until.as_deref().is_none_or(|old| {
-                parse_epoch_z(old).unwrap_or(0) > parse_epoch_z(expiry).unwrap_or(0)
-            })
-        {
-            packet.valid_until = Some(expiry.clone());
+        if let Some(expiry) = &entry.expires_ts {
+            include_context_deadline(&mut packet.valid_until, expiry);
         }
         let canon_scope = canonical_conflict_scope(&scope);
         if let Some(key) = &entry.merge_key
@@ -279,6 +286,7 @@ pub fn resolve_context(
         packet.status = "candidate_budget_exceeded".into();
         return Ok(packet);
     }
+    let reference = i64::try_from(reference).unwrap_or(i64::MAX);
     for node in typed {
         let sources = node.sources.as_deref().unwrap_or_default();
         if node.id.len() > 240
@@ -306,20 +314,23 @@ pub fn resolve_context(
         }
         // Nonempty effective bounds use the canonical federation time parser's
         // RFC3339 contract; malformed or ended records never become operative.
-        let effective = |value: &str| {
-            crate::core::time::parse_rfc3339(value)
-                .ok()
-                .map(|date| date.unix_timestamp())
-        };
-        if node
-            .effective_from
-            .as_deref()
-            .is_some_and(|ts| effective(ts).is_none_or(|t| t > reference as i64))
-            || node
-                .effective_to
-                .as_deref()
-                .is_some_and(|ts| effective(ts).is_none_or(|t| t <= reference as i64))
-        {
+        let effective =
+            |value: &str| crate::core::time::parse_rfc3339(value).map(|date| date.unix_timestamp());
+        let start = node.effective_from.as_deref().map(effective).transpose();
+        let end = node.effective_to.as_deref().map(effective).transpose();
+        let future_window = start.ok().zip(end.ok()).filter(|(start, end)| {
+            end.is_none_or(|time| time > reference)
+                && start.zip(*end).is_none_or(|(start, end)| start < end)
+        });
+        let mut in_effect = false;
+        if let Some((start, end)) = future_window {
+            let future_start = start.filter(|time| *time > reference);
+            if let Some(change) = future_start.or(end) {
+                include_context_deadline(&mut packet.valid_until, &format!("{change}Z"));
+            }
+            in_effect = future_start.is_none();
+        }
+        if !in_effect {
             *packet
                 .excluded
                 .entry("outside_effective_window".into())
