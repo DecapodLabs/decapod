@@ -1348,6 +1348,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-projection-.manifest.json",
+      "summary": "Attest .manifest.json for the reviewed workflow transitions",
+      "input_digest": "sha256:5929b5e9483e0824ca3ebe80af68be2d7f86544f87b61de9b990a9979c29cfcc",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
@@ -1554,22 +1562,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review exact path-scoped workflow digest with accepted digests retained.",
-          "reviewed_code_fingerprint": "8bb637752476123dee34bf4a34a1475c1ef0871e22d5211985dd2339d583858c",
-          "spec_material_hash": "fcf63e5161b86e6ecb10aaa478e4c66448f5e4abf317e8d46440534011f8e150"
+          "reason": "Verified the exact reviewed carrier digests and path-scoped rejection against the finite executor contract",
+          "reviewed_code_fingerprint": "c8fb848bbd84656067ea6e53505b14e3b050f4b4f6085b892f31cb20ca7b34bb",
+          "spec_material_hash": "ef34d8ddf1a617b8122856e10f45ce9f4127fbc91691526eca5e61e298703372"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review exact path-scoped workflow digest with accepted digests retained.",
-          "reviewed_code_fingerprint": "8bb637752476123dee34bf4a34a1475c1ef0871e22d5211985dd2339d583858c",
-          "spec_material_hash": "c91d8e66a3761a681aee471fc270abaaaf8b7fe3a9715fe7e530a6c397f7e86c"
+          "reason": "Verified the exact reviewed carrier digests and path-scoped rejection against the finite executor contract",
+          "reviewed_code_fingerprint": "c8fb848bbd84656067ea6e53505b14e3b050f4b4f6085b892f31cb20ca7b34bb",
+          "spec_material_hash": "7781b3b606ae568008ed86f24b894538fd046e8bad5852c9cbc9ca10995b30f5"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review exact path-scoped workflow digest with accepted digests retained.",
-          "reviewed_code_fingerprint": "8bb637752476123dee34bf4a34a1475c1ef0871e22d5211985dd2339d583858c",
+          "reason": "The updated digest allowlist preserves the same independent controller trust boundary and rejects unreviewed carriers",
+          "reviewed_code_fingerprint": "c8fb848bbd84656067ea6e53505b14e3b050f4b4f6085b892f31cb20ca7b34bb",
           "spec_material_hash": "178ac782883d4b5975b48032ff1bc8e60dcff63f49632a641ac77b99e673bb19"
         }
       ],
@@ -1581,7 +1589,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796146799Z"
+      "updated_at": "1796147448Z"
     },
     "trajectory": {
       "active_boundaries": [
