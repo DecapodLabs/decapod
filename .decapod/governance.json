@@ -1075,6 +1075,11 @@
       "id": "claim-spec-INTENT",
       "summary": "Refresh INTENT spec attestation",
       "input_digest": "sha256:0d592dded9d05ef3be5fff7bc4361e9d76ffec2544a2fa8d927316931a904f41"
+    },
+    {
+      "id": "claim-spec-OPERATIONS",
+      "summary": "Refresh OPERATIONS spec attestation",
+      "input_digest": "sha256:0d0301dc630ec7715bfc63ba3ed1d7d8ecf00b7a059f45215de338e2dd2394e7"
     }
   ],
   "intents": {
