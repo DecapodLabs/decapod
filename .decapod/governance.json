@@ -1123,6 +1123,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "2080-projection-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for release refresh validation",
+      "input_digest": "sha256:7b7a609245327837d34ea9c24eb6869a987c9cfce285d005ffc5d8d30f1caa86",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
