@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-14",
+      "summary": "Refresh the generated VALIDATION.md projection",
+      "input_digest": "sha256:3dd721b2995e7cf2707c4b1c46acd25740f48444e5e0a790e195ad29d31ee406",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
