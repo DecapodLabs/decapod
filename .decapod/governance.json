@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for MCP version negotiation",
+      "input_digest": "sha256:11100e3b7ef55730df44321a32ab71d852261a6aa68dd691b7ef618021d6d057",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
