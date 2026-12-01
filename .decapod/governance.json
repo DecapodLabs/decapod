@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-6",
+      "summary": "Refresh the generated ARCHITECTURE.md projection",
+      "input_digest": "sha256:472c1833eb559fdaae5fd80b34cfa24d6e74d2767e3256b3b5bd67090b994726",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
