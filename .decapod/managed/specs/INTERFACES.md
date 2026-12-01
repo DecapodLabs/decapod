@@ -29,6 +29,12 @@ TODO should describe useful independent work within the same intent, with its sc
 dependencies, and proof requirements. Its claim goes through the normal custody check.
 Advisory overlaps and shared resource conflicts retain their existing behavior.
 
+`decapod rpc --op todo.claim --params '{"id":"<task-id>"}'` uses the authenticated
+session actor and the exclusive claim path before workspace creation. Optional
+fields are `lease_seconds` and `intent_anchor`. An exclusive or shared-resource claim conflict returns
+`TASK_CLAIM_CONFLICT` with the canonical outcome at `error.details.claim`.
+A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
+
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
