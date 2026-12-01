@@ -923,6 +923,11 @@
       "id": "provider-spec-INTENT",
       "summary": "Refresh INTENT spec attestation",
       "input_digest": "sha256:80fe610cdea707b77dfb3969a50237f56b170e9ce93fde24bc51cd40164f6c48"
+    },
+    {
+      "id": "provider-spec-OPERATIONS",
+      "summary": "Refresh OPERATIONS spec attestation",
+      "input_digest": "sha256:39d5f443d4615e1157afe39689f44b2a440331326b32b46f9ab54fb7ec2bf488"
     }
   ],
   "intents": {
