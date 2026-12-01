@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-6",
+      "summary": "Refresh the generated ARCHITECTURE.md projection",
+      "input_digest": "sha256:c5bae6ed54c138212f33664c496aff4f13d6e3b976703e4834963731379d0b23",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
