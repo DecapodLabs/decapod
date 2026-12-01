@@ -1048,6 +1048,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs#reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests"
       ]
+    },
+    "docs-workflow-digest-admission": {
+      "statement": "The reviewed successor controller recognizes the exact report-only docs workflow by path and continues to reject unknown changes under the accepted executor.",
+      "falsifier": "The exact reviewed digest fails, an unreviewed digest succeeds, or a valid digest is accepted on the wrong workflow path.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1281,6 +1289,14 @@
       "input_digest": "sha256:af018e9d5ca23bc40b5a39b62c49e50e1ea39f1a5b08b4a36c61e5f1c4d9d566",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
+    },
+    {
+      "id": "2073-controller-proof",
+      "summary": "Record verification of path-scoped workflow admission",
+      "input_digest": "sha256:1e44547f43f8877926a339a4ff33812e0c9c5318e4cee89ffafed69112753ff5",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     }
   ],
@@ -1522,7 +1538,7 @@
         "Current claimed task and isolated work branch",
         "Do not activate workflow until an accepted released controller includes reviewed exact digest"
       ],
-      "artifact_hash": "sha256:e0d623e4cc3ef23a55865cc3763e2f106db53761f03f095601e970baff70b234",
+      "artifact_hash": "sha256:cdbaa8d9d721f8e306fc5f966030b0788b27bdfb154589b460d69711d413284a",
       "blockers": [
         "Released v0.171.2 cannot authenticate the selected core shard. Wait for the controller update in release PR 2062 before full validation."
       ],
@@ -1550,9 +1566,14 @@
         {
           "name": "integration_artifact_attempt_separation",
           "status": "passed"
+        },
+        {
+          "name": "workflow-digests-path-scoped",
+          "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "completion_claim": "The exact CI recovery and report-only docs variants are independently admitted by path in the local controller fixture. Unknown variants are refused. The active workflows, hosted validation and later activation require ordinary independently released controller proof.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1615,10 +1636,17 @@
             "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RTW8DMQJRGCGBQJXV3YCEA": {
@@ -1736,6 +1764,24 @@
                 ],
                 "sequence": 10,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "src/decapod/core/readiness_profile/tests.rs",
+                  "https://github.com/DecapodLabs/decapod/issues/2073"
+                ],
+                "proof_refs": [
+                  "workflow-digests-path-scoped"
+                ],
+                "scope": [
+                  "Frozen dependency-lint workflow digest and accepted verifier tests",
+                  "Reviewed CI workflow transition for public archive retry and attempt-scoped integration artifact names",
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": []
               }
             ]
           }
@@ -1747,7 +1793,9 @@
         "Focused native controller regression verified baseline, reviewed transitions, rejecting wrong path, and rejecting unknown bytes. Actionlint accepted the exact next workflow.",
         "Local curl fixture recorded one failure with former flags, two requests to recover HTTP 618, and three requests before persistent failure.",
         "The exact candidate workflow has 17 attempt-scoped artifact references and nine matching receipt producer/consumer names. Its SHA-256 matches the controller entry.",
-        "The stale constitution receipt was selected by its commit-only artifact name. The revised workflow gives all 17 integration references attempt-specific names and preserves nine matching producer and consumer receipt names."
+        "The stale constitution receipt was selected by its commit-only artifact name. The revised workflow gives all 17 integration references attempt-specific names and preserves nine matching producer and consumer receipt names.",
+        "https://github.com/DecapodLabs/decapod/issues/2073",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
@@ -1756,7 +1804,8 @@
         "src/decapod/core/readiness_profile/tests.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "independently-released-controller"
       ],
       "repo_scope": [
         "Frozen dependency-lint workflow digest and accepted verifier tests",
