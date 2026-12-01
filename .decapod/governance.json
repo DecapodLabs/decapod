@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for the GitHub retry workflow",
+      "input_digest": "sha256:c6e49073b837b2b782c6d9db7fcebac4de41f9281cdcdb60e4d358cfae391ea9",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
@@ -1306,6 +1314,29 @@
         "workflow-attempt-artifact-custody"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Review bounded exact pinned archive recovery and run-attempt-scoped custody. All independent digest and source checks remain active.",
+          "reviewed_code_fingerprint": "8ba3e148bd6a90a9fe5312db2c5ccc37b632dc9e311a214272343d4479947d9f",
+          "spec_material_hash": "c3406222194f5180fa7a67464667253818d0dc75988034aa8405e2822e61fc81"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Review bounded exact pinned archive recovery and run-attempt-scoped custody. All independent digest and source checks remain active.",
+          "reviewed_code_fingerprint": "8ba3e148bd6a90a9fe5312db2c5ccc37b632dc9e311a214272343d4479947d9f",
+          "spec_material_hash": "2f77572ec9863c8856f17e786534551767b98ca2987121b9a654c133f67f07f4"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Review bounded exact pinned archive recovery and run-attempt-scoped custody. All independent digest and source checks remain active.",
+          "reviewed_code_fingerprint": "8ba3e148bd6a90a9fe5312db2c5ccc37b632dc9e311a214272343d4479947d9f",
+          "spec_material_hash": "64439245f790eb589307ce4735a752167485c4435083a6278b8b52ecfebb3cab"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Activate bounded archive retries and attempt-scoped integration artifacts",
@@ -1314,7 +1345,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796142384Z"
+      "updated_at": "1796142846Z"
     },
     "trajectory": {
       "active_boundaries": [
