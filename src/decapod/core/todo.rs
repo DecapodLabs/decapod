@@ -3820,7 +3820,11 @@ pub(crate) fn add_task_local(
     let db_path = todo_db_path(root);
 
     let actor = mutation_actor(None);
-    let (task_id, task_hash, effective_tags, consolidation) = with_task_journal(
+    let store = Store {
+        kind: crate::core::store::StoreKind::Repo,
+        root: root.to_path_buf(),
+    };
+    let (task_id, task_hash, consolidation) = with_task_journal(
         &broker,
         &db_path,
         &actor,
@@ -3924,6 +3928,15 @@ pub(crate) fn add_task_local(
             };
             append_event(conn, &ev)?;
             insert_event(conn, &ev).map_err(error::DecapodError::StorageError)?;
+            federation::record_task_commitment_on_conn(
+                conn,
+                &store,
+                &task_id,
+                title,
+                description,
+                &priority,
+                &effective_tags,
+            )?;
 
             for (idx, owner_agent) in owner_list.iter().enumerate() {
                 let claim_type = if idx == 0 { "primary" } else { "secondary" };
@@ -3942,12 +3955,7 @@ pub(crate) fn add_task_local(
                 )?;
             }
             sync_legacy_owner_column(conn, &task_id)?;
-            Ok((
-                task_id,
-                task_hash,
-                effective_tags.clone(),
-                None::<serde_json::Value>,
-            ))
+            Ok((task_id, task_hash, None::<serde_json::Value>))
         },
     )?;
 
@@ -3965,29 +3973,7 @@ pub(crate) fn add_task_local(
         }));
     }
 
-    // Create federation node for intent→change→proof chain
-    let store = Store {
-        kind: crate::core::store::StoreKind::Repo,
-        root: root.to_path_buf(),
-    };
-    if let Err(e) = federation::add_node(
-        &store,
-        &format!("Task: {title}"),
-        "commitment",
-        "notable",
-        "agent_inferred",
-        &format!("Task {task_id} created with priority {priority}. Description: {description}"),
-        &format!("event:{task_id}"),
-        &effective_tags,
-        "repo",
-        None,
-        "decapod",
-    ) {
-        eprintln!("Warning: failed to create federation node: {e}");
-    } else {
-        // Refresh derived files after adding a node
-        let _ = federation::refresh_derived_files(&store);
-    }
+    let _ = federation::refresh_derived_files(&store);
 
     Ok(serde_json::json!({
         "ts": ts,

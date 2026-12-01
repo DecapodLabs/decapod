@@ -1055,6 +1055,11 @@
       "id": "atomic-task-lineage-0",
       "summary": "fix(federation): write generated task commitments on the active transaction",
       "input_digest": "sha256:800821b70874033bbe2e35859aaa769936ddb627741ab7b68f3ccd0e805c5d0b"
+    },
+    {
+      "id": "atomic-task-lineage-1",
+      "summary": "fix(todo): commit task creation with its federation provenance",
+      "input_digest": "sha256:0e57a44a3244118a53e884ea5c4eb23fb3682b09963d7d2a86f213386a48b08c"
     }
   ],
   "intents": {
