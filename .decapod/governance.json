@@ -1202,6 +1202,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-digest-5",
+      "summary": "Specify the path-scoped docs workflow digest",
+      "input_digest": "sha256:4e2adb5a904b97cb7ea2c07367ecf26714537c8f68bb5a97f511519d21e6d737",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
