@@ -100,10 +100,24 @@ pub struct Decision {
     pub state_or_revision: Option<String>,
     pub scope: Vec<String>,
     pub supersedes: Option<String>,
-    pub created_at: String,
-    pub updated_at: String,
+    #[serde(default)]
+    pub created_at: Option<String>,
+    #[serde(default)]
+    pub updated_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub knowledge: Option<DecisionKnowledge>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub intent_custody: Option<DecisionIntentCustody>,
+}
+
+/// Recorded intent lifecycle and ordering, with independent authority tracked separately.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DecisionIntentCustody {
+    pub recorded_status: IntentStatus,
+    pub instruction_revision: String,
+    pub created_sequence: u64,
+    pub updated_sequence: u64,
+    pub independent_authority: crate::core::validation_rules::RuleVerdict,
 }
 
 /// Source labels are provenance, never authenticated approval or executable policy.
@@ -1182,85 +1196,51 @@ fn resolve_custody(
 
 fn resolve_decisions(
     project_root: &Path,
-    _identity: &StateIdentity,
+    identity: &StateIdentity,
 ) -> Result<Vec<Decision>, error::DecapodError> {
     let mut decisions = Vec::new();
 
-    // From governance document claims (decisions stored as claims)
-    if let Ok(Some(doc)) = governance_document::load(project_root) {
-        for (id, claim) in &doc.claims {
-            if claim.status == "decision"
-                || claim.status == "accepted"
-                || claim.status == "rejected"
-            {
-                decisions.push(Decision {
-                    id: id.clone(),
-                    proposition: claim.statement.clone(),
-                    status: match claim.status.as_str() {
-                        "accepted" => DecisionStatus::Accepted,
-                        "rejected" => DecisionStatus::Rejected,
-                        "proposed" => DecisionStatus::Proposed,
-                        "superseded" => DecisionStatus::Superseded,
-                        _ => DecisionStatus::Proposed,
-                    },
-                    authority: "governance_document".to_string(),
-                    rationale_or_evidence: Some(claim.falsifier.clone()),
-                    state_or_revision: doc.baseline.accepted_commit.clone(),
-                    scope: claim.proof_refs.clone(),
-                    supersedes: None,
-                    created_at: crate::core::time::now_rfc3339(), // Placeholder
-                    updated_at: crate::core::time::now_rfc3339(),
-                    knowledge: None,
-                });
+    if let Some(intent_id) = identity.intent_ref.as_deref()
+        && let Some(mut doc) = governance_document::load(project_root)?
+        && let Some(record) = doc.intents.remove(intent_id)
+    {
+        let intent: crate::core::custody::IntentRecord =
+            serde_json::from_value(record).map_err(|error| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid intent custody record: {error}"
+                ))
+            })?;
+        let status = match intent.status {
+            IntentStatus::Approved | IntentStatus::ScopeApproved | IntentStatus::Completed => {
+                Some(DecisionStatus::Accepted)
             }
-        }
-
-        // From intents in governance document
-        for (id, intent_value) in &doc.intents {
-            if let Some(status_str) = intent_value.get("status").and_then(|v| v.as_str())
-                && matches!(
-                    status_str,
-                    "approved" | "scope_approved" | "completed" | "failed" | "abandoned"
-                )
-            {
-                let proposition = intent_value
-                    .get("refined_intent")
-                    .or_else(|| intent_value.get("raw_intent"))
-                    .and_then(|v| v.as_str())
-                    .unwrap_or("Decision recorded")
-                    .to_string();
-                decisions.push(Decision {
-                    id: id.clone(),
-                    proposition,
-                    status: match status_str {
-                        "approved" | "scope_approved" | "completed" => DecisionStatus::Accepted,
-                        "failed" | "abandoned" => DecisionStatus::Rejected,
-                        _ => DecisionStatus::Proposed,
-                    },
-                    authority: "intent_custody".to_string(),
-                    rationale_or_evidence: intent_value
-                        .get("rationale")
-                        .and_then(|v| v.as_str())
-                        .map(|s| s.to_string()),
-                    state_or_revision: doc.baseline.accepted_commit.clone(),
-                    scope: intent_value
-                        .get("boundaries")
-                        .and_then(|v| v.as_array())
-                        .map(|arr| {
-                            arr.iter()
-                                .filter_map(|v| v.as_str().map(|s| s.to_string()))
-                                .collect()
-                        })
-                        .unwrap_or_default(),
-                    supersedes: intent_value
-                        .get("supersedes")
-                        .and_then(|v| v.as_str())
-                        .map(|s| s.to_string()),
-                    created_at: crate::core::time::now_rfc3339(),
-                    updated_at: crate::core::time::now_rfc3339(),
-                    knowledge: None,
-                });
-            }
+            IntentStatus::Failed | IntentStatus::Abandoned => Some(DecisionStatus::Rejected),
+            _ => None,
+        };
+        if let Some(status) = status {
+            let lineage = intent
+                .instruction_lineage()
+                .map_err(|error| error::DecapodError::ValidationError(error.to_string()))?;
+            decisions.push(Decision {
+                id: intent.id,
+                proposition: intent.refined_intent.unwrap_or(intent.raw_intent),
+                status,
+                authority: "intent_custody".into(),
+                rationale_or_evidence: None,
+                state_or_revision: doc.baseline.accepted_commit,
+                scope: intent.boundaries,
+                supersedes: None,
+                created_at: None,
+                updated_at: None,
+                knowledge: None,
+                intent_custody: Some(DecisionIntentCustody {
+                    recorded_status: intent.status,
+                    instruction_revision: lineage.revision,
+                    created_sequence: intent.created_sequence,
+                    updated_sequence: intent.updated_sequence,
+                    independent_authority: lineage.independent_authority,
+                }),
+            });
         }
     }
 
@@ -1309,8 +1289,8 @@ fn project_federation_decision(node: crate::plugins::federation::FederationNode)
             vec![node.scope]
         },
         supersedes: None,
-        created_at: node.created_at,
-        updated_at: node.updated_at,
+        created_at: Some(node.created_at),
+        updated_at: Some(node.updated_at),
         knowledge: Some(DecisionKnowledge {
             lifecycle: node.status,
             confidence: node.confidence,
@@ -1319,6 +1299,7 @@ fn project_federation_decision(node: crate::plugins::federation::FederationNode)
             effective_from: node.effective_from,
             effective_to: node.effective_to,
         }),
+        intent_custody: None,
     }
 }
 
