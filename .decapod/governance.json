@@ -1102,6 +1102,11 @@
       "id": "github-timing-spec-VALIDATION",
       "summary": "Refresh VALIDATION.md for GitHub timing diagnostics",
       "input_digest": "sha256:3504a7fd3fc9c254a479cd57dffdb9aadeba0cb0d9742d69ac9faa5906e744b7"
+    },
+    {
+      "id": "github-timing-spec-manifest",
+      "summary": "Refresh .manifest.json for GitHub timing diagnostics",
+      "input_digest": "sha256:24654173bd344e2affb1cc5dd1dc9d378485a8ee7a9079600110a1e323234739"
     }
   ],
   "intents": {
