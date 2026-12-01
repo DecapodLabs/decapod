@@ -112,6 +112,16 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             ".github/workflows/docs_autosync.yml",
             "sha256:425a1a04a33ba3d41dc3078db5d20b7b76ca53b2560d2ac0bbf7b00046a5da99",
         ),
+        // #2079: bounded, digest-checked acquisition of the pinned mdBook release.
+        (
+            ".github/workflows/docs.yml",
+            "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
+        ),
+        // #2080: release-plz refreshes use the exact Constitution PR range.
+        (
+            ".github/workflows/constitution-sync.yml",
+            "sha256:088a91587bb1d3f6f4de56ffd6cbbc592f9a7875db9b2749b2a152be94400a09",
+        ),
     ]
 }
 
