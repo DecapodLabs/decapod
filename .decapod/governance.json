@@ -1155,6 +1155,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SEMANTICS.md"
       ]
+    },
+    {
+      "id": "2080-projection-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for release refresh validation",
+      "input_digest": "sha256:c3f4741d28c1847572a6693038cc69f864b30def69dd60a288e5eda8450bcae0",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
