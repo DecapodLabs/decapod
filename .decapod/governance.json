@@ -943,6 +943,11 @@
       "id": "provider-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS spec attestation",
       "input_digest": "sha256:3c75d2214e8df91f0cb633753e2e9c1b483ba0563bf0503cf36254717a853773"
+    },
+    {
+      "id": "provider-spec-VALIDATION",
+      "summary": "Refresh VALIDATION spec attestation",
+      "input_digest": "sha256:aa0f383bcc33418cf6ffb5ea2d2b7c7fa5b241563a0f23192c36022856705e8f"
     }
   ],
   "intents": {
