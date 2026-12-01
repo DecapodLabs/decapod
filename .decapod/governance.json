@@ -1085,6 +1085,11 @@
       "id": "atomic-task-lineage-6",
       "summary": "docs(specs): describe the atomic task commitment transaction",
       "input_digest": "sha256:35a1ff58e3e625551902cd6b9871fdf04f35c3b6a94202cd0ab7c889945c6b6f"
+    },
+    {
+      "id": "atomic-task-lineage-7",
+      "summary": "docs(specs): record creation acknowledgement and recovery interfaces",
+      "input_digest": "sha256:eaf0c93ad14c1e80b53eb90aa3ba050ba40d8e24f295ce8dd6d36d0bfcfabc6f"
     }
   ],
   "intents": {
