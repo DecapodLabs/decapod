@@ -1104,6 +1104,11 @@
       "id": "historical-completion-OPERATIONS",
       "summary": "Record OPERATIONS for historical completion",
       "input_digest": "sha256:6d94ad64d14422f173e3faf0f3738cb89a9d30e2fc243615b097da3648b8f1be"
+    },
+    {
+      "id": "historical-completion-README",
+      "summary": "Record README for historical completion",
+      "input_digest": "sha256:287fe4d97ec3e84a0dfce9a3b748404dc71b58c7b778ec205ee31c7c06fa952b"
     }
   ],
   "intents": {
