@@ -1165,6 +1165,11 @@
       "id": "combined-history-OPERATIONS",
       "summary": "Record OPERATIONS for combined proof and completion fixes",
       "input_digest": "sha256:5eb3e5684c56e2b9682ef7dfdf4083c8925509abe6044dc688e9a99fc60409c6"
+    },
+    {
+      "id": "combined-history-README",
+      "summary": "Record README for combined proof and completion fixes",
+      "input_digest": "sha256:918fb18666858c381cba0937f0d4eab5696dc4c6b28f7621700c6c7f8095652c"
     }
   ],
   "intents": {
