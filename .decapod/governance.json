@@ -1062,6 +1062,11 @@
       "id": "github-timing-test",
       "summary": "Verify GitHub timing alongside rejected custody",
       "input_digest": "sha256:896f1ed75449e37288f7455107ac3d57c39775b6d161dc0079c67693b2ea160f"
+    },
+    {
+      "id": "github-timing-spec-INTENT",
+      "summary": "Refresh INTENT.md for GitHub timing diagnostics",
+      "input_digest": "sha256:8e155020eccdfec45f949f62c66b2f0c587807327b42e532a203c5b0def90471"
     }
   ],
   "intents": {
@@ -1264,6 +1269,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed GitHub timing boundaries, exact revisions, and optional evidence retention.",
+          "reviewed_code_fingerprint": "7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e",
+          "spec_material_hash": "e6f9ea5d392b5b611fe2915f33a6f5943a3e235062f0d3d1aa5c95999c476dd3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed GitHub timing boundaries, exact revisions, and optional evidence retention.",
+          "reviewed_code_fingerprint": "7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e",
+          "spec_material_hash": "8da95dcfc915b613ab0ceabf23e7c845f9c6664f647039d2dd7e670995ab96d4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Provider authorization, custody, proof and freshness remain enforced separately. The timing file is local and informational.",
+          "reviewed_code_fingerprint": "7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e",
+          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Measure GitHub preflight stages",
@@ -1272,7 +1300,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796130531Z"
+      "updated_at": "1796130735Z"
     },
     "trajectory": {
       "active_boundaries": [
