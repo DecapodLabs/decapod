@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for managed branch task binding",
+      "input_digest": "sha256:ef4ca016e0796f3dd0ff11498178ed51dd4afb1a716f54fd8abfd956d4249522",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
