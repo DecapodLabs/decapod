@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2065"
       ]
+    },
+    {
+      "id": "history-cli",
+      "summary": "Route exact commit completion through historical grant checks",
+      "input_digest": "sha256:d68fbdb861bef26a2217dd319cfe8b587df9f0da23b1aa005812e541c9f8b539",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2065"
+      ]
     }
   ],
   "intents": {
