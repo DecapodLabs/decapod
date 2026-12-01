@@ -1120,6 +1120,11 @@
       "id": "v01712-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE for accepted v0.171.2",
       "input_digest": "sha256:d1b94970d39737d517367a81e59cd8fa70124f4cd2e3d827fe676aad8d25f886"
+    },
+    {
+      "id": "v01712-INTENT",
+      "summary": "Refresh INTENT for accepted v0.171.2",
+      "input_digest": "sha256:d3e61a7915917985babc2cc0107514f7199aff9eb0c4c5390a62276b040e002d"
     }
   ],
   "intents": {
