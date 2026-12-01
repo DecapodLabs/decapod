@@ -1175,6 +1175,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2061"
       ]
+    },
+    {
+      "id": "2053-review-2061",
+      "summary": "Bind decision projection spec review to the accepted base",
+      "input_digest": "sha256:184d3d0f083a5b38a2e3ee583a7c512bda8e51979585307106615a1d0303563c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2061"
+      ]
     }
   ],
   "intents": {
@@ -1221,22 +1229,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified selected intent decision lifecycle, source ordering and authority semantics against the read-only resolver",
-          "reviewed_code_fingerprint": "fd614cec75520f2cfdc8984e4c28f7427472fcbfe6a9734d4f7452469b7b0284",
+          "reason": "Rechecked selected intent decision semantics against the combined source after the accepted provider diagnostic merge",
+          "reviewed_code_fingerprint": "f239cd92ec82b63055f6dbc4b1637d71aba3273556854e73122da9be817c5f51",
           "spec_material_hash": "741149c4f8ae22dd108f3a8ef80a46d35ca177f09c0b712a803d51644cd66ac5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified selected intent decision lifecycle, source ordering and authority semantics against the read-only resolver",
-          "reviewed_code_fingerprint": "fd614cec75520f2cfdc8984e4c28f7427472fcbfe6a9734d4f7452469b7b0284",
-          "spec_material_hash": "097a701fa9f797fcd695921f9d26fb6cb3e0a83afcd8bcf9801772890c8f77b4"
+          "reason": "Rechecked selected intent decision semantics against the combined source after the accepted provider diagnostic merge",
+          "reviewed_code_fingerprint": "f239cd92ec82b63055f6dbc4b1637d71aba3273556854e73122da9be817c5f51",
+          "spec_material_hash": "420230406c8f4e7e47aaa2246c5acc50ffd4c00895abda27d892f4a4598e5cc5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The selected intent projection consumes custody records and cannot authorize a write or independent approval",
-          "reviewed_code_fingerprint": "fd614cec75520f2cfdc8984e4c28f7427472fcbfe6a9734d4f7452469b7b0284",
+          "reason": "Neither combined change confers mutation authority on the read-only intent decision projection",
+          "reviewed_code_fingerprint": "f239cd92ec82b63055f6dbc4b1637d71aba3273556854e73122da9be817c5f51",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1248,7 +1256,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796146623Z"
+      "updated_at": "1796146880Z"
     },
     "trajectory": {
       "active_boundaries": [
