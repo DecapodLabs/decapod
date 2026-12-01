@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for the GitHub retry workflow",
+      "input_digest": "sha256:257600d2b8e7087bed34d17eeede7c414c1147f0ef124cca86577fef00046937",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
