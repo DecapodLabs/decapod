@@ -1124,6 +1124,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for verified draft feedback",
+      "input_digest": "sha256:a28cecf2530feeb0fdbb1e10656a7c739f080f48738013003d06986ad31917b1",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
