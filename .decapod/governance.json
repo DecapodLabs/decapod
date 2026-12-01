@@ -1151,6 +1151,11 @@
       "id": "cloud-resource-projection-7",
       "summary": "Refresh SEMANTICS.md projection for managed resource refusal",
       "input_digest": "sha256:7c4e76032963d5eed3e4d6dae8f65b675cc04146ec74f6a67e508fe30606bfde"
+    },
+    {
+      "id": "cloud-resource-projection-8",
+      "summary": "Refresh VALIDATION.md projection for managed resource refusal",
+      "input_digest": "sha256:f6253a0c38abeffd8e594e7c068a36d1934bcf75052e3c4904532d5d32194d73"
     }
   ],
   "intents": {
