@@ -2361,6 +2361,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Wave 2 Hardening, Compositional Authority, Confinement & Outcome Handoff (`#1886`, `#2010`, `#2011`, `#875`, `#1367`, `#1981`, `#1982`, `#1983`, `#1935`, `#1936`, `#1630`, `#1944`, `#1964`, `#1989`)
 
+- **MCP version selection (#2074).** The stdio initializer selects its response and session version from the implemented version list. For an unsupported offer it uses the newest entry in that list. The pinned Grok Build client can then discover tools using the selected revision.
+
 - **Cloud workspace publish & counterexample RPC (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**: Admits `WorkspaceCommand::Publish`, `workspace.publish`, and read-only `counterexample.evaluate` under Cloud backend routing while binding Cloud shared-resource exclusion to the active worktree checkout.
 - **Closed-unmerged PR progression & outcome handoff (`src/decapod/core/professional_defaults.rs`, `src/decapod/plan_governance.rs`)**: Adds `DeliveryPhaseStatus::ClosedUnmerged` (`PR_CLOSED_UNMERGED`) and canonical `OutcomeHandoffSummary` (`decapod.outcome-handoff.v1`) with secret redaction, 280-char text bounds, preserved historical evidence hashes, and read-only `decapod govern plan delivery-handoff`.
 - **Compositional authority & incremental compaction replay (`src/decapod/core/compositional_authority.rs`)**: Recomputes effective scope as the strict intersection of actor grant, parent delegation, task policy, workspace custody, live lease generation, tool capability, and repo/tenant scope, and proves keyset-windowed incremental projections match full rebuilds across mid-read compaction and provider event drift.

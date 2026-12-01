@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-mcp-negotiation-6",
+      "summary": "Describe MCP initialization version selection",
+      "input_digest": "sha256:fdeee27f658b556f2d118de1d96383d0c9d5f481fce49f0f7c59c60bc625fc55",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
