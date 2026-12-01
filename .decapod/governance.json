@@ -1106,6 +1106,11 @@
       "id": "cloud-resource-9",
       "summary": "Specify the managed resource CLI receipt",
       "input_digest": "sha256:22b9455f6b001af2fddcd8b1e1cb8c1c5e621980dc5241319e4e7e0794a76d3e"
+    },
+    {
+      "id": "cloud-resource-10",
+      "summary": "Record fail-closed resource preflight and uncertain effect handling",
+      "input_digest": "sha256:6c63185308885ff3f61f404f99700c236e76c60eb3ca5d7c30314144917a1389"
     }
   ],
   "intents": {

@@ -1,5 +1,9 @@
 ## Recorded custody for historical completion (#2065)
 
+## Managed named-resource claim refusals (#2067)
+
+The resource diagnostic exposes fixed outcomes and phases. An unknown mutation stays in the original effect-recovery path. An incomplete preflight receipt stops the claim; raw remote messages stay outside this diagnostic.
+
 The historical completion grant admits the original task's time-only lease
 expiry using an internally loaded validation record. Repository and delegation
 policy, actor authentication, task and generation matching, and current
