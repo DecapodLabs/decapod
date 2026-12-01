@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-mcp-negotiation-2",
+      "summary": "Verify MCP version selection through stdio and admission",
+      "input_digest": "sha256:6f662c181c744b203b04a07113c8fae42e858a46e7fc1bede2b0bc08460eb9cc",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
