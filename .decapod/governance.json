@@ -1224,6 +1224,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-clippy-VALIDATION.md",
+      "summary": "Attest VALIDATION.md after the PR number lint repair",
+      "input_digest": "sha256:2935040d376dacf45fb861f6221041c842d266ebb384dda7e3a88a39f417810c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
