@@ -1111,6 +1111,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2053-projection-INTENT.md",
+      "summary": "Attest INTENT.md for intent decision handoff",
+      "input_digest": "sha256:19871601d18ec28a815e7b0ebeb137fb935f45a0b14f9029c75a80051e45aec9",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
