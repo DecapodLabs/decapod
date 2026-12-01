@@ -1095,6 +1095,11 @@
       "id": "atomic-task-lineage-8",
       "summary": "docs(specs): preserve federation authority during lineage recovery",
       "input_digest": "sha256:086b03faf9ac3a52cd476863b13402d034e3d53fdf9ac5995aba923c29f1741f"
+    },
+    {
+      "id": "atomic-task-lineage-9",
+      "summary": "docs(specs): record rollback and replay regression evidence",
+      "input_digest": "sha256:b700036e3773366eb4125afffac4aa4bb3ec398ddd41653b5e7e6807a5a9e5c5"
     }
   ],
   "intents": {
