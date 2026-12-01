@@ -1361,6 +1361,11 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "issue-2054-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:4bb77fb98ce7ac2e4ae09fe9548de6118f3f0c60c5bdc61366290fda0b57451c"
     }
   ],
   "intents": {
