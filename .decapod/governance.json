@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-12",
+      "summary": "Refresh the generated SEMANTICS.md projection",
+      "input_digest": "sha256:3a2c554af304e1939b75a3cb29c3cc7b8d40061f0d9fcdc75204f8c9f1818b08",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
