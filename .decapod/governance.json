@@ -1097,6 +1097,11 @@
       "id": "inventory-spec-VALIDATION",
       "summary": "Refresh VALIDATION.md for workspace inventory indexing",
       "input_digest": "sha256:c24553ed051ff9820daf2b22620a854f81e0ff04124c5ecd8933dc1d2b5b44fc"
+    },
+    {
+      "id": "inventory-spec-manifest",
+      "summary": "Refresh .manifest.json for workspace inventory indexing",
+      "input_digest": "sha256:bf9a4bff79b34c7f7ea03aa09bb55bc1a570c97af3207b81ca06f25984a4cdfe"
     }
   ],
   "intents": {
