@@ -1042,12 +1042,9 @@
   },
   "claims": {
     "dependency-retry-next-hop": {
-      "statement": "The accepted verifier admits the exact retry workflow as a next hop only at the reviewed CI workflow path.",
-      "falsifier": "An unrelated workflow can reuse the digest, an unknown digest is admitted, or the accepted baseline stops being recognized.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/readiness_profile/tests.rs#reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests"
-      ]
+      "statement": "The exact combined retry and integration attempt naming workflow is admitted only at the reviewed CI workflow path.",
+      "falsifier": "An unrelated workflow admits the digest, unknown bytes are accepted, or the original current baseline becomes invalid.",
+      "status": "open"
     }
   },
   "checkpoints": [
@@ -1115,6 +1112,11 @@
       "id": "integrate-2066",
       "summary": "Reconcile the accepted shard and historical completion fixes",
       "input_digest": "sha256:274fdb2f10b6318ae3faae6fc85df09a9af14c9cf6fcddf36d7a0e773e195b44"
+    },
+    {
+      "id": "combined-ci-workflow-digest",
+      "summary": "Prepare a reviewed transition for both CI recovery fixes",
+      "input_digest": "sha256:060ab6d33c96d77fa178d8e7a523889225e70b29e7b219f871bf414824f2a0c1"
     }
   ],
   "intents": {
@@ -1310,7 +1312,7 @@
         }
       ],
       "human_questions": [],
-      "intent": "Propose the exact next-hop digest for the public archive retry in GitHub 2064. Require accepted controller review and release before a separate workflow activation. Preserve all source CI checks and asset verification.",
+      "intent": "Propose the exact combined workflow digest for bounded dependency archive retries in GitHub 2064 and attempt-scoped integration artifacts in GitHub 2071. Both repairs share the protected CI carrier and one independent controller rollout. Activate them through a separate reviewed workflow PR after the supporting controller is released.",
       "original_request": "Deliver the Decapod GitHub backlog through dedicated file commits, PRs, ordinary merges and release. Skip Buildkite tests.",
       "phases": [],
       "proof_hooks": [
@@ -1342,20 +1344,20 @@
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Prepare independent admission for the bounded dependency download retry",
+      "title": "Prepare one reviewed CI workflow reliability transition",
       "todo_ids": [
         "code_01m8rtsqrbkg67gb"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796131358Z"
+      "updated_at": "1796137777Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Do not activate workflow until an accepted released controller includes reviewed exact digest"
       ],
-      "artifact_hash": "sha256:0b0657f37f5575a9a44ffacbbb0385a77e9e3ea80ef670026ed88b7f91ec4c1b",
+      "artifact_hash": "sha256:6db7b436ab35af2bbd5c4bd4746153fdc030b742014fe3bdbac5397cf05be729",
       "checks": [
         {
           "name": "all_reviewed_next_hop_digests",
@@ -1366,11 +1368,19 @@
           "status": "passed"
         },
         {
+          "name": "combined_workflow_actionlint",
+          "status": "passed"
+        },
+        {
           "name": "http_618_local_retry_observation",
+          "status": "passed"
+        },
+        {
+          "name": "integration_artifact_attempt_separation",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
@@ -1412,10 +1422,24 @@
             "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RTW8DMQJRGCGBQJXV3YCEA": {
@@ -1482,6 +1506,38 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "The stale constitution receipt was selected by its commit-only artifact name. The revised workflow gives all 17 integration references attempt-specific names and preserves nine matching producer and consumer receipt names."
+                ],
+                "proof_refs": [
+                  "combined_workflow_actionlint",
+                  "integration_artifact_attempt_separation"
+                ],
+                "scope": [
+                  "Frozen dependency-lint workflow digest and accepted verifier tests",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "src/decapod/core/readiness_profile.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "Frozen dependency-lint workflow digest and accepted verifier tests",
+                  "Reviewed CI workflow transition for public archive retry and attempt-scoped integration artifact names",
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1491,7 +1547,8 @@
       "destination": "pull request",
       "evidence": [
         "Focused native controller regression verified baseline, reviewed transitions, rejecting wrong path, and rejecting unknown bytes. Actionlint accepted the exact next workflow.",
-        "Local curl fixture recorded one failure with former flags, two requests to recover HTTP 618, and three requests before persistent failure."
+        "Local curl fixture recorded one failure with former flags, two requests to recover HTTP 618, and three requests before persistent failure.",
+        "The stale constitution receipt was selected by its commit-only artifact name. The revised workflow gives all 17 integration references attempt-specific names and preserves nine matching producer and consumer receipt names."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
@@ -1504,6 +1561,7 @@
       ],
       "repo_scope": [
         "Frozen dependency-lint workflow digest and accepted verifier tests",
+        "Reviewed CI workflow transition for public archive retry and attempt-scoped integration artifact names",
         "root"
       ],
       "run_id": "branch_01M8RTW8DMQJRGCGBQJXV3YCEA",

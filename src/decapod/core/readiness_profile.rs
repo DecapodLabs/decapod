@@ -101,11 +101,11 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             ".github/workflows/ci.yml",
             "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
         ),
-        // #2064: bounded retries and tool-specific failure reporting for
-        // the two pinned public dependency-lint archives.
+        // #2064 and #2071: bounded dependency archive retries and
+        // attempt-scoped integration artifacts.
         (
             ".github/workflows/ci.yml",
-            "sha256:d6ef37e0cc7f95a3c5662876226489a91a0d727fdec529f0bcb85f6853e5e68f",
+            "sha256:54f04075a44c7db59914d3b5dcf5d3ed6ec4474488b52064e2ef0b39829c6d35",
         ),
     ]
 }
