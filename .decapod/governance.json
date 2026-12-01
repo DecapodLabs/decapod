@@ -1100,6 +1100,11 @@
       "id": "claim-spec-VALIDATION",
       "summary": "Refresh VALIDATION spec attestation",
       "input_digest": "sha256:6e7b6c2568cf4329b2185cfc3fc8a1e099016d5d7490184a070e309d1165c7b7"
+    },
+    {
+      "id": "claim-spec-manifest",
+      "summary": "Refresh the living-spec manifest",
+      "input_digest": "sha256:f568f507712613cb18813a1423149d3b6bdc90d1845b310b7f20cd5e330d03c8"
     }
   ],
   "intents": {
