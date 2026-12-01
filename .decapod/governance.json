@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-autosync-intent",
+      "summary": "Record scheduled docs recovery intent",
+      "input_digest": "sha256:41dbc31aee140524e7ea1bc1d0e226685a58374406cfd724c6aa14a95a46ea53",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
