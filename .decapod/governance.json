@@ -1191,6 +1191,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-18",
+      "summary": "Refresh the generated SECURITY.md projection",
+      "input_digest": "sha256:3d22a4ee31232218b22f667c6e8a20b080dbfc82a5890b25c79e261305951e66",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
