@@ -1097,6 +1097,11 @@
       "id": "mcp-tool-spec-INTERFACES",
       "summary": "Refresh INTERFACES.md for bounded MCP tool discovery",
       "input_digest": "sha256:5d87f7ef76cbf441a191e12ba8ab92b7ac82fb55a5c549c811a5b535f699bd15"
+    },
+    {
+      "id": "mcp-tool-spec-SECURITY",
+      "summary": "Refresh SECURITY.md for bounded MCP tool discovery",
+      "input_digest": "sha256:93f73ec5d86e5a66df83aebe45983ea3cc488a7a8d3e7bdab7b3a3aba2e78e7f"
     }
   ],
   "intents": {
