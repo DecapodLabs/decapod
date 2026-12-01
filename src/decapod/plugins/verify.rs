@@ -2840,6 +2840,13 @@ fn prepare_historical_completion_from_evidence(
             "VALIDATION_HISTORY_TASK_MISMATCH: recorded validation does not bind this completable task".into(),
         ));
     }
+    // The current grant still applies to historical completion. Only the
+    // original task's time-only expiry is evaluated against recorded custody.
+    crate::core::effective_grant::enforce_historical_completion_if_delegated(
+        repo_root,
+        &store.root,
+        &proof,
+    )?;
     let todo_id = target.todo_id.clone();
     let epoch = proof.validation_epoch().clone();
     let history = HistoricalCompletionEvidence {

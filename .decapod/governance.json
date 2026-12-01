@@ -1140,6 +1140,11 @@
       "id": "workspace-disk-.manifest.json",
       "summary": "Record .manifest.json for worktree disk headroom",
       "input_digest": "sha256:36db85ed74e743671a3196b289dfd12e5b10b1808dbc467f9935ab8c97d62b70"
+    },
+    {
+      "id": "integrate-2066",
+      "summary": "Reconcile the accepted shard and historical completion fixes",
+      "input_digest": "sha256:caaee22f5a6a901c5ec9f7992c311017f61744f951d9fdc5b4c69572899d500a"
     }
   ],
   "intents": {
@@ -1351,23 +1356,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Checked the committed floor, filesystem measurement, and scope of linked workspace admission.",
-          "reviewed_code_fingerprint": "be8047a3715a4714e93c490452fd4fcb18d7b9aa46113b9d1b45be592b4342f1",
-          "spec_material_hash": "c71d690ad1a15e2cd4ea068cd9525a46f3770e61a89196dbf9e06b4f7a2d7bcb"
+          "reason": "Reviewed disk-floor policy and worktree reuse behavior with the accepted #2066 updates.",
+          "reviewed_code_fingerprint": "53e5afe7c00d5d4e09446cd309b60444c72752d04e3cba9f14abcf77be71ef43",
+          "spec_material_hash": "2675e9c31cda3a97a5ec0be4c585a9542b93c07c7a18bd3b6d500cf054e24918"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Checked the committed floor, filesystem measurement, and scope of linked workspace admission.",
-          "reviewed_code_fingerprint": "be8047a3715a4714e93c490452fd4fcb18d7b9aa46113b9d1b45be592b4342f1",
-          "spec_material_hash": "f25a35dafdc0a5b5b8ab7c2c4fd94013a98a26369a50ad6c45a752352f16abb6"
+          "reason": "Reviewed disk-floor policy and worktree reuse behavior with the accepted #2066 updates.",
+          "reviewed_code_fingerprint": "53e5afe7c00d5d4e09446cd309b60444c72752d04e3cba9f14abcf77be71ef43",
+          "spec_material_hash": "fe4665a28e2bf214bce6ddaa75b2ac00952c2c19d9081ec81cfe7dab03fcb56f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Checked the committed floor, filesystem measurement, and scope of linked workspace admission.",
-          "reviewed_code_fingerprint": "be8047a3715a4714e93c490452fd4fcb18d7b9aa46113b9d1b45be592b4342f1",
-          "spec_material_hash": "79c2325191fae1be1c4ace3644e718dbbd897a900a9d6d1ca2660cedec782af1"
+          "reason": "Reviewed disk-floor policy and worktree reuse behavior with the accepted #2066 updates.",
+          "reviewed_code_fingerprint": "53e5afe7c00d5d4e09446cd309b60444c72752d04e3cba9f14abcf77be71ef43",
+          "spec_material_hash": "be5ce41f334e599bf038a1b143607aadda5a8fa7cb371086baf42b8d2836f010"
         }
       ],
       "state": "APPROVED",
@@ -1378,7 +1383,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796128666Z"
+      "updated_at": "1796131358Z"
     },
     "trajectory": {
       "active_boundaries": [

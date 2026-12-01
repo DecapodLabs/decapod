@@ -23,7 +23,8 @@ use crate::core::fleet_coord::{LeaseLifecycle, LeaseState, lease_state, parse_ep
 use crate::core::gatekeeper::GatekeeperConfig;
 use crate::core::time::now_epoch_z;
 use crate::core::todo::authoring::is_missing_or_unknown_actor;
-use crate::core::todo::{COMPONENT_NAMES, todo_db_path};
+use crate::core::todo::{COMPONENT_NAMES, HistoricalTaskBinding, todo_db_path};
+use crate::core::validation_history::HistoricalValidationProof;
 use crate::core::workspace::{get_main_repo_root, resolve_base_branch};
 use crate::plan_governance::{PlanState, load_plan};
 use crate::plugins::policy::{
@@ -1491,6 +1492,15 @@ pub fn evaluate_effective_grant(
     store_root: &Path,
     req: &GrantEvaluationRequest,
 ) -> EffectiveOperationGrant {
+    evaluate_grant(project_root, store_root, req, None)
+}
+
+fn evaluate_grant(
+    project_root: &Path,
+    store_root: &Path,
+    req: &GrantEvaluationRequest,
+    historical_completion: Option<&HistoricalTaskBinding>,
+) -> EffectiveOperationGrant {
     let now_s = req
         .now_epoch_s
         .unwrap_or_else(|| parse_epoch_z(&now_epoch_z()).unwrap_or(0));
@@ -1674,7 +1684,13 @@ pub fn evaluate_effective_grant(
                 match eval_res {
                     Ok((Some(task), ancestors, policies, reservations)) => {
                         current_task_row = Some(task.clone());
-                        validate_task_custody(&task, req, now_s, &mut reasons);
+                        validate_task_custody(
+                            &task,
+                            req,
+                            now_s,
+                            historical_completion,
+                            &mut reasons,
+                        );
 
                         // Apply ancestor tasks top-down (root -> ... -> parent -> self).
                         let mut chain: Vec<TaskCustodyRow> = ancestors;
@@ -2192,6 +2208,47 @@ pub fn enforce_task_operation_if_delegated(
     recipient: Option<&str>,
     paths: &[String],
 ) -> Result<Option<EffectiveOperationGrant>, DecapodError> {
+    let mut req = GrantEvaluationRequest::for_operation(operation, actor_id);
+    req.task_id = Some(task_id.to_string());
+    req.recipient = recipient.map(str::to_string);
+    req.target_path = paths.first().cloned();
+    if paths.len() > 1 {
+        req.additional_paths = paths[1..].to_vec();
+    }
+    req.require_exclusive_custody = true;
+    enforce_task_request_if_delegated(project_root, store_root, task_id, &req, None)
+}
+
+pub(crate) fn enforce_historical_completion_if_delegated(
+    project_root: &Path,
+    store_root: &Path,
+    proof: &HistoricalValidationProof,
+) -> Result<(), DecapodError> {
+    let binding = proof.task_binding();
+    let mut req = GrantEvaluationRequest::for_operation("todo.done", crate::current_agent_id());
+    req.task_id = Some(binding.task_id.clone());
+    req.require_exclusive_custody = true;
+    enforce_task_request_if_delegated(
+        project_root,
+        store_root,
+        &binding.task_id,
+        &req,
+        Some(binding),
+    )
+    .map(|_| ())
+    .map_err(|error| match error {
+        DecapodError::ValidationError(reason) => DecapodError::MutationRejectedBeforeWrite(reason),
+        other => other,
+    })
+}
+
+fn enforce_task_request_if_delegated(
+    project_root: &Path,
+    store_root: &Path,
+    task_id: &str,
+    req: &GrantEvaluationRequest,
+    historical_completion: Option<&HistoricalTaskBinding>,
+) -> Result<Option<EffectiveOperationGrant>, DecapodError> {
     let broker = DbBroker::new(store_root);
     if broker.is_cloud() {
         return Ok(None);
@@ -2235,16 +2292,7 @@ pub fn enforce_task_operation_if_delegated(
     if !should_enforce {
         return Ok(None);
     }
-    let mut req = GrantEvaluationRequest::for_operation(operation, actor_id);
-    req.task_id = Some(task_id.to_string());
-    req.recipient = recipient.map(str::to_string);
-    req.target_path = paths.first().cloned();
-    if paths.len() > 1 {
-        req.additional_paths = paths[1..].to_vec();
-    }
-    req.require_exclusive_custody = true;
-    let grant = enforce_mediated_operation(project_root, store_root, &req)?;
-    Ok(Some(grant))
+    enforce_grant(project_root, store_root, req, historical_completion).map(Some)
 }
 
 /// Resolve an unambiguous active task bound to the current worktree branch, if any.
@@ -2366,7 +2414,16 @@ pub fn enforce_mediated_operation(
     store_root: &Path,
     req: &GrantEvaluationRequest,
 ) -> Result<EffectiveOperationGrant, DecapodError> {
-    let grant = evaluate_effective_grant(project_root, store_root, req);
+    enforce_grant(project_root, store_root, req, None)
+}
+
+fn enforce_grant(
+    project_root: &Path,
+    store_root: &Path,
+    req: &GrantEvaluationRequest,
+    historical_completion: Option<&HistoricalTaskBinding>,
+) -> Result<EffectiveOperationGrant, DecapodError> {
+    let grant = evaluate_grant(project_root, store_root, req, historical_completion);
     if !grant.decision.is_allowed() {
         return Err(grant.first_error());
     }
@@ -2491,6 +2548,7 @@ fn validate_task_custody(
     task: &TaskCustodyRow,
     req: &GrantEvaluationRequest,
     now_s: u64,
+    historical_completion: Option<&HistoricalTaskBinding>,
     reasons: &mut Vec<GrantRejectionReason>,
 ) {
     let now_ts = format!("{now_s}Z");
@@ -2527,7 +2585,14 @@ fn validate_task_custody(
         reasons.push(GrantRejectionReason::LeaseMissingOrUnspecified {
             task_id: task.id.clone(),
         });
-    } else if matches!(lease_st, LeaseState::Expired) {
+    } else if matches!(lease_st, LeaseState::Expired)
+        && !historical_completion.is_some_and(|binding| {
+            req.operation == "todo.done"
+                && binding.task_id == task.id
+                && binding.assignee == task.assigned_to
+                && binding.lease_generation == task.lease_generation
+        })
+    {
         reasons.push(GrantRejectionReason::LeaseExpired {
             task_id: task.id.clone(),
             expired_at: task.lease_expires_at.clone().unwrap_or_default(),
