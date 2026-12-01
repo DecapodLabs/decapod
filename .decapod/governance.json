@@ -1116,6 +1116,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2065"
       ]
+    },
+    {
+      "id": "history-proof",
+      "summary": "Enforce the current grant on verified historical completion",
+      "input_digest": "sha256:0b3564e9ca1929db9749f7055eaf4ede8715a89f6b8189880ff50a6c608ed4ad",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2065"
+      ]
     }
   ],
   "intents": {
