@@ -1115,6 +1115,11 @@
       "id": "code_01m8sggnc9beg36g-scope-projection-9",
       "summary": "Attest .manifest.json for Local session expiry",
       "input_digest": "sha256:541a587addd3b3c2c9bcf357c8ce75003fd7b4603d652c22ed3b5ae62ac385f8"
+    },
+    {
+      "id": "code_01m8sggnc9beg36g-scope-review",
+      "summary": "Record the Local session cleanup controls and spec review",
+      "input_digest": "sha256:c7498cdc507aad924638ffcdc9130bbf7eb28e7e380d5114588d004ab343de97"
     }
   ],
   "intents": {
@@ -1157,6 +1162,29 @@
         "Two managed worktrees under one actor retain independent custody. Expiring either linked session releases only its bound task, while main-checkout expiry still releases its task."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing checkout binding now limits the task journal selection during linked session expiration.",
+          "reviewed_code_fingerprint": "c8332ef20484e59584e6934b50175d628adaf0ec16b9135752273efbe0c10e58",
+          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents linked expiration and replacement credentials with direct CLI evidence.",
+          "reviewed_code_fingerprint": "c8332ef20484e59584e6934b50175d628adaf0ec16b9135752273efbe0c10e58",
+          "spec_material_hash": "938102eb4dbf59e6a1b8763a84efa91490f36d287b19cf9ac035058d1b4db88a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The established checkout registration, repository identity, actor, and lease generation govern cleanup.",
+          "reviewed_code_fingerprint": "c8332ef20484e59584e6934b50175d628adaf0ec16b9135752273efbe0c10e58",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Scope linked-checkout task cleanup to the expired session",
@@ -1165,7 +1193,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796152740Z"
+      "updated_at": "1796153752Z"
     },
     "trajectory": {
       "active_boundaries": [
