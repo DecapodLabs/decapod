@@ -1050,6 +1050,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-authored-2",
       "summary": "Define typed exclusive claim RPC parameters and refusals",
       "input_digest": "sha256:559ca8eca922c8d1410607528b107388ac0fe986c631f3a6f19c5ca088de7133"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-3",
+      "summary": "Route authenticated RPC claims through the CLI custody transition",
+      "input_digest": "sha256:841c45b2d0d3be6ea80a08dc8b4c4c8d87ad15dd761e62a7ff4e9186b1fdfe51"
     }
   ],
   "intents": {
