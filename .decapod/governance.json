@@ -1042,8 +1042,8 @@
   },
   "claims": {
     "2079-pinned-mdbook-download": {
-      "statement": "The exact installer retries bounded temporary transfer failures and authenticates the pinned archive before extracting its single named binary.",
-      "falsifier": "An altered archive creates an executable path, persistent failures exceed three transfers, or the workflow publishes Pages from a PR or a non-native environment.",
+      "statement": "The installer retries bounded transfer failures and checks the pinned archive SHA-256 before extracting its single named binary",
+      "falsifier": "An altered archive creates an executable path, persistent failures exceed three transfers, or the workflow publishes Pages from a PR or a non-native environment",
       "status": "supported",
       "proof_refs": [
         ".github/workflows/docs.yml",
@@ -1058,6 +1058,14 @@
       "input_digest": "sha256:61db6de2c2585202ca449cad1f51097200f4e2f8692f83ab5dd227a6b0b14206",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2079"
+      ]
+    },
+    {
+      "id": "2079-docs-inventory",
+      "summary": "Bind source inventory to the verified Docs workflow",
+      "input_digest": "sha256:1f01f6094875007e6a0f93fdd4cce962ac7fd103afcf48dddb64b325464eeb77",
+      "proof_refs": [
+        ".decapod/config.toml"
       ]
     }
   ],
