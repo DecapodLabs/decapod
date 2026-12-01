@@ -1380,6 +1380,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-projection-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for the reviewed workflow transitions",
+      "input_digest": "sha256:ac32782a485d609be8ff06c8986fcf921f9a67bf3c31c1878f10c1308527be74",
+      "proof_refs": [
+        ".decapod/managed/specs/OPERATIONS.md"
+      ]
     }
   ],
   "intents": {
