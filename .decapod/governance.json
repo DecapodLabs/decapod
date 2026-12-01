@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-2",
+      "summary": "Keep current unpublished and unknown workspaces in the prune fixture",
+      "input_digest": "sha256:cc46be8b8beabfe47be97aa90f91f19e41cdc7f809f0312f05ad903bd717e96b",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
