@@ -1085,6 +1085,11 @@
       "id": "claim-spec-README",
       "summary": "Refresh README spec attestation",
       "input_digest": "sha256:42695c48d6c63bbfc4269d1480b6beef48ae8d7070d1c4920fc17414d0c6a4a0"
+    },
+    {
+      "id": "claim-spec-SECURITY",
+      "summary": "Refresh SECURITY spec attestation",
+      "input_digest": "sha256:49fc1b8d4f2a0ee355a91a78970f008cb48c77cf0362958c4e1b1fb6d28a3088"
     }
   ],
   "intents": {
