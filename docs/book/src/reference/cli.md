@@ -69,7 +69,7 @@ Discover the features supported by the current Decapod binary.
 
 ### `mcp`
 Bounded local stdio MCP JSON-RPC 2.0 adapter and schema/config exporter (see [Model Context Protocol (MCP)](../concepts/mcp.md)):
-- `decapod mcp serve [--one-shot] [--max-requests <N>] [--max-frame-bytes <N>] [--framing auto|jsonl|content-length] [--allow-mutations]`: Run the daemonless stdio MCP adapter (`2025-03-26`, `2024-11-05`; read-only by default; `--allow-mutations` still enforces active session and `.decapod/workspaces/*` custody).
+- `decapod mcp serve [--one-shot] [--max-requests <N>] [--max-frame-bytes <N>] [--tool-list-bytes <N>] [--framing auto|jsonl|content-length] [--allow-mutations]`: Run the daemonless stdio MCP adapter (`2025-03-26`, `2024-11-05`; read-only by default; `--allow-mutations` still enforces active session and `.decapod/workspaces/*` custody). Use `--tool-list-bytes` to set a smaller byte budget per tool discovery page.
 - `decapod mcp schema [--format json|text]`: Export the deterministic 6-tool / 4-resource catalog.
 - `decapod mcp config [--root <DIR>] [--executable <PATH>]`: Generate a conflict-safe host MCP server configuration entry.
 

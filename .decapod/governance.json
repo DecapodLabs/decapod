@@ -1077,6 +1077,11 @@
       "id": "mcp-agent-docs",
       "summary": "Document bounded MCP listings for agents",
       "input_digest": "sha256:f9013f1ee3632ab99777270004b626f546db54500263dcc82929811523d53f27"
+    },
+    {
+      "id": "mcp-cli-docs",
+      "summary": "Document the MCP tool listing limit in the CLI reference",
+      "input_digest": "sha256:a240cd5b046e521b26e8f3d6efcae9ac77b760a522bb6658baabe245a03e78a6"
     }
   ],
   "intents": {
@@ -1294,7 +1299,7 @@
         "Current claimed task and isolated work branch",
         "Preserve tool execution admission; no dynamic privilege or model token estimates"
       ],
-      "artifact_hash": "sha256:86f5b776ec97c8b83cf3e0512c3052963281239337612cdb436ae6640d0b854c",
+      "artifact_hash": "sha256:dba579ac176f07ace1139a15b30510e9401a029ec262815c2b91ff503bd96f59",
       "checks": [],
       "current_phase": "implementation",
       "custody": {
@@ -1345,10 +1350,17 @@
             "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M8RZ3KPNTY5XWGD9MWDT3A78",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RZ3KPNTY5XWGD9MWDT3A78": {
@@ -1425,6 +1437,20 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "docs/book/src/reference/cli.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "MCP stdio tool discovery only, exact JSON-RPC byte envelope",
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1437,6 +1463,7 @@
       "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
       "modified_files": [
         "docs/agent/mcp.md",
+        "docs/book/src/reference/cli.md",
         "src/decapod/cli.rs",
         "src/decapod/core/agent_interop/mcp.rs",
         "src/decapod/lib.rs",
