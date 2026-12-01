@@ -1523,6 +1523,14 @@ worktree proposals separately and continues to explain malformed config
 without bootstrapping or repairing state. Verification and admission stay
 with the existing governed operations.
 
+## Workspace inventory cost (#2034)
+
+Growth in the linked-worktree inventory should not cause unrelated validation
+calls to repeat the same path resolution for every directory. The cleanup pass
+reuses a worktree lookup and active task list for one scan. This addresses
+inventory overhead. Forge merge reconciliation and the complete reclamation
+lifecycle require separate evidence.
+
 ## Recorded instructions and independently accepted requirements
 
 Keep the original request and ordered clarification history available across a cold handoff. A recorded revision identifies its observed or declared source. A provider account observation supports provenance without authenticating human approval. Pending decisions remain visible after reinitializing the same plan. Resolving a decision requires a fresh plan acceptance before the existing execution evidence can be used.
@@ -1611,7 +1619,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `a209111b2c6f1f844d8d7fdd90714da3c1647ec46adc414f16374f311236e42c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
