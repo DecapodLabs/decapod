@@ -1,3 +1,10 @@
+## Exact-commit TODO completion after lease expiry (#2065)
+
+Use `decapod todo done --id <task> --validated --commit <candidate>` for
+accepted previously validated source. A still-matching original owner can
+complete after time-only expiry. The live completion path continues to apply
+its current lease requirements.
+
 ## Local exclusive TODO claim recovery (#2048)
 
 A denied exclusive `decapod todo claim` against an already owned local task returns
@@ -2866,7 +2873,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `1530a31f91223900d1ac69ca8d1c13a26e61d1c8becccb2b6c6d08bc74e22da9`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

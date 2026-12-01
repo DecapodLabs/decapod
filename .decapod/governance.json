@@ -1089,6 +1089,11 @@
       "id": "historical-completion-ARCHITECTURE",
       "summary": "Record ARCHITECTURE for historical completion",
       "input_digest": "sha256:d24e908734b99814ec18949524daa003327e18d2bc1564d82c8ded0c16090f75"
+    },
+    {
+      "id": "historical-completion-INTERFACES",
+      "summary": "Record INTERFACES for historical completion",
+      "input_digest": "sha256:f56044e456fe58fc1a6156404f3f81dfbfde0e3a988254417b6f2b09467d8965"
     }
   ],
   "intents": {
