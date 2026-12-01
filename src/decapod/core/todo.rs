@@ -4640,6 +4640,24 @@ pub fn claim_task_with_lease(
     claim_task_with_lease_local(root, id, agent_id, mode, lease_seconds, intent_anchor)
 }
 
+fn exclusive_claim_conflict(id: &str, assignee: &str, task_status: &str, scope: &str) -> JsonValue {
+    serde_json::json!({
+        "status": "conflict",
+        "mode": "exclusive",
+        "conflict_class": "exclusive_task",
+        "message": format!("Task {id} is already claimed by {assignee}"),
+        "resolution": "none",
+        "task_id": id,
+        "task_status": task_status,
+        "assigned_to": assignee,
+        "scope": scope,
+        "remediation": {
+            "action": "find_complementary_work",
+            "message": "Inspect the current owner's scope and accepted outcome with `decapod todo get`. Search for a relevant unclaimed task with `decapod todo list`. If none exists, identify useful independent work within the same intent and create a linked TODO with its scope, dependencies, and proof requirements. Attempt a new claim through `decapod todo claim`. Respect the incumbent's ownership and wait if all useful work is owned or dependent."
+        }
+    })
+}
+
 pub(crate) fn claim_task_with_lease_local(
     root: &Path,
     id: &str,
@@ -4886,15 +4904,13 @@ pub(crate) fn claim_task_with_lease_local(
                             )?;
                             reclaimed_from = Some(assigned_to);
                         } else {
-                            return Ok(serde_json::json!({
-                                "status": "conflict",
-                                "mode": "exclusive",
-                                "message": format!("Task {} is already claimed by {}", id, assigned_to),
-                                "resolution": "none",
-                                "assigned_to": assigned_to,
-                                "lease_expires_at": existing_lease,
-                                "lease_state": "active"
-                            }));
+                            let mut conflict =
+                                exclusive_claim_conflict(id, &assigned_to, &status, &scope);
+                            conflict["lease_expires_at"] = serde_json::json!(existing_lease);
+                            conflict["lease_state"] = serde_json::json!("active");
+                            conflict["dependency_readiness"] =
+                                serde_json::json!(dependency_readiness);
+                            return Ok(conflict);
                         }
                     }
 
@@ -4959,11 +4975,11 @@ pub(crate) fn claim_task_with_lease_local(
                     )
                     .map_err(error::DecapodError::StorageError)?;
                 if changed == 0 {
-                    let current: Option<(String, String)> = conn
+                    let current: Option<(String, String, String)> = conn
                         .query_row(
-                            "SELECT status, assigned_to FROM tasks WHERE id = ?1",
+                            "SELECT status, assigned_to, scope FROM tasks WHERE id = ?1",
                             crate::core::db::params![id],
-                            |row| Ok((row.get(0)?, row.get(1)?)),
+                            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
                         )
                         .optional()
                         .map_err(error::DecapodError::StorageError)?;
@@ -4972,19 +4988,15 @@ pub(crate) fn claim_task_with_lease_local(
                             "status": "not_found",
                             "message": format!("Task {} not found", id)
                         }),
-                        Some((status, _assignee)) if status == "done" || status == "archived" => {
+                        Some((status, _, _)) if status == "done" || status == "archived" => {
                             serde_json::json!({
                                 "status": "error",
                                 "message": format!("Task {} is already {}", id, status)
                             })
                         }
-                        Some((_status, assignee)) => serde_json::json!({
-                            "status": "conflict",
-                            "mode": "exclusive",
-                            "message": format!("Task {} is already claimed by {}", id, assignee),
-                            "resolution": "none",
-                            "assigned_to": assignee
-                        }),
+                        Some((status, assignee, scope)) => {
+                            exclusive_claim_conflict(id, &assignee, &status, &scope)
+                        }
                     });
                 }
             } else {
