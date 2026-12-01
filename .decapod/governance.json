@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-7",
+      "summary": "Reconcile the source inventory for the consumer proof controller",
+      "input_digest": "sha256:a6978ad8db2e16385102f9afba8590af33228eb8a5eb34654c933a28f3244954",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
