@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for managed branch task binding",
+      "input_digest": "sha256:9ebd5fb65685fb4cda15ff983f4b5bd99afc1ce843a90ee1e2b3fc13946eb109",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
