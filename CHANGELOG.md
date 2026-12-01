@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.2](https://github.com/DecapodLabs/decapod/compare/v0.171.1...v0.171.2) - 2026-12-01
+
+### Fixed
+
+- *(governance)* check scope against staged accepted merges
+
+### Other
+
+- *(governance)* refresh the release-bound Dockerfile
+
 ## [0.171.1](https://github.com/DecapodLabs/decapod/compare/v0.171.0...v0.171.1) - 2026-11-30
 
 ### Added
