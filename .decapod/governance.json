@@ -1175,6 +1175,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-.manifest.json",
+      "summary": "Attest .manifest.json for MCP version negotiation",
+      "input_digest": "sha256:723fae60cb72c7b5a41b6b97d3e76b6ea0296491c5d147f9782549e2807d5ed3",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
