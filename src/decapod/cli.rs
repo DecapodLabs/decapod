@@ -622,11 +622,14 @@ pub struct WorkspaceConfigSection {
         skip_serializing_if = "crate::core::container_signer::WorkspaceCredentialsConfig::is_default"
     )]
     pub credentials: crate::core::container_signer::WorkspaceCredentialsConfig,
+    /// Minimum available bytes on the local worktree destination filesystem.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_free_bytes: Option<u64>,
 }
 
 impl WorkspaceConfigSection {
     pub fn is_default(&self) -> bool {
-        self.credentials.is_default()
+        self.credentials.is_default() && self.min_free_bytes.is_none()
     }
 }
 
