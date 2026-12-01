@@ -1173,6 +1173,11 @@
       "id": "trailer-repair-ARCHITECTURE.md",
       "summary": "Record ARCHITECTURE.md after the checkpoint fixture repair",
       "input_digest": "sha256:d23a92fc63d70f2d70cde9f3a1b07afccad35314bf8f59391ef9214b520d7936"
+    },
+    {
+      "id": "trailer-repair-INTERFACES.md",
+      "summary": "Record INTERFACES.md after the checkpoint fixture repair",
+      "input_digest": "sha256:f1428999a0937cf0847b9c3fd080d81deb6dfb55ffbb98e80fc2f2dd1f69da03"
     }
   ],
   "intents": {
