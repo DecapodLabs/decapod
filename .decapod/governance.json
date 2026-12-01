@@ -1160,6 +1160,11 @@
       "id": "v01712-dockerfile",
       "summary": "Refresh dockerfile for accepted v0.171.2",
       "input_digest": "sha256:5fd68e6c0dd9ef0270bacb09fd8a26122a82f084f8f888abc262dedfbc4504e0"
+    },
+    {
+      "id": "v01712-manifest",
+      "summary": "Refresh manifest for accepted v0.171.2",
+      "input_digest": "sha256:39eb8b9821c93449dfff295cdd6caeed3cd133b7460c4b161ffd2275c052a908"
     }
   ],
   "intents": {
