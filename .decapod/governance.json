@@ -1194,6 +1194,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-digest-4",
+      "summary": "Describe admission of the exact docs workflow digest",
+      "input_digest": "sha256:1485cc4cbf1265154993588e3d66fb85c415f032b40ff94eeca41309c5d49d27",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {

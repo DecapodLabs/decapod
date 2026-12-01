@@ -166,6 +166,10 @@ artifact names that include `github.run_attempt`. The controller rollout
 precedes workflow activation, and the active workflow digest stays eligible
 during that transition.
 
+The report-only docs workflow in #2073 has its own exact digest for
+`.github/workflows/docs_autosync.yml`. The accepted workflow variants remain
+eligible until the separate activation changes land.
+
 ## Terminal reflection recovery & machine-only task archive boundaries (`#1956`, `#1957`)
 
 - **Stopped-branch archival vs new workstream boundary (`docs/agent/error-recovery.md`, `docs/agent/state-model.md`, `src/decapod/core/governance_document.rs`, `src/decapod/core/mentor/reflection.rs`)**:
