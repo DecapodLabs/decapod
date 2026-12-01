@@ -1093,6 +1093,11 @@
       "id": "issue-2045-spec-projection-6",
       "summary": "Refresh the generated .decapod/managed/specs/README.md projection",
       "input_digest": "sha256:3e90d4747d8558fa43765522c1c73189f1f03cc366e89d8c0cbe6d0ea6b6a439"
+    },
+    {
+      "id": "issue-2045-spec-projection-7",
+      "summary": "Refresh the generated .decapod/managed/specs/SECURITY.md projection",
+      "input_digest": "sha256:ed24cf6be0bb3c38af313c1208ec3eb1e743d0e27f0ca64c49ca0f6c4ffd8633"
     }
   ],
   "intents": {
