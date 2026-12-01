@@ -898,6 +898,11 @@
       "id": "provider-label",
       "summary": "Report the configured remote validation provider",
       "input_digest": "sha256:c1dfe5f63b1030b4add25865a7b9261ded4cd0b48b8a9f80a7d80e467bb35906"
+    },
+    {
+      "id": "provider-regression",
+      "summary": "Test remote provider labels before execution",
+      "input_digest": "sha256:68a3f5c2bad84a9315907c02f269835bb552343d8c9e6abab673c3cca5939ad7"
     }
   ],
   "intents": {
