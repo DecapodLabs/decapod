@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-14",
+      "summary": "Refresh the generated INTERFACES.md projection",
+      "input_digest": "sha256:f8b68baffe35467ee777b813f24d67a289ffcc408182f5f0b2ae9d444be0c694",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
