@@ -1221,6 +1221,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2061"
       ]
+    },
+    {
+      "id": "2057-review-2061",
+      "summary": "Bind one-file proof spec review to the updated base",
+      "input_digest": "sha256:fc6e08abea20ed42424bce7c190fb6a2f99993ae1c83d7feefc91f37e76c835c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2061"
+      ]
     }
   ],
   "intents": {
@@ -1433,22 +1441,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed exact checkpoint trailer semantics alongside the accepted GitHub shard and historical completion updates.",
-          "reviewed_code_fingerprint": "a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60",
+          "reason": "Verified exact one-file checkpoint authoring and the accepted validation diagnostic against the combined source",
+          "reviewed_code_fingerprint": "531fa06a2b8a7a8d426ee73293bc1c6138d0719ac413bdd9d93f3a16790049a0",
           "spec_material_hash": "944da0a6d62e17116dfd6d973199101d3acea3c810e65be7dcfec42d63fbfaf2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed exact checkpoint trailer semantics alongside the accepted GitHub shard and historical completion updates.",
-          "reviewed_code_fingerprint": "a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60",
-          "spec_material_hash": "02946691be646bc6db43337c134f908c0bce53b0213aed020ca316c8c7fcc988"
+          "reason": "Verified exact one-file checkpoint authoring and the accepted validation diagnostic against the combined source",
+          "reviewed_code_fingerprint": "531fa06a2b8a7a8d426ee73293bc1c6138d0719ac413bdd9d93f3a16790049a0",
+          "spec_material_hash": "69b69f0ccc800036ec89829345e3549cb14927c1af133f7565d69f09a55659a6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed exact checkpoint trailer semantics alongside the accepted GitHub shard and historical completion updates.",
-          "reviewed_code_fingerprint": "a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60",
+          "reason": "Verified exact one-file checkpoint authoring and the accepted validation diagnostic against the combined source",
+          "reviewed_code_fingerprint": "531fa06a2b8a7a8d426ee73293bc1c6138d0719ac413bdd9d93f3a16790049a0",
           "spec_material_hash": "db8faf485309e8e44c6a51a604ece21b4e3cfcdacd41e7d5f57d60cbd1697aef"
         }
       ],
@@ -1460,7 +1468,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796131282Z"
+      "updated_at": "1796147428Z"
     },
     "trajectory": {
       "active_boundaries": [
