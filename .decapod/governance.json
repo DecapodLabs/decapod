@@ -1080,6 +1080,11 @@
       "id": "cloud-prune-4",
       "summary": "Document the preserved Cloud checkout report",
       "input_digest": "sha256:4192d86ccbdc4a07719a21839853cb578ba9ca8bb766059f1654ebad2ed50001"
+    },
+    {
+      "id": "cloud-prune-5",
+      "summary": "Require authoritative custody before Cloud checkout cleanup",
+      "input_digest": "sha256:6c987de6312de2d47bd9832ff99b090690ea77d5617a7ba008557ea24ffacfb3"
     }
   ],
   "intents": {

@@ -801,6 +801,10 @@ engine prove nothing. Unknown resources, active claims and unverifiable ownershi
 remain preserved with diagnostics. Container removal checks ownership labels and
 immutable IDs using the recorded runtime backend.
 
+Cloud checkout cleanup requires authoritative custody retirement. Normal and
+forced pruning preserve Cloud workspaces and report unavailable custody without
+opening the local task store.
+
 Automatic container cleanup does not equate directory ownership with permission
 to destroy unfinished work. Failed executions retain all clone files, including
 ignored diagnostics, and cannot invoke push or PR creation. Successful PR requests
@@ -1642,7 +1646,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `1d215afd831481f6f235544432ab031ce8ba9dcc070ac166f9b550df9ebbf30f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
