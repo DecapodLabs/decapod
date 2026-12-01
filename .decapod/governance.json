@@ -1031,6 +1031,11 @@
       "id": "provider-label-wiring-guard",
       "summary": "Anchor the existing dispatch assertions to the function boundary",
       "input_digest": "sha256:9e9e17862b85003b572236d91c4b5187fb97eaa5666e2d67a5bd3a7cefad13f2"
+    },
+    {
+      "id": "provider-guard-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE after the validation guard repair",
+      "input_digest": "sha256:5154d68493c8bad973a75afc4ba8e1dd833fce034599fed49f6c5b58106ef227"
     }
   ],
   "intents": {
@@ -1075,22 +1080,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The text label is passed to the existing renderer, leaving authenticated provider selection and execution on the same path.",
-          "reviewed_code_fingerprint": "10fdbb6c9682691a2f63e1dd3d1878ede303ba517aafef285c736a8833adac91",
+          "reason": "The dispatch guard remains intact and now locates the remote handler by declaration. No execution or provider plumbing changed.",
+          "reviewed_code_fingerprint": "570cebb48afeaeb3ff0465c0bcf9b148b9337bf666ca34940ac7ec188e3fe5be",
           "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked both remote labels and their early-refusal behavior against the synchronized source.",
-          "reviewed_code_fingerprint": "10fdbb6c9682691a2f63e1dd3d1878ede303ba517aafef285c736a8833adac91",
+          "reason": "The interface text still matches the configured provider and early refusal. The latest repair changes only a test parser boundary.",
+          "reviewed_code_fingerprint": "570cebb48afeaeb3ff0465c0bcf9b148b9337bf666ca34940ac7ec188e3fe5be",
           "spec_material_hash": "1543a06437dfecf23697f167d6199423b3a94bccda8520b9c0060d369064cf32"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The label reports configuration. The existing accepted provider gate and authenticated evidence still determine readiness.",
-          "reviewed_code_fingerprint": "10fdbb6c9682691a2f63e1dd3d1878ede303ba517aafef285c736a8833adac91",
+          "reason": "The test still asserts that the remote handler cannot run the local suite. The label and guard make no change to readiness authorization.",
+          "reviewed_code_fingerprint": "570cebb48afeaeb3ff0465c0bcf9b148b9337bf666ca34940ac7ec188e3fe5be",
           "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
         }
       ],
@@ -1102,7 +1107,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796109776Z"
+      "updated_at": "1796112024Z"
     },
     "trajectory": {
       "active_boundaries": [
