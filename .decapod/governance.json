@@ -1270,6 +1270,11 @@
       "id": "merge-2060-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS after integrating accepted claim guidance",
       "input_digest": "sha256:a71bb251cb85919ec9a1dde3919d5bf9e2b9093fa5f29ae45f90770ac3ab7605"
+    },
+    {
+      "id": "merge-2060-spec-VALIDATION",
+      "summary": "Refresh VALIDATION after integrating accepted claim guidance",
+      "input_digest": "sha256:c0456b0c93868ffa141e093fc539c406584994fd3a33888ca38cfc657285e38a"
     }
   ],
   "intents": {
