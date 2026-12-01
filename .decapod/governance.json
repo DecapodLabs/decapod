@@ -1061,6 +1061,11 @@
       "id": "cloud-resource-0",
       "summary": "Define redacted typed managed resource refusals",
       "input_digest": "sha256:ad9407efdef73dd94514fdca42be30a35cf093b60061e3e78b8357aa8beda77f"
+    },
+    {
+      "id": "cloud-resource-1",
+      "summary": "Fail closed on an incomplete resource availability receipt",
+      "input_digest": "sha256:eb76532b383f2a2610e1cdf3d167781c90f0149c416b9df3e56d024c2a23af1f"
     }
   ],
   "intents": {

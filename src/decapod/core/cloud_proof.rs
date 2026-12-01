@@ -7,7 +7,7 @@
 //! reconciliation via `get_operation`/`reconstruct`, and maps hosted 403/413/429
 //! responses into distinct typed Decapod errors.
 
-use crate::core::error::DecapodError;
+use crate::core::error::{CloudResourceDiagnostic, CloudResourceFailure, DecapodError};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value as JsonValue, json};
 use sha2::{Digest, Sha256};
@@ -920,12 +920,27 @@ pub fn check_shared_resources<T: ProofControlTransport>(
     let resp = transport
         .read_control(PROOF_ACCEPTANCE_READ_OP, &payload)
         .map_err(|mut err| {
+            if err.kind == CloudControlDenialKind::InvalidRequest
+                && err.code == "invalid_resource_scope"
+            {
+                return DecapodError::CloudResource(CloudResourceDiagnostic::preflight(
+                    CloudResourceFailure::InvalidResourceScope,
+                ));
+            }
             if err.kind == CloudControlDenialKind::OutcomeUnknown {
                 err.kind = CloudControlDenialKind::Unavailable;
             }
             err.to_decapod_error(None)
         })?;
-    if resp.get("occupied").and_then(JsonValue::as_bool) == Some(true) {
+    let occupied = resp
+        .get("occupied")
+        .and_then(JsonValue::as_bool)
+        .ok_or_else(|| {
+            DecapodError::CloudResource(CloudResourceDiagnostic::preflight(
+                CloudResourceFailure::InvalidResourceReceipt,
+            ))
+        })?;
+    if occupied {
         let resource = resp["blocking_resource"]
             .as_str()
             .or_else(|| {
