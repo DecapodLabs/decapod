@@ -1170,6 +1170,11 @@
       "id": "issue-2035-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:651bd6d431be73c483ce7c6531966087d20f1aaa555d855bc1a9fa854e4565ad"
+    },
+    {
+      "id": "issue-2035-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:61a890c06b54bc3889dc0f8dfd44d40910ec55c9fb0dce8c6310e4075c73e671"
     }
   ],
   "intents": {
@@ -1381,22 +1386,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the accepted-base capacity guard in the current candidate.",
-          "reviewed_code_fingerprint": "59d25a50c5ec9ac6a27902b30fcc3bc9f8f456e06b281b3a12012891c969ef4c",
-          "spec_material_hash": "2675e9c31cda3a97a5ec0be4c585a9542b93c07c7a18bd3b6d500cf054e24918"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "e53d860cf410516b3818fb36eeb787c5fb0a65f62a1ca316028e8b8a4a0ea069",
+          "spec_material_hash": "a17d3f2dc0860b441eb200bd847c5e38e8cb5ff42b480788bbd706cbbda2a310"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Retains disk headroom and provider error documentation from both ancestry sides.",
-          "reviewed_code_fingerprint": "59d25a50c5ec9ac6a27902b30fcc3bc9f8f456e06b281b3a12012891c969ef4c",
-          "spec_material_hash": "c369afd951e6834250cec6dd02a2796dd1ca507b9cfb37fe8fe8e66fbce8463c"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "e53d860cf410516b3818fb36eeb787c5fb0a65f62a1ca316028e8b8a4a0ea069",
+          "spec_material_hash": "0f260c4fb23dd89fd10fb89f2302f70be289d752fe22f0468074746375f23ac3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The capacity refusal reads accepted policy before allocation and does not grant workspace or publication authority.",
-          "reviewed_code_fingerprint": "59d25a50c5ec9ac6a27902b30fcc3bc9f8f456e06b281b3a12012891c969ef4c",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "e53d860cf410516b3818fb36eeb787c5fb0a65f62a1ca316028e8b8a4a0ea069",
           "spec_material_hash": "be5ce41f334e599bf038a1b143607aadda5a8fa7cb371086baf42b8d2836f010"
         }
       ],
@@ -1408,7 +1413,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796151532Z"
+      "updated_at": "1796159241Z"
     },
     "trajectory": {
       "active_boundaries": [
