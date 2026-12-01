@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-INTENT.md",
+      "summary": "Attest INTENT.md for Local context deadlines",
+      "input_digest": "sha256:55cc3f10f8a73dd3d393ff626f977c510b2100f1dac579e2d96ea9b2aa10b55c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
