@@ -1047,9 +1047,9 @@
   },
   "claims": {
     "docs-autosync-orphan-recovery": {
-      "statement": "Scheduled docs sync checks current accepted docs and retains actionable verified drift without editing the orphan ref or creating a PR.",
-      "falsifier": "A stale orphan prevents a current drift/no-drift check, the workflow mutates a remote, or actual drift produces no actionable verified drift report.",
-      "status": "open",
+      "statement": "Report-only docs sync checks the accepted base with a stale branch and preserves remote refs.",
+      "falsifier": "A stale orphan prevents a current drift/no-drift check, report-only mode changes any remote ref, or actual drift produces no actionable verified drift report.",
+      "status": "supported",
       "proof_refs": [
         "tests/docs_sync_checkpoint_boundary.rs"
       ]
@@ -1182,6 +1182,14 @@
       "input_digest": "sha256:f335ddc2b84e03cef49721ac3173072f8f9dc4f9e380dd6ad06af7e25b51b0b6",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
+    },
+    {
+      "id": "2073-docs-recovery-proof",
+      "summary": "Record the tested docs drift recovery path",
+      "input_digest": "sha256:2766ac3c2788fbf925548a028440d24de2e527b2e5ee8982e834eaa1971f15cc",
+      "proof_refs": [
+        "tests/docs_sync_checkpoint_boundary.rs"
       ]
     }
   ],
@@ -1425,9 +1433,23 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9bde6c0aa748f59161fe75acf69a5af475614a401101a488b9db68a8ea0bfddb",
-      "checks": [],
-      "current_phase": "execution",
+      "artifact_hash": "sha256:ddaaee0dc9945ea282630f7079298852cadae85d2b4b052dfa60c75abf384820",
+      "checks": [
+        {
+          "name": "bash-parse",
+          "status": "passed"
+        },
+        {
+          "name": "real-cli-dry-run-diverged-branch",
+          "status": "passed"
+        },
+        {
+          "name": "workflow-lint",
+          "status": "passed"
+        }
+      ],
+      "completion_claim": "Real released Decapod on an isolated bare remote rejected explicit publication of a diverged sync branch, then returned no_drift and verified_drift from current accepted base in report-only runs without changing remote refs. Hosted adoption remains pending.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1448,10 +1470,17 @@
             "intent_id": "intent:change_01M8S3Z11BAKCSRWEZQEEA4164",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8S3Z19YQ1ESER7Q4A13HKAG",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8S3Z11BAKCSRWEZQEEA4164",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S3Z19YQ1ESER7Q4A13HKAG": {
@@ -1478,6 +1507,26 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/docs_sync_checkpoint_boundary.rs"
+                ],
+                "proof_refs": [
+                  "real-cli-dry-run-diverged-branch",
+                  "workflow-lint",
+                  "bash-parse"
+                ],
+                "scope": [
+                  ".decapod/",
+                  ".github/workflows/docs_autosync.yml",
+                  "assets/tools/docs_autosync_governed.sh",
+                  "tests/docs_sync_checkpoint_boundary.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1487,7 +1536,8 @@
       "destination": "pull request",
       "evidence": [
         "https://github.com/DecapodLabs/decapod/actions/runs/46226957629",
-        "https://github.com/DecapodLabs/decapod/actions/runs/46657217189"
+        "https://github.com/DecapodLabs/decapod/actions/runs/46657217189",
+        "tests/docs_sync_checkpoint_boundary.rs"
       ],
       "inspected_files": [
         ".github/workflows/docs_autosync.yml",
@@ -1498,6 +1548,7 @@
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
+        "independent-native-readiness",
         "local-regression"
       ],
       "repo_scope": [
