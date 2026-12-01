@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-autosync-security",
+      "summary": "Record read-only docs workflow permissions",
+      "input_digest": "sha256:547790a40144999c033e5aa8ae57715c6fa21acaf9649868f6784fce60c56137",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
