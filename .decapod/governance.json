@@ -1247,6 +1247,11 @@
       "id": "issue-2057-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:727cefeed7e140d4c284ebad152c84e0e5559a7c2ed4a28378a2945c36fff2f6"
+    },
+    {
+      "id": "issue-2057-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:05486abf06014501bbe06fb0b21a67c0e100731bb8919ac1604e2506599bf692"
     }
   ],
   "intents": {
@@ -1459,22 +1464,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified exact one-file checkpoint authoring and the accepted validation diagnostic against the combined source",
-          "reviewed_code_fingerprint": "531fa06a2b8a7a8d426ee73293bc1c6138d0719ac413bdd9d93f3a16790049a0",
-          "spec_material_hash": "944da0a6d62e17116dfd6d973199101d3acea3c810e65be7dcfec42d63fbfaf2"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "b9c8f1954126c550f9cc00946bd3bd8a378184e668d38f9e17895b6321d2b04f",
+          "spec_material_hash": "9fd20db7f1f49486c2330c517e4acca648b687b0c47caf63ccbf3c0bd797dbd7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified exact one-file checkpoint authoring and the accepted validation diagnostic against the combined source",
-          "reviewed_code_fingerprint": "531fa06a2b8a7a8d426ee73293bc1c6138d0719ac413bdd9d93f3a16790049a0",
-          "spec_material_hash": "69b69f0ccc800036ec89829345e3549cb14927c1af133f7565d69f09a55659a6"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "b9c8f1954126c550f9cc00946bd3bd8a378184e668d38f9e17895b6321d2b04f",
+          "spec_material_hash": "4d03ccf545126c8442cdc0855ef4c9c7936cf3647aaea2e29105139805997f27"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified exact one-file checkpoint authoring and the accepted validation diagnostic against the combined source",
-          "reviewed_code_fingerprint": "531fa06a2b8a7a8d426ee73293bc1c6138d0719ac413bdd9d93f3a16790049a0",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "b9c8f1954126c550f9cc00946bd3bd8a378184e668d38f9e17895b6321d2b04f",
           "spec_material_hash": "db8faf485309e8e44c6a51a604ece21b4e3cfcdacd41e7d5f57d60cbd1697aef"
         }
       ],
@@ -1486,7 +1491,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796147428Z"
+      "updated_at": "1796159505Z"
     },
     "trajectory": {
       "active_boundaries": [
