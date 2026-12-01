@@ -1099,6 +1099,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "2079-docs-projection-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for the mdBook installer",
+      "input_digest": "sha256:31c7b9ee785a877df879fbc7e7551fa693dfd76ec6ceb5160afc146c032b850f",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
