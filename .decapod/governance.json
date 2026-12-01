@@ -1205,6 +1205,11 @@
       "id": "atomic-task-lin-target-projection-0",
       "summary": "chore(specs): refresh .manifest.json on the accepted task-binding base",
       "input_digest": "sha256:9de081e0cdd990d481f30108c08bc8e3cfe9397bea6a38bb7547379c15f81735"
+    },
+    {
+      "id": "atomic-task-lin-target-projection-1",
+      "summary": "chore(specs): refresh ARCHITECTURE.md on the accepted task-binding base",
+      "input_digest": "sha256:1dde1103ba227e53a8e55e848f2c7974b55914d3baf76d325416099cb34f3590"
     }
   ],
   "intents": {
