@@ -1065,6 +1065,11 @@
       "id": "atomic-task-lineage-2",
       "summary": "fix(migration): recover missing task commitments from canonical evidence",
       "input_digest": "sha256:6329cad960b3b0804d3bab31837cba8ee6ff8bfe2ad2f6be29d906a447098bb2"
+    },
+    {
+      "id": "atomic-task-lineage-3",
+      "summary": "test(todo): cover atomic commitment failure and legacy recovery",
+      "input_digest": "sha256:07362a2eb2c5aca0c771145a1a453537975e12be06bbeff00d3cda072ce53ed3"
     }
   ],
   "intents": {
