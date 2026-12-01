@@ -1175,6 +1175,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "2075-integrate-2061",
+      "summary": "Reconcile managed task topic handling with accepted provider diagnostics",
+      "input_digest": "sha256:9e93fe0b494011ced7bc5c1ce9542d14f29ea3f496ebf2155a7f9ef02e8a21a7",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2061"
+      ]
     }
   ],
   "intents": {
@@ -1416,7 +1424,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c9cf3ba3cc025824a1b457b9c0cf01d88e634299cb1a5ac8985956df38892455",
+      "artifact_hash": "sha256:cd17c2e9f104bf391eb952e5c38b8abb629bcf92f098268bbf21480292d07710",
       "checks": [
         {
           "name": "branch-extractor-legacy-compatibility",
@@ -1455,10 +1463,17 @@
             "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8S5T8BW7Y18T405AWXN8Q4J",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S5T8BW7Y18T405AWXN8Q4J": {
@@ -1501,6 +1516,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "GitHub PR #2061 advanced master to c335f39152e889c313cd870726fc51c286745697; all five hosted workflows and native proof passed on the preceding exact base"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/core/workspace.rs",
+                  "tests/unit/core/workspace_tests.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1509,6 +1539,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "GitHub PR #2061 advanced master to c335f39152e889c313cd870726fc51c286745697; all five hosted workflows and native proof passed on the preceding exact base",
         "https://github.com/DecapodLabs/decapod/issues/2075",
         "https://github.com/DecapodLabs/decapod/issues/2075#issuecomment-7317143198",
         "tests/unit/core/workspace_tests.rs"
@@ -1522,6 +1553,7 @@
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
         "branch-parser-regression",
+        "exact-readiness-after-2061",
         "independent-native-readiness"
       ],
       "repo_scope": [
