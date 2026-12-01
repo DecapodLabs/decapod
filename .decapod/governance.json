@@ -1200,6 +1200,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-clippy-README.md",
+      "summary": "Attest README.md after the PR number lint repair",
+      "input_digest": "sha256:49b1af44530b8ecd193ef63164990b9267442ec3403872884ded20a387ebcfe6",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
