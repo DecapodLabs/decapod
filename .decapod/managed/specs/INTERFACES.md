@@ -2790,6 +2790,16 @@ digests before revalidation; no override or second policy store is added.
 forge. The default publication diagnosis lists blockers and sends agents
 to the live publisher for exact validation and readback.
 
+## GitHub Actions preflight timing record (#1400)
+
+A remote GitHub Actions validation reports elapsed stage times on standard
+error. After the initial terminal recheck it can retain
+`github-stage-timing.json` under the reported evidence path with
+`provider_terminal_wait_ms`, `custody_collection_ms`, `terminal_recheck_ms`,
+the candidate and accepted base revisions, and `measurement_only: true`.
+The wait can include provider queueing, execution, and polling. The record
+does not authorize publication.
+
 ## Readiness and evidence scope
 
 Cold state readers expose instruction identity and revision. Preparation, approval, execution checkpointing, validation and publication apply the same recorded blocker and remediation. An actual native-call observation binds its terminal result to the current candidate, accepted base and policy, instructions, task custody and measured producer. Retained denial evidence remains available after a legitimate repair. Publication verifies final head and live target independently. Hosted or unobserved effects retain unresolved coverage.
@@ -2866,7 +2876,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `7511682aadf41126b2e9e9e24eed5fe51c11b06a0f49f24d861d4059c936049e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

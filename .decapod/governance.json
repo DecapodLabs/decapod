@@ -1072,6 +1072,11 @@
       "id": "github-timing-spec-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE.md for GitHub timing diagnostics",
       "input_digest": "sha256:9276492e5cf74c3f4a0c9acf33080d70f342b1af3279f5315ffd241e66f38478"
+    },
+    {
+      "id": "github-timing-spec-INTERFACES",
+      "summary": "Refresh INTERFACES.md for GitHub timing diagnostics",
+      "input_digest": "sha256:a3cd78551e53fa70a2951ea5cbd2acea6fb312d3e141065149c8ebdb055136ff"
     }
   ],
   "intents": {
