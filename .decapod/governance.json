@@ -1167,6 +1167,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-projected-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for MCP version negotiation",
+      "input_digest": "sha256:6bfc41893b8dd68bfcacd0baebd800551ec84236d856ba6284532c4ff7624b7e",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
