@@ -1114,6 +1114,11 @@
       "id": "historical-completion-SEMANTICS",
       "summary": "Record SEMANTICS for historical completion",
       "input_digest": "sha256:b0ca6c86f317c51df37de4bc7a171a8a6cc0055d484a47143a846d2e0b543e57"
+    },
+    {
+      "id": "historical-completion-VALIDATION",
+      "summary": "Record VALIDATION for historical completion",
+      "input_digest": "sha256:5d6b3fcaae4042259af1f8584a04f7a084ea61b1f4981d7881964c17382bfe2c"
     }
   ],
   "intents": {
