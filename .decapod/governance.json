@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-7",
+      "summary": "Refresh the generated INTENT.md projection",
+      "input_digest": "sha256:f6aa74b046363ca61ef266d13e701e70e2ddd159c11ad2e90b49b4eba942e215",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
