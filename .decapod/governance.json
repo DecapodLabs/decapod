@@ -1232,6 +1232,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-clippy-.manifest.json",
+      "summary": "Attest .manifest.json after the PR number lint repair",
+      "input_digest": "sha256:d47e6ee13f8d8de3233b693582f7ad915a01fd79c1425ff5993ca96d48ac7df5",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2054"
+      ]
     }
   ],
   "intents": {
