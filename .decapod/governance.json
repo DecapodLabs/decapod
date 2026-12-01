@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-10",
+      "summary": "Refresh the generated README.md projection",
+      "input_digest": "sha256:b5b8b64d363f022156a2a0d0a0938771e75d607d7d3ce45547dc2505dd3dc015",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
