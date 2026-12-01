@@ -1132,6 +1132,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-README.md",
+      "summary": "Attest README.md for verified draft feedback",
+      "input_digest": "sha256:68567a672a7a0a8721f00b5dc8c10df239a1f696aa7fa9c35d9469d7dd4ce69a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
