@@ -1133,6 +1133,11 @@
       "id": "trailer-OPERATIONS.md",
       "summary": "Record OPERATIONS.md for exact one-file checkpoints",
       "input_digest": "sha256:d31969d1b81103daaa1fae1916b2d9db6f327790d60e6bd2bd4534a4cc3e820a"
+    },
+    {
+      "id": "trailer-README.md",
+      "summary": "Record README.md for exact one-file checkpoints",
+      "input_digest": "sha256:e6b9118e0d644e2ee2c64bc55bfd03a64da70236e015306c46f331b8d4c32cf9"
     }
   ],
   "intents": {
