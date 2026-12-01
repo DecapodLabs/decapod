@@ -1180,6 +1180,11 @@
       "id": "atomic-task-lineage-clippy-projection-5",
       "summary": "chore(specs): refresh README.md after task lineage lint correction",
       "input_digest": "sha256:6fd88a71b764a32fa1ef3e9a84cecbefc45ce453ce6639fe8dd610a4e9c0aa41"
+    },
+    {
+      "id": "atomic-task-lineage-clippy-projection-6",
+      "summary": "chore(specs): refresh SECURITY.md after task lineage lint correction",
+      "input_digest": "sha256:54cffe13bc05c50f99ea8167c8264697a31b00af96cff201ee9b448a11229014"
     }
   ],
   "intents": {
