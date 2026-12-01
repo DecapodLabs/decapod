@@ -1075,6 +1075,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-authored-7",
       "summary": "Document typed RPC claim outcomes",
       "input_digest": "sha256:89afff420be870736220202c7951b681ed1cbe3a6be130b3ce138d1fd8bf7835"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-1",
+      "summary": "Attest ARCHITECTURE.md for exclusive RPC claims",
+      "input_digest": "sha256:0f2fe5f141912e92e98726b6dac71526d5cccb2d96fe28402eb9f95491d8b74d"
     }
   ],
   "intents": {
