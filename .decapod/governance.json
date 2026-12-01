@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-4",
+      "summary": "Document GitHub snapshot deadline recovery",
+      "input_digest": "sha256:92814cbae6d96b793d630960b5af5f5b5463dbe66b8c64ae31df3c6d9a68cdd6",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {

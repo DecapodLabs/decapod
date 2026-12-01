@@ -1,3 +1,14 @@
+## GitHub snapshot deadline recovery (#2091)
+
+A GitHub Actions wait or artifact collection deadline can return
+`SNAPSHOT_NOT_READY` with `agent_guidance.next_action = "resume_snapshot"`.
+The CLI points to `snapshot-handoff.json` under `readiness.evidence_path`
+when the saved private handoff still matches the snapshot. After confirming
+the exact source and accepted target, resume with
+`decapod validate --snapshot-resume <handoff>`. When the matching raw GitHub
+archives are available, pass their directory with `--provider-artifacts`.
+Resumed validation still authenticates the complete required provider evidence.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
