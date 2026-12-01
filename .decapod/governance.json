@@ -1036,6 +1036,11 @@
       "id": "provider-guard-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE after the validation guard repair",
       "input_digest": "sha256:5154d68493c8bad973a75afc4ba8e1dd833fce034599fed49f6c5b58106ef227"
+    },
+    {
+      "id": "provider-guard-INTENT",
+      "summary": "Refresh INTENT after the validation guard repair",
+      "input_digest": "sha256:d485d9f685b14c288583dda34bda4e17803f2c1d69325856e524f0a53959c470"
     }
   ],
   "intents": {
