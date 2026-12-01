@@ -1175,6 +1175,11 @@
       "id": "combined-history-SEMANTICS",
       "summary": "Record SEMANTICS for combined proof and completion fixes",
       "input_digest": "sha256:5cadba2ce66ccc9da9f5cbdefb89ae25a72f772a2ff5d492c8077f298182bb1c"
+    },
+    {
+      "id": "combined-history-VALIDATION",
+      "summary": "Record VALIDATION for combined proof and completion fixes",
+      "input_digest": "sha256:5b14c4b30bed4ee323cd95882f552628cadff53ead859e7f33229d0d658056b2"
     }
   ],
   "intents": {
