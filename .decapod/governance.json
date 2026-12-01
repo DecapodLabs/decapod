@@ -1250,6 +1250,11 @@
       "id": "merge-2060-spec-INTERFACES",
       "summary": "Refresh INTERFACES after integrating accepted claim guidance",
       "input_digest": "sha256:0530e8a541e3fe0d0b4cf700bdf9b300df35fb566c4b00c2344a3bb7acb90f08"
+    },
+    {
+      "id": "merge-2060-spec-OPERATIONS",
+      "summary": "Refresh OPERATIONS after integrating accepted claim guidance",
+      "input_digest": "sha256:7a00f11b6b35a7115f46ccee8ea64aeffe17708458591397570f83a3535b11da"
     }
   ],
   "intents": {
