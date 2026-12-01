@@ -1,5 +1,9 @@
 ## Historical task completion grants (#2065)
 
+## Managed named-resource claim refusals (#2067)
+
+Managed resource preflight requires an explicit boolean occupancy receipt. The authoritative claim remains a separate native transaction. The managed claim converts only the known adapter refusal codes with a disproved mutation into the resource diagnostic.
+
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
 canonical validation record to the grant evaluator. In `validate_task_custody`,
 only `todo.done` can use that record to satisfy time-only expiry when the task,

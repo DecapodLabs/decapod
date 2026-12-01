@@ -1096,6 +1096,11 @@
       "id": "cloud-resource-7",
       "summary": "Specify managed resource refusal outcomes",
       "input_digest": "sha256:c2e3a6d76e8a3b1f959470f8c6eb51d586f8cfa009acf51382c53544e2c9fb4e"
+    },
+    {
+      "id": "cloud-resource-8",
+      "summary": "Describe the authoritative resource claim and advisory read",
+      "input_digest": "sha256:8979fc395d725acaba7465542e7db8dcf850539a86c8dc81b34cf791cd7bcde8"
     }
   ],
   "intents": {
