@@ -1117,6 +1117,11 @@
       "id": "exact-pr-review-repair-ARCHITECTURE",
       "summary": "Attest ARCHITECTURE.md after PR review freshness repair",
       "input_digest": "sha256:8b303bcfebc909e526c390371b6ca711139bfb28f82adf0e4c131c76f5c19328"
+    },
+    {
+      "id": "exact-pr-review-repair-INTERFACES",
+      "summary": "Attest INTERFACES.md after PR review freshness repair",
+      "input_digest": "sha256:84f7156e81ab9e9e4890e53ea59b58b8169306c9b77d88bebdea9d66e8a76c87"
     }
   ],
   "intents": {
