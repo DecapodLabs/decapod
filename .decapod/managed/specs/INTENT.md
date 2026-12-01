@@ -1674,3 +1674,8 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Documentation build dependencies (#2079)
+
+A temporary release transfer failure can recover within the Deploy Docs job.
+The build uses the pinned mdBook asset and fails if its bytes differ.

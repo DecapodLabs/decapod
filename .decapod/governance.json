@@ -1067,6 +1067,14 @@
       "proof_refs": [
         ".decapod/config.toml"
       ]
+    },
+    {
+      "id": "2079-docs-authored-INTENT.md",
+      "summary": "Specify INTENT.md for mdBook recovery",
+      "input_digest": "sha256:4a64626530818243d8d268b14177404bbe73566d64261b3fef531937c6af48fe",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
