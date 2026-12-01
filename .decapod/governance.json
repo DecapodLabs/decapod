@@ -1115,6 +1115,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-generated-8",
       "summary": "Attest VALIDATION.md for exclusive RPC claims",
       "input_digest": "sha256:c86458391c9213d21029a8e318acefe0193f45fec35c7e990bf0858d80d02b66"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-9",
+      "summary": "Attest .manifest.json for exclusive RPC claims",
+      "input_digest": "sha256:5081cf5a37360a30e9cf40f93db42564645c99417c5ed5bd0e1631c9561a8661"
     }
   ],
   "intents": {
