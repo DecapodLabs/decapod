@@ -1,3 +1,17 @@
+## Exact-commit TODO completion after lease expiry (#2065)
+
+Use `decapod todo done --id <task> --validated --commit <candidate>` for
+accepted previously validated source. A still-matching original owner can
+complete after time-only expiry. The live completion path continues to apply
+its current lease requirements.
+
+## Selective GitHub Actions job names (#2063)
+
+The proof controller expects the reviewed GitHub job name even when the matrix
+contains inapplicable rows. The sole required `core-1` row in a three-row catalog
+matches `Tests (core 1/3)`. A missing or ambiguous required job reports the exact
+expected name in `SOURCE_EXECUTION_CUSTODY_BLOCKED`.
+
 ## Local exclusive TODO claim recovery (#2048)
 
 A denied exclusive `decapod todo claim` against an already owned local task returns
@@ -2874,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6e5f22005e18868828834dd0a36a8d844cabdd69d3aec30de7797e62db45c73f`
+- Repository signal fingerprint: `5a4a4673a37567c84a8cf532825674072347c90ee62398aa4a23d6d38af8a632`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
