@@ -1099,6 +1099,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "2080-projection-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for release refresh validation",
+      "input_digest": "sha256:003469be5ab739909c36338d8c190cc60874529c8197b7ea7a616b669323d2c4",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
