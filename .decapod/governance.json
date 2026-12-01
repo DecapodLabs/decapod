@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-8",
+      "summary": "Refresh the generated INTERFACES.md projection",
+      "input_digest": "sha256:6688703424349c68bd3da02f69af10f167153f97fc11f9b139b1e88a44ba0aba",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
