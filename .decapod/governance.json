@@ -1102,6 +1102,11 @@
       "id": "inventory-spec-manifest",
       "summary": "Refresh .manifest.json for workspace inventory indexing",
       "input_digest": "sha256:bf9a4bff79b34c7f7ea03aa09bb55bc1a570c97af3207b81ca06f25984a4cdfe"
+    },
+    {
+      "id": "normalize-inventory-key",
+      "summary": "Normalize paths when reading Git inventory records",
+      "input_digest": "sha256:354c73641dc6ccabe904c75fccd155e33dbc307d3cecaa3b99a5ce031c60b357"
     }
   ],
   "intents": {
@@ -1342,8 +1347,13 @@
         "Current claimed task and isolated work branch",
         "No new cleanup authority, no custody or deletion changes, no Buildkite execution"
       ],
-      "artifact_hash": "sha256:bbc9d4cf5db3be3539fc5d387391f918bcee9f123e73770701acd3a66fcb1ba8",
-      "checks": [],
+      "artifact_hash": "sha256:2095df05828c0c65494b13e41ab0479b9ca12495064aa8623d6b5984146a4176",
+      "checks": [
+        {
+          "name": "initial_inventory_compilation",
+          "status": "failed"
+        }
+      ],
       "current_phase": "implementation",
       "custody": {
         "events": [
@@ -1379,10 +1389,17 @@
             "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RT6Y2W141PPEEN880A3QQ7",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RT6Y2W141PPEEN880A3QQ7": {
@@ -1431,6 +1448,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "src/decapod/core/workspace.rs",
+                  "The first indexing edit inferred unsized Path in the parser. Parse the normalized key directly and rerun the focused test."
+                ],
+                "proof_refs": [
+                  "initial_inventory_compilation"
+                ],
+                "scope": [
+                  "core/workspace, unit fixture and living specs",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1438,7 +1472,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The first indexing edit inferred unsized Path in the parser. Parse the normalized key directly and rerun the focused test."
+      ],
       "inspected_files": [
         "src/decapod/core/workspace.rs",
         "tests/unit/core/workspace_tests.rs"

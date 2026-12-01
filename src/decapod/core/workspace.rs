@@ -4048,14 +4048,12 @@ fn prune_workspaces_report_with_process_dir(
     for line in String::from_utf8_lossy(&worktrees_output.stdout).lines() {
         if let Some(p) = line.strip_prefix("worktree ") {
             if let Some(path) = current_path.take() {
-                worktrees
-                    .entry(normalize_path_for_compare(&path))
-                    .or_insert(WorktreeInfo {
-                        branch: current_branch.take(),
-                        head: current_head.take(),
-                    });
+                worktrees.entry(path).or_insert(WorktreeInfo {
+                    branch: current_branch.take(),
+                    head: current_head.take(),
+                });
             }
-            current_path = Some(PathBuf::from(p.trim()));
+            current_path = Some(normalize_path_for_compare(Path::new(p.trim())));
         } else if let Some(b) = line.strip_prefix("branch ") {
             current_branch = Some(b.trim().to_string());
         } else if let Some(h) = line.strip_prefix("HEAD ") {
@@ -4063,12 +4061,10 @@ fn prune_workspaces_report_with_process_dir(
         }
     }
     if let Some(path) = current_path {
-        worktrees
-            .entry(normalize_path_for_compare(&path))
-            .or_insert(WorktreeInfo {
-                branch: current_branch,
-                head: current_head,
-            });
+        worktrees.entry(path).or_insert(WorktreeInfo {
+            branch: current_branch,
+            head: current_head,
+        });
     }
 
     // 2) Get all tasks from todo database (skip SQLite entirely under Cloud backend)
