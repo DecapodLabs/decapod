@@ -1258,6 +1258,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for the reviewed docs workflow digest",
+      "input_digest": "sha256:0c0067545942a664ac8babf52e3e9e213978ca91b02039a3dc5ee43977165d56",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
