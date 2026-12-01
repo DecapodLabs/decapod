@@ -1049,7 +1049,10 @@
     "mcp-bounded-tool-list": {
       "statement": "Each successful tool listing respects the configured byte limit, and stable valid cursors enumerate the existing schemas without granting authority.",
       "falsifier": "A page exceeds its bound, skips or duplicates schemas, accepts another session cursor, or permits read-only mutation.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs#mcp_tool_discovery_pages_respect_the_wire_limit_and_session"
+      ]
     }
   },
   "checkpoints": [
@@ -1127,6 +1130,11 @@
       "id": "mcp-tool-spec-manifest",
       "summary": "Refresh .manifest.json for bounded MCP tool discovery",
       "input_digest": "sha256:bf654117f5293ca3c573f39e71f203594adeb3a58dc26967fb0e56e8956ec0de"
+    },
+    {
+      "id": "mcp-wire-result",
+      "summary": "Record bounded MCP discovery verification",
+      "input_digest": "sha256:b8ac7ef3b4d269f5c7f48540a7bcd2c1af202dc1bcf6486764cb325536c4603e"
     }
   ],
   "intents": {
@@ -1367,9 +1375,22 @@
         "Current claimed task and isolated work branch",
         "Preserve tool execution admission; no dynamic privilege or model token estimates"
       ],
-      "artifact_hash": "sha256:dba579ac176f07ace1139a15b30510e9401a029ec262815c2b91ff503bd96f59",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:4e9344fc4b9e55fe44a31fb75f864e78a0b7dd463bf3ee6376e6bb9b6dafafaf",
+      "checks": [
+        {
+          "name": "generated_agent_docs",
+          "status": "passed"
+        },
+        {
+          "name": "mcp_default_stdio_guard_contract",
+          "status": "passed"
+        },
+        {
+          "name": "mcp_tool_discovery_wire_budget",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1425,10 +1446,17 @@
             "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M8RZ3KPNTY5XWGD9MWDT3A78",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RZ3KPNTY5XWGD9MWDT3A78": {
@@ -1519,6 +1547,24 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "The actual stdio binary returned complete schemas in order at a 950-byte limit, rejected altered and prior-session cursors, refused read-only mutation, and preserved the default listing."
+                ],
+                "proof_refs": [
+                  "mcp_tool_discovery_wire_budget",
+                  "mcp_default_stdio_guard_contract",
+                  "generated_agent_docs"
+                ],
+                "scope": [
+                  "MCP stdio tool discovery only, exact JSON-RPC byte envelope",
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1526,7 +1572,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The actual stdio binary returned complete schemas in order at a 950-byte limit, rejected altered and prior-session cursors, refused read-only mutation, and preserved the default listing."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
       "modified_files": [
