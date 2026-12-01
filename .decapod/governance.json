@@ -1127,6 +1127,11 @@
       "id": "exact-pr-review-repair-SECURITY",
       "summary": "Attest SECURITY.md after PR review freshness repair",
       "input_digest": "sha256:3886ec537a1be96d09dcc0807a1900cf830a21e77b6789ded06cc38f9b0a51c3"
+    },
+    {
+      "id": "exact-pr-review-repair-OPERATIONS",
+      "summary": "Attest OPERATIONS.md after PR review freshness repair",
+      "input_digest": "sha256:55de8463945443ab55e180923a5fccd3ca143ecc1b65bbfdbb8bfd69f7e0ebe3"
     }
   ],
   "intents": {
