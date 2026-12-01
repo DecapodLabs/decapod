@@ -1107,6 +1107,11 @@
       "id": "exact-review-freshness-order",
       "summary": "Evaluate review after checkout and policy freshness checks",
       "input_digest": "sha256:69804fbcbc59795b314ae10f46c9eb0bb2f8b9f82c95bdc0508a7ca700ed9514"
+    },
+    {
+      "id": "exact-pr-review-repair-INTENT",
+      "summary": "Attest INTENT.md after PR review freshness repair",
+      "input_digest": "sha256:767c88538c26322333acd12ed74cd9e1a5ac1bdd6fac08d7b6c9786eb57d2da3"
     }
   ],
   "intents": {
@@ -1213,22 +1218,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed matching PR review observations, current-state fences and the existing read-only policy boundary.",
-          "reviewed_code_fingerprint": "05e6c737ddecada4d0a6b52af666818356d850ab62df15cf270eb61d4be82a4b",
+          "reason": "Reviewed exact PR choice and review state after local input freshness checks.",
+          "reviewed_code_fingerprint": "e80176b3f73d577953e44d1443a7af9dbec85c8932b3e38687cbad1bf27971d3",
           "spec_material_hash": "8b7d432746c25218c8bc744f2b351cd3e8af553eb05f2be6e2ba3bc6bde2489e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed matching PR review observations, current-state fences and the existing read-only policy boundary.",
-          "reviewed_code_fingerprint": "05e6c737ddecada4d0a6b52af666818356d850ab62df15cf270eb61d4be82a4b",
+          "reason": "Reviewed exact PR choice and review state after local input freshness checks.",
+          "reviewed_code_fingerprint": "e80176b3f73d577953e44d1443a7af9dbec85c8932b3e38687cbad1bf27971d3",
           "spec_material_hash": "39b2611d92e7462173aa007e767cc8c8cbc9072d8b9e3d1aabd1b526cc6334af"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed matching PR review observations, current-state fences and the existing read-only policy boundary.",
-          "reviewed_code_fingerprint": "05e6c737ddecada4d0a6b52af666818356d850ab62df15cf270eb61d4be82a4b",
+          "reason": "Reviewed exact PR choice and review state after local input freshness checks.",
+          "reviewed_code_fingerprint": "e80176b3f73d577953e44d1443a7af9dbec85c8932b3e38687cbad1bf27971d3",
           "spec_material_hash": "6b5dfc23e66064329b3f7d9feb5f7a37a71e1d8dbb69e5bd8bf9c9277228d599"
         }
       ],
@@ -1240,7 +1245,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796137155Z"
+      "updated_at": "1796137371Z"
     },
     "trajectory": {
       "active_boundaries": [
