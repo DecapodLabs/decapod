@@ -976,6 +976,11 @@
       "id": "v01712-INTENT",
       "summary": "Refresh INTENT for accepted v0.171.2",
       "input_digest": "sha256:ec69bfd5d11f5862e7cd251b0376af9a59c8dfea078084450dfa3838db416cce"
+    },
+    {
+      "id": "v01712-INTERFACES",
+      "summary": "Refresh INTERFACES for accepted v0.171.2",
+      "input_digest": "sha256:c03c2cb3b47f5e782347200d5956749f3e415e160ace93be24f0338cce3efcb1"
     }
   ],
   "intents": {
