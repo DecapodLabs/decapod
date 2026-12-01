@@ -1345,6 +1345,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for the GitHub update dependency",
+      "input_digest": "sha256:8807be984e1072a1e72e07de5b38fbbe3be359641f2e3371d0e5701cbc7c6dc1",
+      "proof_refs": [
+        ".decapod/managed/specs/SEMANTICS.md"
+      ]
     }
   ],
   "intents": {
