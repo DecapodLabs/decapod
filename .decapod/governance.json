@@ -1155,6 +1155,11 @@
       "id": "code_01m8rsdrd4zrv2hk-after-2061-review",
       "summary": "Record exact merged workspace capacity spec review",
       "input_digest": "sha256:44e8fd21245a2de3a1718fe5a44e2019c0f982dd2ab6103142f04155dd65b6dd"
+    },
+    {
+      "id": "issue-2035-macos-capacity",
+      "summary": "Record canceled macOS acquisition and prepare a fresh exact attempt",
+      "input_digest": "sha256:23a8e2377dc5a9404a5a1c87004c8f83e5652f95eca5aafaefa8906480bf356b"
     }
   ],
   "intents": {
@@ -1399,8 +1404,13 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:41c52acce99d1eb6e0b46f77649d465dd0140204e3e5c577319e91cfe1a61fed",
-      "checks": [],
+      "artifact_hash": "sha256:f9d218a287c5303ffd22602a5086e4a4386dcafa70b554fb938743dff453fbbe",
+      "checks": [
+        {
+          "name": "github_macos_runner_acquisition",
+          "status": "failed"
+        }
+      ],
       "current_phase": "implementation",
       "custody": {
         "events": [
@@ -1422,10 +1432,17 @@
             "intent_id": "intent:change_01M8RSFXPXGPQPXH6VXCX12295",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RSFXYY4MW45XNRXVVN6N7B",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RSFXPXGPQPXH6VXCX12295",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RSFXYY4MW45XNRXVVN6N7B": {
@@ -1454,6 +1471,27 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46722692034/job/142917955379"
+                ],
+                "proof_refs": [
+                  "github_macos_runner_acquisition"
+                ],
+                "scope": [
+                  "docs/agent/config-schema.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "tests/workspace_lifecycle_regression.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1464,6 +1502,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "https://github.com/DecapodLabs/decapod/actions/runs/46722692034/job/142917955379",
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ],
       "inspected_files": [],
@@ -1474,7 +1513,8 @@
         "tests/unit/core/workspace_tests.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run a fresh exact GitHub attempt after the previous runner-acquisition failure"
       ],
       "repo_scope": [
         "docs/agent/config-schema.md",
