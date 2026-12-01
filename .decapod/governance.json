@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-2",
+      "summary": "Record advisory Laya unavailability and omission explicitly",
+      "input_digest": "sha256:64eb203096e253d32d2f7cd8a2c5d10ff5e9acf5bba8477330ccf525b5637e22",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
