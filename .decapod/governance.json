@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-branch-topic-3",
+      "summary": "Record the intent for descriptive managed branch topics",
+      "input_digest": "sha256:4df4ecc99b895a616bd07aba4dcb472becf68d94445423be080f2ddb8921187a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {

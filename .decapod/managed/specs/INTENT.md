@@ -1674,3 +1674,8 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Managed branch topics (#2075)
+
+A task can keep its canonical branch subject while using an ordinary
+hyphenated topic. Readiness still verifies the actual task and custody.
