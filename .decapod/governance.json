@@ -1052,6 +1052,11 @@
       "id": "github-timing-observation",
       "summary": "Measure GitHub provider wait and custody stages",
       "input_digest": "sha256:52595d89b94b0892a471bac8c43a2f0827a40ff6ff1cc279c8a80f42827c815e"
+    },
+    {
+      "id": "github-timing-readback",
+      "summary": "Retain GitHub timing in readiness evidence",
+      "input_digest": "sha256:6a4a823aa08912144035068b20907e4b0476fac5f90dbcbbeb358b0f7c034c6c"
     }
   ],
   "intents": {
@@ -1269,7 +1274,7 @@
         "Current claimed task and isolated work branch",
         "Measurements are informational. Preserve proof, required checks, freshness and budget. No Buildkite execution."
       ],
-      "artifact_hash": "sha256:9ac7b93a3c7bc33a9e06df4dd898229928d9f239f844d50719ecfcdb06871b7a",
+      "artifact_hash": "sha256:b555250dd910622d80d18fa828ab1028ed9b9091cac84e71b4557899ea21f717",
       "checks": [],
       "current_phase": "implementation",
       "custody": {
@@ -1292,10 +1297,17 @@
             "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RVEKWNFX5N9ZBQRYD5NXEC": {
@@ -1316,6 +1328,20 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/validation_runtime.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1327,6 +1353,7 @@
       "inspected_files": [],
       "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
       "modified_files": [
+        "src/decapod/core/validation_runtime.rs",
         "src/decapod/core/validation_runtime/snapshot.rs"
       ],
       "next_transitions": [

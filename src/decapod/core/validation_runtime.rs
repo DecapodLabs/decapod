@@ -1366,6 +1366,15 @@ fn run(
                 &budget.read(&handoff)?,
             )?;
         }
+        let timing = previous.join(snapshot::GITHUB_STAGE_TIMING_FILE);
+        if project.configuration.validation_github_actions_preflights
+            && timing.is_file()
+            && let Err(error) = budget.read(&timing).and_then(|bytes| {
+                write_new(&directory.join(snapshot::GITHUB_STAGE_TIMING_FILE), &bytes)
+            })
+        {
+            eprintln!("GitHub Actions validation: timing record could not be retained: {error}");
+        }
     }
     report.evidence_path = Some(directory.clone());
     let invocation = directory
