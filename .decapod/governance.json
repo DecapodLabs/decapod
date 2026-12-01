@@ -1091,6 +1091,11 @@
       "id": "cloud-resource-6",
       "summary": "Verify known and uncertain claims stay distinct",
       "input_digest": "sha256:746d3d7999346257a3e80c816c94bc5e6691a3e50aa3e3b26f44ba6376014673"
+    },
+    {
+      "id": "cloud-resource-7",
+      "summary": "Specify managed resource refusal outcomes",
+      "input_digest": "sha256:c2e3a6d76e8a3b1f959470f8c6eb51d586f8cfa009acf51382c53544e2c9fb4e"
     }
   ],
   "intents": {

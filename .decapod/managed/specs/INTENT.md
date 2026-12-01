@@ -1,5 +1,9 @@
 ## Post-merge TODO completion after lease expiry (#2065)
 
+## Managed named-resource claim refusals (#2067)
+
+A managed claim distinguishes an occupied resource, an invalid declaration and an invalid availability receipt. Lost acknowledgement preserves the original outcome for reconciliation.
+
 A Local task owner can complete an accepted, previously validated commit after
 the original lease expires by time alone. The completion consumes recorded
 proof and applies current repository and task policy.
