@@ -1055,6 +1055,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ]
+    },
+    {
+      "id": "workspace-disk-admission",
+      "summary": "Check committed disk headroom before new worktree allocation",
+      "input_digest": "sha256:44de5eacad07114a7343c0668b694486cfa2f1ccebbcb5a5e0532339370880a3",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2035"
+      ]
     }
   ],
   "intents": {

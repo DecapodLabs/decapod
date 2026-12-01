@@ -1240,6 +1240,7 @@ fn create_worktree(
     let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
         .trim()
         .to_string();
+    require_worktree_disk_headroom(&main_repo, &workspaces_dir, &base_commit)?;
     let mut ownership =
         crate::core::workspace_lifecycle::reserve(&main_repo, &worktree_path, false)?;
 
@@ -1268,6 +1269,54 @@ fn create_worktree(
 
     ownership.mark_ready()?;
     Ok((worktree_path, Some(base_commit)))
+}
+
+fn require_worktree_disk_headroom(
+    repo: &Path,
+    workspace_parent: &Path,
+    base_commit: &str,
+) -> Result<(), DecapodError> {
+    use crate::core::entrypoint_integrity::history_git;
+
+    let unavailable = || {
+        DecapodError::ValidationError(
+            "WORKSPACE_DISK_POLICY_UNAVAILABLE: could not read the committed worktree disk floor"
+                .into(),
+        )
+    };
+    let declaration = format!("{base_commit}:.decapod/config.toml");
+    let config = match history_git(repo, &["show", &declaration]) {
+        Some(output) if output.status.success() => output.stdout,
+        _ => {
+            let entry = history_git(
+                repo,
+                &["ls-tree", base_commit, "--", ".decapod/config.toml"],
+            )
+            .filter(|output| output.status.success())
+            .ok_or_else(unavailable)?;
+            if entry.stdout.is_empty() {
+                return Ok(());
+            }
+            return Err(unavailable());
+        }
+    };
+    let config: crate::cli::DecapodProjectConfig =
+        toml::from_str(std::str::from_utf8(&config).map_err(|_| unavailable())?)
+            .map_err(|_| unavailable())?;
+    let Some(required) = config.workspace.min_free_bytes.filter(|&bytes| bytes > 0) else {
+        return Ok(());
+    };
+    let available = fs2::available_space(workspace_parent).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
+        ))
+    })?;
+    if available < required {
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}"
+        )));
+    }
+    Ok(())
 }
 
 fn workspace_path_collision(path: &Path, kind: &str) -> DecapodError {
