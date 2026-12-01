@@ -2953,6 +2953,12 @@ The managed human session supplies the verified identity to the contributor acce
 by the matching unamended instruction lineage. A request to change the goal
 uses the existing governed intent reconciliation flow.
 
+## Descriptive managed branch topics (#2075)
+
+A branch such as `agent/worker/docs_01m8s3txnqf6zbsw-docs-autosync-recovery`
+identifies `docs_01m8s3txnqf6zbsw`. A subsequent explicit or generated task ID
+still participates in the existing task-binding checks.
+
 ## Task scope during an upstream merge
 
 `decapod govern plan check-execute` reports `SCOPE_EVIDENCE_UNAVAILABLE` for an unresolved merge, a merge from an unaccepted target, or ambiguous merge ancestry.

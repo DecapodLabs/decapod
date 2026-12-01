@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-branch-topic-5",
+      "summary": "Specify task binding for descriptive branch names",
+      "input_digest": "sha256:852ea13981468ff01b6912709e309a32b1aa4815de67a8d375febd0467732979",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
