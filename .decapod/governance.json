@@ -1159,6 +1159,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SEMANTICS.md"
       ]
+    },
+    {
+      "id": "2053-projection-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for intent decision handoff",
+      "input_digest": "sha256:cf3fa3c0af4065e666bcb3f4a809b7a5ec92e99ee5cb1bcfb8bec8235776bd8a",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
