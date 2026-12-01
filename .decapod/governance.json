@@ -1205,6 +1205,11 @@
       "id": "historical-test-refresh-INTERFACES.md",
       "summary": "Refresh INTERFACES.md after the test assertion repair",
       "input_digest": "sha256:ce3fef7a6d8a9aca39f757192d6c74c8ac642d88e08bc4ea2e4ab35350245fad"
+    },
+    {
+      "id": "historical-test-refresh-SECURITY.md",
+      "summary": "Refresh SECURITY.md after the test assertion repair",
+      "input_digest": "sha256:81e338419f0d504792c1e1c503b1e45d06840f075095219f7d9e4547d653b266"
     }
   ],
   "intents": {
