@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "accepted_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,14 +1041,14 @@
     }
   },
   "change": {
-    "id": "change_01M8S5T85XF3HAW24YWJNRWCEE",
-    "base_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "id": "change_01M8SZSGXS639WGEX9C75ZCXJV",
+    "base_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
     "target_base": "origin/master"
   },
   "claims": {
-    "branch-task-topic": {
-      "statement": "The reproduced managed branch identifies its genuine subject and preserves explicit secondary and legacy IDs.",
-      "falsifier": "The parser produces docs_autosync as a task or drops a supported secondary or legacy ID.",
+    "issue-2034-inventory-preservation": {
+      "statement": "The indexed worktree inventory preserves current, unpublished and unregistered fixture workspaces.",
+      "falsifier": "A current, unpublished or unknown workspace is pruned or an existing preservation reason changes.",
       "status": "supported",
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
@@ -1057,163 +1057,33 @@
   },
   "checkpoints": [
     {
-      "id": "2075-branch-topic-1",
-      "summary": "Keep descriptive topic words out of generated task binding",
-      "input_digest": "sha256:6a8d9bbba4cc74dbfd71350ed08e68de6a2e21587cb44c4ade0b2c2887ced59e",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-branch-topic-2",
-      "summary": "Exercise canonical and legacy managed branch task IDs",
-      "input_digest": "sha256:1f669ae6754a9df466b9a504145fec2de57d1e91febf82325444f70af5300838",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-branch-topic-3",
-      "summary": "Record the intent for descriptive managed branch topics",
-      "input_digest": "sha256:4df4ecc99b895a616bd07aba4dcb472becf68d94445423be080f2ddb8921187a",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-branch-topic-4",
-      "summary": "Describe generated task subject parsing",
-      "input_digest": "sha256:8197da7c0966af43dc2086d53a18bb01a42605f92ea1b5b49c8bbb51dcac1816",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-branch-topic-5",
-      "summary": "Specify task binding for descriptive branch names",
-      "input_digest": "sha256:852ea13981468ff01b6912709e309a32b1aa4815de67a8d375febd0467732979",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-ARCHITECTURE.md",
-      "summary": "Attest ARCHITECTURE.md for managed branch task binding",
-      "input_digest": "sha256:270f0ca2c6a44191dcb6d7de405dd68641622798c3bca26403b9b8228ea7a974",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-INTENT.md",
-      "summary": "Attest INTENT.md for managed branch task binding",
-      "input_digest": "sha256:041bbb1410711f6046d335f9cc42dc85e75a3fcbae9474e10dec93ea537d3100",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-INTERFACES.md",
-      "summary": "Attest INTERFACES.md for managed branch task binding",
-      "input_digest": "sha256:9ebd5fb65685fb4cda15ff983f4b5bd99afc1ce843a90ee1e2b3fc13946eb109",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-OPERATIONS.md",
-      "summary": "Attest OPERATIONS.md for managed branch task binding",
-      "input_digest": "sha256:03646cf14ac7fdcbbdbd2f7936944076d1c7197f6268f29d8468dcb38244dd29",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-README.md",
-      "summary": "Attest README.md for managed branch task binding",
-      "input_digest": "sha256:3e55145bf05fd714d1f71cbde556c9da633e053ed7c4abb4334c33f2d796fae6",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-SECURITY.md",
-      "summary": "Attest SECURITY.md for managed branch task binding",
-      "input_digest": "sha256:da4d3c33daf5f38a5ec98985aa1ff78c59ae530ddc3e81401380a7460c429bea",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-SEMANTICS.md",
-      "summary": "Attest SEMANTICS.md for managed branch task binding",
-      "input_digest": "sha256:6c365d90387f43567186b9ecb031b78b6960a621acbf073b2ca6081030098324",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-VALIDATION.md",
-      "summary": "Attest VALIDATION.md for managed branch task binding",
-      "input_digest": "sha256:ef4ca016e0796f3dd0ff11498178ed51dd4afb1a716f54fd8abfd956d4249522",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-projected-.manifest.json",
-      "summary": "Attest .manifest.json for managed branch task binding",
-      "input_digest": "sha256:d4cdaf8348166f67e728a1aefb34e5f6b27a21730d204e769602cba3e63b8fac",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2075"
-      ]
-    },
-    {
-      "id": "2075-branch-proof",
-      "summary": "Record the canonical task and legacy branch regressions",
-      "input_digest": "sha256:1d993900c13f073c8c8b3c699545b9203ce80d5f61e32ecbbb8bd322525cf630",
+      "id": "issue-2034-inventory-file-1",
+      "summary": "Reuse one normalized inventory during workspace prune",
+      "input_digest": "sha256:5b2ef7ac82109674284d7ba03c32d50c2fba30a857ef9329c0712fdf191cd63a",
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
-      ]
-    },
-    {
-      "id": "2075-integrate-2061",
-      "summary": "Reconcile managed task topic handling with accepted provider diagnostics",
-      "input_digest": "sha256:9e93fe0b494011ced7bc5c1ce9542d14f29ea3f496ebf2155a7f9ef02e8a21a7",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/pull/2061"
-      ]
-    },
-    {
-      "id": "2075-review-2061",
-      "summary": "Bind spec review to the combined provider and task-ID source",
-      "input_digest": "sha256:6393cf8a8038c6ea50312a6dc66633a1a2e2e5c15d327e120982f9e0018a3f58",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/pull/2061"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M8S5T85XF3HAW24YWJNRWCEE": {
+    "intent:change_01M8SZSGXS639WGEX9C75ZCXJV": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/workspace_tests.rs",
-        ".decapod/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+      "id": "intent:change_01M8SZSGXS639WGEX9C75ZCXJV",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep descriptive topic suffixes out of canonical branch task IDs\n\nFix #2075 for managed branches that begin with a full generated task ID. Preserve explicit and full secondary IDs, legacy parsing, custody and protected branch checks.",
-      "refined_intent": "Keep descriptive topic suffixes out of canonical branch task IDs\n\nFix #2075 for managed branches that begin with a full generated task ID. Preserve explicit and full secondary IDs, legacy parsing, custody and protected branch checks.",
+      "raw_intent": "Reconcile the pushed #2034 workspace inventory with current master\n\nContinue the preserved partial #2072 implementation from exact pushed head 961831c246328dc12160f501c79124930bb55861 in a fresh governed current-master workspace. Preserve the older PR and source while independently verifying the bounded inventory slice without reentering a dormant worktree.",
+      "refined_intent": "Reconcile the pushed #2034 workspace inventory with current master\n\nContinue the preserved partial #2072 implementation from exact pushed head 961831c246328dc12160f501c79124930bb55861 in a fresh governed current-master workspace. Preserve the older PR and source while independently verifying the bounded inventory slice without reentering a dormant worktree.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1221,323 +1091,83 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
+        "file_touch_budget": 12,
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075. | Preserve exact task binding in descriptive branch names | For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075. | Preserve exact task binding in descriptive branch names | For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075. | Preserve exact task binding in descriptive branch names | For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075. | Preserve exact task binding in descriptive branch names | For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075. | Preserve exact task binding in descriptive branch names | For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075. | Preserve exact task binding in descriptive branch names | For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075. | Preserve exact task binding in descriptive branch names | For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        }
-      ],
       "human_questions": [],
-      "intent": "For a managed branch beginning with its generated task ID, classify short hyphenated topic words as labels. Preserve explicit secondary IDs, canonical secondary IDs and the legacy extractor. No change to current task ownership checks.",
-      "original_request": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Repair the branch-topic parsing refusal in #2075.",
+      "intent": "Continue the preserved #2072 source on current master for #2034. Reuse one normalized Git worktree inventory and one active task reference scan while retaining existing ownership and cleanup safeguards.",
       "phases": [],
       "proof_hooks": [
-        "branch_topic_after_generated_task_id"
+        "Exercise the production prune report in a disposable Git repo and preserve the current, unpublished and unknown workspace controls. Preserve the previous PR source and keep merge-aware reclamation open for independent evidence."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified the accepted provider diagnostic and managed task topic contracts against the combined source",
-          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified the accepted provider diagnostic and managed task topic contracts against the combined source",
-          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
-          "spec_material_hash": "e1bd3ae3e92dc2d739893f533a14171579de0f5d31119eb52af1f616549d0377"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The combined code does not change the security specification contract for authoritative managed task claims",
-          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve exact task binding in descriptive branch names",
+      "title": "Reconcile the workspace prune inventory slice",
       "todo_ids": [
-        "bugs_01m8s5pzvjzx5zk6"
+        "cicd_01m8szpwpe198whn"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796145575Z"
+      "updated_at": "1796168638Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cd17c2e9f104bf391eb952e5c38b8abb629bcf92f098268bbf21480292d07710",
+      "artifact_hash": "sha256:b710528528d406fa37d38be14939e6ba4f69732ee2c69bc60102c5205114193c",
       "checks": [
         {
-          "name": "branch-extractor-legacy-compatibility",
-          "status": "passed"
-        },
-        {
-          "name": "branch-topic-canonical-regression",
+          "name": "workspace_inventory_preservation",
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+            "intent_id": "intent:change_01M8SZSGXS639WGEX9C75ZCXJV",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+            "intent_id": "intent:change_01M8SZSGXS639WGEX9C75ZCXJV",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8S5T8BW7Y18T405AWXN8Q4J",
+            "detail": "trajectory:branch_01M8SZSH1AC3R3YZZ99X3DCX0G",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+            "intent_id": "intent:change_01M8SZSGXS639WGEX9C75ZCXJV",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8S5T8BW7Y18T405AWXN8Q4J",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8S5T8BW7Y18T405AWXN8Q4J",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8S5T8BW7Y18T405AWXN8Q4J": {
+          "branch_01M8SZSH1AC3R3YZZ99X3DCX0G": {
             "evidence_only": true,
-            "id": "branch_01M8S5T8BW7Y18T405AWXN8Q4J",
-            "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+            "id": "branch_01M8SZSH1AC3R3YZZ99X3DCX0G",
+            "intent_id": "intent:change_01M8SZSGXS639WGEX9C75ZCXJV",
             "steps": [
               {
-                "action": "execution",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/workspace.rs",
-                  "tests/unit/core/workspace_tests.rs",
-                  "https://github.com/DecapodLabs/decapod/issues/2075"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/core/workspace.rs",
                   "tests/unit/core/workspace_tests.rs"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "tests/unit/core/workspace_tests.rs",
-                  "https://github.com/DecapodLabs/decapod/issues/2075#issuecomment-7317143198"
                 ],
                 "proof_refs": [
-                  "branch-topic-canonical-regression",
-                  "branch-extractor-legacy-compatibility"
+                  "workspace_inventory_preservation"
                 ],
                 "scope": [
-                  ".decapod/",
-                  "src/decapod/core/workspace.rs",
-                  "tests/unit/core/workspace_tests.rs"
+                  "root"
                 ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "GitHub PR #2061 advanced master to c335f39152e889c313cd870726fc51c286745697; all five hosted workflows and native proof passed on the preceding exact base"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/core/workspace.rs",
-                  "tests/unit/core/workspace_tests.rs"
-                ],
-                "sequence": 6,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -1547,32 +1177,22 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "GitHub PR #2061 advanced master to c335f39152e889c313cd870726fc51c286745697; all five hosted workflows and native proof passed on the preceding exact base",
-        "https://github.com/DecapodLabs/decapod/issues/2075",
-        "https://github.com/DecapodLabs/decapod/issues/2075#issuecomment-7317143198",
         "tests/unit/core/workspace_tests.rs"
       ],
-      "inspected_files": [
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/workspace_tests.rs"
-      ],
-      "intent_id": "intent:change_01M8S5T85XF3HAW24YWJNRWCEE",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8SZSGXS639WGEX9C75ZCXJV",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
-        "branch-parser-regression",
-        "exact-readiness-after-2061",
-        "independent-native-readiness"
+        "Verify signed checkpoints and push the candidate for independent GitHub Actions proof."
       ],
       "repo_scope": [
-        ".decapod/",
-        "src/decapod/core/workspace.rs",
-        "tests/unit/core/workspace_tests.rs"
+        "root"
       ],
-      "run_id": "branch_01M8S5T8BW7Y18T405AWXN8Q4J",
+      "run_id": "branch_01M8SZSH1AC3R3YZZ99X3DCX0G",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8s5pzvjzx5zk6",
+      "task_id": "cicd_01m8szpwpe198whn",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
