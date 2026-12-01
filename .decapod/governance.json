@@ -1195,6 +1195,11 @@
       "id": "historical-test-refresh-INTENT.md",
       "summary": "Refresh INTENT.md after the test assertion repair",
       "input_digest": "sha256:0005e7c0771df62d8759beabaafe2712d742e340d5c59e50cf658af8092a13f3"
+    },
+    {
+      "id": "historical-test-refresh-ARCHITECTURE.md",
+      "summary": "Refresh ARCHITECTURE.md after the test assertion repair",
+      "input_digest": "sha256:f4220b32594badcc509044c96ccc48711455a5a7fd4adf479a8a4422823f528b"
     }
   ],
   "intents": {
