@@ -918,6 +918,11 @@
       "id": "provider-spec-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE spec attestation",
       "input_digest": "sha256:72b698e924f3c799da72c6c14dab08d1cf143448e55778d6818974982ed9d62f"
+    },
+    {
+      "id": "provider-spec-INTENT",
+      "summary": "Refresh INTENT spec attestation",
+      "input_digest": "sha256:80fe610cdea707b77dfb3969a50237f56b170e9ce93fde24bc51cd40164f6c48"
     }
   ],
   "intents": {
