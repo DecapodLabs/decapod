@@ -1067,6 +1067,14 @@
       "proof_refs": [
         ".decapod/config.toml"
       ]
+    },
+    {
+      "id": "2080-authored-INTENT.md",
+      "summary": "Specify INTENT.md for release refresh validation",
+      "input_digest": "sha256:2927c4581bd613e9cc6931b97b894da9879bc83d020bcc24d7520722f3939876",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {

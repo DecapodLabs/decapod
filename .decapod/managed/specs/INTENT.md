@@ -1674,3 +1674,10 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Constitution checks during release refreshes (#2080)
+
+The release manager can refresh an existing release PR after master advances.
+The Constitution workflow evaluates the resulting PR against its exact base
+and head. Ordinary pushes and initial release branch creation retain their
+branch-range checks.
