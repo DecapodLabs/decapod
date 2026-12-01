@@ -1235,6 +1235,11 @@
       "id": "merge-2060-accepted",
       "summary": "Integrate accepted claim guidance and preserve both interface contracts",
       "input_digest": "sha256:37880c8740a0ff2b2a5a4b22504e20f2aa6b975244435d1e1c062a8a71bdfd9d"
+    },
+    {
+      "id": "merge-2060-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE after integrating accepted claim guidance",
+      "input_digest": "sha256:b5c6181676d331a2a66eee632771b6848b6e4a801cbac14df789bc6014ce5ebe"
     }
   ],
   "intents": {
@@ -1279,22 +1284,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The dispatch guard remains intact and now locates the remote handler by declaration. No execution or provider plumbing changed.",
-          "reviewed_code_fingerprint": "570cebb48afeaeb3ff0465c0bcf9b148b9337bf666ca34940ac7ec188e3fe5be",
+          "reason": "Verified the merge integrates accepted local TODO claim handling without changing the remote validation dispatcher or provider selection.",
+          "reviewed_code_fingerprint": "1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80",
           "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The interface text still matches the configured provider and early refusal. The latest repair changes only a test parser boundary.",
-          "reviewed_code_fingerprint": "570cebb48afeaeb3ff0465c0bcf9b148b9337bf666ca34940ac7ec188e3fe5be",
-          "spec_material_hash": "1543a06437dfecf23697f167d6199423b3a94bccda8520b9c0060d369064cf32"
+          "reason": "Preserved the accepted local claim recovery contract and the candidate provider label contract. The two behaviors use independent paths.",
+          "reviewed_code_fingerprint": "1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80",
+          "spec_material_hash": "f7ad6dbb5ba4c44eca6f5466d857b9b332eb12073d9cdf650456a442d1af7601"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The test still asserts that the remote handler cannot run the local suite. The label and guard make no change to readiness authorization.",
-          "reviewed_code_fingerprint": "570cebb48afeaeb3ff0465c0bcf9b148b9337bf666ca34940ac7ec188e3fe5be",
+          "reason": "The provider label and dispatch test preserve the accepted proof gate. The incoming claim response preserves existing ownership enforcement.",
+          "reviewed_code_fingerprint": "1e70325c7c68b287b26562861df42fd4109c40c3e4dd3285c23dc4502295ee80",
           "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
         }
       ],
@@ -1306,7 +1311,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796112024Z"
+      "updated_at": "1796118179Z"
     },
     "trajectory": {
       "active_boundaries": [
