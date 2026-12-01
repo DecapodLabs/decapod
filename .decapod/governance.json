@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-zip-transport-4",
+      "summary": "Describe bounded exact archive retry",
+      "input_digest": "sha256:0e46d25db4cbd6a3466dea0f8ce2aa9d4968e89f57a913f684a8ae8faa941a62",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {

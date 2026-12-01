@@ -2395,6 +2395,13 @@ the current instruction readiness passes, and the recorded original agrees
 with the unamended lineage at its reported instruction revision. The existing
 professional duty and delivery endpoint derivation consumes that composition.
 
+## Bounded GitHub artifact transport recovery (#2076)
+
+The GitHub ZIP collector retries the same authorized request once after a
+typed timeout or connection interruption. The retry shares the original
+provider deadline. The existing source importer verifies the artifact
+identity, byte count, digest and current workflow attempt.
+
 ## Task scope during an upstream merge
 
 `collect_candidate_changed_files` reads the staged merge from Git. It checks prior committed changes from the common ancestor and uses the accepted target for the prospective index and working-tree differences.
