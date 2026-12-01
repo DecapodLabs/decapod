@@ -1167,6 +1167,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-.manifest.json",
+      "summary": "Attest .manifest.json for bounded GitHub artifact recovery",
+      "input_digest": "sha256:2ede9e30fd9dacac41c4e31c65428345777627a944c48eff368956a9589d50f3",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
