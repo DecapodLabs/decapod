@@ -1092,6 +1092,11 @@
       "id": "dependency-retry-SEMANTICS",
       "summary": "Refresh SEMANTICS.md for dependency retry admission",
       "input_digest": "sha256:394ad395847752aca42189cb334f83c7b3cd8e99d505095e27e4c6e3f5848ee9"
+    },
+    {
+      "id": "dependency-retry-VALIDATION",
+      "summary": "Refresh VALIDATION.md for dependency retry admission",
+      "input_digest": "sha256:c54cb428d58ae008c509f0e1686f900be348e5b450bf8072e0ca1cbcbbe94a82"
     }
   ],
   "intents": {
