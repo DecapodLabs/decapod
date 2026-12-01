@@ -174,6 +174,12 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 
 # Interfaces
 
+## Cloud workspace pruning
+
+`decapod workspace prune` and `workspace prune --force` report
+`cloud_custody_unverified` for Cloud workspaces lacking authoritative
+retirement. The report counts them as skipped.
+
 ## Batch custody transport, unbundled CI test targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
 - **`snapshot_provider::Runner::execute_batch` & `GithubWorkflowInventory::download_artifacts_batch`**:
@@ -2880,7 +2886,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `1d215afd831481f6f235544432ab031ce8ba9dcc070ac166f9b550df9ebbf30f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

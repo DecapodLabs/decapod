@@ -1075,6 +1075,11 @@
       "id": "cloud-prune-3",
       "summary": "Describe the Cloud checkout cleanup boundary",
       "input_digest": "sha256:5d0d94ab9ec71fc40918b4d610e2dd6582ed0af3c2ea7b138534dd7e2b401667"
+    },
+    {
+      "id": "cloud-prune-4",
+      "summary": "Document the preserved Cloud checkout report",
+      "input_digest": "sha256:4192d86ccbdc4a07719a21839853cb578ba9ca8bb766059f1654ebad2ed50001"
     }
   ],
   "intents": {
