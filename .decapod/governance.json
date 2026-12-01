@@ -1070,6 +1070,11 @@
       "id": "atomic-task-lineage-3",
       "summary": "test(todo): cover atomic commitment failure and legacy recovery",
       "input_digest": "sha256:07362a2eb2c5aca0c771145a1a453537975e12be06bbeff00d3cda072ce53ed3"
+    },
+    {
+      "id": "atomic-task-lineage-4",
+      "summary": "docs(todo): document supported task lineage recovery",
+      "input_digest": "sha256:e9f4f160bd6409c0457d3f04a8e6e144a5a4a5d41d1e8c92b2c5b75b0a2935a2"
     }
   ],
   "intents": {
