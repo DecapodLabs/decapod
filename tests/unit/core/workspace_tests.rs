@@ -98,7 +98,7 @@ fn stale_workspace_dirty_check_collapses_untracked_directories() {
 }
 
 #[test]
-fn current_workspace_is_reported_as_preserved_during_prune() {
+fn prune_inventory_preserves_current_unpublished_and_unknown_workspaces() {
     let tmp = tempdir().expect("tempdir");
     let main = tmp.path().join("main");
     std::fs::create_dir_all(&main).expect("create main repo");
@@ -128,6 +128,23 @@ fn current_workspace_is_reported_as_preserved_during_prune() {
         ],
     );
 
+    let unpublished = workspace.with_file_name("unpublished workspace");
+    git(
+        &main,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/unpublished-workspace",
+            unpublished.to_str().expect("unpublished path"),
+        ],
+    );
+    std::fs::write(unpublished.join("README.md"), "unpublished\n").expect("write update");
+    git(&unpublished, &["commit", "-am", "unpublished edit"]);
+
+    let unknown = workspace.with_file_name("unknown-workspace");
+    std::fs::create_dir(&unknown).expect("create unknown workspace");
+
     let report = prune_workspaces_report_with_process_dir(&main, true, Some(&workspace))
         .expect("prune report");
     assert!(workspace.exists(), "current workspace must be preserved");
@@ -140,11 +157,23 @@ fn current_workspace_is_reported_as_preserved_during_prune() {
         "current workspace must be visible in the prune report: {report:?}"
     );
     assert!(
-        report
-            .pruned
-            .iter()
-            .all(|candidate| candidate.reason != "current_workspace")
+        unpublished.is_dir()
+            && report
+                .skipped
+                .iter()
+                .all(|candidate| !candidate.path.ends_with("unpublished workspace")),
+        "registered unpublished workspace must not be misclassified: {report:?}"
     );
+    assert!(unknown.is_dir());
+    assert!(
+        report
+            .skipped
+            .iter()
+            .any(|candidate| candidate.path.ends_with("unknown-workspace")
+                && candidate.reason == "unregistered_workspace"),
+        "unknown workspace must be preserved: {report:?}"
+    );
+    assert!(report.pruned.is_empty(), "no fixture workspace is eligible");
 }
 
 #[test]

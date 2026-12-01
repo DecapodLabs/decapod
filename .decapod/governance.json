@@ -1052,6 +1052,11 @@
       "id": "workspace-inventory-index",
       "summary": "Index registered worktrees once during prune",
       "input_digest": "sha256:38411f6db3cc0d075494db412c509dace766d7b48c3996ffd4601fbce10802f2"
+    },
+    {
+      "id": "workspace-inventory-fixture",
+      "summary": "Exercise mixed workspace inventory preservation",
+      "input_digest": "sha256:8661e8aafd6e12ad75429d38d4b7ee556badaa12ce20f8e3794a471590bac500"
     }
   ],
   "intents": {
@@ -1269,7 +1274,7 @@
         "Current claimed task and isolated work branch",
         "No new cleanup authority, no custody or deletion changes, no Buildkite execution"
       ],
-      "artifact_hash": "sha256:8f4c309d9344f56a1e18d2b0dafb505524235401b5d65e39e1ddb54b9783cbc8",
+      "artifact_hash": "sha256:bbc9d4cf5db3be3539fc5d387391f918bcee9f123e73770701acd3a66fcb1ba8",
       "checks": [],
       "current_phase": "implementation",
       "custody": {
@@ -1299,10 +1304,17 @@
             "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8RT6Y2W141PPEEN880A3QQ7",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RT6Y2W141PPEEN880A3QQ7": {
@@ -1337,6 +1349,20 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "tests/unit/core/workspace_tests.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "core/workspace, unit fixture and living specs",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1351,7 +1377,8 @@
       ],
       "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
       "modified_files": [
-        "src/decapod/core/workspace.rs"
+        "src/decapod/core/workspace.rs",
+        "tests/unit/core/workspace_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
