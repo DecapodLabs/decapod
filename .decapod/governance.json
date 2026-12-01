@@ -1100,6 +1100,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-10",
       "summary": "Attest VALIDATION.md for Local knowledge filtering",
       "input_digest": "sha256:8c662376b4def14a16eab83fb79bbab0330d49f68fb472d96592ef5ec814c691"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-11",
+      "summary": "Attest .manifest.json for Local knowledge filtering",
+      "input_digest": "sha256:64cad956dd2eae58018c97357607f66a10f0f620061b175d338642021a645f25"
     }
   ],
   "intents": {
