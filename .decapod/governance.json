@@ -1199,6 +1199,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-inventory-manifest",
+      "summary": "Attest the inspected docs source inventory",
+      "input_digest": "sha256:ebcf6e5bf62fd7c0ea3c0c18979680da6f174c3d7955ba5e405926b3ea36fa66",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
