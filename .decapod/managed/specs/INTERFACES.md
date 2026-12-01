@@ -2810,6 +2810,12 @@ Cold state readers expose instruction identity and revision. Preparation, approv
 
 ## Exact release projection interpretation
 
+Workbranch preflight retains the accepted `proof.required_profile.reviewed_sources_digest`
+declaration across verified version-only releases. Carryover requires the
+candidate to inherit the accepted declaration and both accepted Cargo files.
+Readiness evidence continues to identify the exact candidate, configuration,
+and accepted target.
+
 A source-development manifest binds the immutable entrypoint bytes in
 `content_hash` and the renderer at `decapod_release` in `template_hash`
 and `fingerprint`. The release verifier recomputes both bindings and checks
@@ -2880,7 +2886,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `2b1c3a5db8ab095ce4ac720a9f64af902d6a5a9cadf75bbdb944f094fb6a6adb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

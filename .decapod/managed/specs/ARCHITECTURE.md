@@ -1761,6 +1761,14 @@ mandatory supplemental worker. Laya remains separately configured and optional.
 
 ## Immutable target configuration in source CI
 
+Strict preflight can recover an earlier reviewed inventory by inspecting up to
+32 Cargo-changing commits on the accepted target's first-parent history. Each
+transition must modify both canonical Cargo files in place, optionally with a
+regular changelog edit, and pass the existing root version-only comparisons.
+The earlier Cargo hashes and all other measured candidate input hashes must
+reproduce the declared review. Catalog construction still binds the raw current
+inventory and the independently accepted executor.
+
 The accepted CI context action continues to bind workbranch pushes to the
 regular committed configuration blob, exact checkout and accepted ancestry.
 Its carrier bytes remain unchanged because the installed controller independently
@@ -2322,7 +2330,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `2b1c3a5db8ab095ce4ac720a9f64af902d6a5a9cadf75bbdb944f094fb6a6adb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

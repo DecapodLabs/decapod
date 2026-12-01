@@ -246,6 +246,159 @@ fn accepted_executor_fixture() -> Fixture {
     fixture
 }
 
+fn write_release_cargo(fixture: &Fixture, version: &str) {
+    write_source(
+        fixture,
+        "Cargo.toml",
+        format!("[package]\nname = \"decapod\"\nversion = \"{version}\"\nedition = \"2024\"\n")
+            .as_bytes(),
+    );
+    write_source(
+        fixture,
+        "Cargo.lock",
+        format!("version = 4\n\n[[package]]\nname = \"decapod\"\nversion = \"{version}\"\n\n[[package]]\nname = \"dependency\"\nversion = \"1.0.0\"\n").as_bytes(),
+    );
+}
+
+fn release_review_fixture() -> Fixture {
+    let fixture = accepted_executor_fixture();
+    write_release_cargo(&fixture, "0.171.1");
+    write_source(&fixture, "CHANGELOG.md", b"# Changelog\n");
+    review_and_commit(&fixture, false, "review canonical Cargo sources");
+    let config = fs::read_to_string(fixture.options.root.join(CONFIG)).unwrap();
+    write_source(
+        &fixture,
+        CONFIG,
+        config
+            .replace(
+                "validation_buildkite_preflights=false",
+                "validation_buildkite_preflights=false\nvalidation_github_actions_preflights=true",
+            )
+            .as_bytes(),
+    );
+    run(&fixture.options.root, &["add", CONFIG]);
+    run(
+        &fixture.options.root,
+        &["commit", "-m", "accept GitHub Actions preflight"],
+    );
+    accept_current_base(&fixture);
+    fixture
+}
+
+#[test]
+fn release_review_carries_accepted_metadata_releases_through_github_preflight_admission() {
+    let fixture = release_review_fixture();
+    let root = &fixture.options.root;
+    let original_pin = proof_configuration(&fs::read(root.join(CONFIG)).unwrap())
+        .unwrap()
+        .required_profile
+        .unwrap()
+        .reviewed_sources_digest;
+    for version in ["0.171.2", "0.171.3"] {
+        write_release_cargo(&fixture, version);
+        write_source(
+            &fixture,
+            "CHANGELOG.md",
+            format!("# Changelog\n\n{version}\n").as_bytes(),
+        );
+        run(root, &["add", "Cargo.toml", "Cargo.lock", "CHANGELOG.md"]);
+        run(root, &["commit", "-m", "accepted version-only release"]);
+    }
+    write_source(&fixture, "src/main.rs", b"fn main() {}\n");
+    run(root, &["add", "src/main.rs"]);
+    run(
+        root,
+        &[
+            "commit",
+            "-m",
+            "accepted ordinary source change after release",
+        ],
+    );
+    let base = accept_current_base(&fixture);
+    write_source(
+        &fixture,
+        "src/main.rs",
+        b"fn main() { println!(\"workbranch\"); }\n",
+    );
+    run(root, &["add", "src/main.rs"]);
+    run(root, &["commit", "-m", "ordinary workbranch"]);
+
+    let mut host = host();
+    host.prerequisites = ProjectPrerequisites::ProviderRequired;
+    host.target = Some(base.clone());
+    let report = validate(&fixture.options, &mut host, &Cancellation::default());
+    assert_eq!(
+        report.blockers[0].code, "ADAPTER_SELECTION_REACHED",
+        "{report:?}"
+    );
+    assert!(!report.ready);
+    let selected = host.selected.unwrap();
+    assert_eq!(selected.executor.unwrap().revision(), base);
+    let actual = discover_source_inventory(&fixture.options, &Cancellation::default()).unwrap();
+    assert_ne!(actual.digest().unwrap(), original_pin);
+    assert_eq!(
+        selected.sources, actual,
+        "admission retains the raw candidate inventory"
+    );
+    assert_eq!(
+        selected.facts.changed_paths,
+        BTreeSet::from(["src/main.rs".into()])
+    );
+    assert_eq!(
+        proof_configuration(&fs::read(root.join(CONFIG)).unwrap())
+            .unwrap()
+            .required_profile
+            .unwrap()
+            .reviewed_sources_digest,
+        original_pin,
+    );
+}
+
+#[test]
+fn release_review_does_not_authorize_candidate_cargo_or_other_source_drift() {
+    for change in [
+        "candidate release",
+        "mixed accepted release",
+        "changed release file mode",
+        "new dependency",
+        "changed workflow",
+    ] {
+        let fixture = release_review_fixture();
+        let root = &fixture.options.root;
+        write_release_cargo(&fixture, "0.171.2");
+        match change {
+            "mixed accepted release" => write_source(&fixture, "src/main.rs", b"fn main() {}\n"),
+            "new dependency" => {
+                let lock = fs::read_to_string(root.join("Cargo.lock")).unwrap();
+                write_source(
+                    &fixture,
+                    "Cargo.lock",
+                    lock.replace("\"1.0.0\"", "\"1.0.1\"").as_bytes(),
+                );
+            }
+            _ => {}
+        }
+        run(root, &["add", "."]);
+        if change == "changed release file mode" {
+            run(root, &["update-index", "--chmod=+x", "CHANGELOG.md"]);
+            run(root, &["checkout-index", "--force", "--", "CHANGELOG.md"]);
+        }
+        run(root, &["commit", "-m", "potential release"]);
+        if change != "candidate release" {
+            accept_current_base(&fixture);
+        }
+        if change == "changed workflow" {
+            let path = ".github/workflows/ci.yml";
+            let mut bytes = fs::read(root.join(path)).unwrap();
+            bytes.extend_from_slice(b"\n# unreviewed workflow change\n");
+            write_source(&fixture, path, &bytes);
+            run(root, &["add", path]);
+            run(root, &["commit", "-m", "candidate changes workflow"]);
+        }
+        assert_admission_blocked(&fixture, true, "PROOF_PROFILE_RECONCILIATION_REQUIRED");
+    }
+}
+
 fn change_candidate_helpers(fixture: &Fixture, remote: bool) {
     for path in [
         "assets/tools/source_ci_profile.rs",
