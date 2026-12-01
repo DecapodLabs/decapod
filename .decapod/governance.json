@@ -1145,6 +1145,11 @@
       "id": "integrate-2066",
       "summary": "Reconcile the accepted shard and historical completion fixes",
       "input_digest": "sha256:caaee22f5a6a901c5ec9f7992c311017f61744f951d9fdc5b4c69572899d500a"
+    },
+    {
+      "id": "code_01m8rsdrd4zrv2hk-after-2061-reconcile",
+      "summary": "Reconcile the accepted validation provider with the workspace capacity change",
+      "input_digest": "sha256:3f0599164416ac6b2a74aa117400afb1deee0f603b326d1e70215ed1e9ce05ba"
     }
   ],
   "intents": {

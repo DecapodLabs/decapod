@@ -5,6 +5,13 @@ worktrees. `WORKSPACE_DISK_SPACE_LOW` reports the measured and required bytes.
 `WORKSPACE_DISK_SPACE_UNAVAILABLE` reports an unavailable measurement. An omitted
 or zero floor leaves the check disabled.
 
+## Remote validation provider text (#2058)
+
+The text output of `decapod validate` names the configured remote preflight
+provider, GitHub Actions or Buildkite. A passing proof message identifies the
+provider only after the accepted readiness policy and execution evidence pass.
+An early refusal still reports its blocker and exits unsuccessfully.
+
 ## Exact-commit TODO completion after lease expiry (#2065)
 
 Use `decapod todo done --id <task> --validated --commit <candidate>` for
@@ -2887,7 +2894,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `53e5afe7c00d5d4e09446cd309b60444c72752d04e3cba9f14abcf77be71ef43`
+- Repository signal fingerprint: `59d25a50c5ec9ac6a27902b30fcc3bc9f8f456e06b281b3a12012891c969ef4c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
