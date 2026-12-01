@@ -1185,6 +1185,11 @@
       "id": "combined-proof-manifest",
       "summary": "Record the combined proof and completion spec manifest",
       "input_digest": "sha256:3c4d156d857c3ff87eb05d19046ed7303c64f05e080d33aba5515967ff14bf23"
+    },
+    {
+      "id": "historical-clippy-assertion",
+      "summary": "Use a direct Result pattern for the denied-grant regression",
+      "input_digest": "sha256:e97ae214a6a4b619f458cf89ed9097009df4c3c285962e708338b12b14d92ba1"
     }
   ],
   "intents": {
@@ -1426,7 +1431,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a5e142e5e7ecf68e98e2694658689c2af51db6edda8c0a9ccf649b3efc204035",
+      "artifact_hash": "sha256:8fa1d94e51e6be78ccebcb0902bfec59cdc2f0e4fa1479dcf6ff03f5ec044d29",
       "checks": [
         {
           "name": "git diff --check",
@@ -1439,6 +1444,10 @@
         {
           "name": "selective shard names and GitHub custody",
           "status": "passed"
+        },
+        {
+          "name": "standalone historical Clippy",
+          "status": "failed"
         }
       ],
       "current_phase": "verification",
@@ -1483,10 +1492,17 @@
             "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RJW1K7N4JSYYEKQ2F56F85": {
@@ -1561,6 +1577,26 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "tests/unit/plugins/verify_historical_tests.rs",
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46634529238/job/142598060620"
+                ],
+                "proof_refs": [
+                  "standalone historical Clippy"
+                ],
+                "scope": [
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/unit/plugins/verify_historical_tests.rs"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1573,6 +1609,7 @@
       "destination": "pull request",
       "evidence": [
         "https://github.com/DecapodLabs/decapod/actions/runs/46629509945/attempts/2",
+        "https://github.com/DecapodLabs/decapod/actions/runs/46634529238/job/142598060620",
         "https://github.com/DecapodLabs/decapod/issues/2063",
         "https://github.com/DecapodLabs/decapod/issues/2065"
       ],
@@ -1586,7 +1623,8 @@
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
       ],
       "next_transitions": [
         "Authenticate the combined candidate with the released independent controller before PR creation",

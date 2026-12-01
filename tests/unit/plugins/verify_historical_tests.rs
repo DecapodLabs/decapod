@@ -318,15 +318,15 @@ fn scoped_historical_completion_uses_recorded_custody_after_clock_expiry() {
 fn scoped_historical_completion_still_enforces_the_allowed_operation() {
     let _actor = todo::test_current_agent_id_guard("history-owner");
     let fixture = fixture_with_scope("ops:[todo.get]", "100Z");
-    let error = prepare_historical_completion_from_evidence(
+    let Err(error) = prepare_historical_completion_from_evidence(
         &fixture.store,
         &fixture.repo,
         target(&fixture),
         fixture.proof.clone(),
         fixture.integration.clone(),
-    )
-    .err()
-    .expect("an expired historical binding must not override task policy");
+    ) else {
+        panic!("an expired historical binding must not override task policy");
+    };
     assert!(matches!(
         error,
         error::DecapodError::MutationRejectedBeforeWrite(_)
