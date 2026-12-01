@@ -1105,6 +1105,11 @@
       "id": "atomic-task-lineage-projection-0",
       "summary": "chore(specs): refresh .manifest.json for task commitment lineage",
       "input_digest": "sha256:2489bb5fa232a99f69a93f1de76374d7876f76813666297a55b322d733abdc57"
+    },
+    {
+      "id": "atomic-task-lineage-projection-1",
+      "summary": "chore(specs): refresh ARCHITECTURE.md for task commitment lineage",
+      "input_digest": "sha256:9ab53da46829753cdec11864745e96dd499ded76777a7f82f04c66b39dd4d119"
     }
   ],
   "intents": {
