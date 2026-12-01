@@ -948,6 +948,11 @@
       "id": "provider-spec-VALIDATION",
       "summary": "Refresh VALIDATION spec attestation",
       "input_digest": "sha256:aa0f383bcc33418cf6ffb5ea2d2b7c7fa5b241563a0f23192c36022856705e8f"
+    },
+    {
+      "id": "provider-spec-manifest",
+      "summary": "Refresh the living-spec manifest",
+      "input_digest": "sha256:b548aa30d753a7de3aeb9de72c0c4b1412179063dbe28768a22254110e67aad9"
     }
   ],
   "intents": {
