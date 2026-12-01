@@ -1167,6 +1167,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-.manifest.json",
+      "summary": "Attest .manifest.json for the GitHub retry workflow",
+      "input_digest": "sha256:5a2e67f9da9f93825decc07c54b0be64000c874ec0b61b9b3f519053dc2aea63",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
