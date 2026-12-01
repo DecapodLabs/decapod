@@ -1148,6 +1148,11 @@
       "id": "trailer-VALIDATION.md",
       "summary": "Record VALIDATION.md for exact one-file checkpoints",
       "input_digest": "sha256:f1c84f9a7aca8f0c6ffbfb6f6eaadccf4ac8948a2a3e9cffcef6193d9bfe34d6"
+    },
+    {
+      "id": "trailer-.manifest.json",
+      "summary": "Record .manifest.json for exact one-file checkpoints",
+      "input_digest": "sha256:3ea47c1f06c2200f2f951e5a6585cd2ad131b3c96ce864ddf3edb1fe1d61bac5"
     }
   ],
   "intents": {
