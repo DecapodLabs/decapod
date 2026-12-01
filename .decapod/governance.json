@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-8",
+      "summary": "Record the intent of independent Cloud fixture proof",
+      "input_digest": "sha256:6c3bdd44bbbab3983ee2ed16d1f31c29aa18c286b4a768f0e8023a1b6f8698fe",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
