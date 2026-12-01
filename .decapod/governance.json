@@ -1170,6 +1170,11 @@
       "id": "combined-history-README",
       "summary": "Record README for combined proof and completion fixes",
       "input_digest": "sha256:918fb18666858c381cba0937f0d4eab5696dc4c6b28f7621700c6c7f8095652c"
+    },
+    {
+      "id": "combined-history-SEMANTICS",
+      "summary": "Record SEMANTICS for combined proof and completion fixes",
+      "input_digest": "sha256:5cadba2ce66ccc9da9f5cbdefb89ae25a72f772a2ff5d492c8077f298182bb1c"
     }
   ],
   "intents": {
