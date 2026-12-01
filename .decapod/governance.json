@@ -1118,6 +1118,11 @@
       "id": "trailer-ARCHITECTURE.md",
       "summary": "Record ARCHITECTURE.md for exact one-file checkpoints",
       "input_digest": "sha256:5ed53c89c226be50bdf01dca689e5f02eea2be42a64c786b557ee86b5b776299"
+    },
+    {
+      "id": "trailer-INTERFACES.md",
+      "summary": "Record INTERFACES.md for exact one-file checkpoints",
+      "input_digest": "sha256:54b6b24e21189e7c2964a0b964c56f8a3c794167452cc0b5cfbd9a559e2288fe"
     }
   ],
   "intents": {
