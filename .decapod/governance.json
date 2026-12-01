@@ -1070,6 +1070,11 @@
       "id": "github-matrix-INTERFACES",
       "summary": "Record INTERFACES for selective GitHub proof",
       "input_digest": "sha256:1d30f9eef808b9f0bd17e320e5683032aaffc6a4053a6cc6fb18f0f935536895"
+    },
+    {
+      "id": "github-matrix-OPERATIONS",
+      "summary": "Record OPERATIONS for selective GitHub proof",
+      "input_digest": "sha256:46602d9d434ca405a5da8900881a75263d22aa4d9559e7ef97b5f0c9567551b2"
     }
   ],
   "intents": {
