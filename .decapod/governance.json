@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-activation-5",
+      "summary": "Describe integrity verification across workflow retries",
+      "input_digest": "sha256:ad8354c9fc6b898c4f47ff8b5ef1d724d8a7543e3936f6672938252eea2c7adf",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {

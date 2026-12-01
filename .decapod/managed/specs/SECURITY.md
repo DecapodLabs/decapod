@@ -1705,6 +1705,13 @@ instruction revisions continue through existing composition and
 reconciliation. This read carries the authority limits of the underlying
 plan and lineage.
 
+## GitHub retry integrity (#2064, #2071)
+
+A successful archive download must satisfy the pinned digest and version
+probes before a dependency tool runs. Current-attempt artifact names keep
+integration inputs within one attempt while the verifier still checks
+exact execution context, archive integrity and each shard's proof.
+
 ## Task scope during an upstream merge
 
 Scope checks require exactly one accepted merge source and no unresolved index entries. The branch history check still counts candidate edits even if the staged merge restores the accepted contents.
