@@ -1073,6 +1073,11 @@
       "id": "issue-2045-spec-projection-2",
       "summary": "Refresh the generated .decapod/managed/specs/ARCHITECTURE.md projection",
       "input_digest": "sha256:b93378dc6a44d9327908cc53eac956ba0499c462c95602877f78d93364255c36"
+    },
+    {
+      "id": "issue-2045-spec-projection-3",
+      "summary": "Refresh the generated .decapod/managed/specs/INTENT.md projection",
+      "input_digest": "sha256:62de6fea90e647e81f576dcd207ad746d3e2578252d5b534f625ff19b4f0328c"
     }
   ],
   "intents": {
