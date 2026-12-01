@@ -1095,6 +1095,11 @@
       "id": "code_01m8sggnc9beg36g-scope-projection-5",
       "summary": "Attest README.md for Local session expiry",
       "input_digest": "sha256:c3cb6c250e7e63a580df5d383484cb4f9d4f855121b181e1555874c24e462540"
+    },
+    {
+      "id": "code_01m8sggnc9beg36g-scope-projection-6",
+      "summary": "Attest SECURITY.md for Local session expiry",
+      "input_digest": "sha256:aa6fbf756884248045f0983ecba16d42e7bfba92fa6fd16374774cb3ee774e8d"
     }
   ],
   "intents": {
