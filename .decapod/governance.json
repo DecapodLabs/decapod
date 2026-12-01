@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-branch-topic-2",
+      "summary": "Exercise canonical and legacy managed branch task IDs",
+      "input_digest": "sha256:1f669ae6754a9df466b9a504145fec2de57d1e91febf82325444f70af5300838",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
