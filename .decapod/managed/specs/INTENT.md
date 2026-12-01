@@ -711,8 +711,9 @@ recognize the exact recovery workflow before that workflow can run.
 Integration reruns also need an artifact namespace for the current
 attempt so retained earlier receipts cannot collide with new receipts.
 
-The same controller rollout prepares a separately reviewed digest for the
-report-only scheduled docs recovery in #2073. Each workflow still needs its
+The same controller rollout prepares separately reviewed digests for the
+report-only scheduled docs recovery in #2073, the pinned mdBook download in
+#2079, and the release refresh trigger in #2080. Each workflow still needs its
 own activation and verification.
 
 ## Concurrent custody and diagnostic scope (#1469, #1661)

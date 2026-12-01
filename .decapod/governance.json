@@ -1324,6 +1324,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    {
+      "id": "reviewed-transitions-spec-INTENT",
+      "summary": "Specify INTENT.md for the reviewed workflow transitions",
+      "input_digest": "sha256:69551eeb3cae062f3d78d4eb8c901e5b3a304ba8161df26a0a237143fe6cea02",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
