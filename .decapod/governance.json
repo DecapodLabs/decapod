@@ -1105,6 +1105,11 @@
       "id": "code_01m8sfq261nk6ee4-horizon-projection-9",
       "summary": "Attest .manifest.json for the publication session horizon",
       "input_digest": "sha256:15a9fad2ed73aa6adb2c199138d0ed93bc4f299fad41e7c0b48d4e0a9807d468"
+    },
+    {
+      "id": "code_01m8sfq261nk6ee4-horizon-review",
+      "summary": "Record publication session horizon spec and evidence review",
+      "input_digest": "sha256:89a4f260fe92980e399669914505c790da9c2a6cc1ff429f9c8c5345ae283843"
     }
   ],
   "intents": {
@@ -1146,6 +1151,29 @@
         "Short, expired, equal-horizon and sufficient Local session advisories under the existing task-bound validation entry point"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Existing Local session and proof binding remain the authoritative boundaries.",
+          "reviewed_code_fingerprint": "5665939f7a4ce57fb9d8eadc820a1f6455fdfe6fc4306ab33bf90d1425b6d022",
+          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents a separate expiry advisory for the Local authenticated checkout session.",
+          "reviewed_code_fingerprint": "5665939f7a4ce57fb9d8eadc820a1f6455fdfe6fc4306ab33bf90d1425b6d022",
+          "spec_material_hash": "7c3f9434f2c5316232f7d1062a06aa803b5871172f88c6d51562f197302dca7a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The advisory runs after custody admission and preserves the existing revocation and authorization checks.",
+          "reviewed_code_fingerprint": "5665939f7a4ce57fb9d8eadc820a1f6455fdfe6fc4306ab33bf90d1425b6d022",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Report the current session horizon during publication proof",
@@ -1154,7 +1182,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796151871Z"
+      "updated_at": "1796152679Z"
     },
     "trajectory": {
       "active_boundaries": [
