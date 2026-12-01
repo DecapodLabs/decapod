@@ -1255,6 +1255,11 @@
       "id": "merge-2060-spec-OPERATIONS",
       "summary": "Refresh OPERATIONS after integrating accepted claim guidance",
       "input_digest": "sha256:7a00f11b6b35a7115f46ccee8ea64aeffe17708458591397570f83a3535b11da"
+    },
+    {
+      "id": "merge-2060-spec-README",
+      "summary": "Refresh README after integrating accepted claim guidance",
+      "input_digest": "sha256:4e0c1155f416570a900e8ca6977f46076c3c51189d21dd96a1d586be6a815346"
     }
   ],
   "intents": {
