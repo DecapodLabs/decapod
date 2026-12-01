@@ -1165,6 +1165,11 @@
       "id": "v01712-manifest",
       "summary": "Refresh manifest for accepted v0.171.2",
       "input_digest": "sha256:39eb8b9821c93449dfff295cdd6caeed3cd133b7460c4b161ffd2275c052a908"
+    },
+    {
+      "id": "v01712-reviewed-source-pin",
+      "summary": "Reconcile the reviewed inventory after the accepted metadata-only release",
+      "input_digest": "sha256:982ec3b0dd1dcf605836e3aaba3cefe4f1ed7a63c772fa024ae24be669dc5b57"
     }
   ],
   "intents": {
@@ -1242,7 +1247,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9c6afa326b9c77eeecb4f11c5aa2c5b77c4f063b990409bafa851a31fa8525a3",
+      "artifact_hash": "sha256:889a9f929918f2a4d6a46131b5f64b2c50a9023d8415ef7138d1a55ac90c3151",
       "checks": [
         {
           "name": "advisory_overlap_regression",
@@ -1250,6 +1255,10 @@
         },
         {
           "name": "concurrent_claim_regression",
+          "status": "passed"
+        },
+        {
+          "name": "inventory_matches_accepted_v01712",
           "status": "passed"
         },
         {
@@ -1289,10 +1298,17 @@
             "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8R5ZH7NMAVME74K5HAEFKVZ",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8R5ZH7NMAVME74K5HAEFKVZ": {
@@ -1335,6 +1351,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml",
+                  "github:DecapodLabs/decapod#2059"
+                ],
+                "proof_refs": [
+                  "inventory_matches_accepted_v01712"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1344,6 +1376,7 @@
       "destination": "pull request",
       "evidence": [
         "github:DecapodLabs/decapod#2057",
+        "github:DecapodLabs/decapod#2059",
         "verified-identical-source:97f56f7c946281b1cc6d3a310920de04ba0d0c27"
       ],
       "inspected_files": [
@@ -1352,6 +1385,7 @@
       ],
       "intent_id": "intent:change_01M8R5ZH46HGWCBBEREY77Z9BG",
       "modified_files": [
+        ".decapod/config.toml",
         ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/core/todo.rs",
         "tests/plugins/todo.rs"
