@@ -1082,6 +1082,11 @@
       "id": "github-timing-spec-SECURITY",
       "summary": "Refresh SECURITY.md for GitHub timing diagnostics",
       "input_digest": "sha256:669bf6f1ce7fc54e8abbb4d4a75d9bc8ef402c52e2d8efac35076dfee8e0c49f"
+    },
+    {
+      "id": "github-timing-spec-OPERATIONS",
+      "summary": "Refresh OPERATIONS.md for GitHub timing diagnostics",
+      "input_digest": "sha256:5e6920019b5705497039e3af0bd2649e5638cbc6f3c414a51beffa56091d92e0"
     }
   ],
   "intents": {
