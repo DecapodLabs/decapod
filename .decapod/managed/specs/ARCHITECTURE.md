@@ -2219,6 +2219,13 @@ inventory, historical validation reader, and optional GitHub readback.
 It projects local operation eligibility and proof applicability from those
 owners without introducing another admission authority.
 
+## GitHub review observation (#2054)
+
+`core::workspace_diagnostic` queries GitHub review state after the existing
+PR identity and required-check readback. A matching open PR, head, accepted
+base and URL bind the observation. The final local policy and checkout
+checks discard it if inputs change during diagnosis.
+
 ## Selected work and actual behavior
 
 The selected-work model in `core/intent_reconcile/selected.rs` reads explicit accepted Git roots and reconciles them to existing task obligations. Root mapping, the bounded equality and inequality consistency check, and actual required application checks give separate results. Independent checks cover missing audit behavior and incompatibility in a combined source tree. Unrelated backlog remains outside the selected work.
@@ -2322,7 +2329,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `05e6c737ddecada4d0a6b52af666818356d850ab62df15cf270eb61d4be82a4b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

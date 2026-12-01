@@ -1062,6 +1062,11 @@
       "id": "exact-pr-review-spec-INTENT",
       "summary": "Refresh INTENT.md for exact PR review diagnostics",
       "input_digest": "sha256:59621178343d0bfc971c071d23fc72f02d9b3139500f4fa0dc9f4103920e60bb"
+    },
+    {
+      "id": "exact-pr-review-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for exact PR review diagnostics",
+      "input_digest": "sha256:fb02fcfc6a6714835f4abae779508e03cef8cfd1b9c9145d4bbe9ba965da7762"
     }
   ],
   "intents": {
