@@ -1075,6 +1075,11 @@
       "id": "code_01m8sfq261nk6ee4-horizon-projection-3",
       "summary": "Attest INTERFACES.md for the publication session horizon",
       "input_digest": "sha256:0f697633d6d095b12cbf9339b3e8a0141a0a784a1ad051ab3c77ba0e17d88423"
+    },
+    {
+      "id": "code_01m8sfq261nk6ee4-horizon-projection-4",
+      "summary": "Attest OPERATIONS.md for the publication session horizon",
+      "input_digest": "sha256:fee519c44f73f48ae4ee405b1c328847350358b879d2bd0b6cc3144001a07d59"
     }
   ],
   "intents": {
