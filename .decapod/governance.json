@@ -1047,9 +1047,9 @@
   },
   "claims": {
     "workflow-retry-and-attempt-custody": {
-      "statement": "The reviewed GitHub workflow retries transient pinned archive fetches and every integration artifact resolves within the current run attempt.",
-      "falsifier": "A transient HTTP fetch produces no bounded repeat, a checksum is omitted, or a rerun can consume a prior attempt artifact.",
-      "status": "open",
+      "statement": "The staged workflow has bounded recovery from transient transfer failure and uses source-and-attempt-scoped names for all integration inputs.",
+      "falsifier": "A pinned checksum or context check is removed, an integration producer or consumer omits the attempt, or the simulated persistent HTTP error exceeds three requests.",
+      "status": "supported",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
@@ -1172,6 +1172,14 @@
       "id": "2071-workflow-projected-.manifest.json",
       "summary": "Attest .manifest.json for the GitHub retry workflow",
       "input_digest": "sha256:5a2e67f9da9f93825decc07c54b0be64000c874ec0b61b9b3f519053dc2aea63",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
+    },
+    {
+      "id": "2071-workflow-activation-proof",
+      "summary": "Record bounded retry and attempt naming verification",
+      "input_digest": "sha256:67982b3b72a0ba33a86d90fb720aae047fd473274433f6ef667daa1259ba01cf",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
@@ -1415,9 +1423,23 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7f2bd5ed65ee578fa3ca56b6cd6a050e03972a6add0d20fb8d16d8a381f92ce8",
-      "checks": [],
-      "current_phase": "execution",
+      "artifact_hash": "sha256:61b8aec39f8740a44f6130105cbe49e12dd622ab53c418d85913d10469f53965",
+      "checks": [
+        {
+          "name": "attempt-scoped-artifact-names",
+          "status": "passed"
+        },
+        {
+          "name": "bounded-http-618-retry",
+          "status": "passed"
+        },
+        {
+          "name": "workflow-actionlint",
+          "status": "passed"
+        }
+      ],
+      "completion_claim": "The exact staged workflow lints. The baseline loopback returned HTTP 618 once, the transient case recovered on request two, and persistent failure stopped after three requests. All 17 integration artifact references use the exact source and current workflow attempt. Hosted first and full retry runs remain required.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1438,10 +1460,17 @@
             "intent_id": "intent:change_01M8S6RXDXQ2YXS8FP8BWK5EFC",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8S6RXMFJ79TCX1KB1SJFD0W",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8S6RXDXQ2YXS8FP8BWK5EFC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S6RXMFJ79TCX1KB1SJFD0W": {
@@ -1464,6 +1493,25 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "https://github.com/DecapodLabs/decapod/issues/2064",
+                  "https://github.com/DecapodLabs/decapod/issues/2071"
+                ],
+                "proof_refs": [
+                  "workflow-actionlint",
+                  "bounded-http-618-retry",
+                  "attempt-scoped-artifact-names"
+                ],
+                "scope": [
+                  ".decapod/",
+                  ".github/workflows/ci.yml"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1482,7 +1530,8 @@
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
-        "exact-workflow-lint"
+        "exact-workflow-lint",
+        "independently-released-controller"
       ],
       "repo_scope": [
         ".decapod/",
