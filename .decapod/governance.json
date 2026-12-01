@@ -1101,6 +1101,11 @@
       "id": "issue-2085-projection-SEMANTICS.md",
       "summary": "Refresh SEMANTICS.md for the feature boundary repair",
       "input_digest": "sha256:870ade400264dc46dab27b6c7110475c3af80b9e8bae083ec397642e2b860343"
+    },
+    {
+      "id": "issue-2085-projection-VALIDATION.md",
+      "summary": "Refresh VALIDATION.md for the feature boundary repair",
+      "input_digest": "sha256:f31571ae10d5720759662728617a42475134ce56b51fbba58c5cadfb785c1369"
     }
   ],
   "intents": {
