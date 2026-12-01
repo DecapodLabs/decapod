@@ -1150,6 +1150,11 @@
       "id": "issue-2048-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve the existing candidate",
       "input_digest": "sha256:8875fbff35de79d1c94fbc195e2af96b24ab9831236456d158361ee1b82fe3dc"
+    },
+    {
+      "id": "issue-2048-review-after-2082",
+      "summary": "Review the existing candidate against the new accepted base",
+      "input_digest": "sha256:2af606c24c38638d02bd34620e41d24fde683dd06835cea05085db1d1f389b8f"
     }
   ],
   "intents": {
@@ -1197,22 +1202,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Claim admission explicitly reuses the canonical task, actor, and backend transition.",
-          "reviewed_code_fingerprint": "1af6a1071c644eed661b2e4f477205334eba45d7e4be15e3fd0d3f8b2277a394",
-          "spec_material_hash": "bcd215fabb87cee954242dff40e0c1082c8329cbde5fae549b90596351ae9d34"
+          "reason": "Reviewed the existing candidate architecture against the accepted task-branch scope and preserved the material disposition.",
+          "reviewed_code_fingerprint": "22c8035a5d03b3fde941481479f009827e672e3e72f8ebedd64bb4882596eba4",
+          "spec_material_hash": "feecc8b9f9fe59b47ded9fbbac02ac6cc7057d023c722562101328e85ef69b78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documents the protected-checkout operation and typed exclusive conflict with focused acceptance.",
-          "reviewed_code_fingerprint": "1af6a1071c644eed661b2e4f477205334eba45d7e4be15e3fd0d3f8b2277a394",
-          "spec_material_hash": "ba881b73f58f754442e16adb2f3ccf1f44109f58b862cac0afa7cafcd2d95324"
+          "reason": "Reviewed the existing candidate interface behavior against the accepted task-branch scope.",
+          "reviewed_code_fingerprint": "22c8035a5d03b3fde941481479f009827e672e3e72f8ebedd64bb4882596eba4",
+          "spec_material_hash": "76da1ede5ccd00ad58d9f1e5e5d04a57425fb5ae824317d3dd6d39cc8e0b01a5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Session identity and the existing exclusive claim authorization remain intact. A claim grants no workspace or source authoring authority.",
-          "reviewed_code_fingerprint": "1af6a1071c644eed661b2e4f477205334eba45d7e4be15e3fd0d3f8b2277a394",
+          "reason": "The candidate retains the accepted custody and publication authority boundaries.",
+          "reviewed_code_fingerprint": "22c8035a5d03b3fde941481479f009827e672e3e72f8ebedd64bb4882596eba4",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1224,7 +1229,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796150237Z"
+      "updated_at": "1796158480Z"
     },
     "trajectory": {
       "active_boundaries": [
