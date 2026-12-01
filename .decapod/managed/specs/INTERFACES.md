@@ -5,6 +5,17 @@ provider, GitHub Actions or Buildkite. A passing proof message identifies the
 provider only after the accepted readiness policy and execution evidence pass.
 An early refusal still reports its blocker and exits unsuccessfully.
 
+
+## Local exclusive TODO claim recovery (#2048)
+
+A denied exclusive `decapod todo claim` against an already owned local task returns
+`result.conflict_class = "exclusive_task"`, the task ID, task status, declared scope,
+and incumbent owner. The `find_complementary_work` remediation tells agents to inspect
+the incumbent's work and reuse a relevant unclaimed TODO when possible. A new linked
+TODO should describe useful independent work within the same intent, with its scope,
+dependencies, and proof requirements. Its claim goes through the normal custody check.
+Advisory overlaps and shared resource conflicts retain their existing behavior.
+
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
@@ -2863,7 +2874,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `570cebb48afeaeb3ff0465c0bcf9b148b9337bf666ca34940ac7ec188e3fe5be`
+- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

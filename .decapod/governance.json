@@ -650,6 +650,160 @@
         "statement": "Workunit generation-fenced mutations have durable event snapshots before JSON publication; interrupted projection publication is explicitly recoverable without inventing current proof.",
         "status": "open"
       },
+      "history-recovery:97f56f7c946281b1cc6d3a310920de04ba0d0c27": {
+        "actor": "codex-issue-iteration",
+        "assessment": {
+          "base_commit": "d5dc8b2e953414bfa607e48d14b7def0c8b3b247",
+          "disposition": "unproven_history",
+          "findings": [
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "c890c5d65347e376119d4d52a1e5623ccdffb1d8",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit c890c5d65347e376119d4d52a1e5623ccdffb1d8 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:67d84399e561019ef9e69cf4dfa270ee60eb1b827ff8621cbba9dc2fb13ea010",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "a736b3d4148b7781153ae3da7d26331b9b95685f"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "8652814bbeec2e30994db78a3204080357000555",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 8652814bbeec2e30994db78a3204080357000555 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:4944c1cb219e2e6106ccf59977dc856ab8544b6e36ab9848c71c41d309b7b980",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "1cf9407e89333f7e542d58e1f6612fad9d1257d0"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "a75917d29f2be94e4e0fcae3ead332a7cb892da4",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit a75917d29f2be94e4e0fcae3ead332a7cb892da4 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:ffd8b1f96b99cff928b18b56e64d083c576d80d4577d8ec133b576025fed6549",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "5739a5ce7d812fc892ab4465e17a6927571a2d65"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "19abecc49fc6bb88ba9aec9151b55cfbdaf8f97d",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 19abecc49fc6bb88ba9aec9151b55cfbdaf8f97d needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:8bb5ffd23aad5e6ede728eee2e4b9fd8704ed087fe86b4cbed86c5319aa156a7",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "69b820af24b44f443731eb3f7becf4658fffa10a"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "8db85c64e31c6763d46a75926abd2fd4dc4dba27",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 8db85c64e31c6763d46a75926abd2fd4dc4dba27 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:d5aaef4bf5d144229ba873d1c8445efec70f06198a901711b050a5a932bbff12",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "7ff9f82461ab697189dd555c1fcd7eb4e580ecf7"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "aab0a10ec155cfb0e2ee2f52f7dfef1fbe9756c0",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit aab0a10ec155cfb0e2ee2f52f7dfef1fbe9756c0 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:e59b58c69098ee747731124b9999dc83f4d6422c45f7dc0f63e7d50fb676a30d",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "1ff315d49fef7f505c28e40431b60753738f836d"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "a61193c259153f79a74e10a0d8b13ccf85b251c4",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit a61193c259153f79a74e10a0d8b13ccf85b251c4 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:7e9cd1706309419f149b15d3921b8c3f37860bc025671d09cbf73a6a1674e6b3",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "8e242247f04e6639068ddce2ff736ce694cfc5b5"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "76e0ec0709e4030539f527f834a24461729c4a68",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 76e0ec0709e4030539f527f834a24461729c4a68 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:33dd9f02d86372778d66c54f7646a79d64ef3dfea494fa95ecd3339adaa49dbe",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "5a76b25c690921f165fd1ea176e76b5775eccc01"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "0b5b849f4eb45cf1251bb0f1de74206c4623b0bb",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 0b5b849f4eb45cf1251bb0f1de74206c4623b0bb needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:89145f9eb6433218093881012bafec63e65810e9b892c61053b25c16745a6031",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "89dc4ecc99d0de445c0dbec6b0c54f60c1fb36f3"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "25b82d90e0d37cc2f1c3508d161a9eeff21919a6",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 25b82d90e0d37cc2f1c3508d161a9eeff21919a6 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:28c53d1a384c8804f048a56dbd99e173620959d4b78c3e988e344c4ccd2a5d61",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "f9d639caf2e8f416c3cb30b23ce3d9a745a23b6c"
+            },
+            {
+              "code": "GOVERNANCE_CHECKPOINT_MISSING",
+              "commit": "97f56f7c946281b1cc6d3a310920de04ba0d0c27",
+              "detail": "GOVERNANCE_CHECKPOINT_MISSING: commit 97f56f7c946281b1cc6d3a310920de04ba0d0c27 needs a new checkpoint bound to its exact material tree and governance inputs",
+              "disposition": "unproven_history",
+              "expected_input_digest": "sha256:b48c56b872d1d1b446a72278d9d241af42780b1eb18770854455527acc7a7a96",
+              "obligation": "checkpoint_for_material",
+              "prior_event_can_be_regenerated": false,
+              "recovery": "A checkpoint written now cannot establish that this immutable commit carried a checkpoint. Preserve the source ref and evidence; create a fresh claimed workspace from the accepted target, reauthor the reviewed material with current intent/spec reviews and checkpoints, and rerun independent validation. No current policy authorizes a candidate-local history waiver.",
+              "tree": "93f29123b63523ba64bf9bce52d3e5b8d506cddf"
+            }
+          ],
+          "head_commit": "97f56f7c946281b1cc6d3a310920de04ba0d0c27",
+          "history_proven": false,
+          "inspection_complete": true,
+          "publication_ready": false,
+          "schema": "decapod.checkpoint-history.v1",
+          "scope": "checkpoint_history",
+          "verified_commits": [
+            "270294ba4527e476dc93f79ebed4943eaab76861",
+            "c63187cfb4cad0f8a5b73cba9ca51f17e7b5ce26"
+          ]
+        },
+        "authority": "current_task_custody_only",
+        "destination_base": "c63187cfb4cad0f8a5b73cba9ca51f17e7b5ce26",
+        "destination_change": "change_01M8R5ZH46HGWCBBEREY77Z9BG",
+        "exception_authorized": false,
+        "exception_identity_assurance": "none",
+        "historical_proof": "not_proven",
+        "history_proven": false,
+        "policy_permits_exceptional_admission": false,
+        "reason": "Reauthor the scoped local #2048 fix from accepted master with per-file exact checkpoints. Preserve the original strict one-file history as the #2057 reproduction.",
+        "recovery": "reauthor_and_obtain_fresh_proof",
+        "schema": "decapod.history-recovery.v1",
+        "source_commit": "97f56f7c946281b1cc6d3a310920de04ba0d0c27",
+        "source_governance_blob": "325bf31fb388364f18a98767b2d250180349ef59",
+        "source_tree": "93f29123b63523ba64bf9bce52d3e5b8d506cddf"
+      },
       "history-recovery:f475d0788e48185022b51c6f0db7fd2fd090430b": {
         "actor": "chatgpt-ci-source-release-proof",
         "assessment": {
@@ -1076,6 +1230,11 @@
       "id": "provider-guard-manifest",
       "summary": "Refresh manifest after the validation guard repair",
       "input_digest": "sha256:7269e1dedf80e2ea2e873f2d9e1a7f8ed102e3ba689f6ae1d73ac955ee0b80cf"
+    },
+    {
+      "id": "merge-2060-accepted",
+      "summary": "Integrate accepted claim guidance and preserve both interface contracts",
+      "input_digest": "sha256:37880c8740a0ff2b2a5a4b22504e20f2aa6b975244435d1e1c062a8a71bdfd9d"
     }
   ],
   "intents": {
