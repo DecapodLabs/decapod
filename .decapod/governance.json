@@ -1056,6 +1056,11 @@
       "id": "issue-2089-guide",
       "summary": "Point the consumer guide to the active dependency pins",
       "input_digest": "sha256:d385ce4349b8740f97288ab93ce82296fa1ea1ce5fc6da72ea17b80007d661fd"
+    },
+    {
+      "id": "issue-2089-validation-spec",
+      "summary": "Record the SDK adoption as historical validation evidence",
+      "input_digest": "sha256:650acbb158189133c3eaa073799ce46ac09e7033962478f4183344dcd3464e57"
     }
   ],
   "intents": {
