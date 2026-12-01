@@ -1080,6 +1080,11 @@
       "id": "accepted-release-spec-INTENT",
       "summary": "Refresh INTENT for accepted release inventory reuse",
       "input_digest": "sha256:cd2ce39f20e6ef7b647e5bac894937cca8f30600890c84af1fc1c0abaf5de1b2"
+    },
+    {
+      "id": "accepted-release-spec-OPERATIONS",
+      "summary": "Refresh OPERATIONS for accepted release inventory reuse",
+      "input_digest": "sha256:fca7e584a9099f5eae71fa054925631c9436b5b3b560426b8561b1f05841ef96"
     }
   ],
   "intents": {
