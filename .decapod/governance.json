@@ -1113,6 +1113,11 @@
       "id": "trailer-INTENT.md",
       "summary": "Record INTENT.md for exact one-file checkpoints",
       "input_digest": "sha256:f18507d0786a38757d7c42453e8794846501a9859b19b6a0f4fbd3b97c0715df"
+    },
+    {
+      "id": "trailer-ARCHITECTURE.md",
+      "summary": "Record ARCHITECTURE.md for exact one-file checkpoints",
+      "input_digest": "sha256:5ed53c89c226be50bdf01dca689e5f02eea2be42a64c786b557ee86b5b776299"
     }
   ],
   "intents": {
