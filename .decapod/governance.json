@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:adb6aa6418cdde58e80f87f85c1ff6d2de360eb7ac2e226cb0576f8a53a44116",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
