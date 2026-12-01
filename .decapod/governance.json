@@ -1105,6 +1105,11 @@
       "id": "claim-spec-manifest",
       "summary": "Refresh the living-spec manifest",
       "input_digest": "sha256:f568f507712613cb18813a1423149d3b6bdc90d1845b310b7f20cd5e330d03c8"
+    },
+    {
+      "id": "claim-publication-spec-review",
+      "summary": "Record exact-content publication spec reviews",
+      "input_digest": "sha256:7e9b1de57ff732e1faea51fae2273cc077a8718ed3a66418955334120a6dcb9e"
     }
   ],
   "intents": {
@@ -1145,6 +1150,29 @@
         "Exact checkpoint history and current GitHub Actions publication readiness"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The change constructs the response after existing local arbitration. Task storage, transaction boundaries and the backend dispatch remain the same.",
+          "reviewed_code_fingerprint": "f689cbe878e624108ae0b8b296cd7c2fc38d6cde35e21608f3cb091a4a9827a1",
+          "spec_material_hash": "936e8d1f375bdd6c0fe0a522180451edc201a31472aad82bdedc60f17ccc00b5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The authored contract describes the added conflict fields, complementary-work action and incumbent ownership as exercised by the local CLI and race fixture.",
+          "reviewed_code_fingerprint": "f689cbe878e624108ae0b8b296cd7c2fc38d6cde35e21608f3cb091a4a9827a1",
+          "spec_material_hash": "792f9f63765f34922982e286863b13f8d2f477f9a83b3261dacae2598d08a149"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The denied claim remains non-mutating. Existing dependency, lease and shared-resource authorization decisions are preserved. The race and resource fixtures check those outcomes.",
+          "reviewed_code_fingerprint": "f689cbe878e624108ae0b8b296cd7c2fc38d6cde35e21608f3cb091a4a9827a1",
+          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "2048 publication recovery: deliver local claim-conflict guidance",
@@ -1153,7 +1181,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796107977Z"
+      "updated_at": "1796108686Z"
     },
     "trajectory": {
       "active_boundaries": [
