@@ -1090,6 +1090,11 @@
       "id": "accepted-release-spec-README",
       "summary": "Refresh README for accepted release inventory reuse",
       "input_digest": "sha256:5438698964cbce27e74c4a765ff0467d01cb251bbadf722d838aeb31e872c89f"
+    },
+    {
+      "id": "accepted-release-spec-SECURITY",
+      "summary": "Refresh SECURITY for accepted release inventory reuse",
+      "input_digest": "sha256:bc3fb379acb72d591a648ea8b9135738831bc0f2caa7e386cb59614a5e56308b"
     }
   ],
   "intents": {
