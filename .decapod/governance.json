@@ -1172,6 +1172,11 @@
       "id": "issue-875-grok-spec-review",
       "summary": "Record reviewed Grok native package scope",
       "input_digest": "sha256:1e186b3bd6b0089f95ed78abc921a19dbb8c452100ca4484c82e4586e65e4c7c"
+    },
+    {
+      "id": "issue-875-native-generated-file-scope",
+      "summary": "Include the exact generated projection and journal paths in the plan file count",
+      "input_digest": "sha256:68955d5ec2910efe85451dac6fe2efdc5d4bb356784bd0948eb7e97301c1cf28"
     }
   ],
   "intents": {
@@ -1200,7 +1205,7 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": 8,
+        "file_touch_budget": 14,
         "forbidden_paths": []
       },
       "deferred_questions": [],
@@ -1242,7 +1247,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796168205Z"
+      "updated_at": "1796168275Z"
     },
     "trajectory": {
       "active_boundaries": [
