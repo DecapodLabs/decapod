@@ -1060,6 +1060,11 @@
       "id": "atomic-task-lineage-1",
       "summary": "fix(todo): commit task creation with its federation provenance",
       "input_digest": "sha256:0e57a44a3244118a53e884ea5c4eb23fb3682b09963d7d2a86f213386a48b08c"
+    },
+    {
+      "id": "atomic-task-lineage-2",
+      "summary": "fix(migration): recover missing task commitments from canonical evidence",
+      "input_digest": "sha256:6329cad960b3b0804d3bab31837cba8ee6ff8bfe2ad2f6be29d906a447098bb2"
     }
   ],
   "intents": {
