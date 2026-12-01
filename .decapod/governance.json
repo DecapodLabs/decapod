@@ -1366,6 +1366,11 @@
       "id": "issue-2054-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:4bb77fb98ce7ac2e4ae09fe9548de6118f3f0c60c5bdc61366290fda0b57451c"
+    },
+    {
+      "id": "issue-2054-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:e879f656d5ad5d3cf1af0c17fbabd862b262f9fc6d1bac1bb638a667796beb1d"
     }
   ],
   "intents": {
@@ -1472,22 +1477,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified exact GitHub PR review and independently observed active update rule diagnostics on the combined source",
-          "reviewed_code_fingerprint": "17cfdfa91306654ac19e7801408bd40da5aa4aadbf39d2a0946fb3f600c08b19",
-          "spec_material_hash": "28b42e6340c8c792caeece1279fb9aad66a69ae48f1fa467ed1c7d5c6293a6c5"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "9f70f551eea4581fa28023737c58f333090dfa83d255e7e43f274a0f2cb982be",
+          "spec_material_hash": "e5d05ccdc331ff79f55ac90be67eda6cf0bd2a105f2aa2e8d226ffd6aa5e4186"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified exact GitHub PR review and independently observed active update rule diagnostics on the combined source",
-          "reviewed_code_fingerprint": "17cfdfa91306654ac19e7801408bd40da5aa4aadbf39d2a0946fb3f600c08b19",
-          "spec_material_hash": "e7c3558004710ecf9ace3bea27c36e313248c3c501c3b23e8eeec5d353a5d413"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "9f70f551eea4581fa28023737c58f333090dfa83d255e7e43f274a0f2cb982be",
+          "spec_material_hash": "efdf3487fd5614eca647cad7e50c75344a852ffa504b3221aeb0936c0c26ac24"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The extra observation uses a bounded read-only GitHub query and grants no write or approval authority",
-          "reviewed_code_fingerprint": "17cfdfa91306654ac19e7801408bd40da5aa4aadbf39d2a0946fb3f600c08b19",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "9f70f551eea4581fa28023737c58f333090dfa83d255e7e43f274a0f2cb982be",
           "spec_material_hash": "6b5dfc23e66064329b3f7d9feb5f7a37a71e1d8dbb69e5bd8bf9c9277228d599"
         }
       ],
@@ -1499,7 +1504,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796149153Z"
+      "updated_at": "1796159412Z"
     },
     "trajectory": {
       "active_boundaries": [
