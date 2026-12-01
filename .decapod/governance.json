@@ -1313,6 +1313,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTENT.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-INTERFACES.md",
+      "summary": "Attest INTERFACES.md for the GitHub update dependency",
+      "input_digest": "sha256:3b8a8a44333bd6b1efb13d0c9c3ebdf7f0503463be119832edf4a477f708b578",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
