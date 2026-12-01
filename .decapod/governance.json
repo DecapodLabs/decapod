@@ -1047,9 +1047,9 @@
   },
   "claims": {
     "local-context-effective-bound": {
-      "statement": "Local advisory context expires no later than the next relevant in-scope effective boundary for a typed decision.",
-      "falsifier": "The packet is valid past an in-scope pending decision start or discloses an out-of-scope decision or its timing.",
-      "status": "open",
+      "statement": "Local advisory context refreshes by the next in-scope effective boundary while preserving existing expiry and advisory authority.",
+      "falsifier": "The packet can be valid past an applicable pending decision start, or an out-of-scope decision affects its data or deadline.",
+      "status": "supported",
       "proof_refs": [
         "tests/unit/plugins/knowledge_tests.rs"
       ]
@@ -1166,6 +1166,14 @@
       "input_digest": "sha256:cf576c7896000d97ac2925d9025878ee03dac3f6a2693c5103145aaceab97be6",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
+    },
+    {
+      "id": "2051-context-deadline-proof",
+      "summary": "Record verification of scoped effective decision deadlines",
+      "input_digest": "sha256:5e135cc03033e55c809604c1fd10d49998c98e481aa3f09f878a4b901c249998",
+      "proof_refs": [
+        "tests/unit/plugins/knowledge_tests.rs"
       ]
     }
   ],
@@ -1408,9 +1416,19 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9dd62df7fcc30d2ce778ea1737a4a54fcb1e2bf23f6bb36df6f718c75e7de496",
-      "checks": [],
-      "current_phase": "execution",
+      "artifact_hash": "sha256:ed94ed16a9755de3efa51918ae7877391fae8479f0eede62657b6fb8f84ffa0e",
+      "checks": [
+        {
+          "name": "existing-typed-conflict",
+          "status": "passed"
+        },
+        {
+          "name": "local-temporal-window",
+          "status": "passed"
+        }
+      ],
+      "completion_claim": "Local advisory validity takes the next in-scope effective boundary or TTL. The test excludes an unrelated earlier boundary, checks UTC-offset parsing and preserves conflict and advisory authority. Historical decision selection outside this scoped deadline remains open.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1431,10 +1449,17 @@
             "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S6CHKREJY93QDK6Z302192": {
@@ -1458,6 +1483,24 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/unit/plugins/knowledge_tests.rs"
+                ],
+                "proof_refs": [
+                  "local-temporal-window",
+                  "existing-typed-conflict"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/unit/plugins/knowledge_tests.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1466,7 +1509,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
+        "https://github.com/DecapodLabs/decapod/issues/2051",
+        "tests/unit/plugins/knowledge_tests.rs"
       ],
       "inspected_files": [
         "src/decapod/plugins/knowledge.rs",
@@ -1476,7 +1520,8 @@
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
-        "deterministic-local-regression"
+        "deterministic-local-regression",
+        "independently-released-controller"
       ],
       "repo_scope": [
         ".decapod/",
