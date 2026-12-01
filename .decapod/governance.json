@@ -1079,6 +1079,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2065"
       ]
+    },
+    {
+      "id": "historical-completion-INTENT",
+      "summary": "Record INTENT for historical completion",
+      "input_digest": "sha256:f875c0e516779daddf76d11b9c42dda91287b7c63383efca8bb36d4ee6a8da44"
     }
   ],
   "intents": {
@@ -1283,6 +1288,29 @@
         "A previously validated same-generation owner can consume accepted exact-commit evidence after time-only lease expiry. Ordinary mutation by the expired owner, a different owner, and a later generation are denied."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the canonical historical binding and the task grant boundary.",
+          "reviewed_code_fingerprint": "1530a31f91223900d1ac69ca8d1c13a26e61d1c8becccb2b6c6d08bc74e22da9",
+          "spec_material_hash": "377ea63bf62472d74750ab214dd9e7c6de6e9f0391e5174f326c3baf90718048"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents supported exact-commit completion after time-only expiry.",
+          "reviewed_code_fingerprint": "1530a31f91223900d1ac69ca8d1c13a26e61d1c8becccb2b6c6d08bc74e22da9",
+          "spec_material_hash": "05d9c078659b0d8482226f908d4e213d588a17eb40719f5a068e86e5cf457513"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documents continued actor, lease generation, policy, and proof checks on the historical completion path.",
+          "reviewed_code_fingerprint": "1530a31f91223900d1ac69ca8d1c13a26e61d1c8becccb2b6c6d08bc74e22da9",
+          "spec_material_hash": "7fd86ec6a77bc36ea1dbd13481f3874119508cdbeaf6950d018163b422f07fe4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve historical TODO completion after time-only lease expiry",
@@ -1291,7 +1319,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796122975Z"
+      "updated_at": "1796123303Z"
     },
     "trajectory": {
       "active_boundaries": [
