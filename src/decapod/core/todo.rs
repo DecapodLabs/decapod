@@ -3934,7 +3934,7 @@ pub(crate) fn add_task_local(
                 &task_id,
                 title,
                 description,
-                &priority,
+                priority,
                 &effective_tags,
             )?;
 
