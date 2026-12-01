@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-3",
+      "summary": "Describe the normalized workspace inventory",
+      "input_digest": "sha256:3e487eb345526d5f1391888571e19b78dd459044476f459d06e2cf54bff101cb",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {

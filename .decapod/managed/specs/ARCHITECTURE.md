@@ -2219,6 +2219,14 @@ inventory, historical validation reader, and optional GitHub readback.
 It projects local operation eligibility and proof applicability from those
 owners without introducing another admission authority.
 
+## Workspace prune inventory (#2034)
+
+`core::workspace::prune_workspaces_report_with_process_dir` indexes Git's
+worktree snapshot by normalized path and derives the active task references
+once before scanning the managed directories. The first Git record wins for
+a normalized alias. The lookup feeds the existing process, claim, ownership,
+branch, and cleanup checks.
+
 ## Selected work and actual behavior
 
 The selected-work model in `core/intent_reconcile/selected.rs` reads explicit accepted Git roots and reconciles them to existing task obligations. Root mapping, the bounded equality and inequality consistency check, and actual required application checks give separate results. Independent checks cover missing audit behavior and incompatibility in a combined source tree. Unrelated backlog remains outside the selected work.
