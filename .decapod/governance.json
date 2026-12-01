@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-mcp-negotiation-5",
+      "summary": "Record the MCP version negotiation intent",
+      "input_digest": "sha256:ef70cf607f7d9411c4c60a2fb6bacc29bfaed96429b6fc228de10a172844c031",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
