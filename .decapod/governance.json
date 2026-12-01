@@ -1103,6 +1103,14 @@
       "proof_refs": [
         ".decapod/managed/.manifest.json"
       ]
+    },
+    {
+      "id": "2053-projection-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for intent decision handoff",
+      "input_digest": "sha256:0ad0dcf99c3a6715478dd76072314851f704104cda52ebc9891b658815aaf51c",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
