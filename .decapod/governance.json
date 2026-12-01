@@ -1061,6 +1061,11 @@
       "id": "issue-2089-validation-spec",
       "summary": "Record the SDK adoption as historical validation evidence",
       "input_digest": "sha256:650acbb158189133c3eaa073799ce46ac09e7033962478f4183344dcd3464e57"
+    },
+    {
+      "id": "issue-2089-guide-manifest",
+      "summary": "Attest the living validation record for the published consumer guide",
+      "input_digest": "sha256:59607ed0d309335d48837c65fb48735626e29a0b9e9b92c4fb5bfe31b3dfec9f"
     }
   ],
   "intents": {
