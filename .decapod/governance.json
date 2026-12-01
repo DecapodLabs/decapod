@@ -1090,6 +1090,11 @@
       "id": "github-matrix-SEMANTICS",
       "summary": "Record SEMANTICS for selective GitHub proof",
       "input_digest": "sha256:eaa4a4b18bb34b6cca9b2397bed254fa6f9fc26919c06800bb872fd1ea87338e"
+    },
+    {
+      "id": "github-matrix-VALIDATION",
+      "summary": "Record VALIDATION for selective GitHub proof",
+      "input_digest": "sha256:ce7856f02a491b27e6e3e7023a4381f850eaf3cf2b9bd83390f9e6f2eb915986"
     }
   ],
   "intents": {
