@@ -1,3 +1,10 @@
+## Selective GitHub Actions job names (#2063)
+
+The proof controller expects the reviewed GitHub job name even when the matrix
+contains inapplicable rows. The sole required `core-1` row in a three-row catalog
+matches `Tests (core 1/3)`. A missing or ambiguous required job reports the exact
+expected name in `SOURCE_EXECUTION_CUSTODY_BLOCKED`.
+
 ## Local exclusive TODO claim recovery (#2048)
 
 A denied exclusive `decapod todo claim` against an already owned local task returns
@@ -2866,7 +2873,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f92a12956f4f302b8f0f10e564e52adb11080cb8175967e6b682a7031b25c55a`
+- Repository signal fingerprint: `84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

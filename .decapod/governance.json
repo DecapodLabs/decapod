@@ -1065,6 +1065,11 @@
       "id": "github-matrix-ARCHITECTURE",
       "summary": "Record ARCHITECTURE for selective GitHub proof",
       "input_digest": "sha256:a80f68985f0ce01a6b08697c2046fc093f3122a9995b01227aa9ad57d0c63876"
+    },
+    {
+      "id": "github-matrix-INTERFACES",
+      "summary": "Record INTERFACES for selective GitHub proof",
+      "input_digest": "sha256:1d30f9eef808b9f0bd17e320e5683032aaffc6a4053a6cc6fb18f0f935536895"
     }
   ],
   "intents": {
