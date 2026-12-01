@@ -1145,6 +1145,11 @@
       "id": "combined-history-INTENT",
       "summary": "Record INTENT for combined proof and completion fixes",
       "input_digest": "sha256:91f69cfe4d782e0311aa2f1fb1de770dea46a3ad4d78803545ff61f9f8c1e541"
+    },
+    {
+      "id": "combined-history-ARCHITECTURE",
+      "summary": "Record ARCHITECTURE for combined proof and completion fixes",
+      "input_digest": "sha256:05bad5d439d2a3a6aaa4be7da155c6b38579a6fbad4ebaa1375ea13dcf97fc68"
     }
   ],
   "intents": {
