@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ]
+    },
+    {
+      "id": "single-file-guards",
+      "summary": "Cover one-file checkpoints and reject stale or forged metadata",
+      "input_digest": "sha256:5d429eec7421326bc9487fd36137b5b44408b66050124f6f5ad13a46d7781d48",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2057"
+      ]
     }
   ],
   "intents": {

@@ -223,6 +223,92 @@ fn per_commit_checkpoints_bind_material_and_keep_prior_records() {
 }
 
 #[test]
+fn single_file_trailer_binds_exact_history_and_rejects_stale_or_forged_checkpoints() {
+    let temp = repo();
+    let root = temp.path();
+    let base = git(root, &["rev-parse", "HEAD"]).unwrap();
+    begin_pr(root, "one-file", "master").unwrap();
+    checkpoint(root, "seed", "Seed the canonical workstream", vec![]).unwrap();
+    git(root, &["add", GOVERNANCE_PATH]).unwrap();
+    commit(root, "seed");
+    let parent = git(root, &["rev-parse", "HEAD"]).unwrap();
+
+    fs::write(root.join("source.rs"), "fn updated() {}\n").unwrap();
+    git(root, &["add", "source.rs"]).unwrap();
+    let subject = "Edit one source file";
+    let trailer = checkpoint_trailer(root, "one", subject, vec![]).unwrap();
+    let one_file_tree = git(root, &["write-tree"]).unwrap();
+    let commit_with = |tree: &str, actual_parent: &str, message: &str, footer: &str| {
+        git(
+            root,
+            &[
+                "-c",
+                "user.name=Governance Tests",
+                "-c",
+                "user.email=test@example.invalid",
+                "commit-tree",
+                tree,
+                "-p",
+                actual_parent,
+                "-m",
+                message,
+                "-m",
+                footer,
+            ],
+        )
+        .unwrap()
+    };
+    let accepted = commit_with(&one_file_tree, &parent, subject, &trailer);
+    verify_pr_checkpoints(root, &base, &accepted).unwrap();
+    let unchanged_journal = git(root, &["diff", "--name-only", &parent, &accepted]).unwrap();
+    assert_eq!(unchanged_journal, "source.rs");
+
+    let wrong_subject = commit_with(&one_file_tree, &parent, "Rewritten subject", &trailer);
+    let wrong_parent = commit_with(&one_file_tree, &base, subject, &trailer);
+    let mut forged: Value = serde_json::from_str(trailer.split_once(": ").unwrap().1).unwrap();
+    forged["checkpoint"]["input_digest"] = json!(format!("sha256:{}", "0".repeat(64)));
+    let wrong_digest = commit_with(
+        &one_file_tree,
+        &parent,
+        subject,
+        &format!("Decapod-Checkpoint: {forged}"),
+    );
+
+    fs::write(root.join("extra.rs"), "fn extra() {}\n").unwrap();
+    git(root, &["add", "extra.rs"]).unwrap();
+    assert!(checkpoint_trailer(root, "two", "Edit two files", vec![]).is_err());
+    let two_file_tree = git(root, &["write-tree"]).unwrap();
+    let document = load(root).unwrap().unwrap();
+    forged["checkpoint"]["input_digest"] = json!(material_digest(root, &document, None).unwrap());
+    let extra_file = commit_with(
+        &two_file_tree,
+        &parent,
+        subject,
+        &format!("Decapod-Checkpoint: {forged}"),
+    );
+    let duplicate = commit_with(
+        &one_file_tree,
+        &parent,
+        subject,
+        &format!("{trailer}\n{trailer}"),
+    );
+    for bad in [
+        wrong_subject,
+        wrong_parent,
+        wrong_digest,
+        extra_file,
+        duplicate,
+    ] {
+        let report = inspect_checkpoint_history(root, &base, &bad, None).unwrap();
+        assert!(!report.history_proven);
+        assert_eq!(
+            report.findings.last().unwrap().code,
+            "GOVERNANCE_HISTORY_INVALID"
+        );
+    }
+}
+
+#[test]
 fn checkpoint_identical_retry_preserves_bytes_before_and_after_commit() {
     let root = repo();
     let base = git(root.path(), &["rev-parse", "HEAD"]).unwrap();
