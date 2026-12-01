@@ -1420,6 +1420,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-integrate-2061",
+      "summary": "Preserve exact next-hop admission alongside accepted provider diagnostics",
+      "input_digest": "sha256:987bbec019d77fd00129f20150a6fbcb808a19f5783922690b066bdc10c76903",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2061"
+      ]
     }
   ],
   "intents": {
