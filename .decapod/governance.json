@@ -1240,6 +1240,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2054"
       ]
+    },
+    {
+      "id": "2054-integrate-2061",
+      "summary": "Preserve exact GitHub review diagnostics with accepted provider reporting",
+      "input_digest": "sha256:0694b0f1b8393949f6c6ae8dae26eccb68307642ab07671c9d776bc05705e886",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2061"
+      ]
     }
   ],
   "intents": {
