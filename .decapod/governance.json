@@ -1191,6 +1191,14 @@
       "proof_refs": [
         "tests/docs_sync_checkpoint_boundary.rs"
       ]
+    },
+    {
+      "id": "2073-review-docs-source-inventory",
+      "summary": "Bind the candidate profile to the inspected docs workflow and helper bytes",
+      "input_digest": "sha256:4023f7ef1860372e54b666b3775920973aa0e668de7ffb744b7b52af2ad991b3",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
@@ -1433,7 +1441,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ddaaee0dc9945ea282630f7079298852cadae85d2b4b052dfa60c75abf384820",
+      "artifact_hash": "sha256:16832285461383964493e4d4e2d19f52d633222eb543d4d740ad9d8ec8393616",
       "checks": [
         {
           "name": "bash-parse",
@@ -1441,6 +1449,14 @@
         },
         {
           "name": "real-cli-dry-run-diverged-branch",
+          "status": "passed"
+        },
+        {
+          "name": "reviewed-profile-before-digest",
+          "status": "failed"
+        },
+        {
+          "name": "scheduled-docs-lifecycle",
           "status": "passed"
         },
         {
@@ -1477,10 +1493,17 @@
             "intent_id": "intent:change_01M8S3Z11BAKCSRWEZQEEA4164",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8S3Z19YQ1ESER7Q4A13HKAG",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8S3Z11BAKCSRWEZQEEA4164",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S3Z19YQ1ESER7Q4A13HKAG": {
@@ -1527,6 +1550,26 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "tests/docs_sync_checkpoint_boundary.rs",
+                  "https://github.com/DecapodLabs/decapod/issues/2075"
+                ],
+                "proof_refs": [
+                  "scheduled-docs-lifecycle",
+                  "reviewed-profile-before-digest"
+                ],
+                "scope": [
+                  ".decapod/",
+                  ".github/workflows/docs_autosync.yml",
+                  "assets/tools/docs_autosync_governed.sh",
+                  "tests/docs_sync_checkpoint_boundary.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1537,6 +1580,7 @@
       "evidence": [
         "https://github.com/DecapodLabs/decapod/actions/runs/46226957629",
         "https://github.com/DecapodLabs/decapod/actions/runs/46657217189",
+        "https://github.com/DecapodLabs/decapod/issues/2075",
         "tests/docs_sync_checkpoint_boundary.rs"
       ],
       "inspected_files": [
