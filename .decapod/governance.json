@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-3",
+      "summary": "Exercise GitHub snapshot deadline recovery and refusal",
+      "input_digest": "sha256:b8a7a9fdea2a3e26aae746f49cd873a4a4f77d71b01bdf714b175f87ed6b0851",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
