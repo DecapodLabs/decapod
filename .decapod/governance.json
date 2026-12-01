@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for Local context deadlines",
+      "input_digest": "sha256:1b8b821c28bda13f701d3b45c8124cbdb01bfe21b61f1ac36e2f89989e6e9a71",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
