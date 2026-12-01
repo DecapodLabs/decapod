@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for Local context deadlines",
+      "input_digest": "sha256:35557b6af5e3570181345b1c7a140a13afa56b425909694e315df9794220daa7",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
