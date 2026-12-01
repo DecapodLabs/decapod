@@ -1105,6 +1105,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-11",
       "summary": "Attest .manifest.json for Local knowledge filtering",
       "input_digest": "sha256:64cad956dd2eae58018c97357607f66a10f0f620061b175d338642021a645f25"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-review",
+      "summary": "Record the measured Local retrieval and reviewed advisories",
+      "input_digest": "sha256:8dfc235490768a226050a168974bfb7e2b391c70c85f603a28cb496a2ac3d6bd"
     }
   ],
   "intents": {
@@ -1144,6 +1149,29 @@
         "Protected public context.resolve RPC corpus; unit negative and omitted query controls"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing Local scope and evidence resolver remains the only Local execution path.",
+          "reviewed_code_fingerprint": "c1d7d23ad81f64187d7b13a4a6c8189d627f07ccbb2722dc0b4dfa74f4c59d4f",
+          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The explicit no-term Local response and omitted-query behavior are documented and tested.",
+          "reviewed_code_fingerprint": "c1d7d23ad81f64187d7b13a4a6c8189d627f07ccbb2722dc0b4dfa74f4c59d4f",
+          "spec_material_hash": "1ed22a1a0cd5e0d75624560e132c18ee88a15be3eb7cc82e065020d7c68b9137"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The change narrows advisory result selection while preserving source and authority checks and the mandatory response context.",
+          "reviewed_code_fingerprint": "c1d7d23ad81f64187d7b13a4a6c8189d627f07ccbb2722dc0b4dfa74f4c59d4f",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep explicit empty evidence queries selective",
@@ -1152,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796150208Z"
+      "updated_at": "1796151553Z"
     },
     "trajectory": {
       "active_boundaries": [
