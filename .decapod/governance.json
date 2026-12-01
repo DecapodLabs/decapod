@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-projected-INTENT.md",
+      "summary": "Attest INTENT.md for scheduled docs recovery",
+      "input_digest": "sha256:5670b3d5718188dcbf7ea68e28ebaf6300a400abc1a2d46e8c89fdafd276e559",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
