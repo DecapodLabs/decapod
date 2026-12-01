@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-5",
+      "summary": "Refresh the generated .manifest.json projection",
+      "input_digest": "sha256:1edefe64f2dfc33ee5655e6cd9c49f63f08177de0f9eb64b37714e01af3d9163",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
