@@ -1234,6 +1234,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-OPERATIONS.md",
+      "summary": "Attest OPERATIONS.md for the reviewed docs workflow digest",
+      "input_digest": "sha256:eaebe0f4f5db85e67697de23f4147f9aaee4dace4355afe13d1fd3d931c3fe1f",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
