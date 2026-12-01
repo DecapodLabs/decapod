@@ -1059,6 +1059,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2080"
       ]
+    },
+    {
+      "id": "2080-inventory",
+      "summary": "Bind source inventory to the verified Constitution readback",
+      "input_digest": "sha256:d1ebfd86b09c3f036fc90dd1ba1dee74ebe1a5d6aae2c1abf814132333b5e7a6",
+      "proof_refs": [
+        ".decapod/config.toml"
+      ]
     }
   ],
   "intents": {
