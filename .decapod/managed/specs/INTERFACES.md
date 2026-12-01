@@ -2816,8 +2816,13 @@ to the live publisher for exact validation and readback.
 `workspace diagnose --pr <N> --json` can expose
 `target_pr.review_observation` for a current, matching open PR. Its
 `review_required` status produces the `INDEPENDENT_PR_REVIEW_REQUIRED`
-blocker after the required checks pass. Offline, pending or stale observations
-remain unavailable. The publisher and forge continue to check live authority.
+blocker after the required checks pass. For the same observed PR,
+`target_pr.ref_update_observation` reports `restricted`,
+`no_update_rule_observed`, or `unavailable`, with applicable ruleset IDs.
+The branch-rule observation can run while checks are pending. Offline or stale
+observations remain unavailable. An observed rule produces
+`PROTECTED_REF_UPDATE_RESTRICTION_OBSERVED`. The publisher and forge continue
+to check live authority.
 
 ## Readiness and evidence scope
 

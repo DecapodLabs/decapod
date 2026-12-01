@@ -1281,6 +1281,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-spec-INTERFACES",
+      "summary": "Specify INTERFACES.md for the GitHub update dependency",
+      "input_digest": "sha256:0b077089fc3bb9ed29108e606f886570fdb2b244b989907610903e6e99cf9687",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md"
+      ]
     }
   ],
   "intents": {
