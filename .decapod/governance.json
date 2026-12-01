@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-projected-.manifest.json",
+      "summary": "Attest .manifest.json for managed branch task binding",
+      "input_digest": "sha256:d4cdaf8348166f67e728a1aefb34e5f6b27a21730d204e769602cba3e63b8fac",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
