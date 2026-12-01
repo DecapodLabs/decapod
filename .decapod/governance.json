@@ -1113,6 +1113,14 @@
       "id": "issue-2045-spec-review",
       "summary": "Record the Local knowledge acceptance spec review",
       "input_digest": "sha256:955b50085dfaa3d27321a5831b99fa90f2bb9643e1588174e6dce9ed8e37de6f"
+    },
+    {
+      "id": "issue-2045-validation-spec",
+      "summary": "Describe the measured Local correction and repository isolation cases",
+      "input_digest": "sha256:be52ca4af274e62ed9b4e3798de0bfffc78b3464629b423327a8a29cd6bc8236",
+      "proof_refs": [
+        "tests/agent_rpc_suite.rs"
+      ]
     }
   ],
   "intents": {
