@@ -8772,23 +8772,30 @@ fn run_validate_command(
             ));
         }
     }
-    let enabled = candidate_cfg.proof.uses_remote_preflight();
+    let proof = &candidate_cfg.proof;
     scope.dispatch(
-        enabled,
+        proof.uses_remote_preflight(),
         validate_cli,
         |cli| {
             run_validate_command_local(cli, governance_root, workspace_root, project_store, scope)
         },
-        |cli| run_validate_command_remote(cli, workspace_root, scope),
+        |cli| {
+            let provider = if proof.validation_github_actions_preflights {
+                "GitHub Actions"
+            } else {
+                "Buildkite"
+            };
+            run_validate_command_remote(cli, workspace_root, scope, provider)
+        },
     )
 }
 
-/// Buildkite owns the actual source project-check instances. This route performs
-/// no local project suite, healing, temporary store creation or receipt writing.
+/// The selected provider runs the source project checks.
 fn run_validate_command_remote(
     cli: ValidateCli,
     workspace_root: &Path,
     scope: ValidationScope,
+    provider: &str,
 ) -> Result<(), error::DecapodError> {
     let invocation = ReadinessInvocation {
         snapshot_prepare: cli.snapshot_prepare,
@@ -8819,10 +8826,12 @@ fn run_validate_command_remote(
             .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
         );
     } else {
-        println!("Validation backend: Buildkite; local project checks are provider-owned.");
+        println!(
+            "Configured validation backend: {provider}. The provider runs the project checks."
+        );
         println!("{}", readiness.agent_guidance.execution);
         if readiness.ready {
-            println!("Complete current-candidate Buildkite proof passed.");
+            println!("Complete current-candidate {provider} proof passed.");
             println!("{}", readiness.agent_guidance.instruction);
             if let Some(cleanup) = &tmp_cleanup_guidance {
                 println!("{cleanup}");

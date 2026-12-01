@@ -1213,6 +1213,14 @@
       "id": "integrate-2066",
       "summary": "Reconcile the accepted shard and historical completion fixes",
       "input_digest": "sha256:e2731d44486be70f1787d5ac035bcfc87e936ae9528e308a83b570172b5f6dd9"
+    },
+    {
+      "id": "2057-integrate-2061",
+      "summary": "Integrate the accepted provider diagnostic into exact one-file checkpoint support",
+      "input_digest": "sha256:49c5d4014797e5546e5175ab9d19752ea941829a2c1c2d5caa85464a8b51e1db",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2061"
+      ]
     }
   ],
   "intents": {

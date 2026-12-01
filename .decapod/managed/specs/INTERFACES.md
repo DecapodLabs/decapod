@@ -1,3 +1,10 @@
+## Remote validation provider text (#2058)
+
+The text output of `decapod validate` names the configured remote preflight
+provider, GitHub Actions or Buildkite. A passing proof message identifies the
+provider only after the accepted readiness policy and execution evidence pass.
+An early refusal still reports its blocker and exits unsuccessfully.
+
 ## One-file checkpoint command (#2057)
 
 `decapod govern artifacts checkpoint --trailer` prints a `Decapod-Checkpoint`
@@ -2887,7 +2894,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a5575a69c6ae0603a0a25d9a565cda014c7d15862ef6c7f4f1f52366430e9b60`
+- Repository signal fingerprint: `531fa06a2b8a7a8d426ee73293bc1c6138d0719ac413bdd9d93f3a16790049a0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
