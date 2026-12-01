@@ -1396,6 +1396,14 @@
       "proof_refs": [
         ".decapod/managed/specs/README.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-projection-SECURITY.md",
+      "summary": "Attest SECURITY.md for the reviewed workflow transitions",
+      "input_digest": "sha256:6112168bab7c67b6cfee1712409fd4c2a1ee19702c0f4c442780cf4e29111df7",
+      "proof_refs": [
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
