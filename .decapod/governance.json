@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ]
+    },
+    {
+      "id": "single-file-command",
+      "summary": "Route checkpoint trailer requests through the governed CLI",
+      "input_digest": "sha256:0e3a3a1abe8134829cf469f40ef027276d5c0a08c22ed46e9766d2cebe8d0013",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2057"
+      ]
     }
   ],
   "intents": {

@@ -10802,18 +10802,31 @@ fn run_govern_command(
                 id,
                 summary,
                 proof_refs,
+                trailer,
             } => {
-                let document = core::governance_document::checkpoint(
-                    workspace_root,
-                    &id,
-                    &summary,
-                    proof_refs,
-                )?;
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&document)
-                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
+                if trailer {
+                    println!(
+                        "{}",
+                        core::governance_document::checkpoint_trailer(
+                            workspace_root,
+                            &id,
+                            &summary,
+                            proof_refs,
+                        )?
+                    );
+                } else {
+                    let document = core::governance_document::checkpoint(
+                        workspace_root,
+                        &id,
+                        &summary,
+                        proof_refs,
+                    )?;
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&document)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                }
             }
             ArtifactsCommand::Claim {
                 id,
