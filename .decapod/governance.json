@@ -1065,6 +1065,11 @@
       "id": "code_01m8sggnc9beg36g-scope-authored-3",
       "summary": "Exercise linked checkout session expiry and replacement",
       "input_digest": "sha256:3c943bb3566eadcb29327382adac0885e3fc0d4cdb6e6387e457b35eb105a619"
+    },
+    {
+      "id": "code_01m8sggnc9beg36g-scope-authored-4",
+      "summary": "Document Local session cleanup custody",
+      "input_digest": "sha256:65773979060dc18078dd04f4baf305de6f04d03a0c9161fe71573f0f758f9a9e"
     }
   ],
   "intents": {
