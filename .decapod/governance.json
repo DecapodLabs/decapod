@@ -1148,6 +1148,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for verified draft feedback",
+      "input_digest": "sha256:fd10bf5710789d09eafd730fb7951bfcbf83da33914eb14a25eaf9b05dbeac7b",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
