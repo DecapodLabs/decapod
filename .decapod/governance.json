@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
+    "accepted_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -503,6 +503,11 @@
           "tests/init_config_behavior.rs"
         ],
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
+        "status": "open"
+      },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
         "status": "open"
       },
       "claim:reviewed-importer-01027": {
@@ -1036,226 +1041,49 @@
     }
   },
   "change": {
-    "id": "change_01M8RJW1FCN19RVSKRYVJ8KAKF",
-    "base_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
+    "id": "change_01M8S4SH3RJXZMTGKF6VK2FC0P",
+    "base_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
     "target_base": "origin/master"
   },
   "claims": {
-    "historical-completion-lease": {
-      "statement": "Only exact historical completion uses recorded custody after time-only expiry and current policy and transactional proof checks still apply.",
-      "falsifier": "Ordinary completion can use an expired lease or current policy denials are ignored.",
+    "scheduled-docs-drift-orphan-recovery": {
+      "statement": "Read-only scheduled docs generation measures the current accepted base and reports a matching open PR or an actionable patch without modifying the remote sync branch",
+      "falsifier": "A stale branch blocks generation, a report uses an unmatched PR base or head, the patch cannot apply to the reported base, or the report-only invocation changes the remote tip",
       "status": "supported",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2065"
+        "The actual autosync lifecycle fixture passed stale no-drift, stale generated patch, current matching PR, stale PR base and ordinary checkpoint cases. Boundary suite 13 passed and one existing raw-byte filename fixture failed on this filesystem, including outside sandbox. Log sha256:04283b529d4003e260177388830aa25223255ae1ccb18a6b0fb2d5459a0ffab1."
       ]
-    },
-    "reviewed-github-shard-names": {
-      "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
-      "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
-      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "source-import-shards",
-      "summary": "Resolve required GitHub job names from the full reviewed matrix",
-      "input_digest": "sha256:6f4b9a955752b84f26c250c4e4a806200c373069bc2d1eeb77aa4ddd73b491ae",
+      "id": "scheduled-docs-recovery-2073",
+      "summary": "Measure scheduled docs drift with a read-only governed recovery report",
+      "input_digest": "sha256:4169c91058f93b10bd90acc06b73d70afe694ded9c42ebe6e3efbb55be2c9711",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2063"
+        "The actual autosync lifecycle fixture passed stale no-drift, stale generated patch, current matching PR, stale PR base and ordinary checkpoint cases. Boundary suite 13 passed and one existing raw-byte filename fixture failed on this filesystem, including outside sandbox. Log sha256:04283b529d4003e260177388830aa25223255ae1ccb18a6b0fb2d5459a0ffab1."
       ]
-    },
-    {
-      "id": "github-matrix-INTENT",
-      "summary": "Record INTENT for selective GitHub proof",
-      "input_digest": "sha256:f0af2fe2258890a3f58fa6dc108603958137d9abe1c191224b86fade6b6776ef"
-    },
-    {
-      "id": "github-matrix-ARCHITECTURE",
-      "summary": "Record ARCHITECTURE for selective GitHub proof",
-      "input_digest": "sha256:a80f68985f0ce01a6b08697c2046fc093f3122a9995b01227aa9ad57d0c63876"
-    },
-    {
-      "id": "github-matrix-INTERFACES",
-      "summary": "Record INTERFACES for selective GitHub proof",
-      "input_digest": "sha256:1d30f9eef808b9f0bd17e320e5683032aaffc6a4053a6cc6fb18f0f935536895"
-    },
-    {
-      "id": "github-matrix-OPERATIONS",
-      "summary": "Record OPERATIONS for selective GitHub proof",
-      "input_digest": "sha256:46602d9d434ca405a5da8900881a75263d22aa4d9559e7ef97b5f0c9567551b2"
-    },
-    {
-      "id": "github-matrix-README",
-      "summary": "Record README for selective GitHub proof",
-      "input_digest": "sha256:5f145c3f30d0a4895eb906d7f6fb9a7bc9467788e518e017255e9c3ad7a903eb"
-    },
-    {
-      "id": "github-matrix-SECURITY",
-      "summary": "Record SECURITY for selective GitHub proof",
-      "input_digest": "sha256:72b31ce26baad6d2861f2110e1a9d88b7b731a90ab9f4324a056f4cb239356e5"
-    },
-    {
-      "id": "github-matrix-SEMANTICS",
-      "summary": "Record SEMANTICS for selective GitHub proof",
-      "input_digest": "sha256:eaa4a4b18bb34b6cca9b2397bed254fa6f9fc26919c06800bb872fd1ea87338e"
-    },
-    {
-      "id": "github-matrix-VALIDATION",
-      "summary": "Record VALIDATION for selective GitHub proof",
-      "input_digest": "sha256:ce7856f02a491b27e6e3e7023a4381f850eaf3cf2b9bd83390f9e6f2eb915986"
-    },
-    {
-      "id": "github-matrix-spec-manifest",
-      "summary": "Record the reviewed selective readiness spec manifest",
-      "input_digest": "sha256:26be66ec5680638e2f874545d2493e465fd77a8f8b7f71f53525303f64a39ef7"
-    },
-    {
-      "id": "history-grant",
-      "summary": "Evaluate historical completion against recorded task custody",
-      "input_digest": "sha256:99446c65216396e871a3061df3768131314558ec3dc84bf3ece23abf35c6e23c",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2065"
-      ]
-    },
-    {
-      "id": "history-proof",
-      "summary": "Enforce the current grant on verified historical completion",
-      "input_digest": "sha256:0b3564e9ca1929db9749f7055eaf4ede8715a89f6b8189880ff50a6c608ed4ad",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2065"
-      ]
-    },
-    {
-      "id": "history-cli",
-      "summary": "Route exact commit completion through historical grant checks",
-      "input_digest": "sha256:9769499318f7b876d8fdbe4c674a237c279d7e983995d05bf81e15f7aecab9a3",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2065"
-      ]
-    },
-    {
-      "id": "history-regression",
-      "summary": "Cover recorded custody and denied historical task grants",
-      "input_digest": "sha256:657d9b52e05b54f8a042047ce962471677b9f3f8886936926a52b8cfe558fc73",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2065"
-      ]
-    },
-    {
-      "id": "combined-history-INTENT",
-      "summary": "Record INTENT for combined proof and completion fixes",
-      "input_digest": "sha256:91f69cfe4d782e0311aa2f1fb1de770dea46a3ad4d78803545ff61f9f8c1e541"
-    },
-    {
-      "id": "combined-history-ARCHITECTURE",
-      "summary": "Record ARCHITECTURE for combined proof and completion fixes",
-      "input_digest": "sha256:05bad5d439d2a3a6aaa4be7da155c6b38579a6fbad4ebaa1375ea13dcf97fc68"
-    },
-    {
-      "id": "combined-history-INTERFACES",
-      "summary": "Record INTERFACES for combined proof and completion fixes",
-      "input_digest": "sha256:533386805ee096291b5181a00260fc39cf962f3fd554e7e70a9670fde0af6b01"
-    },
-    {
-      "id": "combined-history-SECURITY",
-      "summary": "Record SECURITY for combined proof and completion fixes",
-      "input_digest": "sha256:61af6e5c5c502997e6134f69ff2337c9388f2384912058051b927ff0ebed34f3"
-    },
-    {
-      "id": "combined-history-OPERATIONS",
-      "summary": "Record OPERATIONS for combined proof and completion fixes",
-      "input_digest": "sha256:5eb3e5684c56e2b9682ef7dfdf4083c8925509abe6044dc688e9a99fc60409c6"
-    },
-    {
-      "id": "combined-history-README",
-      "summary": "Record README for combined proof and completion fixes",
-      "input_digest": "sha256:918fb18666858c381cba0937f0d4eab5696dc4c6b28f7621700c6c7f8095652c"
-    },
-    {
-      "id": "combined-history-SEMANTICS",
-      "summary": "Record SEMANTICS for combined proof and completion fixes",
-      "input_digest": "sha256:5cadba2ce66ccc9da9f5cbdefb89ae25a72f772a2ff5d492c8077f298182bb1c"
-    },
-    {
-      "id": "combined-history-VALIDATION",
-      "summary": "Record VALIDATION for combined proof and completion fixes",
-      "input_digest": "sha256:5b14c4b30bed4ee323cd95882f552628cadff53ead859e7f33229d0d658056b2"
-    },
-    {
-      "id": "combined-proof-manifest",
-      "summary": "Record the combined proof and completion spec manifest",
-      "input_digest": "sha256:3c4d156d857c3ff87eb05d19046ed7303c64f05e080d33aba5515967ff14bf23"
-    },
-    {
-      "id": "historical-clippy-assertion",
-      "summary": "Use a direct Result pattern for the denied-grant regression",
-      "input_digest": "sha256:e97ae214a6a4b619f458cf89ed9097009df4c3c285962e708338b12b14d92ba1"
-    },
-    {
-      "id": "historical-test-refresh-INTENT.md",
-      "summary": "Refresh INTENT.md after the test assertion repair",
-      "input_digest": "sha256:0005e7c0771df62d8759beabaafe2712d742e340d5c59e50cf658af8092a13f3"
-    },
-    {
-      "id": "historical-test-refresh-ARCHITECTURE.md",
-      "summary": "Refresh ARCHITECTURE.md after the test assertion repair",
-      "input_digest": "sha256:f4220b32594badcc509044c96ccc48711455a5a7fd4adf479a8a4422823f528b"
-    },
-    {
-      "id": "historical-test-refresh-INTERFACES.md",
-      "summary": "Refresh INTERFACES.md after the test assertion repair",
-      "input_digest": "sha256:ce3fef7a6d8a9aca39f757192d6c74c8ac642d88e08bc4ea2e4ab35350245fad"
-    },
-    {
-      "id": "historical-test-refresh-SECURITY.md",
-      "summary": "Refresh SECURITY.md after the test assertion repair",
-      "input_digest": "sha256:81e338419f0d504792c1e1c503b1e45d06840f075095219f7d9e4547d653b266"
-    },
-    {
-      "id": "historical-test-refresh-OPERATIONS.md",
-      "summary": "Refresh OPERATIONS.md after the test assertion repair",
-      "input_digest": "sha256:d4f909a58891c7671e12e3ad5137fedb61a699b52b3840d2b72bf836d57c7130"
-    },
-    {
-      "id": "historical-test-refresh-README.md",
-      "summary": "Refresh README.md after the test assertion repair",
-      "input_digest": "sha256:7404832ba77a1fc3368678ff974e320003c313c5069d3dd41a08e04c0cd02408"
-    },
-    {
-      "id": "historical-test-refresh-SEMANTICS.md",
-      "summary": "Refresh SEMANTICS.md after the test assertion repair",
-      "input_digest": "sha256:c3c46f66b554c1a88a7ff5a28c5d849635e97ac96298c17f34e3ed974c60bb52"
-    },
-    {
-      "id": "historical-test-refresh-VALIDATION.md",
-      "summary": "Refresh VALIDATION.md after the test assertion repair",
-      "input_digest": "sha256:3e035790f433c8dafbae1c55cb452d8a11a9c10cf3f2ef43d5cf83b580daeeb9"
-    },
-    {
-      "id": "historical-test-refresh-.manifest.json",
-      "summary": "Refresh .manifest.json after the test assertion repair",
-      "input_digest": "sha256:6cd79a48b2515afd24f2be189353a1220a125c7f265f1cf35faa25d7765a2378"
     }
   ],
   "intents": {
-    "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF": {
+    "intent:change_01M8S4SH3RJXZMTGKF6VK2FC0P": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+      "id": "intent:change_01M8S4SH3RJXZMTGKF6VK2FC0P",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Resolve reviewed GitHub matrix names for selected proof shards\n\nBind source custody to the complete reviewed executor matrix even when only a subset of proof obligations applies.",
-      "refined_intent": "Resolve reviewed GitHub matrix names for selected proof shards\n\nBind source custody to the complete reviewed executor matrix even when only a subset of proof obligations applies.",
+      "raw_intent": "Recover scheduled docs reporting from stale branches for #2073\n\nMeasure generated docs from accepted master even when an earlier bot branch diverged. Preserve the orphan and retain a reproducible drift handoff when scheduled automation lacks PR creation authority. Distinguish no drift, recovery and a matching open PR without branch writes.",
+      "refined_intent": "Recover scheduled docs reporting from stale branches for #2073\n\nMeasure generated docs from accepted master even when an earlier bot branch diverged. Preserve the orphan and retain a reproducible drift handoff when scheduled automation lacks PR creation authority. Distinguish no drift, recovery and a matching open PR without branch writes.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1289,124 +1117,104 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped. | Preserve reviewed GitHub shard names under selective readiness | Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "don't stop until all github issues in DecapodLabs/decapod are closed and their PR's merged | Recover scheduled docs drift reporting after a denied PR | Measure drift in an isolated worktree at accepted master, preserve stale remote commits, publish the report and docs patch without writes to shared branches, and recognize an existing exact open PR that already covers that drift. Preserve the existing manually invoked shell lifecycle.",
+          "owner": "codex-decapod-backlog",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
         },
         {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped. | Preserve reviewed GitHub shard names under selective readiness | Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "duty_id": "duty:eng:architecture_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped. | Preserve reviewed GitHub shard names under selective readiness | Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "don't stop until all github issues in DecapodLabs/decapod are closed and their PR's merged | Recover scheduled docs drift reporting after a denied PR | Measure drift in an isolated worktree at accepted master, preserve stale remote commits, publish the report and docs patch without writes to shared branches, and recognize an existing exact open PR that already covers that drift. Preserve the existing manually invoked shell lifecycle.",
+          "owner": "codex-decapod-backlog",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
         },
         {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "duty_id": "duty:qa:behavior_relevant_tests",
           "evidence_kind": "failing_baseline_control",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped. | Preserve reviewed GitHub shard names under selective readiness | Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "don't stop until all github issues in DecapodLabs/decapod are closed and their PR's merged | Recover scheduled docs drift reporting after a denied PR | Measure drift in an isolated worktree at accepted master, preserve stale remote commits, publish the report and docs patch without writes to shared branches, and recognize an existing exact open PR that already covers that drift. Preserve the existing manually invoked shell lifecycle.",
+          "owner": "codex-decapod-backlog",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
         },
         {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped. | Preserve reviewed GitHub shard names under selective readiness | Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
           "evidence_kind": "behavior_regression_test",
           "function": "security_privacy_data_ops",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped. | Preserve reviewed GitHub shard names under selective readiness | Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "don't stop until all github issues in DecapodLabs/decapod are closed and their PR's merged | Recover scheduled docs drift reporting after a denied PR | Measure drift in an isolated worktree at accepted master, preserve stale remote commits, publish the report and docs patch without writes to shared branches, and recognize an existing exact open PR that already covers that drift. Preserve the existing manually invoked shell lifecycle.",
+          "owner": "codex-decapod-backlog",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "don't stop until all github issues in DecapodLabs/decapod are closed and their PR's merged | Recover scheduled docs drift reporting after a denied PR | Measure drift in an isolated worktree at accepted master, preserve stale remote commits, publish the report and docs patch without writes to shared branches, and recognize an existing exact open PR that already covers that drift. Preserve the existing manually invoked shell lifecycle.",
+          "owner": "codex-decapod-backlog",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1420,79 +1228,74 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped. | Preserve reviewed GitHub shard names under selective readiness | Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "don't stop until all github issues in DecapodLabs/decapod are closed and their PR's merged | Recover scheduled docs drift reporting after a denied PR | Measure drift in an isolated worktree at accepted master, preserve stale remote commits, publish the report and docs patch without writes to shared branches, and recognize an existing exact open PR that already covers that drift. Preserve the existing manually invoked shell lifecycle.",
+          "owner": "codex-decapod-backlog",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
         }
       ],
       "human_questions": [],
-      "intent": "Restore governed delivery by matching selected GitHub shards to the complete reviewed matrix and admitting verified exact-commit TODO completion after time-only lease expiry. Preserve independent readiness and current authorization checks.",
-      "original_request": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped.",
+      "intent": "Measure drift in an isolated worktree at accepted master, preserve stale remote commits, publish the report and docs patch without writes to shared branches, and recognize an existing exact open PR that already covers that drift. Preserve the existing manually invoked shell lifecycle.",
+      "original_request": "don't stop until all github issues in DecapodLabs/decapod are closed and their PR's merged",
       "phases": [],
       "proof_hooks": [
-        "The normal accepted controller proves the exact combined candidate through all applicable GitHub custody checks. The selective regression covers a sole core-1 obligation, and the historical suite covers the original owner and denied grants."
+        "Existing docs autosync boundary fixtures plus stale branch, patch and matching PR controls",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rechecked authored selective proof and historical completion material after the test-only assertion repair.",
-          "reviewed_code_fingerprint": "70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af",
-          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
+          "reason": "Verified generated docs run from the accepted base even with stale remote history and documented the retained manual checkpoint path.",
+          "reviewed_code_fingerprint": "df6283c0275b62d19ff905928a5c9c7f46a4416532d170ede816c8a2880413cd",
+          "spec_material_hash": "eccb092286cda91114c269dceb4b18e7273978fdf14de519c0ba975691fef637"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked authored selective proof and historical completion material after the test-only assertion repair.",
-          "reviewed_code_fingerprint": "70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af",
-          "spec_material_hash": "df02d25e5c1286bfeb829346e06d86250dcfa3132b4c1eff3c483c8044806051"
+          "reason": "Verified no drift, recovery patch and exact existing PR dispositions against the actual generated docs fixture.",
+          "reviewed_code_fingerprint": "df6283c0275b62d19ff905928a5c9c7f46a4416532d170ede816c8a2880413cd",
+          "spec_material_hash": "2b89919942086d8ff0141fdd91615ea7f2d83b19a942dcca3d0c1b391632c0d3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rechecked authored selective proof and historical completion material after the test-only assertion repair.",
-          "reviewed_code_fingerprint": "70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Confirmed scheduled Actions has read-only content and PR access, leaves remote history intact, and checks the existing PR base and head before reporting it.",
+          "reviewed_code_fingerprint": "df6283c0275b62d19ff905928a5c9c7f46a4416532d170ede816c8a2880413cd",
+          "spec_material_hash": "d42c139f761e310ef6cb2c550af5abe4d7ac7e8eefa2697d52bbbfe9369e9ca2"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [
-        "Preserve any exact readiness or required review blocker"
-      ],
-      "title": "Preserve reviewed GitHub shard names under selective readiness",
+      "stop_conditions": [],
+      "title": "Recover scheduled docs drift reporting after a denied PR",
       "todo_ids": [
-        "code_01m8rjt3dwpx5qqa"
+        "docs_01m8s4nvdw8p2sh9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796124117Z"
+      "updated_at": "1796141095Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8fa1d94e51e6be78ccebcb0902bfec59cdc2f0e4fa1479dcf6ff03f5ec044d29",
+      "artifact_hash": "sha256:8f8388b9918707a59fb6ddaf00429200fc95b7cf389b0a027f25bf0c7ca323dc",
       "checks": [
         {
-          "name": "git diff --check",
+          "name": "docs-autosync-lifecycle",
           "status": "passed"
         },
         {
-          "name": "historical completion suite",
-          "status": "passed"
+          "name": "docs-boundary-suite",
+          "status": "partial"
         },
         {
-          "name": "selective shard names and GitHub custody",
+          "name": "workflow-syntax-and-lint",
           "status": "passed"
-        },
-        {
-          "name": "standalone historical Clippy",
-          "status": "failed"
         }
       ],
       "current_phase": "verification",
@@ -1500,193 +1303,82 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "intent_id": "intent:change_01M8S4SH3RJXZMTGKF6VK2FC0P",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "intent_id": "intent:change_01M8S4SH3RJXZMTGKF6VK2FC0P",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
+            "detail": "trajectory:branch_01M8S4SH7QSWA9RGV0V93BTG2W",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "intent_id": "intent:change_01M8S4SH3RJXZMTGKF6VK2FC0P",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8RJW1K7N4JSYYEKQ2F56F85": {
+          "branch_01M8S4SH7QSWA9RGV0V93BTG2W": {
             "evidence_only": true,
-            "id": "branch_01M8RJW1K7N4JSYYEKQ2F56F85",
-            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "id": "branch_01M8S4SH7QSWA9RGV0V93BTG2W",
+            "intent_id": "intent:change_01M8S4SH3RJXZMTGKF6VK2FC0P",
             "steps": [
               {
-                "action": "implementation",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  "assets/tools/source_ci_profile.rs",
+                  ".github/workflows/docs_autosync.yml",
+                  "assets/tools/docs_autosync_governed.sh",
+                  "tests/docs_sync_checkpoint_boundary.rs",
                   "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-                  "https://github.com/DecapodLabs/decapod/issues/2063"
+                  "The actual autosync lifecycle fixture passed stale no-drift, stale generated patch, current matching PR, stale PR base and ordinary checkpoint cases. Boundary suite 13 passed and one existing raw-byte filename fixture failed on this filesystem, including outside sandbox. Log sha256:04283b529d4003e260177388830aa25223255ae1ccb18a6b0fb2d5459a0ffab1."
                 ],
                 "proof_refs": [
-                  "git diff --check"
+                  "docs-autosync-lifecycle",
+                  "docs-boundary-suite",
+                  "workflow-syntax-and-lint"
                 ],
                 "scope": [
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "cargo test --locked --lib selective_github_proof_preserves_names_from_the_complete_reviewed_matrix",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "implementation",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "https://github.com/DecapodLabs/decapod/issues/2065",
-                  "https://github.com/DecapodLabs/decapod/actions/runs/46629509945/attempts/2"
-                ],
-                "proof_refs": [
-                  "historical completion suite",
-                  "selective shard names and GitHub custody"
-                ],
-                "scope": [
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "decapod validate --format json",
-                "custody_event_id": "event:7",
-                "observations": [],
-                "proof_refs": [],
-                "scope": [
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-                  "src/decapod/plugins/verify.rs",
-                  "tests/unit/plugins/verify_historical_tests.rs"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "tests/unit/plugins/verify_historical_tests.rs",
-                  "https://github.com/DecapodLabs/decapod/actions/runs/46634529238/job/142598060620"
-                ],
-                "proof_refs": [
-                  "standalone historical Clippy"
-                ],
-                "scope": [
-                  "src/decapod/core/effective_grant.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-                  "src/decapod/plugins/verify.rs",
-                  "tests/unit/plugins/verify_historical_tests.rs"
-                ],
-                "sequence": 8,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --lib selective_github_proof_preserves_names_from_the_complete_reviewed_matrix",
-        "decapod validate --format json"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/46629509945/attempts/2",
-        "https://github.com/DecapodLabs/decapod/actions/runs/46634529238/job/142598060620",
-        "https://github.com/DecapodLabs/decapod/issues/2063",
-        "https://github.com/DecapodLabs/decapod/issues/2065"
+        "The actual autosync lifecycle fixture passed stale no-drift, stale generated patch, current matching PR, stale PR base and ordinary checkpoint cases. Boundary suite 13 passed and one existing raw-byte filename fixture failed on this filesystem, including outside sandbox. Log sha256:04283b529d4003e260177388830aa25223255ae1ccb18a6b0fb2d5459a0ffab1."
       ],
-      "inspected_files": [
-        ".github/workflows/ci.yml",
-        "assets/tools/source_ci_profile.rs",
-        "src/decapod/core/readiness_profile.rs"
-      ],
-      "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8S4SH3RJXZMTGKF6VK2FC0P",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-        "tests/unit/plugins/verify_historical_tests.rs"
+        ".github/workflows/docs_autosync.yml",
+        "assets/tools/docs_autosync_governed.sh",
+        "src/decapod/core/readiness_profile.rs",
+        "tests/docs_sync_checkpoint_boundary.rs"
       ],
       "next_transitions": [
-        "Authenticate the combined candidate with the released independent controller before PR creation",
-        "Refine plan and declare falsifiable checks",
-        "Verify the exact branch with the released independent controller"
+        "Obtain independent controller admission for the changed workflow and schedule one live read-only run after acceptance.",
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-        "src/decapod/plugins/verify.rs",
-        "tests/unit/plugins/verify_historical_tests.rs"
+        "root"
       ],
-      "run_id": "branch_01M8RJW1K7N4JSYYEKQ2F56F85",
+      "run_id": "branch_01M8S4SH7QSWA9RGV0V93BTG2W",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8rjt3dwpx5qqa",
+      "task_id": "docs_01m8s4nvdw8p2sh9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

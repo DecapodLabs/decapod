@@ -71,7 +71,7 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
         ),
         (
             ".github/workflows/docs_autosync.yml",
-            "sha256:22b8536d04e9a2c48978f156832ebc8cb1f69f2d5ecbdd6ddeb5eec43e380056",
+            "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3",
         ),
         (
             ".github/workflows/docs_sync.yml",

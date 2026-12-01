@@ -1619,7 +1619,11 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 ## Wave 7 Shard A Security & Custody Boundaries (#1047, #1134, #1388, #1573, #1626, #1890)
 
 - **Fail-closed pre-build and shard aggregation gates (`assets/tools/source_ci/pre-build-validate.sh`, `assets/tools/source_ci/shard-status.sh`)**: Missing/tampered entrypoint or living-spec SHA-256 hashes terminate CI prior to build execution; shard aggregators (`Tests (core)`, `Tests (cli)`) reject skipped, cancelled, or failed prerequisites/shards.
-- **Governed automation custody (`assets/tools/docs_autosync_governed.sh`)**: Scheduled docs sync never force-pushes, never skips exact-material checkpoints, verifies `govern artifacts verify-checkpoints --publication-material` before pushing, and fails closed with a drift report on concurrent branch movement or verification failure.
+- The scheduled docs sync workflow uses read-only GitHub repository and
+  pull-request permissions. It preserves existing remote branch commits
+  and verifies the exact base, head and generated docs diff before reporting
+  an existing PR. The manual shell lifecycle retains immutable checkpoints
+  and non-force pushes.
 - **In-process ETag validation (`src/decapod/core/snapshot_provider/mod.rs`)**: ETag headers are strictly validated as printable ASCII (length 2..=256, single header, no CR/LF) to prevent header injection; the validator map is strictly in-process (max 64 entries, never persisted), always performs live TLS revalidation, and fails closed on unexpected HTTP 304 without prior ETag.
 - **Native-only Cachix tag publication (`.github/workflows/nix-flake.yml`)**: `publication-owner` restricts SemVer `refs/tags/v*` publication to `github-hosted` native Actions runners with non-Buildkite identity and valid 1-parent or 2-parent `chore: release v*` commits, keeping `secrets.CACHIX_AUTH_TOKEN` isolated to the single `publish` job.
 
@@ -1642,7 +1646,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `df6283c0275b62d19ff905928a5c9c7f46a4416532d170ede816c8a2880413cd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
