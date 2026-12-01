@@ -1116,6 +1116,11 @@
       "id": "cloud-resource-projection-0",
       "summary": "Refresh .manifest.json projection for managed resource refusal",
       "input_digest": "sha256:30465792e91267c38adf9914987e6381e2d51ac21a91b693d0fef59947a901f6"
+    },
+    {
+      "id": "cloud-resource-projection-1",
+      "summary": "Refresh ARCHITECTURE.md projection for managed resource refusal",
+      "input_digest": "sha256:7c59f2f3de8db73554d86b749cd2ab48813eda0523a21c60059503483b6006a9"
     }
   ],
   "intents": {
