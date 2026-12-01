@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ]
+    },
+    {
+      "id": "workspace-disk-doc-source",
+      "summary": "Generate documentation for the committed workspace disk floor",
+      "input_digest": "sha256:967926883cdf667478a8c5d08ea7e54e5d96902bdc7da8041e216d251ee33860",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2035"
+      ]
     }
   ],
   "intents": {
