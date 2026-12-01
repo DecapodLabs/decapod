@@ -1047,9 +1047,9 @@
   },
   "claims": {
     "mcp-version-negotiation": {
-      "statement": "An MCP initialize offer yields the exact supported version or the newest supported version without changing the supported catalog and tool admission.",
-      "falsifier": "A supported offer returns a different version, an unsupported offer is passed through or refused, or the handshake opens a restricted operation.",
-      "status": "open",
+      "statement": "The MCP initializer preserves exact supported offers and negotiates 2025-03-26 with the pinned newer Grok Build offer without granting tool authority.",
+      "falsifier": "The returned version is unsupported, exact supported offers change, or pre-initialize or read-only mutation gates regress.",
+      "status": "supported",
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
@@ -1182,6 +1182,14 @@
       "input_digest": "sha256:723fae60cb72c7b5a41b6b97d3e76b6ea0296491c5d147f9782549e2807d5ed3",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
+    },
+    {
+      "id": "2074-mcp-proof",
+      "summary": "Record stdio, native host and documentation verification",
+      "input_digest": "sha256:87863ca151eaa1bedbd97b32aff6ce063793d5217a4d37fc88a824294e359d3b",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
       ]
     }
   ],
@@ -1426,9 +1434,23 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1078a2b8f374c7debd6ef3bae271a49079d873328a90f83320fa1c6dff3e5a7e",
-      "checks": [],
-      "current_phase": "execution",
+      "artifact_hash": "sha256:c969bab59af0e4ccb88206290aa5da90bd3bee8b5dcc9897c8ffbb995b9404bb",
+      "checks": [
+        {
+          "name": "embedded-mcp-doc-alignment",
+          "status": "passed"
+        },
+        {
+          "name": "grok-build-1-0-77-native-handshake",
+          "status": "passed"
+        },
+        {
+          "name": "mcp-stdio-roundtrip",
+          "status": "passed"
+        }
+      ],
+      "completion_claim": "The actual stdio adapter echoed both supported offers, counter-offered the newest supported revision, and preserved tool admission. Grok Build 1.0.77 accepted 2025-03-26 and discovered six tools. The embedded and published guidance passed local alignment.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -1449,10 +1471,17 @@
             "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S53500JJCFZC881A8NZ8FK": {
@@ -1478,6 +1507,28 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "validation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/agent_interop_conformance.rs",
+                  "https://github.com/DecapodLabs/decapod/issues/2074#issuecomment-7317240353"
+                ],
+                "proof_refs": [
+                  "mcp-stdio-roundtrip",
+                  "grok-build-1-0-77-native-handshake",
+                  "embedded-mcp-doc-alignment"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "docs/agent/mcp.md",
+                  "docs/book/src/concepts/mcp.md",
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "tests/agent_interop_conformance.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1486,7 +1537,9 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
+        "https://github.com/DecapodLabs/decapod/issues/2074",
+        "https://github.com/DecapodLabs/decapod/issues/2074#issuecomment-7317240353",
+        "tests/agent_interop_conformance.rs"
       ],
       "inspected_files": [
         "docs/book/src/concepts/mcp.md",
@@ -1496,6 +1549,7 @@
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
+        "independently-released-controller",
         "mcp-stdio-tests"
       ],
       "repo_scope": [
