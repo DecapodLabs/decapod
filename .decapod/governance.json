@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-autosync-interface",
+      "summary": "Specify the scheduled docs drift report",
+      "input_digest": "sha256:68b269178fab1c0729753d877b203414f7a42941df1b4235c4119af64ccaeea8",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {

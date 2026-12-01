@@ -2917,6 +2917,14 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Whole-run host measurements (`src/decapod/core/flight_recorder/outcomes.rs`)**: `decapod trace flight-recorder compare --input <file> --measurements` emits `decapod.outcome-measurements.v1` with per-run clocks, volume counters, evidence refs, and explicit missing reasons alongside existing `decapod.outcome-comparison.v1`.
 - **Selective CI preparation & ETag pacing (`assets/tools/integration_shards.rs`, `src/decapod/core/snapshot_provider/github_quota.rs`)**: Exposes `integration-shards prepare-selective --output <DIR>` and `run-selective --artifact <DIR> --targets <CSV>`, plus ETag/304 conditional caching in `OfficialCli`.
 
+## Scheduled documentation drift report (#2073)
+
+The GitHub workflow summary and run-attempt artifact report `no_drift` for
+matching docs or `verified_drift` for a local checkpoint-verified change.
+The report identifies the accepted base, changed paths and the governed
+publication action for an operator. A verification refusal reports
+`failed_closed` and keeps the relevant diagnostics.
+
 ## Wave 2 CLI, RPC & Assurance Interfaces (`#1886`, `#2010`, `#875`, `#1983`, `#1935`, `#1936`, `#1964`, `#1989`)
 
 - **Read-only RPC `counterexample.evaluate` (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Evaluates candidate counterexample JSON in both Local and Cloud modes without session mutation, returning `{ evaluation, blockers, authorizes_publication: false, sarif? }`.
