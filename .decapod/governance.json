@@ -1065,6 +1065,11 @@
       "id": "claim-spec-INTERFACES",
       "summary": "Document exclusive claim recovery guidance",
       "input_digest": "sha256:c8ccaf5f90170d61f4359372a4fb82798bb4b4a3ba2d83431a12b27ce27983bd"
+    },
+    {
+      "id": "claim-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE spec attestation",
+      "input_digest": "sha256:8bc61cb0825aa361ca582d3fb31d294c9fa8a27ff85e27f5517dd0edc8014b14"
     }
   ],
   "intents": {
