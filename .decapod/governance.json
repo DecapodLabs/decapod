@@ -1080,6 +1080,11 @@
       "id": "claim-spec-OPERATIONS",
       "summary": "Refresh OPERATIONS spec attestation",
       "input_digest": "sha256:0d0301dc630ec7715bfc63ba3ed1d7d8ecf00b7a059f45215de338e2dd2394e7"
+    },
+    {
+      "id": "claim-spec-README",
+      "summary": "Refresh README spec attestation",
+      "input_digest": "sha256:42695c48d6c63bbfc4269d1480b6beef48ae8d7070d1c4920fc17414d0c6a4a0"
     }
   ],
   "intents": {
