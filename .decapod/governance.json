@@ -1081,6 +1081,11 @@
       "id": "issue-2089-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
       "input_digest": "sha256:2a0d4db8a697c6bf8ecc1cbb7b78ce3cf146f97ab76a569ca86dcbb31be777b4"
+    },
+    {
+      "id": "issue-2089-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:df20f0685143e1fb1bc56190eb2eb480c858d52c26b8f916f2f05edba27753e3"
     }
   ],
   "intents": {
@@ -1125,22 +1130,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The dependency documentation uses the existing release sources. The connector architecture is unaffected.",
-          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
-          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
+          "reason": "Review the candidate architecture against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
+          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The guide cites the active registry pin. The supported connector and session interfaces retain the same contract.",
-          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
-          "spec_material_hash": "87f2717119d83a33c834a22785288c342d74a7df83599f6fb6fa55c9d59d23a2"
+          "reason": "Review the candidate interfaces against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
+          "spec_material_hash": "e1bd3ae3e92dc2d739893f533a14171579de0f5d31119eb52af1f616549d0377"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The exact release pin and the existing patched minimum remain in the executable dependency policy.",
-          "reviewed_code_fingerprint": "1f9edacd4fa0db7f664a82ff87b8c5f47ddb9c724067149ae854c38e569307b7",
+          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
+          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
           "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
@@ -1152,7 +1157,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796156725Z"
+      "updated_at": "1796159182Z"
     },
     "trajectory": {
       "active_boundaries": [
