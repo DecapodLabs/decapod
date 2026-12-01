@@ -1111,6 +1111,11 @@
       "id": "issue-2085-projection-.manifest.json",
       "summary": "Refresh .manifest.json for the feature boundary repair",
       "input_digest": "sha256:d4622ecd0eac38eb07eb9a33373ad76967b80bc0d3b25d4cd820edb0ab09d457"
+    },
+    {
+      "id": "issue-2085-spec-review",
+      "summary": "Record feature-boundary spec dispositions and local verification",
+      "input_digest": "sha256:e2a45cab156a412c706e5898cfef0dd74aa8d9ab47d4c65b3938457b02dfa2b5"
     }
   ],
   "intents": {
@@ -1152,6 +1157,29 @@
         "Cargo no-default library and CLI check, no-default test discovery, and targeted default-feature Propodus and claim-status tests"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Architecture retains the existing feature authority and route boundaries.",
+          "reviewed_code_fingerprint": "a394775b71992a5378b66da74d3cc5e009e8b254248ba58cfa92edcdb87f243c",
+          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented the optional connector origin and the persisted task-custody fallback.",
+          "reviewed_code_fingerprint": "a394775b71992a5378b66da74d3cc5e009e8b254248ba58cfa92edcdb87f243c",
+          "spec_material_hash": "d1715c2ce95398cea4d2b4ae1a4fbf54cada6003b75a9def18362bf2d86aed8c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The established declared-host and loopback egress rules continue in both build modes.",
+          "reviewed_code_fingerprint": "a394775b71992a5378b66da74d3cc5e009e8b254248ba58cfa92edcdb87f243c",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Restore Cargo builds without the default feature",
@@ -1160,7 +1188,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796155490Z"
+      "updated_at": "1796156545Z"
     },
     "trajectory": {
       "active_boundaries": [
