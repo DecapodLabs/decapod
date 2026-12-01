@@ -1041,6 +1041,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "historical-completion-lease": {
+      "statement": "Only exact historical completion uses recorded custody after time-only expiry and current policy and transactional proof checks still apply.",
+      "falsifier": "Ordinary completion can use an expired lease or current policy denials are ignored.",
+      "status": "supported",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2065"
+      ]
+    },
     "reviewed-github-shard-names": {
       "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
       "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
@@ -1100,6 +1108,14 @@
       "id": "github-matrix-spec-manifest",
       "summary": "Record the reviewed selective readiness spec manifest",
       "input_digest": "sha256:26be66ec5680638e2f874545d2493e465fd77a8f8b7f71f53525303f64a39ef7"
+    },
+    {
+      "id": "history-grant",
+      "summary": "Evaluate historical completion against recorded task custody",
+      "input_digest": "sha256:99446c65216396e871a3061df3768131314558ec3dc84bf3ece23abf35c6e23c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2065"
+      ]
     }
   ],
   "intents": {
@@ -1295,11 +1311,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Resolve applicable GitHub custody jobs with the complete independently reviewed matrix. Preserve fail-closed exact matching and leave applicability unchanged.",
+      "intent": "Restore governed delivery by matching selected GitHub shards to the complete reviewed matrix and admitting verified exact-commit TODO completion after time-only lease expiry. Preserve independent readiness and current authorization checks.",
       "original_request": "Continue working through Decapod GitHub issues, using one edited file per governed commit and following PR, merge and release, with Buildkite tests skipped.",
       "phases": [],
       "proof_hooks": [
-        "A core-only source change authenticates the reviewed core 1/3 job and leaves core 2/3 and 3/3 excluded."
+        "The normal accepted controller proves the exact combined candidate through all applicable GitHub custody checks. The selective regression covers a sole core-1 obligation, and the historical suite covers the original owner and denied grants."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1335,20 +1351,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796121636Z"
+      "updated_at": "1796123769Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e60cbde58468f7a05330bf79d4c45612c6c9165bdb29a7e7cb1314ffea3ed166",
+      "artifact_hash": "sha256:831b26377b3842620d1209bfdea2d014ab26528c32a1ea66dd4bf13e8e173192",
       "checks": [
         {
           "name": "git diff --check",
           "status": "passed"
+        },
+        {
+          "name": "historical completion suite",
+          "status": "passed"
+        },
+        {
+          "name": "selective shard names and GitHub custody",
+          "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
@@ -1376,10 +1400,17 @@
             "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RJW1K7N4JSYYEKQ2F56F85": {
@@ -1421,6 +1452,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "https://github.com/DecapodLabs/decapod/issues/2065",
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46629509945/attempts/2"
+                ],
+                "proof_refs": [
+                  "historical completion suite",
+                  "selective shard names and GitHub custody"
+                ],
+                "scope": [
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1432,7 +1480,9 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "https://github.com/DecapodLabs/decapod/issues/2063"
+        "https://github.com/DecapodLabs/decapod/actions/runs/46629509945/attempts/2",
+        "https://github.com/DecapodLabs/decapod/issues/2063",
+        "https://github.com/DecapodLabs/decapod/issues/2065"
       ],
       "inspected_files": [
         ".github/workflows/ci.yml",
@@ -1451,7 +1501,11 @@
         "Verify the exact branch with the released independent controller"
       ],
       "repo_scope": [
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/unit/plugins/verify_historical_tests.rs"
       ],
       "run_id": "branch_01M8RJW1K7N4JSYYEKQ2F56F85",
       "schema_version": "1.1.0",
