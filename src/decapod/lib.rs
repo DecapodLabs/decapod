@@ -9314,6 +9314,31 @@ fn readiness_snapshot_runner(
     )?))
 }
 
+fn validation_session_budget_advisory(
+    expires_at_epoch_secs: u64,
+    now_epoch_secs: u64,
+    budget_secs: u64,
+) -> Option<String> {
+    let remaining_secs = expires_at_epoch_secs.saturating_sub(now_epoch_secs);
+    (remaining_secs < budget_secs).then(|| {
+        format!(
+            "VALIDATION_SESSION_TTL_LOW: the Local session for this checkout has {remaining_secs}s remaining against a {budget_secs}s validation budget. Session cleanup can release task custody before proof archival."
+        )
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn validation_session_budget_advisory_uses_the_remaining_session_lifetime() {
+    let short = validation_session_budget_advisory(101, 100, 7200).unwrap();
+    assert!(short.starts_with("VALIDATION_SESSION_TTL_LOW:"));
+    assert!(short.contains("has 1s remaining against a 7200s validation budget"));
+    let expired = validation_session_budget_advisory(99, 100, 7200).unwrap();
+    assert!(expired.contains("has 0s remaining"));
+    assert!(validation_session_budget_advisory(7300, 100, 7200).is_none());
+    assert!(validation_session_budget_advisory(7301, 100, 7200).is_none());
+}
+
 /// One binary readiness boundary shared by CLI, RPC and the last PR-creation gate.
 /// Project-only receipts and cached timestamps never enter this decision.
 fn run_current_workbranch_readiness_with(
@@ -9401,6 +9426,16 @@ fn run_current_workbranch_readiness_with(
             workspace_root,
             options.timeout,
         )?;
+        if history_binding.is_some()
+            && let Ok(Some(session)) = read_agent_session(workspace_root, &current_agent_id())
+            && let Some(advisory) = validation_session_budget_advisory(
+                session.expires_at_epoch_secs,
+                now_epoch_secs(),
+                options.timeout.as_secs(),
+            )
+        {
+            eprintln!("{advisory}");
+        }
         let authorize = |action: runtime::NativeAction<'_>| -> std::io::Result<()> {
             use core::external_action::{self, ExternalCapability};
             let result = match action {
