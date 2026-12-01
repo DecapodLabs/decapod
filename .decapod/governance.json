@@ -1115,6 +1115,11 @@
       "id": "workspace-disk-SECURITY.md",
       "summary": "Record SECURITY.md for worktree disk headroom",
       "input_digest": "sha256:c8b087befdb16343ab0aaf4ec94ffac509af8358a4a748832afd7257f4296811"
+    },
+    {
+      "id": "workspace-disk-OPERATIONS.md",
+      "summary": "Record OPERATIONS.md for worktree disk headroom",
+      "input_digest": "sha256:5c45148b7ebe734403a9f34a7121931e66055869405880daf7740662d9ef957f"
     }
   ],
   "intents": {
