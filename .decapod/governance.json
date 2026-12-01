@@ -1016,6 +1016,11 @@
       "id": "v01712-manifest",
       "summary": "Refresh manifest for accepted v0.171.2",
       "input_digest": "sha256:895167a590d29cf35f9c7fc5eeff9cd2e62072cc77bbddf7f086d06fa5e22660"
+    },
+    {
+      "id": "v01712-reviewed-source-pin",
+      "summary": "Reconcile the reviewed inventory after the accepted metadata-only release",
+      "input_digest": "sha256:54180eed3357657ca7877ef61e94b5edaf783622bb38fc27d590bf9dc6c2a57e"
     }
   ],
   "intents": {
@@ -1093,8 +1098,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9bba540bd912f3ad2ce4c3919fdd210379773b66054784255ffd9b3fd41665c1",
+      "artifact_hash": "sha256:f2d210c7876bcd4451b29c3e8021db158acba087fa3276fe7e6e0f69ecdb8ba1",
       "checks": [
+        {
+          "name": "inventory_matches_accepted_v01712",
+          "status": "passed"
+        },
         {
           "name": "released_baseline_provider_label",
           "status": "failed"
@@ -1139,10 +1148,17 @@
             "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8R6A0WV7XMZYZ14YBH1FCGX",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8R6A0WV7XMZYZ14YBH1FCGX": {
@@ -1197,6 +1213,22 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/config.toml",
+                  "github:DecapodLabs/decapod#2059"
+                ],
+                "proof_refs": [
+                  "inventory_matches_accepted_v01712"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1206,6 +1238,7 @@
       "destination": "pull request",
       "evidence": [
         "github:DecapodLabs/decapod#2058",
+        "github:DecapodLabs/decapod#2059",
         "test:remote_validate_names_the_configured_provider_on_early_failure",
         "v0.171.1 GitHub-only scratch project printed Buildkite and refused unprofiled readiness before contacting a provider."
       ],
@@ -1215,6 +1248,7 @@
       ],
       "intent_id": "intent:change_01M8R6A0S11WXHKN1TFH3CRDQW",
       "modified_files": [
+        ".decapod/config.toml",
         ".decapod/managed/specs/INTERFACES.md",
         "src/decapod/lib.rs",
         "tests/validate_termination.rs"
