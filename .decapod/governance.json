@@ -1332,6 +1332,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTENT.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-spec-ARCHITECTURE",
+      "summary": "Specify ARCHITECTURE.md for the reviewed workflow transitions",
+      "input_digest": "sha256:dff71a386283d6279912115dab0404bdeed8124fb7b8c0b90704c6ee2c7238d9",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {

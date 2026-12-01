@@ -167,8 +167,10 @@ precedes workflow activation, and the active workflow digest stays eligible
 during that transition.
 
 The report-only docs workflow in #2073 has its own exact digest for
-`.github/workflows/docs_autosync.yml`. The accepted workflow variants remain
-eligible until the separate activation changes land.
+`.github/workflows/docs_autosync.yml`. The mdBook installer in #2079 has a
+separate digest for `.github/workflows/docs.yml`. Release-branch refreshes
+in #2080 have a separate digest for `.github/workflows/constitution-sync.yml`.
+The accepted workflow variants remain eligible until the activation changes land.
 
 ## Terminal reflection recovery & machine-only task archive boundaries (`#1956`, `#1957`)
 
