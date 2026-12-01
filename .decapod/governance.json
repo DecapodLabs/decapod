@@ -1220,6 +1220,11 @@
       "id": "historical-test-refresh-README.md",
       "summary": "Refresh README.md after the test assertion repair",
       "input_digest": "sha256:7404832ba77a1fc3368678ff974e320003c313c5069d3dd41a08e04c0cd02408"
+    },
+    {
+      "id": "historical-test-refresh-SEMANTICS.md",
+      "summary": "Refresh SEMANTICS.md after the test assertion repair",
+      "input_digest": "sha256:c3c46f66b554c1a88a7ff5a28c5d849635e97ac96298c17f34e3ed974c60bb52"
     }
   ],
   "intents": {
