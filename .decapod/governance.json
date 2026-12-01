@@ -1117,6 +1117,11 @@
       "id": "inventory-repair-ARCHITECTURE",
       "summary": "Attest ARCHITECTURE.md after inventory parser repair",
       "input_digest": "sha256:b51ac490053f3c2ff5b2ca47405cd1ba5190255e4942ef75e4144c86e5737075"
+    },
+    {
+      "id": "inventory-repair-INTERFACES",
+      "summary": "Attest INTERFACES.md after inventory parser repair",
+      "input_digest": "sha256:de43cd2ba368e943e17b79657c9671dd1dc74c2ebb75c7fd6e2d050b672ea2e5"
     }
   ],
   "intents": {
