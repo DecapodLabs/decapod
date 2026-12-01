@@ -928,6 +928,11 @@
       "id": "provider-spec-OPERATIONS",
       "summary": "Refresh OPERATIONS spec attestation",
       "input_digest": "sha256:39d5f443d4615e1157afe39689f44b2a440331326b32b46f9ab54fb7ec2bf488"
+    },
+    {
+      "id": "provider-spec-README",
+      "summary": "Refresh README spec attestation",
+      "input_digest": "sha256:e1387b941b5c720e13cb80560fa0e1886e43b06adf57392f59d359efc152feb5"
     }
   ],
   "intents": {
