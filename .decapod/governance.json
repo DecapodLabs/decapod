@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-8",
+      "summary": "Explain advisory assessment in the project config reference",
+      "input_digest": "sha256:12b89d7284beb1133200c0c96069dc66a6f8f2ecff35d5b696a216e1c86c77aa",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {

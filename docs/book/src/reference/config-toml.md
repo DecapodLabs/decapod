@@ -94,10 +94,12 @@ publication. The publisher and proof verifier still require real evidence.
 
 ## Laya post-proof readiness
 
-`[laya] mode = "disabled"` is the default; Laya inference runs only after
-deterministic validation when the repo sets `mode = "required"` with the
-reviewed `model_manifest_digest` and local installation. A candidate cannot
-disable an accepted required policy. No Laya installation or inference is
-required for disabled mode. Per-run assessment receipt identifiers are
-excluded from verification replay hashes; receipt decisions, material,
-configuration and governance bindings remain significant.
+`[laya] mode = "disabled"` is the default. Enabled modes use the reviewed
+`model_manifest_digest` and assess only after current deterministic proof.
+Set `mode = "advisory"` to record an assessment without adding a readiness
+condition. An unavailable runtime produces an `unavailable` receipt and leaves
+current proof intact. Set `mode = "required"` to add a valid affirmative
+assessment to the readiness conditions. Accepted required policy governs
+candidate branches. Per-run assessment receipt identifiers are excluded from
+verification replay hashes. Receipt decisions, material, configuration, and
+governance bindings remain significant.
