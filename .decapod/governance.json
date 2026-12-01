@@ -1092,6 +1092,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-interface",
+      "summary": "Specify the publication draft warning",
+      "input_digest": "sha256:12fa073d0e2fe366ceaf6e985b3ee6754a81b89329d9b43a099506cd349cbbfa",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
