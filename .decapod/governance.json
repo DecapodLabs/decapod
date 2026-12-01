@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:110c6cfdf42a8a9596689af49b1340fa31e9aa67f39bde194f5d43cc03bebfcc",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
