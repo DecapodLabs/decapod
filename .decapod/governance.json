@@ -1225,6 +1225,11 @@
       "id": "atomic-task-lin-target-projection-4",
       "summary": "chore(specs): refresh OPERATIONS.md on the accepted task-binding base",
       "input_digest": "sha256:55cd6efa3f1511a8883cca22a821735da523a3b2f989e7552a9b4db04016b50b"
+    },
+    {
+      "id": "atomic-task-lin-target-projection-5",
+      "summary": "chore(specs): refresh README.md on the accepted task-binding base",
+      "input_digest": "sha256:e33397fc0f243dd63243935a0372c2a3204e9f4fb12422e7c3c4b23595c3f498"
     }
   ],
   "intents": {
