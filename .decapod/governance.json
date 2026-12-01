@@ -1052,6 +1052,11 @@
       "id": "dependency-digest",
       "summary": "Prepare exact dependency download retry workflow admission",
       "input_digest": "sha256:267fcb985309add7b8adbfb5799eddb5248e36783fb7bc0fcfc34f2915c9b0cd"
+    },
+    {
+      "id": "dependency-digest-test",
+      "summary": "Verify all reviewed workflow transitions",
+      "input_digest": "sha256:87b9e8ae7a22564980ef974454b70686b9d3c587a01551dbde46ec7fdcae8c44"
     }
   ],
   "intents": {
@@ -1269,7 +1274,7 @@
         "Current claimed task and isolated work branch",
         "Do not activate workflow until an accepted released controller includes reviewed exact digest"
       ],
-      "artifact_hash": "sha256:85ade22bcddecbfc7bfea178171c0886abd8c0288ec3a59c6628d8a0d136c7f3",
+      "artifact_hash": "sha256:87be751742961d4838fe1196f7a567f9445ce41d8e0c0b0a46e3833502158fe9",
       "checks": [
         {
           "name": "http_618_local_retry_observation",
@@ -1304,10 +1309,17 @@
             "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RTW8DMQJRGCGBQJXV3YCEA": {
@@ -1343,6 +1355,20 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/readiness_profile/tests.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "Frozen dependency-lint workflow digest and accepted verifier tests",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1356,7 +1382,8 @@
       "inspected_files": [],
       "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
       "modified_files": [
-        "src/decapod/core/readiness_profile.rs"
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

@@ -313,14 +313,26 @@ fn accepted_executor_never_authorizes_changed_candidate_workflows_or_carriers() 
 fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests() {
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
-    let (_, next_digest) = reviewed_next_hop_workflow_digests()
-        .iter()
-        .find(|(path, _)| *path == ".github/workflows/ci.yml")
-        .unwrap();
-    sources
-        .files
-        .insert(".github/workflows/ci.yml".into(), (*next_digest).into());
-    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    for &(path, next_digest) in reviewed_next_hop_workflow_digests() {
+        sources.files.insert(path.into(), next_digest.into());
+        declaration.reviewed_sources_digest = sources.digest().unwrap();
+        assert!(
+            required_source_catalog_with_executor(
+                Some(&declaration),
+                &sources,
+                &facts,
+                Some(&executor),
+            )
+            .is_ok(),
+            "reviewed transition {path} {next_digest}"
+        );
+        assert!(
+            !is_reviewed_workflow_digest(".github/workflows/docs.yml", "", Some(next_digest)),
+            "the CI review is specific to its workflow path"
+        );
+    }
+
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
     assert!(
         required_source_catalog_with_executor(
             Some(&declaration),
