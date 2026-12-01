@@ -1100,6 +1100,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/1989"
       ]
+    },
+    {
+      "id": "1989-draft-projected-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for verified draft feedback",
+      "input_digest": "sha256:1d8461c4026b57943353421f5d202223cdcfd240b377d2f45accd475d0931327",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/1989"
+      ]
     }
   ],
   "intents": {
@@ -1302,6 +1310,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reuse final verified PR readback without a new API call or mutation.",
+          "reviewed_code_fingerprint": "e5262c6b53ef51b7eeef8846694e41b18f16699bc2913a4d1a25b8bc540dfbcd",
+          "spec_material_hash": "19954606651544109a33aacaf139d41a9ee04b65bb94615d6b63b0f5bdd092b0"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Record draft feedback in the existing publication warnings list.",
+          "reviewed_code_fingerprint": "e5262c6b53ef51b7eeef8846694e41b18f16699bc2913a4d1a25b8bc540dfbcd",
+          "spec_material_hash": "e7c2135f2d003330f25e3a08d7651bed74a340ac4ed2f186902e7a4310428588"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Existing exact subject admission, draft creation and independent approval continue to govern publication. Final draft status is informational.",
+          "reviewed_code_fingerprint": "e5262c6b53ef51b7eeef8846694e41b18f16699bc2913a4d1a25b8bc540dfbcd",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Show verified draft status in workspace publication results",
@@ -1310,7 +1341,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796138595Z"
+      "updated_at": "1796139138Z"
     },
     "trajectory": {
       "active_boundaries": [
