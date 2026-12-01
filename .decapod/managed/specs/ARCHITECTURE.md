@@ -157,13 +157,14 @@ each applicable job.
 - **Unbundled integration graph (`.config/build/decapod.BUILD.bzl`, `assets/tools/source_ci_profile.rs`, `tests/*.rs`)**: Moves shared `CARGO_BIN_EXE_decapod` / `RUNFILES_DIR` binary and fixture helpers to `tests/support/cli_bin.rs`, keeps `justfile_inventory` in `tests/cli_contracts.rs` (preserving `golden-vectors-macos`), runs `effective_grant_cli_contracts`, `entrypoint_validation_contracts`, `consumer_readiness`, `init_ci_scaffolding`, `init_config_behavior`, `infer_precision`, and `sqlite_maintenance` as standalone Bazel targets without `"exclusive"` or `--test-threads=1`, and removes the two redundant `--exact` `//:group_broker` commands from `selective-core-1`.
 - **Two-hop transition digest (`src/decapod/core/readiness_profile.rs`, `src/decapod/core/init_reconciliation/mod.rs`)**: Adds `reviewed_next_hop_workflow_digests()` and `is_reviewed_workflow_digest()` used by `required_source_catalog_with_executor` and `init_reconciliation::reconcile`, preserving `RULE-POLICY-003` fault detection in `tests/governance_fault_detection_1795.rs`.
 
-## Dependency-lint retry workflow admission (#2064)
+## CI recovery workflow admission (#2064, #2071)
 
 `readiness_profile::reviewed_next_hop_workflow_digests` carries a path-scoped
 SHA-256 for a follow-up change to `.github/workflows/ci.yml`. The digest
-covers the bounded archive retry and failed-tool diagnostic. The controller
-rollout precedes workflow activation, and the active workflow digest stays
-eligible during that transition.
+covers the bounded archive retry, failed-tool diagnostic, and integration
+artifact names that include `github.run_attempt`. The controller rollout
+precedes workflow activation, and the active workflow digest stays eligible
+during that transition.
 
 ## Terminal reflection recovery & machine-only task archive boundaries (`#1956`, `#1957`)
 
@@ -2330,7 +2331,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bdafd893b4a485c257885eb06e47e75fcf1c87de71d2daf5412e92e49c3c232a`
+- Repository signal fingerprint: `ef4bbdef1155c6bae1769e64420d3397e6e1bf8d610c9d538db37f80a4c712b4`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1122,6 +1122,11 @@
       "id": "combined-ci-spec-INTENT",
       "summary": "Refresh INTENT.md for the combined CI recovery transition",
       "input_digest": "sha256:26ae9f38d66f286dc332d55f0cbf6e1a86af08cecb80213d648a843c93a5af26"
+    },
+    {
+      "id": "combined-ci-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for the combined CI recovery transition",
+      "input_digest": "sha256:7d9d72969df7c6a0be3adabd9ebec56ed6aa00d403c79f0da9ebf1dc801de4ab"
     }
   ],
   "intents": {
