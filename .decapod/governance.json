@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-8",
+      "summary": "Refresh the generated INTERFACES.md projection",
+      "input_digest": "sha256:bc9b7bf9f25b90feed1997364b9cdb6931cbb284eec2bea39e4718ca305e9749",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
