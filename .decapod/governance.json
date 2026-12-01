@@ -1127,6 +1127,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-10",
+      "summary": "Define the independent consumer and library receipt interfaces",
+      "input_digest": "sha256:64f357216236b4251cb9628689b5f0aec72ca159ec4d57002dcc66cc502a409b",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
