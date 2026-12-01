@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-12",
+      "summary": "Refresh the generated .manifest.json projection",
+      "input_digest": "sha256:6598143e7e49088552b281bcce98d6e7558cdffbce687189a3bb701ee7fd7cca",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
