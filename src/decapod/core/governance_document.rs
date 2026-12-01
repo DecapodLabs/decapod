@@ -2188,7 +2188,7 @@ pub fn verify_staged_checkpoint(root: &Path) -> Result<(), DecapodError> {
 mod checkpoint_history;
 pub use checkpoint_history::{
     CheckpointHistoryReport, HistoryDisposition, HistoryFinding, HistoryObligation,
-    inspect_checkpoint_history,
+    checkpoint_trailer, inspect_checkpoint_history,
 };
 #[path = "governance_document/merge_reconcile.rs"]
 mod merge_reconcile;

@@ -1055,6 +1055,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ]
+    },
+    {
+      "id": "single-file-api",
+      "summary": "Expose the one-file checkpoint producer",
+      "input_digest": "sha256:c1677a43d9b0f4067d4585da2945cdaa518791d93ff3697bf321d1cb51df5d75",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2057"
+      ]
     }
   ],
   "intents": {
