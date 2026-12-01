@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-2",
+      "summary": "Require the current exact private handoff on GitHub deadlines",
+      "input_digest": "sha256:73c4d0005e30cf97d0565970539f9b6e371d922f9634ce4146d45f57d740ff6f",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
