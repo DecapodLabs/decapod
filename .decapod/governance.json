@@ -1070,6 +1070,11 @@
       "id": "accepted-release-spec-INTERFACES",
       "summary": "Refresh INTERFACES for accepted release inventory reuse",
       "input_digest": "sha256:4111bee0bddc74747835729728af953f5723fb875962bccebec49b180054f517"
+    },
+    {
+      "id": "accepted-release-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE for accepted release inventory reuse",
+      "input_digest": "sha256:bc004f3d3089de1e0fcffc116c76236c5b0537ce2a892fefc7d53e1ce40afe1c"
     }
   ],
   "intents": {
