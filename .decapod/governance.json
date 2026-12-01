@@ -1044,7 +1044,10 @@
     "dependency-retry-next-hop": {
       "statement": "The accepted verifier admits the exact retry workflow as a next hop only at the reviewed CI workflow path.",
       "falsifier": "An unrelated workflow can reuse the digest, an unknown digest is admitted, or the accepted baseline stops being recognized.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs#reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests"
+      ]
     }
   },
   "checkpoints": [
@@ -1102,6 +1105,11 @@
       "id": "dependency-retry-manifest",
       "summary": "Refresh .manifest.json for dependency retry admission",
       "input_digest": "sha256:3a8a5fb8f7da9e33a6c6c4c079f4a9b89d716bf2ab07e5100120f4e0b47d4212"
+    },
+    {
+      "id": "dependency-digest-observation",
+      "summary": "Record next-hop verification for dependency downloads",
+      "input_digest": "sha256:2822dd3a262d076ea0ea1850bd3760679c845d81f9ccc4fbb3877e0d18b22400"
     }
   ],
   "intents": {
@@ -1342,14 +1350,22 @@
         "Current claimed task and isolated work branch",
         "Do not activate workflow until an accepted released controller includes reviewed exact digest"
       ],
-      "artifact_hash": "sha256:87be751742961d4838fe1196f7a567f9445ce41d8e0c0b0a46e3833502158fe9",
+      "artifact_hash": "sha256:0b0657f37f5575a9a44ffacbbb0385a77e9e3ea80ef670026ed88b7f91ec4c1b",
       "checks": [
+        {
+          "name": "all_reviewed_next_hop_digests",
+          "status": "passed"
+        },
+        {
+          "name": "candidate_workflow_actionlint",
+          "status": "passed"
+        },
         {
           "name": "http_618_local_retry_observation",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1384,10 +1400,17 @@
             "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RTW8DMQJRGCGBQJXV3YCEA",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RTW84CVNF64NSK0M0MN614",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RTW8DMQJRGCGBQJXV3YCEA": {
@@ -1437,6 +1460,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Focused native controller regression verified baseline, reviewed transitions, rejecting wrong path, and rejecting unknown bytes. Actionlint accepted the exact next workflow."
+                ],
+                "proof_refs": [
+                  "all_reviewed_next_hop_digests",
+                  "candidate_workflow_actionlint"
+                ],
+                "scope": [
+                  "Frozen dependency-lint workflow digest and accepted verifier tests",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1445,6 +1485,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Focused native controller regression verified baseline, reviewed transitions, rejecting wrong path, and rejecting unknown bytes. Actionlint accepted the exact next workflow.",
         "Local curl fixture recorded one failure with former flags, two requests to recover HTTP 618, and three requests before persistent failure."
       ],
       "inspected_files": [],
