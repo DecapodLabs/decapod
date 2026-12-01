@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-13",
+      "summary": "Refresh the generated ARCHITECTURE.md projection",
+      "input_digest": "sha256:c5b96c7590a6bbad9a795bdfae360df3e21f03802821185a5490a3416daa96fc",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
