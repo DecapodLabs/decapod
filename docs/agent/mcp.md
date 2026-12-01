@@ -4,7 +4,7 @@ Decapod exposes its CLI, a Decapod-specific structured RPC interface (`decapod r
 
 ## Shipped MCP commands
 
-- `decapod mcp serve [--one-shot] [--max-requests <N>] [--max-frame-bytes <N>] [--framing auto|jsonl|content-length] [--allow-mutations]`: Run the finite local stdio MCP adapter. Exits cleanly on EOF, `--one-shot`, `--max-requests`, or `shutdown` (`INV-DAEMONLESS`).
+- `decapod mcp serve [--one-shot] [--max-requests <N>] [--max-frame-bytes <N>] [--tool-list-bytes <N>] [--framing auto|jsonl|content-length] [--allow-mutations]`: Run the finite local stdio MCP adapter. Exits cleanly on EOF, `--one-shot`, `--max-requests`, or `shutdown` (`INV-DAEMONLESS`).
 - `decapod mcp schema [--format json|text]`: Export the deterministic tool and resource schema catalog (`decapod-mcp-stdio`).
 - `decapod mcp config [--root <DIR>] [--executable <PATH>]`: Generate a conflict-safe `mcpServers.decapod` configuration entry for host wiring.
 
@@ -13,6 +13,7 @@ Decapod exposes its CLI, a Decapod-specific structured RPC interface (`decapod r
 - **Protocol revisions:** `2025-03-26`, `2024-11-05` (fails closed with JSON-RPC `-32602` on unsupported `protocolVersion` values).
 - **Transport & framing:** Local process stdio only (`--framing auto`, `jsonl`, or `content-length`). Default caps are `262144` bytes (`256 KiB`) per incoming request frame (`DEFAULT_MAX_FRAME_BYTES`) and `131072` bytes (`128 KiB`) per response (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
+- **Tool discovery pages:** `--tool-list-bytes <N>` lowers the byte limit for complete successful `tools/list` responses. When a listing includes `nextCursor`, pass it as `params.cursor` within the initialized session. Omit the cursor to start a new listing. An invalid or stale cursor returns `-32602`. A complete listing that fits the bound takes one response.
 
 ## Bounded tools (6) and redacted resources (4)
 
