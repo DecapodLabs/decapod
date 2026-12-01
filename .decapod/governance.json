@@ -1152,6 +1152,11 @@
       "id": "combined-ci-spec-SEMANTICS",
       "summary": "Refresh SEMANTICS.md for the combined CI recovery transition",
       "input_digest": "sha256:6585907adc1709dc40d9a03a28b38518c87de097cce5eed6ca39dd9a619c64d6"
+    },
+    {
+      "id": "combined-ci-spec-VALIDATION",
+      "summary": "Refresh VALIDATION.md for the combined CI recovery transition",
+      "input_digest": "sha256:1a8d2e7098cd6531c232178b3aeaba5f8612668789688062a6822a1f4a9293f6"
     }
   ],
   "intents": {
