@@ -1155,6 +1155,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SEMANTICS.md"
       ]
+    },
+    {
+      "id": "2079-docs-projection-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for the mdBook installer",
+      "input_digest": "sha256:5f7bd3b7493f5058a917ef2e178fd049309e1487f795ece8ac0f6e5fece6f5be",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
