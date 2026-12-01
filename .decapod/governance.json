@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-mcp-negotiation-4",
+      "summary": "Record the Grok Build version negotiation result",
+      "input_digest": "sha256:a4fa955a52db3597435393b0e4f7361751fe8e16e8ea7c782c2d6a5d81223ade",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {
