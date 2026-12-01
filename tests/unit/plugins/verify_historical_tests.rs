@@ -54,6 +54,10 @@ fn connection<T>(store: &Store, f: impl FnOnce(&Connection) -> T) -> T {
 }
 
 fn fixture() -> Fixture {
+    fixture_with_scope("", "9999999999Z")
+}
+
+fn fixture_with_scope(scope: &str, lease_expires_at: &str) -> Fixture {
     let temp = tempfile::tempdir().unwrap();
     let repo = temp.path().join("repo");
     fs::create_dir(&repo).unwrap();
@@ -92,13 +96,13 @@ fn fixture() -> Fixture {
                 owner,assigned_to,assigned_at,lease_expires_at,lease_generation,lease_lifecycle,
                 intent_anchor,one_shot,revision)
              VALUES(?1,'history-fixture','Original governed task','in_progress','1Z','1Z','.',
-                '',?2,?2,'1Z','9999999999Z',2,'claimed','intent:original',1,7)",
-            params![ID, crate::current_agent_id()],
+                ?3,?2,?2,'1Z',?4,2,'claimed','intent:original',1,7)",
+            params![ID, crate::current_agent_id(), scope, lease_expires_at],
         )
         .unwrap();
     });
     todo::task_journal_checkpoint(&store.root, None).unwrap();
-    let binding = todo::capture_validation_binding(&store.root, ID).unwrap();
+    let binding = todo::capture_validation_binding_at(&store.root, ID, "2Z").unwrap();
     let epoch = active_validation_epoch(&repo).unwrap();
     let digest = format!("sha256:{}", "a".repeat(64));
     let material = MaterialIdentity {
@@ -280,6 +284,58 @@ fn historical_completion_commits_actual_task_cas_proof_and_journal_together() {
     let result = verify_target(&done, &fixture.store.root, &fixture.repo, None).unwrap();
     assert_eq!(result.status, "pass", "{:?}", result.notes);
     assert_eq!(validation_spawn_count(), spawns);
+}
+
+#[test]
+fn scoped_historical_completion_uses_recorded_custody_after_clock_expiry() {
+    let _actor = todo::test_current_agent_id_guard("history-owner");
+    let fixture = fixture_with_scope("ops:[todo.done]", "100Z");
+    let live_error = crate::core::effective_grant::enforce_task_operation_if_delegated(
+        &fixture.repo,
+        &fixture.store.root,
+        "todo.done",
+        "history-owner",
+        ID,
+        None,
+        &[],
+    )
+    .unwrap_err();
+    assert!(
+        live_error.to_string().contains("GRANT_LEASE_EXPIRED"),
+        "{live_error}"
+    );
+
+    let prepared = prepare(&fixture);
+    let result = todo::complete_prepared_task_for_test(&fixture.store, ID, &prepared).unwrap();
+    assert_eq!(result["status"], "ok");
+    assert_eq!(
+        target(&fixture).last_verified_status.as_deref(),
+        Some("pass")
+    );
+}
+
+#[test]
+fn scoped_historical_completion_still_enforces_the_allowed_operation() {
+    let _actor = todo::test_current_agent_id_guard("history-owner");
+    let fixture = fixture_with_scope("ops:[todo.get]", "100Z");
+    let error = prepare_historical_completion_from_evidence(
+        &fixture.store,
+        &fixture.repo,
+        target(&fixture),
+        fixture.proof.clone(),
+        fixture.integration.clone(),
+    )
+    .err()
+    .expect("an expired historical binding must not override task policy");
+    assert!(matches!(
+        error,
+        error::DecapodError::MutationRejectedBeforeWrite(_)
+    ));
+    assert!(
+        error.to_string().contains("GRANT_OPERATION_NOT_PERMITTED"),
+        "{error}"
+    );
+    assert_eq!(target(&fixture).status, "in_progress");
 }
 
 #[test]

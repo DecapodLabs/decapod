@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2065"
       ]
+    },
+    {
+      "id": "history-regression",
+      "summary": "Cover recorded custody and denied historical task grants",
+      "input_digest": "sha256:0083a6d77208695bf95acb3950dfd040ecce432f60338e47fcbec6d7a546de5d",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2065"
+      ]
     }
   ],
   "intents": {
