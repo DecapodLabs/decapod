@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-ARCHITECTURE.md",
+      "summary": "Attest ARCHITECTURE.md for Local context deadlines",
+      "input_digest": "sha256:c2704c2938007d53b8623623e5b47397500190d41cbda9fc8567ec6c4d24024a",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
@@ -1299,6 +1307,29 @@
         "typed_decision_window_caps_advisory_context_freshness"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Review the earliest Local advisory deadline after scoped effective-window parsing.",
+          "reviewed_code_fingerprint": "cb866845b36364317d0c23f42e452744220c459b1056b7b6c9c834015f2ae7ac",
+          "spec_material_hash": "212f5b347b8eb090ed9ed354a62e79c0c47279a194826a8d8f54d4fec3b69e40"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Review the earliest Local advisory deadline after scoped effective-window parsing.",
+          "reviewed_code_fingerprint": "cb866845b36364317d0c23f42e452744220c459b1056b7b6c9c834015f2ae7ac",
+          "spec_material_hash": "f49f0c71344248d3287dcc9f1ab3db653dd892936eec2ecf1d5331879c9065b0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The same repository scopes and advisory authority apply. The Local deadline excludes out-of-scope federation records.",
+          "reviewed_code_fingerprint": "cb866845b36364317d0c23f42e452744220c459b1056b7b6c9c834015f2ae7ac",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Bound Local context freshness by the next effective decision",
@@ -1307,7 +1338,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796141971Z"
+      "updated_at": "1796142244Z"
     },
     "trajectory": {
       "active_boundaries": [
