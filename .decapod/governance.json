@@ -981,6 +981,11 @@
       "id": "v01712-INTERFACES",
       "summary": "Refresh INTERFACES for accepted v0.171.2",
       "input_digest": "sha256:c03c2cb3b47f5e782347200d5956749f3e415e160ace93be24f0338cce3efcb1"
+    },
+    {
+      "id": "v01712-OPERATIONS",
+      "summary": "Refresh OPERATIONS for accepted v0.171.2",
+      "input_digest": "sha256:243beac21a16581891189cbbc8033ac48647abc95282c29af453e8ee4c7359d6"
     }
   ],
   "intents": {
