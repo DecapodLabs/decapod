@@ -1289,6 +1289,14 @@
       "proof_refs": [
         ".decapod/managed/specs/INTERFACES.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-.manifest.json",
+      "summary": "Attest .manifest.json for the GitHub update dependency",
+      "input_digest": "sha256:7ff9189fbff54c9997df03728ffd266319ce44bceb8b1c58d7f69586570bee69",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
@@ -1395,22 +1403,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the current exact-subject observation after the Clippy repair. The numeric ID check still requires a positive integer.",
-          "reviewed_code_fingerprint": "95b6e2cdf3323b369edc28c1e1f26389f8cbc898416702f6851aaeef4a506cdf",
-          "spec_material_hash": "8b7d432746c25218c8bc744f2b351cd3e8af553eb05f2be6e2ba3bc6bde2489e"
+          "reason": "Verified exact GitHub PR review and independently observed active update rule diagnostics on the combined source",
+          "reviewed_code_fingerprint": "17cfdfa91306654ac19e7801408bd40da5aa4aadbf39d2a0946fb3f600c08b19",
+          "spec_material_hash": "28b42e6340c8c792caeece1279fb9aad66a69ae48f1fa467ed1c7d5c6293a6c5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the current exact-subject observation after the Clippy repair. The numeric ID check still requires a positive integer.",
-          "reviewed_code_fingerprint": "95b6e2cdf3323b369edc28c1e1f26389f8cbc898416702f6851aaeef4a506cdf",
-          "spec_material_hash": "39b2611d92e7462173aa007e767cc8c8cbc9072d8b9e3d1aabd1b526cc6334af"
+          "reason": "Verified exact GitHub PR review and independently observed active update rule diagnostics on the combined source",
+          "reviewed_code_fingerprint": "17cfdfa91306654ac19e7801408bd40da5aa4aadbf39d2a0946fb3f600c08b19",
+          "spec_material_hash": "e7c3558004710ecf9ace3bea27c36e313248c3c501c3b23e8eeec5d353a5d413"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the current exact-subject observation after the Clippy repair. The numeric ID check still requires a positive integer.",
-          "reviewed_code_fingerprint": "95b6e2cdf3323b369edc28c1e1f26389f8cbc898416702f6851aaeef4a506cdf",
+          "reason": "The extra observation uses a bounded read-only GitHub query and grants no write or approval authority",
+          "reviewed_code_fingerprint": "17cfdfa91306654ac19e7801408bd40da5aa4aadbf39d2a0946fb3f600c08b19",
           "spec_material_hash": "6b5dfc23e66064329b3f7d9feb5f7a37a71e1d8dbb69e5bd8bf9c9277228d599"
         }
       ],
@@ -1422,7 +1430,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796147999Z"
+      "updated_at": "1796149153Z"
     },
     "trajectory": {
       "active_boundaries": [
