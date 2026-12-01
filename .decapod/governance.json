@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-13",
+      "summary": "Refresh the generated INTENT.md projection",
+      "input_digest": "sha256:bca3359e7fbe572c7c34eeb299fb7f8ba7157078f155fb1a22b461d991482a07",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
