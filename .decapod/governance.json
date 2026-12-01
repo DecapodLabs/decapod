@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-deadline-4",
+      "summary": "Describe the effective bounds used in Local context",
+      "input_digest": "sha256:f23227815d4ffffd6947178696f92230314e732333499ff76918a3ceb1bfd906",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {

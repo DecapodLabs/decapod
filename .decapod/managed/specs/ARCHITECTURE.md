@@ -2395,6 +2395,14 @@ the current instruction readiness passes, and the recorded original agrees
 with the unamended lineage at its reported instruction revision. The existing
 professional duty and delivery endpoint derivation consumes that composition.
 
+## Local context temporal bounds (#2051)
+
+The knowledge resolver reads effective bounds from scoped federation
+records and converts them to whole epoch seconds with the current time
+parser. The packet uses the earliest effective transition or existing
+knowledge expiry. Future records remain excluded from the operative view
+until their effective start.
+
 ## Task scope during an upstream merge
 
 `collect_candidate_changed_files` reads the staged merge from Git. It checks prior committed changes from the common ancestor and uses the accepted target for the prospective index and working-tree differences.
