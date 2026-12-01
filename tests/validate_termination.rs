@@ -187,15 +187,17 @@ fn remote_validate_names_the_configured_provider_on_early_failure() {
             ])),
         );
         fs::write(&config_path, toml::to_string(&config_table).unwrap()).unwrap();
-        let result = run_decapod(
+        let result = decapod_command(
             &dir,
             &["validate"],
             &[
                 ("DECAPOD_AGENT_ID", "unknown"),
                 ("DECAPOD_SESSION_PASSWORD", &password),
-                ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
             ],
-        );
+        )
+        .env_remove("DECAPOD_VALIDATE_SKIP_GIT_GATES")
+        .output()
+        .expect("run remote validate");
         let stdout = String::from_utf8_lossy(&result.stdout);
         let stderr = String::from_utf8_lossy(&result.stderr);
         assert!(!result.status.success(), "{stdout}\n{stderr}");

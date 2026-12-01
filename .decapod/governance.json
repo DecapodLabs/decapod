@@ -903,6 +903,11 @@
       "id": "provider-regression",
       "summary": "Test remote provider labels before execution",
       "input_digest": "sha256:68a3f5c2bad84a9315907c02f269835bb552343d8c9e6abab673c3cca5939ad7"
+    },
+    {
+      "id": "provider-fixture-admission",
+      "summary": "Run the label regression through ordinary readiness admission",
+      "input_digest": "sha256:a577917339b8123a6ec6c239c4ad268e886ca0ea36116ae595c1502dbdc8a47c"
     }
   ],
   "intents": {
