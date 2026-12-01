@@ -1180,6 +1180,11 @@
       "id": "combined-history-VALIDATION",
       "summary": "Record VALIDATION for combined proof and completion fixes",
       "input_digest": "sha256:5b14c4b30bed4ee323cd95882f552628cadff53ead859e7f33229d0d658056b2"
+    },
+    {
+      "id": "combined-proof-manifest",
+      "summary": "Record the combined proof and completion spec manifest",
+      "input_digest": "sha256:3c4d156d857c3ff87eb05d19046ed7303c64f05e080d33aba5515967ff14bf23"
     }
   ],
   "intents": {
@@ -1421,7 +1426,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:831b26377b3842620d1209bfdea2d014ab26528c32a1ea66dd4bf13e8e173192",
+      "artifact_hash": "sha256:a5e142e5e7ecf68e98e2694658689c2af51db6edda8c0a9ccf649b3efc204035",
       "checks": [
         {
           "name": "git diff --check",
@@ -1436,7 +1441,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1471,10 +1476,17 @@
             "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RJW1K7N4JSYYEKQ2F56F85",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RJW1FCN19RVSKRYVJ8KAKF",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RJW1K7N4JSYYEKQ2F56F85": {
@@ -1533,6 +1545,22 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "decapod validate --format json",
+                "custody_event_id": "event:7",
+                "observations": [],
+                "proof_refs": [],
+                "scope": [
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "tests/unit/plugins/verify_historical_tests.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1561,6 +1589,7 @@
         "src/decapod/core/validation_runtime/snapshot/source_import.rs"
       ],
       "next_transitions": [
+        "Authenticate the combined candidate with the released independent controller before PR creation",
         "Refine plan and declare falsifiable checks",
         "Verify the exact branch with the released independent controller"
       ],
