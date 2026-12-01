@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ]
+    },
+    {
+      "id": "workspace-disk-init",
+      "summary": "Preserve the workspace disk floor during init",
+      "input_digest": "sha256:7df42cdd5c1d8f7f1f39fd37f2baded86127c2c2f8dc612a6adea2799f9037a8",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2035"
+      ]
     }
   ],
   "intents": {
