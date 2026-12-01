@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-13",
+      "summary": "Refresh the generated SEMANTICS.md projection",
+      "input_digest": "sha256:dda263f22e2ca2e11b004219a8859b56e53b4ac2b6325dcbc1c401cedce2fee7",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
