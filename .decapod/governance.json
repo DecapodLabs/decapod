@@ -1183,6 +1183,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2061"
       ]
+    },
+    {
+      "id": "issue-2053-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:73a0f91309b9b93eb14b402680da47eea010ddacdc71cf441aa03d2a004ae597"
     }
   ],
   "intents": {
