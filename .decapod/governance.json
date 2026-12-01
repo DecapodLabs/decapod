@@ -1250,6 +1250,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-SECURITY.md",
+      "summary": "Attest SECURITY.md for the reviewed docs workflow digest",
+      "input_digest": "sha256:1b6df607f5df30bf34189cffcc0ec300e6d25ca528d6bb981b3a25f5e5ac5d40",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
