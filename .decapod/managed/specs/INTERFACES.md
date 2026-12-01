@@ -2953,6 +2953,14 @@ The managed human session supplies the verified identity to the contributor acce
 by the matching unamended instruction lineage. A request to change the goal
 uses the existing governed intent reconciliation flow.
 
+## GitHub artifact read diagnostics (#2076)
+
+GitHub CLI authentication-required and cancellation responses retain
+distinct error kinds. An unclassified CLI failure reports its exit code.
+After a remaining transport failure, validation identifies the current
+handoff for `--snapshot-resume` with independently verified raw provider
+archives supplied through `--provider-artifacts`.
+
 ## Task scope during an upstream merge
 
 `decapod govern plan check-execute` reports `SCOPE_EVIDENCE_UNAVAILABLE` for an unresolved merge, a merge from an unaccepted target, or ambiguous merge ancestry.

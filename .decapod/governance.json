@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-zip-transport-5",
+      "summary": "Specify GitHub artifact error and handoff output",
+      "input_digest": "sha256:8639adda3ddc339bc0888839bae0e086cf99f7e628b9721c38c130f43db7778c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
