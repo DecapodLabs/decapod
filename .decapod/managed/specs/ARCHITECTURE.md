@@ -104,6 +104,14 @@ each applicable job.
   - `A2aHttpServerState` holds up to `MAX_A2A_HTTP_TASK_RECORDS` (`256`) non-authoritative `A2aTaskRecord` entries; `handle_handoff` evaluates incoming envelopes strictly against server-owned `LocalHandoffContext` (`resolve_local_handoff_context`) rather than caller-supplied context overrides and rejects replays against canceled tasks.
   - `A2aHttpClient` executes bounded HTTP/1.1 requests over `tokio::net::TcpStream` (`tokio::time::timeout`) for `fetch_agent_card`, `submit_handoff`, `inspect_task`, and `cancel_task` without introducing blocking `std::net::TcpStream` or new Cargo dependencies.
 
+## MCP tool list pages (#2033)
+
+`core::agent_interop::mcp::McpServer` measures the serialized JSON-RPC
+response envelope before returning a tool list page. It retains the compiled
+catalog order and binds continuation offsets to the catalog digest, configured
+adapter scope and a session nonce. Large catalogs can be read incrementally
+without truncating a tool schema.
+
 ## Harness discovery lifecycle & rollback architecture (`#875`)
 
 - **Snapshot storage boundary (`src/decapod/core/agent_interop/registry.rs::capture_rollback_snapshot`, `rollback_harness_package`)**: Stores pre-install/pre-update file snapshots (`HarnessRollbackSnapshot`) strictly in gitignored `.decapod/data/harness-backups/<slug>.json` with atomic writes and symlink refusal (`ensure_non_symlink_path`), keeping authored configs untouched on rollback or removal.
@@ -2322,7 +2330,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `b41be5c6e3877f8b21fdea96080160d1569b63f92c3db129cab7f47bd5b30abe`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

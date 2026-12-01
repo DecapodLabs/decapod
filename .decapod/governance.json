@@ -1087,6 +1087,11 @@
       "id": "mcp-tool-spec-INTENT",
       "summary": "Refresh INTENT.md for bounded MCP tool discovery",
       "input_digest": "sha256:d7c0763c349a314708ae83541d29a941540543941597f1c4608e183b0f887f7a"
+    },
+    {
+      "id": "mcp-tool-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for bounded MCP tool discovery",
+      "input_digest": "sha256:538b73f3f9b604c4db5dcf450e06bc6468e00254e09c2c27b88883f6121675a5"
     }
   ],
   "intents": {
