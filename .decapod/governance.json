@@ -1119,6 +1119,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-9",
+      "summary": "Document the separately measured library and fixture jobs",
+      "input_digest": "sha256:7eef12ca1ba0b7a0c33d2ee81c4d6b5432ecb0852e252cc3019425905b859bd2",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
