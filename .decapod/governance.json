@@ -1218,6 +1218,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-projected-INTENT.md",
+      "summary": "Attest INTENT.md for the reviewed docs workflow digest",
+      "input_digest": "sha256:0dcff4c1ce4828119465f645d423dc717996e1253cf87f6d49e616e5a6821ebd",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {
