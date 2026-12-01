@@ -1186,6 +1186,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2073"
       ]
+    },
+    {
+      "id": "2073-controller-digest-3",
+      "summary": "Record the docs workflow controller transition intent",
+      "input_digest": "sha256:f1e44a8e2ee608d22d62fd3ca126a320217ac7b60d48949a1f6ca22605fdda29",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2073"
+      ]
     }
   ],
   "intents": {

@@ -711,6 +711,10 @@ recognize the exact recovery workflow before that workflow can run.
 Integration reruns also need an artifact namespace for the current
 attempt so retained earlier receipts cannot collide with new receipts.
 
+The same controller rollout prepares a separately reviewed digest for the
+report-only scheduled docs recovery in #2073. Each workflow still needs its
+own activation and verification.
+
 ## Concurrent custody and diagnostic scope (#1469, #1661)
 
 Independent tasks can author concurrently in distinct admitted worktrees. A task
