@@ -1305,6 +1305,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "2054-ref-update-projection-INTENT.md",
+      "summary": "Attest INTENT.md for the GitHub update dependency",
+      "input_digest": "sha256:88990b7ae9df7aed79ceb951e57e5e1205caaf3b280da285e751dbd4fd29091e",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
