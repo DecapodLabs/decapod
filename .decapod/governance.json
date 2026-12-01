@@ -1070,6 +1070,11 @@
       "id": "claim-spec-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE spec attestation",
       "input_digest": "sha256:8bc61cb0825aa361ca582d3fb31d294c9fa8a27ff85e27f5517dd0edc8014b14"
+    },
+    {
+      "id": "claim-spec-INTENT",
+      "summary": "Refresh INTENT spec attestation",
+      "input_digest": "sha256:0d592dded9d05ef3be5fff7bc4361e9d76ffec2544a2fa8d927316931a904f41"
     }
   ],
   "intents": {
