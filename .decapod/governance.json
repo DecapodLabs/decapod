@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-2",
+      "summary": "Render a literal read-only Grok project MCP entry",
+      "input_digest": "sha256:b9d60a062ad14e198fe0d3d3df31733fe25316639a2ef9ac381b3a3f26b3eb22",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {

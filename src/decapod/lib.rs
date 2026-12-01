@@ -14114,16 +14114,37 @@ fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::Decapod
             dir,
             executable,
             min_version,
+            native_mcp,
         } => {
             let id = HarnessId::parse(&harness).map_err(error::DecapodError::ValidationError)?;
             let root = resolve_repo_root(dir)?;
             let exe = resolve_exe(executable);
             let pkg = generate_harness_package(id, &exe, &root.to_string_lossy(), &min_version)
                 .map_err(error::DecapodError::ValidationError)?;
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&pkg).map_err(io::Error::other)?
-            );
+            if native_mcp {
+                if id != HarnessId::GrokBuild {
+                    return Err(error::DecapodError::ValidationError(
+                        "--native-mcp requires --harness grok-build".into(),
+                    ));
+                }
+                if exe.contains("${") {
+                    return Err(error::DecapodError::ValidationError(
+                        "Grok Build expands environment substitutions in executable paths. Supply a literal executable path.".into(),
+                    ));
+                }
+                let config = toml::to_string(&serde_json::json!({
+                    "mcp_servers": {
+                        "decapod": {"command": exe, "args": ["mcp", "serve"]},
+                    },
+                }))
+                .map_err(io::Error::other)?;
+                print!("{config}");
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&pkg).map_err(io::Error::other)?
+                );
+            }
             Ok(())
         }
         HarnessCommand::Install {
