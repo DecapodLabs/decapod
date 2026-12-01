@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-projected-VALIDATION.md",
+      "summary": "Attest VALIDATION.md for the GitHub retry workflow",
+      "input_digest": "sha256:0eabe01af9cefb71163a33f95633685a5f432a373524437c8a69011f06b7b1a4",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
