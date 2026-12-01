@@ -1061,6 +1061,11 @@
       "id": "issue-2088-historical-acceptance",
       "summary": "Label the original Buildkite proof in the acceptance record",
       "input_digest": "sha256:f58abc06cfcd69af99d6c240387793a626b2926ee998728b0af710cbd2440ebf"
+    },
+    {
+      "id": "issue-2088-validation-manifest",
+      "summary": "Attest the updated living validation record",
+      "input_digest": "sha256:30215ac7e9c9fa0ce2aad886d0e3baa8bff747c85cb2b22b31f81c207a477e54"
     }
   ],
   "intents": {
