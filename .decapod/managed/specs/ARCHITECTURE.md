@@ -1761,6 +1761,11 @@ mandatory supplemental worker. Laya remains separately configured and optional.
 
 ## Immutable target configuration in source CI
 
+GitHub integration preparation, workers and aggregation select artifact names
+using the source SHA and run attempt. The bootstrap, custody verifier, shared
+test archive and each selected shard receipt share that namespace. A complete
+retry regenerates all of those inputs before aggregation.
+
 The accepted CI context action continues to bind workbranch pushes to the
 regular committed configuration blob, exact checkout and accepted ancestry.
 Its carrier bytes remain unchanged because the installed controller independently
@@ -2322,7 +2327,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `0933cc93af7e4401ec724282d83448d9235bf60841a1315751d18bba5299434a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1102,10 +1102,12 @@ jobs:
           CUSTODY_VALIDATION_HEAD: ${{ steps.ci-context.outputs.validation_head }}
           CUSTODY_TREE: ${{ steps.ci-context.outputs.validation_tree }}
         run: '"$RUNNER_TEMP/source-ci-profile" run-ci --check integration-prepare'
+      # GitHub retains artifacts from previous attempts of the same run.
+      # A full rerun produces a new, complete integration custody set.
       - name: Upload measured integration bootstrap
         uses: actions/upload-artifact@v4
         with:
-          name: decapod-integration-bootstrap-${{ github.sha }}
+          name: decapod-integration-bootstrap-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: target/integration-bootstrap-artifacts/integration-bootstrap.tar
           if-no-files-found: error
           retention-days: 1
@@ -1113,7 +1115,7 @@ jobs:
       - name: Upload measured integration custody verifier
         uses: actions/upload-artifact@v4
         with:
-          name: decapod-integration-custody-${{ github.sha }}
+          name: decapod-integration-custody-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: target/integration-custody-artifacts/integration-custody
           retention-days: 1
           compression-level: 0
@@ -1121,7 +1123,7 @@ jobs:
         if: steps.plan.outputs.count != '0'
         uses: actions/upload-artifact@v4
         with:
-          name: decapod-integration-linux-${{ github.sha }}
+          name: decapod-integration-linux-${{ github.sha }}-attempt-${{ github.run_attempt }}
           # A regular archive preserves executable modes and runfile hard links.
           path: target/integration-artifacts/integration-tests.tar
           retention-days: 1
@@ -1162,7 +1164,7 @@ jobs:
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), matrix.shard)
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-bootstrap-${{ github.sha }}
+          name: decapod-integration-bootstrap-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: target/integration-bootstrap-download
       - name: Authenticate integration executor and recipes
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), matrix.shard)
@@ -1181,7 +1183,7 @@ jobs:
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), matrix.shard)
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-linux-${{ github.sha }}
+          name: decapod-integration-linux-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: target/integration-download
       - name: Run selected integration shard and record measured success
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), matrix.shard)
@@ -1203,7 +1205,7 @@ jobs:
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), matrix.shard)
         uses: actions/upload-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-${{ matrix.shard }}
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-${{ matrix.shard }}
           path: target/integration-receipts/${{ matrix.shard }}.receipt
           if-no-files-found: error
           retention-days: 1
@@ -1228,7 +1230,7 @@ jobs:
       - name: Download measured integration bootstrap
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-bootstrap-${{ github.sha }}
+          name: decapod-integration-bootstrap-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: target/integration-bootstrap-download
       - name: Authenticate integration executor and recipes
         env:
@@ -1245,61 +1247,61 @@ jobs:
       - name: Download measured integration custody verifier
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-custody-${{ github.sha }}
+          name: decapod-integration-custody-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: target/integration-custody
       - name: Download gatling-0 measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'gatling-0')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-gatling-0
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-gatling-0
           path: target/integration-receipts
       - name: Download gatling-1 measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'gatling-1')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-gatling-1
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-gatling-1
           path: target/integration-receipts
       - name: Download gatling-2 measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'gatling-2')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-gatling-2
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-gatling-2
           path: target/integration-receipts
       - name: Download gatling-3 measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'gatling-3')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-gatling-3
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-gatling-3
           path: target/integration-receipts
       - name: Download release-policies measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'release-policies')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-release-policies
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-release-policies
           path: target/integration-receipts
       - name: Download contract_conformance measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'contract_conformance')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-contract_conformance
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-contract_conformance
           path: target/integration-receipts
       - name: Download constitution_claims measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'constitution_claims')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-constitution_claims
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-constitution_claims
           path: target/integration-receipts
       - name: Download spec_conformance measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'spec_conformance')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-spec_conformance
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-spec_conformance
           path: target/integration-receipts
       - name: Download substrate_integrity measured success receipt
         if: contains(fromJSON(needs.integration-prepare.outputs.shards), 'substrate_integrity')
         uses: actions/download-artifact@v4
         with:
-          name: decapod-integration-receipt-${{ github.sha }}-substrate_integrity
+          name: decapod-integration-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}-substrate_integrity
           path: target/integration-receipts
       - name: Require successful preparation and complete shard coverage
         env:

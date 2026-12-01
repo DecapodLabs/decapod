@@ -412,12 +412,26 @@ fn actual_workflow_measures_before_execution_and_records_after_the_real_shard_co
             < STATUS_RECIPE.find("integration-custody aggregate").unwrap()
     );
     assert!(worker.contains("CUSTODY_SHARD: ${{ matrix.shard }}"));
+    let source_attempt = "${{ github.sha }}-attempt-${{ github.run_attempt }}";
+    let bootstrap = format!("name: decapod-integration-bootstrap-{source_attempt}\n");
+    for job_body in [prep, worker, aggregate] {
+        assert!(job_body.contains(&bootstrap));
+    }
+    let verifier = format!("name: decapod-integration-custody-{source_attempt}\n");
+    assert!(prep.contains(&verifier));
+    assert!(aggregate.contains(&verifier));
+    let archive = format!("name: decapod-integration-linux-{source_attempt}\n");
+    assert!(prep.contains(&archive));
+    assert!(worker.contains(&archive));
+    assert!(worker.contains(&format!(
+        "name: decapod-integration-receipt-{source_attempt}-${{{{ matrix.shard }}}}\n"
+    )));
     for shard in custody::SHARDS {
         assert!(aggregate.contains(&format!(
             "if: contains(fromJSON(needs.integration-prepare.outputs.shards), '{shard}')"
         )));
         assert!(aggregate.contains(&format!(
-            "name: decapod-integration-receipt-${{{{ github.sha }}}}-{shard}"
+            "name: decapod-integration-receipt-{source_attempt}-{shard}\n"
         )));
     }
     assert_eq!(

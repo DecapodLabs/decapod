@@ -176,6 +176,10 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 
 ## Batch custody transport, unbundled CI test targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
+Integration artifact names use a source SHA and `github.run_attempt`. Each
+download requests the current attempt's exact name. Use a full workflow rerun
+to regenerate all integration inputs when retrying this proof.
+
 - **`snapshot_provider::Runner::execute_batch` & `GithubWorkflowInventory::download_artifacts_batch`**:
   - `Runner::execute_batch(&mut self, commands: &[&CommandSpec], budget: &Budget<'_>) -> Vec<Result<Reply>>` executes independent `CommandSpec` requests (up to `6` concurrent subprocesses in `OfficialCli::execute_batch`), returning results aligned 1:1 with `commands`.
   - `GithubWorkflowInventory::download_artifacts_batch(&self, runner: &mut impl Runner, root: &Path, names: &[&str], budget: &Budget<'_>) -> Vec<DownloadedArtifactOutcome>` batches artifact ZIP fetches while preserving order and returning per-item `Ok(None)`, `Ok(Some(...))`, or `Err(...)`.
@@ -2880,7 +2884,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `0933cc93af7e4401ec724282d83448d9235bf60841a1315751d18bba5299434a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

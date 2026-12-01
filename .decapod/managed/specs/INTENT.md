@@ -40,6 +40,10 @@ Replaces stale pre-MCP/A2A claims across embedded agent docs (`docs/agent/mcp.md
 - **Drift regression guard (`tests/doc_alignment.rs`, `docs/agent/llms.txt`)**: Adds `BYOA & Interoperability` to `docs/agent/llms.txt` and updates `test_mcp_docs_match_current_adapter_boundary` / `test_public_docs_do_not_overclaim_protocol_or_identity_boundaries` to verify zero stale denials, schema-derived tool/resource/protocol coverage, embedded `docs/agent/mcp.md` parity, and Grok Build / A2A boundary disclosures.
 
 ## PR readiness A–H negative controls, forged-path refusal, and GitHub Actions carrier custody tests (`#1069`, `#1070`, `#1398`, `#1399`, `#1052`, `#1890`)
+
+Each full GitHub Actions retry must obtain its integration preparation and
+shard receipts from that attempt. Retained artifacts from prior attempts stay
+available for audit while the current attempt proves its own execution.
 Extends released-CLI acceptance and automatic snapshot carrier verification without weakening existing publication or observed-path boundaries:
 - **Released-CLI A–H native acceptance controls (`#1069`, `tests/acceptance/native_readiness.py`, `docs/native-readiness-acceptance.md`)**: Adds explicit opt-in `--forged-project`, `--unavailable-external-project`, `--target-moved-root` (`--target-moved-task-id`, `--target-moved-commit`), and `--local-git-target` controls while keeping full-publication `publication_ready = true` mandatory by default, plus bounded stderr rejection handling in `invoke` when pre-validation gates fail before emitting JSON. Verified live against official `Decapod v0.169.4` across `failed_native`, `dirty_candidate`, `forged_outcome`, `unavailable_external_carrier`, and `moved_accepted_target` (including pre-validated `VALIDATION_HISTORY` target-movement refusal).
 - **Required observed-path anti-forgery parity (`#1070`, `#1767`, `tests/consumer_readiness.rs`)**: Adds `required_observed_path_rejects_forged_trajectory_and_unobserved_remote_carrier` proving that self-reported `trajectory.checks`, `proof_refs`, and `sections.observed_path` entries in `.decapod/governance.json` never satisfy `observed_path.required = true` (`OBSERVED_PATH_NOT_PROVEN`) when `host.unobserved_execution = true`.
@@ -1623,7 +1627,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `70eeaa026c1091ab20aa6a5515d9c5ef4436d8b3691d89c5eda3583a8d1620af`
+- Repository signal fingerprint: `0933cc93af7e4401ec724282d83448d9235bf60841a1315751d18bba5299434a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
