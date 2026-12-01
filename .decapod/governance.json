@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2075"
       ]
+    },
+    {
+      "id": "2075-branch-topic-4",
+      "summary": "Describe generated task subject parsing",
+      "input_digest": "sha256:8197da7c0966af43dc2086d53a18bb01a42605f92ea1b5b49c8bbb51dcac1816",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2075"
+      ]
     }
   ],
   "intents": {
