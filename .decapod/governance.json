@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2091-file-13",
+      "summary": "Refresh the generated VALIDATION.md projection",
+      "input_digest": "sha256:d0adffa4e2da5ba59075c23fea6301c628d997ded681c3f73ac78a14aee29ece",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     }
   ],
   "intents": {
