@@ -1092,6 +1092,11 @@
       "id": "github-timing-spec-README",
       "summary": "Refresh README.md for GitHub timing diagnostics",
       "input_digest": "sha256:950a25d744124c71b77ee5e3087deeb07896bef4eeb30f63bd8ad6e310e55d0f"
+    },
+    {
+      "id": "github-timing-spec-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md for GitHub timing diagnostics",
+      "input_digest": "sha256:bfc5a7b0c479a434eceb63b2eb959a887379c24d02f8ccbacfa02cc35085dd96"
     }
   ],
   "intents": {
