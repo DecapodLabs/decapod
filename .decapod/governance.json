@@ -1364,6 +1364,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "reviewed-transitions-projection-INTENT.md",
+      "summary": "Attest INTENT.md for the reviewed workflow transitions",
+      "input_digest": "sha256:b6604c62aee21b7e0190c9222f3fd351c05b1c9cbc2e7106adba1b71e6f8f794",
+      "proof_refs": [
+        ".decapod/managed/specs/INTENT.md"
+      ]
     }
   ],
   "intents": {
