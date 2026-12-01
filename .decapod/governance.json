@@ -1082,6 +1082,11 @@
       "id": "inventory-spec-OPERATIONS",
       "summary": "Refresh OPERATIONS.md for workspace inventory indexing",
       "input_digest": "sha256:dc09ee9255b8b7d0cf607546e2c15a260cb2e00bc5f0547c8b4615ede64856dc"
+    },
+    {
+      "id": "inventory-spec-README",
+      "summary": "Refresh README.md for workspace inventory indexing",
+      "input_digest": "sha256:f782b15eff2845c121c42506b47c4dd735da009ef05a63d7b9b03cc777bad758"
     }
   ],
   "intents": {
