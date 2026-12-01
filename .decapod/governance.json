@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ]
+    },
+    {
+      "id": "workspace-disk-regression",
+      "summary": "Exercise low headroom and existing worktree reuse",
+      "input_digest": "sha256:deb653630e333b1fad58a6caac94cb65748c578a42781e4cb271254d201a5089",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2035"
+      ]
     }
   ],
   "intents": {
