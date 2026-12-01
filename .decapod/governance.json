@@ -1065,6 +1065,11 @@
       "id": "code_01m8sfq261nk6ee4-horizon-projection-1",
       "summary": "Attest ARCHITECTURE.md for the publication session horizon",
       "input_digest": "sha256:b4a06e7d13428301c4c660a290fcd9ec0a6d511935aad5be24a0f8b226576f6a"
+    },
+    {
+      "id": "code_01m8sfq261nk6ee4-horizon-projection-2",
+      "summary": "Attest INTENT.md for the publication session horizon",
+      "input_digest": "sha256:f5274bb7866a961fa8f85d5c24f16943c356630669c91fa222890e436e6e0836"
     }
   ],
   "intents": {
