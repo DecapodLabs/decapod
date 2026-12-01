@@ -2389,8 +2389,11 @@ never sent through cloud RPC.
 ## Laya-only optional setup and initialization
 
 `setup laya` supports cache-directory, runtime, CPU companion, offline and
-update-check options. `init --laya-decisions[=true|false]` explicitly selects the
-optional assessment policy; omission preserves it. Init preserves current Laya
+update-check options. In project config, `[laya] mode = "advisory"` uses the
+reviewed manifest and emits typed `unavailable`, `not_run`, or `stale`
+dispositions where applicable. The deterministic proof result remains the
+publication input. `init --laya-decisions=true` selects required mode and
+`--laya-decisions=false` selects disabled mode. Omission preserves current Laya
 settings and opaque user extension tables. Only `[laya]` has model-policy
 semantics. No retired model configuration or receipt type is an API alias.
 

@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-11",
+      "summary": "Document the advisory Laya mode and typed dispositions",
+      "input_digest": "sha256:b5c60ce727ed4ca19c5c1298b42f6bbe525f4c287bbdcf0be169c028c45f1af2",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {
