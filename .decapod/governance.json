@@ -1086,6 +1086,11 @@
       "id": "cloud-resource-5",
       "summary": "Verify explicit and malformed managed resource preflight receipts",
       "input_digest": "sha256:527827d92f3fed097a359fb67d2324f0eb835a75a930431d9cc02bda3f914ea7"
+    },
+    {
+      "id": "cloud-resource-6",
+      "summary": "Verify known and uncertain claims stay distinct",
+      "input_digest": "sha256:746d3d7999346257a3e80c816c94bc5e6691a3e50aa3e3b26f44ba6376014673"
     }
   ],
   "intents": {

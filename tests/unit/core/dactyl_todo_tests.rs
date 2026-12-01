@@ -313,3 +313,46 @@ async fn concurrent_same_operation_retries_never_duplicate_task_or_event() {
     assert_eq!(store.list_tasks().await.unwrap().len(), 1);
     assert_eq!(event_count(&store), 1);
 }
+
+#[test]
+fn managed_resource_claim_preserves_a_known_refusal_and_leaves_uncertain_effects_intact() {
+    use ::dactyl_db::{AdapterErrorKind, DactylError};
+
+    for (kind, code, expected) in [
+        (
+            AdapterErrorKind::Conflict,
+            "resource_occupied",
+            CloudResourceFailure::ResourceOccupied,
+        ),
+        (
+            AdapterErrorKind::InvalidOperation,
+            "invalid_resource_scope",
+            CloudResourceFailure::InvalidResourceScope,
+        ),
+    ] {
+        let raw = DactylError::Adapter {
+            kind,
+            code: Some(code.into()),
+            message: "disposable detail".into(),
+        };
+        let mapped = managed_resource_claim_error(raw.into());
+        let Some(DecapodError::CloudResource(diagnostic)) = mapped.downcast_ref::<DecapodError>()
+        else {
+            panic!("known resource rejection lost its type");
+        };
+        assert_eq!(diagnostic.status, expected);
+        assert_eq!(serde_json::to_value(diagnostic).unwrap()["phase"], "claim");
+        assert!(!mapped.to_string().contains("disposable detail"));
+    }
+
+    let uncertain = DactylError::Adapter {
+        kind: AdapterErrorKind::Timeout,
+        code: Some("outcome_unknown".into()),
+        message: "response lost after send".into(),
+    };
+    let mapped = managed_resource_claim_error(uncertain.into());
+    let raw = mapped
+        .downcast_ref::<DactylError>()
+        .expect("unknown outcome must stay intact");
+    assert_eq!(raw.adapter_code(), Some("outcome_unknown"));
+}
