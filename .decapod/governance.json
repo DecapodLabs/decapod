@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ]
+    },
+    {
+      "id": "single-file-docs",
+      "summary": "Document checkpoint trailers for one-file commits",
+      "input_digest": "sha256:4094f11d0630a1a16723c2595cbbb16ad55a03dbf5c8ced81980f81184e09d5d",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2057"
+      ]
     }
   ],
   "intents": {
