@@ -1057,6 +1057,11 @@
       "id": "mcp-limit-flag",
       "summary": "Expose a tool listing byte limit in MCP serve",
       "input_digest": "sha256:bb3d9e3c15c6629b56e30678ad5d2c8c6a0bc0be9552a806dc1860987cbf721f"
+    },
+    {
+      "id": "mcp-tool-pages",
+      "summary": "Page MCP tool discovery within the response budget",
+      "input_digest": "sha256:25b3fa55c3c9cf904cb6746e81272e317ce578b58585bdd917c1a65cce5d6708"
     }
   ],
   "intents": {
@@ -1274,7 +1279,7 @@
         "Current claimed task and isolated work branch",
         "Preserve tool execution admission; no dynamic privilege or model token estimates"
       ],
-      "artifact_hash": "sha256:9fa122de93d45f0f73d0a86695f850d73624888bfc113eff41faebdcb153700a",
+      "artifact_hash": "sha256:10193a38cd27991e9216b335e5eb19db6b59ca18497397fa0798949008128f1e",
       "checks": [],
       "current_phase": "implementation",
       "custody": {
@@ -1297,10 +1302,17 @@
             "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8RZ3KPNTY5XWGD9MWDT3A78",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RZ3KPNTY5XWGD9MWDT3A78": {
@@ -1321,6 +1333,20 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/agent_interop/mcp.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "MCP stdio tool discovery only, exact JSON-RPC byte envelope",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1332,7 +1358,8 @@
       "inspected_files": [],
       "intent_id": "intent:change_01M8RZ3KJQ74TG9C78WEN3J067",
       "modified_files": [
-        "src/decapod/cli.rs"
+        "src/decapod/cli.rs",
+        "src/decapod/core/agent_interop/mcp.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"

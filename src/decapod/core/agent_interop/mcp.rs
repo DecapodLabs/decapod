@@ -14,8 +14,10 @@ use crate::core::{
     interop, json,
     trace::redact_string,
 };
+use ring::rand::{SecureRandom, SystemRandom};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::io::{BufRead, Write};
 use std::path::Path;
 
@@ -318,6 +320,8 @@ impl JsonRpcResponse {
 #[derive(Debug)]
 pub struct McpServer {
     config: McpServerConfig,
+    tool_list_bytes: usize,
+    tool_list_nonce: Option<[u8; 16]>,
     initialized: bool,
     negotiated_protocol: Option<String>,
     cancelled_ids: std::collections::BTreeSet<String>,
@@ -328,6 +332,8 @@ pub struct McpServer {
 impl McpServer {
     pub fn new(config: McpServerConfig) -> Self {
         Self {
+            tool_list_bytes: config.max_response_bytes,
+            tool_list_nonce: None,
             config,
             initialized: false,
             negotiated_protocol: None,
@@ -339,6 +345,10 @@ impl McpServer {
 
     pub fn requests_handled(&self) -> usize {
         self.requests_handled
+    }
+
+    pub(crate) fn limit_tool_list_bytes(&mut self, bytes: usize) {
+        self.tool_list_bytes = bytes.min(self.config.max_response_bytes);
     }
 
     /// Process a single raw JSON-RPC 2.0 frame. Returns `Ok(None)` for notifications.
@@ -422,7 +432,12 @@ impl McpServer {
             "initialize" => self.handle_initialize(id, &params),
             "ping" => JsonRpcResponse::ok(id, json!({ "status": "ok", "daemonless": true })),
             "shutdown" => JsonRpcResponse::ok(id, json!({ "shutdown": true })),
-            "tools/list" => self.require_initialized(id, |srv| srv.handle_tools_list()),
+            "tools/list" => {
+                let response_id = id.clone();
+                self.require_initialized(id, |srv| {
+                    srv.handle_tools_list(response_id.as_ref(), &params)
+                })
+            }
             "tools/call" => self.require_initialized(id, |srv| srv.handle_tools_call(&params)),
             "resources/list" => self.require_initialized(id, |srv| srv.handle_resources_list()),
             "resources/read" => {
@@ -470,6 +485,7 @@ impl McpServer {
         }
         self.initialized = true;
         self.negotiated_protocol = Some(requested_version.to_string());
+        self.tool_list_nonce = None;
         JsonRpcResponse::ok(
             id,
             json!({
@@ -487,8 +503,111 @@ impl McpServer {
         )
     }
 
-    fn handle_tools_list(&self) -> Result<Value, (i64, String, Option<Value>)> {
-        Ok(json!({ "tools": mcp_tools() }))
+    fn handle_tools_list(
+        &mut self,
+        id: Option<&Value>,
+        params: &Value,
+    ) -> Result<Value, (i64, String, Option<Value>)> {
+        let tools = mcp_tools();
+        let cursor = params.get("cursor");
+        let limit = self.tool_list_bytes;
+        let fits = |result: &Value| {
+            serde_json::to_vec(&JsonRpcResponse::ok(id.cloned(), result.clone()))
+                .is_ok_and(|response| response.len() <= limit)
+        };
+        let all = json!({ "tools": &tools });
+        if cursor.is_none() && fits(&all) {
+            return Ok(all);
+        }
+
+        let invalid_cursor = || {
+            (
+                -32602,
+                "invalid or stale tools/list cursor; start a new listing without a cursor".into(),
+                None,
+            )
+        };
+        let nonce = match self.tool_list_nonce {
+            Some(nonce) => nonce,
+            None if cursor.is_some() => return Err(invalid_cursor()),
+            None => {
+                let mut nonce = [0; 16];
+                SystemRandom::new().fill(&mut nonce).map_err(|_| {
+                    (
+                        -32603,
+                        "unable to initialize tools/list pagination".into(),
+                        None,
+                    )
+                })?;
+                self.tool_list_nonce = Some(nonce);
+                nonce
+            }
+        };
+        let scope = json!([
+            "decapod.tools-list.v1",
+            env!("CARGO_PKG_VERSION"),
+            self.negotiated_protocol.as_deref(),
+            self.config.read_only_session,
+            self.config.session_authenticated,
+            self.config.in_managed_worktree,
+            self.config.cloud_backend,
+            limit,
+            &tools
+        ]);
+        let registry_hash = Sha256::digest(scope.to_string().as_bytes());
+        let cursor_at = |offset: usize| {
+            let mut digest = Sha256::new();
+            digest.update(nonce);
+            digest.update(registry_hash);
+            digest.update(offset.to_be_bytes());
+            format!("{offset}:{:x}", digest.finalize())
+        };
+
+        let start = match cursor {
+            None => 0,
+            Some(cursor) => {
+                let token = cursor.as_str().ok_or_else(invalid_cursor)?;
+                token
+                    .split_once(':')
+                    .and_then(|(offset, _)| offset.parse::<usize>().ok())
+                    .filter(|offset| {
+                        *offset > 0 && *offset < tools.len() && cursor_at(*offset) == token
+                    })
+                    .ok_or_else(invalid_cursor)?
+            }
+        };
+        if start > 0 {
+            let remaining = json!({ "tools": &tools[start..] });
+            if fits(&remaining) {
+                return Ok(remaining);
+            }
+        }
+
+        // The complete remaining list did not fit. Find the largest fitting
+        // prefix among the pages that still need a cursor.
+        let mut page = None;
+        let mut fit_end = start;
+        let mut too_large = tools.len();
+        while too_large - fit_end > 1 {
+            let end = fit_end + (too_large - fit_end) / 2;
+            let candidate = json!({
+                "tools": &tools[start..end],
+                "nextCursor": cursor_at(end),
+            });
+            if fits(&candidate) {
+                fit_end = end;
+                page = Some(candidate);
+            } else {
+                too_large = end;
+            }
+        }
+        page.ok_or_else(|| {
+            (
+                -32001,
+                "tools/list byte limit cannot fit a tool schema; increase --tool-list-bytes".into(),
+                Some(json!({ "tool_list_bytes": limit })),
+            )
+        })
     }
 
     fn handle_tools_call(&mut self, params: &Value) -> Result<Value, (i64, String, Option<Value>)> {
