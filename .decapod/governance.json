@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-12",
+      "summary": "Refresh the generated SECURITY.md projection",
+      "input_digest": "sha256:85da6daa86e37470b02ef073a09c80969a5a9e67e4098d6bb75b577a3b532202",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
