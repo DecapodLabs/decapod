@@ -1110,6 +1110,11 @@
       "id": "workspace-disk-INTERFACES.md",
       "summary": "Record INTERFACES.md for worktree disk headroom",
       "input_digest": "sha256:7cf43d0b0287d1fd54d5fad0f42509a3d6cf9a4a0edab11a6f559d767eaaa74c"
+    },
+    {
+      "id": "workspace-disk-SECURITY.md",
+      "summary": "Record SECURITY.md for worktree disk headroom",
+      "input_digest": "sha256:c8b087befdb16343ab0aaf4ec94ffac509af8358a4a748832afd7257f4296811"
     }
   ],
   "intents": {
