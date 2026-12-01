@@ -1049,7 +1049,10 @@
     "exact-pr-review-observation": {
       "statement": "Workspace diagnosis reports independent review required only for a matching open exact PR with passing required checks and live accepted base.",
       "falsifier": "A stale head, base, closed or draft subject, missing review decision or failing checks becomes an actionable review.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_diagnostic.rs#exact_pr_review_requires_the_same_open_subject"
+      ]
     }
   },
   "checkpoints": [
@@ -1152,6 +1155,11 @@
       "id": "exact-pr-review-repair-manifest",
       "summary": "Attest .manifest.json after PR review freshness repair",
       "input_digest": "sha256:20ededa44d339f71f9f1cc98113b9f74ec17b54c30274eddcddec21cbff48cca"
+    },
+    {
+      "id": "exact-pr-review-readback",
+      "summary": "Record exact live GitHub review verification",
+      "input_digest": "sha256:d16778f9bfe37fd142ba1b9083ebf3b8b129511fb9b08f1b178966f9cde8ca2f"
     }
   ],
   "intents": {
@@ -1292,14 +1300,26 @@
         "Current claimed task and isolated work branch",
         "Read only, existing approval, direct Git policy, task and proof authorities unchanged"
       ],
-      "artifact_hash": "sha256:1b95a6c90fa9b2cceefd2535f10ec479b29c5c190c76ea88e796d9759ef70c24",
+      "artifact_hash": "sha256:f1f611b2f49734e39b70bfd868b001167c0689476500fdcc535daed580410d74",
       "checks": [
+        {
+          "name": "diagnostic_readonly_regression",
+          "status": "passed"
+        },
         {
           "name": "initial_review_diagnostic_compile",
           "status": "failed"
+        },
+        {
+          "name": "live_exact_and_unrelated_pr_observations",
+          "status": "passed"
+        },
+        {
+          "name": "review_identity_contract",
+          "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1327,10 +1347,17 @@
             "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S1KH6QZMEHEQVQ66X1F02K": {
@@ -1368,6 +1395,24 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout."
+                ],
+                "proof_refs": [
+                  "review_identity_contract",
+                  "diagnostic_readonly_regression",
+                  "live_exact_and_unrelated_pr_observations"
+                ],
+                "scope": [
+                  "One exact GitHub PR review observation on existing workspace diagnostics",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1376,7 +1421,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks."
+        "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks.",
+        "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
