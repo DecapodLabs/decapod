@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1125,6 +1130,11 @@
       "id": "code_01m8sggnc9beg36g-scope-architecture-review",
       "summary": "Record the architecture review disposition for the linked session fix",
       "input_digest": "sha256:5cab68b06b57b233db951791be4032390d4306331ea725030906bae01a03e685"
+    },
+    {
+      "id": "issue-2083-scope-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:cb30d9fd288191b1dff3f99aad66ec1d40611b39385aab3fd9cd7c1d263b4339"
     }
   ],
   "intents": {
