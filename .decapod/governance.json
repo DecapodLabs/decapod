@@ -1143,6 +1143,14 @@
       "proof_refs": [
         ".decapod/managed/specs/README.md"
       ]
+    },
+    {
+      "id": "2053-projection-SECURITY.md",
+      "summary": "Attest SECURITY.md for intent decision handoff",
+      "input_digest": "sha256:1d47fe0069eb32ede7cf6a690ef03056c01f134e4830ef56853e4e7b35d5ef8e",
+      "proof_refs": [
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
