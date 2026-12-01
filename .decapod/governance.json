@@ -1100,6 +1100,11 @@
       "id": "code_01m8scva3r5kdbtf-rpc-generated-5",
       "summary": "Attest README.md for exclusive RPC claims",
       "input_digest": "sha256:a208ea97a2f6d8f13b7dfec12b3f4da710f73c76b0d276a60ad78a7b192a52d1"
+    },
+    {
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-6",
+      "summary": "Attest SECURITY.md for exclusive RPC claims",
+      "input_digest": "sha256:4960fc76f97af6eca5b649451ae893b60c70021e98e083f810d9a47b5b8da4f5"
     }
   ],
   "intents": {
