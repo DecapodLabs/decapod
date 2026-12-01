@@ -1164,6 +1164,11 @@
       "id": "issue-2091-spec-review",
       "summary": "Record the reviewed scope of snapshot deadline guidance",
       "input_digest": "sha256:70ab994245e2e30cb9187d7420e6b39152c6dd7188954023a7fca2f224e882f2"
+    },
+    {
+      "id": "issue-2091-generated-file-scope",
+      "summary": "Include the exact generated projection and journal paths in the plan file count",
+      "input_digest": "sha256:f345eaf1b7df1e61014eb734cd4ad34c2fda2c4947d0dc92da3215b85bdd51d9"
     }
   ],
   "intents": {
@@ -1192,7 +1197,7 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": 7,
+        "file_touch_budget": 13,
         "forbidden_paths": []
       },
       "deferred_questions": [],
@@ -1234,7 +1239,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796167503Z"
+      "updated_at": "1796168268Z"
     },
     "trajectory": {
       "active_boundaries": [
