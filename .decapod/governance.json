@@ -1140,6 +1140,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2065"
       ]
+    },
+    {
+      "id": "combined-history-INTENT",
+      "summary": "Record INTENT for combined proof and completion fixes",
+      "input_digest": "sha256:91f69cfe4d782e0311aa2f1fb1de770dea46a3ad4d78803545ff61f9f8c1e541"
     }
   ],
   "intents": {
@@ -1346,23 +1351,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documents the independently compiled catalog as the source of the complete shard matrix.",
-          "reviewed_code_fingerprint": "84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b",
-          "spec_material_hash": "5d1c465b3741c0d28310ce207c6f79217a2e4f26c13eaeca95e81e916b2a3d13"
+          "reason": "Describes the full reviewed shard catalog and the historical completion grant from canonical recorded proof.",
+          "reviewed_code_fingerprint": "ab1a7253843b177d6d0dc0a0d8d64fffa3e31a76a28cc693f188ecc2054eaf80",
+          "spec_material_hash": "06961d13ab04117b6b02bbbc5083f1e08204fa279583fb20a21b83df71cb7482"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the exact GitHub job naming and blocker diagnostic behavior.",
-          "reviewed_code_fingerprint": "84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b",
-          "spec_material_hash": "0f24fa1222a737b7cf8f298a6153e0e19268b7a230d1b229bd13d1656b9b4913"
+          "reason": "Records selective GitHub job naming and post-merge historical TODO completion on the exact validated commit.",
+          "reviewed_code_fingerprint": "ab1a7253843b177d6d0dc0a0d8d64fffa3e31a76a28cc693f188ecc2054eaf80",
+          "spec_material_hash": "df02d25e5c1286bfeb829346e06d86250dcfa3132b4c1eff3c483c8044806051"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The collector still authenticates a unique job and valid custody artifact under the same provider and executor boundaries.",
-          "reviewed_code_fingerprint": "84dfd921233dbc938a3c1c8c9d755d4fa2d4bafaa402e216438656d54e165e9b",
-          "spec_material_hash": "669d9017c730eb601174c8b2a97cbb4aa2538beaf0c187a312621171a056e8b4"
+          "reason": "Explains current policy, original actor, lease generation, and transactional proof bindings on historical completion.",
+          "reviewed_code_fingerprint": "ab1a7253843b177d6d0dc0a0d8d64fffa3e31a76a28cc693f188ecc2054eaf80",
+          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
         }
       ],
       "state": "APPROVED",
@@ -1375,7 +1380,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796123769Z"
+      "updated_at": "1796123856Z"
     },
     "trajectory": {
       "active_boundaries": [
