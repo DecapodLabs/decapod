@@ -1158,6 +1158,11 @@
       "id": "one-file-generated-docs",
       "summary": "Generate the checkpoint trailer documentation from the CLI source",
       "input_digest": "sha256:b0727c85bf873fdb2229f10b55b1d65cfe0545c7932e6c6dddb2d00a4e34dc12"
+    },
+    {
+      "id": "one-file-governed-fixture",
+      "summary": "Use a claimed worktree for the checkpoint trailer integration test",
+      "input_digest": "sha256:f72dc3962f6a2ecfbdad72d460e28a3132730cbad17a69b6a5ef23918342ba87"
     }
   ],
   "intents": {
