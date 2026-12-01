@@ -1147,6 +1147,14 @@
       "proof_refs": [
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "2079-docs-projection-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for the mdBook installer",
+      "input_digest": "sha256:f3beb221fba95f74758fa7f03dc560bd968be69512f781a3aaae8bd122571d8d",
+      "proof_refs": [
+        ".decapod/managed/specs/SEMANTICS.md"
+      ]
     }
   ],
   "intents": {
