@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "tests/unit/core/laya_readiness_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2046-file-4",
+      "summary": "Verify retained advisory assessment history",
+      "input_digest": "sha256:2afb9c2727eb226de9d621ad068a310eebc11079160cd28216e2cf859f3bb2b0",
+      "proof_refs": [
+        "tests/unit/core/laya_readiness_tests.rs"
+      ]
     }
   ],
   "intents": {

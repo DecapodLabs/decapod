@@ -794,6 +794,22 @@ fn verify_laya_receipt(receipt: &laya_readiness::Receipt) -> Result<(), DecapodE
                 ));
             }
         }
+        laya_readiness::Mode::Advisory => {
+            use laya_readiness::Decision;
+            if receipt.decision == Decision::Disabled || receipt.attempts.len() > 2 {
+                return Err(invalid("advisory Laya disposition is inconsistent"));
+            }
+            if matches!(receipt.decision, Decision::Unavailable | Decision::NotRun)
+                && (receipt.request_id != digest(&receipt.binding)?
+                    || !receipt.attempts.is_empty()
+                    || receipt.judgment.is_some()
+                    || receipt.runtime_sha256.is_some())
+            {
+                return Err(invalid(
+                    "unexecuted advisory Laya disposition contains worker evidence",
+                ));
+            }
+        }
         laya_readiness::Mode::Required => {
             let manifest = receipt
                 .manifest
@@ -2569,6 +2585,20 @@ mod tests {
         assert!(proof.verify().is_err());
         let mut proof = record();
         proof.proof.laya.binding.material.head_revision = "c".repeat(40);
+        reseal(&mut proof);
+        assert!(proof.verify().is_err());
+    }
+
+    #[test]
+    fn advisory_laya_retains_an_honest_unavailable_receipt() {
+        let mut proof = record();
+        proof.proof.laya.mode = laya_readiness::Mode::Advisory;
+        proof.proof.laya.decision = laya_readiness::Decision::Unavailable;
+        proof.proof.laya.reason = "advisory_runtime_unavailable".into();
+        reseal(&mut proof);
+        assert!(proof.verify().is_ok());
+
+        proof.proof.laya.runtime_sha256 = Some(digest(&"unobserved worker").unwrap());
         reseal(&mut proof);
         assert!(proof.verify().is_err());
     }
