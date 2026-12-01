@@ -1115,6 +1115,11 @@
       "id": "integrate-2066",
       "summary": "Reconcile the accepted shard and historical completion fixes",
       "input_digest": "sha256:ba2000eca85828d952d66b5a477831f900aafaff39c89c42c5fa093fc8dbd92a"
+    },
+    {
+      "id": "code_01m8rvcx82httxcw-after-2061-reconcile",
+      "summary": "Reconcile the accepted provider diagnostic with the GitHub stage timings",
+      "input_digest": "sha256:4eed866a1020b94bf0ce65c9896071c4de469ec186bff034f14e8bf62b69439d"
     }
   ],
   "intents": {
