@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "issue-875-grok-file-8",
+      "summary": "Refresh the generated INTENT.md projection",
+      "input_digest": "sha256:d3f0c901172e636257eb07744270116a2db8624373b2ba54e4c3c86a75253359",
+      "proof_refs": [
+        "tests/agent_interop_conformance.rs"
+      ]
     }
   ],
   "intents": {
