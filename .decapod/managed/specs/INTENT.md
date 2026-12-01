@@ -1674,3 +1674,9 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## GitHub Actions download and retry recovery (#2064, #2071)
+
+Dependency checks can recover bounded transient archive download failures.
+Each full integration retry consumes artifacts from its own attempt and
+uses the same custody checks as the original run.

@@ -1063,6 +1063,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2071"
       ]
+    },
+    {
+      "id": "2071-workflow-activation-2",
+      "summary": "Record GitHub retry and artifact custody intent",
+      "input_digest": "sha256:a7854255fe40fef61f2cef1b86b76e96354195c4fdd1780f2df747903697078c",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2071"
+      ]
     }
   ],
   "intents": {
