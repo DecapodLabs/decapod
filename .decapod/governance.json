@@ -1103,6 +1103,11 @@
       "id": "issue-2045-spec-projection-8",
       "summary": "Refresh the generated .decapod/managed/specs/SEMANTICS.md projection",
       "input_digest": "sha256:44af2c57e228222d53c67e455e27a20390ce447762fa24c5b191debf5f783f76"
+    },
+    {
+      "id": "issue-2045-spec-projection-9",
+      "summary": "Refresh the generated .decapod/managed/specs/VALIDATION.md projection",
+      "input_digest": "sha256:8a4ca83bbdff08b45ea7947f7ac2196fdc4e8074a23cd5219703a3cfe49ed4df"
     }
   ],
   "intents": {
