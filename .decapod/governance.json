@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    {
+      "id": "issue-2084-file-3",
+      "summary": "Bind the Core aggregate to the independent Rust library receipt",
+      "input_digest": "sha256:a706d6cf3ff3b2f07ed84d54e89fe694e047b322e3f2c90c16174fd33ede8165",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
     }
   ],
   "intents": {
