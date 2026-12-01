@@ -1143,6 +1143,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2051"
       ]
+    },
+    {
+      "id": "2051-context-projected-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for Local context deadlines",
+      "input_digest": "sha256:217b8bf4e9d824e1c70254c26258f29957b5f275117650215290fbcf6f3a542d",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2051"
+      ]
     }
   ],
   "intents": {
