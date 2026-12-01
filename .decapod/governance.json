@@ -1193,6 +1193,11 @@
       "id": "trailer-repair-README.md",
       "summary": "Record README.md after the checkpoint fixture repair",
       "input_digest": "sha256:ae2fb4d20934e33c0afde6d2a90caeeaedb91312966b35bce23cb7ff81ea4796"
+    },
+    {
+      "id": "trailer-repair-SEMANTICS.md",
+      "summary": "Record SEMANTICS.md after the checkpoint fixture repair",
+      "input_digest": "sha256:b71d83f044d6c449e493a3e91d3ed709c8e710c17db01dc643ab2efbd2ff6485"
     }
   ],
   "intents": {
