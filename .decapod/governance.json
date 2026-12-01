@@ -1055,6 +1055,11 @@
       "id": "accepted-release-inventory",
       "summary": "Prove strict inventory reuse across accepted version releases",
       "input_digest": "sha256:f62a3fb3ac6850c616a96585b15b371c126edbf040ad37a65404ac4272043ba4"
+    },
+    {
+      "id": "accepted-release-dispatch",
+      "summary": "Retain exact proof planning after accepted metadata releases",
+      "input_digest": "sha256:74915f6a9b29b441cf83292faa88c56f5c7187dff50b73f0317d1052449a499c"
     }
   ],
   "intents": {

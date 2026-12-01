@@ -933,8 +933,19 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
                 "GITHUB_SOURCE_CI_EXECUTOR_UNAVAILABLE: the accepted target must provide the reviewed dual-root executor",
             ));
         }
+        let release_declaration = release_inventory::reviewed_declaration(
+            options,
+            budget,
+            &base,
+            &head,
+            &configuration,
+            &accepted,
+            &sources,
+        )?;
         let catalog = profile::required_source_catalog_for_provider(
-            configuration.required_profile.as_ref(),
+            release_declaration
+                .as_ref()
+                .or(configuration.required_profile.as_ref()),
             &sources,
             &facts,
             executor.as_ref(),
@@ -3067,6 +3078,7 @@ pub mod snapshot;
 
 mod executor_contract;
 mod publication_privacy;
+mod release_inventory;
 
 pub mod repository_host;
 pub mod rust_worker;
