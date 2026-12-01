@@ -1135,6 +1135,14 @@
       "proof_refs": [
         "tests/unit/core/workspace_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2034-inventory-file-11",
+      "summary": "Refresh the generated SECURITY.md projection",
+      "input_digest": "sha256:496c7efdfe44dbe2c120a508d4f8ae6b68b46637affcaf0ab5fb7caee4e92e0d",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
