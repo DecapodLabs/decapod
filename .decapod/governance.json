@@ -1071,6 +1071,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2074"
       ]
+    },
+    {
+      "id": "2074-mcp-negotiation-3",
+      "summary": "Document MCP initialization version selection",
+      "input_digest": "sha256:539ac421e3a8de3b100c4f4bcf86a825a43f062759992a629ea2e5339a9c1d25",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2074"
+      ]
     }
   ],
   "intents": {

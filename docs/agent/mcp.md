@@ -10,7 +10,7 @@ Decapod exposes its CLI, a Decapod-specific structured RPC interface (`decapod r
 
 ## Supported protocol, framing, and bounds
 
-- **Protocol revisions:** `2025-03-26`, `2024-11-05` (fails closed with JSON-RPC `-32602` on unsupported `protocolVersion` values).
+- **Protocol revisions.** `initialize` echoes supported offers `2025-03-26` and `2024-11-05`. For other offers, Decapod returns its newest supported version, `2025-03-26`, so the client can decide whether to continue.
 - **Transport & framing:** Local process stdio only (`--framing auto`, `jsonl`, or `content-length`). Default caps are `262144` bytes (`256 KiB`) per incoming request frame (`DEFAULT_MAX_FRAME_BYTES`) and `131072` bytes (`128 KiB`) per response (`DEFAULT_MAX_RESPONSE_BYTES`).
 - **Lifecycle methods:** `initialize`, `notifications/initialized`, `notifications/cancelled`, `ping`, `shutdown`, `tools/list`, `tools/call`, `resources/list`, and `resources/read`.
 
