@@ -1190,6 +1190,11 @@
       "id": "atomic-task-lineage-clippy-projection-7",
       "summary": "chore(specs): refresh SEMANTICS.md after task lineage lint correction",
       "input_digest": "sha256:376a75781942b979ffe2f141ff26f5ea14e13c2af1df35adf38d0963d81a92d1"
+    },
+    {
+      "id": "atomic-task-lineage-clippy-projection-8",
+      "summary": "chore(specs): refresh VALIDATION.md after task lineage lint correction",
+      "input_digest": "sha256:56ec9d911eda556fee5438cb883baef4b7c8b6ea4c1bb899452aa810f1ea0083"
     }
   ],
   "intents": {
