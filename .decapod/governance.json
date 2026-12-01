@@ -1175,6 +1175,11 @@
       "proof_refs": [
         "tests/unit/plugins/knowledge_tests.rs"
       ]
+    },
+    {
+      "id": "issue-2051-accepted-master-2061",
+      "summary": "Integrate accepted GitHub provider behavior with the Local temporal context repair",
+      "input_digest": "sha256:0f5059a455a4adf69b8bcd1ad596832a6443883fd8efd4fa7ab90e9da6dad2ee"
     }
   ],
   "intents": {
