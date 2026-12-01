@@ -1168,6 +1168,11 @@
       "id": "trailer-repair-INTENT.md",
       "summary": "Record INTENT.md after the checkpoint fixture repair",
       "input_digest": "sha256:1811b015bbeaaa76e12dfe27fd8bed76bf71b4230b3e4e127c5a570c8f281d8c"
+    },
+    {
+      "id": "trailer-repair-ARCHITECTURE.md",
+      "summary": "Record ARCHITECTURE.md after the checkpoint fixture repair",
+      "input_digest": "sha256:d23a92fc63d70f2d70cde9f3a1b07afccad35314bf8f59391ef9214b520d7936"
     }
   ],
   "intents": {
