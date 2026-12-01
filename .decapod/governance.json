@@ -1080,6 +1080,11 @@
       "id": "atomic-task-lineage-5",
       "summary": "docs(specs): define continuity for task creation provenance",
       "input_digest": "sha256:a52b93889b58ed90213faacb18baebfa063abec5de4f1d2330f48b15c59b4a56"
+    },
+    {
+      "id": "atomic-task-lineage-6",
+      "summary": "docs(specs): describe the atomic task commitment transaction",
+      "input_digest": "sha256:35a1ff58e3e625551902cd6b9871fdf04f35c3b6a94202cd0ab7c889945c6b6f"
     }
   ],
   "intents": {
