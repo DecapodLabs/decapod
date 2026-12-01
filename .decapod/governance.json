@@ -1151,6 +1151,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2076"
       ]
+    },
+    {
+      "id": "2076-archive-projected-SEMANTICS.md",
+      "summary": "Attest SEMANTICS.md for bounded GitHub artifact recovery",
+      "input_digest": "sha256:0b2e92593d15b296d4382d5eb42e2bf1aec0c2b74786f446f4a446f6ecb8051e",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2076"
+      ]
     }
   ],
   "intents": {
