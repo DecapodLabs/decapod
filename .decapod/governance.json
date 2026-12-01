@@ -1085,6 +1085,11 @@
       "id": "code_01m8sdxsde9qwq22-retrieval-7",
       "summary": "Attest README.md for Local knowledge filtering",
       "input_digest": "sha256:695da3db2c603b67941145b95de621daee90936d85162c37bfd524624ed8320c"
+    },
+    {
+      "id": "code_01m8sdxsde9qwq22-retrieval-8",
+      "summary": "Attest SECURITY.md for Local knowledge filtering",
+      "input_digest": "sha256:9a0cc9ebcb62a45913ea84d987e24c4041bde7881a67144840d83a7c2fd579ac"
     }
   ],
   "intents": {
