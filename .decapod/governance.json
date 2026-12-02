@@ -1116,6 +1116,11 @@
       "id": "875-grok-mcp-12",
       "summary": "Refresh the SEMANTICS.md projection",
       "input_digest": "sha256:00b31d5fddc150dcaaf5b8a5e863521add119bfc3852d15c74b16930e3dd4f71"
+    },
+    {
+      "id": "875-grok-mcp-13",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:d3bda693c15fd2ed52cc4c318a909b48581c2c45fe3b8b22cb9bc65c716349af"
     }
   ],
   "intents": {
