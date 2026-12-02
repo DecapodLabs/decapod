@@ -786,6 +786,150 @@ fn scenario_1_agent_b_without_transcript_observes_live_claim_selects_permitted_o
 }
 
 #[test]
+fn checkpoint_and_workspace_status_preserve_custody_during_local_writer_contention() {
+    let repo = ConsumerRepo::new();
+    let workers: Vec<_> = (0..4)
+        .map(|index| {
+            let actor = format!("contention-actor-{index}");
+            let home = repo._tmp.path().join(&actor);
+            let title = format!("Contended workspace {index}");
+            let task = run_decapod_ok(
+                &repo.root,
+                &home,
+                &actor,
+                &["todo", "add", &title, "--format", "json"],
+            )["id"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            run_decapod_ok(
+                &repo.root,
+                &home,
+                &actor,
+                &["todo", "claim", "--id", &task, "--format", "json"],
+            );
+            let branch = format!("agent/{actor}/{task}-contention");
+            let workspace = run_decapod_ok(
+                &repo.root,
+                &home,
+                &actor,
+                &["workspace", "ensure", "--branch", &branch],
+            );
+            assert_eq!(workspace["can_work"], true, "{workspace}");
+            let path = PathBuf::from(workspace["worktree_path"].as_str().unwrap());
+            let file = format!("staged-{index}.txt");
+            fs::write(path.join(file), "staged work for this checkout").unwrap();
+            git(&path, &["add", "-A"]);
+            (actor, home, path, task)
+        })
+        .collect();
+
+    let checkpoint_worker = |index: usize, id: &str| {
+        let (actor, home, path, _) = &workers[index];
+        run_decapod(
+            path,
+            home,
+            actor,
+            &[
+                "govern",
+                "artifacts",
+                "checkpoint",
+                "--id",
+                id,
+                "--summary",
+                "Record exact staged fixture source",
+            ],
+        )
+    };
+
+    let db_path = repo.root.join(".decapod/data/decapod.db");
+    let writer = decapod::core::db::Connection::open(&db_path).unwrap();
+    writer
+        .execute_batch("PRAGMA journal_mode = DELETE")
+        .unwrap();
+    writer.execute_batch("BEGIN IMMEDIATE").unwrap();
+    std::thread::scope(|scope| {
+        let first = scope.spawn(|| checkpoint_worker(0, "contended-first"));
+        let second = scope.spawn(|| checkpoint_worker(1, "contended-second"));
+        let statuses: Vec<_> = workers[2..]
+            .iter()
+            .enumerate()
+            .map(|(index, (actor, home, path, _))| {
+                scope.spawn(move || {
+                    if index == 0 {
+                        let status = run_decapod_ok(path, home, actor, &["workspace", "status"]);
+                        assert_eq!(status["workspace"]["can_work"], true, "{status}");
+                    } else {
+                        let status =
+                            run_decapod_ok(path, home, actor, &["rpc", "--op", "workspace.status"]);
+                        assert_eq!(status["result"]["can_work"], true, "{status}");
+                    }
+                })
+            })
+            .collect();
+        for output in [first.join().unwrap(), second.join().unwrap()] {
+            assert!(output.status.success(), "{}", combined_diag(&output));
+        }
+        for status in statuses {
+            status.join().unwrap();
+        }
+    });
+    writer.execute_batch("ROLLBACK").unwrap();
+
+    let (actor, home, path, task) = &workers[0];
+    let index_before = git(path, &["write-tree"]);
+    let before = run_decapod_ok(path, home, actor, &["govern", "artifacts", "status"]);
+    let first = before["checkpoints"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|entry| entry["id"] == "contended-first")
+        .expect("accepted checkpoint in readback");
+
+    writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    let blocked = checkpoint_worker(0, "retry-after-reader-timeout");
+    writer.execute_batch("ROLLBACK").unwrap();
+    assert!(!blocked.status.success(), "{}", combined_diag(&blocked));
+    assert!(
+        combined_diag(&blocked).contains("AUTHORING_READ_CONTENTION"),
+        "{}",
+        combined_diag(&blocked)
+    );
+    let after = run_decapod_ok(path, home, actor, &["govern", "artifacts", "status"]);
+    assert_eq!(before["checkpoints"], after["checkpoints"]);
+    assert_eq!(git(path, &["write-tree"]), index_before);
+
+    let retry = checkpoint_worker(0, "retry-after-reader-timeout");
+    assert!(retry.status.success(), "{}", combined_diag(&retry));
+    // Discard a successful write's acknowledgement and repeat the exact ID.
+    let replay = checkpoint_worker(0, "retry-after-reader-timeout");
+    assert!(replay.status.success(), "{}", combined_diag(&replay));
+    assert_eq!(retry.stdout, replay.stdout);
+    let replay: serde_json::Value = serde_json::from_slice(&replay.stdout).unwrap();
+    let records = replay["checkpoints"].as_array().unwrap();
+    assert!(records.contains(first));
+    assert_eq!(
+        records
+            .iter()
+            .filter(|entry| entry["id"] == "retry-after-reader-timeout")
+            .count(),
+        1
+    );
+    let claim = run_decapod_ok(
+        &repo.root,
+        home,
+        actor,
+        &["todo", "claim-status", "--id", task, "--format", "json"],
+    );
+    assert_eq!(
+        claim["claim_status"]["assigned_to"],
+        actor.as_str(),
+        "{claim}"
+    );
+    assert_eq!(git(path, &["write-tree"]), index_before);
+}
+
+#[test]
 fn scenario_2_clean_merge_failing_interface_and_behavior_blocks_admission_until_repaired() {
     let repo = ConsumerRepo::new();
     let base_0 = git(&repo.root, &["rev-parse", "main"]);

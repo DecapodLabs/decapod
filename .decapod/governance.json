@@ -1075,6 +1075,11 @@
       "id": "2110-local-contention-04",
       "summary": "Keep workspace status and checkpoint off SQLite startup writes",
       "input_digest": "sha256:f9d6a44db676acdef04f19cc67ea518d7be19300305ea0bc641d3b23064344f0"
+    },
+    {
+      "id": "2110-local-contention-05",
+      "summary": "Exercise Local checkpoints and status under a held SQLite writer",
+      "input_digest": "sha256:24472aa23946e1400277f1c2b3ccf3e216009719adc9af0596304606f0293a4f"
     }
   ],
   "intents": {
