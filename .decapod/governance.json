@@ -1061,6 +1061,11 @@
       "id": "875-grok-mcp-01",
       "summary": "Expose the native Grok Build MCP lifecycle",
       "input_digest": "sha256:cd20cd1e74721de28c6d8e80e910604f6cf94c0d0645cd209c6d5804c96c1853"
+    },
+    {
+      "id": "875-grok-mcp-02",
+      "summary": "Apply a reversible native Grok project entry",
+      "input_digest": "sha256:d18658bf173d87f8605b020ceb7c9f10dc5b5ae127690326cc7343e96b8d6f60"
     }
   ],
   "intents": {

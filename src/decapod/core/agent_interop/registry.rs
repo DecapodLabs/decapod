@@ -1316,6 +1316,217 @@ fn ensure_non_symlink_path(path: &std::path::Path) -> Result<(), String> {
     }
 }
 
+const GROK_MCP_CONFIG: &str = ".grok/config.toml";
+const GROK_MCP_BEGIN: &str = "\n# Begin Decapod-managed Grok MCP\n";
+const GROK_MCP_END: &str = "# End Decapod-managed Grok MCP\n";
+
+/// A literal, read-only entry in Grok Build's native project configuration.
+pub fn render_grok_project_mcp(executable: &str) -> Result<String, String> {
+    if executable.trim().is_empty() || executable.contains("${") {
+        return Err(
+            "Grok Build requires a literal executable path without environment substitution".into(),
+        );
+    }
+    toml::to_string(&serde_json::json!({
+        "mcp_servers": {
+            "decapod": {"command": executable, "args": ["mcp", "serve"]},
+        },
+    }))
+    .map_err(|error| error.to_string())
+}
+
+#[derive(Debug, Serialize)]
+pub struct GrokProjectMcpReport {
+    path: &'static str,
+    changed: bool,
+    installed: bool,
+    backup_path: Option<&'static str>,
+}
+
+/// Install or remove only Decapod's own project entry and preserve the rest of the TOML.
+pub fn change_grok_project_mcp(
+    repo: &std::path::Path,
+    executable: Option<&str>,
+) -> Result<GrokProjectMcpReport, String> {
+    use std::fs;
+    use std::io::{ErrorKind, Write};
+
+    use crate::core::{atomic, fs_permissions};
+    use fs2::FileExt;
+
+    const BACKUP: &str = ".decapod/data/harness-backups/grok-build-project-mcp.toml";
+    const LOCK: &str = ".decapod/data/harness-backups/grok-build-project-mcp.lock";
+    let desired = executable
+        .map(|executable| {
+            ensure_non_symlink_executable(executable)?;
+            let path = std::path::Path::new(executable);
+            if !path.is_absolute() || !path.is_file() {
+                return Err(
+                    "native Grok MCP installation needs an existing absolute executable path"
+                        .into(),
+                );
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let mode = path
+                    .metadata()
+                    .map_err(|error| error.to_string())?
+                    .permissions()
+                    .mode();
+                if mode & 0o111 == 0 {
+                    return Err("native Grok MCP installation needs an executable file".into());
+                }
+            }
+            render_grok_project_mcp(executable)
+        })
+        .transpose()?;
+    let config = repo.join(GROK_MCP_CONFIG);
+    let directory = repo.join(".grok");
+    ensure_non_symlink_path(&directory)?;
+    let read_config = || {
+        ensure_non_symlink_path(&config)?;
+        match fs::symlink_metadata(&config) {
+            Ok(metadata) => {
+                fs_permissions::check_file(&config, false).map_err(|error| error.to_string())?;
+                let bytes = fs::read_to_string(&config).map_err(|error| error.to_string())?;
+                Ok::<_, String>(Some((bytes, metadata.permissions())))
+            }
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(error.to_string()),
+        }
+    };
+    let mut report = GrokProjectMcpReport {
+        path: GROK_MCP_CONFIG,
+        changed: false,
+        installed: desired.is_some(),
+        backup_path: None,
+    };
+    if desired.is_none() && read_config()?.is_none() {
+        return Ok(report);
+    }
+    let project_state = repo.join(".decapod");
+    ensure_non_symlink_path(&project_state)?;
+    if !project_state.is_dir() {
+        return Err(
+            "initialize this Decapod project before installing or removing native Grok MCP".into(),
+        );
+    }
+    ensure_non_symlink_path(&project_state.join("data"))?;
+    let lock = repo.join(LOCK);
+    let backup_dir = lock.parent().expect("backup directory");
+    fs_permissions::ensure_private_dir(backup_dir).map_err(|error| error.to_string())?;
+    let lock = fs_permissions::open_private_file(
+        &lock,
+        fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false),
+    )
+    .map_err(|error| error.to_string())?;
+    FileExt::try_lock_exclusive(&lock)
+        .map_err(|error| format!("Grok project MCP configuration is busy: {error}"))?;
+    let current = read_config()?;
+    let original = current.as_ref().map_or("", |(raw, _)| raw);
+    let Some(replacement) = update_grok_project_mcp_text(original, desired.as_deref())? else {
+        return Ok(report);
+    };
+
+    fs_permissions::ensure_private_dir(&directory).map_err(|error| error.to_string())?;
+    let mut temporary =
+        tempfile::NamedTempFile::new_in(&directory).map_err(|error| error.to_string())?;
+    temporary
+        .write_all(replacement.as_bytes())
+        .map_err(|error| error.to_string())?;
+    if let Some((raw, permissions)) = &current {
+        atomic::write_atomic(&repo.join(BACKUP), raw.as_bytes())
+            .map_err(|error| error.to_string())?;
+        temporary
+            .as_file()
+            .set_permissions(permissions.clone())
+            .map_err(|error| error.to_string())?;
+        report.backup_path = Some(BACKUP);
+    }
+    temporary
+        .as_file()
+        .sync_all()
+        .map_err(|error| error.to_string())?;
+    if read_config()?.as_ref().map(|(raw, _)| raw) != current.as_ref().map(|(raw, _)| raw) {
+        return Err("Grok project config changed while preparing the update; retry".into());
+    }
+    if current.is_some() {
+        temporary.persist(&config)
+    } else {
+        temporary.persist_noclobber(&config)
+    }
+    .map_err(|error| error.to_string())?;
+    atomic::sync_parent_directory(&directory).map_err(|error| {
+        format!("Complete Grok project config is visible, but directory sync failed: {error}")
+    })?;
+    report.changed = true;
+    Ok(report)
+}
+
+fn parse_grok_project_config(raw: &str) -> Result<toml::Table, String> {
+    // TOML parser diagnostics can include sensitive source values.
+    toml::from_str(raw).map_err(|_| "invalid Grok project TOML".into())
+}
+
+fn take_grok_decapod_server(config: &mut toml::Table) -> Option<toml::Value> {
+    let servers = config.get_mut("mcp_servers")?.as_table_mut()?;
+    let entry = servers.remove("decapod");
+    if servers.is_empty() {
+        config.remove("mcp_servers");
+    }
+    entry
+}
+
+fn update_grok_project_mcp_text(
+    original: &str,
+    desired: Option<&str>,
+) -> Result<Option<String>, String> {
+    let mut current = parse_grok_project_config(original)?;
+    let server = take_grok_decapod_server(&mut current);
+    let conflict =
+        || "Grok project already contains an unmanaged or edited Decapod MCP entry".to_string();
+    let (before, after) = if let Some((before, marked)) = original.split_once(GROK_MCP_BEGIN) {
+        let (managed, after) = marked.split_once(GROK_MCP_END).ok_or_else(conflict)?;
+        let command = server
+            .as_ref()
+            .and_then(|value| value.get("command"))
+            .and_then(toml::Value::as_str)
+            .ok_or_else(conflict)?;
+        if render_grok_project_mcp(command)? != managed || after.contains(GROK_MCP_BEGIN) {
+            return Err(conflict());
+        }
+        (before, after)
+    } else {
+        if server.is_some() || original.contains(GROK_MCP_END) {
+            return Err(conflict());
+        }
+        (original, "")
+    };
+    let replacement = match desired {
+        Some(entry) => format!("{before}{GROK_MCP_BEGIN}{entry}{GROK_MCP_END}{after}"),
+        None => format!("{before}{after}"),
+    };
+    if replacement == original {
+        return Ok(None);
+    }
+
+    let mut after_config = parse_grok_project_config(&replacement)?;
+    let after_server = take_grok_decapod_server(&mut after_config);
+    let expected_server = desired
+        .map(parse_grok_project_config)
+        .transpose()?
+        .and_then(|mut config| take_grok_decapod_server(&mut config));
+    if after_config != current || after_server != expected_server {
+        return Err("Grok MCP update would alter other project settings".into());
+    }
+    Ok(Some(replacement))
+}
+
 fn merge_harness_json(
     existing: &serde_json::Value,
     generated: &serde_json::Value,
