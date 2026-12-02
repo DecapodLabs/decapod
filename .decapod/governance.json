@@ -1201,6 +1201,11 @@
       "id": "2107-v01716-projection-04",
       "summary": "Refresh INTERFACES.md for v0.171.6",
       "input_digest": "sha256:02d700c3a9121a0953a1fad987c27fa5ada54a53008374677bd02cd4d4dbdc22"
+    },
+    {
+      "id": "2107-v01716-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.171.6",
+      "input_digest": "sha256:2f3a6350b467ea67871bd240463eff6770aba92f24516cc5591518ff2c9c83cf"
     }
   ],
   "intents": {
