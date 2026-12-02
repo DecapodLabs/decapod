@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6cba2347d729f5483f331cde44fff7236b49fec8",
+    "accepted_commit": "6816c79d4e4ec981f17951a9351d3228244434d8",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,217 +1041,49 @@
     }
   },
   "change": {
-    "id": "change_01M8TDE4TVE8KVQ7H5M6JM729J",
-    "base_commit": "6cba2347d729f5483f331cde44fff7236b49fec8",
+    "id": "change_01M8VTHPT73QG9Q9N1J4H7X49H",
+    "base_commit": "6816c79d4e4ec981f17951a9351d3228244434d8",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2059-exact-release-review": {
-      "statement": "The independent controller preserves exact source review across accepted metadata-only releases without authorizing candidate-authored changes to the reviewed inventory.",
-      "falsifier": "An accepted metadata-only release prevents adapter admission, or dependency, workflow, mode, or candidate Cargo drift bypasses reconciliation.",
+    "nested-checkout-authoring-custody": {
+      "statement": "A tracked child uses the same registered checkout and active authoring binding as its root.",
+      "falsifier": "The legitimate holder cannot orient or call the governed RPC from the child, or a protected, separately initialized or wrong-owner checkout gains authority.",
       "status": "supported",
       "proof_refs": [
-        "test:release_review_carries_accepted_metadata_releases_through_github_preflight_admission",
-        "test:release_review_does_not_authorize_candidate_cargo_or_other_source_drift"
+        "tests/workspace_interlock.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "2059-v01713-material-01",
-      "summary": "Carry strict source review across accepted metadata releases",
-      "input_digest": "sha256:f110e36addde70134cafb4d6a9256968e3ea70b6d892249fdf22390ff579f3a9"
-    },
-    {
-      "id": "2059-v01713-material-02",
-      "summary": "Exercise reviewed release merges and reject source drift",
-      "input_digest": "sha256:a3be43ad7aebffc97389ae99f3a32b45849ac4aa9c7299c1ca01d328b7696d38"
-    },
-    {
-      "id": "2059-v01713-material-03",
-      "summary": "Document proof admission after accepted metadata releases",
-      "input_digest": "sha256:2a5c1c4911550bfa6234bcc8167001ec24f9b39e7c5566ab9fae16c3869dc753"
-    },
-    {
-      "id": "2059-v01713-material-04",
-      "summary": "Review the v0.171.3 proof source inventory",
-      "input_digest": "sha256:bb9bd70f41d309869f13cda008892981e2d0fa49f8ab89deeb0b43074905c18e"
-    },
-    {
-      "id": "2059-v01713-material-05",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:48b04d4f57be5868d3b6ef6ece694815274a1c1ec152879770d0cdeb52bf00de"
-    },
-    {
-      "id": "2059-v01713-material-06",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:fbc5157b928c5a960c6d382ad2f8dce2865e424d8602efb1ebf5250f9694635d"
-    },
-    {
-      "id": "2059-v01713-material-07",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:1e92114f6ebb16abe78fb739ed3cf949b0219d68654345a3494c3e1d8d3a2298"
-    },
-    {
-      "id": "2059-v01713-material-08",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:08e0ba62f3ccd8a4e781d2848c7a31214364293a2fc2c50cf5bee02225592991"
-    },
-    {
-      "id": "2059-v01713-material-09",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:0a56a9507ef15d1f03affa8d3e8fa55b616ef844ad585d98caf1c4e41b374c34"
-    },
-    {
-      "id": "2059-v01713-material-10",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:a697308d176779b670bb541575fa2aa48427d965cfd0953c8058f4b6c0918ea9"
-    },
-    {
-      "id": "2059-v01713-material-11",
-      "summary": "Document the accepted release review trust boundary",
-      "input_digest": "sha256:0bb7d38c0f78ca9c2eb4e2f3224cff6c2518a52192df5e35e6fa37c441db0a44"
-    },
-    {
-      "id": "2059-v01713-material-12",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:a30b11f17f796f62ba3fc8fe6b1bbdecc52170f5cb9f34ef7779529345f4bd10"
-    },
-    {
-      "id": "2059-v01713-material-13",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:837ac7225361c7835a57d5b971270f401332ee9a6e29a2d82ac001dd4e5bee2c"
-    },
-    {
-      "id": "2107-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into strict release review",
-      "input_digest": "sha256:c5805374b20b12fa6898c6bab47ce93b7ae2c6c20f8e9f53b59e244efb490f20"
-    },
-    {
-      "id": "2107-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:87872be771b8d7d37cea98db88cb3abb438396326de9cd7928f9a751339adcb4"
-    },
-    {
-      "id": "2107-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:72f3ccd603a40a7e0754de2446f3de2fc77198a34e57b4613817416c109ac799"
-    },
-    {
-      "id": "2107-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:098d2d07c5368c9753c1adc29513d80eb54a9ea3759106a12257a67333d374df"
-    },
-    {
-      "id": "2107-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:d29867cb6aa2d156bc14a3a7465312cad14f784f93622494dd1f2d9884fc43f1"
-    },
-    {
-      "id": "2107-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:37ddcb83e962eaea23735d313495fd681dcb7270d9c7aad8a1cfda6e6114ac4b"
-    },
-    {
-      "id": "2107-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:19aba110ac3c91108e876959cebe193dbe9de02758ba5dea9fee82088716e144"
-    },
-    {
-      "id": "2107-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:0288856c33e05dc8a739ceb1bf82fcd30fedc10afd3ee51341bea4d2a9df2052"
-    },
-    {
-      "id": "2107-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:5fb17dd5ba9e6a3bfba8d9345ab851584dd3eaeb8de333f30895596cb452f017"
-    },
-    {
-      "id": "2107-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:185f344d7536239844cca39faf529e64cdcd0b81c1a884ba13d17449d1372250"
-    },
-    {
-      "id": "2107-accepted-2117-merge",
-      "summary": "Integrate current signed v0.171.6 master into the strict source review fix",
-      "input_digest": "sha256:d360d0e3227e101d3f9fdbee841db4284a9a7919f7da33c85af89b908ba49a93"
-    },
-    {
-      "id": "2107-v01716-reviewed-source-inventory",
-      "summary": "Review exact v0.171.6 source proof inputs",
-      "input_digest": "sha256:7b826146ca33b9ae856c5310fc8156b990e8a872d435be754c883fd2e427343d"
-    },
-    {
-      "id": "2107-v01716-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.6",
-      "input_digest": "sha256:b0c03b2147a65e39b629c8e48457506b53c1e6ac3283d48147b7038ae7fbdf8f"
-    },
-    {
-      "id": "2107-v01716-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.6",
-      "input_digest": "sha256:047b388867113e1bbd65d47aca42bfcdc99b11803e18964b86870fa718b1c10e"
-    },
-    {
-      "id": "2107-v01716-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.6",
-      "input_digest": "sha256:c86c9c5c2e42c5ecd5d4dad7e633c9b528983edf7888d97ee511174995ab1e44"
-    },
-    {
-      "id": "2107-v01716-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.6",
-      "input_digest": "sha256:02d700c3a9121a0953a1fad987c27fa5ada54a53008374677bd02cd4d4dbdc22"
-    },
-    {
-      "id": "2107-v01716-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.6",
-      "input_digest": "sha256:2f3a6350b467ea67871bd240463eff6770aba92f24516cc5591518ff2c9c83cf"
-    },
-    {
-      "id": "2107-v01716-projection-06",
-      "summary": "Refresh README.md for v0.171.6",
-      "input_digest": "sha256:afe57d137c4826b08a1f378ac8d54c712609e50a3db3ceef8de273c3a88ad441"
-    },
-    {
-      "id": "2107-v01716-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.6",
-      "input_digest": "sha256:8da5e9540cc4ded06c4f42755ec828e1ee62a2e41e951f4e6d7810c8e0dfbdd3"
-    },
-    {
-      "id": "2107-v01716-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.6",
-      "input_digest": "sha256:142f81527e03c42960bb905e072fe6767e4d0bad5ac6b859dceaecfd233354ee"
-    },
-    {
-      "id": "2107-v01716-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.6",
-      "input_digest": "sha256:4751b6307c89bf87702941bc90fe78367f224a015c65db70e6ed0861215aab80"
-    },
-    {
-      "id": "2107-v01716-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.6",
-      "input_digest": "sha256:53032b63c90c5f52fe534817bba68362bcdd3431c9b260fdd1104d1ef4498661"
+      "id": "nested-checkout-author-0",
+      "summary": "Discover the nearest Git checkout for workspace status",
+      "input_digest": "sha256:f539eaec211e2073990786db71b0a0d4524db8db76cf87c1f0d97504313d46c2"
     }
   ],
   "intents": {
-    "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J": {
+    "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/managed/specs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "tests/workspace_interlock.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+      "id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Preserve reviewed readiness across accepted metadata-only releases (GitHub #2059)\n\nOn an ordinary strict workbranch, carry the unchanged accepted source review across independently verified Decapod package-version-only changes in accepted history. Preserve raw candidate identity, compiled adapter checks and explicit review for any other inventory change.",
-      "refined_intent": "Preserve reviewed readiness across accepted metadata-only releases (GitHub #2059)\n\nOn an ordinary strict workbranch, carry the unchanged accepted source review across independently verified Decapod package-version-only changes in accepted history. Preserve raw candidate identity, compiled adapter checks and explicit review for any other inventory change.",
+      "raw_intent": "Resolve managed checkout admission from a nested caller directory\n\nFix reproduced Decapod issue 2122. Identify the canonical registered Git checkout for the actual current directory and enforce the same CLI and RPC custody at its root and tracked child directories. Preserve protected, wrong-owner and unregistered refusals.",
+      "refined_intent": "Resolve managed checkout admission from a nested caller directory\n\nFix reproduced Decapod issue 2122. Identify the canonical registered Git checkout for the actual current directory and enforce the same CLI and RPC custody at its root and tracked child directories. Preserve protected, wrong-owner and unregistered refusals.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1264,185 +1096,128 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Allow read-only recovery of an exact reviewed proof inventory over accepted Cargo version-only commits, including first-parent release merges. Continue the prior implementation and preserve independent executor, committed proof identity, and refusals for candidate-authored or dependency and workflow drift.",
+      "intent": "Resolve the invoking directory to its nearest real Git checkout before workspace status and canonical authoring checks. CLI and RPC retain the existing authorization boundary and continue to refuse wrong owners, protected checkout and other repositories.",
       "phases": [],
       "proof_hooks": [
-        "Exercise release-to-workbranch admission with a real first-parent Git merge and negative candidate, dependency, workflow and mode controls."
+        "The same genuine binary admits its owner from worktree root and tracked child; wrong actor and nested protected-root calls cannot acquire worktree authority.",
+        "Full exact configured GitHub Actions proof on the current accepted source without Buildkite."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The release-only proof observation retains the same required-profile architecture and supported source catalog.",
-          "reviewed_code_fingerprint": "1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942",
-          "spec_material_hash": "a5b2561f2f4cf9f85f290d0f97d26da9638f7bad20c93ae300b4bdd97667bdb2"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The candidate preserves the existing current-base validation entry point and exact evidence responsibilities.",
-          "reviewed_code_fingerprint": "1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942",
-          "spec_material_hash": "4559a46adf8239fd97b1cbcc501f60b1983477759e466fd38c48065fa495cd14"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Exact material changes still require explicit source review; metadata-only carryover preserves the previous trust boundaries.",
-          "reviewed_code_fingerprint": "1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942",
-          "spec_material_hash": "3fccf11205e240ddbe4b1d45dd342aefe5b45f50af280a7e122c9ff1c31b8c9a"
-        }
-      ],
       "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Carry strict source review across accepted releases",
+      "stop_conditions": [
+        "Do not introduce a caller-selectable checkout or weaken registered worktree, branch, session, or authoring checks."
+      ],
+      "title": "Resolve worktree custody from child directories",
       "todo_ids": [
-        "bugs_01m8rzgmfwwsna2w"
+        "code_01m8vt4dhwwdybtg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796219186Z"
+      "updated_at": "1796230280Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d16a5bd3ab27ad41fd367ee3496dd8604276a14a20e5977d4ea1667f2f43b829",
+      "artifact_hash": "sha256:4bb76e995ee37c502abae226a67a0f1ff276c6a1c656266405e808b49a9af088",
       "checks": [
         {
-          "name": "accepted_release_review_carryover",
+          "name": "nested_cli_rpc_regression",
           "status": "passed"
         },
         {
-          "name": "authored_source_preserved",
+          "name": "released_binary_nested_failure_reproduced",
+          "status": "passed"
+        },
+        {
+          "name": "wrong_owner_and_unregistered_checkout_still_refused",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8TDE51F0ABWVEKRN79EHJPP",
+            "detail": "trajectory:branch_01M8VTHQ00NCPS6KBE09EQBRXH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8TDE51F0ABWVEKRN79EHJPP",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8TDE51F0ABWVEKRN79EHJPP",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8TDE51F0ABWVEKRN79EHJPP": {
+          "branch_01M8VTHQ00NCPS6KBE09EQBRXH": {
             "evidence_only": true,
-            "id": "branch_01M8TDE51F0ABWVEKRN79EHJPP",
-            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+            "id": "branch_01M8VTHQ00NCPS6KBE09EQBRXH",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "steps": [
               {
-                "action": "verification",
-                "command": "cargo test --locked --lib release_review_ -- --test-threads=1",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/validation_runtime/tests.rs",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Continued the original reviewed implementation in 6022ad7c1 with authored spec material from d64255031. The current accepted release merge 6cba2347d changes only three regular release files against its first parent. Both focused tests passed, including the real first-parent merge topology and the failed source-drift controls."
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/workspace_interlock.rs",
+                  "Both published 0.171.3 and 0.171.7 rejected a tracked child of a registered worktree while Git and root orientation succeeded. The new process fixture exercised owner CLI and RPC from the child, and rejected a different actor, protected root and independently initialized child repository."
                 ],
                 "proof_refs": [
-                  "accepted_release_review_carryover"
+                  "released_binary_nested_failure_reproduced",
+                  "nested_cli_rpc_regression",
+                  "wrong_owner_and_unregistered_checkout_still_refused"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/workspace_interlock.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Verified exact proof controller and unit test bytes from the branch that passed both release review tests."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Integrated signed v0.171.6 master, reviewed all 114 exact proof source entries, and refreshed release projections with the exact accepted v0.171.6 controller. The generated Dockerfile is byte-identical to the native projection from the same accepted Dockerfile and release. The original carryover code and tests are byte-identical."
-                ],
-                "proof_refs": [
-                  "authored_source_preserved"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --lib release_review_ -- --test-threads=1"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Continued the original reviewed implementation in 6022ad7c1 with authored spec material from d64255031. The current accepted release merge 6cba2347d changes only three regular release files against its first parent. Both focused tests passed, including the real first-parent merge topology and the failed source-drift controls.",
-        "Integrated signed v0.171.6 master, reviewed all 114 exact proof source entries, and refreshed release projections with the exact accepted v0.171.6 controller. The generated Dockerfile is byte-identical to the native projection from the same accepted Dockerfile and release. The original carryover code and tests are byte-identical.",
-        "Integrated the accepted Local knowledge custody regression. Verified exact proof controller and unit test bytes from the branch that passed both release review tests."
+        "Both published 0.171.3 and 0.171.7 rejected a tracked child of a registered worktree while Git and root orientation succeeded. The new process fixture exercised owner CLI and RPC from the child, and rejected a different actor, protected root and independently initialized child repository."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+      "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
       "modified_files": [
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/validation_runtime/tests.rs"
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "tests/workspace_interlock.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "tests/workspace_interlock.rs"
       ],
-      "run_id": "branch_01M8TDE51F0ABWVEKRN79EHJPP",
+      "run_id": "branch_01M8VTHQ00NCPS6KBE09EQBRXH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8rzgmfwwsna2w",
+      "task_id": "code_01m8vt4dhwwdybtg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

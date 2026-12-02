@@ -239,7 +239,20 @@ pub fn prune_stale_worktree_config(repo_root: &Path) -> Result<usize, DecapodErr
 }
 
 /// Get workspace status
-pub fn get_workspace_status(repo_root: &Path) -> Result<WorkspaceStatus, DecapodError> {
+pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
+    let checkout_root = canonical_dir(invocation_dir).and_then(|directory| {
+        // An unreadable Git marker must not fall through to an enclosing checkout.
+        directory
+            .ancestors()
+            .find(|ancestor| {
+                !matches!(
+                    ancestor.join(".git").symlink_metadata(),
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound
+                )
+            })
+            .map(Path::to_path_buf)
+    });
+    let repo_root = checkout_root.as_deref().unwrap_or(invocation_dir);
     let git = check_git_status(repo_root)?;
     let container = check_container_status(repo_root)?;
 
