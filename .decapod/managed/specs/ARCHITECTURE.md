@@ -1,3 +1,11 @@
+## Bound temporary metadata retries to the same provider read (#2111)
+
+The official GitHub CLI runner repeats selected temporary workflow and run
+metadata failures once. Each attempt passes through the sealed GET
+authorization and uses the existing deadline, cancellation and quota state.
+The provider still authenticates the workflow, run and attempt before it
+admits any evidence.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
@@ -2322,7 +2330,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `9e1e4826c84453b3fcb8dcd1dc3b364d9a30e89ba74424ec80116eed51986141`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

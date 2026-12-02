@@ -1066,6 +1066,11 @@
       "id": "2111-metadata-retry-02",
       "summary": "Capture intent for GitHub metadata recovery",
       "input_digest": "sha256:925286eb4b6fc4e8631eaccadd275e41e62a23b66081473fe621e8a5a4681e5a"
+    },
+    {
+      "id": "2111-metadata-retry-03",
+      "summary": "Describe bounded GitHub metadata retries",
+      "input_digest": "sha256:cba21bd8b44b97ed62c444950457750ba14c8562a99d0d29f3168c81eddba06c"
     }
   ],
   "intents": {
