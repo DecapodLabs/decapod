@@ -1105,6 +1105,11 @@
       "id": "2073-docs-activation-10",
       "summary": "Refresh the SECURITY.md projection",
       "input_digest": "sha256:17bf72b61c043b8e980b921372e997af9fdd9851cacb93215e7b5e7f72e42f24"
+    },
+    {
+      "id": "2073-docs-activation-11",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:c95a7468516454e726ffaf118c4b4fd261a70df01fc0553c3745341afc3cc3ae"
     }
   ],
   "intents": {
