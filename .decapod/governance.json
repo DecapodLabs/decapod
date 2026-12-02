@@ -1096,6 +1096,11 @@
       "id": "issue-2088-after-2097-spec-review",
       "summary": "Record spec reviews for the refreshed GitHub check documentation",
       "input_digest": "sha256:24bfc029eb4a39b9584e82b83b18a9fc042c6e86515ae44681121b88307f746b"
+    },
+    {
+      "id": "2094-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into active GitHub merge requirements",
+      "input_digest": "sha256:9386bb8e3e9e98bdfe24d7e15c69edb63c108ec710aedd6cae630652a496977e"
     }
   ],
   "intents": {

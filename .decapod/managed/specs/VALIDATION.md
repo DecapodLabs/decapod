@@ -2925,7 +2925,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf`
+- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2933,3 +2933,14 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Local task and commitment failure injection
 
 The isolated SQLite fixture rejects the generated commitment write after task insertion and verifies that the task and creation event both roll back. It exercises a title at the UTF-8 byte boundary, distinguishes missing projection from absent canonical commitment, and checks that applying recovery twice yields one commitment and one canonical federation event.
+
+## Scoped Local knowledge correction acceptance (#2045)
+
+`tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository`
+uses the normal Local CLI and RPC entrypoints in independently claimed Git
+worktrees. A fresh reader resolves the active correction on its matching path,
+can inspect the superseded record, and receives the same advisory packet on
+replay. An unrelated path produces an empty knowledge result. The same reader
+identity resolves a separate Local repository's own positive-control record
+when it supplies the same path and query. The test exercises Local custody and
+default repository isolation through ordinary CLI subprocesses.
