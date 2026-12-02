@@ -1411,6 +1411,11 @@
       "id": "2113-v01717-dockerfile",
       "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
       "input_digest": "sha256:f2e1e967c18784a3eddf18acf16f932196dff3a363527e6d4cab7be32a63b21b"
+    },
+    {
+      "id": "2124-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the GitHub quota fixture spec projections",
+      "input_digest": "sha256:408594cda0ff387bf00e57b1f0d450d3c479b3c48d53c2cbf2e155169c9fa0d9"
     }
   ],
   "intents": {
