@@ -1080,6 +1080,11 @@
       "id": "typed-resource-claim-author-4",
       "summary": "Preserve repository scope on contention",
       "input_digest": "sha256:1666299e0d75a5506a9058d3d8a953e5ba182e96203a7ad081ea502ed32fd456"
+    },
+    {
+      "id": "typed-resource-claim-author-5",
+      "summary": "Record the ordinary claimant regression",
+      "input_digest": "sha256:bd53a03dd291b82664cce360a7cf4d5843253c250c4825e54d8f668a60e1eda0"
     }
   ],
   "intents": {

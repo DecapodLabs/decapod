@@ -1,5 +1,12 @@
 # Validation
 
+## Managed resource claim diagnostics
+
+The Cloud CLI regression submits a claim with a confirmed named-resource
+blocker and observes the scoped diagnostic through the executable. It
+reads the original open task from the same authorized repository afterward
+and checks for a Local task-store shadow.
+
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
 Verified in `WT_B` (`agent/decapod-ci-seo/test_01m8fksbstm838m1-ci-sharding-latency` off `origin/master@78b9c0f18a`, `CARGO_BUILD_JOBS=2`):
@@ -2934,7 +2941,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55`
+- Repository signal fingerprint: `602193cf21cf9f438f0c35d7cef9cb65cc890042c4cd0cb8cd20656c62885050`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
