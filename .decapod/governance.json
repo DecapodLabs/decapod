@@ -1101,6 +1101,11 @@
       "id": "2059-v01713-material-10",
       "summary": "Refresh the specification overview snapshot",
       "input_digest": "sha256:a697308d176779b670bb541575fa2aa48427d965cfd0953c8058f4b6c0918ea9"
+    },
+    {
+      "id": "2059-v01713-material-11",
+      "summary": "Document the accepted release review trust boundary",
+      "input_digest": "sha256:0bb7d38c0f78ca9c2eb4e2f3224cff6c2518a52192df5e35e6fa37c441db0a44"
     }
   ],
   "intents": {
