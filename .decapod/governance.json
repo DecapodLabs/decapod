@@ -1120,6 +1120,11 @@
       "id": "2110-local-contention-13",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:49ed989f01cfc847a7f97648e2a385ee3a792fdcf1e2af6f13ef0ab0857af8d3"
+    },
+    {
+      "id": "2110-local-contention-14",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:177c8526404582e1b498e28ad195901b02cb82eb58924bdeeeb4c64792e8ee92"
     }
   ],
   "intents": {
