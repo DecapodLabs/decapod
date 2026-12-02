@@ -1115,6 +1115,11 @@
       "id": "nested-checkout-author-11",
       "summary": "Refresh the governed workspace image pin",
       "input_digest": "sha256:9658cb4de4042fd6ac4cd8124d3789b8ce1322424e1b916c6c7f5aaf7ebe3786"
+    },
+    {
+      "id": "nested-checkout-author-12",
+      "summary": "Refresh the managed workspace manifest",
+      "input_digest": "sha256:e0ef8da221959bdcef4a971107b88a7d1a0e4183829a8ba9580f578aec4818b5"
     }
   ],
   "intents": {
