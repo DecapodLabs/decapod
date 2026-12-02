@@ -1160,6 +1160,11 @@
       "id": "typed-resource-claim-projection-11",
       "summary": "Refresh claim refusal proof in .manifest.json",
       "input_digest": "sha256:1cb235e6c4e0812dd37947c23d91d9ffd567c71c81dc24ef9933eb16a1d49ced"
+    },
+    {
+      "id": "typed-resource-claim-spec-reviews",
+      "summary": "Record current Cloud claim refusal spec reviews",
+      "input_digest": "sha256:ffea5cba4e588d6b5be60bbadfda813387dd5c281a40f9caabde392327694f41"
     }
   ],
   "intents": {
@@ -1199,6 +1204,29 @@
         "Published baseline fails the known-holder repeat in disposable native PostgreSQL, and the fixed binary preserves the typed result with one independently observed claim event."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the existing scoped resource diagnosis through the ordinary kernel entrypoint.",
+          "reviewed_code_fingerprint": "a13846cf312b957bce0e1884f91975c90bac3aea32b08f32b750fd78f625ad09",
+          "spec_material_hash": "8b6572db33a70afd0233d18d8b4d121223b8999c1337a44d152d9419bbcffe97"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the existing scoped resource diagnosis through the ordinary kernel entrypoint.",
+          "reviewed_code_fingerprint": "a13846cf312b957bce0e1884f91975c90bac3aea32b08f32b750fd78f625ad09",
+          "spec_material_hash": "f9274c1587c28efd17baa31bf879afb7f8184a442f10f675a4ba65a047071bd1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the existing scoped resource diagnosis through the ordinary kernel entrypoint.",
+          "reviewed_code_fingerprint": "a13846cf312b957bce0e1884f91975c90bac3aea32b08f32b750fd78f625ad09",
+          "spec_material_hash": "d6f3d94692899b40740a569cd84a015827c4e5f4b7b1da2ae5d59da985874c0b"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve typed Cloud resource claim refusals",
@@ -1207,7 +1235,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796247020Z"
+      "updated_at": "1796248096Z"
     },
     "trajectory": {
       "active_boundaries": [
