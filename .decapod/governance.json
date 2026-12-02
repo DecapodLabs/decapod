@@ -1096,6 +1096,11 @@
       "id": "2067-cloud-resource-08",
       "summary": "Verify visible resource refusal through the Cloud CLI",
       "input_digest": "sha256:ff79e37ecab0b7aba61f965545ff44564659bb3503ae85838fe35110ecc7fade"
+    },
+    {
+      "id": "2067-cloud-resource-09",
+      "summary": "Specify the Cloud resource claim outcomes",
+      "input_digest": "sha256:92841c98404b7a0b50c185db5d170f50dbc22ae6e66d2027d34a9688da0a67d8"
     }
   ],
   "intents": {
