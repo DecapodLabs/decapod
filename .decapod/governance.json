@@ -1140,6 +1140,11 @@
       "id": "typed-resource-claim-projection-7",
       "summary": "Refresh claim refusal proof in INTENT.md",
       "input_digest": "sha256:6a4f3f6690228e8f58fd42777e66a5e1790ec4ae52b9f2d59c96ce7afcfede98"
+    },
+    {
+      "id": "typed-resource-claim-projection-8",
+      "summary": "Refresh claim refusal proof in OPERATIONS.md",
+      "input_digest": "sha256:a04430ae62eff775f1f36ebee4eeb68cf9c9f7f98bdf287321d8f27556952cc1"
     }
   ],
   "intents": {
