@@ -1330,6 +1330,11 @@
       "id": "nested-custody-v1718-projection-12",
       "summary": "Refresh accepted-version projection in .manifest.json",
       "input_digest": "sha256:84358b67224016bb3ce26f3f8031d27c10d2013549c3ac1698699716b1d10558"
+    },
+    {
+      "id": "nested-custody-v1718-review",
+      "summary": "Bind custody specification reviews to the release-aligned candidate",
+      "input_digest": "sha256:5bc1fe9d81a6ad073cfbbfbf4c224873429c2150c0c6f4f8d5f521334fcab279"
     }
   ],
   "intents": {
@@ -1377,21 +1382,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves the nested checkout custody boundary on the current release source.",
+          "reason": "Preserves the current nested checkout custody behavior with the accepted release projections.",
           "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
           "spec_material_hash": "85fa5054198c339bdb9684073b5aa455f5c6bf23076c2af56492f36e8bb3f8ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves the nested checkout custody boundary on the current release source.",
+          "reason": "Preserves the current nested checkout custody behavior with the accepted release projections.",
           "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
           "spec_material_hash": "25ccbe7841d2eccdb5167339a5e1d2c9c7fad07e617fa31fcd25f6a499c396f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves the nested checkout custody boundary on the current release source.",
+          "reason": "Preserves the current nested checkout custody behavior with the accepted release projections.",
           "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
           "spec_material_hash": "daa11cf81c44979dd64a59073d25eeb6a83d4db99986fd7c8a73e998d8e2766a"
         }
@@ -1406,7 +1411,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796241777Z"
+      "updated_at": "1796244493Z"
     },
     "trajectory": {
       "active_boundaries": [
