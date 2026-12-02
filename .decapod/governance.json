@@ -1066,6 +1066,11 @@
       "id": "2067-cloud-resource-02",
       "summary": "Require a typed managed resource preflight receipt",
       "input_digest": "sha256:4363c4639ff1a1f323dd71549632579e2b7ccb7193aabeea370c3cfb2c730f17"
+    },
+    {
+      "id": "2067-cloud-resource-03",
+      "summary": "Preserve Cloud resource refusals through claim execution",
+      "input_digest": "sha256:eae1680be7971b44672d654d296111b32ef28854de80b7227ef06107166390ca"
     }
   ],
   "intents": {

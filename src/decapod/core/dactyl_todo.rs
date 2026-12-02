@@ -8,11 +8,37 @@
 use crate::core::backend::StorageContext;
 use crate::core::cloud_todo_operation::{self, AdapterFailure, FailureKind, Outcome};
 use crate::core::dactyl::{DactylBridge, OperationResult};
+use crate::core::error::{CloudResourceDiagnostic, CloudResourceFailure, DecapodError};
 use crate::core::storage::{Task, TodoStore};
 use ::dactyl_db::{AtomicResult, Operation, Parameter, Rows};
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use time::{OffsetDateTime, PlainDateTime};
+
+fn managed_resource_claim_error(error: anyhow::Error) -> anyhow::Error {
+    use ::dactyl_db::{AdapterErrorKind, DactylError, MutationOutcome};
+
+    let adapter = error.downcast_ref::<DactylError>().or_else(|| {
+        match error.downcast_ref::<DecapodError>() {
+            Some(DecapodError::DactylError(value)) => Some(value),
+            _ => None,
+        }
+    });
+    let Some(adapter) = adapter else { return error };
+    if adapter.mutation_outcome() == MutationOutcome::Uncertain {
+        return error;
+    }
+    let failure = match (adapter.adapter_code(), adapter.adapter_kind()) {
+        (Some("resource_occupied"), Some(AdapterErrorKind::Conflict)) => {
+            CloudResourceFailure::ResourceOccupied
+        }
+        (Some("invalid_resource_scope"), Some(AdapterErrorKind::InvalidOperation)) => {
+            CloudResourceFailure::InvalidResourceScope
+        }
+        _ => return error,
+    };
+    DecapodError::CloudResource(CloudResourceDiagnostic::claim(failure)).into()
+}
 
 const TASK_COLUMNS: &str = "repo_id, id, hash, title, description, status, assigned_to AS assignee, scope, dir_path, priority, category, tags, created_at, updated_at, version";
 
@@ -422,18 +448,16 @@ impl DactylTodoStore {
                 "CLOUD_LEASE_TTL_INVALID: lease_ttl_seconds must be in 60..=86400, got {requested}"
             ));
         }
+        let managed = self.context.is_remote()
+            && self.context.cloud_datastore() == crate::core::backend::CloudDatastore::Managed;
         #[cfg(feature = "supabase-cloud")]
-        if self.context.is_remote()
-            && self.context.cloud_datastore() == crate::core::backend::CloudDatastore::Managed
-            && let Some(existing) = self.get_task_blocking(id)?
-        {
+        if managed && let Some(existing) = self.get_task_blocking(id)? {
             let lower_scope = existing.scope.trim().to_ascii_lowercase();
             if lower_scope.starts_with("resource:") {
                 let (transport, routed) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_storage_context(
                         &self.context,
-                    )
-                    .map_err(|err| anyhow!("{err}"))?;
+                    )?;
                 let resources: Vec<String> = existing
                     .scope
                     .split([',', '|'])
@@ -441,22 +465,22 @@ impl DactylTodoStore {
                     .filter(|s| s.to_ascii_lowercase().starts_with("resource:"))
                     .map(ToOwned::to_owned)
                     .collect();
-                if let Some(conflict) = crate::core::cloud_proof::check_shared_resources(
+                if crate::core::cloud_proof::check_shared_resources(
                     &transport,
                     &crate::core::cloud_proof::ResourceCheckRequest {
                         project_id: routed.canonical_name,
                         resources,
                         exclude_task_id: Some(id.to_string()),
                     },
-                )
-                .map_err(|err| anyhow!("{err}"))?
+                )?
+                .is_some()
                 {
-                    return Err(anyhow!(
-                        "SHARED_RESOURCE_OCCUPIED: task '{id}' requires shared resource '{}', which is exclusively reserved by active hosted task '{}' (holder '{}')",
-                        conflict.resource,
-                        conflict.task_id,
-                        conflict.holder
-                    ));
+                    return Err(
+                        DecapodError::CloudResource(CloudResourceDiagnostic::preflight(
+                            CloudResourceFailure::ResourceOccupied,
+                        ))
+                        .into(),
+                    );
                 }
             }
         }
@@ -500,7 +524,14 @@ impl DactylTodoStore {
                 actor.clone().into(),
             ],
             id.into(),
-        )?;
+        )
+        .map_err(|error| {
+            if managed {
+                managed_resource_claim_error(error)
+            } else {
+                error
+            }
+        })?;
         let mut results = result.results;
         let observation = results
             .pop()
