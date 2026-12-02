@@ -1121,6 +1121,11 @@
       "id": "875-grok-mcp-13",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:d3bda693c15fd2ed52cc4c318a909b48581c2c45fe3b8b22cb9bc65c716349af"
+    },
+    {
+      "id": "875-grok-mcp-14",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:7dca26ccae24614daf136dfdf42669cb9f14e6de9af95b1ae001266d121755cc"
     }
   ],
   "intents": {
