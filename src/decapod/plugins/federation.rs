@@ -525,31 +525,46 @@ pub fn initialize_federation_db(root: &Path) -> Result<(), error::DecapodError> 
     todo::initialize_todo_db(root)?;
     let db_path = federation_db_path(root);
     let broker = DbBroker::new(root);
-    broker.with_conn(&db_path, "decapod", None, "federation.init", |conn| {
-        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_META)?;
-        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODES)?;
-        conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODE_EDGES)?;
-        crate::core::events::ensure_tables(conn)?;
+    broker.with_conn(
+        &db_path,
+        "decapod",
+        None,
+        "federation.init",
+        init_federation_on_conn,
+    )
+}
 
-        // Indexes (node_edges indexes are part of MEMORY_DB_SCHEMA_NODE_EDGES)
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_TYPE)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_STATUS)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_SCOPE)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_PRIORITY)?;
-        conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_UPDATED)?;
+pub(crate) fn ensure_federation_schema_on_conn(
+    conn: &Connection,
+) -> Result<(), error::DecapodError> {
+    if !conn.has_table("nodes")? || !conn.has_table("node_edges")? {
+        init_federation_on_conn(conn)?;
+    }
+    Ok(())
+}
 
-        // Version tracking
-        conn.execute(
-            "INSERT INTO meta(namespace, key, value) VALUES(?1, 'schema_version', ?2)
-             ON CONFLICT(namespace, key) DO UPDATE SET value=excluded.value",
-            params![
-                schemas::FEDERATION_META_NAMESPACE,
-                schemas::MEMORY_SCHEMA_VERSION.to_string()
-            ],
-        )?;
-        Ok(())
-    })?;
+fn init_federation_on_conn(conn: &Connection) -> Result<(), error::DecapodError> {
+    conn.execute_batch(schemas::MEMORY_DB_SCHEMA_META)?;
+    conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODES)?;
+    conn.execute_batch(schemas::MEMORY_DB_SCHEMA_NODE_EDGES)?;
+    crate::core::events::ensure_tables(conn)?;
 
+    // Indexes (node_edges indexes are part of MEMORY_DB_SCHEMA_NODE_EDGES)
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_TYPE)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_STATUS)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_SCOPE)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_PRIORITY)?;
+    conn.execute_batch(schemas::MEMORY_DB_INDEX_NODES_UPDATED)?;
+
+    // Version tracking
+    conn.execute(
+        "INSERT INTO meta(namespace, key, value) VALUES(?1, 'schema_version', ?2)
+         ON CONFLICT(namespace, key) DO UPDATE SET value=excluded.value",
+        params![
+            schemas::FEDERATION_META_NAMESPACE,
+            schemas::MEMORY_SCHEMA_VERSION.to_string()
+        ],
+    )?;
     Ok(())
 }
 
@@ -558,6 +573,71 @@ pub fn initialize_federation_db(root: &Path) -> Result<(), error::DecapodError> 
 #[allow(clippy::too_many_arguments)]
 pub fn add_node(
     store: &Store,
+    title: &str,
+    node_type: &str,
+    priority: &str,
+    confidence: &str,
+    body: &str,
+    sources_str: &str,
+    tags: &str,
+    scope: &str,
+    effective_from: Option<&str>,
+    actor: &str,
+) -> Result<FederationNode, error::DecapodError> {
+    add_node_with_connection(
+        store,
+        None,
+        title,
+        node_type,
+        priority,
+        confidence,
+        body,
+        sources_str,
+        tags,
+        scope,
+        effective_from,
+        actor,
+    )
+}
+
+/// Materialize a task's system-authored commitment in its canonical transaction.
+/// The ordinary federation operation retains its separate authorization path.
+pub(crate) fn record_task_commitment_on_conn(
+    conn: &Connection,
+    store: &Store,
+    task_id: &str,
+    title: &str,
+    description: &str,
+    priority: &str,
+    tags: &str,
+) -> Result<FederationNode, error::DecapodError> {
+    ensure_federation_schema_on_conn(conn)?;
+    let display = format!("Task: {title}");
+    let display = if display.len() <= crate::core::storage_contracts::MAX_TITLE_BYTES {
+        &display
+    } else {
+        title
+    };
+    add_node_with_connection(
+        store,
+        Some(conn),
+        display,
+        "commitment",
+        "notable",
+        "agent_inferred",
+        &format!("Task {task_id} created with priority {priority}. Description: {description}"),
+        &format!("event:{task_id}"),
+        tags,
+        "repo",
+        None,
+        "decapod",
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn add_node_with_connection(
+    store: &Store,
+    conn: Option<&Connection>,
     title: &str,
     node_type: &str,
     priority: &str,
@@ -607,8 +687,6 @@ pub fn add_node(
         )));
     }
 
-    let broker = DbBroker::new(&store.root);
-    let db_path = federation_db_path(&store.root);
     let now = now_ts();
     let node_id = format!("F_{}", crate::core::ulid::new_ulid());
     let event_id = crate::core::ulid::new_ulid();
@@ -626,7 +704,7 @@ pub fn add_node(
         "dir_path": store.root.to_string_lossy().to_string(),
     });
 
-    let node = broker.with_transaction(&db_path, actor, None, "federation.add", |conn| {
+    let write = |conn: &Connection| {
         conn.execute(
             "INSERT INTO nodes(id, node_type, status, priority, confidence, title, body, scope, tags, created_at, updated_at, effective_from, dir_path, actor)
              VALUES(?1, ?2, 'active', ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
@@ -657,7 +735,6 @@ pub fn add_node(
             actor,
         )?;
 
-
         Ok(FederationNode {
             id: node_id.clone(),
             node_type: node_type.to_string(),
@@ -676,9 +753,17 @@ pub fn add_node(
             sources: Some(sources.clone()),
             edges: Some(vec![]),
         })
-    })?;
-
-    Ok(node)
+    };
+    match conn {
+        Some(conn) => write(conn),
+        None => DbBroker::new(&store.root).with_transaction(
+            &federation_db_path(&store.root),
+            actor,
+            None,
+            "federation.add",
+            write,
+        ),
+    }
 }
 
 pub fn edit_node(

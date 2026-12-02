@@ -1191,6 +1191,11 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs"
       ]
+    },
+    {
+      "id": "2074-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into the MCP version negotiation branch",
+      "input_digest": "sha256:2bf24ccfbaaae0ddc6c87898fe314fb537e750e2f6066dade749873faa9fbe1d"
     }
   ],
   "intents": {

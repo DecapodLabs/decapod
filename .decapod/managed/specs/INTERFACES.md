@@ -1,3 +1,10 @@
+## Remote validation provider text (#2058)
+
+The text output of `decapod validate` names the configured remote preflight
+provider, GitHub Actions or Buildkite. A passing proof message identifies the
+provider only after the accepted readiness policy and execution evidence pass.
+An early refusal still reports its blocker and exits unsuccessfully.
+
 ## Exact-commit TODO completion after lease expiry (#2065)
 
 Use `decapod todo done --id <task> --validated --commit <candidate>` for
@@ -2941,7 +2948,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Repository signal fingerprint: `465fa43187083b309a269bed144539800b02e88062ac51b0e66edeec6927500b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -2955,6 +2962,16 @@ The managed human session supplies the verified identity to the contributor acce
 by the matching unamended instruction lineage. A request to change the goal
 uses the existing governed intent reconciliation flow.
 
+## Descriptive managed branch topics (#2075)
+
+A branch such as `agent/worker/docs_01m8s3txnqf6zbsw-docs-autosync-recovery`
+identifies `docs_01m8s3txnqf6zbsw`. A subsequent explicit or generated task ID
+still participates in the existing task-binding checks.
+
 ## Task scope during an upstream merge
 
 `decapod govern plan check-execute` reports `SCOPE_EVIDENCE_UNAVAILABLE` for an unresolved merge, a merge from an unaccepted target, or ambiguous merge ancestry.
+
+## Local task creation recovery
+
+`decapod todo add` returns a local task receipt after the task, canonical task creation event, and generated commitment commit together. An uncertain command acknowledgement uses the original broker request identity. Older incomplete commitments are repaired by the supported versioned datastore activation path from their exact successful creation events.
