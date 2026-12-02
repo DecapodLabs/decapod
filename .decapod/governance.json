@@ -1185,6 +1185,11 @@
       "id": "2086-v01713-material-05",
       "summary": "Refresh the intent contract snapshot",
       "input_digest": "sha256:f4bf8029573ff5391a480bc31a47a50fd97c083f580211538905c37d22a995f5"
+    },
+    {
+      "id": "2086-v01713-material-06",
+      "summary": "Refresh the interfaces contract snapshot",
+      "input_digest": "sha256:4243178fbf98f7a26bf55bf35a199dc36075290d7a1455ebcab35427684c5c01"
     }
   ],
   "intents": {
