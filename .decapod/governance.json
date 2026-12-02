@@ -1296,6 +1296,11 @@
       "id": "2101-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:0ff016307a91616141725672f2b2155d4bf02ad0d02b36b8c5ed8981ea8a01d5"
+    },
+    {
+      "id": "2101-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the independent consumer proof spec projections",
+      "input_digest": "sha256:7c4e1bb2551640b7befa947d24648d8c395749a40943f05b3ab3ccee8cbb1534"
     }
   ],
   "intents": {
