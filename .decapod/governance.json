@@ -1174,6 +1174,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2099"
       ]
+    },
+    {
+      "id": "2100-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into PR #2100",
+      "input_digest": "sha256:643c91d567e3743b65a38a8f15cf6f01be50225d874dd85d20d61e3f25eab58c"
     }
   ],
   "intents": {
