@@ -1055,6 +1055,11 @@
       "id": "2114-release-staging-spec",
       "summary": "Specify exact release asset staging and retry evidence",
       "input_digest": "sha256:1fb287edc25ca3bea1c24a6b3eed6dc0eaec792721525b3bf5353d03551d044a"
+    },
+    {
+      "id": "2114-reviewed-host-workflow-inventory",
+      "summary": "Review the exact v0.171.5 release host workflow and proof inventory",
+      "input_digest": "sha256:8374b1e4e70da5d999d6cb5efb66fc4deba733c875ae9e2f83edc66dd6693812"
     }
   ],
   "intents": {
