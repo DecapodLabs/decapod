@@ -1200,6 +1200,11 @@
       "id": "nested-checkout-integrated-5",
       "summary": "Refresh nested checkout proof in README.md",
       "input_digest": "sha256:e327ce064d1d0224d84fb0b515f734e9ac25e3d7d990796f14472244f15433e9"
+    },
+    {
+      "id": "nested-checkout-integrated-6",
+      "summary": "Refresh nested checkout proof in SECURITY.md",
+      "input_digest": "sha256:b69986a1e70eea799a92db2ffb5e219acdeabfe430bf48d858515f57067664fb"
     }
   ],
   "intents": {
