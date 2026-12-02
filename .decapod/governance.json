@@ -1077,6 +1077,11 @@
       "id": "2114-host-controller-v01716-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.171.6",
       "input_digest": "sha256:0afdbaab6216ff2f0506072928e528d416f38a4a8045f1fc866e726f1e3ca4aa"
+    },
+    {
+      "id": "2114-host-controller-v01716-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.6",
+      "input_digest": "sha256:475bc9b5eef9638513a6083a394d1178624e919a13d6175aa916d807f40937ad"
     }
   ],
   "intents": {
