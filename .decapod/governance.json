@@ -1080,6 +1080,11 @@
       "id": "issue-2118-material-05",
       "summary": "Refresh INTENT.md for Local completion receipts",
       "input_digest": "sha256:d5dc77f3a4480936a3e87ef02e902ba46e44d3e2e76e19229b185d2a3ec9ef5c"
+    },
+    {
+      "id": "issue-2118-material-06",
+      "summary": "Document terminal Local broker completion denials",
+      "input_digest": "sha256:1ef7f428ae42c497ac22253a3cbd724b48037f54d268f6ee6ab9d0d96a6fa69d"
     }
   ],
   "intents": {

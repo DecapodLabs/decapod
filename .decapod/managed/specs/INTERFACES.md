@@ -1148,6 +1148,11 @@ Structured replay binding includes arguments, actor, working directory and
 non-secret context, but excludes password rotation. Protocol mismatch fails
 closed; no persistent daemon or alternate IPC transport is introduced.
 
+If a scoped Local task completion fails the grant check before any completion
+write, the broker stores a terminal `NOT_COMMITTED` receipt for the original
+request ID. After yielding a task, an authorized claimant can claim it again
+and use `todo done --validated` with proof while holding its lease.
+
 The regression in `tests/group_broker.rs` requires two concurrent claim callers
 to traverse the same elected leader and checks both returned and stored owners.
 Unit coverage in `tests/unit/core/group_broker_tests.rs` checks replay separation,
@@ -2887,7 +2892,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942`
+- Repository signal fingerprint: `bd225a89331b1251cfe6d03c1a4b2fe40c6f00bb0c95b987dc6a7b7028ba3527`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
