@@ -1105,6 +1105,11 @@
       "id": "2079-controller-material-11",
       "summary": "Refresh the security contract snapshot",
       "input_digest": "sha256:85e9de033c6eb01b7a65accdfa2811319f9c27d7a1e09d171a36bf494be8301e"
+    },
+    {
+      "id": "2079-controller-material-12",
+      "summary": "Refresh the semantics contract snapshot",
+      "input_digest": "sha256:20cae68c1e1d02e5e392d307f24a508d95ed3f3a432759cb381533286fd87c74"
     }
   ],
   "intents": {
