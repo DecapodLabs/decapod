@@ -1663,7 +1663,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Repository signal fingerprint: `9e1e4826c84453b3fcb8dcd1dc3b364d9a30e89ba74424ec80116eed51986141`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1679,6 +1679,17 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Recover temporary GitHub artifact reads (#2076)
+
+A transient read failure during source-proof collection can retry the exact
+artifact within the original budget. The workflow attempt and proof remain
+bound to the same candidate.
+
+## Negotiate an implemented MCP revision (#2074)
+
+An MCP client that offers a newer revision can continue when it supports the
+server's newest implemented revision. A supported offer is echoed exactly.
 
 ## Task creation and provenance continuity
 

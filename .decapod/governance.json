@@ -1106,6 +1106,11 @@
       "id": "2111-metadata-retry-10",
       "summary": "Refresh the managed spec manifest",
       "input_digest": "sha256:215f55d01fa74fa843cebbca4b02ecab48f5d035e28243489f2e496b4e9f5c71"
+    },
+    {
+      "id": "2111-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the spec projections",
+      "input_digest": "sha256:91fd8abd7983886e44b1301bd732cf3191c9958b8603c1d760071e2a672a7ebf"
     }
   ],
   "intents": {
