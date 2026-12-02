@@ -1105,6 +1105,11 @@
       "id": "2110-local-contention-10",
       "summary": "Refresh the README.md projection",
       "input_digest": "sha256:188a31f57624f5ededac723cc513ff1944d167f4b4129cec9f8165c0328dd2a0"
+    },
+    {
+      "id": "2110-local-contention-11",
+      "summary": "Refresh the SECURITY.md projection",
+      "input_digest": "sha256:fdc70760f41a738d67c753459707180642346034a733f966d9afd1dad0bccb53"
     }
   ],
   "intents": {
