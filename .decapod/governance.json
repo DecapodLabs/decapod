@@ -1096,6 +1096,11 @@
       "id": "issue-2128-material-08",
       "summary": "Test that recovery gate labels come from structured blockers",
       "input_digest": "sha256:49607be2c9827a651de3caa32c46de233a16da7fb6875ecd139eae40b78a07cd"
+    },
+    {
+      "id": "issue-2128-material-09",
+      "summary": "Compare real ordinary and scoped proof failures",
+      "input_digest": "sha256:e16f018c49f90e9c4b76fa7f3da1f4e39593b600fe66f3dba5df92eb44afce20"
     }
   ],
   "intents": {

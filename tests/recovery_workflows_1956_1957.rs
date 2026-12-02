@@ -849,7 +849,7 @@ fn issue_1957_machine_only_completed_task_preserves_unverified_history_while_unb
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 #[test]
-fn issue_1892_qa_verify_recover_preserves_incompatible_native_executable_diagnostic() {
+fn scoped_recovery_reports_the_exact_readiness_gate() {
     use decapod::core::bounded_process::Cancellation;
     use decapod::core::proof::ProofDef;
     use decapod::core::readiness_profile::ProfileDeclaration;
@@ -1221,6 +1221,19 @@ fn issue_1892_qa_verify_recover_preserves_incompatible_native_executable_diagnos
     );
     git(&wt_path, &["add", ".decapod/governance.json"]);
     git(&wt_path, &["commit", "-m", "candidate"]);
+
+    let ordinary = run_decapod(
+        xdg,
+        &wt_path,
+        &["validate", "--format", "json"],
+        "operator",
+        Some(&op_pw),
+    );
+    assert!(!ordinary.status.success());
+    assert!(
+        String::from_utf8_lossy(&ordinary.stdout).contains("PROOF_HOOK_FAILED"),
+        "{ordinary:?}"
+    );
 
     let recover = run_decapod(
         xdg,
