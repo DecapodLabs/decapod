@@ -1081,6 +1081,11 @@
       "id": "2033-mcp-schema-05",
       "summary": "Document exact MCP schema discovery",
       "input_digest": "sha256:671a13f41485010d7cc761ed8a38a48a0f6002cd4fac3dd59bd7e3125d4455b1"
+    },
+    {
+      "id": "2033-mcp-schema-06",
+      "summary": "Document the MCP tool list byte limit",
+      "input_digest": "sha256:4acf008e2a91fb71a28a7c93ee92ba7125943d649128a0ebc993a2628f6c9ee2"
     }
   ],
   "intents": {
