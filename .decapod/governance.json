@@ -1136,6 +1136,11 @@
       "id": "2067-cloud-resource-16",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:16a37486e23d5f9c42e571aa9d207ff39aceeaa00d07e8b90110bcfad99ca8d6"
+    },
+    {
+      "id": "2067-cloud-resource-17",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:5f37b7214bc9ce0a404c95149690aa41388c5bc75baf8592c418ce53eaa1694b"
     }
   ],
   "intents": {
