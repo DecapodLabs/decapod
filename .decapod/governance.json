@@ -1246,6 +1246,11 @@
       "id": "2095-accepted-2120-projection-09",
       "summary": "Refresh VALIDATION.md for v0.171.7",
       "input_digest": "sha256:67f53f1a2af10ad2fcbbca7016e013b6c4ee5edde1b5c7e63bf4c2853d50cc7d"
+    },
+    {
+      "id": "2095-accepted-2120-projection-10",
+      "summary": "Refresh .manifest.json for v0.171.7",
+      "input_digest": "sha256:42e67d66ecefea458e28641d8599ea3fe4b19b7cdfa75656b03574b566943a23"
     }
   ],
   "intents": {
