@@ -1126,6 +1126,11 @@
       "id": "2107-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into strict release review",
       "input_digest": "sha256:c5805374b20b12fa6898c6bab47ce93b7ae2c6c20f8e9f53b59e244efb490f20"
+    },
+    {
+      "id": "2107-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:87872be771b8d7d37cea98db88cb3abb438396326de9cd7928f9a751339adcb4"
     }
   ],
   "intents": {
@@ -1167,25 +1172,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The bounded first-parent inspection stays within the existing local controller. Independent source execution and provider boundaries are unchanged.",
-          "reviewed_code_fingerprint": "f1eb1450ff3a8a6bc4da4a1ca24338229e590f28e1595f0494339efa96302f0e",
-          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing exact snapshot admission and reconciliation error contracts remain in use. The in-memory reviewed inventory projection changes only for proven accepted version-only history.",
-          "reviewed_code_fingerprint": "f1eb1450ff3a8a6bc4da4a1ca24338229e590f28e1595f0494339efa96302f0e",
-          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+          "reason": "Previous review carries across exact accepted metadata releases while the independent executor keeps candidate source inventory bound.",
+          "reviewed_code_fingerprint": "6682286e775ad3877a0a644f1658f84fe8bcf546bb7b38c9f577be3c9ac2a228",
+          "spec_material_hash": "3b4e88d0c2d364dddcf0bc15f75b18fca81cffbcd05b1aa800672391ff598e82"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The same regression witnesses both the accepted release case and the candidate source drift refusals.",
+          "reviewed_code_fingerprint": "6682286e775ad3877a0a644f1658f84fe8bcf546bb7b38c9f577be3c9ac2a228",
+          "spec_material_hash": "47548ab2c020559696967182ef957aa4e38af6a613f0a81595c8f54eb45b4901"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Document the accepted first-parent release trust boundary and byte-for-byte Cargo eligibility for carrying source review.",
-          "reviewed_code_fingerprint": "f1eb1450ff3a8a6bc4da4a1ca24338229e590f28e1595f0494339efa96302f0e",
-          "spec_material_hash": "159bbdd90c46689588feaadcb04f85170ade75c6f5b488a4eaa3061a24fa0be2"
+          "reason": "The accepted Local CLI and RPC regression leaves the candidate proof controller files intact.",
+          "reviewed_code_fingerprint": "6682286e775ad3877a0a644f1658f84fe8bcf546bb7b38c9f577be3c9ac2a228",
+          "spec_material_hash": "3a4ca68b37a8686abca9b5b8e1b5b1ed4e12485c3caebc3eafa56bce36c25fde"
         }
       ],
       "state": "APPROVED",
@@ -1196,13 +1201,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796182946Z"
+      "updated_at": "1796191063Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:aa066eaf03f4f4ab958e025ccbcee24dbfe9d3b3887ea8ced6ee644da35ffbea",
+      "artifact_hash": "sha256:ae98141c79e455348272af6d53262b5741ef4c086f59052ccff526d61da238ce",
       "checks": [
         {
           "name": "accepted_release_review_carryover",
@@ -1230,10 +1235,17 @@
             "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8TDE51F0ABWVEKRN79EHJPP",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8TDE51F0ABWVEKRN79EHJPP": {
@@ -1260,6 +1272,19 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Verified exact proof controller and unit test bytes from the branch that passed both release review tests."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1270,7 +1295,8 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "Continued the original reviewed implementation in 6022ad7c1 with authored spec material from d64255031. The current accepted release merge 6cba2347d changes only three regular release files against its first parent. Both focused tests passed, including the real first-parent merge topology and the failed source-drift controls."
+        "Continued the original reviewed implementation in 6022ad7c1 with authored spec material from d64255031. The current accepted release merge 6cba2347d changes only three regular release files against its first parent. Both focused tests passed, including the real first-parent merge topology and the failed source-drift controls.",
+        "Integrated the accepted Local knowledge custody regression. Verified exact proof controller and unit test bytes from the branch that passed both release review tests."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
