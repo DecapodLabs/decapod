@@ -1208,6 +1208,11 @@
       "id": "issue-1989-review-after-2082",
       "summary": "Review the existing candidate against the new accepted base",
       "input_digest": "sha256:70b5230596e59d5f6d60ead9b853b8f5e4aa7ed88cb101502458e2ffb6038f83"
+    },
+    {
+      "id": "2078-v01713-accepted-merge",
+      "summary": "Reconcile draft publication feedback with accepted v0.171.3",
+      "input_digest": "sha256:a772daba5507c25674129d8274e8498a1ead1c21b707dc4db35cada68aba4402"
     }
   ],
   "intents": {
