@@ -1115,6 +1115,11 @@
       "id": "typed-resource-claim-author-11",
       "summary": "Refresh managed specification inventory",
       "input_digest": "sha256:cf0db1426749903e144ac5887b4c33c94714ecc1393592b5491eb63291753f0f"
+    },
+    {
+      "id": "typed-resource-claim-projection-2",
+      "summary": "Refresh claim refusal proof in ARCHITECTURE.md",
+      "input_digest": "sha256:1becd5afd6dd7fc0539a8bf36a217a95c927421fd4222a15e2998a0507c57d83"
     }
   ],
   "intents": {
