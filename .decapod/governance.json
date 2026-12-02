@@ -1086,6 +1086,11 @@
       "id": "875-grok-mcp-06",
       "summary": "Specify opt-in native Grok discovery",
       "input_digest": "sha256:b35d400309da16d8c90ab68468c4a8e1dea909e64ad44e920ae24003781d61a8"
+    },
+    {
+      "id": "875-grok-mcp-07",
+      "summary": "Describe Grok project configuration custody",
+      "input_digest": "sha256:f58757cc34a1be357983b38b5e8e85abd91bbda86cfd73b6ae1196f93bf15cb2"
     }
   ],
   "intents": {
