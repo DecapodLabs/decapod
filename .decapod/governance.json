@@ -1200,6 +1200,11 @@
       "id": "2087-accepted-2098-material-02",
       "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
       "input_digest": "sha256:50843fc59151c944e17467c73d896dfb3ccdf61a346d77c365d4e81f188ae493"
+    },
+    {
+      "id": "2087-accepted-2098-material-03",
+      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
+      "input_digest": "sha256:e95885cfd7cda423e81de8a3db0a2eda20ff6573b67647d193eac97b3f06d075"
     }
   ],
   "intents": {
