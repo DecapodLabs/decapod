@@ -1072,6 +1072,11 @@
       "id": "2114-host-controller-inventory",
       "summary": "Review exact v0.171.6 source proof inputs",
       "input_digest": "sha256:d3a264b844a880ae1348e823e749514d2724a306625dda7477ae14fcf03d78aa"
+    },
+    {
+      "id": "2114-host-controller-v01716-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.6",
+      "input_digest": "sha256:0afdbaab6216ff2f0506072928e528d416f38a4a8045f1fc866e726f1e3ca4aa"
     }
   ],
   "intents": {
@@ -1113,6 +1118,29 @@
         "Confirm the activation workflow digest from its signed branch. Run the required GitHub Actions tests covering exact release workflow admission, required catalog preservation, and rejection at another path."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The independent controller uses the existing finite path and digest catalog to admit one exact reviewed release transition.",
+          "reviewed_code_fingerprint": "bb1c538dec947552a029bd38eef766e543b789ae724559e88f5938644a1ef8bd",
+          "spec_material_hash": "f1466aaf7eefc4498d1cc2dd24a1b325cd92cfa5def4c64aa32abfb3191f7b42"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The same validation entry point and catalog obligations apply to the reviewed release workflow.",
+          "reviewed_code_fingerprint": "bb1c538dec947552a029bd38eef766e543b789ae724559e88f5938644a1ef8bd",
+          "spec_material_hash": "2a13da202950c7c0c91d428cd69f088eb79d9e8bf139e694bfed32b6dee01a72"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The exact reviewed digest is scoped to release.yml and required executor and ownership checks remain in force.",
+          "reviewed_code_fingerprint": "bb1c538dec947552a029bd38eef766e543b789ae724559e88f5938644a1ef8bd",
+          "spec_material_hash": "abb1e5132abcce1a7fe9c13a6c49b20746bd844130310cf3917938a581c4d5e0"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Admit the reviewed release host workflow digest",
@@ -1121,7 +1149,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796220639Z"
+      "updated_at": "1796221077Z"
     },
     "trajectory": {
       "active_boundaries": [
