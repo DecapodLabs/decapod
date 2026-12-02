@@ -1265,6 +1265,11 @@
       "id": "2086-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:46526be38d277e6e46fe0ffc5d04576aec6e3452eb426fbe0ba7971b303f79e1"
+    },
+    {
+      "id": "2086-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the exclusive task claim RPC spec projections",
+      "input_digest": "sha256:23e9a4fe9543887f03bd3bd9638e03a3a254f0b9daf814f7f87ebffe8aeb2c78"
     }
   ],
   "intents": {
