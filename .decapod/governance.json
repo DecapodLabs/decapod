@@ -1135,6 +1135,11 @@
       "id": "2096-v01713-accepted-merge",
       "summary": "Reconcile Local verification session horizon with accepted v0.171.3",
       "input_digest": "sha256:96558ec60d3c263c8ba3cc626ae3836fd0a088bd74d24dcafa08bd4a07892e9f"
+    },
+    {
+      "id": "2096-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for Local verification session horizon",
+      "input_digest": "sha256:b094375865d7ca581af487ed08e99fe6d92075278cb7ad36f453dceafa7e4a26"
     }
   ],
   "intents": {
@@ -1180,23 +1185,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "f428e5da914b55a22095adb48b2866df6ce9516b0034c68c5fae5da313504847",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+          "reason": "The session lifetime warning uses the existing Local CLI validation entry point and authenticated checkout session.",
+          "reviewed_code_fingerprint": "e52bbf0c3e630903077878e10bc424bd5d0b3cdfe523c0aa15f7728d51dce21b",
+          "spec_material_hash": "7a787893672abb9382da856449804e85decedd57fe9b53cc2964b7797ee00986"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "f428e5da914b55a22095adb48b2866df6ce9516b0034c68c5fae5da313504847",
-          "spec_material_hash": "5bc2b0597c1d5b8c0f756069d450294941d74a51d568499a56daa5b4cb7ddafa"
+          "reason": "The existing CLI reports the remaining Local authentication session lifetime without changing the validation verdict.",
+          "reviewed_code_fingerprint": "e52bbf0c3e630903077878e10bc424bd5d0b3cdfe523c0aa15f7728d51dce21b",
+          "spec_material_hash": "5c931ec59baba47ca2d38e950aeebc93e69163171fac170d1a6801113cc04037"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "f428e5da914b55a22095adb48b2866df6ce9516b0034c68c5fae5da313504847",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "The timing advisory follows verified current custody and does not grant or extend authority.",
+          "reviewed_code_fingerprint": "e52bbf0c3e630903077878e10bc424bd5d0b3cdfe523c0aa15f7728d51dce21b",
+          "spec_material_hash": "94dd56eec0e674adeeca61d8dd434bd20f2b94a6e046954d5f17471882c57b47"
         }
       ],
       "state": "APPROVED",
@@ -1207,13 +1212,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796159239Z"
+      "updated_at": "1796187383Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9719a4db0fe4300f3f64170fd0b05187e2a46b8be1a1f5080948cece7856549c",
+      "artifact_hash": "sha256:babc35f76d1a7e65d4fb2900dc6d39fb4057769f4e636e4d2c3c993d59ff1eeb",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1232,7 +1237,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "verify",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1260,10 +1265,17 @@
             "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SFT6WDB8YMK07Z8DZ5J2BN": {
@@ -1307,6 +1319,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "The Local session lifetime unit regression passed on unchanged authored code before the v0.171.3 reconciliation. Fresh exact provider proof is required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/lib.rs",
+                  "tests/validate_termination.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1315,6 +1342,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "The Local session lifetime unit regression passed on unchanged authored code before the v0.171.3 reconciliation. Fresh exact provider proof is required.",
         "The targeted unit test passed for one second, expired, exact budget, and above-budget session horizons. The advisory runs after authenticated Local task binding and keeps existing revocation and validation checks.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46724887249/job/142930353416"
       ],
