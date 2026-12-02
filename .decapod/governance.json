@@ -1105,6 +1105,11 @@
       "id": "2071-ci-controller-10",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:5f243dd0df47921662c37df02eb6e79501c0bf6a68077d77e0b181442925e10e"
+    },
+    {
+      "id": "2071-ci-controller-11",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:1f39c08d9b650ff2b1a146afd77d912ce91c93a864ccbaa688918838dc72f4ba"
     }
   ],
   "intents": {
