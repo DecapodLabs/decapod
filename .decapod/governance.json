@@ -1060,6 +1060,11 @@
       "id": "typed-resource-claim-author-0",
       "summary": "Preserve typed resource refusal in the Cloud claim path",
       "input_digest": "sha256:894abbf918d3c9721f4a88740512cc9003f071864995c3677679132190071e3a"
+    },
+    {
+      "id": "typed-resource-claim-author-1",
+      "summary": "Prove known resource contention through the ordinary CLI",
+      "input_digest": "sha256:ba5e5328f8669f5dfc48031ad454c7a3fe7fab03ab338d71a7f68f62b74a5ba8"
     }
   ],
   "intents": {
