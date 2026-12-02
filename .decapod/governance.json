@@ -1240,6 +1240,11 @@
       "id": "2096-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:7106bf1b5d89dabfbf4ba453ddaec464377e9f9207202a0f9441af7584627723"
+    },
+    {
+      "id": "2096-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the Local session horizon spec projections",
+      "input_digest": "sha256:8dc088953dfc6f470c28f2a00ffb8d6dbe1818f959a6b4ab90d0b78752598ebc"
     }
   ],
   "intents": {
