@@ -1165,6 +1165,11 @@
       "id": "2086-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for exclusive claim RPC conflicts",
       "input_digest": "sha256:73fd96cf69b726651fee859bf7f0d36463dc75dbbe68a6440aae0a5c64bf6ea7"
+    },
+    {
+      "id": "2086-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:2fb7e66061d715ee9c396dcec3baaf7503a849e0b1015bba54f68d60d7202567"
     }
   ],
   "intents": {
