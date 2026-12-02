@@ -1,3 +1,10 @@
+## Nested checkout admission (#2122)
+
+The nearest Git marker bounds checkout discovery. An unreadable marker
+does not fall through to an enclosing checkout. The root identified for
+the invocation still requires active task ownership and a registered
+authoring binding before protected commands run.
+
 ## Recorded custody for historical completion (#2065)
 
 The historical completion grant admits the original task's time-only lease
@@ -1648,7 +1655,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942`
+- Repository signal fingerprint: `70ab8af8b0413971dc7600c78c91844d25b4bed0b54e14b2ff80212ae124db04`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1095,6 +1095,11 @@
       "id": "nested-checkout-author-7",
       "summary": "Refresh the workspace specification index",
       "input_digest": "sha256:60a21ca091b57723efc7258c379ba28f0df070f51a4c23da43493c2f133eb23d"
+    },
+    {
+      "id": "nested-checkout-author-8",
+      "summary": "Preserve fail-closed nested Git custody",
+      "input_digest": "sha256:4a362756fa81878b53d5687ade6ee961acb9a4cf383a063e1db81dd78f8e61f3"
     }
   ],
   "intents": {
