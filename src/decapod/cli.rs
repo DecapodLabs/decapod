@@ -3161,6 +3161,9 @@ pub(crate) enum McpCommand {
         /// Maximum incoming frame size in bytes
         #[clap(long, default_value_t = 262_144)]
         max_frame_bytes: usize,
+        /// Maximum bytes per successful tools/list response, up to the server response limit
+        #[clap(long)]
+        tool_list_bytes: Option<std::num::NonZeroUsize>,
         /// Framing mode: auto, jsonl, or content-length
         #[clap(long, default_value = "auto", value_parser = ["auto", "jsonl", "content-length"])]
         framing: String,
