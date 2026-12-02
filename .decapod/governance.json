@@ -1227,6 +1227,11 @@
       "id": "2114-controller-accepted-2120-projection-09",
       "summary": "Refresh .manifest.json for v0.171.7",
       "input_digest": "sha256:3168ec327e42ce01e0695661b727b8a1135a73dda162fe14ba78f66aea9fed56"
+    },
+    {
+      "id": "2114-controller-v01717-dockerfile",
+      "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
+      "input_digest": "sha256:bc78631f0b7ef72d82a65e4125e814713d05f919e25435e8c623f2a8cbabb0f5"
     }
   ],
   "intents": {
