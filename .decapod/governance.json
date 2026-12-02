@@ -1328,6 +1328,11 @@
       "id": "2105-accepted-2107-projection-06",
       "summary": "Refresh SECURITY.md after strict workbranch review",
       "input_digest": "sha256:7b6b9e45aee65678ccc47c363e78e74235620ae3fd4902a61bdfa633740a098a"
+    },
+    {
+      "id": "2105-accepted-2107-projection-07",
+      "summary": "Refresh SEMANTICS.md after strict workbranch review",
+      "input_digest": "sha256:cc366395aca38cf1bc5526f0418ff9737e1de813bde9d680c486558a1cf063e1"
     }
   ],
   "intents": {
