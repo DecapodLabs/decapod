@@ -1257,6 +1257,11 @@
       "id": "issue-2057-after-2097-merge",
       "summary": "Reconcile exact one-file checkpoint proof with accepted task-lineage changes",
       "input_digest": "sha256:e943a42198dc1828c188de7b5907abc6a8d3746dd91c9d916fdcfa25531ab425"
+    },
+    {
+      "id": "issue-2057-after-2097-spec-review",
+      "summary": "Review publication specifications for one-file checkpoints on accepted master",
+      "input_digest": "sha256:fc104ed893faea8f8870a3d72298b5293b949e7d1f432082945e3e1e869cc230"
     }
   ],
   "intents": {
@@ -1467,25 +1472,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "b9c8f1954126c550f9cc00946bd3bd8a378184e668d38f9e17895b6321d2b04f",
-          "spec_material_hash": "9fd20db7f1f49486c2330c517e4acca648b687b0c47caf63ccbf3c0bd797dbd7"
+          "reason": "The accepted task-lineage changes coexist with exact per-file checkpoint verification.",
+          "reviewed_code_fingerprint": "6d0c8bf0aec86488da63bd70dcecf4ac497cba67f9001ab45e38dc0744612778",
+          "spec_material_hash": "986234ad660f1fce9818338fa9da4a55099a4fbed12312af542e8eb96b0f5e29"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "b9c8f1954126c550f9cc00946bd3bd8a378184e668d38f9e17895b6321d2b04f",
-          "spec_material_hash": "4d03ccf545126c8442cdc0855ef4c9c7936cf3647aaea2e29105139805997f27"
+          "reason": "The existing candidate CLI and generated command contract document the trailer path.",
+          "reviewed_code_fingerprint": "6d0c8bf0aec86488da63bd70dcecf4ac497cba67f9001ab45e38dc0744612778",
+          "spec_material_hash": "64bcfd7637c6a7a267e58e41d0544c66998bc6921e4b50966da3df4a4c8ad0e0"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "b9c8f1954126c550f9cc00946bd3bd8a378184e668d38f9e17895b6321d2b04f",
-          "spec_material_hash": "db8faf485309e8e44c6a51a604ece21b4e3cfcdacd41e7d5f57d60cbd1697aef"
+          "reason": "Exact commit binding, existing checkpoints and independent verification remain in force.",
+          "reviewed_code_fingerprint": "6d0c8bf0aec86488da63bd70dcecf4ac497cba67f9001ab45e38dc0744612778",
+          "spec_material_hash": "8b43d5a7becfb610f21f3e32f0a927397788d8b73d4ecd9a4aeb4b87db754a98"
         }
       ],
       "state": "APPROVED",
@@ -1496,7 +1501,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796159505Z"
+      "updated_at": "1796173526Z"
     },
     "trajectory": {
       "active_boundaries": [
