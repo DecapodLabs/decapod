@@ -1348,6 +1348,11 @@
       "id": "2105-accepted-2120-merge",
       "summary": "Integrate the accepted v0.171.7 release metadata",
       "input_digest": "sha256:4c3e3455052d1961c98da2360aaf4a16ddb52f4c9071e9a0abade08c239367f9"
+    },
+    {
+      "id": "2105-accepted-2120-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:11cb8ea7a05df60218b86c1b68b6bc9c1b3d651dfbd6ec1d2087edf0694de427"
     }
   ],
   "intents": {
@@ -1556,22 +1561,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The scoped retry and unchanged artifact custody checks are documented in the architecture. Accepted strict workbranch review provides the independent controller baseline.",
-          "reviewed_code_fingerprint": "08eca5e9ebc41cc50b9bf3151fd0dca2618d09730caf60bde553d2fbe7e441d3",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The scoped retry and unchanged artifact custody checks are documented in the architecture. Accepted strict workbranch review provides the independent controller baseline.",
+          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
           "spec_material_hash": "ef323824e7a235ed3003d880bea0abffb2da44846f1d56445ebb418f0a2fe982"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The interface records the same authenticated resume behavior for bounded archive transport retry against the current source.",
-          "reviewed_code_fingerprint": "08eca5e9ebc41cc50b9bf3151fd0dca2618d09730caf60bde553d2fbe7e441d3",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The interface records the same authenticated resume behavior for bounded archive transport retry against the current source.",
+          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
           "spec_material_hash": "61873e616f90a4a7b750cfac4572320e129c54b3e8de8a5c35ade6efb3a3f8de"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Artifact evidence remains bound to the exact workflow attempt, size and digest after integrating the current controller.",
-          "reviewed_code_fingerprint": "08eca5e9ebc41cc50b9bf3151fd0dca2618d09730caf60bde553d2fbe7e441d3",
+          "reason": "Reviewed the current security contract on v0.171.7. The existing exact workflow or artifact identity checks govern the scoped change.",
+          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
           "spec_material_hash": "06f3e1d2b6c3ddd37fdb40d5b75f4ded46ed4911e06068f3a399d50317161660"
         }
       ],
@@ -1583,7 +1588,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796223030Z"
+      "updated_at": "1796224864Z"
     },
     "trajectory": {
       "active_boundaries": [
