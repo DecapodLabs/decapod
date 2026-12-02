@@ -1170,6 +1170,11 @@
       "id": "2106-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:bff701c184acc926a55ee6945849f5bb5150d7a5956b6493ca536a3ee83a1192"
+    },
+    {
+      "id": "2106-accepted-2117-merge",
+      "summary": "Integrate signed v0.171.6 master into mdBook workflow admission",
+      "input_digest": "sha256:086e003c99af69d660568dbbd71d00011d6368c3e68a9068dfd6e4a341b719ce"
     }
   ],
   "intents": {
