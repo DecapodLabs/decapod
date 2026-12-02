@@ -1131,6 +1131,11 @@
       "id": "issue-2128-material-15",
       "summary": "Refresh SECURITY.md for scoped recovery diagnostics",
       "input_digest": "sha256:ee916a47baac6b91b3765c916cf6224fd977b35dbcce6819664f9d30944187cd"
+    },
+    {
+      "id": "issue-2128-material-16",
+      "summary": "Refresh SEMANTICS.md for scoped recovery diagnostics",
+      "input_digest": "sha256:1ce27093ae64304d2ef00efb0c4e6b192787ed1884361dd23a5d8775ee8b0958"
     }
   ],
   "intents": {
