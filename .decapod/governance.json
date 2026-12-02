@@ -1121,6 +1121,11 @@
       "id": "2113-v01714-projection-10",
       "summary": "Refresh .manifest.json for v0.171.4",
       "input_digest": "sha256:2d76b974155a86608aff6b96ac370697fe01f86f992c6269f72f1d691df26860"
+    },
+    {
+      "id": "2113-accepted-2094-merge",
+      "summary": "Integrate signed Actions admission documentation into the fixture repair",
+      "input_digest": "sha256:d9e9007b9ebf60eefdfadafd2316c3ea5e9682d0889b62d2b827b39f1dec7965"
     }
   ],
   "intents": {
