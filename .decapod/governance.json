@@ -1101,6 +1101,11 @@
       "id": "2094-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into active GitHub merge requirements",
       "input_digest": "sha256:9386bb8e3e9e98bdfe24d7e15c69edb63c108ec710aedd6cae630652a496977e"
+    },
+    {
+      "id": "2094-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:6ecb24acd3b7eda92f8bb343a2917580dc7d0538bfd7c4bc9d98ba57856f3562"
     }
   ],
   "intents": {
@@ -1143,24 +1148,24 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted task lineage architecture and the documented publication boundary are preserved.",
-          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "reason": "The current repository rules still specify native GitHub Actions integration 15368.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing validation spec documents the two required GitHub Actions checks and their App identity.",
-          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "reason": "The documented Tests (core) and Supabase consumer (offline fixtures) names match the current required checks.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified review, check and update rules are preserved by this documentation correction.",
-          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "reason": "The reviewed description identifies independent GitHub merge gates and preserves the historical acceptance record.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
@@ -1172,13 +1177,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796172839Z"
+      "updated_at": "1796191093Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6a4ace114fed25e740db8f35cc6c34b85d76e4312eec87efdd3aa3bc55d8af77",
+      "artifact_hash": "sha256:d9d96223edb0986f95f36863e3e8d1bb6f92ebf83b9092559fc9d8c98fbc706e",
       "checks": [
         {
           "name": "exact_github_actions_app",
@@ -1189,7 +1194,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1210,10 +1215,17 @@
             "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SM0JQJV8AV05DCF52YH08S",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SM0JQJV8AV05DCF52YH08S": {
@@ -1242,6 +1254,20 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Re-read both required checks and GitHub Actions App 15368 from the active rules. Verified the original publication admission document against the integrated tree."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/publication-admission-acceptance.md"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1250,6 +1276,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Re-read both required checks and GitHub Actions App 15368 from the active rules. Verified the original publication admission document against the integrated tree.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46720886681",
         "https://github.com/DecapodLabs/decapod/rules/12701816"
       ],
