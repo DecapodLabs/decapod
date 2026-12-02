@@ -349,6 +349,57 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
+fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound() {
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let original = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    let installer_digest =
+        "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2";
+    sources
+        .files
+        .insert(".github/workflows/docs.yml".into(), installer_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let updated = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(original.obligations().len(), updated.obligations().len());
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(updated.obligations())
+            .all(|(before, after)| before.key == after.key
+                && before.kind == after.kind
+                && before.role == after.role)
+    );
+
+    sources
+        .files
+        .insert(".github/workflows/ci.yml".into(), installer_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected))
+            if rejected == ".github/workflows/ci.yml"
+    ));
+}
+
+#[test]
 fn accepted_executor_never_authorizes_unknown_candidate_execution_surfaces() {
     let executor = accepted_executor();
     for path in [

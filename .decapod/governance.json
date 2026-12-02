@@ -1055,6 +1055,11 @@
       "id": "2079-controller-material-01",
       "summary": "Admit the reviewed mdBook installer workflow digest",
       "input_digest": "sha256:fa346a0fbcf854a04a09529224d8136d62b88bdd2bcde5cffb6beaf8272628d9"
+    },
+    {
+      "id": "2079-controller-material-02",
+      "summary": "Verify the mdBook digest preserves required checks and stays path-bound",
+      "input_digest": "sha256:73845a268e160eaa875b889acc2388a23443d920b1c9a521d82fba09e98cda12"
     }
   ],
   "intents": {
