@@ -1061,6 +1061,11 @@
       "id": "2113-fixture-material-01",
       "summary": "Keep GitHub quota fixture writes out of the parallel test process",
       "input_digest": "sha256:15444b583e41fe6b9464960a8aee5878634b370ac0ced6e78e8725cec8370e63"
+    },
+    {
+      "id": "2113-fixture-material-02",
+      "summary": "Record Linux executable fixture isolation in validation",
+      "input_digest": "sha256:10a6ce79093d18a652a93110531e7a619f306b4f7adc62114d9a3fc3dce1acf7"
     }
   ],
   "intents": {
