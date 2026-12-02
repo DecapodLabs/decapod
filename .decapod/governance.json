@@ -1313,6 +1313,11 @@
       "id": "2105-accepted-2107-projection-03",
       "summary": "Refresh INTERFACES.md after strict workbranch review",
       "input_digest": "sha256:d8b71d498051a5efa240ef5d37ea435a066e85f6f80e9815f94c04ef3b1e5ce8"
+    },
+    {
+      "id": "2105-accepted-2107-projection-04",
+      "summary": "Refresh OPERATIONS.md after strict workbranch review",
+      "input_digest": "sha256:149e44fec9f87a4b3a00f3ab0b702d428df231506c8815d1cd5530783686e06b"
     }
   ],
   "intents": {
