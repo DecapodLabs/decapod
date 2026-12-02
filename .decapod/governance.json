@@ -1166,6 +1166,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2099"
       ]
+    },
+    {
+      "id": "issue-1400-01713-managed-manifest",
+      "summary": "Record the manifest and entrypoint attestations emitted by the verified v0.171.3 release",
+      "input_digest": "sha256:ccf6d5760fbbe9986389191a3ef3ce03a671fcf0e0b6ec8bda7ead5fc39807e9",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2099"
+      ]
     }
   ],
   "intents": {
