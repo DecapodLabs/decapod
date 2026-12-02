@@ -1222,6 +1222,11 @@
       "id": "2114-controller-accepted-2120-projection-08",
       "summary": "Refresh VALIDATION.md for v0.171.7",
       "input_digest": "sha256:e7a623cbdbb6748a4b4ceca871c79ab911ff47edebc0ac014d38fa3dfa878c15"
+    },
+    {
+      "id": "2114-controller-accepted-2120-projection-09",
+      "summary": "Refresh .manifest.json for v0.171.7",
+      "input_digest": "sha256:3168ec327e42ce01e0695661b727b8a1135a73dda162fe14ba78f66aea9fed56"
     }
   ],
   "intents": {
