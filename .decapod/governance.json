@@ -1062,6 +1062,11 @@
       "id": "2114-host-controller-tests",
       "summary": "Verify path-bound release host workflow admission",
       "input_digest": "sha256:9da5de5094877e27fdc9fa5edff6f26b76a45812a3874b4984744f1fa3648820"
+    },
+    {
+      "id": "2114-host-controller-spec",
+      "summary": "Document release host workflow admission proof",
+      "input_digest": "sha256:f4eafba4d73113af8107949f2c10d1b8d16c2306fa07fc9ae613f815ae557215"
     }
   ],
   "intents": {
