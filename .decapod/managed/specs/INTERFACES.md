@@ -1,3 +1,11 @@
+## Scheduled docs drift evidence
+
+`no_drift` means generated documentation matches the reported accepted base.
+`verified_pr` identifies a same-repository open PR covering the exact patch and
+base. `recovery_required` retains the patch and identifies the accepted base
+from which an operator can apply it. An explicit publishing invocation keeps
+the non-force-push rule and refuses a stale branch.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2887,7 +2895,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `2c954ba742b3c253be2210a471500128e51f19a49c334c4e20fb9b6d8e99325e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

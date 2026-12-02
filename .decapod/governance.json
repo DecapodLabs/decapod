@@ -1085,6 +1085,11 @@
       "id": "2073-docs-activation-06",
       "summary": "Describe the report-only scheduled workflow",
       "input_digest": "sha256:1b6bddbed590be30f15d2b1f1b6db68b635f5b6e65831e8b48137e5f3796e3d7"
+    },
+    {
+      "id": "2073-docs-activation-07",
+      "summary": "Document the three scheduled docs outcomes",
+      "input_digest": "sha256:120729598a76aa73dca852548c7061e2d094048c91c3ec1fdd0587339d8774ac"
     }
   ],
   "intents": {
