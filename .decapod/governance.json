@@ -1091,6 +1091,11 @@
       "id": "2095-v01713-accepted-merge",
       "summary": "Reconcile Supabase consumer release guide with accepted v0.171.3",
       "input_digest": "sha256:aa48cc3bee195afab150f0e9a1e969dcbfb2f61b38d8f9afbf95b17a077dac57"
+    },
+    {
+      "id": "2095-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for Supabase consumer release guide",
+      "input_digest": "sha256:88d3e125afea7becf4ba812f3344e3325223c7cdf26d7b46628ad892a8f7a2a5"
     }
   ],
   "intents": {
@@ -1135,23 +1140,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+          "reason": "The published guide remains a reference for the existing connector and session architecture.",
+          "reviewed_code_fingerprint": "a206da330488d24e58929797a2bbbfac72b11297dd6a01233811fae8f0bfd76f",
+          "spec_material_hash": "288df9b8613c54aa76ea50e25992e714d9938261a86c359d6a2537433448367d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
-          "spec_material_hash": "e1bd3ae3e92dc2d739893f533a14171579de0f5d31119eb52af1f616549d0377"
+          "reason": "The guide links current manifest and lock-policy evidence without changing any CLI or managed connector contract.",
+          "reviewed_code_fingerprint": "a206da330488d24e58929797a2bbbfac72b11297dd6a01233811fae8f0bfd76f",
+          "spec_material_hash": "296258e47b4256610cd56bd552c50decb4fa6736d66e2e37dd4ae17e0df97fce"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "d3e05801f36460fae1e394810598a6a8d2876f3c855da9bb3531f8e3d71e0836",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "The current dependency checksum and Quinn version-floor checks remain required.",
+          "reviewed_code_fingerprint": "a206da330488d24e58929797a2bbbfac72b11297dd6a01233811fae8f0bfd76f",
+          "spec_material_hash": "24285f789a3c54c810daaec237dccd3af32b5123618d483fd1f4b7b7afe9a0df"
         }
       ],
       "state": "APPROVED",
@@ -1162,13 +1167,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796159182Z"
+      "updated_at": "1796188792Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b33b9a1fdf47ee0ca0b50a55598f8bf4adf5b1a5024b9c93935828ed5af20eea",
+      "artifact_hash": "sha256:249781d07a3b4c5696aab68bf90dfc5e05dd45443fcc893fd1ee7ddcece52f2e",
       "checks": [
         {
           "name": "pinned_registry_manifest_lock_and_fixture",
@@ -1179,7 +1184,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1200,10 +1205,17 @@
             "intent_id": "intent:change_01M8SM5B89NKKJK13WQJXAVRXD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SM5BC19D25665QY021W7R0",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SM5B89NKKJK13WQJXAVRXD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SM5BC19D25665QY021W7R0": {
@@ -1231,6 +1243,20 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "The refreshed guide links the exact accepted manifest and policy tests. The approved Dactyl package and Quinn records are unchanged from the previously tested workstream."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/book/src/reference/supabase-validation.md"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1238,7 +1264,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The refreshed guide links the exact accepted manifest and policy tests. The approved Dactyl package and Quinn records are unchanged from the previously tested workstream."
+      ],
       "inspected_files": [
         "Cargo.lock",
         "Cargo.toml",
