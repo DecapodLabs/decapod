@@ -1196,6 +1196,11 @@
       "id": "2093-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into the no-default-feature build branch",
       "input_digest": "sha256:3ca685d90d6dcb5301512a284cb4a18e38484555c7f49ccc601a70b78507df28"
+    },
+    {
+      "id": "2093-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:0fafce2efc8ac9a780ff80ed48fc73e474be3ab077576a6098856dbc2ae14c2a"
     }
   ],
   "intents": {
@@ -1239,25 +1244,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing transport and task custody boundaries remain in place across the two feature configurations.",
-          "reviewed_code_fingerprint": "ac4df3bffb0f411ff2dcc8cec90e1db576b24248e8762ae39167b14efd4b9694",
-          "spec_material_hash": "e4042577b042ac029c0a51f68e862bd2ac2f4fa200fb04a64d8765ac3324a688"
+          "reason": "The minimal build preserves the existing compile-time feature boundary.",
+          "reviewed_code_fingerprint": "3e62cd20fabd398bca0e14722d2172a04657ea15d23947c69fc4cb25ed1a3af4",
+          "spec_material_hash": "2049c1c4adb2dc0dc0891b7c792dfb3b19102a39b1211117b540417dea74d53f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The feature-disabled build retains the stored claim status without pulling in the optional Dactyl connector.",
-          "reviewed_code_fingerprint": "ac4df3bffb0f411ff2dcc8cec90e1db576b24248e8762ae39167b14efd4b9694",
-          "spec_material_hash": "3e56510843da18c8b8a3fd1564f9a2236670e0e90dd2e10982fbb9f06f628214"
+          "reason": "The same library and binary entry points compile without default features.",
+          "reviewed_code_fingerprint": "3e62cd20fabd398bca0e14722d2172a04657ea15d23947c69fc4cb25ed1a3af4",
+          "spec_material_hash": "8c02bd0dc2c545b9ba6b886b59c4e48a160b697781b8958ac878f36f86847501"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Egress declaration ownership and the live connector origin stay under the existing feature and authority checks.",
-          "reviewed_code_fingerprint": "ac4df3bffb0f411ff2dcc8cec90e1db576b24248e8762ae39167b14efd4b9694",
-          "spec_material_hash": "829511626751d2c90cda7b74226405c4a8e12577980eebaff8ef7a5da7b9749c"
+          "reason": "The accepted Local knowledge witness changes only a separate integration test and managed records.",
+          "reviewed_code_fingerprint": "3e62cd20fabd398bca0e14722d2172a04657ea15d23947c69fc4cb25ed1a3af4",
+          "spec_material_hash": "103463ee81a5350a75d50137beed2ca7aac07aef7bf0979f6d15dfa9348850d5"
         }
       ],
       "state": "APPROVED",
@@ -1268,13 +1273,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796188861Z"
+      "updated_at": "1796190363Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3aa2007f0622cc803228b4f6ba97ceb7e244f4aecdc492e64ea20b642566b9ff",
+      "artifact_hash": "sha256:50a49734216c253e67464dfeb98a59514c106587992f5e56249425c104cb31a8",
       "checks": [
         {
           "name": "cargo_fmt",
@@ -1332,10 +1337,17 @@
             "intent_id": "intent:change_01M8SK2KGQEA7BVTCAX1HQRMCD",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8SK2KM8K4N5S9SZZMG1BYE5",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8SK2KGQEA7BVTCAX1HQRMCD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SK2KM8K4N5S9SZZMG1BYE5": {
@@ -1398,6 +1410,21 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Verified the successful no-default build source, Cargo manifest and lockfile bytes against the integrated tree."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/propodus.rs",
+                  "src/decapod/core/todo.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1410,6 +1437,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Verified the successful no-default build source, Cargo manifest and lockfile bytes against the integrated tree.",
         "The locked library and CLI compile check succeeded without default features after importing the accepted atomic task update. Previous targeted coverage remains recorded on PR #2093."
       ],
       "inspected_files": [
