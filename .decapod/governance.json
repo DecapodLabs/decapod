@@ -1101,6 +1101,11 @@
       "id": "2033-mcp-schema-09",
       "summary": "Define the MCP tool discovery extension",
       "input_digest": "sha256:a7909292dcf22d6fbc7a6c6df4f0c377b18dc73b2e8ae352cf3945460e52d0ec"
+    },
+    {
+      "id": "2033-mcp-schema-10",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:57505e8b42bc491a04a3b645f8c2161827130891bd8aca835fb6f5048b527df6"
     }
   ],
   "intents": {
