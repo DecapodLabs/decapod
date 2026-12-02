@@ -1090,6 +1090,11 @@
       "id": "2073-docs-activation-07",
       "summary": "Document the three scheduled docs outcomes",
       "input_digest": "sha256:120729598a76aa73dca852548c7061e2d094048c91c3ec1fdd0587339d8774ac"
+    },
+    {
+      "id": "2073-docs-activation-08",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:c7bbe7ea306a1f5bef6f7992eda3180a345ad4d082da1795454a3fc8f33f73d9"
     }
   ],
   "intents": {
