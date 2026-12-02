@@ -1100,6 +1100,11 @@
       "id": "2073-docs-controller-09",
       "summary": "Refresh the SEMANTICS.md projection",
       "input_digest": "sha256:935fc5aefc6e94376a6eb046ec07c0dfa7e17967bfcd56d151a16aa63bf4ff1d"
+    },
+    {
+      "id": "2073-docs-controller-10",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:99dc0fbfb5cada18e4ef607236582eefe3ccfb58a33ed2c03b1e1faff477adce"
     }
   ],
   "intents": {
