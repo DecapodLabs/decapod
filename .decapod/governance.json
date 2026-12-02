@@ -1100,6 +1100,11 @@
       "id": "2071-ci-controller-09",
       "summary": "Refresh the SEMANTICS.md projection",
       "input_digest": "sha256:78e027f7e2c6715b10e240b5b2b3b262151dcdda95a1732c27c3a4a1d70f15b3"
+    },
+    {
+      "id": "2071-ci-controller-10",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:5f243dd0df47921662c37df02eb6e79501c0bf6a68077d77e0b181442925e10e"
     }
   ],
   "intents": {
