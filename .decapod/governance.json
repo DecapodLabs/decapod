@@ -1131,6 +1131,11 @@
       "id": "issue-2045-accepted-master-2097",
       "summary": "Incorporate accepted task lineage recovery and preserve the Local correction acceptance fixture",
       "input_digest": "sha256:92debe5422db6bf2cbf220ed6897db78b807af8d5d04fedb180bab0d76c9bcbf"
+    },
+    {
+      "id": "issue-2045-review-after-2097",
+      "summary": "Review the Local correction witness against current master",
+      "input_digest": "sha256:eb3b119ef835ffe408d825cac41f1c60a4a45e217896df367c301c48c44755dd"
     }
   ],
   "intents": {
@@ -1174,23 +1179,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "This acceptance fixture exercises the existing Local store and managed worktree design.",
-          "reviewed_code_fingerprint": "405031d0ea310ce7c875e4b5004077c5c45caf7a9f1a37cfed0affba66b9731f",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+          "reason": "The witness exercises existing Local knowledge and task APIs.",
+          "reviewed_code_fingerprint": "c49a5057d74348298f2609da8f5d9eb6dcde118d63afa8f20b73cc9f38f1f580",
+          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture uses the existing CLI and RPC interfaces as published.",
-          "reviewed_code_fingerprint": "405031d0ea310ce7c875e4b5004077c5c45caf7a9f1a37cfed0affba66b9731f",
-          "spec_material_hash": "e1bd3ae3e92dc2d739893f533a14171579de0f5d31119eb52af1f616549d0377"
+          "reason": "The candidate exercises current CLI and RPC contracts.",
+          "reviewed_code_fingerprint": "c49a5057d74348298f2609da8f5d9eb6dcde118d63afa8f20b73cc9f38f1f580",
+          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The test verifies existing Local repository isolation and advisory authority using ordinary authenticated custody.",
-          "reviewed_code_fingerprint": "405031d0ea310ce7c875e4b5004077c5c45caf7a9f1a37cfed0affba66b9731f",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Existing Local repository scope and task custody remain the enforcement boundaries.",
+          "reviewed_code_fingerprint": "c49a5057d74348298f2609da8f5d9eb6dcde118d63afa8f20b73cc9f38f1f580",
+          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
       "state": "APPROVED",
@@ -1201,7 +1206,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796163545Z"
+      "updated_at": "1796172355Z"
     },
     "trajectory": {
       "active_boundaries": [
