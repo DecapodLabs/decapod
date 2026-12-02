@@ -1285,6 +1285,11 @@
       "id": "2072-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the managed workspace prune inventory spec projections",
       "input_digest": "sha256:35011951b563a860e5927f231999c5ea12e376fd1286dab0a89b14682314ddfe"
+    },
+    {
+      "id": "2072-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:933aed7978793bdd8d74c024a0b6c15437662e8a13191b7b85ad809dc7f494a2"
     }
   ],
   "intents": {
@@ -1491,23 +1496,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The prune inventory and lookup changes still preserve registered worktree and active task reference identity.",
-          "reviewed_code_fingerprint": "c3029d01971be893fc51552b61adb416aa2fc9861fa398142c9538cb6ae7847b",
-          "spec_material_hash": "0b2402e509232bb30aa11160bc2a230ecc7f75b2d454bfa1dc78e3498551dd85"
+          "reason": "The managed workspace inventory indexes registered worktree paths and active task references once per prune scan.",
+          "reviewed_code_fingerprint": "98f0796addb441e1bda073cc1960679aacfe5c824b82a93acf7896ec2080e79c",
+          "spec_material_hash": "9be42d58b5b0b81befbbc70214b03ecdeabbeb6412e38f935615509edc135583"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same published prune results remain covered by the previously passed exact workspace and task topic tests.",
-          "reviewed_code_fingerprint": "c3029d01971be893fc51552b61adb416aa2fc9861fa398142c9538cb6ae7847b",
-          "spec_material_hash": "9b9b44b3695ebd46e504ac01a2a8b7df59c60b8e4f02667d7c85d5273fbfc88b"
+          "reason": "Inventory preserves the existing directory classification, ownership and cleanup behavior.",
+          "reviewed_code_fingerprint": "98f0796addb441e1bda073cc1960679aacfe5c824b82a93acf7896ec2080e79c",
+          "spec_material_hash": "45585bb1d6001cfee20772b711188d300e4bccaeb5d910d0831a59db44e43139"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge regression does not change worktree custody or cleanup fences.",
-          "reviewed_code_fingerprint": "c3029d01971be893fc51552b61adb416aa2fc9861fa398142c9538cb6ae7847b",
-          "spec_material_hash": "625c890c26433f688dee1a0330f0e8c68bf00061b7d7debd13c6cc1050c6ad33"
+          "reason": "The prune scan continues to use the existing ownership and cleanup boundaries.",
+          "reviewed_code_fingerprint": "98f0796addb441e1bda073cc1960679aacfe5c824b82a93acf7896ec2080e79c",
+          "spec_material_hash": "75ab9a4778bc4e3b9a0a916d3bc9c41d48ac8f0e362180ddbd957d6cc0fbb6f2"
         }
       ],
       "state": "APPROVED",
@@ -1518,7 +1523,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796189395Z"
+      "updated_at": "1796231939Z"
     },
     "trajectory": {
       "active_boundaries": [
