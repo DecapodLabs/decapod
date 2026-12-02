@@ -1395,6 +1395,11 @@
       "id": "nested-custody-v1719-projection-13",
       "summary": "Refresh accepted release projection in .manifest.json",
       "input_digest": "sha256:ccc1e388798626e90e00d581c876db32ada4a35404642e09ffa94c48be5e0c0d"
+    },
+    {
+      "id": "nested-custody-v1719-reviews",
+      "summary": "Bind current custody and fixture verification to accepted source",
+      "input_digest": "sha256:56f96c4a9c115f0318c6c5998b6b0dc4323b16069e4f3373157641ed96fd525c"
     }
   ],
   "intents": {
@@ -1442,23 +1447,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves the current nested checkout custody behavior with the accepted release projections.",
-          "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
-          "spec_material_hash": "85fa5054198c339bdb9684073b5aa455f5c6bf23076c2af56492f36e8bb3f8ae"
+          "reason": "Records nested checkout custody against the accepted source and isolated workspace fixtures.",
+          "reviewed_code_fingerprint": "a3586fbed5e34a8f9ce320b9983b85d4cb74b89f5d5208de0ab71134be62bdba",
+          "spec_material_hash": "bebac077f0781ba26e3e1e744d97872662f3d91fc507e95c2dca0417d3fd9ceb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves the current nested checkout custody behavior with the accepted release projections.",
-          "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
-          "spec_material_hash": "25ccbe7841d2eccdb5167339a5e1d2c9c7fad07e617fa31fcd25f6a499c396f2"
+          "reason": "Records nested checkout custody against the accepted source and isolated workspace fixtures.",
+          "reviewed_code_fingerprint": "a3586fbed5e34a8f9ce320b9983b85d4cb74b89f5d5208de0ab71134be62bdba",
+          "spec_material_hash": "3dd81b3ffcb9bc3e0204366eeff915e3ff3a8ff08c2cf858abd80f5efe70f3d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves the current nested checkout custody behavior with the accepted release projections.",
-          "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
-          "spec_material_hash": "daa11cf81c44979dd64a59073d25eeb6a83d4db99986fd7c8a73e998d8e2766a"
+          "reason": "Records nested checkout custody against the accepted source and isolated workspace fixtures.",
+          "reviewed_code_fingerprint": "a3586fbed5e34a8f9ce320b9983b85d4cb74b89f5d5208de0ab71134be62bdba",
+          "spec_material_hash": "47028e28eef201c6ea171143160fe385dd4a72e6df820a3e5bb210a914572a23"
         }
       ],
       "state": "APPROVED",
@@ -1471,7 +1476,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796244493Z"
+      "updated_at": "1796246765Z"
     },
     "trajectory": {
       "active_boundaries": [
