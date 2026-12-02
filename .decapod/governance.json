@@ -1075,6 +1075,11 @@
       "id": "2073-docs-activation-04",
       "summary": "Bind the exact reviewed scheduled docs sources",
       "input_digest": "sha256:cd6ffeceb2d39aaf83873f81b0e604d0db6ad4eddcec8efdb680e8df7e090c84"
+    },
+    {
+      "id": "2073-docs-activation-05",
+      "summary": "Specify accepted-base scheduled docs recovery",
+      "input_digest": "sha256:844d59012c1862aef2d733ea39d2883410ecefed33eb19b73435544c315e1164"
     }
   ],
   "intents": {

@@ -1,3 +1,10 @@
+## Scheduled documentation recovery from accepted master
+
+The scheduled workflow checks current generated docs even when a previous
+automation branch has diverged. Report a clean checkout, an existing PR
+covering the exact drift, or a patch an operator can take through ordinary
+governed publication. Preserve previously pushed work on the shared branch.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
@@ -1623,7 +1630,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `2c954ba742b3c253be2210a471500128e51f19a49c334c4e20fb9b6d8e99325e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
