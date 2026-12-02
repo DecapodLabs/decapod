@@ -1666,7 +1666,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `5e4ddf2a6ef53668f31be9a2714a88da8ff0406b7a703acce6525e1c6773f242`
+- Repository signal fingerprint: `c3029d01971be893fc51552b61adb416aa2fc9861fa398142c9538cb6ae7847b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1682,6 +1682,11 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Negotiate an implemented MCP revision (#2074)
+
+An MCP client that offers a newer revision can continue when it supports the
+server's newest implemented revision. A supported offer is echoed exactly.
 
 ## Task creation and provenance continuity
 

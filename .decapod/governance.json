@@ -1280,6 +1280,11 @@
       "id": "2072-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:5e4400d829dd6dfb93ec48ae7188a11bb4adc613b9cfb40f32d60dfc66f77cb8"
+    },
+    {
+      "id": "2072-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the managed workspace prune inventory spec projections",
+      "input_digest": "sha256:35011951b563a860e5927f231999c5ea12e376fd1286dab0a89b14682314ddfe"
     }
   ],
   "intents": {
