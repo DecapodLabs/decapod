@@ -1246,6 +1246,11 @@
       "id": "2113-accepted-2117-merge",
       "summary": "Integrate signed v0.171.6 release metadata containing the MCP fix",
       "input_digest": "sha256:02e4aecf6bad28a937af3d9748062b4d1da7d6eec3b8920024035690e5bb4d57"
+    },
+    {
+      "id": "2113-v01716-reviewed-source-inventory",
+      "summary": "Review exact v0.171.6 proof source inventory for the fixture repair",
+      "input_digest": "sha256:39c70d2ff865b6b41573f702a66c1f7d2665a1a2f28c76efeab0da75e83298b2"
     }
   ],
   "intents": {
