@@ -1076,6 +1076,11 @@
       "id": "875-grok-mcp-04",
       "summary": "Verify Grok project installation and collision handling",
       "input_digest": "sha256:1e022e3bb549fc35d4951ce6df8f22a958ca6e8a2331fb03b309e6375cd4c1d7"
+    },
+    {
+      "id": "875-grok-mcp-05",
+      "summary": "Document native Grok Build install and removal",
+      "input_digest": "sha256:d2219fb2ebfd0e2d95c35a37ea3d51d321bcdd3b3a6146a20c215b47a95355da"
     }
   ],
   "intents": {

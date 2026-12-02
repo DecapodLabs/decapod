@@ -32,6 +32,31 @@ Redacted read-only resources (`resources/read` blocks path traversal, non-`decap
 3. `decapod://rules/taxonomy` (`application/json`)
 4. `decapod://harness/matrix` (`application/json`)
 
+### Grok Build project configuration
+
+In a Git repository initialized with Decapod, install or remove the native read-only server
+entry with these commands.
+
+```bash
+decapod integration harness install --harness grok-build --native-mcp
+grok mcp list --json
+decapod integration harness remove --harness grok-build --native-mcp
+```
+
+Installation adds or updates only the managed `mcp_servers.decapod` entry in
+`.grok/config.toml`. It uses the running executable by default. An override
+must be an absolute, executable path without environment substitution.
+Before replacing a config, Decapod saves its prior bytes in the private
+`.decapod/data/harness-backups/grok-build-project-mcp.toml` file. Removal
+preserves unrelated entries and comments, including edits made after
+installation. An existing user-owned or edited Decapod entry requires manual
+reconciliation. Grok applies its own project trust and config precedence.
+
+Use `decapod integration harness generate --harness grok-build --native-mcp`
+to print the entry without changing files. The ordinary Grok RPC package still
+uses `.grok/decapod-rpc.json`.
+[Grok Build project MCP configuration](https://docs.grok.com/build/features/mcp-servers#project-scope).
+
 ## Authority boundary and non-goals
 
 - The MCP adapter is a narrow transport adapter boundary over Decapod's local repository governance kernel; MCP transport state is never authoritative.
