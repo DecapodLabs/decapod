@@ -1060,6 +1060,11 @@
       "id": "issue-2118-material-01",
       "summary": "Return terminal denials for scoped Local task completion",
       "input_digest": "sha256:3c2e917fb3047e463d2796a0e460c222e21f08007f60369ca59d0d36394c4fe3"
+    },
+    {
+      "id": "issue-2118-material-02",
+      "summary": "Test durable Local completion denial after yield",
+      "input_digest": "sha256:03eefd185c75352b8bf1136b3ea0b47ee128b44edb8bb27f82190eedb0b40b6e"
     }
   ],
   "intents": {
