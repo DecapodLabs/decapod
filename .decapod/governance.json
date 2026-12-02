@@ -1130,6 +1130,11 @@
       "id": "typed-resource-claim-projection-4",
       "summary": "Refresh claim refusal proof in SECURITY.md",
       "input_digest": "sha256:58c316a3d4fa56911385e23954a2bc4d666ff0a59b948b25d8ce036c9efe4f46"
+    },
+    {
+      "id": "typed-resource-claim-projection-5",
+      "summary": "Refresh claim refusal proof in VALIDATION.md",
+      "input_digest": "sha256:cda27c96f9ecf6e6f9d30d4421c334e6d8c7a26a8292801e46c9fbddee92e375"
     }
   ],
   "intents": {
