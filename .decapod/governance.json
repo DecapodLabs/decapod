@@ -1140,6 +1140,11 @@
       "id": "issue-2083-scope-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:f0d9c2fa1a8965f2961a7b97a510e842c4424d81d47ecc0674cc359a56259925"
+    },
+    {
+      "id": "issue-2083-scope-after-2097-merge",
+      "summary": "Reconcile linked-worktree session cleanup with accepted task lineage",
+      "input_digest": "sha256:20e9e0429f7df7a56e0c7f54385efaa349056b3ba2a21af63030313a3aef7ebd"
     }
   ],
   "intents": {
