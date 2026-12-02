@@ -1169,6 +1169,11 @@
       "id": "issue-2091-generated-file-scope",
       "summary": "Include the exact generated projection and journal paths in the plan file count",
       "input_digest": "sha256:f345eaf1b7df1e61014eb734cd4ad34c2fda2c4947d0dc92da3215b85bdd51d9"
+    },
+    {
+      "id": "2091-v01713-accepted-merge",
+      "summary": "Reconcile snapshot resume guidance with accepted v0.171.3",
+      "input_digest": "sha256:9c098f3ecf48fa63fc1693cfdac27c9c72eddde85bfc1b6aab732972f7194baf"
     }
   ],
   "intents": {
