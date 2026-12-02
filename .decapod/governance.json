@@ -1106,6 +1106,11 @@
       "id": "2033-mcp-schema-10",
       "summary": "Refresh the OPERATIONS.md projection",
       "input_digest": "sha256:57505e8b42bc491a04a3b645f8c2161827130891bd8aca835fb6f5048b527df6"
+    },
+    {
+      "id": "2033-mcp-schema-11",
+      "summary": "Refresh the README.md projection",
+      "input_digest": "sha256:b37dae04aae21877d6ffe6533500aa5f60b813988254c8f329d80d99db54864f"
     }
   ],
   "intents": {
