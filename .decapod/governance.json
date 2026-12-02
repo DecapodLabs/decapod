@@ -1339,6 +1339,11 @@
       "id": "2104-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the snapshot resume guidance spec projections",
       "input_digest": "sha256:e39c1f9539b0b00cd80329a9a6e79740d6adc9bcf9b601de25d5b78cad63d41a"
+    },
+    {
+      "id": "2104-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:1e618ce5770fc32c8e06543467a77668bc0ec0ace687b95cf6909dbeaae2c6d3"
     }
   ],
   "intents": {
@@ -1382,23 +1387,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The architecture describes how an exact retained GitHub handoff enables artifact collection after a deadline.",
-          "reviewed_code_fingerprint": "48aa9f591f2ed87391e34bf0c0000a00d71d54d6da3ce4d9307e385687a591f5",
-          "spec_material_hash": "7e8f01cbd6dfb3af264a87c48c889b6526e267be67a98c0fc16dc63b70eac8f1"
+          "reason": "Exact provider validation retains a private handoff when a deadline stops collection.",
+          "reviewed_code_fingerprint": "b335f99d8f1ce52bc12f35b0bb5572499b847585250bc418eec49f530f65a79d",
+          "spec_material_hash": "2fa052bfe3d19f2da338cb1452080415bf206ae1e39373698bc03a812af2529f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The interface documents the typed resume action and the exact private handoff required to resume proof collection.",
-          "reviewed_code_fingerprint": "48aa9f591f2ed87391e34bf0c0000a00d71d54d6da3ce4d9307e385687a591f5",
-          "spec_material_hash": "2c267e572c29ccba3af0aca31f5827b8f67d553efc8df888d878ed96590d4324"
+          "reason": "A retained private handoff supplies the typed snapshot resume action after the validation deadline.",
+          "reviewed_code_fingerprint": "b335f99d8f1ce52bc12f35b0bb5572499b847585250bc418eec49f530f65a79d",
+          "spec_material_hash": "9d09dd64ac4999d70c3015268f3866dab05a6abebf0c99e31d00b357f1e98332"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Resume guidance preserves terminal rejection and continues to require authenticated evidence for the exact source and accepted target.",
-          "reviewed_code_fingerprint": "48aa9f591f2ed87391e34bf0c0000a00d71d54d6da3ce4d9307e385687a591f5",
-          "spec_material_hash": "5c7dafdc85e8c61a9aa424fa9f1f57f36fc1acb107f91e7743ee843338bada92"
+          "reason": "Resume remains bound to the original exact source, provider identity, and mandatory proof.",
+          "reviewed_code_fingerprint": "b335f99d8f1ce52bc12f35b0bb5572499b847585250bc418eec49f530f65a79d",
+          "spec_material_hash": "50176566c33c6ca7706953c132776efd1ef54c314080821f537107dee2f63e4a"
         }
       ],
       "state": "APPROVED",
@@ -1409,7 +1414,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796227571Z"
+      "updated_at": "1796234607Z"
     },
     "trajectory": {
       "active_boundaries": [
