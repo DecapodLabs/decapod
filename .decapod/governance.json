@@ -1275,6 +1275,11 @@
       "id": "nested-custody-release-target-0",
       "summary": "Refresh release-bound custody proof in ARCHITECTURE.md",
       "input_digest": "sha256:f2e58ba6dda5b2bc820ef6ace9ed718cc37fba6a84aa0954d770e01183acc2e4"
+    },
+    {
+      "id": "nested-custody-release-target-1",
+      "summary": "Refresh release-bound custody proof in INTENT.md",
+      "input_digest": "sha256:583142b10b58a4e0c4fe78c310174a6eb1f0bbc052b0508d85dddc072f5196e0"
     }
   ],
   "intents": {
