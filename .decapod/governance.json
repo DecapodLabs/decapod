@@ -1067,6 +1067,11 @@
       "id": "2080-replacement-review-02",
       "summary": "Prove release replacement and ordinary fast-forward verification",
       "input_digest": "sha256:31b77096ee3dbd3022cd3bc5b46cd4ba760caf3eeb7fdeb9a8333b492611b3d2"
+    },
+    {
+      "id": "2080-replacement-review-03",
+      "summary": "Admit the reviewed Constitution Sync workflow digest",
+      "input_digest": "sha256:9729098a78c34229683e4d06f1006fe084f65e3f4436bb2de8be462b90d5df82"
     }
   ],
   "intents": {
