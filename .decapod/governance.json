@@ -1235,6 +1235,11 @@
       "id": "2087-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:4c2bf592332d9453035516b8aa308e2afdb52fbca7f3f5785ae9fbeb0e8e58a1"
+    },
+    {
+      "id": "2087-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the Local knowledge retrieval spec projections",
+      "input_digest": "sha256:ba8a39f50cb665e2e1b28e25dda0c9909b4bf6751f11afd124d28e28e1ed7120"
     }
   ],
   "intents": {
