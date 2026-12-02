@@ -1361,6 +1361,11 @@
       "id": "2113-accepted-2120-merge",
       "summary": "Integrate the accepted v0.171.7 release metadata",
       "input_digest": "sha256:937f85c82502327a20c62d411f10715323be54e8d5ba61f7520a2df61da01ec7"
+    },
+    {
+      "id": "2113-accepted-2120-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:3b93ae35d108d234ea7a10a4ec267cd465e08d81fabd0ba7f823c8d62411b28b"
     }
   ],
   "intents": {
@@ -1406,22 +1411,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "This test-only change ensures fixture executables are closed before execution and preserves the production GitHub quota transport architecture. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "9552e3bed90c4fa1dbe9b82c70505b42cb3e9a0d84431bd77be77e1baedc086d",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. This test-only change ensures fixture executables are closed before execution and preserves the production GitHub quota transport architecture. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4",
           "spec_material_hash": "cb0f3a50ddfc07bd08a7d570dfacfab96bbe777f19c7e1dbb3b5a535e72e3495"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The child-process fixture writer preserves the HTTP conditional response and quota observations asserted by both tests. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "9552e3bed90c4fa1dbe9b82c70505b42cb3e9a0d84431bd77be77e1baedc086d",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The child-process fixture writer preserves the HTTP conditional response and quota observations asserted by both tests. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4",
           "spec_material_hash": "ceb51ce1a98fb58ca82e9e5fe4a132820bc0b537a1a3b14af93cebfea995002e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The isolated test fixture writer changes no production credentials, permissions or network boundaries. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "9552e3bed90c4fa1dbe9b82c70505b42cb3e9a0d84431bd77be77e1baedc086d",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The isolated test fixture writer changes no production credentials, permissions or network boundaries. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4",
           "spec_material_hash": "4e4781d884e3d3a9ca197effba4cc1ae33a48c5b037e80e28a24055515ab8880"
         }
       ],
@@ -1435,7 +1440,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796222413Z"
+      "updated_at": "1796225065Z"
     },
     "trajectory": {
       "active_boundaries": [
