@@ -1116,6 +1116,11 @@
       "id": "2067-cloud-resource-12",
       "summary": "Refresh the OPERATIONS.md projection",
       "input_digest": "sha256:e379dfdcead78dbde47e84a2d6e41d6a13f3b336736a30b1b0c23cbf199fe3c5"
+    },
+    {
+      "id": "2067-cloud-resource-13",
+      "summary": "Refresh the README.md projection",
+      "input_digest": "sha256:10cd020cfa76de695e4d3c04125130f26a43bc59a8a5fe0b492c2cb55c02d474"
     }
   ],
   "intents": {
