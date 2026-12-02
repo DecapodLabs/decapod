@@ -1210,6 +1210,11 @@
       "id": "2083-v01713-material-11",
       "summary": "Refresh the managed specification manifest for v0.171.3",
       "input_digest": "sha256:13a3692aa8f400bf93275122dabec20812d8df70e6307247fd46921ff8488558"
+    },
+    {
+      "id": "2103-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into PR #2103",
+      "input_digest": "sha256:ec17fb2f273edf5ea8c9efb81f4f992c230472465afafafb53b8fe827d6330ad"
     }
   ],
   "intents": {
