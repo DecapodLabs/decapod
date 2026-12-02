@@ -1141,6 +1141,11 @@
       "id": "2093-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for no-default-feature build repair",
       "input_digest": "sha256:f217f7522d215f5d07aae1f6fb570a3899428f6725cc4ee8c3351a15535cbd20"
+    },
+    {
+      "id": "2093-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:b3a87a7c85f804000a7f05a17b0824dbae2abf34439419b8945e8fbacb828efb"
     }
   ],
   "intents": {
