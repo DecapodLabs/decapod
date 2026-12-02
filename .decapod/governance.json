@@ -1057,6 +1057,11 @@
       "id": "2114-host-controller-entry",
       "summary": "Admit the reviewed release host workflow digest",
       "input_digest": "sha256:e8acabad21df106c7771a865921d03cc685f61e31f005893af68930cc7ca78a7"
+    },
+    {
+      "id": "2114-host-controller-tests",
+      "summary": "Verify path-bound release host workflow admission",
+      "input_digest": "sha256:9da5de5094877e27fdc9fa5edff6f26b76a45812a3874b4984744f1fa3648820"
     }
   ],
   "intents": {
