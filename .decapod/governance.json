@@ -1301,6 +1301,11 @@
       "id": "2113-v01716-projection-10",
       "summary": "Refresh .manifest.json for v0.171.6",
       "input_digest": "sha256:d4d10d6d603befb92a75a614d8185cbd28a66ad66880cd0ca7d3fe1401ac85f2"
+    },
+    {
+      "id": "2113-accepted-2107-merge",
+      "summary": "Integrate accepted strict workbranch review and inherited release projections",
+      "input_digest": "sha256:da795949810bbd078a08bbc72a056afcb42fd541b8e378a1b75641365ffa0de5"
     }
   ],
   "intents": {
