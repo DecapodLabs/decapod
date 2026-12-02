@@ -14,8 +14,11 @@ use crate::core::{
     interop, json,
     trace::redact_string,
 };
+use ring::hmac;
+use ring::rand::{SecureRandom, SystemRandom};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::io::{BufRead, Write};
 use std::path::Path;
 
@@ -25,6 +28,11 @@ pub const SUPPORTED_MCP_PROTOCOL_VERSIONS: &[&str] = &["2025-03-26", "2024-11-05
 pub const DEFAULT_MAX_FRAME_BYTES: usize = 256 * 1024;
 /// Default maximum response payload size in bytes (128 KiB).
 pub const DEFAULT_MAX_RESPONSE_BYTES: usize = 128 * 1024;
+
+const TOOL_DISCOVERY_CAPABILITY: &str = "decapodlabs.ai/toolDiscovery";
+const TOOL_NAMES_META_KEY: &str = "decapodlabs.ai/toolNames";
+const TOOL_REGISTRY_META_KEY: &str = "decapodlabs.ai/toolRegistry";
+const TOOL_DISCOVERY_SCHEMA_VERSION: u32 = 1;
 
 /// Stdio framing mode for `decapod mcp serve`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -318,6 +326,8 @@ impl JsonRpcResponse {
 #[derive(Debug)]
 pub struct McpServer {
     config: McpServerConfig,
+    tool_list_bytes: usize,
+    tool_list_key: Option<hmac::Key>,
     initialized: bool,
     negotiated_protocol: Option<String>,
     cancelled_ids: std::collections::BTreeSet<String>,
@@ -328,6 +338,8 @@ pub struct McpServer {
 impl McpServer {
     pub fn new(config: McpServerConfig) -> Self {
         Self {
+            tool_list_bytes: config.max_response_bytes,
+            tool_list_key: None,
             config,
             initialized: false,
             negotiated_protocol: None,
@@ -339,6 +351,10 @@ impl McpServer {
 
     pub fn requests_handled(&self) -> usize {
         self.requests_handled
+    }
+
+    pub(crate) fn limit_tool_list_bytes(&mut self, bytes: usize) {
+        self.tool_list_bytes = bytes.min(self.config.max_response_bytes);
     }
 
     /// Process a single raw JSON-RPC 2.0 frame. Returns `Ok(None)` for notifications.
@@ -422,7 +438,12 @@ impl McpServer {
             "initialize" => self.handle_initialize(id, &params),
             "ping" => JsonRpcResponse::ok(id, json!({ "status": "ok", "daemonless": true })),
             "shutdown" => JsonRpcResponse::ok(id, json!({ "shutdown": true })),
-            "tools/list" => self.require_initialized(id, |srv| srv.handle_tools_list()),
+            "tools/list" => {
+                let response_id = id.clone();
+                self.require_initialized(id, |srv| {
+                    srv.handle_tools_list(response_id.as_ref(), &params)
+                })
+            }
             "tools/call" => self.require_initialized(id, |srv| srv.handle_tools_call(&params)),
             "resources/list" => self.require_initialized(id, |srv| srv.handle_resources_list()),
             "resources/read" => {
@@ -470,13 +491,20 @@ impl McpServer {
         }
         self.initialized = true;
         self.negotiated_protocol = Some(requested_version.to_string());
+        self.tool_list_key = None;
         JsonRpcResponse::ok(
             id,
             json!({
                 "protocolVersion": requested_version,
                 "capabilities": {
                     "tools": { "listChanged": false },
-                    "resources": { "subscribe": false, "listChanged": false }
+                    "resources": { "subscribe": false, "listChanged": false },
+                    "experimental": {
+                        (TOOL_DISCOVERY_CAPABILITY): {
+                            "schemaVersion": TOOL_DISCOVERY_SCHEMA_VERSION,
+                            "namesMetadataKey": TOOL_NAMES_META_KEY
+                        }
+                    }
                 },
                 "serverInfo": {
                     "name": "decapod",
@@ -487,8 +515,185 @@ impl McpServer {
         )
     }
 
-    fn handle_tools_list(&self) -> Result<Value, (i64, String, Option<Value>)> {
-        Ok(json!({ "tools": mcp_tools() }))
+    fn handle_tools_list(
+        &mut self,
+        id: Option<&Value>,
+        params: &Value,
+    ) -> Result<Value, (i64, String, Option<Value>)> {
+        let all_tools = mcp_tools();
+        let requested_names = params
+            .get("_meta")
+            .and_then(|meta| meta.get(TOOL_NAMES_META_KEY));
+        let invalid_selection = || {
+            (
+                -32602,
+                "tools/list selection requires a nonempty array of distinct exact tool names"
+                    .into(),
+                None,
+            )
+        };
+        let tools: Vec<_> = if let Some(names) = requested_names {
+            let names = names
+                .as_array()
+                .filter(|names| !names.is_empty() && names.len() <= all_tools.len())
+                .ok_or_else(invalid_selection)?;
+            let selected: Vec<_> = all_tools
+                .iter()
+                .filter(|tool| {
+                    names
+                        .iter()
+                        .any(|name| name.as_str() == Some(tool.name.as_str()))
+                })
+                .collect();
+            if selected.len() != names.len() {
+                return Err(invalid_selection());
+            }
+            selected
+        } else {
+            all_tools.iter().collect()
+        };
+
+        let cursor = params.get("cursor");
+        let limit = self.tool_list_bytes;
+        let fits = |result: &Value| {
+            serde_json::to_vec(&JsonRpcResponse::ok(id.cloned(), result.clone()))
+                .is_ok_and(|response| response.len() <= limit)
+        };
+        if requested_names.is_none() && cursor.is_none() {
+            let all = json!({ "tools": &tools });
+            if fits(&all) {
+                return Ok(all);
+            }
+        }
+
+        let registry = json!([
+            "decapod.tool-registry.v1",
+            env!("CARGO_PKG_VERSION"),
+            self.negotiated_protocol.as_deref(),
+            self.config.read_only_session,
+            self.config.session_authenticated,
+            self.config.in_managed_worktree,
+            self.config.cloud_backend,
+            &all_tools
+        ]);
+        let registry_digest = format!(
+            "sha256:{:x}",
+            Sha256::digest(registry.to_string().as_bytes())
+        );
+        let result = |tools: &[&McpToolSchema], next_cursor: Option<String>| {
+            let mut page = json!({ "tools": tools });
+            if let Some(next_cursor) = next_cursor {
+                page["nextCursor"] = json!(next_cursor);
+            }
+            if requested_names.is_some() {
+                page["_meta"] = json!({
+                    (TOOL_REGISTRY_META_KEY): {
+                        "schemaVersion": TOOL_DISCOVERY_SCHEMA_VERSION,
+                        "digest": registry_digest
+                    }
+                });
+            }
+            page
+        };
+        if requested_names.is_some() && cursor.is_none() {
+            let all = result(&tools, None);
+            if fits(&all) {
+                return Ok(all);
+            }
+        }
+
+        let invalid_cursor = || {
+            (
+                -32602,
+                "invalid or stale tools/list cursor; start a new listing without a cursor".into(),
+                None,
+            )
+        };
+        if self.tool_list_key.is_none() {
+            if cursor.is_some() {
+                return Err(invalid_cursor());
+            }
+            let mut key_bytes = [0; 32];
+            SystemRandom::new().fill(&mut key_bytes).map_err(|_| {
+                (
+                    -32603,
+                    "unable to initialize tools/list pagination".into(),
+                    None,
+                )
+            })?;
+            self.tool_list_key = Some(hmac::Key::new(hmac::HMAC_SHA256, &key_bytes));
+        }
+        let key = self.tool_list_key.as_ref().expect("key initialized");
+        let selection: Vec<_> = tools.iter().map(|tool| tool.name.as_str()).collect();
+        let scope = json!([registry_digest, limit, requested_names.is_some(), selection]);
+        let scope_digest = Sha256::digest(scope.to_string().as_bytes());
+        let cursor_payload = |offset: usize| {
+            let mut payload = [0; 40];
+            payload[..32].copy_from_slice(&scope_digest);
+            payload[32..].copy_from_slice(&(offset as u64).to_be_bytes());
+            payload
+        };
+        let cursor_at = |offset: usize| {
+            use std::fmt::Write as _;
+            let mut token = format!("{offset}:");
+            for byte in hmac::sign(key, &cursor_payload(offset)).as_ref() {
+                write!(&mut token, "{byte:02x}").expect("writing to a String succeeds");
+            }
+            token
+        };
+        let parse_cursor = |cursor: &Value| {
+            let (position, tag) = cursor.as_str()?.split_once(':')?;
+            let offset = position.parse::<usize>().ok()?;
+            if offset == 0
+                || offset >= tools.len()
+                || offset.to_string() != position
+                || tag.len() != 64
+                || !tag
+                    .bytes()
+                    .all(|byte| byte.is_ascii_digit() || matches!(byte, b'a'..=b'f'))
+            {
+                return None;
+            }
+            let mut signature = [0; 32];
+            for (byte, pair) in signature.iter_mut().zip(tag.as_bytes().chunks_exact(2)) {
+                *byte = u8::from_str_radix(std::str::from_utf8(pair).ok()?, 16).ok()?;
+            }
+            hmac::verify(key, &cursor_payload(offset), &signature).ok()?;
+            Some(offset)
+        };
+        let start = match cursor {
+            None => 0,
+            Some(cursor) => parse_cursor(cursor).ok_or_else(invalid_cursor)?,
+        };
+        if start > 0 {
+            let remaining = result(&tools[start..], None);
+            if fits(&remaining) {
+                return Ok(remaining);
+            }
+        }
+
+        // The complete remaining list did not fit. Find the largest fitting
+        // prefix among the pages that still need a cursor.
+        let mut page = None;
+        let mut fit_end = start;
+        let mut too_large = tools.len();
+        while too_large - fit_end > 1 {
+            let end = fit_end + (too_large - fit_end) / 2;
+            let candidate = result(&tools[start..end], Some(cursor_at(end)));
+            if fits(&candidate) {
+                fit_end = end;
+                page = Some(candidate);
+            } else {
+                too_large = end;
+            }
+        }
+        page.ok_or_else(|| {
+            (
+                -32001,
+                "tools/list byte limit cannot fit a tool schema; increase --tool-list-bytes".into(),
+                Some(json!({ "tool_list_bytes": limit })),
+            )
+        })
     }
 
     fn handle_tools_call(&mut self, params: &Value) -> Result<Value, (i64, String, Option<Value>)> {

@@ -1061,6 +1061,11 @@
       "id": "2033-mcp-schema-01",
       "summary": "Expose the MCP tool list byte budget",
       "input_digest": "sha256:6e619dea36f7807f45f2441d988db7323c9e51bc301e53887987a1adc25f9bd0"
+    },
+    {
+      "id": "2033-mcp-schema-02",
+      "summary": "Page MCP tools and serve exact schema selections",
+      "input_digest": "sha256:7395b263f967c2b9819159f6d811af94eb9bff38323d021455b19be3fcb42c43"
     }
   ],
   "intents": {
