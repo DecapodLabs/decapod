@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
+    "accepted_commit": "b2eabfdd1e1eed52b7f4f0d210e53713a4b6f876",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,182 +1041,46 @@
     }
   },
   "change": {
-    "id": "change_01M8STGZSF17STE5HP6GC3VJ6M",
-    "base_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
+    "id": "change_01M8TTHXH2M1RNGXMTM001R12R",
+    "base_commit": "b2eabfdd1e1eed52b7f4f0d210e53713a4b6f876",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2045-local-correction-custody": {
-      "statement": "The actual Local CLI and RPC subprocesses recover the same current scoped correction from independent managed worktrees, and a separate repository under the same reader identity resolves only its own record.",
-      "falsifier": "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository rejects leakage, supersession loss, advisory authority inflation, or nondeterministic replay.",
+    "issue-2073-scheduled-docs-controller": {
+      "statement": "The controller accepts the exact prospective scheduled-docs report workflow without authorizing alternate workflow paths or digests.",
+      "falsifier": "An arbitrary workflow digest passes or the controller prerequisite changes the active workflow.",
       "status": "supported",
       "proof_refs": [
-        "tests/agent_rpc_suite.rs"
+        "test:scheduled_docs_recovery_workflow_transition_is_exact_and_path_scoped"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2045-cli-rpc-acceptance",
-      "summary": "Verify independent Local worktree and repository knowledge custody through the RPC suite",
-      "input_digest": "sha256:f7039620ed81881d171e476e3cf476f9c06e85a373abb2e11f2dd2d720e267c5",
-      "proof_refs": [
-        "tests/agent_rpc_suite.rs"
-      ]
-    },
-    {
-      "id": "issue-2045-spec-projection-1",
-      "summary": "Refresh the generated .decapod/managed/.manifest.json projection",
-      "input_digest": "sha256:d41699c94b3688a47065fed1563a0b7be1948016a80acadf032debdc12389820"
-    },
-    {
-      "id": "issue-2045-spec-projection-2",
-      "summary": "Refresh the generated .decapod/managed/specs/ARCHITECTURE.md projection",
-      "input_digest": "sha256:b93378dc6a44d9327908cc53eac956ba0499c462c95602877f78d93364255c36"
-    },
-    {
-      "id": "issue-2045-spec-projection-3",
-      "summary": "Refresh the generated .decapod/managed/specs/INTENT.md projection",
-      "input_digest": "sha256:62de6fea90e647e81f576dcd207ad746d3e2578252d5b534f625ff19b4f0328c"
-    },
-    {
-      "id": "issue-2045-spec-projection-4",
-      "summary": "Refresh the generated .decapod/managed/specs/INTERFACES.md projection",
-      "input_digest": "sha256:e8f8fd9b029f412191a2382d5c55bc4d75dc11eab211a6d1bed5995ed729e21d"
-    },
-    {
-      "id": "issue-2045-spec-projection-5",
-      "summary": "Refresh the generated .decapod/managed/specs/OPERATIONS.md projection",
-      "input_digest": "sha256:d8dd51eb7ae5f3d0afaa4b4bdaf53f959e7263df6619869a46c93ecd3efd0c77"
-    },
-    {
-      "id": "issue-2045-spec-projection-6",
-      "summary": "Refresh the generated .decapod/managed/specs/README.md projection",
-      "input_digest": "sha256:3e90d4747d8558fa43765522c1c73189f1f03cc366e89d8c0cbe6d0ea6b6a439"
-    },
-    {
-      "id": "issue-2045-spec-projection-7",
-      "summary": "Refresh the generated .decapod/managed/specs/SECURITY.md projection",
-      "input_digest": "sha256:ed24cf6be0bb3c38af313c1208ec3eb1e743d0e27f0ca64c49ca0f6c4ffd8633"
-    },
-    {
-      "id": "issue-2045-spec-projection-8",
-      "summary": "Refresh the generated .decapod/managed/specs/SEMANTICS.md projection",
-      "input_digest": "sha256:44af2c57e228222d53c67e455e27a20390ce447762fa24c5b191debf5f783f76"
-    },
-    {
-      "id": "issue-2045-spec-projection-9",
-      "summary": "Refresh the generated .decapod/managed/specs/VALIDATION.md projection",
-      "input_digest": "sha256:8a4ca83bbdff08b45ea7947f7ac2196fdc4e8074a23cd5219703a3cfe49ed4df"
-    },
-    {
-      "id": "issue-2045-spec-review",
-      "summary": "Record the Local knowledge acceptance spec review",
-      "input_digest": "sha256:955b50085dfaa3d27321a5831b99fa90f2bb9643e1588174e6dce9ed8e37de6f"
-    },
-    {
-      "id": "issue-2045-validation-spec",
-      "summary": "Describe the measured Local correction and repository isolation cases",
-      "input_digest": "sha256:be52ca4af274e62ed9b4e3798de0bfffc78b3464629b423327a8a29cd6bc8236",
-      "proof_refs": [
-        "tests/agent_rpc_suite.rs"
-      ]
-    },
-    {
-      "id": "issue-2045-final-projection-1",
-      "summary": "Refresh the generated .decapod/managed/.manifest.json projection for the acceptance specification",
-      "input_digest": "sha256:b5a681afa6fa96be9debcb3728038b3563b74f7901aa8f3775c79ab1b564ba34"
-    },
-    {
-      "id": "issue-2045-accepted-master-2097",
-      "summary": "Incorporate accepted task lineage recovery and preserve the Local correction acceptance fixture",
-      "input_digest": "sha256:92debe5422db6bf2cbf220ed6897db78b807af8d5d04fedb180bab0d76c9bcbf"
-    },
-    {
-      "id": "issue-2045-review-after-2097",
-      "summary": "Review the Local correction witness against current master",
-      "input_digest": "sha256:eb3b119ef835ffe408d825cac41f1c60a4a45e217896df367c301c48c44755dd"
-    },
-    {
-      "id": "2098-v01713-accepted-merge",
-      "summary": "Checkpoint the accepted v0.171.3 release reconciliation",
-      "input_digest": "sha256:e50b6fbcc6782084cd256f4a26485eea6e882126e4412f798dfb53041c943603"
-    },
-    {
-      "id": "2098-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for the Local knowledge witness",
-      "input_digest": "sha256:11951bfaf8e8165513f652a3531195d8f562625366e7d01ef84ec28549955846"
-    },
-    {
-      "id": "2098-v01713-material-02",
-      "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:de754a48e89285b431e556b72df2e7282cf3c5e1ecb81cdcc5b2102793384d28"
-    },
-    {
-      "id": "2098-v01713-material-03",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:93f0390e3dc1fea0b0b80ea9f7ddfbeba547961b41f20344f9e336285482a49e"
-    },
-    {
-      "id": "2098-v01713-material-04",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:715dc687bbf96d8b8c4e2ed22086979aec87ae6bb3bf00ce7b73c54db077f6f1"
-    },
-    {
-      "id": "2098-v01713-material-05",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:c25fd13f704f9ecfdb07970283db9c3352fcba603f50ea0aefdda9a72a419111"
-    },
-    {
-      "id": "2098-v01713-material-06",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:1e7ce0b7afa5444bf12cc95dd0ed620b643535ae7fb3b44ad17ca42a044966fd"
-    },
-    {
-      "id": "2098-v01713-material-07",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:361468916b4e45af6247dfbbf3cf7ff90e13502248149dbdcb3059871ca7bd9d"
-    },
-    {
-      "id": "2098-v01713-material-08",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:5886420e96a3846f1e28044fc530c0771e96dd166e610e55c69b9ad3e91fdf9a"
-    },
-    {
-      "id": "2098-v01713-material-09",
-      "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:49567cc39cd9bd8f716017ab45d5e8bf32ded8e0a692cd7f7dead7175f32c158"
-    },
-    {
-      "id": "2098-v01713-material-10",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:8d956c1ebadf02927dd37edfc0f5f1ee9d6a079b76763f8ba0c43f8721e8bba5"
-    },
-    {
-      "id": "2098-v01713-material-11",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:4ac084f1ce7f901eadc9e4462c5523459a53d4f2a07ecbc8d62f82406d41ea5e"
+      "id": "2073-docs-controller-01",
+      "summary": "Admit the prospective scheduled docs recovery workflow",
+      "input_digest": "sha256:b74a0c37f41841071099b0298b3f6d6e9ec9f6eff2408df1470878f5c6d73494"
     }
   ],
   "intents": {
-    "intent:change_01M8STGZSF17STE5HP6GC3VJ6M": {
+    "intent:change_01M8TTHXH2M1RNGXMTM001R12R": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "local-correction-custody-witness"
+        "docs-workflow-transition"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+      "id": "intent:change_01M8TTHXH2M1RNGXMTM001R12R",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verify cold Local correction retrieval through independent managed worktrees (#2045)\n\nRetain the measured fresh-session path and repository isolation checks as an actual CLI/RPC regression under the existing main RPC suite.",
-      "refined_intent": "Verify cold Local correction retrieval through independent managed worktrees (#2045)\n\nRetain the measured fresh-session path and repository isolation checks as an actual CLI/RPC regression under the existing main RPC suite.",
+      "raw_intent": "Qualify the report-only scheduled docs workflow for separate release\n\nStage controller support for the exact verified report-only scheduled workflow. Recheck no-drift and drift behavior against current accepted workflow and preserve protected refs, independent review and fail-closed publication.",
+      "refined_intent": "Qualify the report-only scheduled docs workflow for separate release\n\nStage controller support for the exact verified report-only scheduled workflow. Recheck no-drift and drift behavior against current accepted workflow and preserve protected refs, independent review and fail-closed publication.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1229,53 +1093,53 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Verify that independent managed CLI worktrees share the current path-scoped advisory correction in one Local repository and that a second repository with no grant resolves its own positive control.",
+      "intent": "Admit the exact path and digest of the report-only workflow that checks for a matching same-repo PR or emits an apply-ready recovery patch. Leave existing digest admission and production workflow intact until independent release.",
       "phases": [],
       "proof_hooks": [
-        "Observe exact supersession readback, scoped and unrelated paths, replay equality, and independent same-identity Local repo isolation through the ordinary production CLI and RPC entrypoints."
+        "Run scheduled workflow lint and released-CLI replay using exact staged bytes. Verify no-drift, recovery, matching PR, incorrect PR, and remote-ref preservation, then run path-scoped controller tests."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted release reconciliation refreshes version projections. The branch keeps the previously reviewed Local architecture and checkout boundaries.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
-          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+          "reason": "Admit only the verified report-only scheduled docs workflow for separate activation after controller release.",
+          "reviewed_code_fingerprint": "02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c",
+          "spec_material_hash": "5be836d2848cb4a52fc20d0981d505f4d245122bbfdff964450a723148cbe34b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing Local validation and runtime interfaces retain their reviewed definitions. The branch carries the existing regression through the release metadata cut.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
-          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+          "reason": "Report no drift, an apply-ready patch, or a matching open PR tied to the exact generated docs.",
+          "reviewed_code_fingerprint": "02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c",
+          "spec_material_hash": "f0adf63fd49423adea15d4746efe2cb9993447e5297ccde891b5349ee9e4816e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The reviewed Local isolation and task custody policy remain the same in the accepted release reconciliation.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "reason": "Current accepted workflow, independent release and protected branch requirements remain active.",
+          "reviewed_code_fingerprint": "02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c",
           "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Lock in Local knowledge correction custody across fresh sessions",
+      "title": "Qualify the report-only scheduled docs workflow for separate release",
       "todo_ids": [
-        "code_01m8sten5q8sggfv"
+        "docs_01m8ttg8r8pvnsk1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796179654Z"
+      "updated_at": "1796197027Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5618339ec00100b390c41edd7e443d6e64b98972cfb92334391f787104022a76",
+      "artifact_hash": "sha256:bbaeead9ec2dc83f635c2a38dc6de81dabbeb39cee5d037a79e027e543f75400",
       "checks": [
         {
-          "name": "managed-local-correction-acceptance",
+          "name": "scheduled_docs_workflow_digest",
           "status": "passed"
         }
       ],
@@ -1284,104 +1148,79 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "intent_id": "intent:change_01M8TTHXH2M1RNGXMTM001R12R",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "intent_id": "intent:change_01M8TTHXH2M1RNGXMTM001R12R",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8STGZWTY4V1MJFDF59T9BNV",
+            "detail": "trajectory:branch_01M8TTHXM06ESBF1N4NGHJMV3M",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "intent_id": "intent:change_01M8TTHXH2M1RNGXMTM001R12R",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8STGZWTY4V1MJFDF59T9BNV",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8STGZWTY4V1MJFDF59T9BNV": {
+          "branch_01M8TTHXM06ESBF1N4NGHJMV3M": {
             "evidence_only": true,
-            "id": "branch_01M8STGZWTY4V1MJFDF59T9BNV",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "id": "branch_01M8TTHXM06ESBF1N4NGHJMV3M",
+            "intent_id": "intent:change_01M8TTHXH2M1RNGXMTM001R12R",
             "steps": [
               {
                 "action": "verification",
+                "command": "cargo test --locked --lib scheduled_docs_recovery_workflow_transition_is_exact_and_path_scoped -- --test-threads=1",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/agent_rpc_suite.rs",
-                  "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository"
+                  ".github/workflows/docs_autosync.yml",
+                  "src/decapod/core/readiness_profile.rs",
+                  "Exact prospective YAML passed actionlint and Bash syntax. The released CLI ran eight disposable report and publication cases using the implementation from a5c552914. Tests verified matching PR, wrong base, wrong head, cross-repo, denied lookup, stale no drift, recovery patch and stale publication refusal. Controller admitted only the prospective digest at its exact workflow path."
                 ],
                 "proof_refs": [
-                  "managed-local-correction-acceptance"
+                  "scheduled_docs_workflow_digest"
                 ],
                 "scope": [
-                  "local-correction-custody-witness"
+                  "docs-workflow-transition"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/.manifest.json",
-                  "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "local-correction-custody-witness"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "cargo test --locked --lib scheduled_docs_recovery_workflow_transition_is_exact_and_path_scoped -- --test-threads=1"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head.",
-        "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository"
+        "Exact prospective YAML passed actionlint and Bash syntax. The released CLI ran eight disposable report and publication cases using the implementation from a5c552914. Tests verified matching PR, wrong base, wrong head, cross-repo, denied lookup, stale no drift, recovery patch and stale publication refusal. Controller admitted only the prospective digest at its exact workflow path."
       ],
       "inspected_files": [
-        "src/decapod/plugins/knowledge.rs"
+        ".github/workflows/docs_autosync.yml"
       ],
-      "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+      "intent_id": "intent:change_01M8TTHXH2M1RNGXMTM001R12R",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
-        "tests/agent_rpc_suite.rs"
+        "src/decapod/core/readiness_profile.rs"
       ],
       "next_transitions": [
-        "Collect current native proof and ordinary GitHub approval for the Local acceptance slice.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "local-correction-custody-witness"
+        "docs-workflow-transition"
       ],
-      "run_id": "branch_01M8STGZWTY4V1MJFDF59T9BNV",
+      "run_id": "branch_01M8TTHXM06ESBF1N4NGHJMV3M",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8sten5q8sggfv",
+      "task_id": "docs_01m8ttg8r8pvnsk1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
