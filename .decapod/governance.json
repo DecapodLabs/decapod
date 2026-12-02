@@ -1101,6 +1101,11 @@
       "id": "2111-metadata-retry-09",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:f868433481f28ecd0cc7f9398119b6b1e6f51ba144428ef6584e2a2b0badc978"
+    },
+    {
+      "id": "2111-metadata-retry-10",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:215f55d01fa74fa843cebbca4b02ecab48f5d035e28243489f2e496b4e9f5c71"
     }
   ],
   "intents": {
