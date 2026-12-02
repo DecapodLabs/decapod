@@ -1110,6 +1110,11 @@
       "id": "issue-2118-material-11",
       "summary": "Refresh VALIDATION.md for Local completion receipts",
       "input_digest": "sha256:02ab4ab72e1de72375c4da0da3457cb277acc5f8420515ca1469a1973ccb522d"
+    },
+    {
+      "id": "issue-2118-material-12",
+      "summary": "Refresh .manifest.json for Local completion receipts",
+      "input_digest": "sha256:f712fcd0e54487b925c5040e788427987e448969a711a285ede690d25984bce0"
     }
   ],
   "intents": {
