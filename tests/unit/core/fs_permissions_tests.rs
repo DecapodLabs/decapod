@@ -228,6 +228,63 @@ fn unsafe_existing_paths_are_rejected_without_repair() {
 
 #[cfg(unix)]
 #[test]
+fn rollback_journal_rechecks_unlinked_inode_and_validates_any_replacement() {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt, symlink};
+
+    let root = tempfile::tempdir().unwrap();
+    fs::set_permissions(root.path(), fs::Permissions::from_mode(0o700)).unwrap();
+    let journal = root.path().join("database.db-journal");
+    let removed = File::create(&journal).unwrap();
+    fs::remove_file(&journal).unwrap();
+    assert_eq!(removed.metadata().unwrap().nlink(), 0);
+
+    let check_after_disappearance = || {
+        let mut first = true;
+        check_file_with_metadata(&journal, false, || {
+            rollback_journal_metadata(&journal, || {
+                if std::mem::take(&mut first) {
+                    removed.metadata()
+                } else {
+                    fs::symlink_metadata(&journal)
+                }
+            })
+        })
+    };
+
+    check_after_disappearance().unwrap();
+    symlink(root.path().join("missing-target"), &journal).unwrap();
+    assert_eq!(
+        check_after_disappearance().unwrap_err().kind(),
+        io::ErrorKind::PermissionDenied
+    );
+    fs::remove_file(&journal).unwrap();
+    File::create(&journal).unwrap();
+    fs::set_permissions(&journal, fs::Permissions::from_mode(0o600)).unwrap();
+    check_after_disappearance().unwrap();
+
+    let hard_link = root.path().join("journal-alias");
+    fs::hard_link(&journal, hard_link).unwrap();
+    let error = check_after_disappearance().unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+    assert!(
+        error
+            .to_string()
+            .contains("state file has multiple hard links")
+    );
+
+    let mut reads = 0;
+    let error = rollback_journal_metadata(&journal, || {
+        reads += 1;
+        removed.metadata()
+    })
+    .unwrap_err();
+    assert_eq!(reads, 3);
+    assert_eq!(error.kind(), io::ErrorKind::WouldBlock);
+    assert!(error.to_string().contains("STORAGE_SIDECAR_CHANGED"));
+}
+
+#[cfg(unix)]
+#[test]
 fn shared_store_requires_explicit_opt_in_and_never_accepts_world_write() {
     use std::os::unix::fs::PermissionsExt;
     if std::env::var_os("DECAPOD_SHARED_PERMISSION_CHILD").is_none() {

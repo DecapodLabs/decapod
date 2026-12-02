@@ -1060,6 +1060,11 @@
       "id": "2110-journal-restat-01",
       "summary": "Recheck a just-unlinked SQLite rollback journal",
       "input_digest": "sha256:ce1acdf98568753341654e2bdda4c6de17feae5ed03c82e40d827318ba001fa3"
+    },
+    {
+      "id": "2110-journal-restat-02",
+      "summary": "Verify disappearing journals and unsafe replacements",
+      "input_digest": "sha256:18f74384d8d56db7f0572f699af8c5fd551d7a3b0842f2295fa93a929f224dbd"
     }
   ],
   "intents": {
