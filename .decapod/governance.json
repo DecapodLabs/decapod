@@ -1106,6 +1106,11 @@
       "id": "2059-v01713-material-11",
       "summary": "Document the accepted release review trust boundary",
       "input_digest": "sha256:0bb7d38c0f78ca9c2eb4e2f3224cff6c2518a52192df5e35e6fa37c441db0a44"
+    },
+    {
+      "id": "2059-v01713-material-12",
+      "summary": "Refresh the semantics contract snapshot",
+      "input_digest": "sha256:a30b11f17f796f62ba3fc8fe6b1bbdecc52170f5cb9f34ef7779529345f4bd10"
     }
   ],
   "intents": {
