@@ -1061,6 +1061,11 @@
       "id": "2111-metadata-retry-01",
       "summary": "Retry temporary GitHub run metadata reads",
       "input_digest": "sha256:14645fcfd17c02da2f1a48cccf6f82abe11ebd79b6e26c6419c884185ff13ced"
+    },
+    {
+      "id": "2111-metadata-retry-02",
+      "summary": "Capture intent for GitHub metadata recovery",
+      "input_digest": "sha256:925286eb4b6fc4e8631eaccadd275e41e62a23b66081473fe621e8a5a4681e5a"
     }
   ],
   "intents": {
