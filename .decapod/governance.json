@@ -1516,6 +1516,11 @@
       "id": "2124-accepted-2138-merge",
       "summary": "Integrate current v0.172.0 and reconcile the GitHub quota fixture spec projections",
       "input_digest": "sha256:92d715c098987af4fb9b9353a3f5971c6786b887246f69659070aad91dea7576"
+    },
+    {
+      "id": "2124-accepted-2138-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.0",
+      "input_digest": "sha256:171a987e723db48235312ee64ce70b4f3a047d0b3a3ab783c80567471b5dd677"
     }
   ],
   "intents": {
@@ -1562,22 +1567,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The executable is produced by the existing isolated child-write fixture in the quota test module.",
-          "reviewed_code_fingerprint": "d2b4edc5fbbcd5677330fcfbe40e0edf8e6ac57e08580f4440ca9df35918aa4d",
-          "spec_material_hash": "fa882601fd2a730251a0e714352e71417819802c8768488ac6c848c0fd92b02f"
+          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "spec_material_hash": "c5077c8f5058f0a97772e6d635674b6ca00719789d927562d888cabc253ab4b3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The fixture closes the executable before the test invokes it, preserving the existing transport assertions.",
-          "reviewed_code_fingerprint": "d2b4edc5fbbcd5677330fcfbe40e0edf8e6ac57e08580f4440ca9df35918aa4d",
-          "spec_material_hash": "3a6e565bb22b69463a75ba4125cc0f2730c4740df24c2d9f662737122626b10a"
+          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "spec_material_hash": "75487fd6c737716a0960a1e3e98cc32d409db107c98343055810bd24aef9d030"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The fixture writes fixed test executables through the existing child process boundary.",
-          "reviewed_code_fingerprint": "d2b4edc5fbbcd5677330fcfbe40e0edf8e6ac57e08580f4440ca9df35918aa4d",
-          "spec_material_hash": "060ee2909665b7c00e6df007231541fdef29230b952ffd19d303002b932495a9"
+          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "spec_material_hash": "003894fd39f9bf17f919f4ddb39c964197fc2614ab2d410b2d2fd594f31dabc0"
         }
       ],
       "state": "APPROVED",
@@ -1590,7 +1595,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796245790Z"
+      "updated_at": "1796255949Z"
     },
     "trajectory": {
       "active_boundaries": [
