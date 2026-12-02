@@ -1273,6 +1273,11 @@
       "id": "2078-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2078",
       "input_digest": "sha256:263df6fb27460d24de424d505765b62e8551602275d423911946c785abb4f96c"
+    },
+    {
+      "id": "2078-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:1f52bb3d7eb3587003b23149c904126947d232a03e1d1920bf09db190c13c4cc"
     }
   ],
   "intents": {
@@ -1479,23 +1484,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The current final GitHub PR readback supplies draft state through the existing publication result.",
-          "reviewed_code_fingerprint": "be14dbb4bd7fc7437cde2faeec718198bfe1f7a46ac1b0aa9cbff56ab3a6cf33",
-          "spec_material_hash": "63f6a3047dc2c2ef947c604da8882d07675fb1cb82c19bbe6d8ab9189f7e857b"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "fe16bf56c56ee3f22e7c082ba43a23822bbaf213e6aded08f73f033b2a08a8f2",
+          "spec_material_hash": "64b2f87eed219f67e2fc74444ae78198f2d93750dbabc47df4745253bc568f34"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The CLI and RPC warnings convey draft status verified at the final exact PR readback.",
-          "reviewed_code_fingerprint": "be14dbb4bd7fc7437cde2faeec718198bfe1f7a46ac1b0aa9cbff56ab3a6cf33",
-          "spec_material_hash": "7bfbd0a3e78a097c67b95a45bae4c37abd51ab8f2d8631651d077f5f62d6330f"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "fe16bf56c56ee3f22e7c082ba43a23822bbaf213e6aded08f73f033b2a08a8f2",
+          "spec_material_hash": "6553ef5b64cf89252f01a6d74f232198554a1cf68e1d626b0d4521ac28d0bedb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Exact candidate, target and PR checks remain mandatory before draft-state feedback.",
-          "reviewed_code_fingerprint": "be14dbb4bd7fc7437cde2faeec718198bfe1f7a46ac1b0aa9cbff56ab3a6cf33",
-          "spec_material_hash": "464bde1655555270bbb453c9fe4671de64e9c4a6f9a20ad734a70437961cd024"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "fe16bf56c56ee3f22e7c082ba43a23822bbaf213e6aded08f73f033b2a08a8f2",
+          "spec_material_hash": "c13f233f249b8a73d51df19005f4985eced6986e68855b45785c6e03740105a3"
         }
       ],
       "state": "APPROVED",
@@ -1506,14 +1511,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796188685Z"
+      "updated_at": "1796191375Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "No new approval or GitHub mutation; existing publisher result shape and merge gates"
       ],
-      "artifact_hash": "sha256:821195c5513522058b082d02c79fcd66ce2b8953d950e7ed5659b883fe34a4df",
+      "artifact_hash": "sha256:6ccc716fea2180138b71ab85b58bd9ba5be26314b754b4f90760d7add4a61b22",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1553,10 +1558,17 @@
             "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8S36405E8M5874ND680VR57",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S36405E8M5874ND680VR57": {
@@ -1594,6 +1606,20 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "Report draft status from the verified GitHub PR readback through existing warnings",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1602,6 +1628,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "PR #2078 records the focused publication suite, formatting and both final draft-state controls. Authored source and tests are unchanged after this merge.",
         "tests/unit/core/workspace_publication_tests.rs"
       ],
