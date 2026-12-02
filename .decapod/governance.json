@@ -1466,6 +1466,11 @@
       "id": "2124-accepted-2131-merge",
       "summary": "Integrate current v0.171.8 and reconcile the GitHub quota fixture spec projections",
       "input_digest": "sha256:4e61c68760d4734fc8c4e192246ca8d4830d5b6ef354a167d9e8dfcb52fcddac"
+    },
+    {
+      "id": "2124-accepted-2131-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.8",
+      "input_digest": "sha256:60988f785d874deb65b7db940e2aabedc6edc9277fbd860697f687cd5181f81d"
     }
   ],
   "intents": {
@@ -1512,22 +1517,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The executable is produced by the existing isolated child-write fixture in the quota test module.",
-          "reviewed_code_fingerprint": "b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd",
-          "spec_material_hash": "b4f0ecbe47635abcb470c198854a70553b8167eeee765acef3c4f5f0be157671"
+          "reviewed_code_fingerprint": "d2b4edc5fbbcd5677330fcfbe40e0edf8e6ac57e08580f4440ca9df35918aa4d",
+          "spec_material_hash": "fa882601fd2a730251a0e714352e71417819802c8768488ac6c848c0fd92b02f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The fixture closes the executable before the test invokes it, preserving the existing transport assertions.",
-          "reviewed_code_fingerprint": "b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd",
-          "spec_material_hash": "d29cdb4ba66bedd0954d13950d2caa10ed4d9d54f5bb04adcb5f644f54a36a88"
+          "reviewed_code_fingerprint": "d2b4edc5fbbcd5677330fcfbe40e0edf8e6ac57e08580f4440ca9df35918aa4d",
+          "spec_material_hash": "3a6e565bb22b69463a75ba4125cc0f2730c4740df24c2d9f662737122626b10a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The fixture writes fixed test executables through the existing child process boundary.",
-          "reviewed_code_fingerprint": "b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd",
-          "spec_material_hash": "0877c539be328550a9ec988482aee7c46c8020c6c07bebf23d47c579b4a18998"
+          "reviewed_code_fingerprint": "d2b4edc5fbbcd5677330fcfbe40e0edf8e6ac57e08580f4440ca9df35918aa4d",
+          "spec_material_hash": "060ee2909665b7c00e6df007231541fdef29230b952ffd19d303002b932495a9"
         }
       ],
       "state": "APPROVED",
@@ -1540,7 +1545,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796233828Z"
+      "updated_at": "1796245790Z"
     },
     "trajectory": {
       "active_boundaries": [
