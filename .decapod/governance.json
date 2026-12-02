@@ -1306,6 +1306,11 @@
       "id": "2112-accepted-2094-merge",
       "summary": "Integrate the signed Actions admission documentation from PR #2094",
       "input_digest": "sha256:f54821be72ddd5b2e528a35b8ec0d3a23e917a64407afb54583acc669025aec0"
+    },
+    {
+      "id": "2112-accepted-2094-material-01",
+      "summary": "Refresh .manifest.json after accepted Actions documentation",
+      "input_digest": "sha256:0fb2fd0c26e1993e3b7f7aaef9455164ff753776fb76e5e10747d8b3458ff1de"
     }
   ],
   "intents": {
@@ -1516,23 +1521,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The MCP adapter preserves its stdio and bounded decoding contract with the accepted version fallback.",
+          "reason": "The MCP adapter keeps the exact stdio and bounded decoding behavior already exercised on the prior head.",
           "reviewed_code_fingerprint": "64f887d1e1472a428aafbf4612c8a6334570728c1d3fb8cb98c533849dd4d957",
-          "spec_material_hash": "1fe2e66e07f75fb3b5156b118ef07504dd40d19b97e18775cb987a77f26c1980"
+          "spec_material_hash": "f1466aaf7eefc4498d1cc2dd24a1b325cd92cfa5def4c64aa32abfb3191f7b42"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing negotiation response and the set of implemented protocol revisions remain as verified at the published previous head.",
+          "reason": "The accepted governance documentation preserves the supported MCP version response and its client compatibility coverage.",
           "reviewed_code_fingerprint": "64f887d1e1472a428aafbf4612c8a6334570728c1d3fb8cb98c533849dd4d957",
-          "spec_material_hash": "362435edf92ad2d677027cbc757d34273bc0b6b50eb43b842952c5ee22f8e910"
+          "spec_material_hash": "2a13da202950c7c0c91d428cd69f088eb79d9e8bf139e694bfed32b6dee01a72"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The exact MCP source and existing admission guards are unchanged after integrating the accepted metadata release.",
+          "reason": "The four MCP implementation, test and documentation files are byte-identical after the base update.",
           "reviewed_code_fingerprint": "64f887d1e1472a428aafbf4612c8a6334570728c1d3fb8cb98c533849dd4d957",
-          "spec_material_hash": "e4935a1e197365f31bb9024c3e2022f5e4c83a2f090e757b235754f39aaf9a90"
+          "spec_material_hash": "abb1e5132abcce1a7fe9c13a6c49b20746bd844130310cf3917938a581c4d5e0"
         }
       ],
       "state": "APPROVED",
@@ -1543,13 +1548,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796207018Z"
+      "updated_at": "1796212318Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7c047c1acd08b557a8f408a135967471198cbacd410206b7609ccdca5a7fecee",
+      "artifact_hash": "sha256:e9a56cf9a746b873445dd3dc05dff62abcda8b82c0ec8171e3692a0fc98a633c",
       "checks": [
         {
           "name": "accepted_release_proof_inventory",
@@ -1622,10 +1627,17 @@
             "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S53500JJCFZC881A8NZ8FK": {
@@ -1730,6 +1742,25 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "All GitHub Actions passed for the former exact MCP head. Integrated signed master after PR #2094 changed the accepted base, preserved the exact MCP implementation, test and docs, and fetched the newly published v0.171.4 tag before preparing the new provider handoff."
+                ],
+                "proof_refs": [
+                  "previous_mcp_material_preserved"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "docs/agent/mcp.md",
+                  "docs/book/src/concepts/mcp.md",
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "tests/agent_interop_conformance.rs"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1738,6 +1769,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "All GitHub Actions passed for the former exact MCP head. Integrated signed master after PR #2094 changed the accepted base, preserved the exact MCP implementation, test and docs, and fetched the newly published v0.171.4 tag before preparing the new provider handoff.",
         "Compared all 114 inventoried inputs against the accepted v0.171.4 merge and previous master. Only the accepted Cargo.toml and Cargo.lock package version edits changed inventory bytes. Every candidate inventoried file matches the accepted version. The MCP code, docs and tests match the published previous head.",
         "Integrated the accepted Local knowledge custody regression. Verified unchanged source, stdio test, and documentation bytes for the previously demonstrated version reply and tool discovery.",
         "Integrated the signed v0.171.4 metadata release, reviewed the 114 exact proof source entries, and regenerated release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. All five original push workflows passed; the refreshed head needs new GitHub Actions evidence. The protocol source, docs and tests are byte-identical to the original published head.",
