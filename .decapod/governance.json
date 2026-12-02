@@ -1230,6 +1230,11 @@
       "id": "2070-v01713-material-10",
       "summary": "Refresh the semantics contract snapshot",
       "input_digest": "sha256:76c7f90d73869fa1ef6605b5789e85aab58a810498c11489055682293e9abf0b"
+    },
+    {
+      "id": "2070-v01713-material-11",
+      "summary": "Refresh the managed specification manifest for v0.171.3",
+      "input_digest": "sha256:9a9e1b6bfe0b6f55af571777ec3a722feb0db8dad61af8fe1a8ba3bfec79269a"
     }
   ],
   "intents": {
