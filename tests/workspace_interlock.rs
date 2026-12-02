@@ -25,10 +25,43 @@ fn resolve_decapod_bin() -> PathBuf {
     PathBuf::from(cargo_bin)
 }
 
+fn worktree_fixture_tools() -> TempDir {
+    let tools = TempDir::new().expect("fixture tool directory");
+    #[cfg(unix)]
+    {
+        // Worktree custody uses real Git without initializing ambient Podman
+        // storage in the test runner's disposable home.
+        let search = std::env::var_os("PATH").expect("test tool search path");
+        for name in [
+            "git", "sh", "bash", "env", "cat", "dirname", "basename", "date", "mkdir", "rm",
+            "mktemp", "chmod", "head", "tail", "grep", "sed", "cut", "tr", "wc", "sort", "uname",
+        ] {
+            if let Some(source) = std::env::split_paths(&search)
+                .map(|dir| dir.join(name))
+                .find(|candidate| candidate.is_file())
+            {
+                std::os::unix::fs::symlink(source, tools.path().join(name))
+                    .expect("link the fixture tool");
+            }
+        }
+    }
+    tools
+}
+
+fn worktree_fixture_command(binary: &Path, tools: &TempDir) -> Command {
+    let mut command = Command::new(binary);
+    if cfg!(unix) {
+        command.env("PATH", tools.path());
+    }
+    command
+}
+
 #[test]
 fn workspace_ensure_preserves_dirty_protected_branch_and_isolates_committed_base() {
     let tmp = TempDir::new().expect("tempdir");
     let dir = tmp.path();
+    let tools = worktree_fixture_tools();
+    let decapod = resolve_decapod_bin();
 
     Command::new("git")
         .args(["init", "-q"])
@@ -60,7 +93,7 @@ fn workspace_ensure_preserves_dirty_protected_branch_and_isolates_committed_base
 
     // This fixture verifies Git worktree isolation. Container lifecycle has
     // dedicated tests and must not create rootless storage inside this fixture.
-    let init_out = Command::new(resolve_decapod_bin())
+    let init_out = worktree_fixture_command(&decapod, &tools)
         .env("DECAPOD_AGENT_ID", "interlock-agent")
         .args([
             "init",
@@ -99,7 +132,7 @@ fn workspace_ensure_preserves_dirty_protected_branch_and_isolates_committed_base
     // Dirty the protected branch checkout.
     std::fs::write(dir.join("README.md"), "# changed\n").expect("mutate readme");
 
-    let out = Command::new(resolve_decapod_bin())
+    let out = worktree_fixture_command(&decapod, &tools)
         .env("DECAPOD_AGENT_ID", "interlock-agent")
         .args(["workspace", "ensure"])
         .current_dir(dir)
@@ -117,6 +150,9 @@ fn workspace_ensure_preserves_dirty_protected_branch_and_isolates_committed_base
     assert_eq!(val["status"], "ok");
     assert!(val["can_work"].as_bool().unwrap());
     assert!(val["blockers"].as_array().unwrap().is_empty());
+    if cfg!(unix) {
+        assert_eq!(val["docker_available"], false);
+    }
     assert_eq!(
         std::fs::read_to_string(dir.join("README.md")).unwrap(),
         "# changed\n"
@@ -136,6 +172,7 @@ fn workspace_ensure_preserves_dirty_protected_branch_and_isolates_committed_base
 #[test]
 fn nested_commands_keep_the_checkout_authoring_boundary() {
     let directory = TempDir::new().expect("fixture directory");
+    let tools = worktree_fixture_tools();
     let repository = directory.path();
     let app = repository.join("app");
     std::fs::create_dir(&app).expect("tracked fixture child");
@@ -167,7 +204,7 @@ fn nested_commands_keep_the_checkout_authoring_boundary() {
 
     let decapod = resolve_decapod_bin();
     let run = |directory: &Path, actor: &str, args: &[&str]| {
-        Command::new(&decapod)
+        worktree_fixture_command(&decapod, &tools)
             .env_remove("DECAPOD_VALIDATE_SKIP_GIT_GATES")
             .env("DECAPOD_AGENT_ID", actor)
             .current_dir(directory)
@@ -252,6 +289,9 @@ fn nested_commands_keep_the_checkout_authoring_boundary() {
     let workspace: serde_json::Value =
         serde_json::from_slice(&ensured.stdout).expect("workspace receipt");
     assert_eq!(workspace["can_work"], true);
+    if cfg!(unix) {
+        assert_eq!(workspace["docker_available"], false);
+    }
     let workspace = PathBuf::from(workspace["worktree_path"].as_str().expect("worktree path"));
     let child = workspace.join("app");
     let orientation = ["infer", "orientation", "--task-id", task_id];

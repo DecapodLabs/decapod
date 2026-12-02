@@ -1340,6 +1340,11 @@
       "id": "nested-custody-compose-release-v1719",
       "summary": "Integrate the accepted action admission and Decapod release source",
       "input_digest": "sha256:26888327a96683037227db3f499cec7580339eddc78b7cbacb9042380d9a2fc8"
+    },
+    {
+      "id": "nested-custody-isolate-fixture-tools",
+      "summary": "Keep ambient container state outside local-only workspace fixtures",
+      "input_digest": "sha256:2b9d28381d689f528e8176cfe31739da5ee21ca9131fc62a3c54a8668128a2d7"
     }
   ],
   "intents": {
@@ -1422,10 +1427,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8aa341ac5948eae01f3345f539e6716dd6c31856a10402021facdb070235a889",
+      "artifact_hash": "sha256:f644167eebf7bc738a976af41b28c01f3a0ee07b9f94c88e97963cf0449de852",
       "checks": [
         {
           "name": "accepted_tree_release_match",
+          "status": "passed"
+        },
+        {
+          "name": "isolated_native_worktree_fixture",
           "status": "passed"
         },
         {
@@ -1442,6 +1451,14 @@
         },
         {
           "name": "ordinary_nested_cli_and_rpc",
+          "status": "passed"
+        },
+        {
+          "name": "prior_rootless_scratch_cleanup",
+          "status": "failed"
+        },
+        {
+          "name": "provider_assertions",
           "status": "passed"
         },
         {
@@ -1521,10 +1538,17 @@
             "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M8VTHQ00NCPS6KBE09EQBRXH",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8VTHQ00NCPS6KBE09EQBRXH": {
@@ -1649,6 +1673,27 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "tests/workspace_interlock.rs",
+                  "The exact provider log reports that both workspace assertions passed before its scratch cleanup refused foreign rootless overlay ownership. The updated fixtures expose the real Git tools and omit ambient container executables, matching the existing local-only fixture pattern. Both cases pass on the composed accepted version. Dedicated actual-container coverage remains part of the required native job graph."
+                ],
+                "proof_refs": [
+                  "provider_assertions",
+                  "prior_rootless_scratch_cleanup",
+                  "isolated_native_worktree_fixture"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/workspace_interlock.rs"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1660,6 +1705,7 @@
         "Both published 0.171.3 and 0.171.7 rejected a tracked child of a registered worktree while Git and root orientation succeeded. The new process fixture exercised owner CLI and RPC from the child, and rejected a different actor, protected root and independently initialized child repository.",
         "GitHub core job 143656010695 printed two passing assertions but failed to clean a rootless container storage entry owned by another mapped UID. Select worktree isolation explicitly in the preexisting Git worktree test. Both cases passed together locally. The exact provider suite still must pass on the revised candidate.",
         "The exact composition with the accepted GitHub artifact recovery path preserves the native nested CLI and RPC custody regression.",
+        "The exact provider log reports that both workspace assertions passed before its scratch cleanup refused foreign rootless overlay ownership. The updated fixtures expose the real Git tools and omit ambient container executables, matching the existing local-only fixture pattern. Both cases pass on the composed accepted version. Dedicated actual-container coverage remains part of the required native job graph.",
         "The previous exact provider proof correctly refused publication when the release advanced master. The new merge preserves only the accepted release changes and both custody tests passed on the composition.",
         "The prior provider proof identified a managed Dockerfile release mismatch after master advanced. The exact accepted source matches the public v0.171.8 tag tree. The v0.171.8 controller generated the matching release header while preserving the project Dockerfile body."
       ],
