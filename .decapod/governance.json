@@ -1323,6 +1323,11 @@
       "id": "2078-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the verified publication draft feedback spec projections",
       "input_digest": "sha256:bdd95a99c7a3a7f86f695fcb21801fc3db493819a4b918c2d88ecb39b85030dd"
+    },
+    {
+      "id": "2078-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:6d67dff0d21da6088e8372b86dea59dc6229ffa513d7d7ce55c49c24f94cfb18"
     }
   ],
   "intents": {
@@ -1529,23 +1534,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "fe16bf56c56ee3f22e7c082ba43a23822bbaf213e6aded08f73f033b2a08a8f2",
-          "spec_material_hash": "64b2f87eed219f67e2fc74444ae78198f2d93750dbabc47df4745253bc568f34"
+          "reason": "Workspace publication retains draft state from the final verified provider readback.",
+          "reviewed_code_fingerprint": "125cc1639a00c6668d45d899b06a72185c4305ae2bb954d6cae5a50b46900a7b",
+          "spec_material_hash": "bf924ae583538e09763c65ed1332d181565f5a7bb49aaf22ef0bc41561546bab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "fe16bf56c56ee3f22e7c082ba43a23822bbaf213e6aded08f73f033b2a08a8f2",
-          "spec_material_hash": "6553ef5b64cf89252f01a6d74f232198554a1cf68e1d626b0d4521ac28d0bedb"
+          "reason": "The existing warnings field carries a review reminder when the verified PR is a draft.",
+          "reviewed_code_fingerprint": "125cc1639a00c6668d45d899b06a72185c4305ae2bb954d6cae5a50b46900a7b",
+          "spec_material_hash": "dd5960e7daa5c83457f2ed4bac238bb6e0a1421dcd205b64ac7f687539607173"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "fe16bf56c56ee3f22e7c082ba43a23822bbaf213e6aded08f73f033b2a08a8f2",
-          "spec_material_hash": "c13f233f249b8a73d51df19005f4985eced6986e68855b45785c6e03740105a3"
+          "reason": "The existing provider identity and exact open PR verification continue to gate the returned draft state.",
+          "reviewed_code_fingerprint": "125cc1639a00c6668d45d899b06a72185c4305ae2bb954d6cae5a50b46900a7b",
+          "spec_material_hash": "0d4dbe72b306071b2d66baef8d9f96c3f1740345d8ce2815b21e65229a2f47f6"
         }
       ],
       "state": "APPROVED",
@@ -1556,7 +1561,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796191375Z"
+      "updated_at": "1796239477Z"
     },
     "trajectory": {
       "active_boundaries": [
