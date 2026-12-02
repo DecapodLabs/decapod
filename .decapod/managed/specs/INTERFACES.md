@@ -2836,6 +2836,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
   - `SAFE_VALIDATION_SCOPES` includes `"repository_target_readiness"` and `"repository_local_git_target_readiness"`.
   - `SAFE_BLOCKER_LABELS` and `strip_error_wrappers` expose concrete `EXECUTION_STATE_CHANGED`, `EXECUTION_*_CHANGED`, `VALIDATION_HISTORY_TASK_STALE`, `VALIDATION_HISTORY_TASK_UNBOUND`, `TASK_*`, `TASK_JOURNAL_INCOMPLETE_HISTORY`, `WORKUNIT_*`, and `VALIDATION_LEASE_TTL_INSUFFICIENT` codes ahead of `READINESS_BLOCKED`, while filtering `VALIDATION_LEASE_TTL_LOW:` advisory lines on `stderr`.
   - Readiness blockers mirrored into `report.failures` (`"publication_readiness: ..."`) retain `stage = "readiness"` / `"post_validation_readiness"` and readiness scope when no non-readiness project gate failed.
+  - For an opaque `READINESS_BLOCKED` failure, recovery reads a fixed `READINESS_GATE_*` label from the same child's structured blockers. The label identifies the failed prerequisite and appears in the redacted JSON and stderr diagnostics. Recovery prefers a specific blocker code when one is available.
 - **Actionable execution-binding recovery (`src/decapod/core/trajectory/execution.rs`, `src/decapod/core/todo.rs`, `docs/agent/error-recovery.md`)**:
   - `verify_execution_binding` classifies `EXECUTION_STATE_CHANGED` into the changed dimension (`EXECUTION_POLICY_CHANGED`, `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`, `EXECUTION_PLAN_OR_INTENT_CHANGED`, `EXECUTION_GOVERNANCE_OR_TRAJECTORY_CHANGED`) and surfaces `decapod govern workunit checkpoint --task-id <id> --operation-id <id>` / `decapod govern trajectory checkpoint` so lease renewals or independent policy approvals can refresh active workunit custody without altering Git `HEAD` or historical `done` task completion timestamps.
 
@@ -2887,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b`
+- Repository signal fingerprint: `409910286fda6b8286c781b620da40529a4f214f149c9ccb7618da9d20ca3cb5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
