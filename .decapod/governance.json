@@ -1061,6 +1061,11 @@
       "id": "issue-2128-material-01",
       "summary": "Identify the native readiness gate on opaque failures",
       "input_digest": "sha256:d9a00ef5dab6a2d1dc1f781853c45c706cb5021dd326c6b65988d1f901a205bc"
+    },
+    {
+      "id": "issue-2128-material-02",
+      "summary": "Preserve planned proof blocker serialization",
+      "input_digest": "sha256:0c61fbdbdc6b8c7032f5515601862ccd769215f91a5ca7e7945891804fb2b20b"
     }
   ],
   "intents": {
