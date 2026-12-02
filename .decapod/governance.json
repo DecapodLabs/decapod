@@ -1085,6 +1085,11 @@
       "id": "2110-journal-restat-06",
       "summary": "Refresh the OPERATIONS.md projection",
       "input_digest": "sha256:2a22754062aa1fa829672290d1649d90d43524ee91243348a058ef6c280e5a03"
+    },
+    {
+      "id": "2110-journal-restat-07",
+      "summary": "Refresh the README.md projection",
+      "input_digest": "sha256:1ac14f96887c0b3e4e16bb8bfd9da1caa7c3f374c83cda6edbd935b5224c657b"
     }
   ],
   "intents": {
