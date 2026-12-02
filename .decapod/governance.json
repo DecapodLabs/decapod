@@ -1091,6 +1091,11 @@
       "id": "issue-2128-material-07",
       "summary": "Verify the gate on a real late evidence error",
       "input_digest": "sha256:9306060fa44f779887b8abeab2b060fc8ba7d5c78814fa23d8c648afa409722e"
+    },
+    {
+      "id": "issue-2128-material-08",
+      "summary": "Test that recovery gate labels come from structured blockers",
+      "input_digest": "sha256:49607be2c9827a651de3caa32c46de233a16da7fb6875ecd139eae40b78a07cd"
     }
   ],
   "intents": {
