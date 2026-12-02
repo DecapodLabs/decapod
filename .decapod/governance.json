@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f20a16101ebd5e8b496a157f8800a781430dd89a",
+    "accepted_commit": "277fd5694de3ebf522448932b3523f711f086c5e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,70 +1041,48 @@
     }
   },
   "change": {
-    "id": "change_01M8W05K09H004B244Q1V8R3DK",
-    "base_commit": "f20a16101ebd5e8b496a157f8800a781430dd89a",
+    "id": "change_01M8W9VT22BZCSCT23XS8YJNJD",
+    "base_commit": "277fd5694de3ebf522448932b3523f711f086c5e",
     "target_base": "origin/master"
   },
   "claims": {
-    "admission-applicable-at-execution": {
-      "statement": "Post-admission argument/target mutation, custody generation rotation, lease revocation, TTL expiry, and nonce replay are rejected at reconciliation and cannot yield governed_ready = true.",
-      "falsifier": "A TOCTOU argument digest change, rotated custody generation, expired window, revoked lease, or replayed nonce produces ReconciliationStatus::GovernedVerified or governed_ready = true.",
+    "claim-durable-daemonless-replay": {
+      "statement": "Single-use admission nonces, persisted kernel admission records, and single-use reconciliation receipts persist atomically in existing decapod.db::request_dedupe via DbBroker without a daemon or extra policy database, blocking replay across separate CLI/RPC invocations and invalidating stale leases after live todo release/renew.",
+      "falsifier": "Replaying an admitted nonce in a fresh decapod rpc process succeeds, or reconciling an admission after todo release/renew custody rotation returns governed_ready=true.",
       "status": "supported",
       "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "tests/action_admission_2031.rs::durable_daemonless_replay_custody_rotation_and_forgery_refusal"
       ]
     },
-    "admission-authority-non-self-generated": {
-      "statement": "Agent-supplied cwd, target paths, tool aliases, and agent-editable repo config cannot expand independently established workspace boundaries (GHSA-w5fx-fh39-j5rw class).",
-      "falsifier": "An external cwd, symlink escape, shell alias claimed as read_only, agent-editable policy source, or wildcard/untrusted override obtains AdmissionVerdict::Allow.",
+    "claim-observed-before-effect-enforcement": {
+      "statement": "Real before-effect enforcement inside an executable host-mediated wrapper and rootless OCI container (--network=none, --cap-drop=ALL, canonical workspace mount) prevents unauthorized external writes and reconciles via independent kernel SHA-256 readback, while strictly separating observed_oci_isolation, observed_host_mediated, cooperative_adapter_only, simulated_profile, and unmediated_bypass.",
+      "falsifier": "External cwd writes modify outside-host/host_secret.txt, cooperative hook bypass or raw git commit promotes to governed_ready=true, or claiming oci_container_mediated_wrapper without verified OciBoundaryEvidence succeeds.",
       "status": "supported",
       "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "tests/action_admission_2031.rs::real_before_effect_enforcement_mediated_wrapper_cooperative_hook_and_direct_git_bypass",
+        "tests/security_guarantee_assurance_1964.rs::RULE-FOUR-QUESTION-EPOCH-015"
       ]
     },
-    "evidence-reflects-actual-enforcement": {
-      "statement": "Enforced, cooperative, unsupported, and bypassed execution modes remain distinct in action.matrix, action.reconcile, evaluate_four_question_audit, and docs/security-assurance-matrix.md.",
-      "falsifier": "A disabled hook, direct unmediated bypass, cooperative hook adapter, self-observed effect, or cross-epoch four-question tuple promotes to governed_ready = true or aggregate_admissible = true.",
+    "claim-provenance-qualification": {
+      "statement": "Boundary policy, custody, replay state, admission decisions, and host observations are independently provenance-qualified; caller-supplied RPC policy, forged overrides, forged decisions, and self-asserted host observations cannot manufacture authoritative admission or governed_ready=true.",
+      "falsifier": "Any decapod rpc --op action.admit or action.reconcile call supplying untrusted policy/override/decision/observation JSON returns authoritative=true or governed_ready=true, or RULE-ADMISSION-PROVENANCE-016 fails to detect a weakened provenance gate.",
       "status": "supported",
       "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "tests/action_admission_2031.rs::cli_rpc_action_admit_reconcile_and_matrix_round_trip",
+        "tests/action_admission_2031.rs::durable_daemonless_replay_custody_rotation_and_forgery_refusal",
+        "tests/security_guarantee_assurance_1964.rs::RULE-ADMISSION-PROVENANCE-016"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "action-admission-assurance-2031-1964",
-      "summary": "Implement #2031 harness-independent action admission and effect reconciliation with #1964 security guarantee boundary binding, host matrix, four-question epoch audit, and mutation detectors",
-      "input_digest": "sha256:2f9d81e54871a9a1b98e64cb4f3909c1ead4f5934e7a17dcf8975428853dbab3",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    {
-      "id": "spec-review-2031-1964",
-      "summary": "Record explicit review-spec dispositions for ARCHITECTURE.md, INTERFACES.md, and SECURITY.md",
-      "input_digest": "sha256:e01c788713010777f7c1d16742914db309382f95cfbae709985ce51564319d48",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    {
-      "id": "integrate-v01718-master",
-      "summary": "Merge origin/master v0.171.8 (4dd0ce20f), refresh release-bound pins and spec attestations, and re-verify spec reviews",
-      "input_digest": "sha256:5b90ea46763d849f26d11589c11c37b48faa3b2a7f4759fe9fb7883ab92ba65e",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
+      "id": "chk-2031-1964-p2-provenance-replay-oci",
+      "summary": "Harden #2031/#1964 with independent provenance qualification, durable daemonless replay in decapod.db::request_dedupe, independent kernel workspace/Git readback, real host-wrapper and rootless OCI before-effect isolation tests, #2032/#2130 assurance matrix updates, and RULE-FOUR-QUESTION-EPOCH-015 + RULE-ADMISSION-PROVENANCE-016 mutation guards.",
+      "input_digest": "sha256:6f29646478618e743898de57fa33d7db4e2ddb679ca4614884fa195e801f28d3"
     }
   ],
   "intents": {
-    "intent:change_01M8W05K09H004B244Q1V8R3DK": {
+    "intent:change_01M8W9VT22BZCSCT23XS8YJNJD": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1114,14 +1092,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+      "id": "intent:change_01M8W9VT22BZCSCT23XS8YJNJD",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
-      "refined_intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
+      "raw_intent": "Harden #2031/#1964 provenance qualification, durable daemonless replay, and real-boundary enforcement\n\nContinue #2031 and #1964 from merged PR #2131: independently qualify provenance of boundary policy, custody, replay state, admission decisions, and host observations; prove agent-controlled inputs cannot manufacture authoritative admission or independently verified effects; demonstrate durable replay protection across daemonless invocations and real before-effect enforcement within a supported isolation boundary; distinguish simulated profiles from observed enforcement.",
+      "refined_intent": "Harden #2031/#1964 provenance qualification, durable daemonless replay, and real-boundary enforcement\n\nContinue #2031 and #1964 from merged PR #2131: independently qualify provenance of boundary policy, custody, replay state, admission decisions, and host observations; prove agent-controlled inputs cannot manufacture authoritative admission or independently verified effects; demonstrate durable replay protection across daemonless invocations and real before-effect enforcement within a supported isolation boundary; distinguish simulated profiles from observed enforcement.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1134,7 +1112,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
+      "intent": "Harden #2031/#1964 provenance qualification, durable daemonless replay, and real-boundary enforcement\n\nContinue #2031 and #1964 from merged PR #2131: independently qualify provenance of boundary policy, custody, replay state, admission decisions, and host observations; prove agent-controlled inputs cannot manufacture authoritative admission or independently verified effects; demonstrate durable replay protection across daemonless invocations and real before-effect enforcement within a supported isolation boundary; distinguish simulated profiles from observed enforcement.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1144,63 +1122,55 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified .decapod/managed/specs/ARCHITECTURE.md after integrating origin/master v0.171.8 (4dd0ce20f) and refreshing release-bound pins/attestations.",
-          "reviewed_code_fingerprint": "c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55",
-          "spec_material_hash": "70a074c4275e6a9e6a1c364aa99819fa67f76dd1f9df721735e5492a53717fa0"
+          "reason": "Documented kernel-derived boundary policy, durable decapod.db::request_dedupe replay, independent filesystem/Git readback, and OCI vs host-mediated vs simulated boundary qualification",
+          "reviewed_code_fingerprint": "4b19513b1b7b7b33492ab1459b0f7b5b6541540a7872aed866d3bf15852c8a67",
+          "spec_material_hash": "5ee8222d211890c34b4f9db27a79578bf75d23737ffe170203f81c05a37ad72b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified .decapod/managed/specs/INTERFACES.md after integrating origin/master v0.171.8 (4dd0ce20f) and refreshing release-bound pins/attestations.",
-          "reviewed_code_fingerprint": "c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55",
-          "spec_material_hash": "012fb281985b084c289de20cd52912339dcd689e109f1f4edc8a8196924d05a3"
+          "reason": "Updated action.admit, action.reconcile, and action.matrix RPC contracts with optional policy simulated qualification, task_id live custody lookup, oci_boundary_evidence, and read_only=false mutation protection",
+          "reviewed_code_fingerprint": "4b19513b1b7b7b33492ab1459b0f7b5b6541540a7872aed866d3bf15852c8a67",
+          "spec_material_hash": "3b4a0b700fd39e85b664ead77dd39c75254bd87bd75f797aa5ad1425a5dd0a91"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified .decapod/managed/specs/SECURITY.md after integrating origin/master v0.171.8 (4dd0ce20f) and refreshing release-bound pins/attestations.",
-          "reviewed_code_fingerprint": "c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55",
-          "spec_material_hash": "ce42ceefdd9fa894925910dda4ea0deddc43a866afc1f0620600f3ee0d845c3c"
+          "reason": "Documented independent provenance qualification for policy, custody, replay state, decisions, and observations, durable daemonless replay, #2032 tainted egress denial, and #2130 provider-independent boundary",
+          "reviewed_code_fingerprint": "4b19513b1b7b7b33492ab1459b0f7b5b6541540a7872aed866d3bf15852c8a67",
+          "spec_material_hash": "f9addc0c30c32cd9d588e549358bd28f3d147da426074c4d7f648d1dc7cadcb6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding",
+      "title": "Harden #2031/#1964 provenance qualification, durable daemonless replay, and real-boundary enforcement",
       "todo_ids": [
-        "cicd_01m8vzsx6tr5b0j3"
+        "secu_01m8w9qk9cqr3f42"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796241263Z"
+      "updated_at": "1796248748Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:055354767f933a1831886c951c931227be3ff605d7732cba8cbde6abb5777408",
+      "artifact_hash": "sha256:fdca85243ccb0ad7770858cceb231976567f8d75fd625389b62b00d01bd40f8b",
       "checks": [
         {
-          "name": "cargo_clippy_warnings_denied",
+          "name": "assurance_1964_matrix_confinement_four_question",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
+          "name": "cargo_fmt_and_clippy_deny_warnings",
           "status": "passed"
         },
         {
-          "name": "integration_action_admission_2031",
+          "name": "integration_action_admission_2031_and_real_podman_oci",
           "status": "passed"
         },
         {
-          "name": "integration_contract_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "integration_rpc_golden_vectors",
-          "status": "passed"
-        },
-        {
-          "name": "integration_security_guarantee_assurance_1964",
+          "name": "interop_and_capability_drift",
           "status": "passed"
         },
         {
@@ -1208,25 +1178,25 @@
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "intent_id": "intent:change_01M8W9VT22BZCSCT23XS8YJNJD",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "intent_id": "intent:change_01M8W9VT22BZCSCT23XS8YJNJD",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
+            "detail": "trajectory:branch_01M8W9VTEGVQKZBVM67K9GAM5H",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "intent_id": "intent:change_01M8W9VT22BZCSCT23XS8YJNJD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1235,17 +1205,23 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8W05K5CVDJKQE7ZDRMT5TV8": {
+          "branch_01M8W9VTEGVQKZBVM67K9GAM5H": {
             "evidence_only": true,
-            "id": "branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "id": "branch_01M8W9VTEGVQKZBVM67K9GAM5H",
+            "intent_id": "intent:change_01M8W9VT22BZCSCT23XS8YJNJD",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
                   "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/lib.rs",
+                  "docs/security-assurance-matrix.md",
+                  "tests/action_admission_2031.rs",
+                  "tests/security_guarantee_assurance_1964.rs",
+                  "src/decapod/core/action_admission.rs",
                   "src/decapod/core/rpc.rs",
                   "src/decapod/core/interop.rs",
                   "src/decapod/lib.rs",
@@ -1256,16 +1232,16 @@
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "Implemented #2031 harness-independent action admission/reconciliation and #1964 boundary assurance matrix/mutation detectors demonstrating non-self-generated authority (GHSA-w5fx-fh39-j5rw), execution-time applicability, and truthful enforcement evidence."
+                  "tests/action_admission_2031.rs:5/5_passed_including_podman_debian_trixie_slim_8801b335",
+                  "core::action_admission::tests:6/6_passed",
+                  "tests/agent_interop_conformance.rs:14/14_passed"
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "cargo_clippy_warnings_denied",
                   "unit_action_admission",
-                  "integration_action_admission_2031",
-                  "integration_security_guarantee_assurance_1964",
-                  "integration_contract_conformance",
-                  "integration_rpc_golden_vectors"
+                  "integration_action_admission_2031_and_real_podman_oci",
+                  "assurance_1964_matrix_confinement_four_question",
+                  "interop_and_capability_drift",
+                  "cargo_fmt_and_clippy_deny_warnings"
                 ],
                 "scope": [
                   "root"
@@ -1280,10 +1256,20 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Implemented #2031 harness-independent action admission/reconciliation and #1964 boundary assurance matrix/mutation detectors demonstrating non-self-generated authority (GHSA-w5fx-fh39-j5rw), execution-time applicability, and truthful enforcement evidence."
+        "core::action_admission::tests:6/6_passed",
+        "tests/action_admission_2031.rs:5/5_passed_including_podman_debian_trixie_slim_8801b335",
+        "tests/agent_interop_conformance.rs:14/14_passed"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+      "inspected_files": [
+        "docs/security-assurance-matrix.md",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ],
+      "intent_id": "intent:change_01M8W9VT22BZCSCT23XS8YJNJD",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
@@ -1292,7 +1278,6 @@
         "docs/security-assurance-matrix.md",
         "src/decapod/core/action_admission.rs",
         "src/decapod/core/interop.rs",
-        "src/decapod/core/mod.rs",
         "src/decapod/core/rpc.rs",
         "src/decapod/lib.rs",
         "tests/action_admission_2031.rs",
@@ -1304,10 +1289,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
+      "run_id": "branch_01M8W9VTEGVQKZBVM67K9GAM5H",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8vzsx6tr5b0j3",
+      "task_id": "secu_01m8w9qk9cqr3f42",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
