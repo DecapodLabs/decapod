@@ -1179,6 +1179,11 @@
       "id": "2091-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for GitHub resume guidance",
       "input_digest": "sha256:4039b7e5950170e70601f18b1515f95d5fbb6f1e3d9181257da122396902d494"
+    },
+    {
+      "id": "2091-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:4e6358162d7abf42bd436aadeb7aeaa93a103d2ea36a0d3914b73de6144dc844"
     }
   ],
   "intents": {
