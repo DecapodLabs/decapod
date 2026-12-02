@@ -1158,6 +1158,14 @@
       "id": "issue-1400-after-01713-spec-review",
       "summary": "Review source-bound GitHub timing on the accepted release",
       "input_digest": "sha256:cf1e4a8acb6075d5b4e645c7847b94321a4106cff5b1b6f4546ef64502b80347"
+    },
+    {
+      "id": "issue-1400-01713-managed-dockerfile",
+      "summary": "Record the managed Dockerfile version emitted by the verified v0.171.3 release",
+      "input_digest": "sha256:122bb4d24d9881b3b97636b995acc902272fa3a63593ca94aec279dcf653a060",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2099"
+      ]
     }
   ],
   "intents": {
