@@ -1090,6 +1090,11 @@
       "id": "typed-resource-claim-author-6",
       "summary": "Align the managed workspace image with the accepted release",
       "input_digest": "sha256:4df103d394965bab22238de2327e9e6a0b44e2f0c17f69fd5f96e2965cd20bd7"
+    },
+    {
+      "id": "typed-resource-claim-author-7",
+      "summary": "Refresh managed intent attestation",
+      "input_digest": "sha256:f11612e252b47a3348501aafc9c8d681e47b52b5cb510fb03bc0a2726d6841c2"
     }
   ],
   "intents": {
