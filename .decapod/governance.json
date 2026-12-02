@@ -1086,6 +1086,11 @@
       "id": "issue-2128-material-06",
       "summary": "Expose structured readiness gates in redacted recovery",
       "input_digest": "sha256:cb754bbb1190793bce1cee366b43499dfb678f5ce15dc691887d1317ca1db181"
+    },
+    {
+      "id": "issue-2128-material-07",
+      "summary": "Verify the gate on a real late evidence error",
+      "input_digest": "sha256:9306060fa44f779887b8abeab2b060fc8ba7d5c78814fa23d8c648afa409722e"
     }
   ],
   "intents": {
