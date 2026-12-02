@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f20a16101ebd5e8b496a157f8800a781430dd89a",
+    "accepted_commit": "277fd5694de3ebf522448932b3523f711f086c5e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,70 +1041,29 @@
     }
   },
   "change": {
-    "id": "change_01M8W05K09H004B244Q1V8R3DK",
-    "base_commit": "f20a16101ebd5e8b496a157f8800a781430dd89a",
+    "id": "change_01M8WAH62G2JNWX4MNGPDGEJTS",
+    "base_commit": "277fd5694de3ebf522448932b3523f711f086c5e",
     "target_base": "origin/master"
   },
   "claims": {
-    "admission-applicable-at-execution": {
-      "statement": "Post-admission argument/target mutation, custody generation rotation, lease revocation, TTL expiry, and nonce replay are rejected at reconciliation and cannot yield governed_ready = true.",
-      "falsifier": "A TOCTOU argument digest change, rotated custody generation, expired window, revoked lease, or replayed nonce produces ReconciliationStatus::GovernedVerified or governed_ready = true.",
+    "typed-cloud-resource-claim": {
+      "statement": "A known hosted resource blocker reaches the normal CLI with its scoped conflict diagnostic and leaves the task open.",
+      "falsifier": "The normal claim path falls to a generic error despite verified occupied state or produces an additional claim effect.",
       "status": "supported",
       "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    "admission-authority-non-self-generated": {
-      "statement": "Agent-supplied cwd, target paths, tool aliases, and agent-editable repo config cannot expand independently established workspace boundaries (GHSA-w5fx-fh39-j5rw class).",
-      "falsifier": "An external cwd, symlink escape, shell alias claimed as read_only, agent-editable policy source, or wildcard/untrusted override obtains AdmissionVerdict::Allow.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    "evidence-reflects-actual-enforcement": {
-      "statement": "Enforced, cooperative, unsupported, and bypassed execution modes remain distinct in action.matrix, action.reconcile, evaluate_four_question_audit, and docs/security-assurance-matrix.md.",
-      "falsifier": "A disabled hook, direct unmediated bypass, cooperative hook adapter, self-observed effect, or cross-epoch four-question tuple promotes to governed_ready = true or aggregate_admissible = true.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "tests/cloud_tenancy_parity_1895.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "action-admission-assurance-2031-1964",
-      "summary": "Implement #2031 harness-independent action admission and effect reconciliation with #1964 security guarantee boundary binding, host matrix, four-question epoch audit, and mutation detectors",
-      "input_digest": "sha256:2f9d81e54871a9a1b98e64cb4f3909c1ead4f5934e7a17dcf8975428853dbab3",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    {
-      "id": "spec-review-2031-1964",
-      "summary": "Record explicit review-spec dispositions for ARCHITECTURE.md, INTERFACES.md, and SECURITY.md",
-      "input_digest": "sha256:e01c788713010777f7c1d16742914db309382f95cfbae709985ce51564319d48",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    {
-      "id": "integrate-v01718-master",
-      "summary": "Merge origin/master v0.171.8 (4dd0ce20f), refresh release-bound pins and spec attestations, and re-verify spec reviews",
-      "input_digest": "sha256:5b90ea46763d849f26d11589c11c37b48faa3b2a7f4759fe9fb7883ab92ba65e",
-      "proof_refs": [
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
+      "id": "typed-resource-claim-author-0",
+      "summary": "Preserve typed resource refusal in the Cloud claim path",
+      "input_digest": "sha256:894abbf918d3c9721f4a88740512cc9003f071864995c3677679132190071e3a"
     }
   ],
   "intents": {
-    "intent:change_01M8W05K09H004B244Q1V8R3DK": {
+    "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1114,14 +1073,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+      "id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
-      "refined_intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
+      "raw_intent": "Preserve typed Cloud claim resource refusals\n\nKeep verified occupied-resource and current transport statuses through the real Cloud todo claim mapping and distinguish them from mutations or unknown effects.",
+      "refined_intent": "Preserve typed Cloud claim resource refusals\n\nKeep verified occupied-resource and current transport statuses through the real Cloud todo claim mapping and distinguish them from mutations or unknown effects.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1134,78 +1093,39 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
+      "intent": "Carry the existing occupied resource diagnostic and typed preflight failures through the ordinary managed todo claim. Keep current native authority and unknown-effect conditions.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Published baseline fails the known-holder repeat in disposable native PostgreSQL, and the fixed binary preserves the typed result with one independently observed claim event."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified .decapod/managed/specs/ARCHITECTURE.md after integrating origin/master v0.171.8 (4dd0ce20f) and refreshing release-bound pins/attestations.",
-          "reviewed_code_fingerprint": "c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55",
-          "spec_material_hash": "70a074c4275e6a9e6a1c364aa99819fa67f76dd1f9df721735e5492a53717fa0"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified .decapod/managed/specs/INTERFACES.md after integrating origin/master v0.171.8 (4dd0ce20f) and refreshing release-bound pins/attestations.",
-          "reviewed_code_fingerprint": "c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55",
-          "spec_material_hash": "012fb281985b084c289de20cd52912339dcd689e109f1f4edc8a8196924d05a3"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified .decapod/managed/specs/SECURITY.md after integrating origin/master v0.171.8 (4dd0ce20f) and refreshing release-bound pins/attestations.",
-          "reviewed_code_fingerprint": "c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55",
-          "spec_material_hash": "ce42ceefdd9fa894925910dda4ea0deddc43a866afc1f0620600f3ee0d845c3c"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding",
+      "title": "Preserve typed Cloud resource claim refusals",
       "todo_ids": [
-        "cicd_01m8vzsx6tr5b0j3"
+        "code_01m8wa5bqfp4efja"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796241263Z"
+      "updated_at": "1796247020Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:055354767f933a1831886c951c931227be3ff605d7732cba8cbde6abb5777408",
+      "artifact_hash": "sha256:92d0b36c0ddb3e98966deee6d51974e040a21e6a369913366800872810444c72",
       "checks": [
         {
-          "name": "cargo_clippy_warnings_denied",
+          "name": "independent_native_contested_effect",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt_check",
+          "name": "ordinary_cloud_claim_typed",
           "status": "passed"
         },
         {
-          "name": "integration_action_admission_2031",
-          "status": "passed"
-        },
-        {
-          "name": "integration_contract_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "integration_rpc_golden_vectors",
-          "status": "passed"
-        },
-        {
-          "name": "integration_security_guarantee_assurance_1964",
-          "status": "passed"
-        },
-        {
-          "name": "unit_action_admission",
-          "status": "passed"
+          "name": "published_known_holder_refusal",
+          "status": "failed"
         }
       ],
       "current_phase": "implementation",
@@ -1213,20 +1133,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
+            "detail": "trajectory:branch_01M8WAH67C7R8NYRABB451ET3B",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1235,37 +1155,23 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8W05K5CVDJKQE7ZDRMT5TV8": {
+          "branch_01M8WAH67C7R8NYRABB451ET3B": {
             "evidence_only": true,
-            "id": "branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
-            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+            "id": "branch_01M8WAH67C7R8NYRABB451ET3B",
+            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
             "steps": [
               {
                 "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/lib.rs",
-                  "docs/security-assurance-matrix.md",
-                  "tests/action_admission_2031.rs",
-                  "tests/security_guarantee_assurance_1964.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Implemented #2031 harness-independent action admission/reconciliation and #1964 boundary assurance matrix/mutation detectors demonstrating non-self-generated authority (GHSA-w5fx-fh39-j5rw), execution-time applicability, and truthful enforcement evidence."
+                  "src/decapod/core/dactyl_todo.rs",
+                  "tests/cloud_tenancy_parity_1895.rs",
+                  "The published predecessor returned a generic error on a repeat claim after the authoritative holder was known. The fixed CLI preserves the occupied code and scoped details while the task remains open. Three independent native fixture races and sequential conflict readbacks confirm that the recognized refusal creates no additional claim effect."
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "cargo_clippy_warnings_denied",
-                  "unit_action_admission",
-                  "integration_action_admission_2031",
-                  "integration_security_guarantee_assurance_1964",
-                  "integration_contract_conformance",
-                  "integration_rpc_golden_vectors"
+                  "published_known_holder_refusal",
+                  "ordinary_cloud_claim_typed",
+                  "independent_native_contested_effect"
                 ],
                 "scope": [
                   "root"
@@ -1280,23 +1186,13 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Implemented #2031 harness-independent action admission/reconciliation and #1964 boundary assurance matrix/mutation detectors demonstrating non-self-generated authority (GHSA-w5fx-fh39-j5rw), execution-time applicability, and truthful enforcement evidence."
+        "The published predecessor returned a generic error on a repeat claim after the authoritative holder was known. The fixed CLI preserves the occupied code and scoped details while the task remains open. Three independent native fixture races and sequential conflict readbacks confirm that the recognized refusal creates no additional claim effect."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+      "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/security-assurance-matrix.md",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "src/decapod/core/dactyl_todo.rs",
+        "tests/cloud_tenancy_parity_1895.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1304,10 +1200,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
+      "run_id": "branch_01M8WAH67C7R8NYRABB451ET3B",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8vzsx6tr5b0j3",
+      "task_id": "code_01m8wa5bqfp4efja",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
