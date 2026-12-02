@@ -1065,6 +1065,11 @@
       "id": "2110-journal-restat-02",
       "summary": "Verify disappearing journals and unsafe replacements",
       "input_digest": "sha256:18f74384d8d56db7f0572f699af8c5fd551d7a3b0842f2295fa93a929f224dbd"
+    },
+    {
+      "id": "2110-journal-restat-03",
+      "summary": "Specify safe Local rollback journal disappearance",
+      "input_digest": "sha256:176171b0d3d2e119c1dc40276e04edfd3dc5f176e98edfee3abc6a9042ba0eaf"
     }
   ],
   "intents": {

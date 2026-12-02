@@ -1,3 +1,9 @@
+## Local rollback journal disappearance
+
+Local datastore admission tolerates ordinary rollback journal cleanup during
+another transaction. A replacement journal must satisfy the same path, link,
+and ownership requirements as any existing journal.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
@@ -1623,7 +1629,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `b40eb9ab8086e353eaa86ca7ac9ebcb53e1c8f31488591879adf6fba97c8e184`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
