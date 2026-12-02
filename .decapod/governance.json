@@ -1060,6 +1060,11 @@
       "id": "nested-checkout-author-0",
       "summary": "Discover the nearest Git checkout for workspace status",
       "input_digest": "sha256:f539eaec211e2073990786db71b0a0d4524db8db76cf87c1f0d97504313d46c2"
+    },
+    {
+      "id": "nested-checkout-author-1",
+      "summary": "Use the observed checkout for CLI and RPC custody",
+      "input_digest": "sha256:de9f799460b9a6fdc909f42d8b2a10b9712dad0e55e3c887b8c46f6838619b60"
     }
   ],
   "intents": {
