@@ -1126,6 +1126,11 @@
       "id": "2067-cloud-resource-14",
       "summary": "Refresh the SECURITY.md projection",
       "input_digest": "sha256:1b372549e26e69b3164a157be7b6eec0a04bf9e0cbf23199aaae96af897606a5"
+    },
+    {
+      "id": "2067-cloud-resource-15",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:1ae5097d40d01cac69d6462c0d1cbbbd6d49af01849b945a597caec5471d91cc"
     }
   ],
   "intents": {
