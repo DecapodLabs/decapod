@@ -1,3 +1,12 @@
+## Report-only scheduled docs recovery
+
+`.github/workflows/docs_autosync.yml` checks the accepted master checkout with
+read-only contents and pull request permissions. The report-only branch of
+`assets/tools/docs_autosync_governed.sh` generates files in a disposable governed
+workspace. It compares any matching PR against the observed base, head, and
+generated patch. The scheduler uploads the report and patch without pushing a
+sync branch or creating a PR.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
@@ -2322,7 +2331,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `2c954ba742b3c253be2210a471500128e51f19a49c334c4e20fb9b6d8e99325e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

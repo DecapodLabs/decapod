@@ -1080,6 +1080,11 @@
       "id": "2073-docs-activation-05",
       "summary": "Specify accepted-base scheduled docs recovery",
       "input_digest": "sha256:844d59012c1862aef2d733ea39d2883410ecefed33eb19b73435544c315e1164"
+    },
+    {
+      "id": "2073-docs-activation-06",
+      "summary": "Describe the report-only scheduled workflow",
+      "input_digest": "sha256:1b6bddbed590be30f15d2b1f1b6db68b635f5b6e65831e8b48137e5f3796e3d7"
     }
   ],
   "intents": {
