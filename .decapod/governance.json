@@ -1080,6 +1080,11 @@
       "id": "2114-v01715-projection-04",
       "summary": "Refresh INTERFACES.md for v0.171.5",
       "input_digest": "sha256:9132aab4d61dc3da685568128cf9ca01f4204b64b8083a7a6fc3aaa15ad9baa1"
+    },
+    {
+      "id": "2114-v01715-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.171.5",
+      "input_digest": "sha256:eef4103912e6365ee87a142be6ad66e58c53f39550ee5d118868f86f24b3d5af"
     }
   ],
   "intents": {
