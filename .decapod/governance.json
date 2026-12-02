@@ -1230,6 +1230,14 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2062"
       ]
+    },
+    {
+      "id": "issue-2084-01713-managed-dockerfile",
+      "summary": "Record the managed Dockerfile version emitted by the verified v0.171.3 release",
+      "input_digest": "sha256:db77270a8b4c143e0f80d56d0ea79214106d5c357fc50fd8b4960ce0966baa09",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/issues/2099"
+      ]
     }
   ],
   "intents": {
