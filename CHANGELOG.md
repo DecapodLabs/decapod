@@ -7,6 +7,176 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.3](https://github.com/DecapodLabs/decapod/compare/v0.171.2...v0.171.3) - 2026-12-02
+
+### Fixed
+
+- *(todo)* pass task priority without an extra borrow
+- *(migration)* recover missing task commitments from canonical evidence
+- *(todo)* commit task creation with its federation provenance
+- *(federation)* write generated task commitments on the active transaction
+
+### Other
+
+- *(specs)* refresh VALIDATION.md on the accepted task-binding base
+- *(specs)* refresh SEMANTICS.md on the accepted task-binding base
+- *(specs)* refresh SECURITY.md on the accepted task-binding base
+- *(specs)* refresh README.md on the accepted task-binding base
+- *(specs)* refresh OPERATIONS.md on the accepted task-binding base
+- *(specs)* refresh INTERFACES.md on the accepted task-binding base
+- *(specs)* refresh INTENT.md on the accepted task-binding base
+- *(specs)* refresh ARCHITECTURE.md on the accepted task-binding base
+- *(specs)* refresh .manifest.json on the accepted task-binding base
+- Merge accepted managed-branch topic handling
+- *(specs)* refresh VALIDATION.md after task lineage lint correction
+- *(specs)* refresh SEMANTICS.md after task lineage lint correction
+- *(specs)* refresh SECURITY.md after task lineage lint correction
+- *(specs)* refresh README.md after task lineage lint correction
+- *(specs)* refresh OPERATIONS.md after task lineage lint correction
+- *(specs)* refresh INTERFACES.md after task lineage lint correction
+- *(specs)* refresh INTENT.md after task lineage lint correction
+- *(specs)* refresh ARCHITECTURE.md after task lineage lint correction
+- *(specs)* refresh .manifest.json after task lineage lint correction
+- *(specs)* refresh VALIDATION.md for task commitment lineage
+- *(specs)* refresh SEMANTICS.md for task commitment lineage
+- *(specs)* refresh SECURITY.md for task commitment lineage
+- *(specs)* refresh README.md for task commitment lineage
+- *(specs)* refresh OPERATIONS.md for task commitment lineage
+- *(specs)* refresh INTERFACES.md for task commitment lineage
+- *(specs)* refresh INTENT.md for task commitment lineage
+- *(specs)* refresh ARCHITECTURE.md for task commitment lineage
+- *(specs)* refresh .manifest.json for task commitment lineage
+- *(specs)* record rollback and replay regression evidence
+- *(specs)* preserve federation authority during lineage recovery
+- *(specs)* record creation acknowledgement and recovery interfaces
+- *(specs)* describe the atomic task commitment transaction
+- *(specs)* define continuity for task creation provenance
+- *(todo)* document supported task lineage recovery
+- *(todo)* cover atomic commitment failure and legacy recovery
+- Review task-ID specs against the new accepted base
+- Merge accepted provider diagnostics into the task-ID fix
+- Record managed branch task binding verification
+- Attest .manifest.json for managed branch task binding
+- Attest VALIDATION.md for managed branch task binding
+- Attest SEMANTICS.md for managed branch task binding
+- Attest SECURITY.md for managed branch task binding
+- Attest README.md for managed branch task binding
+- Attest OPERATIONS.md for managed branch task binding
+- Attest INTERFACES.md for managed branch task binding
+- Attest INTENT.md for managed branch task binding
+- Attest ARCHITECTURE.md for managed branch task binding
+- Specify task binding for descriptive branch names
+- Describe generated task subject parsing
+- Record the intent for descriptive managed branch topics
+- Exercise canonical and legacy managed branch task IDs
+- Keep descriptive topic words out of generated task binding
+- Record provider diagnostic spec review
+- Reconcile the accepted shard and historical completion fixes
+- Refresh .manifest.json after the historical test assertion repair
+- Refresh VALIDATION.md after the historical test assertion repair
+- Refresh SEMANTICS.md after the historical test assertion repair
+- Refresh README.md after the historical test assertion repair
+- Refresh OPERATIONS.md after the historical test assertion repair
+- Refresh SECURITY.md after the historical test assertion repair
+- Refresh INTERFACES.md after the historical test assertion repair
+- Refresh ARCHITECTURE.md after the historical test assertion repair
+- Refresh INTENT.md after the historical test assertion repair
+- Match the historical grant error directly in the regression
+- Refresh the manifest for combined proof and completion fixes
+- Refresh VALIDATION for combined proof and completion fixes
+- Refresh SEMANTICS for combined proof and completion fixes
+- Refresh README for combined proof and completion fixes
+- Refresh OPERATIONS for combined proof and completion fixes
+- Refresh SECURITY for combined proof and completion fixes
+- Refresh INTERFACES for combined proof and completion fixes
+- Refresh ARCHITECTURE for combined proof and completion fixes
+- Refresh INTENT for combined proof and completion fixes
+- Cover recorded custody and denied historical task grants
+- Route exact commit completion through historical grant checks
+- Enforce the current grant on verified historical completion
+- Evaluate historical completion against recorded task custody
+- Refresh the selective GitHub proof spec manifest
+- Refresh VALIDATION for selective GitHub proof
+- Refresh SEMANTICS for selective GitHub proof
+- Refresh SECURITY for selective GitHub proof
+- Refresh README for selective GitHub proof
+- Refresh OPERATIONS for selective GitHub proof
+- Refresh INTERFACES for selective GitHub proof
+- Refresh ARCHITECTURE for selective GitHub proof
+- Refresh INTENT for selective GitHub proof
+- Use the reviewed GitHub matrix size for selective custody
+- Refresh manifest after integrating accepted claim guidance
+- Refresh VALIDATION after integrating accepted claim guidance
+- Refresh SEMANTICS after integrating accepted claim guidance
+- Refresh SECURITY after integrating accepted claim guidance
+- Refresh README after integrating accepted claim guidance
+- Refresh OPERATIONS after integrating accepted claim guidance
+- Refresh INTERFACES after integrating accepted claim guidance
+- Refresh INTENT after integrating accepted claim guidance
+- Refresh ARCHITECTURE after integrating accepted claim guidance
+- Integrate accepted local claim guidance
+- Refresh manifest after the validation guard repair
+- Refresh VALIDATION after the validation guard repair
+- Refresh SEMANTICS after the validation guard repair
+- Refresh SECURITY after the validation guard repair
+- Refresh README after the validation guard repair
+- Refresh OPERATIONS after the validation guard repair
+- Refresh INTERFACES after the validation guard repair
+- Refresh INTENT after the validation guard repair
+- Refresh ARCHITECTURE after the validation guard repair
+- Keep the validation wiring guard independent of comments
+- Refresh the manifest after the inventory review
+- Refresh the manifest after the inventory review
+- Reconcile the proof inventory for v0.171.2
+- Reconcile the proof inventory for v0.171.2
+- Refresh manifest for accepted v0.171.2
+- Refresh manifest for accepted v0.171.2
+- Refresh dockerfile for accepted v0.171.2
+- Refresh dockerfile for accepted v0.171.2
+- Refresh VALIDATION for accepted v0.171.2
+- Refresh VALIDATION for accepted v0.171.2
+- Refresh SEMANTICS for accepted v0.171.2
+- Refresh SEMANTICS for accepted v0.171.2
+- Refresh SECURITY for accepted v0.171.2
+- Refresh SECURITY for accepted v0.171.2
+- Refresh README for accepted v0.171.2
+- Refresh README for accepted v0.171.2
+- Refresh OPERATIONS for accepted v0.171.2
+- Refresh OPERATIONS for accepted v0.171.2
+- Refresh INTERFACES for accepted v0.171.2
+- Refresh INTERFACES for accepted v0.171.2
+- Refresh INTENT for accepted v0.171.2
+- Refresh INTENT for accepted v0.171.2
+- Refresh ARCHITECTURE for accepted v0.171.2
+- Refresh ARCHITECTURE for accepted v0.171.2
+- Merge accepted v0.171.2 release metadata
+- Merge accepted v0.171.2 release metadata
+- Record exact-content publication spec reviews
+- Record exact-content publication spec reviews
+- Refresh the living-spec manifest
+- Refresh VALIDATION spec attestation
+- Refresh SEMANTICS spec attestation
+- Refresh SECURITY spec attestation
+- Refresh README spec attestation
+- Refresh OPERATIONS spec attestation
+- Refresh INTENT spec attestation
+- Refresh ARCHITECTURE spec attestation
+- Document the remote validation provider label
+- Run the label regression through ordinary readiness admission
+- Test remote provider labels before execution
+- Report the configured remote validation provider
+- Refresh the living-spec manifest
+- Refresh VALIDATION spec attestation
+- Refresh SEMANTICS spec attestation
+- Refresh SECURITY spec attestation
+- Refresh README spec attestation
+- Refresh OPERATIONS spec attestation
+- Refresh INTENT spec attestation
+- Refresh ARCHITECTURE spec attestation
+- Document exclusive claim recovery guidance
+- Check recovery guidance under concurrent claims
+- Guide denied exclusive TODO claimants
+
 ## [0.171.2](https://github.com/DecapodLabs/decapod/compare/v0.171.1...v0.171.2) - 2026-12-01
 
 ### Fixed

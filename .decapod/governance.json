@@ -1195,6 +1195,11 @@
       "id": "issue-2051-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:a0c1a4e35ce4ece60ed885d63160423a01b86efe92d2d01e6f92692451e99648"
+    },
+    {
+      "id": "2092-v01713-accepted-merge",
+      "summary": "Reconcile typed advisory-context expiry with accepted v0.171.3",
+      "input_digest": "sha256:445caf7d034a2a48bf6116cd1a6f4debb54a936615d0b5c192d9e5a47c37f972"
     }
   ],
   "intents": {
