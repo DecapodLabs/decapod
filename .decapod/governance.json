@@ -1095,6 +1095,11 @@
       "id": "2110-local-contention-08",
       "summary": "Document recovery for a blocked custody read",
       "input_digest": "sha256:6f7458c32a3532dc6c1866e658d6f8844fa217a1763d4adc196727b3e9d4994c"
+    },
+    {
+      "id": "2110-local-contention-09",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:b0c69affa2ee1f9d50dd4a82df23f21e3eebe816c5b309d197fd1fb0d75cb8c9"
     }
   ],
   "intents": {
