@@ -1085,6 +1085,11 @@
       "id": "nested-checkout-author-5",
       "summary": "Document CLI and RPC behavior from child directories",
       "input_digest": "sha256:5eeed63755a6c1b7ab3172ccaf9c8dc5ec4ecdba718a482f2e4cf75d8cfc55fa"
+    },
+    {
+      "id": "nested-checkout-author-6",
+      "summary": "Refresh operational proof projection",
+      "input_digest": "sha256:94d85aa18a085a416e0df331e831d75eb0e8e37a1575cff9daf2969a1485b513"
     }
   ],
   "intents": {
