@@ -1171,6 +1171,11 @@
       "id": "2107-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:185f344d7536239844cca39faf529e64cdcd0b81c1a884ba13d17449d1372250"
+    },
+    {
+      "id": "2107-accepted-2117-merge",
+      "summary": "Integrate current signed v0.171.6 master into the strict source review fix",
+      "input_digest": "sha256:d360d0e3227e101d3f9fdbee841db4284a9a7919f7da33c85af89b908ba49a93"
     }
   ],
   "intents": {
