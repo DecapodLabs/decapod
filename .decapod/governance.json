@@ -1112,6 +1112,11 @@
       "id": "2080-replacement-review-11",
       "summary": "Refresh the SEMANTICS.md projection",
       "input_digest": "sha256:9ee9742fbfee466dd0c2ee9e93e701dadea38c4372d85df769b3a2ba4552001f"
+    },
+    {
+      "id": "2080-replacement-review-12",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:bd2d9c20ec393baa73ba45fb751dcc0dc57dbf28e86c113aaf4613b8e0ba2984"
     }
   ],
   "intents": {
