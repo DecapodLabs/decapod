@@ -1095,6 +1095,11 @@
       "id": "typed-resource-claim-author-7",
       "summary": "Refresh managed intent attestation",
       "input_digest": "sha256:f11612e252b47a3348501aafc9c8d681e47b52b5cb510fb03bc0a2726d6841c2"
+    },
+    {
+      "id": "typed-resource-claim-author-8",
+      "summary": "Refresh managed operations attestation",
+      "input_digest": "sha256:fb040b85e867cb9cde7900480625f1790576d75829fa0ef1a3aa6adac9955b11"
     }
   ],
   "intents": {
