@@ -1091,6 +1091,11 @@
       "id": "875-grok-mcp-07",
       "summary": "Describe Grok project configuration custody",
       "input_digest": "sha256:f58757cc34a1be357983b38b5e8e85abd91bbda86cfd73b6ae1196f93bf15cb2"
+    },
+    {
+      "id": "875-grok-mcp-08",
+      "summary": "Define native Grok project MCP commands",
+      "input_digest": "sha256:fe266de2a0777358e086e98690dca1cf6c581a73dcd0d5aea1278c191e6f9247"
     }
   ],
   "intents": {

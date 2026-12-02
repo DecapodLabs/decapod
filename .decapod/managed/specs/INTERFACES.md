@@ -1,3 +1,11 @@
+## Native Grok project configuration
+
+`integration harness generate|install|remove --harness grok-build --native-mcp`
+targets `mcp_servers.decapod` in the active Git project's `.grok/config.toml`. Generation prints TOML.
+Install and remove return the affected path, whether it changed, whether the
+entry is installed, and any project-private backup path. Authored collisions,
+malformed configs, and invalid executable paths fail before replacement.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2887,7 +2895,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `5ffc1a065acf22e8f3416c1fe76d0dfa171e4f9424faff6ee1a840601c5db125`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
