@@ -1228,6 +1228,11 @@
       "id": "2078-v01713-material-03",
       "summary": "Refresh the managed Dockerfile for v0.171.3",
       "input_digest": "sha256:32e36637dc2d34bcf2cf74d01e7ba8e272bccb681dd890350838c75204947144"
+    },
+    {
+      "id": "2078-v01713-material-04",
+      "summary": "Refresh the architecture contract snapshot",
+      "input_digest": "sha256:7ca09edd817be8bb063dba4f83279c5fb7bbf6a6969511f8b39fe9a17753a49c"
     }
   ],
   "intents": {
