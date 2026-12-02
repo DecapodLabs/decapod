@@ -1193,6 +1193,11 @@
       "id": "2076-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for GitHub artifact recovery",
       "input_digest": "sha256:cbf28d72de67324c80fc55c5a550767b18e145cc594b345b49029c15c803d32c"
+    },
+    {
+      "id": "2076-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:cd383a589a65c2108e5193c3e91cd448fff8f5e9653cf2769580959dda9c68a9"
     }
   ],
   "intents": {
