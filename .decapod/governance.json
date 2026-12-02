@@ -1080,6 +1080,11 @@
       "id": "2110-journal-restat-05",
       "summary": "Document retry after a repeatedly changing journal",
       "input_digest": "sha256:dfad106a8a1bc0903cd53edde06b32a5084e5e3b33cd68558dab3e4832225a18"
+    },
+    {
+      "id": "2110-journal-restat-06",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:2a22754062aa1fa829672290d1649d90d43524ee91243348a058ef6c280e5a03"
     }
   ],
   "intents": {
