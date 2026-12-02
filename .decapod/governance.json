@@ -1141,6 +1141,11 @@
       "id": "issue-2128-material-17",
       "summary": "Refresh VALIDATION.md for scoped recovery diagnostics",
       "input_digest": "sha256:b8e28d1e49536980e6785c2b3de56ce77cdd9f055cd001bae001444978a915cd"
+    },
+    {
+      "id": "issue-2128-material-18",
+      "summary": "Refresh .manifest.json for scoped recovery diagnostics",
+      "input_digest": "sha256:bcfd230e2ca1b70f4a36093d7db66e3b15a098fb095db6dba852e4470e8caa63"
     }
   ],
   "intents": {
