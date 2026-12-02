@@ -1176,6 +1176,11 @@
       "id": "2107-accepted-2117-merge",
       "summary": "Integrate current signed v0.171.6 master into the strict source review fix",
       "input_digest": "sha256:d360d0e3227e101d3f9fdbee841db4284a9a7919f7da33c85af89b908ba49a93"
+    },
+    {
+      "id": "2107-v01716-reviewed-source-inventory",
+      "summary": "Review exact v0.171.6 source proof inputs",
+      "input_digest": "sha256:7b826146ca33b9ae856c5310fc8156b990e8a872d435be754c883fd2e427343d"
     }
   ],
   "intents": {
