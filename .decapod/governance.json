@@ -1343,6 +1343,11 @@
       "id": "2105-accepted-2107-projection-09",
       "summary": "Refresh .manifest.json after strict workbranch review",
       "input_digest": "sha256:856aae19f3f992b5f2e6c7d06638afca9218413bb055c8da82e16d1da50fa318"
+    },
+    {
+      "id": "2105-accepted-2120-merge",
+      "summary": "Integrate the accepted v0.171.7 release metadata",
+      "input_digest": "sha256:4c3e3455052d1961c98da2360aaf4a16ddb52f4c9071e9a0abade08c239367f9"
     }
   ],
   "intents": {
