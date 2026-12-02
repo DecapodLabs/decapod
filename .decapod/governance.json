@@ -1300,6 +1300,11 @@
       "id": "nested-custody-release-target-5",
       "summary": "Refresh release-bound custody proof in SECURITY.md",
       "input_digest": "sha256:9415469abcab95fa80b67a5d6278d96d4dea01f4020cb23b9023b5ade215f335"
+    },
+    {
+      "id": "nested-custody-release-target-6",
+      "summary": "Refresh release-bound custody proof in SEMANTICS.md",
+      "input_digest": "sha256:5776f83c098123dfe4e7f79d10cc89ea01df9c5ee79827d01fd113aac4da9c4d"
     }
   ],
   "intents": {
