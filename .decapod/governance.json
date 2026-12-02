@@ -1065,6 +1065,11 @@
       "id": "2108-preview-02",
       "summary": "Prove projection and authored conflict diagnostics",
       "input_digest": "sha256:52ee87e8351cd4f2938a76c59e3ee0f56cbd81d34f97fc1f338d3396113c8607"
+    },
+    {
+      "id": "2108-preview-03",
+      "summary": "Capture intent for managed conflict diagnostics",
+      "input_digest": "sha256:d43611bd396fddcda73ad5f3088478655107f0652ce5000ddd1f14f0c351ddc5"
     }
   ],
   "intents": {
