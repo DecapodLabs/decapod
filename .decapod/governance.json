@@ -1061,6 +1061,11 @@
       "id": "2067-cloud-resource-01",
       "summary": "Define typed Cloud resource refusal diagnostics",
       "input_digest": "sha256:327dafae6b83eac3ca2aca31b57bde1218e55972ebfc78a8840e112616e0bcf0"
+    },
+    {
+      "id": "2067-cloud-resource-02",
+      "summary": "Require a typed managed resource preflight receipt",
+      "input_digest": "sha256:4363c4639ff1a1f323dd71549632579e2b7ccb7193aabeea370c3cfb2c730f17"
     }
   ],
   "intents": {
