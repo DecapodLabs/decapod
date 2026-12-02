@@ -1131,6 +1131,11 @@
       "id": "2111-accepted-2105-projection-04",
       "summary": "Refresh OPERATIONS.md for v0.171.7",
       "input_digest": "sha256:db8b9fa0958001d6070016bb3133ba3d67769c6d61d0309b25970758cf1ca7ca"
+    },
+    {
+      "id": "2111-accepted-2105-projection-05",
+      "summary": "Refresh README.md for v0.171.7",
+      "input_digest": "sha256:fc9409b5bb4c842ac4a303cc56afdd66f431fadd7d50030d813ea7c5ab68feb9"
     }
   ],
   "intents": {
