@@ -1278,6 +1278,11 @@
       "id": "2078-accepted-2098-material-01",
       "summary": "Refresh .manifest.json for accepted Local knowledge custody",
       "input_digest": "sha256:1f52bb3d7eb3587003b23149c904126947d232a03e1d1920bf09db190c13c4cc"
+    },
+    {
+      "id": "2078-accepted-2098-material-02",
+      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
+      "input_digest": "sha256:6ec14d7ddec7599d191b3fccc8ee3a9caa0d77c47743fc90efdc25821f0cb607"
     }
   ],
   "intents": {
