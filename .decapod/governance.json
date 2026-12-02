@@ -1157,6 +1157,11 @@
       "id": "2114-controller-accepted-2107-projection-06",
       "summary": "Refresh SECURITY.md after strict workbranch review",
       "input_digest": "sha256:a6ffaeae1065cb807770893445114ede676d883b1e0ac247e26a6421dd9b1f73"
+    },
+    {
+      "id": "2114-controller-accepted-2107-projection-07",
+      "summary": "Refresh SEMANTICS.md after strict workbranch review",
+      "input_digest": "sha256:6be7a530491176a2484e40e35c663ca89ae0c7b05d034fc803d33315f07ddab4"
     }
   ],
   "intents": {
