@@ -1160,6 +1160,11 @@
       "id": "2083-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for Local session cleanup",
       "input_digest": "sha256:d9119032f916e064fc3e64a9969f2ddfdbc7e12c74e7eee6eb45d3f053a27cab"
+    },
+    {
+      "id": "2083-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:c9f18e3bbc2f8e91aeaf597b5f78976fcb6eae81316970a14919897d297af593"
     }
   ],
   "intents": {
