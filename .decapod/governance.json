@@ -1145,6 +1145,14 @@
       "id": "issue-1400-after-01713-merge",
       "summary": "Reconcile GitHub provider timing with accepted v0.171.3 source",
       "input_digest": "sha256:572721a21bfd04e445c454a780e4a2f9952f2970473a8e332fd42b2864514c57"
+    },
+    {
+      "id": "issue-1400-after-01713-inventory",
+      "summary": "Bind the unchanged proof definitions to the reviewed metadata-only release inventory",
+      "input_digest": "sha256:935f02b6c653301e724b0d3daca201bc97cd6900d37954a91b114801ce8f5637",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2062"
+      ]
     }
   ],
   "intents": {
