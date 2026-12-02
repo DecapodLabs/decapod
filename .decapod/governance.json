@@ -1315,6 +1315,11 @@
       "id": "nested-custody-release-target-8",
       "summary": "Refresh release-bound custody proof in .manifest.json",
       "input_digest": "sha256:c0fbb3c9dc9f631fb10c0b7a0b80ef51a10aef5563dec4f8915e8d184321d911"
+    },
+    {
+      "id": "nested-custody-rebind-release-spec-reviews",
+      "summary": "Record current source-bound review of nested checkout custody",
+      "input_digest": "sha256:4a9ea648335363f9e7d569be03b4eac76c95746231841f3aaf62e3ede3228761"
     }
   ],
   "intents": {
@@ -1362,22 +1367,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Keeps the nested checkout custody contract alongside current accepted GitHub artifact recovery.",
-          "reviewed_code_fingerprint": "bed99acb852bd61e6109e80959e6bf2c61a6caf7bba346d2ceceee5c0bc571be",
+          "reason": "Preserves the nested checkout custody boundary on the current release source.",
+          "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
           "spec_material_hash": "85fa5054198c339bdb9684073b5aa455f5c6bf23076c2af56492f36e8bb3f8ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Keeps the nested checkout custody contract alongside current accepted GitHub artifact recovery.",
-          "reviewed_code_fingerprint": "bed99acb852bd61e6109e80959e6bf2c61a6caf7bba346d2ceceee5c0bc571be",
+          "reason": "Preserves the nested checkout custody boundary on the current release source.",
+          "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
           "spec_material_hash": "25ccbe7841d2eccdb5167339a5e1d2c9c7fad07e617fa31fcd25f6a499c396f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keeps the nested checkout custody contract alongside current accepted GitHub artifact recovery.",
-          "reviewed_code_fingerprint": "bed99acb852bd61e6109e80959e6bf2c61a6caf7bba346d2ceceee5c0bc571be",
+          "reason": "Preserves the nested checkout custody boundary on the current release source.",
+          "reviewed_code_fingerprint": "2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437",
           "spec_material_hash": "daa11cf81c44979dd64a59073d25eeb6a83d4db99986fd7c8a73e998d8e2766a"
         }
       ],
@@ -1391,7 +1396,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796233230Z"
+      "updated_at": "1796241777Z"
     },
     "trajectory": {
       "active_boundaries": [
