@@ -1065,6 +1065,11 @@
       "id": "issue-2118-material-02",
       "summary": "Test durable Local completion denial after yield",
       "input_digest": "sha256:03eefd185c75352b8bf1136b3ea0b47ee128b44edb8bb27f82190eedb0b40b6e"
+    },
+    {
+      "id": "issue-2118-material-03",
+      "summary": "Refresh Dockerfile.decapod for Local completion receipts",
+      "input_digest": "sha256:f973dc1242e0663b29617974daa2bd2e8e8c7d313408a20cddbccaa9b6a362de"
     }
   ],
   "intents": {
