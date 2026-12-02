@@ -1181,6 +1181,11 @@
       "id": "2107-v01716-reviewed-source-inventory",
       "summary": "Review exact v0.171.6 source proof inputs",
       "input_digest": "sha256:7b826146ca33b9ae856c5310fc8156b990e8a872d435be754c883fd2e427343d"
+    },
+    {
+      "id": "2107-v01716-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.6",
+      "input_digest": "sha256:b0c03b2147a65e39b629c8e48457506b53c1e6ac3283d48147b7038ae7fbdf8f"
     }
   ],
   "intents": {
@@ -1222,25 +1227,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Previous review carries across exact accepted metadata releases while the independent executor keeps candidate source inventory bound.",
-          "reviewed_code_fingerprint": "6682286e775ad3877a0a644f1658f84fe8bcf546bb7b38c9f577be3c9ac2a228",
-          "spec_material_hash": "3b4e88d0c2d364dddcf0bc15f75b18fca81cffbcd05b1aa800672391ff598e82"
+          "reason": "The release-only proof observation retains the same required-profile architecture and supported source catalog.",
+          "reviewed_code_fingerprint": "1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942",
+          "spec_material_hash": "a5b2561f2f4cf9f85f290d0f97d26da9638f7bad20c93ae300b4bdd97667bdb2"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same regression witnesses both the accepted release case and the candidate source drift refusals.",
-          "reviewed_code_fingerprint": "6682286e775ad3877a0a644f1658f84fe8bcf546bb7b38c9f577be3c9ac2a228",
-          "spec_material_hash": "47548ab2c020559696967182ef957aa4e38af6a613f0a81595c8f54eb45b4901"
+          "reason": "The candidate preserves the existing current-base validation entry point and exact evidence responsibilities.",
+          "reviewed_code_fingerprint": "1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942",
+          "spec_material_hash": "4559a46adf8239fd97b1cbcc501f60b1983477759e466fd38c48065fa495cd14"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local CLI and RPC regression leaves the candidate proof controller files intact.",
-          "reviewed_code_fingerprint": "6682286e775ad3877a0a644f1658f84fe8bcf546bb7b38c9f577be3c9ac2a228",
-          "spec_material_hash": "3a4ca68b37a8686abca9b5b8e1b5b1ed4e12485c3caebc3eafa56bce36c25fde"
+          "reason": "Exact material changes still require explicit source review; metadata-only carryover preserves the previous trust boundaries.",
+          "reviewed_code_fingerprint": "1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942",
+          "spec_material_hash": "3fccf11205e240ddbe4b1d45dd342aefe5b45f50af280a7e122c9ff1c31b8c9a"
         }
       ],
       "state": "APPROVED",
@@ -1251,16 +1256,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796191063Z"
+      "updated_at": "1796219186Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ae98141c79e455348272af6d53262b5741ef4c086f59052ccff526d61da238ce",
+      "artifact_hash": "sha256:d16a5bd3ab27ad41fd367ee3496dd8604276a14a20e5977d4ea1667f2f43b829",
       "checks": [
         {
           "name": "accepted_release_review_carryover",
+          "status": "passed"
+        },
+        {
+          "name": "authored_source_preserved",
           "status": "passed"
         }
       ],
@@ -1292,10 +1301,17 @@
             "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8TDE51F0ABWVEKRN79EHJPP",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8TDE4TVE8KVQ7H5M6JM729J",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8TDE51F0ABWVEKRN79EHJPP": {
@@ -1335,6 +1351,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated signed v0.171.6 master, reviewed all 114 exact proof source entries, and refreshed release projections with the exact accepted v0.171.6 controller. The generated Dockerfile is byte-identical to the native projection from the same accepted Dockerfile and release. The original carryover code and tests are byte-identical."
+                ],
+                "proof_refs": [
+                  "authored_source_preserved"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1346,6 +1377,7 @@
       "destination": "pull request",
       "evidence": [
         "Continued the original reviewed implementation in 6022ad7c1 with authored spec material from d64255031. The current accepted release merge 6cba2347d changes only three regular release files against its first parent. Both focused tests passed, including the real first-parent merge topology and the failed source-drift controls.",
+        "Integrated signed v0.171.6 master, reviewed all 114 exact proof source entries, and refreshed release projections with the exact accepted v0.171.6 controller. The generated Dockerfile is byte-identical to the native projection from the same accepted Dockerfile and release. The original carryover code and tests are byte-identical.",
         "Integrated the accepted Local knowledge custody regression. Verified exact proof controller and unit test bytes from the branch that passed both release review tests."
       ],
       "inspected_files": [],
