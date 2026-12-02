@@ -1310,6 +1310,11 @@
       "id": "2092-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the Local advisory context temporal spec projections",
       "input_digest": "sha256:57ffd62157260ea4876298a35df052931155b4db456bff9b97098c7a54b801be"
+    },
+    {
+      "id": "2092-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:191233604e673f20c51e97f261f10c62f3099c21d38c5a17b24b822326cdb663"
     }
   ],
   "intents": {
@@ -1518,23 +1523,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "995590eb0f45ed7bd5fc1ee0f69d9a10fc0cb6e74096100185daf2a93db2d857",
-          "spec_material_hash": "e73b7e43cce2836fad0afe795ef51214c3c5d3bf45fbc71ec2795a9dcd3803f2"
+          "reason": "Local advisory context incorporates relevant typed decision boundaries when computing cache expiration.",
+          "reviewed_code_fingerprint": "a97665d35b9fb0bb991db682a676481e9d0428305e54cdf5cffc40f511c2c71b",
+          "spec_material_hash": "6c042156d98fdc030d1eaf98ae43e0642793bb7138a3c798c4bc2426778a6161"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "995590eb0f45ed7bd5fc1ee0f69d9a10fc0cb6e74096100185daf2a93db2d857",
-          "spec_material_hash": "75e9e28df9de383f3956df682a37a0f78acc6c207fd0d945ae9a4ee4ede1c817"
+          "reason": "The advisory packet expires at the earliest applicable record expiry or in-scope effective decision boundary.",
+          "reviewed_code_fingerprint": "a97665d35b9fb0bb991db682a676481e9d0428305e54cdf5cffc40f511c2c71b",
+          "spec_material_hash": "48c32b6c4b9a8b17323a4af94be4bd5e905396d445b488fceaf8ca8cc5af1594"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "995590eb0f45ed7bd5fc1ee0f69d9a10fc0cb6e74096100185daf2a93db2d857",
-          "spec_material_hash": "b622ae2c4bf1c529a6ce5d620c35deac3d15685b6b37fef7281dd34a9f2a1d36"
+          "reason": "Temporal expiry preserves the existing advisory authority classification and scoped decision matching.",
+          "reviewed_code_fingerprint": "a97665d35b9fb0bb991db682a676481e9d0428305e54cdf5cffc40f511c2c71b",
+          "spec_material_hash": "beea4f138d5414f7cf0235cceea45f71107731e1a7c16243d0bd8099e4622dc9"
         }
       ],
       "state": "APPROVED",
@@ -1545,7 +1550,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796191374Z"
+      "updated_at": "1796230812Z"
     },
     "trajectory": {
       "active_boundaries": [
