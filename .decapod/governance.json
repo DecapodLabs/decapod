@@ -1079,6 +1079,11 @@
       "id": "chk-2031-1964-p2-provenance-replay-oci",
       "summary": "Harden #2031/#1964 with independent provenance qualification, durable daemonless replay in decapod.db::request_dedupe, independent kernel workspace/Git readback, real host-wrapper and rootless OCI before-effect isolation tests, #2032/#2130 assurance matrix updates, and RULE-FOUR-QUESTION-EPOCH-015 + RULE-ADMISSION-PROVENANCE-016 mutation guards.",
       "input_digest": "sha256:6f29646478618e743898de57fa33d7db4e2ddb679ca4614884fa195e801f28d3"
+    },
+    {
+      "id": "chk-2031-1964-p2-dockerfile-pin",
+      "summary": "Refresh managed Dockerfile.decapod pin to v0.171.9 matching release-plz base 277fd5694.",
+      "input_digest": "sha256:29071fdccfcd378e79cded4b3be63dcc88a5171609a0fc587e80285f2e48fbea"
     }
   ],
   "intents": {
