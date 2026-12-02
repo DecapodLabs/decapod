@@ -1081,6 +1081,11 @@
       "id": "2111-metadata-retry-05",
       "summary": "Refresh the OPERATIONS.md projection",
       "input_digest": "sha256:00b17d96ea91f4e3a7000160041c836b35ee8eaa23ab513d7ebb6164c1f8ee56"
+    },
+    {
+      "id": "2111-metadata-retry-06",
+      "summary": "Refresh the README.md projection",
+      "input_digest": "sha256:9c371d7f3358df309d7579b8f9fdd2256e35f6e8a1a71998a30d590013dd8362"
     }
   ],
   "intents": {
