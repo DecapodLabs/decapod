@@ -1281,6 +1281,11 @@
       "id": "2112-v01714-projection-06",
       "summary": "Refresh README.md for v0.171.4",
       "input_digest": "sha256:a41faafcde64c101e83b53062987af369a6d660eab31053a612e1865b8fb6c28"
+    },
+    {
+      "id": "2112-v01714-projection-07",
+      "summary": "Refresh SECURITY.md for v0.171.4",
+      "input_digest": "sha256:e3c28f2ae2af39a67a576ec40854f69a18cfe6ab5c471c4581ace4822b990488"
     }
   ],
   "intents": {
