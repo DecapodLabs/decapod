@@ -1146,6 +1146,11 @@
       "id": "2098-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for the Local knowledge witness",
       "input_digest": "sha256:11951bfaf8e8165513f652a3531195d8f562625366e7d01ef84ec28549955846"
+    },
+    {
+      "id": "2098-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:de754a48e89285b431e556b72df2e7282cf3c5e1ecb81cdcc5b2102793384d28"
     }
   ],
   "intents": {
