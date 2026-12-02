@@ -1140,6 +1140,11 @@
       "id": "issue-1400-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:c57d5df17d115ba13c0a37bf2f874b5362f9f817a3fd6adf12eda30af5d85efe"
+    },
+    {
+      "id": "issue-1400-after-01713-merge",
+      "summary": "Reconcile GitHub provider timing with accepted v0.171.3 source",
+      "input_digest": "sha256:572721a21bfd04e445c454a780e4a2f9952f2970473a8e332fd42b2864514c57"
     }
   ],
   "intents": {
