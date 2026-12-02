@@ -1100,6 +1100,11 @@
       "id": "typed-resource-claim-author-8",
       "summary": "Refresh managed operations attestation",
       "input_digest": "sha256:fb040b85e867cb9cde7900480625f1790576d75829fa0ef1a3aa6adac9955b11"
+    },
+    {
+      "id": "typed-resource-claim-author-9",
+      "summary": "Refresh managed contract map attestation",
+      "input_digest": "sha256:54b78596cc1da09c3312b8105388dc7ff1a8748cb7f2da403bcd9923dbdb2dd9"
     }
   ],
   "intents": {
