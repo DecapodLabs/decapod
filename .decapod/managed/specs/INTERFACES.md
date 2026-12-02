@@ -2950,7 +2950,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `3e62cd20fabd398bca0e14722d2172a04657ea15d23947c69fc4cb25ed1a3af4`
+- Repository signal fingerprint: `c1d3019987977dfcfe9db5ee0188a31850ec501647f4429b9e9a804ea416be8a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -2963,6 +2963,14 @@ The managed human session supplies the verified identity to the contributor acce
 `known_unknowns` and in text output when the approved original is corroborated
 by the matching unamended instruction lineage. A request to change the goal
 uses the existing governed intent reconciliation flow.
+
+## GitHub artifact read diagnostics (#2076)
+
+GitHub CLI authentication-required and cancellation responses retain
+distinct error kinds. An unclassified CLI failure reports its exit code.
+After a remaining transport failure, validation identifies the current
+handoff for `--snapshot-resume` with independently verified raw provider
+archives supplied through `--provider-artifacts`.
 
 ## Descriptive managed branch topics (#2075)
 
