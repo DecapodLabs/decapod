@@ -21,6 +21,7 @@ REMOTE_NAME="${DOCS_AUTOSYNC_REMOTE:-origin}"
 REPORT_PATH="${DOCS_AUTOSYNC_REPORT_PATH:-${RUNNER_TEMP:-/tmp}/docs-autosync-drift-report.md}"
 DOCS_BUILD_CMD="${DOCS_AUTOSYNC_BUILD_CMD:-}"
 DRY_RUN="${DOCS_AUTOSYNC_DRY_RUN:-false}"
+REPORT_ONLY="${DOCS_AUTOSYNC_REPORT_ONLY:-false}"
 AGENT_ID="${DECAPOD_AGENT_ID:-docs-autosync-bot}"
 SESSION_PASSWORD="${DECAPOD_SESSION_PASSWORD:-docs-autosync-governed-session}"
 
@@ -40,7 +41,7 @@ write_report() {
 - Status: \`${status}\`
 - Reason: ${reason}
 - Target base: \`${TARGET_BASE}\` (\`${base_sha}\`)
-- Sync branch: \`${SYNC_BRANCH}\`
+- Sync branch \`${SYNC_BRANCH}\` at \`${REMOTE_TIP:-absent}\`
 - Candidate head: \`${head_sha}\`
 - Changed docs paths:
 ${changed_docs:-  (none)}
@@ -70,7 +71,7 @@ fi
 # Determine branch ancestry:
 # - No remote branch OR remote branch already merged into accepted BASE_SHA => fresh PR from BASE_SHA.
 # - Open unmerged remote branch with BASE_SHA as ancestor => continue existing open PR branch.
-# - Open remote branch behind/diverged from BASE_SHA => fail closed rather than force-pushing or rewriting history.
+# - A diverged remote branch is preserved and drift is measured from BASE_SHA.
 MODE="fresh"
 START_POINT="$BASE_SHA"
 if [[ -n "$REMOTE_TIP" ]]; then
@@ -81,12 +82,11 @@ if [[ -n "$REMOTE_TIP" ]]; then
     MODE="continue_open_pr"
     START_POINT="$REMOTE_TIP"
   else
-    write_report "failed_closed" \
-      "Remote branch ${SYNC_BRANCH} (${REMOTE_TIP}) diverged from accepted base ${BASE_SHA}; refusing to force-push or rewrite contributor history." \
-      "$BASE_SHA" "$REMOTE_TIP"
-    echo "::error::docs-autosync: ${SYNC_BRANCH} diverged from ${BASE_SHA}; failing closed without force-push." >&2
-    exit 1
+    MODE="stale_branch"
   fi
+fi
+if [[ "$REPORT_ONLY" == "true" ]]; then
+  START_POINT="$BASE_SHA"
 fi
 
 # Ensure session is active and claim a Decapod todo so all mutations execute
@@ -149,6 +149,44 @@ if [[ -z "$CHANGED_DOCS" ]]; then
     printf 'drift=false\nmode=%s\nbase_sha=%s\n' "$MODE" "$BASE_SHA" >> "$GITHUB_OUTPUT"
   fi
   exit 0
+fi
+
+if [[ "$REPORT_ONLY" == "true" ]]; then
+  PATCH_PATH="${REPORT_PATH%.md}.patch"
+  mkdir -p "$(dirname "$PATCH_PATH")"
+  git add --intent-to-add -- docs/
+  git diff --no-ext-diff --no-textconv --binary "$BASE_SHA" -- docs/ > "$PATCH_PATH"
+
+  OPEN_PR=""
+  if [[ "$MODE" == "continue_open_pr" && -n "${GITHUB_REPOSITORY:-}" ]] &&
+    git diff --no-ext-diff --no-textconv --binary "$BASE_SHA" "$REMOTE_TIP" -- docs/ |
+      cmp -s - "$PATCH_PATH"; then
+    OPEN_PR="$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+      --head "$SYNC_BRANCH" --base "$TARGET_BASE" \
+      --json baseRefOid,headRefOid,isCrossRepository,url |
+      jq -r --arg base "$BASE_SHA" --arg head "$REMOTE_TIP" '
+        map(select(.baseRefOid == $base and .headRefOid == $head and .isCrossRepository == false))
+        | .[0].url // empty
+      ')" || OPEN_PR=""
+  fi
+  if [[ -n "$OPEN_PR" ]]; then
+    write_report "verified_pr" "Open pull request $OPEN_PR covers this exact drift." \
+      "$BASE_SHA" "$REMOTE_TIP" "$CHANGED_DOCS"
+  else
+    write_report "recovery_required" \
+      "Apply the attached docs patch in a new governed workspace from this accepted base. Review the result and run decapod validate before publishing through the ordinary PR path." \
+      "$BASE_SHA" "uncommitted" "$CHANGED_DOCS"
+  fi
+  cat "$REPORT_PATH"
+  exit 0
+fi
+
+if [[ "$MODE" == "stale_branch" ]]; then
+  write_report "failed_closed" \
+    "The sync branch diverged from the accepted base. Review the detected drift and resume it from a current governed workspace." \
+    "$BASE_SHA" "$REMOTE_TIP" "$CHANGED_DOCS"
+  echo "::error::docs-autosync: shared branch diverged from the accepted base." >&2
+  exit 1
 fi
 
 # Start explicit new-PR identity when creating a new PR or resetting after a merged PR.
