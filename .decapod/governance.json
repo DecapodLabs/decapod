@@ -1246,6 +1246,11 @@
       "id": "2093-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the no-default-feature build spec projections",
       "input_digest": "sha256:d00a499f7810d7d6b4755df8475520c6a9fafb51301c148c920f78c797c8bf67"
+    },
+    {
+      "id": "2093-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:d99bd5611a68300a7abeaba0d453eb6127ecade754d18c3e496f0a6adf40b8e0"
     }
   ],
   "intents": {
@@ -1291,23 +1296,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The minimal build preserves the existing compile-time feature boundary.",
-          "reviewed_code_fingerprint": "3e62cd20fabd398bca0e14722d2172a04657ea15d23947c69fc4cb25ed1a3af4",
-          "spec_material_hash": "2049c1c4adb2dc0dc0891b7c792dfb3b19102a39b1211117b540417dea74d53f"
+          "reason": "The architecture records the compile-time Supabase and Dactyl boundary for both feature profiles.",
+          "reviewed_code_fingerprint": "c1d3019987977dfcfe9db5ee0188a31850ec501647f4429b9e9a804ea416be8a",
+          "spec_material_hash": "ee9b1736b631683eb1ef39ea7e8fd2d6f9b6b45d1fa2b850a3c11487dfcf0fd6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same library and binary entry points compile without default features.",
-          "reviewed_code_fingerprint": "3e62cd20fabd398bca0e14722d2172a04657ea15d23947c69fc4cb25ed1a3af4",
-          "spec_material_hash": "8c02bd0dc2c545b9ba6b886b59c4e48a160b697781b8958ac878f36f86847501"
+          "reason": "Both profiles retain the documented library and CLI entry points. The no-default profile uses the existing stored task custody fallback.",
+          "reviewed_code_fingerprint": "c1d3019987977dfcfe9db5ee0188a31850ec501647f4429b9e9a804ea416be8a",
+          "spec_material_hash": "12da7af05a3dde0f3e573bc716beafdb66a186c844c05d5769087ce816a20268"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness changes only a separate integration test and managed records.",
-          "reviewed_code_fingerprint": "3e62cd20fabd398bca0e14722d2172a04657ea15d23947c69fc4cb25ed1a3af4",
-          "spec_material_hash": "103463ee81a5350a75d50137beed2ca7aac07aef7bf0979f6d15dfa9348850d5"
+          "reason": "The default profile contributes the existing Dactyl connector origin. Both profiles preserve the existing egress inventory and claim checks.",
+          "reviewed_code_fingerprint": "c1d3019987977dfcfe9db5ee0188a31850ec501647f4429b9e9a804ea416be8a",
+          "spec_material_hash": "d013abfc7a54fdce5347d234e6bcabcb7964e5188a09742d6727a8d0c6920260"
         }
       ],
       "state": "APPROVED",
@@ -1318,7 +1323,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796190363Z"
+      "updated_at": "1796228622Z"
     },
     "trajectory": {
       "active_boundaries": [
