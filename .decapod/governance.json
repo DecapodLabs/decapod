@@ -1246,6 +1246,11 @@
       "id": "2112-accepted-release-01714",
       "summary": "Integrate the accepted v0.171.4 metadata release into the existing MCP negotiation PR",
       "input_digest": "sha256:7f44f22418958da498fa63d36d52144b347061c300cc4d761773b8927a133dd3"
+    },
+    {
+      "id": "2112-v01714-source-inventory",
+      "summary": "Review the accepted v0.171.4 proof source inventory",
+      "input_digest": "sha256:083b277023feecc8015d877e53d75e5e559f733f0449f7fbbd4cdea3d2f7c569"
     }
   ],
   "intents": {
@@ -1489,8 +1494,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:909305fb08a2391622a1d5f8bf2293906168e1696c4c50262f6d596ac278c64c",
+      "artifact_hash": "sha256:51129fab35b37285dfe6680799be37832e362408f92c76e7489bfb8349e507f8",
       "checks": [
+        {
+          "name": "accepted_release_proof_inventory",
+          "status": "passed"
+        },
         {
           "name": "embedded-mcp-doc-alignment",
           "status": "passed"
@@ -1540,10 +1549,17 @@
             "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S53500JJCFZC881A8NZ8FK": {
@@ -1608,6 +1624,27 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/config.toml",
+                  "Compared all 114 inventoried inputs against the accepted v0.171.4 merge and previous master. Only the accepted Cargo.toml and Cargo.lock package version edits changed inventory bytes. Every candidate inventoried file matches the accepted version. The MCP code, docs and tests match the published previous head."
+                ],
+                "proof_refs": [
+                  "accepted_release_proof_inventory"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "docs/agent/mcp.md",
+                  "docs/book/src/concepts/mcp.md",
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "tests/agent_interop_conformance.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1616,17 +1653,21 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Compared all 114 inventoried inputs against the accepted v0.171.4 merge and previous master. Only the accepted Cargo.toml and Cargo.lock package version edits changed inventory bytes. Every candidate inventoried file matches the accepted version. The MCP code, docs and tests match the published previous head.",
         "Integrated the accepted Local knowledge custody regression. Verified unchanged source, stdio test, and documentation bytes for the previously demonstrated version reply and tool discovery.",
         "https://github.com/DecapodLabs/decapod/issues/2074",
         "https://github.com/DecapodLabs/decapod/issues/2074#issuecomment-7317240353",
         "tests/agent_interop_conformance.rs"
       ],
       "inspected_files": [
+        ".decapod/config.toml",
         "docs/book/src/concepts/mcp.md",
         "src/decapod/core/agent_interop/mcp.rs"
       ],
       "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/config.toml"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks",
         "independently-released-controller",
