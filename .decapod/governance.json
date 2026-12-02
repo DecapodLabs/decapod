@@ -1240,6 +1240,11 @@
       "id": "2070-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2070",
       "input_digest": "sha256:43bc1eb1711d6d026b2bf5f28574da6a0a57d0284fced4c6a2d8909f14149577"
+    },
+    {
+      "id": "2070-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:3f0223c43d3b950315787366fc4ce313269c895d7109e13b5862419ee9489367"
     }
   ],
   "intents": {
@@ -1451,23 +1456,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted workspace policy is checked against free space at the proposed managed checkout destination.",
-          "reviewed_code_fingerprint": "a02f35313329fe5719f9b212308b8afe8a34922fcb17bd9b6aedf71f3703cc19",
-          "spec_material_hash": "c43ea32bf1bae8e4033d279087fb1feaa071aa047e71359fb45e70440112ecdd"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "d24c66de37964544e14cd3762ad85829add023121864b9be54d96af4419e1f14",
+          "spec_material_hash": "940f52b49f91d8a9c004830550a9c8d9a74eb03837506942207bce9330b9dfc2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The workspace allocation diagnostic reports the required and measured free space after a refusal.",
-          "reviewed_code_fingerprint": "a02f35313329fe5719f9b212308b8afe8a34922fcb17bd9b6aedf71f3703cc19",
-          "spec_material_hash": "f924eb0396bd8be77767dd8f5fbf3e7a899265001b9452e7c5e6c68a45935139"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "d24c66de37964544e14cd3762ad85829add023121864b9be54d96af4419e1f14",
+          "spec_material_hash": "8ff03822def98a647557160f0675afd01a9b386f0e03cafe3cbd46aaefb9ff97"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The configured floor respects the accepted revision and preserves existing workspace custody and reuse.",
-          "reviewed_code_fingerprint": "a02f35313329fe5719f9b212308b8afe8a34922fcb17bd9b6aedf71f3703cc19",
-          "spec_material_hash": "28d2b0232024028f629d7abd5f30d00270f0e86ce024279b37cf46526e19ab76"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "d24c66de37964544e14cd3762ad85829add023121864b9be54d96af4419e1f14",
+          "spec_material_hash": "aeec1a2c4acd6390d58d258f795624dafe3fbca985e40991e93b0ac1f3cabe90"
         }
       ],
       "state": "APPROVED",
@@ -1478,13 +1483,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796188131Z"
+      "updated_at": "1796192077Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bcc2e445e531a6dc04bb9396e7d0a318f11c3d38ab86e26d7488bf74c990116c",
+      "artifact_hash": "sha256:edc34f020d33c4b9108ad103cdbc0d33bf42ef88b9e305a2a2549a76825f7741",
       "checks": [
         {
           "name": "github_macos_runner_acquisition",
@@ -1526,10 +1531,17 @@
             "intent_id": "intent:change_01M8RSFXPXGPQPXH6VXCX12295",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RSFXYY4MW45XNRXVVN6N7B",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RSFXPXGPQPXH6VXCX12295",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RSFXYY4MW45XNRXVVN6N7B": {
@@ -1598,6 +1610,25 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "docs/agent/config-schema.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "tests/workspace_lifecycle_regression.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1608,6 +1639,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "PR #2070 records the prior workspace allocation controls and all five passing push workflows. Authored source and regression bytes are unchanged and fresh hosted proof is required.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46722692034/job/142917955379",
         "https://github.com/DecapodLabs/decapod/issues/2035"
