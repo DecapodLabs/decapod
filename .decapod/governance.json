@@ -1376,6 +1376,11 @@
       "id": "2077-v01713-accepted-merge",
       "summary": "Reconcile exact PR review diagnostics with accepted v0.171.3",
       "input_digest": "sha256:8e6f7d831334e5ab296da27dc0c6389e0153306f5591c806f6b7de182aeefe44"
+    },
+    {
+      "id": "2077-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for exact PR review diagnostics",
+      "input_digest": "sha256:a7ddd1c4ec9e48bf0ea823041f2446bec45a3d09854a13642787da60d69df78e"
     }
   ],
   "intents": {
@@ -1482,23 +1487,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "9f70f551eea4581fa28023737c58f333090dfa83d255e7e43f274a0f2cb982be",
-          "spec_material_hash": "e5d05ccdc331ff79f55ac90be67eda6cf0bd2a105f2aa2e8d226ffd6aa5e4186"
+          "reason": "The workspace diagnostic uses the existing GitHub readback boundary and binds it to the current candidate and target.",
+          "reviewed_code_fingerprint": "9c9380f67046904a037aefdeb8068101a05e6cf2e943e7d9787a027fb1282d12",
+          "spec_material_hash": "918f0c9bd94c7385b3e8dc353d0c36f2a0a2a51e249516527092495f0b7dce0b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "9f70f551eea4581fa28023737c58f333090dfa83d255e7e43f274a0f2cb982be",
-          "spec_material_hash": "efdf3487fd5614eca647cad7e50c75344a852ffa504b3221aeb0936c0c26ac24"
+          "reason": "The diagnostic reports the independent review dependency after existing exact GitHub checks.",
+          "reviewed_code_fingerprint": "9c9380f67046904a037aefdeb8068101a05e6cf2e943e7d9787a027fb1282d12",
+          "spec_material_hash": "d30609cb05551d0042d67501ebf2a140e1aedf7aaedda1c583c9d739d51f79d0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "9f70f551eea4581fa28023737c58f333090dfa83d255e7e43f274a0f2cb982be",
-          "spec_material_hash": "6b5dfc23e66064329b3f7d9feb5f7a37a71e1d8dbb69e5bd8bf9c9277228d599"
+          "reason": "Matching the repository, PR, source, target and state remains necessary for the advisory observation.",
+          "reviewed_code_fingerprint": "9c9380f67046904a037aefdeb8068101a05e6cf2e943e7d9787a027fb1282d12",
+          "spec_material_hash": "86dde072e81d13bdc21ea1829e3d19658bface339a30ed1bac775cb4410c6601"
         }
       ],
       "state": "APPROVED",
@@ -1509,14 +1514,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796159412Z"
+      "updated_at": "1796187839Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read only, existing approval, direct Git policy, task and proof authorities unchanged"
       ],
-      "artifact_hash": "sha256:cd6b35fdde4f4476aaa7e2fb42c02126671d1a2dd65657acd5e64346a32abcc0",
+      "artifact_hash": "sha256:715c93691e382f60618553861dd3ca08c89152bbc1f484d4ee06e4525568f4b7",
       "checks": [
         {
           "name": "clippy-preflight-first-attempt",
@@ -1551,7 +1556,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1600,10 +1605,17 @@
             "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S1KH6QZMEHEQVQ66X1F02K": {
@@ -1695,6 +1707,20 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "The prior focused fixture and exact live readbacks were recorded on PR #2077. Current authored diagnostic bytes are identical and fresh hosted proof is required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "One exact GitHub PR review observation on existing workspace diagnostics",
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1706,6 +1732,7 @@
         "Live #2082 on current master reports the observed active update restriction independently of pending checks. Mismatched #2062 and offline probes expose unavailable observations. The exact ref update rule is 12701816.",
         "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks.",
         "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout.",
+        "The prior focused fixture and exact live readbacks were recorded on PR #2077. Current authored diagnostic bytes are identical and fresh hosted proof is required.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
       ],
       "inspected_files": [],
