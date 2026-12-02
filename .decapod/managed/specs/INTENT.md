@@ -1658,7 +1658,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7`
+- Repository signal fingerprint: `48aa9f591f2ed87391e34bf0c0000a00d71d54d6da3ce4d9307e385687a591f5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1674,6 +1674,12 @@ surfaced for the existing intent reconciliation flow.
 ## Task scope during an upstream merge
 
 An agent can incorporate the accepted upstream branch during an owned task while the scope check continues to evaluate changes made by the task.
+
+## Recover temporary GitHub artifact reads (#2076)
+
+A transient read failure during source-proof collection can retry the exact
+artifact within the original budget. The workflow attempt and proof remain
+bound to the same candidate.
 
 ## Negotiate an implemented MCP revision (#2074)
 

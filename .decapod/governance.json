@@ -1334,6 +1334,11 @@
       "id": "2104-accepted-2120-projection-10",
       "summary": "Refresh .manifest.json for v0.171.7",
       "input_digest": "sha256:74ceed3fb983952535c8640cb32c143a37f3238e3f8bee2abebedaff4e1cfe23"
+    },
+    {
+      "id": "2104-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the snapshot resume guidance spec projections",
+      "input_digest": "sha256:e39c1f9539b0b00cd80329a9a6e79740d6adc9bcf9b601de25d5b78cad63d41a"
     }
   ],
   "intents": {
