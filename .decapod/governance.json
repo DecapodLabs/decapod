@@ -1205,6 +1205,11 @@
       "id": "2092-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for typed advisory-context expiry",
       "input_digest": "sha256:2b80d55b8a11cce1692c5521434b820f7b9bf34e8e52fa46edf1c1064de64c70"
+    },
+    {
+      "id": "2092-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:b4ba4514bbde690af7c123c1b5670baced62d34b02a30f413db407c1c9b9eaaa"
     }
   ],
   "intents": {
