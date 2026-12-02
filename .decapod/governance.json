@@ -1160,6 +1160,11 @@
       "id": "2086-v01713-accepted-merge",
       "summary": "Reconcile exclusive claim RPC conflicts with accepted v0.171.3",
       "input_digest": "sha256:3722f53369118a0decc90b94557eafcdaff23f688ca6103d29043b4b455f91a5"
+    },
+    {
+      "id": "2086-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for exclusive claim RPC conflicts",
+      "input_digest": "sha256:73fd96cf69b726651fee859bf7f0d36463dc75dbbe68a6440aae0a5c64bf6ea7"
     }
   ],
   "intents": {
@@ -1207,23 +1212,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the existing candidate architecture against the accepted task-branch scope and preserved the material disposition.",
-          "reviewed_code_fingerprint": "22c8035a5d03b3fde941481479f009827e672e3e72f8ebedd64bb4882596eba4",
-          "spec_material_hash": "feecc8b9f9fe59b47ded9fbbac02ac6cc7057d023c722562101328e85ef69b78"
+          "reason": "The authenticated RPC uses the existing exclusive TODO custody transition.",
+          "reviewed_code_fingerprint": "5a2cb76b22dc9488e4b16b1ee1a069fd451e6f96232062d088e512e0c98dc222",
+          "spec_material_hash": "983890b68133a38004a0521559977fc4aa6dc41f1e02e746b10b0229c37bfcc3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the existing candidate interface behavior against the accepted task-branch scope.",
-          "reviewed_code_fingerprint": "22c8035a5d03b3fde941481479f009827e672e3e72f8ebedd64bb4882596eba4",
-          "spec_material_hash": "76da1ede5ccd00ad58d9f1e5e5d04a57425fb5ae824317d3dd6d39cc8e0b01a5"
+          "reason": "The RPC reports TASK_CLAIM_CONFLICT and preserves the existing receiver, scope and recovery guidance.",
+          "reviewed_code_fingerprint": "5a2cb76b22dc9488e4b16b1ee1a069fd451e6f96232062d088e512e0c98dc222",
+          "spec_material_hash": "d8b67afa1b5767b7f67051bafd2df4f4c4ccf205bc66d4297884c66a99bb6302"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The candidate retains the accepted custody and publication authority boundaries.",
-          "reviewed_code_fingerprint": "22c8035a5d03b3fde941481479f009827e672e3e72f8ebedd64bb4882596eba4",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Local caller identity enforcement and incumbent exclusive custody remain required.",
+          "reviewed_code_fingerprint": "5a2cb76b22dc9488e4b16b1ee1a069fd451e6f96232062d088e512e0c98dc222",
+          "spec_material_hash": "d02c41286db253e452fa7eab122db5ed9db745888158453b649c8a0cd5d5a499"
         }
       ],
       "state": "APPROVED",
@@ -1234,13 +1239,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796158480Z"
+      "updated_at": "1796188689Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:689b73d09cc6a9adffe6212d037b3c00df3a90295d364957481647aee9b58b35",
+      "artifact_hash": "sha256:b066ae70413adbce6699cdb53bd86ec098a662404d8c236b132030ea043b668d",
       "checks": [
         {
           "name": "actual-cli-rpc-claim-readback",
@@ -1259,7 +1264,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "verify",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1280,10 +1285,17 @@
             "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SD0K6Z8MZ26TVP5K65CFVB",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SD0K6Z8MZ26TVP5K65CFVB": {
@@ -1316,6 +1328,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "PR #2086 records Local interop conformance and independent CLI readback. Authored source and tests are unchanged after this merge."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/interop_conformance.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1324,6 +1353,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "PR #2086 records Local interop conformance and independent CLI readback. Authored source and tests are unchanged after this merge.",
         "The protected-checkout test used real CLI and RPC without skipping git gates. The separate fixture observed the incumbent conflict, typed recovery, a refused actor override, and exact independent custody readback."
       ],
       "inspected_files": [],
