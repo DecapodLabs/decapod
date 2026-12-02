@@ -1116,6 +1116,11 @@
       "id": "2033-mcp-schema-12",
       "summary": "Refresh the SECURITY.md projection",
       "input_digest": "sha256:658fdf2c0a80b355bdfc0fba68757398f871e22b31af1b1abad6e18997a5a069"
+    },
+    {
+      "id": "2033-mcp-schema-13",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:bd2ae95a5dfe4968d75e9450f1744df32c243aa171ce968d08f40ce8a942a6bf"
     }
   ],
   "intents": {
