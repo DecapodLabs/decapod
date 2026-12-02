@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.4](https://github.com/DecapodLabs/decapod/compare/v0.171.3...v0.171.4) - 2026-12-02
+
+### Other
+
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Refresh the security contract snapshot
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Refresh the validation contract snapshot for v0.171.3
+- Review v0.171.3 proof sources for the Local knowledge witness
+- Reconcile and checkpoint the accepted v0.171.3 release
+- Record the witness specification review against current master
+- Reconcile the Local correction witness with accepted task lineage recovery
+- Refresh the generated .manifest.json acceptance projection
+- Document the measured Local knowledge acceptance cases
+- Record the Local knowledge acceptance spec review
+- Refresh the generated VALIDATION.md projection
+- Refresh the generated SEMANTICS.md projection
+- Refresh the generated SECURITY.md projection
+- Refresh the generated README.md projection
+- Refresh the generated OPERATIONS.md projection
+- Refresh the generated INTERFACES.md projection
+- Refresh the generated INTENT.md projection
+- Refresh the generated ARCHITECTURE.md projection
+- Refresh the generated .manifest.json projection
+- Prove Local knowledge correction custody across worktrees
+
 ## [0.171.3](https://github.com/DecapodLabs/decapod/compare/v0.171.2...v0.171.3) - 2026-12-02
 
 ### Fixed
