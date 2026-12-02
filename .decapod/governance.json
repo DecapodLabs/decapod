@@ -1325,6 +1325,11 @@
       "id": "nested-custody-release-container-pin",
       "summary": "Refresh managed workspace image to the accepted Decapod release",
       "input_digest": "sha256:e15b6d1bbf51bbf4d2bb3cf9a0be8ce8beb77b8ff4009216df5effbee80de9ba"
+    },
+    {
+      "id": "nested-custody-v1718-projection-12",
+      "summary": "Refresh accepted-version projection in .manifest.json",
+      "input_digest": "sha256:84358b67224016bb3ce26f3f8031d27c10d2013549c3ac1698699716b1d10558"
     }
   ],
   "intents": {
