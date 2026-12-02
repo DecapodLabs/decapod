@@ -1180,6 +1180,11 @@
       "id": "2106-v01716-reviewed-source-inventory",
       "summary": "Review exact v0.171.6 source proof inputs",
       "input_digest": "sha256:92f365e75a5c135e2427b6b66e24a71ed17b1ff795afae80a78f3a5928bd2c5f"
+    },
+    {
+      "id": "2106-v01716-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.6",
+      "input_digest": "sha256:729945eeff0bc980e7ce39c48dd72b885b16d94f8ac66edcd76c58312f1034ca"
     }
   ],
   "intents": {
@@ -1224,25 +1229,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "f17633429a0e235420597b7f87dcb6e992262c43f72a0e06b7b3e9fb9030b422",
-          "spec_material_hash": "9e49e7f78b2008adf6833e2e07c05fba2edb7609a6f832305b4141698066a46b"
+          "reason": "The controller continues to match exact reviewed workflow paths and digests. The candidate admits the independently reviewed mdBook workflow alongside the existing controller catalog.",
+          "reviewed_code_fingerprint": "028f0e3b4dae2d8f7f54c082dd2f8ed2d9ce456b416211fd2d3ec3928b4a1371",
+          "spec_material_hash": "c60423a89b0ec82d580b87fea4807eb9c62e926b9546a1ee494c61843cb4f78c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "f17633429a0e235420597b7f87dcb6e992262c43f72a0e06b7b3e9fb9030b422",
-          "spec_material_hash": "efad606b92c170083a0960248c48d873ef8449d867fb2f3bdf16bade92b5beaa"
+          "reason": "The existing admission interface and required check catalog remain the reference for the new exact digest.",
+          "reviewed_code_fingerprint": "028f0e3b4dae2d8f7f54c082dd2f8ed2d9ce456b416211fd2d3ec3928b4a1371",
+          "spec_material_hash": "610b55d32c4dbfe4fb22da5d88bcc80ad98e2ed5410c54b5c3e5bd1ebcb9d59a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "f17633429a0e235420597b7f87dcb6e992262c43f72a0e06b7b3e9fb9030b422",
-          "spec_material_hash": "7ab8d4e563196b9752e4d945632877fcfa5302701797f4f2aed50276489bc1e0"
+          "reason": "The admission remains bound to one workflow path and exact digest; the tests check path rejection.",
+          "reviewed_code_fingerprint": "028f0e3b4dae2d8f7f54c082dd2f8ed2d9ce456b416211fd2d3ec3928b4a1371",
+          "spec_material_hash": "194e3760ca541d3b3de18431bb1836a9a0d2015af219e47d4b67280324accfa2"
         }
       ],
       "state": "APPROVED",
@@ -1253,14 +1258,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796193870Z"
+      "updated_at": "1796219984Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0238f45d39855a5bf66d10cfca65002f5f01ba8f62b294e1b66b06f4ed6408d5",
+      "artifact_hash": "sha256:9d5b66614b1dc6ee2f7221768a9cfa11bec56f11c63909ba8d7d2be2b83693b8",
       "checks": [
+        {
+          "name": "authored_source_preserved",
+          "status": "passed"
+        },
         {
           "name": "exact_docs_workflow_admission",
           "status": "passed"
@@ -1294,10 +1303,17 @@
             "intent_id": "intent:change_01M8TCFHK5QSWVMMECKPKMJCHB",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8TCFHQ7TXJ5H4NG5QPTFF5B",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8TCFHK5QSWVMMECKPKMJCHB",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8TCFHQ7TXJ5H4NG5QPTFF5B": {
@@ -1342,6 +1358,24 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated signed v0.171.6 master, reviewed all 114 exact proof source entries, and refreshed release projections using the signed accepted controller and the verified Dockerfile generated for the same release. The mdBook workflow admission code and its tests are byte-identical."
+                ],
+                "proof_refs": [
+                  "authored_source_preserved"
+                ],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1353,6 +1387,7 @@
       "destination": "pull request",
       "evidence": [
         "Independently hashed all 114 accepted source definitions and the candidate workflow bytes from a056258f7. Two readiness profile tests passed. The admitted docs digest preserves check keys, roles, and kinds, and the same digest is refused under the CI workflow path.",
+        "Integrated signed v0.171.6 master, reviewed all 114 exact proof source entries, and refreshed release projections using the signed accepted controller and the verified Dockerfile generated for the same release. The mdBook workflow admission code and its tests are byte-identical.",
         "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
       ],
       "inspected_files": [],
