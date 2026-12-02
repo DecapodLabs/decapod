@@ -1070,6 +1070,11 @@
       "id": "2108-preview-03",
       "summary": "Capture intent for managed conflict diagnostics",
       "input_digest": "sha256:d43611bd396fddcda73ad5f3088478655107f0652ce5000ddd1f14f0c351ddc5"
+    },
+    {
+      "id": "2108-preview-04",
+      "summary": "Describe immutable merge preflight subjects",
+      "input_digest": "sha256:a187bcf96b4f0b6c5eae68566956a3ed995f6e80b3ea8d1cfa721866afc3f897"
     }
   ],
   "intents": {
