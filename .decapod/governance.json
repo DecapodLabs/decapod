@@ -1241,6 +1241,11 @@
       "id": "2113-accepted-2112-projection-09",
       "summary": "Refresh .manifest.json after accepted MCP negotiation",
       "input_digest": "sha256:96016a1ec0a83d81ba3eaab8205fb2a95361d7199d7caef8d3894d481a51dfc8"
+    },
+    {
+      "id": "2113-accepted-2117-merge",
+      "summary": "Integrate signed v0.171.6 release metadata containing the MCP fix",
+      "input_digest": "sha256:02e4aecf6bad28a937af3d9748062b4d1da7d6eec3b8920024035690e5bb4d57"
     }
   ],
   "intents": {

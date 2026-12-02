@@ -7,6 +7,64 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.6](https://github.com/DecapodLabs/decapod/compare/v0.171.5...v0.171.6) - 2026-12-02
+
+### Other
+
+- Refresh .manifest.json for v0.171.5
+- Refresh VALIDATION.md for v0.171.5
+- Refresh SEMANTICS.md for v0.171.5
+- Refresh SECURITY.md for v0.171.5
+- Refresh README.md for v0.171.5
+- Refresh OPERATIONS.md for v0.171.5
+- Refresh INTERFACES.md for v0.171.5
+- Refresh INTENT.md for v0.171.5
+- Refresh ARCHITECTURE.md for v0.171.5
+- Refresh Dockerfile.decapod for v0.171.5
+- Record the reviewed v0.171.5 proof source inventory
+- Integrate signed v0.171.5 release metadata
+- Refresh .manifest.json after accepted Actions documentation
+- Integrate the accepted GitHub Actions admission documentation
+- Refresh .manifest.json for v0.171.4
+- Refresh VALIDATION.md for v0.171.4
+- Refresh SEMANTICS.md for v0.171.4
+- Refresh SECURITY.md for v0.171.4
+- Refresh README.md for v0.171.4
+- Refresh OPERATIONS.md for v0.171.4
+- Refresh INTERFACES.md for v0.171.4
+- Refresh INTENT.md for v0.171.4
+- Refresh ARCHITECTURE.md for v0.171.4
+- Refresh Dockerfile.decapod for v0.171.4
+- Review the accepted v0.171.4 proof source inventory
+- Integrate the accepted v0.171.4 release metadata
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile MCP version negotiation with accepted Local knowledge custody
+- Record MCP version negotiation verification
+- Attest .manifest.json for MCP version negotiation
+- Attest VALIDATION.md for MCP version negotiation
+- Attest SEMANTICS.md for MCP version negotiation
+- Attest SECURITY.md for MCP version negotiation
+- Attest README.md for MCP version negotiation
+- Attest OPERATIONS.md for MCP version negotiation
+- Attest INTERFACES.md for MCP version negotiation
+- Attest INTENT.md for MCP version negotiation
+- Attest ARCHITECTURE.md for MCP version negotiation
+- Specify the supported MCP version response
+- Describe MCP initialization version selection
+- Record the MCP version negotiation intent
+- Record the Grok Build version negotiation result
+- Document MCP initialization version selection
+- Verify MCP version selection through stdio and admission
+- Choose a supported MCP version for initialization
+
 ## [0.171.5](https://github.com/DecapodLabs/decapod/compare/v0.171.4...v0.171.5) - 2026-12-02
 
 ### Other
