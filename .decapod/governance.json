@@ -1065,6 +1065,11 @@
       "id": "typed-resource-claim-author-1",
       "summary": "Prove known resource contention through the ordinary CLI",
       "input_digest": "sha256:ba5e5328f8669f5dfc48031ad454c7a3fe7fab03ab338d71a7f68f62b74a5ba8"
+    },
+    {
+      "id": "typed-resource-claim-author-2",
+      "summary": "Describe managed resource claim diagnostics",
+      "input_digest": "sha256:84a58d4aea4744c3665a24ab87cc78dbaf69629d880fc43523791fb8667e43cd"
     }
   ],
   "intents": {
