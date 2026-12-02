@@ -1086,6 +1086,11 @@
       "id": "2067-cloud-resource-06",
       "summary": "Exercise explicit booleans and malformed resource receipts",
       "input_digest": "sha256:b71831ebc48968b7790277c7822dbe3f0b058be504d7210412db80afe505fc3b"
+    },
+    {
+      "id": "2067-cloud-resource-07",
+      "summary": "Exercise definitive claim refusal and unknown effects",
+      "input_digest": "sha256:94d7200710f63d6697054eed3d59c14675657af7dc5a030af1d3eab412b8591a"
     }
   ],
   "intents": {
