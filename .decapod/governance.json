@@ -1095,6 +1095,11 @@
       "id": "2079-controller-material-09",
       "summary": "Refresh the operations contract snapshot",
       "input_digest": "sha256:c4abadbb1a745a0225fd8febe53278e798ca806dce420243384a37d3fe36bd2f"
+    },
+    {
+      "id": "2079-controller-material-10",
+      "summary": "Refresh the specification overview snapshot",
+      "input_digest": "sha256:3a3e20d09ddf3b206ae4926725dfe3195c3ea91e6e6df07dcd3c3f3a0faaa707"
     }
   ],
   "intents": {
