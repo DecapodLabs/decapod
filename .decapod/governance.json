@@ -1345,6 +1345,11 @@
       "id": "2106-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the mdBook workflow admission spec projections",
       "input_digest": "sha256:27ebfe8c38297c4e7d2e2d0395841b60a29e00deee31570cdaca20ae37865fd7"
+    },
+    {
+      "id": "2106-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:8aaf00b70444ccf55b45db01196b731086c358db6c168fd7b2fb53893fe5b82b"
     }
   ],
   "intents": {
@@ -1389,25 +1394,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The controller continues to match exact reviewed workflow paths and digests. The candidate admits the independently reviewed mdBook workflow alongside the existing controller catalog. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "a5a7b6de7119c705fb0fbb5716a379a7e9d630df4b46b8fc6eef307ad35cdede",
-          "spec_material_hash": "f09e1f9cff4df2e5610ef99ca05783c75fb0675573c4736be210731550228cc6"
+          "reason": "The accepted readiness controller retains a path-scoped admission for the reviewed docs installer workflow.",
+          "reviewed_code_fingerprint": "b1f80b62d7d33caa91ca90b7ab34da948f649a697ab5fccb6b87114e4f5fc1aa",
+          "spec_material_hash": "c21339955a30199a7c89fa3cfd9f11c308ddf7db5fbcba5e06f68229a8aae559"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The existing admission interface and required check catalog remain the reference for the new exact digest. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "a5a7b6de7119c705fb0fbb5716a379a7e9d630df4b46b8fc6eef307ad35cdede",
-          "spec_material_hash": "0910920708f041c88fbe083025ebb957d2c937927223d84fa394c67a21369403"
+          "reason": "The readiness catalog admits the reviewed workflow bytes at the Deploy Docs workflow path.",
+          "reviewed_code_fingerprint": "b1f80b62d7d33caa91ca90b7ab34da948f649a697ab5fccb6b87114e4f5fc1aa",
+          "spec_material_hash": "f183aceb8c1001d0a58f595cf5fc696d3c9f410436f015c0bf7aa09b0f17a777"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the current security contract on v0.171.7. The existing exact workflow or artifact identity checks govern the scoped change.",
-          "reviewed_code_fingerprint": "a5a7b6de7119c705fb0fbb5716a379a7e9d630df4b46b8fc6eef307ad35cdede",
-          "spec_material_hash": "dd74960288807065c4ac797d406d6dca03d61c6ab537f1c140e6379b9e9fbf60"
+          "reason": "The admitted digest is exact and limited to its reviewed workflow path.",
+          "reviewed_code_fingerprint": "b1f80b62d7d33caa91ca90b7ab34da948f649a697ab5fccb6b87114e4f5fc1aa",
+          "spec_material_hash": "6ed35ac1d093de8b50843a4c7ad962d963231b1b756a5dd24cec45f4663861b1"
         }
       ],
       "state": "APPROVED",
@@ -1418,7 +1423,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796224747Z"
+      "updated_at": "1796233241Z"
     },
     "trajectory": {
       "active_boundaries": [
