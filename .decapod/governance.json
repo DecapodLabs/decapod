@@ -1071,6 +1071,11 @@
       "id": "2059-v01713-material-04",
       "summary": "Review the v0.171.3 proof source inventory",
       "input_digest": "sha256:bb9bd70f41d309869f13cda008892981e2d0fa49f8ab89deeb0b43074905c18e"
+    },
+    {
+      "id": "2059-v01713-material-05",
+      "summary": "Refresh the managed Dockerfile for v0.171.3",
+      "input_digest": "sha256:48b04d4f57be5868d3b6ef6ece694815274a1c1ec152879770d0cdeb52bf00de"
     }
   ],
   "intents": {
