@@ -1371,6 +1371,11 @@
       "id": "issue-2054-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:e879f656d5ad5d3cf1af0c17fbabd862b262f9fc6d1bac1bb638a667796beb1d"
+    },
+    {
+      "id": "2077-v01713-accepted-merge",
+      "summary": "Reconcile exact PR review diagnostics with accepted v0.171.3",
+      "input_digest": "sha256:8e6f7d831334e5ab296da27dc0c6389e0153306f5591c806f6b7de182aeefe44"
     }
   ],
   "intents": {
