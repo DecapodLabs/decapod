@@ -1095,6 +1095,11 @@
       "id": "2108-preview-08",
       "summary": "Refresh the SECURITY.md projection",
       "input_digest": "sha256:637ac158b5fcf38e840d8f51917fd753a306468af93f59171ff24eb35dced51b"
+    },
+    {
+      "id": "2108-preview-09",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:29a9f7a2fa8069620fc601f5b0238bbf81550ad59e6d42d1c34a0500257fc1d5"
     }
   ],
   "intents": {
