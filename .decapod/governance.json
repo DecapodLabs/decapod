@@ -1260,6 +1260,11 @@
       "id": "2092-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2092",
       "input_digest": "sha256:1850571d8c297c7a7136b52baec3d6a4b8d693b47aa8246df96ab67ffc9f63f4"
+    },
+    {
+      "id": "2092-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:4c5c8d9c54c2bad9391464e6ddd7c9498fa2c4437d3ebb54718d0eb08d948c14"
     }
   ],
   "intents": {
@@ -1468,23 +1473,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Local advisory pipeline accounts for relevant decision boundaries.",
-          "reviewed_code_fingerprint": "f52584f58b30d902d13e2162c9fbb2a877ed2e312ab1421ea6d5ba2a8d9db9b8",
-          "spec_material_hash": "ca41260de1c33e8c8e2167093d2cde579ad1950fa3c2fcd89520f11fc833c693"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "995590eb0f45ed7bd5fc1ee0f69d9a10fc0cb6e74096100185daf2a93db2d857",
+          "spec_material_hash": "e73b7e43cce2836fad0afe795ef51214c3c5d3bf45fbc71ec2795a9dcd3803f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The advisory response carries the earliest relevant expiry and preserves its existing authority label.",
-          "reviewed_code_fingerprint": "f52584f58b30d902d13e2162c9fbb2a877ed2e312ab1421ea6d5ba2a8d9db9b8",
-          "spec_material_hash": "865dacd79cc69948414d4a4943998e259ecef4d965417444e68a39e2dd414f32"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "995590eb0f45ed7bd5fc1ee0f69d9a10fc0cb6e74096100185daf2a93db2d857",
+          "spec_material_hash": "75e9e28df9de383f3956df682a37a0f78acc6c207fd0d945ae9a4ee4ede1c817"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The Local advisory scope and existing authority boundary still apply to timed decisions.",
-          "reviewed_code_fingerprint": "f52584f58b30d902d13e2162c9fbb2a877ed2e312ab1421ea6d5ba2a8d9db9b8",
-          "spec_material_hash": "2a9c5380bf5b1cba324a9fddedc173dc0991fdfed03b02c4db72f51c3e576973"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "995590eb0f45ed7bd5fc1ee0f69d9a10fc0cb6e74096100185daf2a93db2d857",
+          "spec_material_hash": "b622ae2c4bf1c529a6ce5d620c35deac3d15685b6b37fef7281dd34a9f2a1d36"
         }
       ],
       "state": "APPROVED",
@@ -1495,13 +1500,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796188694Z"
+      "updated_at": "1796191374Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3babf6456cc40eb02cd864b786b3f1df29ffd762dfff2f7e44c5139414364e32",
+      "artifact_hash": "sha256:e2372333fe53c333f77ed350f7ad80596aab10bc8bb00b8b76b727f1ada4c433",
       "checks": [
         {
           "name": "cargo_fmt",
@@ -1567,10 +1572,17 @@
             "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S6CHKREJY93QDK6Z302192": {
@@ -1644,6 +1656,21 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/unit/plugins/knowledge_tests.rs"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1652,6 +1679,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "PR #2092 records focused Local temporal controls and prior exact native proof. The authored source and tests are unchanged after this merge.",
         "https://github.com/DecapodLabs/decapod/issues/2051",
         "tests/unit/plugins/knowledge_tests.rs"
