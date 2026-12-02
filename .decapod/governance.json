@@ -1131,6 +1131,11 @@
       "id": "issue-2085-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:1f334c5e58f9532cb93ddb9b106a5e90f32af99a24b001d7e2cea4d97483817f"
+    },
+    {
+      "id": "2093-v01713-accepted-merge",
+      "summary": "Reconcile no-default-feature build repair with accepted v0.171.3",
+      "input_digest": "sha256:1258904df688448a99f19c9f3224b772f8d297817ce9fea2ee4869bc52deab43"
     }
   ],
   "intents": {
