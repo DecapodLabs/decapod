@@ -1155,6 +1155,11 @@
       "id": "typed-resource-claim-projection-10",
       "summary": "Refresh claim refusal proof in SEMANTICS.md",
       "input_digest": "sha256:8a1e4da0bd4832ab06db8b8c3e3727fd262ce678a28a55e480a3a78deb10d7f5"
+    },
+    {
+      "id": "typed-resource-claim-projection-11",
+      "summary": "Refresh claim refusal proof in .manifest.json",
+      "input_digest": "sha256:1cb235e6c4e0812dd37947c23d91d9ffd567c71c81dc24ef9933eb16a1d49ced"
     }
   ],
   "intents": {
