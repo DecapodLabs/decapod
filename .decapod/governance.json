@@ -1132,6 +1132,11 @@
       "id": "2114-controller-accepted-2107-projection-01",
       "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
       "input_digest": "sha256:2df8c9f9c6aacd05d65b6ca739db8c68d937dd4c3a91c2d28009a3adce3f5c64"
+    },
+    {
+      "id": "2114-controller-accepted-2107-projection-02",
+      "summary": "Refresh INTENT.md after strict workbranch review",
+      "input_digest": "sha256:73ae0cdcfe73ccb3b684f0ccc3e66ef8386e9a82fe702c00908a27fdc2886e68"
     }
   ],
   "intents": {
