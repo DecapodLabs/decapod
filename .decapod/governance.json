@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "accepted_commit": "f20a16101ebd5e8b496a157f8800a781430dd89a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,386 +1041,69 @@
     }
   },
   "change": {
-    "id": "change_01M8S7SEAP0ZTNHRG8KPH543JC",
-    "base_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "id": "change_01M8W05K09H004B244Q1V8R3DK",
+    "base_commit": "f20a16101ebd5e8b496a157f8800a781430dd89a",
     "target_base": "origin/master"
   },
   "claims": {
-    "bounded-github-artifact-transport": {
-      "statement": "Temporary typed GitHub ZIP transport failure retries the identical authorized read under its original budget. Denial, mismatch and persistent failure still stop proof.",
-      "falsifier": "A retry changes the artifact, extends the deadline, retries denial, or admits stale or tampered bytes.",
+    "admission-applicable-at-execution": {
+      "statement": "Post-admission argument/target mutation, custody generation rotation, lease revocation, TTL expiry, and nonce replay are rejected at reconciliation and cannot yield governed_ready = true.",
+      "falsifier": "A TOCTOU argument digest change, rotated custody generation, expired window, revoked lease, or replayed nonce produces ReconciliationStatus::GovernedVerified or governed_ready = true.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/snapshot_provider/github_artifacts.rs"
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ]
+    },
+    "admission-authority-non-self-generated": {
+      "statement": "Agent-supplied cwd, target paths, tool aliases, and agent-editable repo config cannot expand independently established workspace boundaries (GHSA-w5fx-fh39-j5rw class).",
+      "falsifier": "An external cwd, symlink escape, shell alias claimed as read_only, agent-editable policy source, or wildcard/untrusted override obtains AdmissionVerdict::Allow.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ]
+    },
+    "evidence-reflects-actual-enforcement": {
+      "statement": "Enforced, cooperative, unsupported, and bypassed execution modes remain distinct in action.matrix, action.reconcile, evaluate_four_question_audit, and docs/security-assurance-matrix.md.",
+      "falsifier": "A disabled hook, direct unmediated bypass, cooperative hook adapter, self-observed effect, or cross-epoch four-question tuple promotes to governed_ready = true or aggregate_admissible = true.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "2076-zip-transport-1",
-      "summary": "Retry typed temporary GitHub artifact reads within the original budget",
-      "input_digest": "sha256:03678bca44a1dc05ae497c8d25c1ce2606746e5eece6f567168121edc5e33c63",
+      "id": "action-admission-assurance-2031-1964",
+      "summary": "Implement #2031 harness-independent action admission and effect reconciliation with #1964 security guarantee boundary binding, host matrix, four-question epoch audit, and mutation detectors",
+      "input_digest": "sha256:2f9d81e54871a9a1b98e64cb4f3909c1ead4f5934e7a17dcf8975428853dbab3",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
       ]
-    },
-    {
-      "id": "2076-zip-transport-2",
-      "summary": "Point unresolved artifact transport errors to the verified handoff",
-      "input_digest": "sha256:900b755531a0ab5a137c631678281713615b1ab616ffb5d3b055e426146552e1",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-zip-transport-3",
-      "summary": "Record bounded GitHub artifact recovery intent",
-      "input_digest": "sha256:6bd2cde7b58cd36d9497202bf497673160e00accf0ec73b4561433edb43558b5",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-zip-transport-4",
-      "summary": "Describe bounded exact archive retry",
-      "input_digest": "sha256:0e46d25db4cbd6a3466dea0f8ce2aa9d4968e89f57a913f684a8ae8faa941a62",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-zip-transport-5",
-      "summary": "Specify GitHub artifact error and handoff output",
-      "input_digest": "sha256:8639adda3ddc339bc0888839bae0e086cf99f7e628b9721c38c130f43db7778c",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-zip-transport-6",
-      "summary": "Record independent archive authority across retries",
-      "input_digest": "sha256:7c85a873b5072c423bb39421b99fe33770ad60b93622ad647d878355671d7e53",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-ARCHITECTURE.md",
-      "summary": "Attest ARCHITECTURE.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:dd290f5b4dbff6ea519e64394b28304da06de6fe7818c8654994146fb9e5e3da",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-INTENT.md",
-      "summary": "Attest INTENT.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:fabb3e8905b6aad511eb2c0f0a3ad442e28235902c5bdb3f498684d2643609ee",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-INTERFACES.md",
-      "summary": "Attest INTERFACES.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:352f53208fbe50e136e5fc6ddeda674a1989497bc8ca609dca93d868491d1642",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-OPERATIONS.md",
-      "summary": "Attest OPERATIONS.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:f744d4d63cba0d74a820abc39693a51c8ba5cde05df4101b8d4b1c7573e4fcb4",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-README.md",
-      "summary": "Attest README.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:57323803347e6289a9f5bbc474b7f14bd1dbb157c41eaa3d440ab9272d458842",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-SECURITY.md",
-      "summary": "Attest SECURITY.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:adb6aa6418cdde58e80f87f85c1ff6d2de360eb7ac2e226cb0576f8a53a44116",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-SEMANTICS.md",
-      "summary": "Attest SEMANTICS.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:0b2e92593d15b296d4382d5eb42e2bf1aec0c2b74786f446f4a446f6ecb8051e",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-VALIDATION.md",
-      "summary": "Attest VALIDATION.md for bounded GitHub artifact recovery",
-      "input_digest": "sha256:110c6cfdf42a8a9596689af49b1340fa31e9aa67f39bde194f5d43cc03bebfcc",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-archive-projected-.manifest.json",
-      "summary": "Attest .manifest.json for bounded GitHub artifact recovery",
-      "input_digest": "sha256:2ede9e30fd9dacac41c4e31c65428345777627a944c48eff368956a9589d50f3",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2076"
-      ]
-    },
-    {
-      "id": "2076-zip-transport-proof",
-      "summary": "Record exact bounded artifact transport verification",
-      "input_digest": "sha256:dacb1bd2b65289a93980bca06edef9272ea484a02dc3c48e42687d747050911c",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/github_artifacts.rs"
-      ]
-    },
-    {
-      "id": "2076-v01713-accepted-merge",
-      "summary": "Reconcile artifact recovery with accepted v0.171.3 and preserve both spec histories",
-      "input_digest": "sha256:c77514f8a8f3ed0466cecb6b95ae7531dbffc12a12f69c1a2bd7f1a23e96dae1"
-    },
-    {
-      "id": "2076-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for GitHub artifact recovery",
-      "input_digest": "sha256:cbf28d72de67324c80fc55c5a550767b18e145cc594b345b49029c15c803d32c"
-    },
-    {
-      "id": "2076-v01713-material-02",
-      "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:cd383a589a65c2108e5193c3e91cd448fff8f5e9653cf2769580959dda9c68a9"
-    },
-    {
-      "id": "2076-v01713-material-03",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:a8fed5a7df218eda149a43f1fda5f22c39da2c09129bc5372416210332443c32"
-    },
-    {
-      "id": "2076-v01713-material-04",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:9de261688575a250c1a9b31a26227d7f1c06ef141101bf64578ba4bdc8c9a918"
-    },
-    {
-      "id": "2076-v01713-material-05",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:815ff9995550e5bbd98a57eded610b92d85531c8ffedf4f363aedd07641242e9"
-    },
-    {
-      "id": "2076-v01713-material-06",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:463acfedce376be92126f7b45e2b049bb5f65e70195069069ef509715e3c5637"
-    },
-    {
-      "id": "2076-v01713-material-07",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:2912e7596c59f8b009d6c4b9136e4299d5a5c77df4aa1ffe2568ce24262ff59a"
-    },
-    {
-      "id": "2076-v01713-material-08",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:6b340dc524e755d79f56cac98e0bdb55c5221780470fff05a81791c0b4c5b047"
-    },
-    {
-      "id": "2076-v01713-material-09",
-      "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:b6b45d05121e7dd44651fb5e659355e8a083ae352c80334644f98de7fa078e5d"
-    },
-    {
-      "id": "2076-v01713-material-10",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:58088c455a05649b68275b1f105e1a1a7ebaf98053d87739ab5396a00d6c6399"
-    },
-    {
-      "id": "2076-v01713-material-11",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:c0aef501e435d8356b7d17ee831fb9460132db2f6947d4be574272a7670140fa"
-    },
-    {
-      "id": "2105-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into PR #2105",
-      "input_digest": "sha256:d8b147d23fbb208368ea7e416ac6e28670db4f7405ed61aaa83f94be03e2b84b"
-    },
-    {
-      "id": "2105-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:57d557693cb2cd4134e082d4de99120a635f8f136e3eab477ff8f0b0c38d8006"
-    },
-    {
-      "id": "2105-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:ce0b958e2e4babdac21c416a49c6c6bd6a88ab4280b08addeac9b3e9dbf303bb"
-    },
-    {
-      "id": "2105-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:e2561677b1114aaa7e57bd10f252e6e4bb3d10b015e9186f88fc9742773b3c99"
-    },
-    {
-      "id": "2105-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:260d854d1a86a53c6e719826b6845c51f598f1f5dca16c77f2e098429ce318da"
-    },
-    {
-      "id": "2105-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:a2ee8854318af747a254c7014f3aa13d70c9501d6915f09a90cef1b5887fdef1"
-    },
-    {
-      "id": "2105-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:f0bee42afae1150fdb96a3bf22e0981eead724c4647f6cc76331ec090635642d"
-    },
-    {
-      "id": "2105-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:c4399c8730e18de9053d22ba5b4a0e9bd7d3ffc2457579bb664c075ab0740587"
-    },
-    {
-      "id": "2105-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:23733b7a1f194d13ca976e48717b3487baad440e96bb390838ae0e770d7dc756"
-    },
-    {
-      "id": "2105-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:955d3c2d664ff5b7a9308a16c24a4cf819a59f4e20e03cd4346f0b43c435cfda"
-    },
-    {
-      "id": "2105-accepted-2107-merge",
-      "summary": "Integrate accepted strict workbranch review and inherited release projections",
-      "input_digest": "sha256:8516aa93486cdc3cde501a69a947acbaa7b59eaa3cbd6b2a82350edb8ae4d734"
-    },
-    {
-      "id": "2105-accepted-2107-projection-01",
-      "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
-      "input_digest": "sha256:822380840e40817ffb3e4660074d92ffe8876491ba99928cd1a6834015c9c04e"
-    },
-    {
-      "id": "2105-accepted-2107-projection-02",
-      "summary": "Refresh INTENT.md after strict workbranch review",
-      "input_digest": "sha256:d32e5f37a217105aaa4883cf4c9f34a97e5f2fef060c8c3e01c50e4486c5e75f"
-    },
-    {
-      "id": "2105-accepted-2107-projection-03",
-      "summary": "Refresh INTERFACES.md after strict workbranch review",
-      "input_digest": "sha256:d8b71d498051a5efa240ef5d37ea435a066e85f6f80e9815f94c04ef3b1e5ce8"
-    },
-    {
-      "id": "2105-accepted-2107-projection-04",
-      "summary": "Refresh OPERATIONS.md after strict workbranch review",
-      "input_digest": "sha256:149e44fec9f87a4b3a00f3ab0b702d428df231506c8815d1cd5530783686e06b"
-    },
-    {
-      "id": "2105-accepted-2107-projection-05",
-      "summary": "Refresh README.md after strict workbranch review",
-      "input_digest": "sha256:03f35ab6791b10aaae53435956918b7c5b7b9c90170e1aec7f498a130d94fc00"
-    },
-    {
-      "id": "2105-accepted-2107-projection-06",
-      "summary": "Refresh SECURITY.md after strict workbranch review",
-      "input_digest": "sha256:7b6b9e45aee65678ccc47c363e78e74235620ae3fd4902a61bdfa633740a098a"
-    },
-    {
-      "id": "2105-accepted-2107-projection-07",
-      "summary": "Refresh SEMANTICS.md after strict workbranch review",
-      "input_digest": "sha256:cc366395aca38cf1bc5526f0418ff9737e1de813bde9d680c486558a1cf063e1"
-    },
-    {
-      "id": "2105-accepted-2107-projection-08",
-      "summary": "Refresh VALIDATION.md after strict workbranch review",
-      "input_digest": "sha256:20372d6030a0d00340a51fe99755821bce5ab51ed97d8d8c4d440df105976dc0"
-    },
-    {
-      "id": "2105-accepted-2107-projection-09",
-      "summary": "Refresh .manifest.json after strict workbranch review",
-      "input_digest": "sha256:856aae19f3f992b5f2e6c7d06638afca9218413bb055c8da82e16d1da50fa318"
-    },
-    {
-      "id": "2105-accepted-2120-merge",
-      "summary": "Integrate the accepted v0.171.7 release metadata",
-      "input_digest": "sha256:4c3e3455052d1961c98da2360aaf4a16ddb52f4c9071e9a0abade08c239367f9"
-    },
-    {
-      "id": "2105-accepted-2120-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:11cb8ea7a05df60218b86c1b68b6bc9c1b3d651dfbd6ec1d2087edf0694de427"
-    },
-    {
-      "id": "2105-accepted-2120-projection-02",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:b7311e7faf0eff10dda8197b209ff0383532aa672ef9aa9758ff37bfeef85566"
-    },
-    {
-      "id": "2105-accepted-2120-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:e38ce7457bf79a55b3ef01469e3bab82ad7c2050d681f355effa2bf74576b612"
-    },
-    {
-      "id": "2105-accepted-2120-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:3b2e25ca514dbc7734cab2bf7c9b67e744a2780ca6eeb4f049aa262b560f75a7"
-    },
-    {
-      "id": "2105-accepted-2120-projection-05",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:981a5cdbf3f837cc11dc268cb9f708fbeb8f0d411792c3dd883150d2048506f2"
-    },
-    {
-      "id": "2105-accepted-2120-projection-06",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:ed3c73e09924d94135efb220fb563db2016be642379a40365498d3813f6902a3"
-    },
-    {
-      "id": "2105-accepted-2120-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:fe24eec959e5df5be9ce361db9986c0fa77247c709733b9624fb72d2e3476872"
-    },
-    {
-      "id": "2105-accepted-2120-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:4b98847125a338aa662d469df00852916f7ed2212b28ab8b2d17a32f01ba303c"
-    },
-    {
-      "id": "2105-accepted-2120-projection-09",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:a1cd9e80e713fde5cc512eb10038f192d105dbc54d26cf55cb2536326ae6e37a"
-    },
-    {
-      "id": "2105-v01717-dockerfile",
-      "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
-      "input_digest": "sha256:253fb4060bf80e887c3ffd7806be0edeb3e1b1334fe8f31f8c958cb20d3adbd9"
     }
   ],
   "intents": {
-    "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC": {
+    "intent:change_01M8W05K09H004B244Q1V8R3DK": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/snapshot_provider/github_artifacts.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-        ".decapod/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
+      "id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Recover bounded transient artifact transport errors without weakening proof\n\nAddress the first part of #2076 with a bounded retry for typed temporary transport failures. Preserve denial, quota/budget, exact archive verification and the supported raw-archive resume.",
-      "refined_intent": "Recover bounded transient artifact transport errors without weakening proof\n\nAddress the first part of #2076 with a bounded retry for typed temporary transport failures. Preserve denial, quota/budget, exact archive verification and the supported raw-archive resume.",
+      "raw_intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
+      "refined_intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1432,319 +1115,121 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076. | Recover typed temporary GitHub artifact read failures | Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076. | Recover typed temporary GitHub artifact read failures | Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076. | Recover typed temporary GitHub artifact read failures | Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076. | Recover typed temporary GitHub artifact read failures | Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076. | Recover typed temporary GitHub artifact read failures | Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076. | Recover typed temporary GitHub artifact read failures | Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076. | Recover typed temporary GitHub artifact read failures | Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        }
-      ],
       "human_questions": [],
-      "intent": "Retry the same exact ZIP read once after a typed temporary transport error within the original deadline. Preserve denial and integrity failures and surface verified raw-archive handoff for unresolved transport failures.",
-      "original_request": "Close DecapodLabs/decapod GitHub issues through verified per-file commits, ordinary PR review and merge, and deploy. Skip Buildkite tests and track new breakages. Repair automatic GitHub artifact recovery in #2076.",
+      "intent": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding\n\nUnified PR addressing DecapodLabs/decapod#2031 and #1964 demonstrating three invariants: authority cannot be self-generated, admission remains applicable at execution, and evidence reflects actual enforcement.",
       "phases": [],
       "proof_hooks": [
-        "github_artifact_read_retry"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The scoped retry and unchanged artifact custody checks are documented in the architecture. Accepted strict workbranch review provides the independent controller baseline.",
-          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
-          "spec_material_hash": "ef323824e7a235ed3003d880bea0abffb2da44846f1d56445ebb418f0a2fe982"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The interface records the same authenticated resume behavior for bounded archive transport retry against the current source.",
-          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
-          "spec_material_hash": "61873e616f90a4a7b750cfac4572320e129c54b3e8de8a5c35ade6efb3a3f8de"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the current security contract on v0.171.7. The existing exact workflow or artifact identity checks govern the scoped change.",
-          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
-          "spec_material_hash": "06f3e1d2b6c3ddd37fdb40d5b75f4ded46ed4911e06068f3a399d50317161660"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Recover typed temporary GitHub artifact read failures",
+      "title": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding",
       "todo_ids": [
-        "bugs_01m8s7qsq7n3dtzs"
+        "cicd_01m8vzsx6tr5b0j3"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796224864Z"
+      "updated_at": "1796237595Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:39944b5b7397ce3844d492b6110f6b404a1d4f07b176c2fce15d9f84c63427bb",
+      "artifact_hash": "sha256:055354767f933a1831886c951c931227be3ff605d7732cba8cbde6abb5777408",
       "checks": [
         {
-          "name": "cargo-fmt",
+          "name": "cargo_clippy_warnings_denied",
           "status": "passed"
         },
         {
-          "name": "github-artifact-unit-tests",
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "integration_action_admission_2031",
+          "status": "passed"
+        },
+        {
+          "name": "integration_contract_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "integration_rpc_golden_vectors",
+          "status": "passed"
+        },
+        {
+          "name": "integration_security_guarantee_assurance_1964",
+          "status": "passed"
+        },
+        {
+          "name": "unit_action_admission",
           "status": "passed"
         }
       ],
-      "completion_claim": "Twelve provider artifact tests passed. A temporary read retries the same exact artifact, persistent timeout stays bounded, CLI denial and cancellation retain distinct errors, and malformed digests still fail. Raw archives need live provider metadata and the current attempt. Hosted validation remains pending.",
-      "current_phase": "verification",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
+            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
+            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8S7SEEAZWM9Y7V43VQYHN5X",
+            "detail": "trajectory:branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
+            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8S7SEEAZWM9Y7V43VQYHN5X",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8S7SEEAZWM9Y7V43VQYHN5X",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8S7SEEAZWM9Y7V43VQYHN5X": {
+          "branch_01M8W05K5CVDJKQE7ZDRMT5TV8": {
             "evidence_only": true,
-            "id": "branch_01M8S7SEEAZWM9Y7V43VQYHN5X",
-            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
+            "id": "branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
+            "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
             "steps": [
               {
-                "action": "execution",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-                  "https://github.com/DecapodLabs/decapod/issues/2076"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/snapshot_provider/github_artifacts.rs"
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/lib.rs",
+                  "docs/security-assurance-matrix.md",
+                  "tests/action_admission_2031.rs",
+                  "tests/security_guarantee_assurance_1964.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Implemented #2031 harness-independent action admission/reconciliation and #1964 boundary assurance matrix/mutation detectors demonstrating non-self-generated authority (GHSA-w5fx-fh39-j5rw), execution-time applicability, and truthful enforcement evidence."
                 ],
                 "proof_refs": [
-                  "github-artifact-unit-tests",
-                  "cargo-fmt"
+                  "cargo_fmt_check",
+                  "cargo_clippy_warnings_denied",
+                  "unit_action_admission",
+                  "integration_action_admission_2031",
+                  "integration_security_guarantee_assurance_1964",
+                  "integration_contract_conformance",
+                  "integration_rpc_golden_vectors"
                 ],
                 "scope": [
-                  ".decapod/",
-                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+                  "root"
                 ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
-                ],
-                "sequence": 6,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -1754,30 +1239,34 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
-        "https://github.com/DecapodLabs/decapod/issues/2076",
-        "src/decapod/core/snapshot_provider/github_artifacts.rs"
+        "Implemented #2031 harness-independent action admission/reconciliation and #1964 boundary assurance matrix/mutation detectors demonstrating non-self-generated authority (GHSA-w5fx-fh39-j5rw), execution-time applicability, and truthful enforcement evidence."
       ],
-      "inspected_files": [
-        "src/decapod/core/snapshot_provider/github_artifacts.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8W05K09H004B244Q1V8R3DK",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/security-assurance-matrix.md",
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
       ],
-      "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
-      "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "exact-transport-fixtures",
-        "independently-released-controller"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/",
-        "src/decapod/core/snapshot_provider/github_artifacts.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+        "root"
       ],
-      "run_id": "branch_01M8S7SEEAZWM9Y7V43VQYHN5X",
+      "run_id": "branch_01M8W05K5CVDJKQE7ZDRMT5TV8",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8s7qsq7n3dtzs",
+      "task_id": "cicd_01m8vzsx6tr5b0j3",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
