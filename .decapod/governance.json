@@ -1121,6 +1121,11 @@
       "id": "2094-v01714-source-inventory",
       "summary": "Review the accepted v0.171.4 source inventory for the documentation PR",
       "input_digest": "sha256:ed6e5f8dfa469dc729f98cf53a36a9ed639139a0e6a3ea0c6b3efe73ddead93f"
+    },
+    {
+      "id": "2094-v01714-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.4",
+      "input_digest": "sha256:bbe74dfb377c94de7b5d4a20d9ca4e75781ef34a3a042f076a705a86911b179c"
     }
   ],
   "intents": {
@@ -1163,24 +1168,24 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The current repository rules still specify native GitHub Actions integration 15368.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "reason": "The authored change records the current forge merge policy and leaves the application architecture unchanged.",
+          "reviewed_code_fingerprint": "663594eb63f54ba83ad2c3b9b56ceb8f4a52cf7a90c69d2ff0d8fa0177ba134f",
           "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The documented Tests (core) and Supabase consumer (offline fixtures) names match the current required checks.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "reason": "The documentation corrects the evidence about the live checks and changes no code or CLI interface.",
+          "reviewed_code_fingerprint": "663594eb63f54ba83ad2c3b9b56ceb8f4a52cf7a90c69d2ff0d8fa0177ba134f",
           "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The reviewed description identifies independent GitHub merge gates and preserves the historical acceptance record.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "reason": "The live readback and rule suite evidence record the exact forge policy. This PR changes no authorization or enforcement code.",
+          "reviewed_code_fingerprint": "663594eb63f54ba83ad2c3b9b56ceb8f4a52cf7a90c69d2ff0d8fa0177ba134f",
           "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
@@ -1192,14 +1197,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796191093Z"
+      "updated_at": "1796208625Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:301352c712878525785b1a37ebb2d417ab4ff20e42856885fd784fc8dc522e5b",
+      "artifact_hash": "sha256:e95ece52920bdb94011166017a9ed0ea8180583dbea4597e162819d4a402262e",
       "checks": [
+        {
+          "name": "accepted_documentation_source_review",
+          "status": "passed"
+        },
         {
           "name": "exact_github_actions_app",
           "status": "passed"
@@ -1248,10 +1257,17 @@
             "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8SM0JQJV8AV05DCF52YH08S",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SM0JQJV8AV05DCF52YH08S": {
@@ -1312,6 +1328,22 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Preserved the reviewed December 2 policy prose and historical acceptance document. Every inventoried proof source matches signed accepted master. The release projections were generated with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. Fresh exact hosted validation is required before merge."
+                ],
+                "proof_refs": [
+                  "accepted_documentation_source_review"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/publication-admission-acceptance.md"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1321,6 +1353,7 @@
       "destination": "pull request",
       "evidence": [
         "Integrated the accepted Local knowledge custody regression. Re-read both required checks and GitHub Actions App 15368 from the active rules. Verified the original publication admission document against the integrated tree.",
+        "Preserved the reviewed December 2 policy prose and historical acceptance document. Every inventoried proof source matches signed accepted master. The release projections were generated with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. Fresh exact hosted validation is required before merge.",
         "The December 2 live rule readback confirmed both GitHub Actions App 15368 checks, strict freshness, one approving review and signed commits. The separate update restriction is absent. Rule suite 5509180713 recorded only the approved review override for the signed v0.171.4 release. The unrelated Linux fixture repair on #2113 still requires hosted validation before this docs PR advances.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46720886681",
         "https://github.com/DecapodLabs/decapod/rules/12701816"
