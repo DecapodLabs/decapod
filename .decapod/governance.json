@@ -1117,6 +1117,11 @@
       "id": "2114-host-controller-v01716-projection-09",
       "summary": "Refresh VALIDATION.md for v0.171.6",
       "input_digest": "sha256:5330385f0eab35671fc3e9e3d670b164c1fff315610cb5c4c07631115ad90bfa"
+    },
+    {
+      "id": "2114-host-controller-v01716-projection-10",
+      "summary": "Refresh .manifest.json for v0.171.6",
+      "input_digest": "sha256:f911a554d057d9367b222fbd16a2638688720c8da52cc4dc3cecc658b7a9cc3b"
     }
   ],
   "intents": {
