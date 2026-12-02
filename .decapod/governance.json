@@ -1066,6 +1066,11 @@
       "id": "2113-fixture-material-02",
       "summary": "Record Linux executable fixture isolation in validation",
       "input_digest": "sha256:10a6ce79093d18a652a93110531e7a619f306b4f7adc62114d9a3fc3dce1acf7"
+    },
+    {
+      "id": "2113-v01714-source-inventory",
+      "summary": "Review the accepted v0.171.4 proof source inventory for the test repair",
+      "input_digest": "sha256:a9b7ae7eb925c429732febfff5d4518dc10a8a8c1b3806ddd8b317f7b38f3419"
     }
   ],
   "intents": {
@@ -1123,10 +1128,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4537af227a1d5e17af30de8a9ccbdcd1ea4e19aba1925a507c4cca394249cf22",
+      "artifact_hash": "sha256:c99716e6d53f46a28c1d6c220909068128378e9f0127da29af5d5773abbea640",
       "checks": [
         {
           "name": "github_quota_fixtures_local",
+          "status": "passed"
+        },
+        {
+          "name": "release_proof_inventory",
           "status": "passed"
         }
       ],
@@ -1151,10 +1160,17 @@
             "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8V3BYYMP76P1ZDVQ143ZNM1": {
@@ -1180,6 +1196,22 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending."
+                ],
+                "proof_refs": [
+                  "release_proof_inventory"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/snapshot_provider/github_quota.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1190,7 +1222,8 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "GitHub run 46821116811 job 143269720284 reported Linux ETXTBSY before the synthetic curl could start. Both executable writers now use the existing #1838 isolated child-writing pattern. All nine original quota tests passed on the local Mac. The required exact Linux Actions run remains pending."
+        "GitHub run 46821116811 job 143269720284 reported Linux ETXTBSY before the synthetic curl could start. Both executable writers now use the existing #1838 isolated child-writing pattern. All nine original quota tests passed on the local Mac. The required exact Linux Actions run remains pending.",
+        "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending."
       ],
       "inspected_files": [
         "tests/unit/plugins/container_tests.rs"
