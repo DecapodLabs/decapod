@@ -1188,6 +1188,11 @@
       "id": "2076-v01713-accepted-merge",
       "summary": "Reconcile artifact recovery with accepted v0.171.3 and preserve both spec histories",
       "input_digest": "sha256:c77514f8a8f3ed0466cecb6b95ae7531dbffc12a12f69c1a2bd7f1a23e96dae1"
+    },
+    {
+      "id": "2076-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for GitHub artifact recovery",
+      "input_digest": "sha256:cbf28d72de67324c80fc55c5a550767b18e145cc594b345b49029c15c803d32c"
     }
   ],
   "intents": {
@@ -1396,23 +1401,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review typed retry, verified handoff and preserved independent archive admission.",
-          "reviewed_code_fingerprint": "d1089423aa04517d6bc74acbbb16ec4c991bec7e62b4dfb8495da5a51f8719a0",
-          "spec_material_hash": "3fb457cb1d8f5c943ce1c1286dbc889e5b4325a3cf7d167f95076a2f2e22c684"
+          "reason": "Documented bounded GitHub artifact transport retry and retained the accepted branch custody architecture.",
+          "reviewed_code_fingerprint": "640f2698bda9f3063ff701000c704eb3a8b6cd354c6ac768c6ab0e85c687d965",
+          "spec_material_hash": "f888136ce200fca511e8a52a2de99f5da9a0a34f2fe82aadbce3d284e5ded516"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review typed retry, verified handoff and preserved independent archive admission.",
-          "reviewed_code_fingerprint": "d1089423aa04517d6bc74acbbb16ec4c991bec7e62b4dfb8495da5a51f8719a0",
-          "spec_material_hash": "148ba6d40d4d29aeb61791a565c9cdabeb2e1c25033fa5c9f8e390e48567a147"
+          "reason": "Documented the GitHub artifact error and resume interfaces alongside the accepted branch-topic interface.",
+          "reviewed_code_fingerprint": "640f2698bda9f3063ff701000c704eb3a8b6cd354c6ac768c6ab0e85c687d965",
+          "spec_material_hash": "c2108df3bba289e061b711af05366301dad2352428795d76fb101a5f505a757f"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review typed retry, verified handoff and preserved independent archive admission.",
-          "reviewed_code_fingerprint": "d1089423aa04517d6bc74acbbb16ec4c991bec7e62b4dfb8495da5a51f8719a0",
-          "spec_material_hash": "edf000232fc4ad787c00d1637e008dcac632321311046a8e44fc241cfcdde9ed"
+          "reason": "Provider authorization and exact artifact attempt, digest, and size verification remain required.",
+          "reviewed_code_fingerprint": "640f2698bda9f3063ff701000c704eb3a8b6cd354c6ac768c6ab0e85c687d965",
+          "spec_material_hash": "29781d73a3f952fe9fecd049e356a66385b42c983c125a463239223016b911c6"
         }
       ],
       "state": "APPROVED",
@@ -1423,7 +1428,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796143687Z"
+      "updated_at": "1796180246Z"
     },
     "trajectory": {
       "active_boundaries": [
