@@ -1205,6 +1205,11 @@
       "id": "2106-v01716-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.171.6",
       "input_digest": "sha256:e9fc52cb5b70dacd67edf777aba3c9b781075447603b85d7c9bb3b5c733be644"
+    },
+    {
+      "id": "2106-v01716-projection-06",
+      "summary": "Refresh README.md for v0.171.6",
+      "input_digest": "sha256:e64033db6c6ff9ab7e14ff85ddd8bfd1840e7641a442def4c88f8191c1fdfa1d"
     }
   ],
   "intents": {
