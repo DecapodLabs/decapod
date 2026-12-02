@@ -73,6 +73,7 @@ pub(super) fn github_derived_releases(
                     code: "DERIVED_RELEASE_CUSTODY_BLOCKED".into(),
                     detail: error.to_string(),
                     check: Some(o.key.clone()),
+                    failure_gate: None,
                 })
                 .collect(),
             ..SourceCollection::default()

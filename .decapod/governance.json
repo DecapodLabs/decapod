@@ -1066,6 +1066,11 @@
       "id": "issue-2128-material-02",
       "summary": "Preserve planned proof blocker serialization",
       "input_digest": "sha256:0c61fbdbdc6b8c7032f5515601862ccd769215f91a5ca7e7945891804fb2b20b"
+    },
+    {
+      "id": "issue-2128-material-03",
+      "summary": "Preserve derived proof blocker serialization",
+      "input_digest": "sha256:583a94ce74298b57a7d1e80b880c8ba8a4b5692f32941be277ac317ce8c466df"
     }
   ],
   "intents": {
