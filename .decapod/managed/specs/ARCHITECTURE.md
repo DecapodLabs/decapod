@@ -1,3 +1,10 @@
+## Review the release replacement workflow before activation (#2080)
+
+The independent controller admits the exact prospective Constitution Sync
+workflow for its existing path. The workflow fixture verifies the two
+version-only release commits from accepted history and uses the ordinary
+immutable context verifier for the new release's parent and checkout.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
@@ -2322,8 +2329,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Repository signal fingerprint: `c35e9cbd14b51578db998f309e82c9d2da43406ea94b21e30532a2d142b007c6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

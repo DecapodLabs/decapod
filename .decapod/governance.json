@@ -1082,6 +1082,11 @@
       "id": "2080-replacement-review-05",
       "summary": "Capture intent for release replacement verification",
       "input_digest": "sha256:9d8f221a628c513ce1003fdc313e4161fea4879c3e6073130396fe15e1992f41"
+    },
+    {
+      "id": "2080-replacement-review-06",
+      "summary": "Describe the independently reviewed release replacement workflow",
+      "input_digest": "sha256:2bb170b8423744762ed0ef13dfb81ebdb19a31315e5ec1e8c6e2b28b55af78e7"
     }
   ],
   "intents": {
