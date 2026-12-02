@@ -1191,6 +1191,11 @@
       "id": "2113-v01715-projection-10",
       "summary": "Refresh .manifest.json for v0.171.5",
       "input_digest": "sha256:c6f4690a43a05095ba86914802d66c5ad7d29e7c53c4587c5965290bcfffac35"
+    },
+    {
+      "id": "2113-accepted-2112-merge",
+      "summary": "Integrate signed MCP negotiation into the fixture repair",
+      "input_digest": "sha256:c5355eac7c662d125a2e234a8349a130eef87cd97ab213354c8d315ed18a3347"
     }
   ],
   "intents": {
