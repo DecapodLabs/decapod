@@ -1145,6 +1145,11 @@
       "id": "issue-2083-scope-after-2097-merge",
       "summary": "Reconcile linked-worktree session cleanup with accepted task lineage",
       "input_digest": "sha256:20e9e0429f7df7a56e0c7f54385efaa349056b3ba2a21af63030313a3aef7ebd"
+    },
+    {
+      "id": "issue-2083-scope-after-2097-spec-review",
+      "summary": "Review Local linked-worktree session custody on accepted master",
+      "input_digest": "sha256:9cb0364403d3430fdd290913ba3807c6ff9dc451c6a914fc292d65e39d669d56"
     }
   ],
   "intents": {
@@ -1191,23 +1196,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e9acf42c826511876fbdfaab229d901398df2f39982b788b9bb571271f5491ac",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+          "reason": "Accepted task lineage composes with the existing worktree identity used for linked Local session cleanup.",
+          "reviewed_code_fingerprint": "fcac1339ae9a0118261372f909e1b6bd07d53d30f1edc81664a525eded0cc008",
+          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e9acf42c826511876fbdfaab229d901398df2f39982b788b9bb571271f5491ac",
-          "spec_material_hash": "f30938ed186e49797f9bff4bf64053dcc52c4560c125cf5f9537cf42c7c6f3c4"
+          "reason": "Session acquisition, revocation and lease commands retain their existing interfaces.",
+          "reviewed_code_fingerprint": "fcac1339ae9a0118261372f909e1b6bd07d53d30f1edc81664a525eded0cc008",
+          "spec_material_hash": "76f7a1125e4a20a7afa5f5fdc26a1d0cdeddeedb85a788213d81159796d2ee5b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e9acf42c826511876fbdfaab229d901398df2f39982b788b9bb571271f5491ac",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Linked checkout scope preserves peer custody while the established session revocation policy stays enforced.",
+          "reviewed_code_fingerprint": "fcac1339ae9a0118261372f909e1b6bd07d53d30f1edc81664a525eded0cc008",
+          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
       "state": "APPROVED",
@@ -1218,7 +1223,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796158673Z"
+      "updated_at": "1796174326Z"
     },
     "trajectory": {
       "active_boundaries": [
