@@ -1141,6 +1141,11 @@
       "id": "2098-v01713-accepted-merge",
       "summary": "Checkpoint the accepted v0.171.3 release reconciliation",
       "input_digest": "sha256:e50b6fbcc6782084cd256f4a26485eea6e882126e4412f798dfb53041c943603"
+    },
+    {
+      "id": "2098-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for the Local knowledge witness",
+      "input_digest": "sha256:11951bfaf8e8165513f652a3531195d8f562625366e7d01ef84ec28549955846"
     }
   ],
   "intents": {
@@ -1184,22 +1189,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The witness exercises existing Local knowledge and task APIs.",
-          "reviewed_code_fingerprint": "c49a5057d74348298f2609da8f5d9eb6dcde118d63afa8f20b73cc9f38f1f580",
+          "reason": "The accepted release reconciliation refreshes version projections. The branch keeps the previously reviewed Local architecture and checkout boundaries.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The candidate exercises current CLI and RPC contracts.",
-          "reviewed_code_fingerprint": "c49a5057d74348298f2609da8f5d9eb6dcde118d63afa8f20b73cc9f38f1f580",
+          "reason": "Existing Local validation and runtime interfaces retain their reviewed definitions. The branch carries the existing regression through the release metadata cut.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing Local repository scope and task custody remain the enforcement boundaries.",
-          "reviewed_code_fingerprint": "c49a5057d74348298f2609da8f5d9eb6dcde118d63afa8f20b73cc9f38f1f580",
+          "reason": "The reviewed Local isolation and task custody policy remain the same in the accepted release reconciliation.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
@@ -1211,13 +1216,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796172355Z"
+      "updated_at": "1796179654Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d465705e21f467e818fa6ef74bce17be08f4e10d7238aa2671ae3c32d73d3b0a",
+      "artifact_hash": "sha256:5618339ec00100b390c41edd7e443d6e64b98972cfb92334391f787104022a76",
       "checks": [
         {
           "name": "managed-local-correction-acceptance",
@@ -1245,10 +1250,17 @@
             "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8STGZWTY4V1MJFDF59T9BNV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8STGZWTY4V1MJFDF59T9BNV": {
@@ -1272,6 +1284,22 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "local-correction-custody-witness"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1280,6 +1308,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head.",
         "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository"
       ],
       "inspected_files": [
@@ -1287,6 +1316,9 @@
       ],
       "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
       "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
         "tests/agent_rpc_suite.rs"
       ],
       "next_transitions": [
