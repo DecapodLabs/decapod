@@ -1153,6 +1153,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2062"
       ]
+    },
+    {
+      "id": "issue-1400-after-01713-spec-review",
+      "summary": "Review source-bound GitHub timing on the accepted release",
+      "input_digest": "sha256:cf1e4a8acb6075d5b4e645c7847b94321a4106cff5b1b6f4546ef64502b80347"
     }
   ],
   "intents": {
@@ -1359,23 +1364,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "28c6d1e7997db7a5bd5874dab533f4a9c85862feda8a50b04d4a209b5f643333",
-          "spec_material_hash": "3bb2da14fded8afbda092e6cf095b56a4145abec0c4cb458b03f8a56fadac8fd"
+          "reason": "Document independently measured provider terminal wait and archive collection in the existing proof engine.",
+          "reviewed_code_fingerprint": "21baad96dce6cf44a61f2ee15bb6cfcb3449a71ef4e4c71055c2091490a5bf5e",
+          "spec_material_hash": "ac012a7d31c0d1c63382dbbe4ed7621059d85ea324911b50023b2194318619cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "28c6d1e7997db7a5bd5874dab533f4a9c85862feda8a50b04d4a209b5f643333",
-          "spec_material_hash": "44d945677a4d28ce765f401f5700152e6f55901870b680a3ee2247424e9e8209"
+          "reason": "Document the bounded diagnostic timing receipt emitted for the verified candidate and accepted target.",
+          "reviewed_code_fingerprint": "21baad96dce6cf44a61f2ee15bb6cfcb3449a71ef4e4c71055c2091490a5bf5e",
+          "spec_material_hash": "77cc9b577336c66dd7d41cd9db450d650ec12c0fb3702ed57ba9277482bf74b3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "28c6d1e7997db7a5bd5874dab533f4a9c85862feda8a50b04d4a209b5f643333",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Timing remains diagnostic while the configured provider and independently verified evidence still govern readiness.",
+          "reviewed_code_fingerprint": "21baad96dce6cf44a61f2ee15bb6cfcb3449a71ef4e4c71055c2091490a5bf5e",
+          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
       "state": "APPROVED",
@@ -1386,7 +1391,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796159231Z"
+      "updated_at": "1796176821Z"
     },
     "trajectory": {
       "active_boundaries": [
