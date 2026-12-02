@@ -1126,6 +1126,11 @@
       "id": "issue-2128-material-14",
       "summary": "Refresh README.md for scoped recovery diagnostics",
       "input_digest": "sha256:e8e12f374273fd8da64ac29ba04b608a5b93ab47032ff8c09fdafef08021b38a"
+    },
+    {
+      "id": "issue-2128-material-15",
+      "summary": "Refresh SECURITY.md for scoped recovery diagnostics",
+      "input_digest": "sha256:ee916a47baac6b91b3765c916cf6224fd977b35dbcce6819664f9d30944187cd"
     }
   ],
   "intents": {
