@@ -1136,6 +1136,11 @@
       "id": "2113-accepted-2115-merge",
       "summary": "Integrate the signed v0.171.5 release metadata",
       "input_digest": "sha256:531dd85a0979418160c4c7882cf31e8027aa22b9bfd1a2f6acd6b75ab68fb1c7"
+    },
+    {
+      "id": "2113-v01715-reviewed-source-inventory",
+      "summary": "Review the exact v0.171.5 proof source inventory",
+      "input_digest": "sha256:993e49eea8937f08efc4f66b49495b27b04ac6167d1be83edbc80d949dcc6254"
     }
   ],
   "intents": {
