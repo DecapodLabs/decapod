@@ -1102,6 +1102,11 @@
       "id": "2114-host-controller-v01716-projection-06",
       "summary": "Refresh README.md for v0.171.6",
       "input_digest": "sha256:5dd290dad83649561b5d95900c78262d4519d77d9f7b43c1251db6d427e16b0e"
+    },
+    {
+      "id": "2114-host-controller-v01716-projection-07",
+      "summary": "Refresh SECURITY.md for v0.171.6",
+      "input_digest": "sha256:7005e9b861c8767b2237c8a715893c9192b5b8087fdb9254f129cfced96666e7"
     }
   ],
   "intents": {
