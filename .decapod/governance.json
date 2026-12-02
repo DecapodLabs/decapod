@@ -1081,6 +1081,11 @@
       "id": "875-grok-mcp-05",
       "summary": "Document native Grok Build install and removal",
       "input_digest": "sha256:d2219fb2ebfd0e2d95c35a37ea3d51d321bcdd3b3a6146a20c215b47a95355da"
+    },
+    {
+      "id": "875-grok-mcp-06",
+      "summary": "Specify opt-in native Grok discovery",
+      "input_digest": "sha256:b35d400309da16d8c90ab68468c4a8e1dea909e64ad44e920ae24003781d61a8"
     }
   ],
   "intents": {
