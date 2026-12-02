@@ -1,3 +1,11 @@
+## GitHub Actions attempt-specific artifact names
+
+The prospective CI workflow includes the candidate SHA and
+`github.run_attempt` in each integration artifact upload and download name.
+A shard receipt also includes its shard name. The collector still verifies
+the execution context, archive digest and shard success. The readiness catalog
+accepts the transition digest only for `.github/workflows/ci.yml`.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2887,7 +2895,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `0e7585facb7e29666eb6a01ebe07aae6146839f06c0b1a4922a2d59cca5e6e72`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

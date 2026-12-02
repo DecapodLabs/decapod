@@ -1075,6 +1075,11 @@
       "id": "2071-ci-controller-04",
       "summary": "Record the CI workflow controller prerequisite",
       "input_digest": "sha256:de569b6ca068bc1819f0e94f1e65a4546cbcf8317bcde1425e713f87e4f7c297"
+    },
+    {
+      "id": "2071-ci-controller-05",
+      "summary": "Document attempt-specific integration artifact names",
+      "input_digest": "sha256:f3e99a866120b95df2201c230952e27d39591ceb1ec39353c601b3c04d1950fe"
     }
   ],
   "intents": {
