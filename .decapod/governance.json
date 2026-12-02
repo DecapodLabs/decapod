@@ -1172,6 +1172,11 @@
       "id": "2114-controller-accepted-2107-projection-09",
       "summary": "Refresh .manifest.json after strict workbranch review",
       "input_digest": "sha256:64dfa4696d433797f5b60a0f090f76efc07f8212c37127534d280bfb561df125"
+    },
+    {
+      "id": "2114-controller-accepted-2107-review",
+      "summary": "Re-review exact specs after accepting strict workbranch code",
+      "input_digest": "sha256:714757c24874b2ca7dc61c8fed620688577e6646bee9a115b76c608f66389ce6"
     }
   ],
   "intents": {
@@ -1217,23 +1222,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The independent controller uses the existing finite path and digest catalog to admit one exact reviewed release transition.",
-          "reviewed_code_fingerprint": "bb1c538dec947552a029bd38eef766e543b789ae724559e88f5938644a1ef8bd",
-          "spec_material_hash": "f1466aaf7eefc4498d1cc2dd24a1b325cd92cfa5def4c64aa32abfb3191f7b42"
+          "reason": "The independent controller uses the existing finite path and digest catalog to admit one exact reviewed release transition. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "08f95d6d515a54a612a3f1b890f3d84a770bfd59fe935008a9e1d928fd5030fc",
+          "spec_material_hash": "c3ffd43ba3ea1ae181e83e88b6e444ba9d73bdae12030e8b0529f465eb29d124"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same validation entry point and catalog obligations apply to the reviewed release workflow.",
-          "reviewed_code_fingerprint": "bb1c538dec947552a029bd38eef766e543b789ae724559e88f5938644a1ef8bd",
-          "spec_material_hash": "2a13da202950c7c0c91d428cd69f088eb79d9e8bf139e694bfed32b6dee01a72"
+          "reason": "The same validation entry point and catalog obligations apply to the reviewed release workflow. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "08f95d6d515a54a612a3f1b890f3d84a770bfd59fe935008a9e1d928fd5030fc",
+          "spec_material_hash": "afbd2489a154599c53c00718b03ae970575fb56650d174422fc57ee64a987f5d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The exact reviewed digest is scoped to release.yml and required executor and ownership checks remain in force.",
-          "reviewed_code_fingerprint": "bb1c538dec947552a029bd38eef766e543b789ae724559e88f5938644a1ef8bd",
-          "spec_material_hash": "abb1e5132abcce1a7fe9c13a6c49b20746bd844130310cf3917938a581c4d5e0"
+          "reason": "The exact reviewed digest is scoped to release.yml and required executor and ownership checks remain in force. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "08f95d6d515a54a612a3f1b890f3d84a770bfd59fe935008a9e1d928fd5030fc",
+          "spec_material_hash": "7bd1fc6b0c33f46f5d3ad89f57a0e59a522f764f192c5d3c8867277cc06f59bd"
         }
       ],
       "state": "APPROVED",
@@ -1244,7 +1249,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796221077Z"
+      "updated_at": "1796222434Z"
     },
     "trajectory": {
       "active_boundaries": [
