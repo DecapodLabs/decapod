@@ -1155,6 +1155,11 @@
       "id": "issue-2048-review-after-2082",
       "summary": "Review the existing candidate against the new accepted base",
       "input_digest": "sha256:2af606c24c38638d02bd34620e41d24fde683dd06835cea05085db1d1f389b8f"
+    },
+    {
+      "id": "2086-v01713-accepted-merge",
+      "summary": "Reconcile exclusive claim RPC conflicts with accepted v0.171.3",
+      "input_digest": "sha256:3722f53369118a0decc90b94557eafcdaff23f688ca6103d29043b4b455f91a5"
     }
   ],
   "intents": {
