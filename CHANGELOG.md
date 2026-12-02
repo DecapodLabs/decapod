@@ -7,6 +7,164 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.7](https://github.com/DecapodLabs/decapod/compare/v0.171.6...v0.171.7) - 2026-12-02
+
+### Other
+
+- Refresh .manifest.json for v0.171.6
+- Refresh VALIDATION.md for v0.171.6
+- Refresh SEMANTICS.md for v0.171.6
+- Refresh SECURITY.md for v0.171.6
+- Refresh README.md for v0.171.6
+- Refresh OPERATIONS.md for v0.171.6
+- Refresh INTERFACES.md for v0.171.6
+- Refresh INTENT.md for v0.171.6
+- Refresh ARCHITECTURE.md for v0.171.6
+- Refresh Dockerfile.decapod for v0.171.6
+- Record the reviewed v0.171.6 proof source inventory
+- Integrate current signed master into strict source review
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile strict release review with accepted Local knowledge custody
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Document the accepted release review trust boundary
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Review the v0.171.3 proof source inventory
+- Document proof admission after accepted metadata releases
+- Exercise reviewed release merges and reject source drift
+- Carry strict source review across accepted metadata releases
+
+## [0.171.6](https://github.com/DecapodLabs/decapod/compare/v0.171.5...v0.171.6) - 2026-12-02
+
+### Other
+
+- Refresh .manifest.json for v0.171.5
+- Refresh VALIDATION.md for v0.171.5
+- Refresh SEMANTICS.md for v0.171.5
+- Refresh SECURITY.md for v0.171.5
+- Refresh README.md for v0.171.5
+- Refresh OPERATIONS.md for v0.171.5
+- Refresh INTERFACES.md for v0.171.5
+- Refresh INTENT.md for v0.171.5
+- Refresh ARCHITECTURE.md for v0.171.5
+- Refresh Dockerfile.decapod for v0.171.5
+- Record the reviewed v0.171.5 proof source inventory
+- Integrate signed v0.171.5 release metadata
+- Refresh .manifest.json after accepted Actions documentation
+- Integrate the accepted GitHub Actions admission documentation
+- Refresh .manifest.json for v0.171.4
+- Refresh VALIDATION.md for v0.171.4
+- Refresh SEMANTICS.md for v0.171.4
+- Refresh SECURITY.md for v0.171.4
+- Refresh README.md for v0.171.4
+- Refresh OPERATIONS.md for v0.171.4
+- Refresh INTERFACES.md for v0.171.4
+- Refresh INTENT.md for v0.171.4
+- Refresh ARCHITECTURE.md for v0.171.4
+- Refresh Dockerfile.decapod for v0.171.4
+- Review the accepted v0.171.4 proof source inventory
+- Integrate the accepted v0.171.4 release metadata
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile MCP version negotiation with accepted Local knowledge custody
+- Record MCP version negotiation verification
+- Attest .manifest.json for MCP version negotiation
+- Attest VALIDATION.md for MCP version negotiation
+- Attest SEMANTICS.md for MCP version negotiation
+- Attest SECURITY.md for MCP version negotiation
+- Attest README.md for MCP version negotiation
+- Attest OPERATIONS.md for MCP version negotiation
+- Attest INTERFACES.md for MCP version negotiation
+- Attest INTENT.md for MCP version negotiation
+- Attest ARCHITECTURE.md for MCP version negotiation
+- Specify the supported MCP version response
+- Describe MCP initialization version selection
+- Record the MCP version negotiation intent
+- Record the Grok Build version negotiation result
+- Document MCP initialization version selection
+- Verify MCP version selection through stdio and admission
+- Choose a supported MCP version for initialization
+
+## [0.171.5](https://github.com/DecapodLabs/decapod/compare/v0.171.4...v0.171.5) - 2026-12-02
+
+### Other
+
+- Refresh .manifest.json for v0.171.4
+- Refresh VALIDATION.md for v0.171.4
+- Refresh SEMANTICS.md for v0.171.4
+- Refresh SECURITY.md for v0.171.4
+- Refresh README.md for v0.171.4
+- Refresh OPERATIONS.md for v0.171.4
+- Refresh INTERFACES.md for v0.171.4
+- Refresh INTENT.md for v0.171.4
+- Refresh ARCHITECTURE.md for v0.171.4
+- Refresh Dockerfile.decapod for v0.171.4
+- Review the v0.171.4 proof inventory for validation documentation
+- Record the live GitHub Actions and signature requirements
+- Integrate accepted v0.171.4 release metadata
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile active GitHub merge requirements with accepted Local knowledge custody
+- Record the GitHub check docs spec review
+- Reconcile the live GitHub check docs with accepted master
+- Record the candidate spec review against current master
+- Reconcile the candidate with the accepted task-branch fix
+- Record the validation documentation review
+- Attest the documented GitHub validation checks
+- Label the original Buildkite proof in the acceptance record
+- Document the active GitHub Actions merge checks
+
+## [0.171.4](https://github.com/DecapodLabs/decapod/compare/v0.171.3...v0.171.4) - 2026-12-02
+
+### Other
+
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Refresh the security contract snapshot
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Refresh the validation contract snapshot for v0.171.3
+- Review v0.171.3 proof sources for the Local knowledge witness
+- Reconcile and checkpoint the accepted v0.171.3 release
+- Record the witness specification review against current master
+- Reconcile the Local correction witness with accepted task lineage recovery
+- Refresh the generated .manifest.json acceptance projection
+- Document the measured Local knowledge acceptance cases
+- Record the Local knowledge acceptance spec review
+- Refresh the generated VALIDATION.md projection
+- Refresh the generated SEMANTICS.md projection
+- Refresh the generated SECURITY.md projection
+- Refresh the generated README.md projection
+- Refresh the generated OPERATIONS.md projection
+- Refresh the generated INTERFACES.md projection
+- Refresh the generated INTENT.md projection
+- Refresh the generated ARCHITECTURE.md projection
+- Refresh the generated .manifest.json projection
+- Prove Local knowledge correction custody across worktrees
+
 ## [0.171.3](https://github.com/DecapodLabs/decapod/compare/v0.171.2...v0.171.3) - 2026-12-02
 
 ### Fixed

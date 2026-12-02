@@ -1224,6 +1224,11 @@
       "id": "2100-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:c7d158e313417fa35e1c8b746feb6103f3cb76366f450dcc2046f77ea8213c83"
+    },
+    {
+      "id": "2100-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the GitHub stage timing spec projections",
+      "input_digest": "sha256:c7a5fc2e72932f124d9248eb9abe375a754bc498620c2af2db606e7eeeaa1d9d"
     }
   ],
   "intents": {
