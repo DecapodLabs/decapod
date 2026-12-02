@@ -1065,6 +1065,11 @@
       "id": "2071-ci-controller-02",
       "summary": "Verify exact CI workflow digest and path admission",
       "input_digest": "sha256:427eb7d02551f89b380c6932002d71d6f40b35620d9eb04bd384a8447d291b3b"
+    },
+    {
+      "id": "2071-ci-controller-03",
+      "summary": "Specify the CI rerun proof expectation",
+      "input_digest": "sha256:19e9fbe508254fa2629b7342b9798781d51d6ceab6b88455e0769f43cd17d003"
     }
   ],
   "intents": {
