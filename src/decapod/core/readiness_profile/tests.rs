@@ -349,6 +349,62 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
+fn constitution_release_replacement_workflow_admits_only_the_reviewed_patch() {
+    const WORKFLOW: &str = ".github/workflows/constitution-sync.yml";
+    let (_, next_digest) = reviewed_next_hop_workflow_digests()
+        .iter()
+        .find(|(path, _)| *path == WORKFLOW)
+        .unwrap();
+    let current = include_bytes!("../../../../.github/workflows/constitution-sync.yml");
+    if bytes_digest(current) != *next_digest {
+        let temp = tempfile::tempdir().unwrap();
+        let output = temp.path().join(WORKFLOW);
+        std::fs::create_dir_all(output.parent().unwrap()).unwrap();
+        std::fs::write(&output, current).unwrap();
+        let patch = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/constitution_release_replacement.patch");
+        let result = std::process::Command::new("git")
+            .current_dir(temp.path())
+            .args(["apply", "--whitespace=nowarn"])
+            .arg(patch)
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "{:?}", result.stderr);
+        assert_eq!(bytes_digest(&std::fs::read(output).unwrap()), *next_digest);
+    }
+
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let baseline = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    sources.files.insert(WORKFLOW.into(), (*next_digest).into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let reviewed = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&baseline), catalog_shape(&reviewed));
+
+    let other = ".github/workflows/docs.yml";
+    sources.files.insert(other.into(), (*next_digest).into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration), &sources, &facts, Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == other
+    ));
+}
+
+#[test]
 fn accepted_executor_never_authorizes_unknown_candidate_execution_surfaces() {
     let executor = accepted_executor();
     for path in [

@@ -1072,6 +1072,11 @@
       "id": "2080-replacement-review-03",
       "summary": "Admit the reviewed Constitution Sync workflow digest",
       "input_digest": "sha256:9729098a78c34229683e4d06f1006fe084f65e3f4436bb2de8be462b90d5df82"
+    },
+    {
+      "id": "2080-replacement-review-04",
+      "summary": "Verify Constitution Sync digest path and check catalog",
+      "input_digest": "sha256:f147db0742f8399ce4231d8d0d17261a1933f0f3ea3f98217047f94107fb4003"
     }
   ],
   "intents": {
