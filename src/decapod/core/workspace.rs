@@ -3299,16 +3299,36 @@ pub(crate) fn publish_workspace_with_options(
 }
 
 pub fn extract_task_ids_from_branch(branch: &str) -> Vec<String> {
-    // Managed branches are agent/<actor>/<topic>. Task-shaped actor names
-    // identify the owner, not an additional task. Keep legacy unscoped refs.
-    let topic = match branch.strip_prefix("agent/") {
-        Some(scoped) => scoped.split_once('/').map_or(scoped, |(_, topic)| topic),
-        None => branch,
-    };
+    // A task-shaped actor name belongs to the owner of a managed branch.
+    // Keep the existing extractor for legacy unscoped refs.
+    let scoped = branch.strip_prefix("agent/");
+    let managed_topic = scoped.and_then(|scoped| scoped.split_once('/').map(|(_, topic)| topic));
+    let topic = managed_topic.or(scoped).unwrap_or(branch);
     let re = Regex::new(r"(?i)(?<![a-z0-9])(?:aiml|apis|appl|arch|bend|bugs|cicd|code|data|desn|devx|docs|feat|fend|infr|lang|perf|plat|proj|r|refa|reft|root|secu|spec|test|todo|tool)[_-][a-z0-9]{6,}").expect("static regex");
-    let mut out: Vec<String> = re
-        .find_iter(topic)
-        .filter_map(|m| m.ok())
+    let is_generated_id = |id: &str| {
+        id.split_once(['_', '-']).is_some_and(|(_, body)| {
+            // New TODO IDs use the first 16 characters of a Crockford ULID.
+            body.len() == 16
+                && matches!(body.as_bytes()[0], b'0'..=b'7')
+                && body.bytes().all(|byte| {
+                    b"0123456789abcdefghjkmnpqrstvwxyz".contains(&byte.to_ascii_lowercase())
+                })
+        })
+    };
+    let mut matches = re.find_iter(topic).filter_map(|m| m.ok()).peekable();
+    let has_generated_subject = managed_topic.is_some()
+        && matches
+            .peek()
+            .is_some_and(|m| m.start() == 0 && is_generated_id(m.as_str()));
+    let mut out: Vec<String> = matches
+        // After a generated subject, short hyphenated words are descriptive.
+        // Keep explicit underscore IDs and other generated IDs for custody checks.
+        .filter(|m| {
+            !has_generated_subject
+                || m.start() == 0
+                || m.as_str().contains('_')
+                || is_generated_id(m.as_str())
+        })
         .map(|m| m.as_str().replace('-', "_").to_lowercase())
         .collect();
     out.sort();

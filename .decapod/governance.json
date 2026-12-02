@@ -1165,6 +1165,11 @@
       "id": "integrate-2066",
       "summary": "Reconcile the accepted shard and historical completion fixes",
       "input_digest": "sha256:ca47cbd69e405ed5f97ccff2ded0adc0c9c43aeffc4f4811b6db262fe5936860"
+    },
+    {
+      "id": "2072-v01713-accepted-merge",
+      "summary": "Reconcile managed worktree prune indexing with accepted v0.171.3",
+      "input_digest": "sha256:3945110642ef2bd2015ffccb3c8205b592e40abd77c4ed00a2699aba1e367cd0"
     }
   ],
   "intents": {

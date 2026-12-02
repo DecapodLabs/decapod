@@ -50,6 +50,29 @@ fn test_extract_task_ids_from_branch() {
 }
 
 #[test]
+fn branch_topic_after_generated_task_id() {
+    let task = "docs_01m8s3txnqf6zbsw";
+    assert_eq!(
+        extract_task_ids_from_branch(
+            "agent/codex-issue-iteration/docs_01m8s3txnqf6zbsw-docs-autosync-recovery"
+        ),
+        vec![task]
+    );
+    assert_eq!(
+        extract_task_ids_from_branch("agent/worker/docs_01m8s3txnqf6zbsw-code_654321"),
+        vec!["code_654321", task]
+    );
+    assert_eq!(
+        extract_task_ids_from_branch("agent/worker/docs-01m8s3txnqf6zbsw-feat-01m8s4q6459mwagy"),
+        vec![task, "feat_01m8s4q6459mwagy"]
+    );
+    assert_eq!(
+        extract_task_ids_from_branch("docs_01m8s3txnqf6zbsw-docs-autosync"),
+        vec![task, "docs_autosync"]
+    );
+}
+
+#[test]
 fn branch_task_ids_do_not_match_inside_agent_names() {
     assert_eq!(
         extract_task_ids_from_branch("agent/docs-bootstrap/docs_01m776mqcq5g06tx-first-proof"),
