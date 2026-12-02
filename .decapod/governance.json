@@ -1175,6 +1175,11 @@
       "id": "2072-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for managed worktree prune indexing",
       "input_digest": "sha256:ce3a3135170b1485af1f5988fe5280dad49a609d159c6bef302bf32fd1dcf3ad"
+    },
+    {
+      "id": "2072-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:9d10fb148be707cab5f1f97f53ab3c538898884440269e325c2e6838dceb8e2a"
     }
   ],
   "intents": {
