@@ -1065,6 +1065,11 @@
       "id": "2073-docs-activation-02",
       "summary": "Run scheduled docs recovery with read-only permissions",
       "input_digest": "sha256:d651379c19cbbe4d2f75647b9c84b8a6b6e04a2a3bb305e718c8138a90ab71ae"
+    },
+    {
+      "id": "2073-docs-activation-03",
+      "summary": "Exercise scheduled docs recovery and exact PR matching",
+      "input_digest": "sha256:d2dec9a0d03759adfc6aec4e3528d9235d906a50bdff5492e35d58193fdd6885"
     }
   ],
   "intents": {

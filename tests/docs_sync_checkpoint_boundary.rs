@@ -89,6 +89,10 @@ fn scheduled_docs_autosync_workflow_uses_governed_lifecycle_not_raw_pr_action() 
     );
     assert!(autosync.contains("bash assets/tools/docs_autosync_governed.sh"));
     assert!(autosync.contains("docs-autosync-drift-report"));
+    assert!(autosync.contains("DOCS_AUTOSYNC_REPORT_ONLY: 'true'"));
+    assert!(autosync.contains("pull-requests: read"));
+    assert!(autosync.contains("contents: read"));
+    assert!(!autosync.contains("gh pr create") && !autosync.contains("gh pr edit"));
     for required in [
         "govern artifacts begin-pr",
         "govern trajectory init",
@@ -111,7 +115,7 @@ fn scheduled_docs_autosync_workflow_uses_governed_lifecycle_not_raw_pr_action() 
 
 #[cfg(unix)]
 #[test]
-fn scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios() {
+fn scheduled_docs_autosync_preserves_governed_lifecycle_and_reports_drift() {
     use std::fs;
     use std::os::unix::fs::{PermissionsExt, symlink};
     use std::path::Path;
@@ -131,7 +135,7 @@ fn scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios() {
             "git", "bash", "sh", "python3", "date", "dirname", "basename", "mktemp", "rm", "cp",
             "mv", "cat", "tr", "sed", "awk", "grep", "printf", "true", "env", "pwd", "mkdir",
             "chmod", "head", "tail", "wc", "sort", "uname", "touch", "ln", "ls", "sleep", "cut",
-            "find",
+            "find", "cmp", "jq",
         ] {
             for dir in &search_dirs {
                 let candidate = dir.join(tool);
@@ -276,6 +280,42 @@ fn scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios() {
             .contains("verified_sync")
     );
     let first_tip = git(&work, &["rev-parse", "origin/docs-autosync"]);
+    let head = git(&work, &["rev-parse", "origin/master"]);
+    let gh = safe_bin.join("gh");
+    let report_only = [
+        ("DOCS_AUTOSYNC_REPORT_ONLY", "true"),
+        ("DOCS_AUTOSYNC_BASE_REF", "HEAD"),
+        ("GITHUB_REPOSITORY", "example/fixture"),
+    ];
+    for (base, expected) in [
+        (head.as_str(), "verified_pr"),
+        (first_tip.as_str(), "recovery_required"),
+    ] {
+        let pr = serde_json::json!([{
+            "baseRefOid": base,
+            "headRefOid": first_tip,
+            "isCrossRepository": false,
+            "url": "https://github.com/example/fixture/pull/7"
+        }]);
+        fs::write(
+            &gh,
+            format!("#!/bin/sh\nset -eu\ntest \"$1:$2\" = pr:list\nprintf '%s\\n' '{pr}'\n"),
+        )
+        .unwrap();
+        fs::set_permissions(&gh, fs::Permissions::from_mode(0o700)).unwrap();
+        let report = tmp.path().join(format!("{expected}.md"));
+        let out = run_sync(
+            "printf '# Guide v2\\n' > docs/guide.md",
+            &report,
+            &report_only,
+        );
+        assert!(out.status.success(), "open PR report: {out:?}");
+        assert!(fs::read_to_string(report).unwrap().contains(expected));
+    }
+    assert_eq!(
+        git(&work, &["rev-parse", "origin/docs-autosync"]),
+        first_tip
+    );
 
     // Scenario 3: repeated update to the same open PR appends a second verified checkpointed commit.
     let report3 = tmp.path().join("r3.md");
@@ -357,6 +397,30 @@ fn scheduled_docs_autosync_governed_lifecycle_covers_all_six_scenarios() {
             .unwrap()
             .contains("failed_closed")
     );
+    assert_eq!(
+        git(&work, &["rev-parse", "origin/docs-autosync"]),
+        after_merge_tip
+    );
+
+    let no_drift = tmp.path().join("stale-no-drift.md");
+    let out = run_sync("true", &no_drift, &report_only);
+    assert!(out.status.success(), "stale branch with no drift: {out:?}");
+    assert!(fs::read_to_string(no_drift).unwrap().contains("no_drift"));
+
+    let recovery = tmp.path().join("stale-drift.md");
+    let out = run_sync(
+        "printf '# Guide from current master\\n' > docs/guide.md\nprintf '# New page\\n' > docs/new.md",
+        &recovery,
+        &report_only,
+    );
+    assert!(out.status.success(), "stale branch with drift: {out:?}");
+    let report = fs::read_to_string(&recovery).unwrap();
+    assert!(report.contains("recovery_required"));
+    assert!(report.contains(&git(&work, &["rev-parse", "origin/master"])));
+    assert!(report.contains(&after_merge_tip));
+    let patch = recovery.with_extension("patch");
+    assert!(fs::read_to_string(&patch).unwrap().contains("docs/new.md"));
+    git(&work, &["apply", "--check", patch.to_str().unwrap()]);
     assert_eq!(
         git(&work, &["rev-parse", "origin/docs-autosync"]),
         after_merge_tip
