@@ -1110,6 +1110,11 @@
       "id": "2073-docs-activation-11",
       "summary": "Refresh the SEMANTICS.md projection",
       "input_digest": "sha256:c95a7468516454e726ffaf118c4b4fd261a70df01fc0553c3745341afc3cc3ae"
+    },
+    {
+      "id": "2073-docs-activation-12",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:b313c08bbe2ef430902025cb775b8a6a7786239d86e144bd55ab6994ce7b8b28"
     }
   ],
   "intents": {
