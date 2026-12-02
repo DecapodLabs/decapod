@@ -1141,6 +1141,11 @@
       "id": "2113-v01715-reviewed-source-inventory",
       "summary": "Review the exact v0.171.5 proof source inventory",
       "input_digest": "sha256:993e49eea8937f08efc4f66b49495b27b04ac6167d1be83edbc80d949dcc6254"
+    },
+    {
+      "id": "2113-v01715-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.5",
+      "input_digest": "sha256:0f2b6ef69b561481a49d5708f9fe4aac20e20cb65b6672ddbbefb854d1649899"
     }
   ],
   "intents": {
@@ -1186,22 +1191,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "This test-only change ensures fixture executables are closed before execution and preserves the production GitHub quota transport architecture.",
-          "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
+          "reason": "The isolated fixture writer is unchanged across the metadata release and preserves production transport behavior and operational boundaries.",
+          "reviewed_code_fingerprint": "cbf9ed0f2f365616eaf5607eba79dac91de9c422ff7f297444609ca62239e372",
           "spec_material_hash": "2cd19f5310eb4744f825b2532a5936f7bcba92b3dae6379986c465f34e5df5f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The child-process fixture writer preserves the HTTP conditional response and quota observations asserted by both tests.",
-          "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
+          "reason": "The isolated fixture writer is unchanged across the metadata release and preserves production transport behavior and operational boundaries.",
+          "reviewed_code_fingerprint": "cbf9ed0f2f365616eaf5607eba79dac91de9c422ff7f297444609ca62239e372",
           "spec_material_hash": "c3a2a2d4aa41728e982d7010eb6d8a9a22f7b096189eb08ca23d1a04c8ea3e66"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The isolated test fixture writer changes no production credentials, permissions or network boundaries.",
-          "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
+          "reason": "The isolated fixture writer is unchanged across the metadata release and preserves production transport behavior and operational boundaries.",
+          "reviewed_code_fingerprint": "cbf9ed0f2f365616eaf5607eba79dac91de9c422ff7f297444609ca62239e372",
           "spec_material_hash": "0a01317b03d46c4bc82488a5f70096e8e7cec61e92be05f33622316746f4aa7d"
         }
       ],
@@ -1215,14 +1220,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796212972Z"
+      "updated_at": "1796214180Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e2953fc52ed35a642bf664f5e756acfd156d0a9ed36c6d1badf125ddde6cad76",
+      "artifact_hash": "sha256:979d863c55a09d32ed7502fea0cf1c06a00e7bb30e6b850bd6c4ea6c62e54662",
       "checks": [
+        {
+          "name": "authored_change_preserved",
+          "status": "passed"
+        },
         {
           "name": "github_quota_fixtures_local",
           "status": "passed"
@@ -1282,10 +1291,17 @@
             "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8V3BYYMP76P1ZDVQ143ZNM1": {
@@ -1359,6 +1375,22 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag."
+                ],
+                "proof_refs": [
+                  "authored_change_preserved"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/snapshot_provider/github_quota.rs"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1370,6 +1402,7 @@
       "destination": "pull request",
       "evidence": [
         "GitHub run 46821116811 job 143269720284 reported Linux ETXTBSY before the synthetic curl could start. Both executable writers now use the existing #1838 isolated child-writing pattern. All nine original quota tests passed on the local Mac. The required exact Linux Actions run remains pending.",
+        "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag.",
         "Regenerated v0.171.4 release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile after nine original GitHub quota tests passed on macOS. The fixture source remained byte-identical to the tested source. Hosted Linux proof is pending.",
         "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending.",
         "The original fixture branch passed all five GitHub Actions workflows, including the Linux consumer job that previously failed with ETXTBSY. Integrated signed master after PR #2094 and preserved the source fixture byte-for-byte. The current validation handoff includes the published v0.171.4 tag."
