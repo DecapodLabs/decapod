@@ -1237,6 +1237,11 @@
       "id": "2123-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the release host workflow admission spec projections",
       "input_digest": "sha256:ecf59b16fe98acfe2e3f1a9f6cb9460a7b4460e680d0411e502865067472ad43"
+    },
+    {
+      "id": "2123-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:bc259367cf15683a75340989ef2b9273b86969f1813feb3ba420890fca376940"
     }
   ],
   "intents": {
@@ -1280,25 +1285,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The independent controller uses the existing finite path and digest catalog to admit one exact reviewed release transition. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "74cace2b4b6ed8c8bd1b6c17847d694328b8d5a7b3745d93d5507a4fb2550595",
-          "spec_material_hash": "c3ffd43ba3ea1ae181e83e88b6e444ba9d73bdae12030e8b0529f465eb29d124"
+          "reason": "The readiness controller admits the reviewed Release workflow through the existing workflow digest catalog.",
+          "reviewed_code_fingerprint": "983b68d19d3e3e25d4bec004f4d69b204d2a2e360682fdcf1bdada8f9719a278",
+          "spec_material_hash": "4278fff021b1ac07e6be9d4a9c3e3f04a6d2538db02595c38e07058a2db64198"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The same validation entry point and catalog obligations apply to the reviewed release workflow. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "74cace2b4b6ed8c8bd1b6c17847d694328b8d5a7b3745d93d5507a4fb2550595",
-          "spec_material_hash": "afbd2489a154599c53c00718b03ae970575fb56650d174422fc57ee64a987f5d"
+          "reason": "The candidate Release digest is admitted only at the configured Release workflow path.",
+          "reviewed_code_fingerprint": "983b68d19d3e3e25d4bec004f4d69b204d2a2e360682fdcf1bdada8f9719a278",
+          "spec_material_hash": "2e6899247d638146e94479bae5efb6aaeef2d29176316b888ac57c949cdc012a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The exact reviewed digest is scoped to release.yml and required executor and ownership checks remain in force. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "74cace2b4b6ed8c8bd1b6c17847d694328b8d5a7b3745d93d5507a4fb2550595",
-          "spec_material_hash": "7bd1fc6b0c33f46f5d3ad89f57a0e59a522f764f192c5d3c8867277cc06f59bd"
+          "reason": "The profile verifies exact workflow bytes and restricts the digest to its reviewed path.",
+          "reviewed_code_fingerprint": "983b68d19d3e3e25d4bec004f4d69b204d2a2e360682fdcf1bdada8f9719a278",
+          "spec_material_hash": "bf0927b4ab69f228bacb6ba28f87c40e31cd6b6c2fa99eb57762f7eab131d2eb"
         }
       ],
       "state": "APPROVED",
@@ -1309,7 +1314,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796225061Z"
+      "updated_at": "1796234233Z"
     },
     "trajectory": {
       "active_boundaries": [
