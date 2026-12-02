@@ -1067,6 +1067,11 @@
       "id": "2114-host-controller-spec",
       "summary": "Document release host workflow admission proof",
       "input_digest": "sha256:f4eafba4d73113af8107949f2c10d1b8d16c2306fa07fc9ae613f815ae557215"
+    },
+    {
+      "id": "2114-host-controller-inventory",
+      "summary": "Review exact v0.171.6 source proof inputs",
+      "input_digest": "sha256:d3a264b844a880ae1348e823e749514d2724a306625dda7477ae14fcf03d78aa"
     }
   ],
   "intents": {
