@@ -1127,6 +1127,11 @@
       "id": "2114-controller-accepted-2107-merge",
       "summary": "Integrate accepted strict workbranch review and inherited release projections",
       "input_digest": "sha256:1a356daa9478e8fc084e18362b71ef1283f7649fcbb1ed05408e0d17e174b9e9"
+    },
+    {
+      "id": "2114-controller-accepted-2107-projection-01",
+      "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
+      "input_digest": "sha256:2df8c9f9c6aacd05d65b6ca739db8c68d937dd4c3a91c2d28009a3adce3f5c64"
     }
   ],
   "intents": {
