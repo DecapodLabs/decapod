@@ -1160,6 +1160,11 @@
       "id": "2087-v01713-material-06",
       "summary": "Refresh the interfaces contract snapshot",
       "input_digest": "sha256:f535704263891e4850012895a2ecd44f1f2d77d093342baaa4e775a4a5da0d48"
+    },
+    {
+      "id": "2087-v01713-material-07",
+      "summary": "Refresh the operations contract snapshot",
+      "input_digest": "sha256:32e319acf6beab713d5501b9d9231ebdca64f67a2ff4129994dbdfc0bfd0ee43"
     }
   ],
   "intents": {
