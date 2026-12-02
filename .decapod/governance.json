@@ -1200,6 +1200,11 @@
       "id": "2070-v01713-material-04",
       "summary": "Refresh the architecture contract snapshot",
       "input_digest": "sha256:8fb80d58b6a59e7e5f328f8f611709473923887493f6681cb4c2204367972983"
+    },
+    {
+      "id": "2070-v01713-material-05",
+      "summary": "Refresh the intent contract snapshot",
+      "input_digest": "sha256:80cb5c2e44d8489fa7d9983fdcdffe243c23ce24ec066d5b326ded5e1b423a5d"
     }
   ],
   "intents": {
