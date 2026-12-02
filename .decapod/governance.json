@@ -1323,6 +1323,11 @@
       "id": "2105-accepted-2107-projection-05",
       "summary": "Refresh README.md after strict workbranch review",
       "input_digest": "sha256:03f35ab6791b10aaae53435956918b7c5b7b9c90170e1aec7f498a130d94fc00"
+    },
+    {
+      "id": "2105-accepted-2107-projection-06",
+      "summary": "Refresh SECURITY.md after strict workbranch review",
+      "input_digest": "sha256:7b6b9e45aee65678ccc47c363e78e74235620ae3fd4902a61bdfa633740a098a"
     }
   ],
   "intents": {
