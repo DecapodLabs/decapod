@@ -1100,6 +1100,11 @@
       "id": "issue-2118-material-09",
       "summary": "Refresh SECURITY.md for Local completion receipts",
       "input_digest": "sha256:d721389a524685f331261ca84e073f91fe8e7ba97e43c4f804f38ab696b75f6e"
+    },
+    {
+      "id": "issue-2118-material-10",
+      "summary": "Refresh SEMANTICS.md for Local completion receipts",
+      "input_digest": "sha256:516298f27e34eee50c8248f58c19d4e7f54781f3714298ae3dba407d16bc903b"
     }
   ],
   "intents": {
