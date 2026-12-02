@@ -169,12 +169,20 @@ pub fn ensure_storage_dir(path: &Path) -> io::Result<()> {
 }
 
 pub fn check_file(path: &Path, shared: bool) -> io::Result<()> {
+    check_file_with_metadata(path, shared, || fs::symlink_metadata(path))
+}
+
+fn check_file_with_metadata(
+    path: &Path,
+    shared: bool,
+    read_metadata: impl FnOnce() -> io::Result<fs::Metadata>,
+) -> io::Result<()> {
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
     check_directory(parent, shared)?;
-    match fs::symlink_metadata(path) {
+    match read_metadata() {
         Ok(metadata) => {
             if !metadata.is_file() {
                 return Err(unsafe_path(
@@ -228,6 +236,31 @@ pub fn open_storage_file(path: &Path, options: &mut OpenOptions) -> io::Result<F
     open_file(path, options, shared_storage())
 }
 
+#[cfg(unix)]
+fn rollback_journal_metadata(
+    path: &Path,
+    mut read_metadata: impl FnMut() -> io::Result<fs::Metadata>,
+) -> io::Result<fs::Metadata> {
+    use std::os::unix::fs::MetadataExt;
+
+    for _ in 0..3 {
+        let metadata = read_metadata()?;
+        // Darwin can return an unlinked inode while SQLite removes a rollback
+        // journal. Re-read the pathname and validate any replacement normally.
+        if !metadata.is_file() || metadata.nlink() != 0 {
+            return Ok(metadata);
+        }
+    }
+
+    Err(io::Error::new(
+        io::ErrorKind::WouldBlock,
+        format!(
+            "STORAGE_SIDECAR_CHANGED: rollback journal '{}' kept changing during storage checks. Retry before opening the datastore.",
+            path.display()
+        ),
+    ))
+}
+
 /// Validate the database and every existing SQLite/coordination sidecar before
 /// Dactyl sees them. Newly created SQLite sidecars inherit the database mode.
 pub fn check_storage(path: &Path) -> io::Result<()> {
@@ -237,7 +270,15 @@ pub fn check_storage(path: &Path) -> io::Result<()> {
     for suffix in ["", "-wal", "-shm", "-journal", ".lock"] {
         let mut name = path.as_os_str().to_os_string();
         name.push(suffix);
-        check_file(Path::new(&name), shared_storage())?;
+        let sidecar = Path::new(&name);
+        #[cfg(unix)]
+        if suffix == "-journal" {
+            check_file_with_metadata(sidecar, shared_storage(), || {
+                rollback_journal_metadata(sidecar, || fs::symlink_metadata(sidecar))
+            })?;
+            continue;
+        }
+        check_file(sidecar, shared_storage())?;
     }
     Ok(())
 }
