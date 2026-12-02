@@ -1066,6 +1066,11 @@
       "id": "2059-v01713-material-03",
       "summary": "Document proof admission after accepted metadata releases",
       "input_digest": "sha256:2a5c1c4911550bfa6234bcc8167001ec24f9b39e7c5566ab9fae16c3869dc753"
+    },
+    {
+      "id": "2059-v01713-material-04",
+      "summary": "Review the v0.171.3 proof source inventory",
+      "input_digest": "sha256:bb9bd70f41d309869f13cda008892981e2d0fa49f8ab89deeb0b43074905c18e"
     }
   ],
   "intents": {
