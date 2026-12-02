@@ -3162,3 +3162,126 @@ fn shared_resource_reservations_gate_release_and_publish_without_blocking_source
     )
     .unwrap();
 }
+
+#[test]
+fn task_creation_commitment_failure_rolls_back_the_canonical_task() {
+    let temp = tempdir().unwrap();
+    let migration_root = temp.path().join(".decapod");
+    let data = migration_root.join("data");
+    let root = data.as_path();
+    decapod::plugins::federation::initialize_federation_db(root).unwrap();
+
+    let store = root.join(schemas::LOCAL_DB_NAME);
+    let db = decapod::core::db::db_connect(&store.to_string_lossy()).unwrap();
+    db.execute(
+        "CREATE TRIGGER refuse_commitment_fixture BEFORE INSERT ON nodes
+         WHEN NEW.node_type='commitment'
+         BEGIN SELECT RAISE(ABORT,'fixture refuses commitment'); END;",
+        [],
+    )
+    .unwrap();
+
+    // The task title is valid at the shared limit even though the graph's
+    // optional display prefix would make it too long.
+    let title = "é".repeat(decapod::core::storage_contracts::MAX_TITLE_BYTES / 2);
+    let add = TodoCommand::Add {
+        title: title.clone(),
+        description: "atomic task fixture".to_string(),
+        priority: "medium".to_string(),
+        tags: "".to_string(),
+        owner: "".to_string(),
+        due: None,
+        r#ref: "".to_string(),
+        scope: "".to_string(),
+        dir: Some(root.to_string_lossy().to_string()),
+        depends_on: "".to_string(),
+        blocks: "".to_string(),
+        parent: None,
+        one_shot: 0,
+    };
+    let error = add_task(root, &add).expect_err("the commitment refusal must abort task creation");
+    assert!(error.to_string().contains("fixture refuses commitment"));
+    for query in [
+        "SELECT COUNT(*) FROM tasks",
+        "SELECT COUNT(*) FROM events WHERE stream='todo' AND event_type='task.add'",
+        "SELECT COUNT(*) FROM events WHERE stream='federation' AND event_type='node.create'",
+    ] {
+        assert_eq!(db.query_row(query, [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+    }
+
+    db.execute("DROP TRIGGER refuse_commitment_fixture;", [])
+        .unwrap();
+    let created = add_task(root, &add).unwrap();
+    let task_id = created["id"].as_str().unwrap();
+    assert_eq!(get_task(root, task_id).unwrap().unwrap().title, title);
+    let fact: (i64, String) = db
+        .query_row(
+            "SELECT COUNT(*),MIN(n.title) FROM nodes n JOIN node_edges e ON e.source_id=n.id
+             WHERE n.node_type='commitment' AND e.edge_type='source'
+               AND json_extract(e.metadata,'$.source')=?1",
+            [format!("event:{task_id}")],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(fact, (1, title.clone()));
+
+    let migration = decapod::core::migration::all_migrations()
+        .into_iter()
+        .find(|migration| migration.id == "todo.commitment_lineage.recover.v001")
+        .expect("the lineage recovery belongs to the compiled migration catalog");
+    assert!(migration_root.ends_with(".decapod"));
+
+    // Remove the projection in this disposable store. Existing canonical
+    // evidence must refer to projection rebuild instead of a second event.
+    let node_id: String = db
+        .query_row(
+            "SELECT n.id FROM nodes n JOIN node_edges e ON e.source_id=n.id
+             WHERE n.node_type='commitment' AND e.edge_type='source'
+               AND json_extract(e.metadata,'$.source')=?1",
+            [format!("event:{task_id}")],
+            |row| row.get(0),
+        )
+        .unwrap();
+    db.execute("DELETE FROM node_edges WHERE source_id=?1", [&node_id])
+        .unwrap();
+    db.execute("DELETE FROM nodes WHERE id=?1", [&node_id])
+        .unwrap();
+    (migration.up)(&migration_root).unwrap();
+    let existing: (i64, i64) = db
+        .query_row(
+            "SELECT (SELECT COUNT(*) FROM nodes WHERE node_type='commitment'),
+                    (SELECT COUNT(*) FROM events WHERE stream='federation' AND event_type='node.create')",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(
+        existing,
+        (0, 1),
+        "projection loss preserves the canonical fact"
+    );
+
+    // This is the older split-commit shape. Keep the authoritative task.add
+    // event and remove only the fixture's separate federation write.
+    db.execute(
+        "DELETE FROM events WHERE stream='federation' AND event_type='node.create' AND subject_id=?1",
+        [&node_id],
+    )
+    .unwrap();
+    for _ in 0..2 {
+        (migration.up)(&migration_root).unwrap();
+    }
+    let repaired: (i64, i64, String) = db
+        .query_row(
+            "SELECT COUNT(*),
+                    (SELECT COUNT(*) FROM events WHERE stream='federation' AND event_type='node.create'),
+                    MIN(n.title)
+             FROM nodes n JOIN node_edges e ON e.source_id=n.id
+             WHERE n.node_type='commitment' AND e.edge_type='source'
+               AND json_extract(e.metadata,'$.source')=?1",
+            [format!("event:{task_id}")],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .unwrap();
+    assert_eq!(repaired, (1, 1, title));
+}

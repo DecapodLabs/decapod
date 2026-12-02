@@ -1125,6 +1125,11 @@
       "id": "issue-2050-review-after-2082",
       "summary": "Review the existing candidate against the new accepted base",
       "input_digest": "sha256:150e6e3c1cfd1752a6c87e062905c437115feebc18619305dba87e7f15eb8ee4"
+    },
+    {
+      "id": "2087-v01713-accepted-merge",
+      "summary": "Reconcile selective Local knowledge retrieval with accepted v0.171.3",
+      "input_digest": "sha256:8b6be838a89bcfbcf1fdb7a17015c382b1d835f038ebc665ad530680bfc7c3f7"
     }
   ],
   "intents": {
