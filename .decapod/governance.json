@@ -1126,6 +1126,11 @@
       "id": "2033-mcp-schema-14",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:f6d9784b9bdb564e32b66a6ed25b4f4acb8460d6067e5a354130f02fd4f96cf8"
+    },
+    {
+      "id": "2033-mcp-schema-15",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:fd5daa435a7f1b20e4dbc16a61236f8aeb2c4cfaa5b781d9a41503c7497aa59d"
     }
   ],
   "intents": {
