@@ -1166,6 +1166,11 @@
       "id": "2094-v01714-projection-09",
       "summary": "Refresh VALIDATION.md for v0.171.4",
       "input_digest": "sha256:55a2c1dfa18681f6bd4278352f0dc07307bc76e0852edd2556fdeedc5e02f7b4"
+    },
+    {
+      "id": "2094-v01714-projection-10",
+      "summary": "Refresh .manifest.json for v0.171.4",
+      "input_digest": "sha256:7def32bcbf180eb1777e32dda36312b17c52d62e802e18c9e6854998cebb8edf"
     }
   ],
   "intents": {
