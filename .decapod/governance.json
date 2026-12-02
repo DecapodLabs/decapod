@@ -1130,6 +1130,11 @@
       "id": "issue-2083-warning-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:939862f3796bbc7b57fadb9455d82127a9f47e6ac4b62beead48dd0c1459eefb"
+    },
+    {
+      "id": "2096-v01713-accepted-merge",
+      "summary": "Reconcile Local verification session horizon with accepted v0.171.3",
+      "input_digest": "sha256:96558ec60d3c263c8ba3cc626ae3836fd0a088bd74d24dcafa08bd4a07892e9f"
     }
   ],
   "intents": {
