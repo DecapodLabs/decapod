@@ -1060,6 +1060,11 @@
       "id": "2073-docs-activation-01",
       "summary": "Report exact scheduled docs drift and preserve recovery patches",
       "input_digest": "sha256:d0370ebc5aa94c54f2b7369a8f2c748d26c79a73380ad93bba763840de42c9cb"
+    },
+    {
+      "id": "2073-docs-activation-02",
+      "summary": "Run scheduled docs recovery with read-only permissions",
+      "input_digest": "sha256:d651379c19cbbe4d2f75647b9c84b8a6b6e04a2a3bb305e718c8138a90ab71ae"
     }
   ],
   "intents": {
