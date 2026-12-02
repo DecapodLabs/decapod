@@ -1234,6 +1234,11 @@
       "id": "2104-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2104",
       "input_digest": "sha256:9bc864fa36338d9617f1b33bd4fc3e7a07f62766a4472f95942b2057b40e8aa2"
+    },
+    {
+      "id": "2104-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:a79654dad1677d4ed312a78f9092f373a7b8031e715ed89cf32d9a74cfd729d7"
     }
   ],
   "intents": {
@@ -1275,25 +1280,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing snapshot host and validation runtime own provider execution and recovery guidance.",
-          "reviewed_code_fingerprint": "676a3d3efcd78699a8ae2f3d414518221c47054ec096e6cad8e52077ad1bd5c5",
-          "spec_material_hash": "ed78d6b3986bde4725d0b7d3afb32e2e0b9e0f0dd885b7a98e450f24575a2639"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7",
+          "spec_material_hash": "a144fece5438d337695d1afaa9f017d4ebdc7ec94fe98bef04e16d44ad4d652c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The published interface records the typed resume action, private handoff locator and optional provider artifact input.",
-          "reviewed_code_fingerprint": "676a3d3efcd78699a8ae2f3d414518221c47054ec096e6cad8e52077ad1bd5c5",
-          "spec_material_hash": "b172b3580d78f8f9dd260f0f6d715fe0301f6195901a5f48e621af9464c8bc7a"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7",
+          "spec_material_hash": "c28757f0bf4ecde2b1a10e576ac0c6241f371bfc0bdec1e8e3ca32e39772af1a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing independent controller still verifies exact source identity and authenticates each required artifact.",
-          "reviewed_code_fingerprint": "676a3d3efcd78699a8ae2f3d414518221c47054ec096e6cad8e52077ad1bd5c5",
-          "spec_material_hash": "63c003171b3f90a523b249543c330795803f93571f09019dafc9ede099d40512"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7",
+          "spec_material_hash": "2cf2fdcebf75ca098ce32c4834af7639b9f259f5d73fc83334ef4b852a2756c5"
         }
       ],
       "state": "APPROVED",
@@ -1304,13 +1309,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796181053Z"
+      "updated_at": "1796193262Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:935ed9895547ba3b1b903dfc34c0d4cfda7e288ea79435045e2923bd5a599c01",
+      "artifact_hash": "sha256:99c6f09187fa02ced3b3d5305279aa1390db731336b2221dcbecacc07887364a",
       "checks": [
         {
           "name": "github_snapshot_deadline_controls",
@@ -1345,10 +1350,17 @@
             "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SY7004JQ8H316ZPRPD267H",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SY7004JQ8H316ZPRPD267H": {
@@ -1383,6 +1395,19 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "exact-github-preflight-resume-guidance"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1391,6 +1416,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "Three focused GitHub Actions tests passed on the unchanged authored code before the v0.171.3 reconciliation. The prior hosted run rejected immutable CI Git ancestry during accepted-target movement. Current exact GitHub validation is required.",
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ],
