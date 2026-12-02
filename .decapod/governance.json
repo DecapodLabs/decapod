@@ -1071,6 +1071,11 @@
       "id": "2113-v01714-source-inventory",
       "summary": "Review the accepted v0.171.4 proof source inventory for the test repair",
       "input_digest": "sha256:a9b7ae7eb925c429732febfff5d4518dc10a8a8c1b3806ddd8b317f7b38f3419"
+    },
+    {
+      "id": "2113-v01714-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.4",
+      "input_digest": "sha256:5095cd80571bdf09472eea876955dee1ca447e885bfa52a452d8e85e909ec404"
     }
   ],
   "intents": {
@@ -1112,6 +1117,29 @@
         "The required GitHub Actions offline consumer lane passes against the exact accepted base without ETXTBSY."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The only implementation file change is compiled into tests and uses an existing child-writer fixture pattern.",
+          "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
+          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The fixture construction changes and every existing transport assertion remains the same.",
+          "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
+          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The test process invokes an existing shell-writing fixture pattern using literal test inputs. Production transport and admission code are unchanged.",
+          "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
+          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [
         "Keep the change in the synthetic fixture setup and release-bound governance materials."
@@ -1122,16 +1150,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796205877Z"
+      "updated_at": "1796207457Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c99716e6d53f46a28c1d6c220909068128378e9f0127da29af5d5773abbea640",
+      "artifact_hash": "sha256:0bba831ba8cfb0bf079dbdb7f43376876d6dc67620ee27a320c33aad5fbcc00a",
       "checks": [
         {
           "name": "github_quota_fixtures_local",
+          "status": "passed"
+        },
+        {
+          "name": "quota_fixture_source_preserved",
           "status": "passed"
         },
         {
@@ -1167,10 +1199,17 @@
             "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8V3BYYMP76P1ZDVQ143ZNM1": {
@@ -1212,6 +1251,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Regenerated v0.171.4 release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile after nine original GitHub quota tests passed on macOS. The fixture source remained byte-identical to the tested source. Hosted Linux proof is pending."
+                ],
+                "proof_refs": [
+                  "quota_fixture_source_preserved"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/snapshot_provider/github_quota.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1223,6 +1278,7 @@
       "destination": "pull request",
       "evidence": [
         "GitHub run 46821116811 job 143269720284 reported Linux ETXTBSY before the synthetic curl could start. Both executable writers now use the existing #1838 isolated child-writing pattern. All nine original quota tests passed on the local Mac. The required exact Linux Actions run remains pending.",
+        "Regenerated v0.171.4 release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile after nine original GitHub quota tests passed on macOS. The fixture source remained byte-identical to the tested source. Hosted Linux proof is pending.",
         "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending."
       ],
       "inspected_files": [
