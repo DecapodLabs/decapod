@@ -1111,6 +1111,11 @@
       "id": "2095-v01713-material-04",
       "summary": "Refresh the architecture contract snapshot",
       "input_digest": "sha256:27bf21fd27a0d8fd8efd1626f89e79046550795b62bd757b34e46967844b72a5"
+    },
+    {
+      "id": "2095-v01713-material-05",
+      "summary": "Refresh the intent contract snapshot",
+      "input_digest": "sha256:4b83fc8aa8d11b14d79497e427591b1250de4c783299a47468b23a6ab6d1f0a9"
     }
   ],
   "intents": {
