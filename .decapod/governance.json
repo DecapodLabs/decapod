@@ -1052,6 +1052,11 @@
       "id": "2099-material-01",
       "summary": "Detect stale release projections before GitHub snapshot handoff",
       "input_digest": "sha256:efedb85b153881ac0107accfa296caa6e6e7b248e49574e0adc4f4119477943f"
+    },
+    {
+      "id": "2099-material-02",
+      "summary": "Document the release projection preflight and regression",
+      "input_digest": "sha256:41b494de5a5a33d4aa0cc39b841100f3c61afef6ddb34f1001fa0bdfac77a4b4"
     }
   ],
   "intents": {
