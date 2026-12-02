@@ -1300,6 +1300,11 @@
       "id": "2096-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the spec projections",
       "input_digest": "sha256:1f0aafbec40a950ef94e42ba929cbcc8a8db87abe868983e55cdbb2a6900ada9"
+    },
+    {
+      "id": "2096-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:2736b607456c396dc65c873dd37137986859da7ab0efedb8ed28babf45542760"
     }
   ],
   "intents": {
@@ -1346,22 +1351,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The Local proof lifecycle reports the authenticated checkout session horizon alongside the proof operation budget.",
-          "reviewed_code_fingerprint": "3f64c4dc6808abb67a1dc122ab8edb3e3e2951eac9b0585ec3ab710c4bb606dc",
-          "spec_material_hash": "8eaee064bbf4425cdad0f4e8bbb2549a622fcbac36e0f147b12a0db9df5b715e"
+          "reviewed_code_fingerprint": "1d41e42de400e3a91f0b9c397fb9d39ffc70aef772c3b9c2f045c83115fe32bb",
+          "spec_material_hash": "e6424ff76fda5b6744aaee21e9550bc68f782c4ecb71dc777cd170201dd88640"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The diagnostic emits the remaining duration after task custody is verified and preserves the exact provider proof result.",
-          "reviewed_code_fingerprint": "3f64c4dc6808abb67a1dc122ab8edb3e3e2951eac9b0585ec3ab710c4bb606dc",
-          "spec_material_hash": "db153e0ab1f3f76fd7d9212d80eb7d05a702b46338df0fe6d060c71f50577914"
+          "reviewed_code_fingerprint": "1d41e42de400e3a91f0b9c397fb9d39ffc70aef772c3b9c2f045c83115fe32bb",
+          "spec_material_hash": "3bbcfc11a6b43b55c8d051e3c3a6442980c8a162d742502af5cee12fa8a87e7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The diagnostic exposes only elapsed-time information and preserves the existing Local session and task custody checks.",
-          "reviewed_code_fingerprint": "3f64c4dc6808abb67a1dc122ab8edb3e3e2951eac9b0585ec3ab710c4bb606dc",
-          "spec_material_hash": "b81a02df25cd8d72b2961a24c9acd2e253e71dfb0edaffa6390948c350c539cf"
+          "reviewed_code_fingerprint": "1d41e42de400e3a91f0b9c397fb9d39ffc70aef772c3b9c2f045c83115fe32bb",
+          "spec_material_hash": "9aeda57ae373cae648ab808342e307216e5a634d5b87a34340067373e1a072b8"
         }
       ],
       "state": "APPROVED",
@@ -1372,7 +1377,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796229626Z"
+      "updated_at": "1796239037Z"
     },
     "trajectory": {
       "active_boundaries": [
