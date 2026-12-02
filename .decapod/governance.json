@@ -1125,6 +1125,11 @@
       "id": "2106-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2106",
       "input_digest": "sha256:087f2f14b0fdfaaaade70b6ee98e4d33dbc7e01853a2f398dabfddb93475fe2f"
+    },
+    {
+      "id": "2106-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:da236ff50268a0e330fab2c892ebf6b16e139b972fc341370e519a63dc8d35f1"
     }
   ],
   "intents": {
@@ -1169,25 +1174,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing controller digest table admits one reviewed Deploy Docs transition. The provider and accepted executor keep their current responsibilities.",
-          "reviewed_code_fingerprint": "48878e268d664be58deb8b400cc73cd665ff310483efc0e6afc1c002335bd2a1",
-          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "f17633429a0e235420597b7f87dcb6e992262c43f72a0e06b7b3e9fb9030b422",
+          "spec_material_hash": "9e49e7f78b2008adf6833e2e07c05fba2edb7609a6f832305b4141698066a46b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing workflow admission result and error contracts remain in use. VALIDATION records the newly admitted digest and staged rollout.",
-          "reviewed_code_fingerprint": "48878e268d664be58deb8b400cc73cd665ff310483efc0e6afc1c002335bd2a1",
-          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "f17633429a0e235420597b7f87dcb6e992262c43f72a0e06b7b3e9fb9030b422",
+          "spec_material_hash": "efad606b92c170083a0960248c48d873ef8449d867fb2f3bdf16bade92b5beaa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The new digest is bound to the Deploy Docs workflow path. Independently authenticated provider evidence and the checked job graph remain required.",
-          "reviewed_code_fingerprint": "48878e268d664be58deb8b400cc73cd665ff310483efc0e6afc1c002335bd2a1",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "f17633429a0e235420597b7f87dcb6e992262c43f72a0e06b7b3e9fb9030b422",
+          "spec_material_hash": "7ab8d4e563196b9752e4d945632877fcfa5302701797f4f2aed50276489bc1e0"
         }
       ],
       "state": "APPROVED",
@@ -1198,13 +1203,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796181995Z"
+      "updated_at": "1796193870Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0a135f8961b3fe92b251aa9cc6f71f641cefc275ea9396a12b486908008fa427",
+      "artifact_hash": "sha256:0238f45d39855a5bf66d10cfca65002f5f01ba8f62b294e1b66b06f4ed6408d5",
       "checks": [
         {
           "name": "exact_docs_workflow_admission",
@@ -1232,10 +1237,17 @@
             "intent_id": "intent:change_01M8TCFHK5QSWVMMECKPKMJCHB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8TCFHQ7TXJ5H4NG5QPTFF5B",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8TCFHK5QSWVMMECKPKMJCHB",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8TCFHQ7TXJ5H4NG5QPTFF5B": {
@@ -1264,6 +1276,22 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1274,7 +1302,8 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "Independently hashed all 114 accepted source definitions and the candidate workflow bytes from a056258f7. Two readiness profile tests passed. The admitted docs digest preserves check keys, roles, and kinds, and the same digest is refused under the CI workflow path."
+        "Independently hashed all 114 accepted source definitions and the candidate workflow bytes from a056258f7. Two readiness profile tests passed. The admitted docs digest preserves check keys, roles, and kinds, and the same digest is refused under the CI workflow path.",
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8TCFHK5QSWVMMECKPKMJCHB",
