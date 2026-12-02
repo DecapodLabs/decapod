@@ -1130,6 +1130,11 @@
       "id": "2087-v01713-accepted-merge",
       "summary": "Reconcile selective Local knowledge retrieval with accepted v0.171.3",
       "input_digest": "sha256:8b6be838a89bcfbcf1fdb7a17015c382b1d835f038ebc665ad530680bfc7c3f7"
+    },
+    {
+      "id": "2087-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for selective Local knowledge retrieval",
+      "input_digest": "sha256:1f279385244c4f715fade8ca223dbaf7628027789aab6a4fa580016ed236b385"
     }
   ],
   "intents": {
@@ -1173,23 +1178,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the existing candidate architecture against the accepted task-branch scope and preserved the material disposition.",
-          "reviewed_code_fingerprint": "e4a1304ae53d94258b9c91e456133769d4fbf2ecb9e72d06e6b17efb29fc4334",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+          "reason": "The existing Local knowledge query path keeps its architecture and mandatory context channel.",
+          "reviewed_code_fingerprint": "9314971adfe5c593e8f769aef31c3d7fa643fce0aed43f67b641d7e45e8748a3",
+          "spec_material_hash": "0436c37917a89bcc41e9c47cecabe80dad5b2b2a37751c87808a3830daa5a68e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the existing candidate interface behavior against the accepted task-branch scope.",
-          "reviewed_code_fingerprint": "e4a1304ae53d94258b9c91e456133769d4fbf2ecb9e72d06e6b17efb29fc4334",
-          "spec_material_hash": "7ee1387a0c27e6b8a0e1799b0fce235ee8c6e0ca35494a0cdc73399434306767"
+          "reason": "Explicit queries without eligible terms select no advisory records and omitted queries retain their existing semantics.",
+          "reviewed_code_fingerprint": "9314971adfe5c593e8f769aef31c3d7fa643fce0aed43f67b641d7e45e8748a3",
+          "spec_material_hash": "c07b7d8d931a1a830bfd0fad85daa56336281ebafe74d20d1f96fdcea38f8a28"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The candidate retains the accepted custody and publication authority boundaries.",
-          "reviewed_code_fingerprint": "e4a1304ae53d94258b9c91e456133769d4fbf2ecb9e72d06e6b17efb29fc4334",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "The Local read and access scope remain unchanged. Selection within the scope behaves as documented.",
+          "reviewed_code_fingerprint": "9314971adfe5c593e8f769aef31c3d7fa643fce0aed43f67b641d7e45e8748a3",
+          "spec_material_hash": "9464920cbeb9af57948f9fa542972a04ef6b6714a0d866563d7c21bf96ce5fbc"
         }
       ],
       "state": "APPROVED",
@@ -1200,13 +1205,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796158475Z"
+      "updated_at": "1796187945Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a5dd5cf41c64d7ac1521f422ec9a98a7158e91e0957ae85228380164cd8eb1af",
+      "artifact_hash": "sha256:eb301ad00a66cb5bb3571a73d7d44ee9fd619b5a6df60f5504b1623424cd3fca",
       "checks": [
         {
           "name": "candidate-32-cases",
@@ -1225,7 +1230,7 @@
           "status": "unavailable"
         }
       ],
-      "current_phase": "verify",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1246,10 +1251,17 @@
             "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SE24VG1XZWJAGPT10T78KB",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SE24VG1XZWJAGPT10T78KB": {
@@ -1276,6 +1288,19 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "All 14 prior knowledge unit tests and the 32-case differential evaluation were recorded on PR #2087. Authored behavior and regression bytes are unchanged and fresh hosted proof is required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "context-retrieval-baseline"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1284,7 +1309,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All 14 knowledge tests passed. The same 32 predeclared Local RPC cases improved from 19 to 22 exact sets. Only the three explicit no-term queries changed, and all mandate IDs were identical."
+        "All 14 knowledge tests passed. The same 32 predeclared Local RPC cases improved from 19 to 22 exact sets. Only the three explicit no-term queries changed, and all mandate IDs were identical.",
+        "All 14 prior knowledge unit tests and the 32-case differential evaluation were recorded on PR #2087. Authored behavior and regression bytes are unchanged and fresh hosted proof is required."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
