@@ -349,6 +349,54 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
+fn scheduled_docs_recovery_workflow_transition_is_exact_and_path_scoped() {
+    let path = ".github/workflows/docs_autosync.yml";
+    let digest = "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+
+    assert!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        )
+        .is_ok()
+    );
+    sources.files.insert(path.into(), digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        )
+        .is_ok()
+    );
+    assert!(!is_reviewed_workflow_digest(
+        ".github/workflows/docs.yml",
+        "",
+        Some(digest),
+    ));
+
+    sources
+        .files
+        .insert(path.into(), d("unreviewed docs auto-sync workflow"));
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == path
+    ));
+}
+
+#[test]
 fn accepted_executor_never_authorizes_unknown_candidate_execution_surfaces() {
     let executor = accepted_executor();
     for path in [

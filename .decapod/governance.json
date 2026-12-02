@@ -1060,6 +1060,11 @@
       "id": "2073-docs-controller-01",
       "summary": "Admit the prospective scheduled docs recovery workflow",
       "input_digest": "sha256:b74a0c37f41841071099b0298b3f6d6e9ec9f6eff2408df1470878f5c6d73494"
+    },
+    {
+      "id": "2073-docs-controller-02",
+      "summary": "Verify the exact scheduled docs workflow digest and path",
+      "input_digest": "sha256:4729c6e6115cb638d3c330d3c3f761f4c07dc392244c870ba286b087343de89b"
     }
   ],
   "intents": {
