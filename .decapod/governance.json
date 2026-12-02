@@ -1240,6 +1240,11 @@
       "id": "2106-accepted-2107-projection-01",
       "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
       "input_digest": "sha256:31e117abb3f9116618cd719b0e2ae766a2869d266be6935caac2293225d2230b"
+    },
+    {
+      "id": "2106-accepted-2107-projection-02",
+      "summary": "Refresh INTENT.md after strict workbranch review",
+      "input_digest": "sha256:c9b947c88f0752c55307cdbfe82f992803ac373de85f1f41ed621094d36aec5f"
     }
   ],
   "intents": {
