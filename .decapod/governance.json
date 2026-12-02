@@ -1170,6 +1170,11 @@
       "id": "nested-checkout-compose-accepted-provider-recovery",
       "summary": "Integrate the accepted GitHub artifact recovery change while retaining nested checkout custody",
       "input_digest": "sha256:feea09fe8ac76bd5d0cb338cdd0ca2ba5eb7ad99f2622481c35a4e09de37ad18"
+    },
+    {
+      "id": "nested-checkout-integrated-0",
+      "summary": "Refresh nested checkout proof in .manifest.json",
+      "input_digest": "sha256:15a099953acdb61281965e5d8121ef257c381b3700e220c125a745f214f4dee4"
     }
   ],
   "intents": {
@@ -1217,23 +1222,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Describes the nearest Git checkout and the existing task-identity and authoring admission boundary.",
-          "reviewed_code_fingerprint": "438d152ec8b720602c2308e523d56e12b9f04ae6ccc72460c3699df23d3df83b",
-          "spec_material_hash": "a69d4b1d14cf6d74b93e571f61542d9bbea100f81bebb8fe19c4ea5b7adf35b8"
+          "reason": "Keeps the nested checkout custody contract alongside current accepted GitHub artifact recovery.",
+          "reviewed_code_fingerprint": "bed99acb852bd61e6109e80959e6bf2c61a6caf7bba346d2ceceee5c0bc571be",
+          "spec_material_hash": "85fa5054198c339bdb9684073b5aa455f5c6bf23076c2af56492f36e8bb3f8ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Describes the nearest Git checkout and the existing task-identity and authoring admission boundary.",
-          "reviewed_code_fingerprint": "438d152ec8b720602c2308e523d56e12b9f04ae6ccc72460c3699df23d3df83b",
-          "spec_material_hash": "8aa7b5d29da8a589d421f5f36589227321a70ea352ae82a9c0716e1f845a51c7"
+          "reason": "Keeps the nested checkout custody contract alongside current accepted GitHub artifact recovery.",
+          "reviewed_code_fingerprint": "bed99acb852bd61e6109e80959e6bf2c61a6caf7bba346d2ceceee5c0bc571be",
+          "spec_material_hash": "25ccbe7841d2eccdb5167339a5e1d2c9c7fad07e617fa31fcd25f6a499c396f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Describes the nearest Git checkout and the existing task-identity and authoring admission boundary.",
-          "reviewed_code_fingerprint": "438d152ec8b720602c2308e523d56e12b9f04ae6ccc72460c3699df23d3df83b",
-          "spec_material_hash": "af6cb2c58e82b2637d925ae1a1a8b855ec47576d118cd65afa7e8341a2555826"
+          "reason": "Keeps the nested checkout custody contract alongside current accepted GitHub artifact recovery.",
+          "reviewed_code_fingerprint": "bed99acb852bd61e6109e80959e6bf2c61a6caf7bba346d2ceceee5c0bc571be",
+          "spec_material_hash": "daa11cf81c44979dd64a59073d25eeb6a83d4db99986fd7c8a73e998d8e2766a"
         }
       ],
       "state": "APPROVED",
@@ -1246,16 +1251,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796231081Z"
+      "updated_at": "1796233230Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4bb76e995ee37c502abae226a67a0f1ff276c6a1c656266405e808b49a9af088",
+      "artifact_hash": "sha256:4ede957701d971d20155ce54ba39d7fe60f0d735f9d55a208bed8af539f8dac0",
       "checks": [
         {
           "name": "nested_cli_rpc_regression",
+          "status": "passed"
+        },
+        {
+          "name": "ordinary_nested_cli_and_rpc",
           "status": "passed"
         },
         {
@@ -1263,11 +1272,15 @@
           "status": "passed"
         },
         {
+          "name": "target_synchronized",
+          "status": "passed"
+        },
+        {
           "name": "wrong_owner_and_unregistered_checkout_still_refused",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "integration",
       "custody": {
         "events": [
           {
@@ -1288,10 +1301,17 @@
             "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8VTHQ00NCPS6KBE09EQBRXH",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8VTHQ00NCPS6KBE09EQBRXH": {
@@ -1321,6 +1341,25 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "The exact composition with the accepted GitHub artifact recovery path preserves the native nested CLI and RPC custody regression."
+                ],
+                "proof_refs": [
+                  "target_synchronized",
+                  "ordinary_nested_cli_and_rpc"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/workspace_interlock.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1329,7 +1368,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Both published 0.171.3 and 0.171.7 rejected a tracked child of a registered worktree while Git and root orientation succeeded. The new process fixture exercised owner CLI and RPC from the child, and rejected a different actor, protected root and independently initialized child repository."
+        "Both published 0.171.3 and 0.171.7 rejected a tracked child of a registered worktree while Git and root orientation succeeded. The new process fixture exercised owner CLI and RPC from the child, and rejected a different actor, protected root and independently initialized child repository.",
+        "The exact composition with the accepted GitHub artifact recovery path preserves the native nested CLI and RPC custody regression."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
