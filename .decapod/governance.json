@@ -1251,6 +1251,11 @@
       "id": "2101-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into the independent consumer proof branch",
       "input_digest": "sha256:5adce88a40d5cb258e3101c8c6f96ae57cf1a5d4b1a6110cee1d7db226a2fa9f"
+    },
+    {
+      "id": "2101-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:c625f094d09a5154e7f0b42a7cdce7913d078f7bd75ca9a3ab367319f26435e1"
     }
   ],
   "intents": {
@@ -1293,25 +1298,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The controller retains the existing reviewed rollout and independent provider receipts on this base.",
-          "reviewed_code_fingerprint": "ffa3d6338abd241c20ac32d56a0bb27da4a8b7460d4a4869e620bcaf763444b9",
-          "spec_material_hash": "ae4d79d1f6473b14ceef28e33f8582469ec3a0d6fb29d8ae6d4f90b94ed31e45"
+          "reason": "The independently reviewed proof graph preserves the separate Cloud consumer and Rust library responsibilities.",
+          "reviewed_code_fingerprint": "36fb1d5009fedc92992094f5945ffca777786e5da7808efcf00812b315dbe60d",
+          "spec_material_hash": "8a6b22cdea65c1c3f500f310c41b6b5ec4f193bfa80f58d7cb9d9cb9ade0b95c"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The active workflow and independently reviewed check names are unchanged by this controller stage.",
-          "reviewed_code_fingerprint": "ffa3d6338abd241c20ac32d56a0bb27da4a8b7460d4a4869e620bcaf763444b9",
-          "spec_material_hash": "9fd73098419d4a25ad559272d1da7f09df402d4c5a37907c5b8a9c177eaf91bc"
+          "reason": "The candidate retains the same workflow receipt subjects and exact output bindings.",
+          "reviewed_code_fingerprint": "36fb1d5009fedc92992094f5945ffca777786e5da7808efcf00812b315dbe60d",
+          "spec_material_hash": "480ac483db0800414c94ee339e6cb078e869a155701fb0f072a618e3a3a24287"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Both required aggregates remain fail-closed under their exact approved source and workflow identities.",
-          "reviewed_code_fingerprint": "ffa3d6338abd241c20ac32d56a0bb27da4a8b7460d4a4869e620bcaf763444b9",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "The accepted Local knowledge regression leaves the reviewed proof inventory and its controller and workflow bindings unchanged.",
+          "reviewed_code_fingerprint": "36fb1d5009fedc92992094f5945ffca777786e5da7808efcf00812b315dbe60d",
+          "spec_material_hash": "7f8fa4ee754afd8af6e225954f4c1692fdf4e71841a05a369d663cec9b28a7d0"
         }
       ],
       "state": "APPROVED",
@@ -1322,13 +1327,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796175735Z"
+      "updated_at": "1796189770Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4426195880d6f8aecc583b0b431cc38b3f3c007bd053f98bfcf28c7672844038",
+      "artifact_hash": "sha256:14a1e1b311ef950decbec97ac6e392c70ff5d8b6b089d98b9c3caaf7f38cc6a9",
       "checks": [
         {
           "name": "current-and-proposed-workflow-recipe-controls",
@@ -1339,7 +1344,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1360,10 +1365,17 @@
             "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SS50FMB87W9PPBRHRDHS2Q",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SS50FMB87W9PPBRHRDHS2Q": {
@@ -1393,6 +1405,19 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. The merged base changes no reviewed source inventory paths; the existing patch, policy tests, and candidate reviewed digest are unchanged."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "source-ci-consumer-library-proof-split"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1401,6 +1426,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. The merged base changes no reviewed source inventory paths; the existing patch, policy tests, and candidate reviewed digest are unchanged.",
         "tests/fixtures/consumer_library_workflow.patch",
         "tests/source_ci_profile_policy.rs::separate_consumer_and_library_recipes_preserve_the_reviewed_test_scope"
       ],
