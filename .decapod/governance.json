@@ -1280,6 +1280,11 @@
       "id": "2106-accepted-2107-projection-09",
       "summary": "Refresh .manifest.json after strict workbranch review",
       "input_digest": "sha256:09f523fc0aa01385f91ab7dbab96eb8ae11588983519d6319e14e9c9cb2df1f4"
+    },
+    {
+      "id": "2106-accepted-2107-review",
+      "summary": "Re-review exact specs after accepting strict workbranch code",
+      "input_digest": "sha256:00d478525c62a33ef2725e63a7fb5e2f428c0bc5c4c20c41171aad18e3ca91f5"
     }
   ],
   "intents": {
@@ -1326,23 +1331,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The controller continues to match exact reviewed workflow paths and digests. The candidate admits the independently reviewed mdBook workflow alongside the existing controller catalog.",
-          "reviewed_code_fingerprint": "028f0e3b4dae2d8f7f54c082dd2f8ed2d9ce456b416211fd2d3ec3928b4a1371",
-          "spec_material_hash": "c60423a89b0ec82d580b87fea4807eb9c62e926b9546a1ee494c61843cb4f78c"
+          "reason": "The controller continues to match exact reviewed workflow paths and digests. The candidate admits the independently reviewed mdBook workflow alongside the existing controller catalog. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "ad79cd9bc37087b7b344e8d481836c0e12637d8bc1dc45ae79bb233c975e8a74",
+          "spec_material_hash": "f09e1f9cff4df2e5610ef99ca05783c75fb0675573c4736be210731550228cc6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing admission interface and required check catalog remain the reference for the new exact digest.",
-          "reviewed_code_fingerprint": "028f0e3b4dae2d8f7f54c082dd2f8ed2d9ce456b416211fd2d3ec3928b4a1371",
-          "spec_material_hash": "610b55d32c4dbfe4fb22da5d88bcc80ad98e2ed5410c54b5c3e5bd1ebcb9d59a"
+          "reason": "The existing admission interface and required check catalog remain the reference for the new exact digest. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "ad79cd9bc37087b7b344e8d481836c0e12637d8bc1dc45ae79bb233c975e8a74",
+          "spec_material_hash": "0910920708f041c88fbe083025ebb957d2c937927223d84fa394c67a21369403"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The admission remains bound to one workflow path and exact digest; the tests check path rejection.",
-          "reviewed_code_fingerprint": "028f0e3b4dae2d8f7f54c082dd2f8ed2d9ce456b416211fd2d3ec3928b4a1371",
-          "spec_material_hash": "194e3760ca541d3b3de18431bb1836a9a0d2015af219e47d4b67280324accfa2"
+          "reason": "The admission remains bound to one workflow path and exact digest; the tests check path rejection. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "ad79cd9bc37087b7b344e8d481836c0e12637d8bc1dc45ae79bb233c975e8a74",
+          "spec_material_hash": "dd74960288807065c4ac797d406d6dca03d61c6ab537f1c140e6379b9e9fbf60"
         }
       ],
       "state": "APPROVED",
@@ -1353,7 +1358,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796219984Z"
+      "updated_at": "1796222413Z"
     },
     "trajectory": {
       "active_boundaries": [
