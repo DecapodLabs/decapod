@@ -1317,6 +1317,11 @@
       "id": "2068-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the single-file checkpoint proof spec projections",
       "input_digest": "sha256:e262af0df75bf7dd349d61fe7e4d691f474966958a8b2435b855cab699984b63"
+    },
+    {
+      "id": "2068-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:3aebec2bd521879ac1fa44d967eaf37c147b8c7e090b93117298050d366ce3b1"
     }
   ],
   "intents": {
@@ -1529,23 +1534,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "46a23cc8ec606de099a41e711aee5e7a4f82f45a04f26a76959ecf52f8e17baf",
-          "spec_material_hash": "51d12461df559d99e2242184c032b1e50d95cfdce6b06e66ea745ecd6e58cadf"
+          "reason": "A compact signed-commit trailer carries evidence for one staged material path alongside journal-based checkpoints.",
+          "reviewed_code_fingerprint": "fde6f91407d1cca8275d38aab47c5e3d7e8a817d8d2d9142823a4a2d27b3efdf",
+          "spec_material_hash": "1deb628585ca563eb2b682fa933ad2b0327a0c4507faed89a2bc695d0faf794b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "46a23cc8ec606de099a41e711aee5e7a4f82f45a04f26a76959ecf52f8e17baf",
-          "spec_material_hash": "047514c4096fda5dc065456b016d61eeb54627bb5ec7b9340cebb9c6741c5c00"
+          "reason": "The checkpoint command emits exact immutable commit material, and history validation verifies parent and scope bindings.",
+          "reviewed_code_fingerprint": "fde6f91407d1cca8275d38aab47c5e3d7e8a817d8d2d9142823a4a2d27b3efdf",
+          "spec_material_hash": "20239c61f4ba9fe8a51989badfb2f72ec044c3cdd3b4f44fdf441270ca105950"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "46a23cc8ec606de099a41e711aee5e7a4f82f45a04f26a76959ecf52f8e17baf",
-          "spec_material_hash": "63703b367b64717bd1a03ea72f75041a31397d869b8c1d3f3ce40e62cb85aaa9"
+          "reason": "History verification rejects duplicates, stale parent bindings, and trailers that accompany multiple material paths.",
+          "reviewed_code_fingerprint": "fde6f91407d1cca8275d38aab47c5e3d7e8a817d8d2d9142823a4a2d27b3efdf",
+          "spec_material_hash": "34edf8578abc77836ae7adb6a2a997edfaf7bca53af0919888dcae8f39629bbd"
         }
       ],
       "state": "APPROVED",
@@ -1556,7 +1561,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796192686Z"
+      "updated_at": "1796232472Z"
     },
     "trajectory": {
       "active_boundaries": [
