@@ -1087,6 +1087,11 @@
       "id": "2080-replacement-review-06",
       "summary": "Describe the independently reviewed release replacement workflow",
       "input_digest": "sha256:2bb170b8423744762ed0ef13dfb81ebdb19a31315e5ec1e8c6e2b28b55af78e7"
+    },
+    {
+      "id": "2080-replacement-review-07",
+      "summary": "Document Constitution Sync replacement subjects and outputs",
+      "input_digest": "sha256:291702bdc9ed72c75c9e5301cc3aeeda459bb5461ecf0915e42cbb7f6e899738"
     }
   ],
   "intents": {
