@@ -1075,6 +1075,11 @@
       "id": "2073-docs-controller-04",
       "summary": "Record the scheduled docs controller prerequisite",
       "input_digest": "sha256:1811e5cef491c2087c04618b9e6472dc025e61af7c5768989bd5069b35d97069"
+    },
+    {
+      "id": "2073-docs-controller-05",
+      "summary": "Document the scheduled docs drift report",
+      "input_digest": "sha256:ab94fef7ec52251ae10a046eee804bb863d58f9485905f52dfe68e620be5d565"
     }
   ],
   "intents": {
