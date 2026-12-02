@@ -124,3 +124,160 @@ fn workspace_ensure_preserves_dirty_protected_branch_and_isolates_committed_base
         "committed_base_only_preserve_source"
     );
 }
+
+#[test]
+fn nested_commands_keep_the_checkout_authoring_boundary() {
+    let directory = TempDir::new().expect("fixture directory");
+    let repository = directory.path();
+    let app = repository.join("app");
+    std::fs::create_dir(&app).expect("tracked fixture child");
+    std::fs::write(app.join("state.txt"), "fixture\n").expect("fixture content");
+
+    let git = |directory: &Path, args: &[&str]| {
+        let output = Command::new("git")
+            .args(args)
+            .current_dir(directory)
+            .output()
+            .expect("fixture git command");
+        assert!(
+            output.status.success(),
+            "git {args:?}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    };
+    git(repository, &["init", "-q", "-b", "main"]);
+    git(
+        repository,
+        &["config", "user.name", "Managed Checkout Fixture"],
+    );
+    git(
+        repository,
+        &["config", "user.email", "test@example.invalid"],
+    );
+    git(repository, &["add", "app/state.txt"]);
+    git(repository, &["commit", "-qm", "Initialize fixture"]);
+
+    let decapod = resolve_decapod_bin();
+    let run = |directory: &Path, actor: &str, args: &[&str]| {
+        Command::new(&decapod)
+            .env_remove("DECAPOD_VALIDATE_SKIP_GIT_GATES")
+            .env("DECAPOD_AGENT_ID", actor)
+            .current_dir(directory)
+            .args(args)
+            .output()
+            .expect("fixture Decapod command")
+    };
+    let owner = "fixture-nested-owner";
+    let init = run(
+        repository,
+        owner,
+        &[
+            "init",
+            "--backend",
+            "local",
+            "--proof",
+            "--all",
+            "--no-ci",
+            "--no-container-workspaces",
+            "--isolation-mode",
+            "worktree",
+            "--product-name",
+            "Managed checkout fixture",
+            "--product-summary",
+            "Verify authoring custody in a tracked child directory",
+            "--architecture-direction",
+            "application",
+            "--product-type",
+            "application",
+            "--done-criteria",
+            "Only the registered task owner can orient",
+            "--primary-language",
+            "text",
+        ],
+    );
+    assert!(
+        init.status.success(),
+        "{}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+    git(repository, &["add", "."]);
+    git(
+        repository,
+        &["commit", "-qm", "Record generated instruction contract"],
+    );
+
+    let add = run(
+        repository,
+        owner,
+        &[
+            "todo",
+            "add",
+            "Verify the fixture workspace",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        add.status.success(),
+        "{}",
+        String::from_utf8_lossy(&add.stderr)
+    );
+    let task: serde_json::Value = serde_json::from_slice(&add.stdout).expect("task receipt");
+    let task_id = task["id"].as_str().expect("task ID");
+    let claim = run(repository, owner, &["todo", "claim", "--id", task_id]);
+    assert!(
+        claim.status.success(),
+        "{}",
+        String::from_utf8_lossy(&claim.stderr)
+    );
+    let branch = format!("agent/{owner}/{task_id}-nested");
+    let ensured = run(
+        repository,
+        owner,
+        &["workspace", "ensure", "--branch", &branch],
+    );
+    assert!(
+        ensured.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ensured.stderr)
+    );
+    let workspace: serde_json::Value =
+        serde_json::from_slice(&ensured.stdout).expect("workspace receipt");
+    assert_eq!(workspace["can_work"], true);
+    let workspace = PathBuf::from(workspace["worktree_path"].as_str().expect("worktree path"));
+    let child = workspace.join("app");
+    let orientation = ["infer", "orientation", "--task-id", task_id];
+    for directory in [&workspace, &child] {
+        let output = run(directory, owner, &orientation);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let result: serde_json::Value =
+            serde_json::from_slice(&output.stdout).expect("orientation");
+        assert_eq!(result["task_id"], task_id);
+    }
+    let rpc = run(
+        &child,
+        owner,
+        &["rpc", "--op", "specs.refresh", "--params", "{}"],
+    );
+    assert!(
+        rpc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&rpc.stderr)
+    );
+    let rpc: serde_json::Value = serde_json::from_slice(&rpc.stdout).expect("RPC receipt");
+    assert_eq!(rpc["success"], true, "{rpc}");
+
+    let wrong_owner = run(&child, "fixture-other-owner", &orientation);
+    assert!(!wrong_owner.status.success());
+    assert!(String::from_utf8_lossy(&wrong_owner.stderr).contains("AUTHORING_CUSTODY_STALE"));
+    assert!(!run(&app, owner, &orientation).status.success());
+
+    let separate = child.join("other-repository");
+    std::fs::create_dir(&separate).expect("separate repository");
+    git(&separate, &["init", "-q", "-b", "main"]);
+    assert!(!run(&separate, owner, &orientation).status.success());
+}

@@ -1065,6 +1065,11 @@
       "id": "nested-checkout-author-1",
       "summary": "Use the observed checkout for CLI and RPC custody",
       "input_digest": "sha256:de9f799460b9a6fdc909f42d8b2a10b9712dad0e55e3c887b8c46f6838619b60"
+    },
+    {
+      "id": "nested-checkout-author-2",
+      "summary": "Prove nested invocation preserves task ownership",
+      "input_digest": "sha256:e7c77500f136bb435f1b0af7a31d340626a8b7aa1ad8d557c4f014a77dfcb8a3"
     }
   ],
   "intents": {
