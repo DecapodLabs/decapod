@@ -1241,6 +1241,11 @@
       "id": "2093-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:d387e6c62cd90694f748e8c217927cc31b6e4746c27b7068c879ebc294b5b25b"
+    },
+    {
+      "id": "2093-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the no-default-feature build spec projections",
+      "input_digest": "sha256:d00a499f7810d7d6b4755df8475520c6a9fafb51301c148c920f78c797c8bf67"
     }
   ],
   "intents": {

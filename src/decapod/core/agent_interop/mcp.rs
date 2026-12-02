@@ -453,27 +453,17 @@ impl McpServer {
     }
 
     fn handle_initialize(&mut self, id: Option<Value>, params: &Value) -> JsonRpcResponse {
-        let requested_version = params
+        let protocol_version = params
             .get("protocolVersion")
             .and_then(Value::as_str)
+            .filter(|version| SUPPORTED_MCP_PROTOCOL_VERSIONS.contains(version))
             .unwrap_or(SUPPORTED_MCP_PROTOCOL_VERSIONS[0]);
-        if !SUPPORTED_MCP_PROTOCOL_VERSIONS.contains(&requested_version) {
-            return JsonRpcResponse::err(
-                id,
-                -32602,
-                format!("unsupported MCP protocolVersion '{requested_version}'"),
-                Some(json!({
-                    "requested": requested_version,
-                    "supported": SUPPORTED_MCP_PROTOCOL_VERSIONS,
-                })),
-            );
-        }
         self.initialized = true;
-        self.negotiated_protocol = Some(requested_version.to_string());
+        self.negotiated_protocol = Some(protocol_version.to_string());
         JsonRpcResponse::ok(
             id,
             json!({
-                "protocolVersion": requested_version,
+                "protocolVersion": protocol_version,
                 "capabilities": {
                     "tools": { "listChanged": false },
                     "resources": { "subscribe": false, "listChanged": false }

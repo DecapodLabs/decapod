@@ -933,8 +933,17 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
                 "GITHUB_SOURCE_CI_EXECUTOR_UNAVAILABLE: the accepted target must provide the reviewed dual-root executor",
             ));
         }
-        let catalog = profile::required_source_catalog_for_provider(
+        let declaration = source_review_for_workbranch(
+            options,
+            budget,
+            &base,
+            &sources,
+            &facts,
             configuration.required_profile.as_ref(),
+            accepted.required_profile.as_ref(),
+        )?;
+        let catalog = profile::required_source_catalog_for_provider(
+            declaration.as_ref(),
             &sources,
             &facts,
             executor.as_ref(),
@@ -995,6 +1004,159 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         identity_inputs,
     })
 }
+
+fn source_review_for_workbranch(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    base: &str,
+    sources: &SourceInventory,
+    facts: &ApplicabilityFacts,
+    declared: Option<&ProfileDeclaration>,
+    accepted: Option<&ProfileDeclaration>,
+) -> io::Result<Option<ProfileDeclaration>> {
+    let Some(declared) = declared else {
+        return Ok(None);
+    };
+    let mut review = declared.clone();
+    let current_digest = sources.digest().map_err(io::Error::other)?;
+    if declared.id == profile::REQUIRED_PROFILE
+        && accepted == Some(declared)
+        && !facts.changed_paths.contains("Cargo.toml")
+        && !facts.changed_paths.contains("Cargo.lock")
+        && current_digest != declared.reviewed_sources_digest
+        && reviewed_release_inventory(
+            options,
+            budget,
+            base,
+            sources,
+            &declared.reviewed_sources_digest,
+        )?
+    {
+        // Use the carried review only for catalog admission. Evidence still binds
+        // the committed declaration and every measured byte of the candidate.
+        review.reviewed_sources_digest = current_digest;
+    }
+    Ok(Some(review))
+}
+
+fn committed_cargo_sources(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    revision: &str,
+) -> io::Result<Option<(String, String)>> {
+    let entries = git(
+        options,
+        budget,
+        &["ls-tree", "-z", revision, "--", "Cargo.toml", "Cargo.lock"],
+    )?;
+    let entries: Vec<_> = entries
+        .split(|byte| *byte == 0)
+        .filter(|row| !row.is_empty())
+        .collect();
+    if entries.len() != 2 || entries.iter().any(|row| !row.starts_with(b"100644 blob ")) {
+        return Ok(None);
+    }
+    let read = |path| {
+        let bytes = git(options, budget, &["show", &format!("{revision}:{path}")])?;
+        String::from_utf8(bytes).map_err(io::Error::other)
+    };
+    Ok(Some((read("Cargo.toml")?, read("Cargo.lock")?)))
+}
+
+fn reviewed_release_inventory(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    base: &str,
+    sources: &SourceInventory,
+    expected_digest: &str,
+) -> io::Result<bool> {
+    let Some((mut manifest, mut lock)) = committed_cargo_sources(options, budget, base)? else {
+        return Ok(false);
+    };
+    if sources.files.get("Cargo.toml") != Some(&hash(manifest.as_bytes()))
+        || sources.files.get("Cargo.lock") != Some(&hash(lock.as_bytes()))
+    {
+        return Ok(false);
+    }
+    let history = text(git(
+        options,
+        budget,
+        &[
+            "log",
+            "--first-parent",
+            "--max-count=32",
+            "--format=%H",
+            base,
+            "--",
+            "Cargo.toml",
+            "Cargo.lock",
+        ],
+    )?)?;
+    let mut reviewed = sources.clone();
+    for release in history.lines() {
+        let parents = text(git(
+            options,
+            budget,
+            &["rev-list", "--parents", "-n", "1", release],
+        )?)?;
+        let Some(parent) = parents.split_whitespace().nth(1) else {
+            return Ok(false);
+        };
+        let changes = text(git(
+            options,
+            budget,
+            &[
+                "diff",
+                "--raw",
+                "-z",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--no-renames",
+                parent,
+                release,
+                "--",
+            ],
+        )?)?;
+        let changed: Vec<_> = changes.split_terminator('\0').collect();
+        if !changed.contains(&"Cargo.toml")
+            || !changed.contains(&"Cargo.lock")
+            || !changed.len().is_multiple_of(2)
+            || changed.chunks_exact(2).any(|row| {
+                !matches!(row[1], "Cargo.toml" | "Cargo.lock" | "CHANGELOG.md")
+                    || !row[0].starts_with(":100644 100644 ")
+                    || !row[0].ends_with(" M")
+            })
+        {
+            return Ok(false);
+        }
+        let Some((previous_manifest, previous_lock)) =
+            committed_cargo_sources(options, budget, parent)?
+        else {
+            return Ok(false);
+        };
+        let Some((before, after)) =
+            super::release_metadata::version_only_manifest(&previous_manifest, &manifest)
+        else {
+            return Ok(false);
+        };
+        if !super::release_metadata::version_only_lock(&previous_lock, &lock, &before, &after) {
+            return Ok(false);
+        }
+        reviewed
+            .files
+            .insert("Cargo.toml".into(), hash(previous_manifest.as_bytes()));
+        reviewed
+            .files
+            .insert("Cargo.lock".into(), hash(previous_lock.as_bytes()));
+        if reviewed.digest().map_err(io::Error::other)? == expected_digest {
+            return Ok(true);
+        }
+        manifest = previous_manifest;
+        lock = previous_lock;
+    }
+    Ok(false)
+}
+
 fn discover_sources(
     options: &Options,
     budget: &mut RuntimeBudget<'_>,
