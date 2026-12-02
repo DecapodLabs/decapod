@@ -1245,6 +1245,11 @@
       "id": "2096-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the Local session horizon spec projections",
       "input_digest": "sha256:8dc088953dfc6f470c28f2a00ffb8d6dbe1818f959a6b4ab90d0b78752598ebc"
+    },
+    {
+      "id": "2096-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:0da9950923af8107da8622af43704a3f3b89c7fa680d0f717e5290463f0d1baf"
     }
   ],
   "intents": {
@@ -1290,23 +1295,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "f485bf3215ae0b2b6517f54e510fbbf0691af3c103a2ce47c1fc7b5b3704b4d8",
-          "spec_material_hash": "7dba6770a5aea3a5b5bc1c324d2e44c440c8f6e0ccb16859a250935fdbd30f43"
+          "reason": "The Local proof lifecycle reports the authenticated checkout session horizon alongside the proof operation budget.",
+          "reviewed_code_fingerprint": "3f64c4dc6808abb67a1dc122ab8edb3e3e2951eac9b0585ec3ab710c4bb606dc",
+          "spec_material_hash": "8eaee064bbf4425cdad0f4e8bbb2549a622fcbac36e0f147b12a0db9df5b715e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "f485bf3215ae0b2b6517f54e510fbbf0691af3c103a2ce47c1fc7b5b3704b4d8",
-          "spec_material_hash": "cec0ccff24197f5e59c2e108a1aec777bbebd0cf88d108ef3dc63d51003c7cf0"
+          "reason": "The diagnostic emits the remaining duration after task custody is verified and preserves the exact provider proof result.",
+          "reviewed_code_fingerprint": "3f64c4dc6808abb67a1dc122ab8edb3e3e2951eac9b0585ec3ab710c4bb606dc",
+          "spec_material_hash": "db153e0ab1f3f76fd7d9212d80eb7d05a702b46338df0fe6d060c71f50577914"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "f485bf3215ae0b2b6517f54e510fbbf0691af3c103a2ce47c1fc7b5b3704b4d8",
-          "spec_material_hash": "f5c357abe02cdb9fbcb6373d5b65390b57a9219d8442584f5e910a3090f3a516"
+          "reason": "The diagnostic exposes only elapsed-time information and preserves the existing Local session and task custody checks.",
+          "reviewed_code_fingerprint": "3f64c4dc6808abb67a1dc122ab8edb3e3e2951eac9b0585ec3ab710c4bb606dc",
+          "spec_material_hash": "b81a02df25cd8d72b2961a24c9acd2e253e71dfb0edaffa6390948c350c539cf"
         }
       ],
       "state": "APPROVED",
@@ -1317,7 +1322,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796191807Z"
+      "updated_at": "1796229626Z"
     },
     "trajectory": {
       "active_boundaries": [
