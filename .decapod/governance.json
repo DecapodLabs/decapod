@@ -1248,6 +1248,11 @@
       "id": "2105-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2105",
       "input_digest": "sha256:d8b147d23fbb208368ea7e416ac6e28670db4f7405ed61aaa83f94be03e2b84b"
+    },
+    {
+      "id": "2105-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:57d557693cb2cd4134e082d4de99120a635f8f136e3eab477ff8f0b0c38d8006"
     }
   ],
   "intents": {
@@ -1456,23 +1461,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented bounded GitHub artifact transport retry and retained the accepted branch custody architecture.",
-          "reviewed_code_fingerprint": "640f2698bda9f3063ff701000c704eb3a8b6cd354c6ac768c6ab0e85c687d965",
-          "spec_material_hash": "f888136ce200fca511e8a52a2de99f5da9a0a34f2fe82aadbce3d284e5ded516"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0",
+          "spec_material_hash": "5c8c30a6b57fc6e1d4ce0b2d9da39266e21b437afde1d29487b19f77aa3c91b7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented the GitHub artifact error and resume interfaces alongside the accepted branch-topic interface.",
-          "reviewed_code_fingerprint": "640f2698bda9f3063ff701000c704eb3a8b6cd354c6ac768c6ab0e85c687d965",
-          "spec_material_hash": "c2108df3bba289e061b711af05366301dad2352428795d76fb101a5f505a757f"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0",
+          "spec_material_hash": "bfdc0bb0a57982301f16e1319c500ee24ddeaff6ece6cee6d87e5decedc95bf9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Provider authorization and exact artifact attempt, digest, and size verification remain required.",
-          "reviewed_code_fingerprint": "640f2698bda9f3063ff701000c704eb3a8b6cd354c6ac768c6ab0e85c687d965",
-          "spec_material_hash": "29781d73a3f952fe9fecd049e356a66385b42c983c125a463239223016b911c6"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0",
+          "spec_material_hash": "84ba8889dec3cebfc58f2f72f6ca9955216092fb66bdf0a3d08fb425cd617606"
         }
       ],
       "state": "APPROVED",
@@ -1483,13 +1488,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796180246Z"
+      "updated_at": "1796193465Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:46c0a8ab9a39b3353f2842ee654447470ecc01883342ef067dc67fe247ac8d01",
+      "artifact_hash": "sha256:39944b5b7397ce3844d492b6110f6b404a1d4f07b176c2fce15d9f84c63427bb",
       "checks": [
         {
           "name": "cargo-fmt",
@@ -1501,7 +1506,7 @@
         }
       ],
       "completion_claim": "Twelve provider artifact tests passed. A temporary read retries the same exact artifact, persistent timeout stays bounded, CLI denial and cancellation retain distinct errors, and malformed digests still fail. Raw archives need live provider metadata and the current attempt. Hosted validation remains pending.",
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1529,10 +1534,17 @@
             "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8S7SEEAZWM9Y7V43VQYHN5X",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8S7SEAP0ZTNHRG8KPH543JC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S7SEEAZWM9Y7V43VQYHN5X": {
@@ -1574,6 +1586,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/core/snapshot_provider/github_artifacts.rs",
+                  "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1582,6 +1609,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "https://github.com/DecapodLabs/decapod/issues/2076",
         "src/decapod/core/snapshot_provider/github_artifacts.rs"
       ],
