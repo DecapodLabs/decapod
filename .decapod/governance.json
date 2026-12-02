@@ -1056,6 +1056,11 @@
       "id": "2059-v01713-material-01",
       "summary": "Carry strict source review across accepted metadata releases",
       "input_digest": "sha256:f110e36addde70134cafb4d6a9256968e3ea70b6d892249fdf22390ff579f3a9"
+    },
+    {
+      "id": "2059-v01713-material-02",
+      "summary": "Exercise reviewed release merges and reject source drift",
+      "input_digest": "sha256:a3be43ad7aebffc97389ae99f3a32b45849ac4aa9c7299c1ca01d328b7696d38"
     }
   ],
   "intents": {
