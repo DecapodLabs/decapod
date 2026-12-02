@@ -1105,6 +1105,11 @@
       "id": "2110-journal-restat-10",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:609c3ede73f3c0fd7ec5c7779a060060017a5b5c71acf232de32dc044695160e"
+    },
+    {
+      "id": "2110-journal-restat-11",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:ca5e66274d4dd38e6a49d6fc65291504ff11bf931b1d474a5304a9d4d1adb79c"
     }
   ],
   "intents": {
