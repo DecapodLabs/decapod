@@ -1110,6 +1110,11 @@
       "id": "2110-local-contention-11",
       "summary": "Refresh the SECURITY.md projection",
       "input_digest": "sha256:fdc70760f41a738d67c753459707180642346034a733f966d9afd1dad0bccb53"
+    },
+    {
+      "id": "2110-local-contention-12",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:985e0335c9bc817e1ac02f02583b19236218b5d3c0f43f177cd2cfbd011e5bf2"
     }
   ],
   "intents": {
