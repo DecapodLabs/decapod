@@ -1623,7 +1623,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `465fa43187083b309a269bed144539800b02e88062ac51b0e66edeec6927500b`
+- Repository signal fingerprint: `0989d585c74926146557716da99a9c44186b86739ab24dd4fd9883292cdb070d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1679,7 +1679,6 @@ An agent can incorporate the accepted upstream branch during an owned task while
 
 An MCP client that offers a newer revision can continue when it supports the
 server's newest implemented revision. A supported offer is echoed exactly.
-
 
 ## Task creation and provenance continuity
 
