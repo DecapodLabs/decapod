@@ -1215,6 +1215,11 @@
       "id": "nested-checkout-integrated-8",
       "summary": "Refresh nested checkout proof in VALIDATION.md",
       "input_digest": "sha256:d36b8b71b21b97d58e298675ac7f43416e9701ce65f724e558956b5c0329c3fe"
+    },
+    {
+      "id": "isolate-worktree-test-from-container-storage",
+      "summary": "Keep the protected-branch worktree fixture independent of container lifecycle",
+      "input_digest": "sha256:52a0c64f623161f461d4aa63e95d51f5fa3775fb22b8780035da6908d98ded6c"
     }
   ],
   "intents": {
@@ -1297,8 +1302,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4ede957701d971d20155ce54ba39d7fe60f0d735f9d55a208bed8af539f8dac0",
+      "artifact_hash": "sha256:f390c20c6e72a66714dfa4df66d10a159c5d8b718ad6c03d2b1129e293d13209",
       "checks": [
+        {
+          "name": "local_worktree_interlock_after_explicit_host_fixture",
+          "status": "passed"
+        },
         {
           "name": "nested_cli_rpc_regression",
           "status": "passed"
@@ -1306,6 +1315,10 @@
         {
           "name": "ordinary_nested_cli_and_rpc",
           "status": "passed"
+        },
+        {
+          "name": "provider_core_existing_fixture_cleanup",
+          "status": "failed"
         },
         {
           "name": "released_binary_nested_failure_reproduced",
@@ -1320,7 +1333,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "integration",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
@@ -1348,10 +1361,17 @@
             "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8VTHQ00NCPS6KBE09EQBRXH",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8VTHQ00NCPS6KBE09EQBRXH": {
@@ -1400,6 +1420,26 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "tests/workspace_interlock.rs",
+                  "GitHub core job 143656010695 printed two passing assertions but failed to clean a rootless container storage entry owned by another mapped UID. Select worktree isolation explicitly in the preexisting Git worktree test. Both cases passed together locally. The exact provider suite still must pass on the revised candidate."
+                ],
+                "proof_refs": [
+                  "provider_core_existing_fixture_cleanup",
+                  "local_worktree_interlock_after_explicit_host_fixture"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/workspace_interlock.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1409,6 +1449,7 @@
       "destination": "pull request",
       "evidence": [
         "Both published 0.171.3 and 0.171.7 rejected a tracked child of a registered worktree while Git and root orientation succeeded. The new process fixture exercised owner CLI and RPC from the child, and rejected a different actor, protected root and independently initialized child repository.",
+        "GitHub core job 143656010695 printed two passing assertions but failed to clean a rootless container storage entry owned by another mapped UID. Select worktree isolation explicitly in the preexisting Git worktree test. Both cases passed together locally. The exact provider suite still must pass on the revised candidate.",
         "The exact composition with the accepted GitHub artifact recovery path preserves the native nested CLI and RPC custody regression."
       ],
       "inspected_files": [],

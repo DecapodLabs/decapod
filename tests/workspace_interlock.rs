@@ -58,9 +58,17 @@ fn workspace_ensure_preserves_dirty_protected_branch_and_isolates_committed_base
         .status()
         .expect("git commit");
 
+    // This fixture verifies Git worktree isolation. Container lifecycle has
+    // dedicated tests and must not create rootless storage inside this fixture.
     let init_out = Command::new(resolve_decapod_bin())
         .env("DECAPOD_AGENT_ID", "interlock-agent")
-        .args(["init", "--force"])
+        .args([
+            "init",
+            "--force",
+            "--no-container-workspaces",
+            "--isolation-mode",
+            "worktree",
+        ])
         .current_dir(dir)
         .output()
         .expect("decapod init");
