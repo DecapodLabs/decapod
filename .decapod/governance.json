@@ -1120,6 +1120,11 @@
       "id": "nested-checkout-author-12",
       "summary": "Refresh the managed workspace manifest",
       "input_digest": "sha256:e0ef8da221959bdcef4a971107b88a7d1a0e4183829a8ba9580f578aec4818b5"
+    },
+    {
+      "id": "nested-checkout-projection-3",
+      "summary": "Refresh nested checkout proof in ARCHITECTURE.md",
+      "input_digest": "sha256:cf2efd183b2d594b7f8f0e61d7650f0315edae243fe47166b40c083c81cb75b5"
     }
   ],
   "intents": {
@@ -1163,6 +1168,29 @@
         "Full exact configured GitHub Actions proof on the current accepted source without Buildkite."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Describes the nearest Git checkout and the existing task-identity and authoring admission boundary.",
+          "reviewed_code_fingerprint": "438d152ec8b720602c2308e523d56e12b9f04ae6ccc72460c3699df23d3df83b",
+          "spec_material_hash": "a69d4b1d14cf6d74b93e571f61542d9bbea100f81bebb8fe19c4ea5b7adf35b8"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Describes the nearest Git checkout and the existing task-identity and authoring admission boundary.",
+          "reviewed_code_fingerprint": "438d152ec8b720602c2308e523d56e12b9f04ae6ccc72460c3699df23d3df83b",
+          "spec_material_hash": "8aa7b5d29da8a589d421f5f36589227321a70ea352ae82a9c0716e1f845a51c7"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Describes the nearest Git checkout and the existing task-identity and authoring admission boundary.",
+          "reviewed_code_fingerprint": "438d152ec8b720602c2308e523d56e12b9f04ae6ccc72460c3699df23d3df83b",
+          "spec_material_hash": "af6cb2c58e82b2637d925ae1a1a8b855ec47576d118cd65afa7e8341a2555826"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [
         "Do not introduce a caller-selectable checkout or weaken registered worktree, branch, session, or authoring checks."
@@ -1173,7 +1201,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796230280Z"
+      "updated_at": "1796231081Z"
     },
     "trajectory": {
       "active_boundaries": [
