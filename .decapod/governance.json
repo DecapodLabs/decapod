@@ -1210,6 +1210,11 @@
       "id": "nested-checkout-integrated-7",
       "summary": "Refresh nested checkout proof in SEMANTICS.md",
       "input_digest": "sha256:b4bd1ca2e42d39ae78f495f5482efb8dab74344a1469c3b3e31b039560b6b766"
+    },
+    {
+      "id": "nested-checkout-integrated-8",
+      "summary": "Refresh nested checkout proof in VALIDATION.md",
+      "input_digest": "sha256:d36b8b71b21b97d58e298675ac7f43416e9701ce65f724e558956b5c0329c3fe"
     }
   ],
   "intents": {
