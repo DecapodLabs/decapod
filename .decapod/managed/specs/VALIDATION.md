@@ -1712,6 +1712,12 @@ remains the normal release sequence. This code does not repair a provider that
 never receives a postmerge event. Missing external trigger delivery remains a
 separate operational blocker, and validation does not authorize distribution.
 
+The release host stages the archives and checksums already fetched into
+`target/distrib/` together with the final `dist-manifest.json` generated in
+the same job. It uploads the final manifest to Actions for evidence.
+Verify that staging publishes the exact archives, checksums and current
+manifest even when a prior attempt left a manifest in the fetched files.
+
 ## Intent Reconciliation Acceptance Boundary
 
 Repeated hosted HTTP504 failures fetching pinned Bazel release archives are
@@ -2927,7 +2933,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `663594eb63f54ba83ad2c3b9b56ceb8f4a52cf7a90c69d2ff0d8fa0177ba134f`
+- Repository signal fingerprint: `069412c3974cac8aa386b3fd4b8ad2cde878c5ed45299b4599bd806206d69bea`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

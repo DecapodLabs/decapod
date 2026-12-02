@@ -1050,6 +1050,11 @@
       "id": "2114-release-host-assets",
       "summary": "Stage GitHub Release assets from files already present in the host job",
       "input_digest": "sha256:fea8f78c78d0c706702d7007756faec086b43a59a0f8e9fe643a7503b078f667"
+    },
+    {
+      "id": "2114-release-staging-spec",
+      "summary": "Specify exact release asset staging and retry evidence",
+      "input_digest": "sha256:1fb287edc25ca3bea1c24a6b3eed6dc0eaec792721525b3bf5353d03551d044a"
     }
   ],
   "intents": {
