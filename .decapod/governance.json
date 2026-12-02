@@ -1220,6 +1220,11 @@
       "id": "2086-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2086",
       "input_digest": "sha256:2a662afdb349d69bb761f2daca03736ad011fccf28353e82cda630e12bb702cd"
+    },
+    {
+      "id": "2086-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:ae4223372dafd717bc935d21f7d256b2c1b4c19d24241545b4ca0746b46fe558"
     }
   ],
   "intents": {
@@ -1267,23 +1272,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The authenticated RPC uses the existing exclusive TODO custody transition.",
-          "reviewed_code_fingerprint": "5a2cb76b22dc9488e4b16b1ee1a069fd451e6f96232062d088e512e0c98dc222",
-          "spec_material_hash": "983890b68133a38004a0521559977fc4aa6dc41f1e02e746b10b0229c37bfcc3"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "6fad9c22a400c3524f9adbc0d4e6e8a2b16fe00e2e2a37256a685856fc17e816",
+          "spec_material_hash": "b344548cb528da853cf84ff0b3b53f1e64e88ee2e13fda7650ef9b3a32a461f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The RPC reports TASK_CLAIM_CONFLICT and preserves the existing receiver, scope and recovery guidance.",
-          "reviewed_code_fingerprint": "5a2cb76b22dc9488e4b16b1ee1a069fd451e6f96232062d088e512e0c98dc222",
-          "spec_material_hash": "d8b67afa1b5767b7f67051bafd2df4f4c4ccf205bc66d4297884c66a99bb6302"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "6fad9c22a400c3524f9adbc0d4e6e8a2b16fe00e2e2a37256a685856fc17e816",
+          "spec_material_hash": "c6e13d072ebb0b44be641501c8a04cc3973b8e1a70e5b7dbb6ca5e8ecd315a99"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Local caller identity enforcement and incumbent exclusive custody remain required.",
-          "reviewed_code_fingerprint": "5a2cb76b22dc9488e4b16b1ee1a069fd451e6f96232062d088e512e0c98dc222",
-          "spec_material_hash": "d02c41286db253e452fa7eab122db5ed9db745888158453b649c8a0cd5d5a499"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "6fad9c22a400c3524f9adbc0d4e6e8a2b16fe00e2e2a37256a685856fc17e816",
+          "spec_material_hash": "7a7a0f7af806585e9a79236a1493116f8a9ae6dc13cb8d0f1e358bfc84faa89d"
         }
       ],
       "state": "APPROVED",
@@ -1294,13 +1299,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796188689Z"
+      "updated_at": "1796191379Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b066ae70413adbce6699cdb53bd86ec098a662404d8c236b132030ea043b668d",
+      "artifact_hash": "sha256:88bded21909b27d9d35ed1dfa6dcf235a9a9f2fcac9656d2952c62575278c0c0",
       "checks": [
         {
           "name": "actual-cli-rpc-claim-readback",
@@ -1347,10 +1352,17 @@
             "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SD0K6Z8MZ26TVP5K65CFVB",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SD0K6Z8MZ26TVP5K65CFVB": {
@@ -1400,6 +1412,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/interop_conformance.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1408,6 +1437,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "PR #2086 records Local interop conformance and independent CLI readback. Authored source and tests are unchanged after this merge.",
         "The protected-checkout test used real CLI and RPC without skipping git gates. The separate fixture observed the incumbent conflict, typed recovery, a refused actor override, and exact independent custody readback."
       ],
