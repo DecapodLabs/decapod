@@ -1262,6 +1262,11 @@
       "id": "issue-2057-after-2097-spec-review",
       "summary": "Review publication specifications for one-file checkpoints on accepted master",
       "input_digest": "sha256:fc104ed893faea8f8870a3d72298b5293b949e7d1f432082945e3e1e869cc230"
+    },
+    {
+      "id": "2068-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into PR #2068",
+      "input_digest": "sha256:8dc6092590367329dda137db877cce3e9e7cffb97d277edc5b95bf628470aa0f"
     }
   ],
   "intents": {
