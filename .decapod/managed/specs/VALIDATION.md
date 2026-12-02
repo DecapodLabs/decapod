@@ -2937,3 +2937,14 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Local task and commitment failure injection
 
 The isolated SQLite fixture rejects the generated commitment write after task insertion and verifies that the task and creation event both roll back. It exercises a title at the UTF-8 byte boundary, distinguishes missing projection from absent canonical commitment, and checks that applying recovery twice yields one commitment and one canonical federation event.
+
+## Scoped Local knowledge correction acceptance (#2045)
+
+`tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository`
+uses the normal Local CLI and RPC entrypoints in independently claimed Git
+worktrees. A fresh reader resolves the active correction on its matching path,
+can inspect the superseded record, and receives the same advisory packet on
+replay. An unrelated path produces an empty knowledge result. The same reader
+identity resolves a separate Local repository's own positive-control record
+when it supplies the same path and query. The test exercises Local custody and
+default repository isolation through ordinary CLI subprocesses.
