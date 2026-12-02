@@ -1076,6 +1076,11 @@
       "id": "2067-cloud-resource-04",
       "summary": "Render Cloud resource refusals in the CLI",
       "input_digest": "sha256:158d7fc8e51933c25272af83c2b0e6e40ceb02ee14aab5f3f24a1325fa3e3b6b"
+    },
+    {
+      "id": "2067-cloud-resource-05",
+      "summary": "Preserve Cloud resource refusal types through RPC",
+      "input_digest": "sha256:ce59383c0313cde56d6739d9d071c3c9b34b29a6f08dc0622492c27b2e8e4a66"
     }
   ],
   "intents": {
