@@ -35,6 +35,7 @@ const MATRIX_DOC: &str = include_str!("../docs/security-assurance-matrix.md");
 const README_DOC: &str = include_str!("../README.md");
 const SECURITY_DOC: &str = include_str!("../SECURITY.md");
 const TRUST_INVENTORY_DOC: &str = include_str!("../docs/trust-and-egress-inventory.md");
+const PUB_ADMISSION_DOC: &str = include_str!("../docs/publication-admission-acceptance.md");
 const TS_README_DOC: &str = include_str!("../bindings/typescript/README.md");
 
 #[derive(Default)]
@@ -114,6 +115,10 @@ fn security_assurance_matrix_covers_published_claims_without_unqualified_absolut
         ("README.md", README_DOC),
         ("SECURITY.md", SECURITY_DOC),
         ("docs/security-assurance-matrix.md", MATRIX_DOC),
+        (
+            "docs/publication-admission-acceptance.md",
+            PUB_ADMISSION_DOC,
+        ),
         ("bindings/typescript/README.md", TS_README_DOC),
     ] {
         let lower = content.to_ascii_lowercase();
@@ -139,11 +144,20 @@ fn security_assurance_matrix_covers_published_claims_without_unqualified_absolut
         "action_admission.rs",
         "GHSA-w5fx-fh39-j5rw",
         "action.matrix",
+        "ProvenanceSource",
+        "observed_oci_isolation",
+        "observed_host_mediated",
+        "simulated_fixture_profile",
+        "decapod.db::request_dedupe",
+        "#2032",
+        "#2130",
         "evaluate_four_question_audit",
         "semantic_alignment = not_proven",
         "RULE-ADMISSION-CWD-012",
         "RULE-ADMISSION-TOCTOU-013",
         "RULE-ADMISSION-ENFORCEMENT-014",
+        "RULE-FOUR-QUESTION-EPOCH-015",
+        "RULE-ADMISSION-PROVENANCE-016",
     ] {
         assert!(
             MATRIX_DOC.contains(required_2031_1964_anchor),
@@ -753,6 +767,32 @@ fn mutation_checks_detect_weakened_uncovered_security_boundaries() {
                 "--offline",
                 "--lib",
                 "core::action_admission::tests::invariant3_cooperative_or_bypassed_execution_cannot_promote_to_governed_ready",
+            ],
+        },
+        AssuranceFaultSpec {
+            rule_id: "RULE-FOUR-QUESTION-EPOCH-015",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: r#"    let epochs_coherent = input.intent_epoch == input.custody_epoch
+        && input.custody_epoch == input.trajectory_epoch
+        && input.trajectory_epoch == input.proof_epoch;"#,
+            fault_replacement: "    let epochs_coherent = true;",
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::four_question_audit_rejects_cross_epoch_and_self_observation",
+            ],
+        },
+        AssuranceFaultSpec {
+            rule_id: "RULE-ADMISSION-PROVENANCE-016",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: "    if receipt.governed_ready {",
+            fault_replacement: "    if false && receipt.governed_ready {",
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::provenance_qualification_rejects_caller_forged_policy_and_unverified_oci",
             ],
         },
     ];

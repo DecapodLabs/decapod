@@ -1511,6 +1511,11 @@
       "id": "2124-accepted-2131-projection-09",
       "summary": "Refresh .manifest.json for v0.171.8",
       "input_digest": "sha256:b5607d15777f00dd8530431f2b9573f9c590ee4c42b45d85a436fdd9b8cb94b1"
+    },
+    {
+      "id": "2124-accepted-2138-merge",
+      "summary": "Integrate current v0.172.0 and reconcile the GitHub quota fixture spec projections",
+      "input_digest": "sha256:92d715c098987af4fb9b9353a3f5971c6786b887246f69659070aad91dea7576"
     }
   ],
   "intents": {
