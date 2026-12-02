@@ -1240,6 +1240,11 @@
       "id": "2087-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the Local knowledge retrieval spec projections",
       "input_digest": "sha256:ba8a39f50cb665e2e1b28e25dda0c9909b4bf6751f11afd124d28e28e1ed7120"
+    },
+    {
+      "id": "2087-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:b0da729a0bacf08b4062578cf47a4429878fb1cd85bdce44d1c3d3d5c52b38a0"
     }
   ],
   "intents": {
@@ -1283,23 +1288,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "403137a29515d6ce3d0a0fbc8f9388af9c30c2519df04e371a9b956c302605a1",
-          "spec_material_hash": "434ce08baf33c207d13732cf6f5e24902e42e60ec85a1fa9e36ad654c9109ead"
+          "reason": "An explicit query without eligible lexical terms selects no Local advisory records.",
+          "reviewed_code_fingerprint": "fa70de155a65384960a1ac31b8233f19d0ca550bff6e2e94d87e1f33b0347451",
+          "spec_material_hash": "75825994a77454471b86c4a8fd6d698cad126a20462a72ef8a93fe079fc048b6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "403137a29515d6ce3d0a0fbc8f9388af9c30c2519df04e371a9b956c302605a1",
-          "spec_material_hash": "c580524444906cf194b10418283447834381fed86c19ea12e74659b628c3dec3"
+          "reason": "The Local query preserves scope-based retrieval when omitted and includes mandatory context for explicit queries.",
+          "reviewed_code_fingerprint": "fa70de155a65384960a1ac31b8233f19d0ca550bff6e2e94d87e1f33b0347451",
+          "spec_material_hash": "63805d0222a8124971460ae8e5736831441875bfe42e6e16c40a2cc3742b84d3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "403137a29515d6ce3d0a0fbc8f9388af9c30c2519df04e371a9b956c302605a1",
-          "spec_material_hash": "2c4e2bd4f587d83fe8e47371329f678d541906f27ee2c1e8e7839a5744b4808b"
+          "reason": "The retrieval rule preserves mandatory context and the existing scope restrictions.",
+          "reviewed_code_fingerprint": "fa70de155a65384960a1ac31b8233f19d0ca550bff6e2e94d87e1f33b0347451",
+          "spec_material_hash": "93be7721ae40d83a2ae0c1f486f56d150e80f12b23e0dd65a8ceff6a3dc8035f"
         }
       ],
       "state": "APPROVED",
@@ -1310,7 +1315,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796191940Z"
+      "updated_at": "1796230912Z"
     },
     "trajectory": {
       "active_boundaries": [
