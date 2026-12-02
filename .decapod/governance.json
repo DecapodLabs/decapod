@@ -1218,6 +1218,11 @@
       "id": "2078-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for draft publication feedback",
       "input_digest": "sha256:09f0377e6ada866de5f84152db6b61de0c2f4fd7e37cf4bd5bae349c3f5431a4"
+    },
+    {
+      "id": "2078-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:ddfcfdc9324eb5c4dfa687f65390a1aea8ea5313463195aee225425f3fdd9009"
     }
   ],
   "intents": {
