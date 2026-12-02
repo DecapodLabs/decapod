@@ -1086,6 +1086,11 @@
       "id": "2033-mcp-schema-06",
       "summary": "Document the MCP tool list byte limit",
       "input_digest": "sha256:4acf008e2a91fb71a28a7c93ee92ba7125943d649128a0ebc993a2628f6c9ee2"
+    },
+    {
+      "id": "2033-mcp-schema-07",
+      "summary": "Specify bounded task-scoped MCP schema discovery",
+      "input_digest": "sha256:f03612c1f36ddf6c4f2dc3e101cb4d76bb9d5a5ffcf28c34996f665a5e2a73b2"
     }
   ],
   "intents": {
