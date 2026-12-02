@@ -1225,6 +1225,11 @@
       "id": "2106-v01716-projection-09",
       "summary": "Refresh VALIDATION.md for v0.171.6",
       "input_digest": "sha256:443c6d8e3a1184416a9bf5c3cbcc75fea494633d97cc8edd6a75ed282283675e"
+    },
+    {
+      "id": "2106-v01716-projection-10",
+      "summary": "Refresh .manifest.json for v0.171.6",
+      "input_digest": "sha256:df9a877db53ceefa2695061e5fcdbacf11bf0e99ab9b372a036aeca9b1220a78"
     }
   ],
   "intents": {
