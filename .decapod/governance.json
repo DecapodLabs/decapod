@@ -1111,6 +1111,11 @@
       "id": "875-grok-mcp-11",
       "summary": "Refresh the README.md projection",
       "input_digest": "sha256:20bfbdcdb0711e16969f4ada0b94fb030c9b3e4be793de5354e046d60ea1f441"
+    },
+    {
+      "id": "875-grok-mcp-12",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:00b31d5fddc150dcaaf5b8a5e863521add119bfc3852d15c74b16930e3dd4f71"
     }
   ],
   "intents": {
