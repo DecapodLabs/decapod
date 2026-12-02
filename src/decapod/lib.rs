@@ -9167,6 +9167,7 @@ fn readiness_installed_tool(
 
 fn readiness_environment(
     workspace_root: &Path,
+    evidence_parent: std::path::PathBuf,
 ) -> Result<
     (
         core::validation_runtime::Options,
@@ -9193,7 +9194,7 @@ fn readiness_environment(
         repository: repository.canonical_name.clone(),
         base_branch,
         accepted_base_ref,
-        evidence_parent: std::env::temp_dir().canonicalize()?,
+        evidence_parent,
         timeout: std::time::Duration::from_secs(7200),
         max_input_bytes: 8 * 1024 * 1024 * 1024,
         max_files: 200_000,
@@ -9322,9 +9323,11 @@ fn run_current_workbranch_readiness_with(
 ) -> core::validation_runtime::ValidationReport {
     use core::validation_runtime as runtime;
     let mut report_scope = runtime::READINESS_SCOPE;
+    let mut failure_gate = runtime::ReadinessGate::Invocation;
     let result = (|| -> Result<runtime::ValidationReport, error::DecapodError> {
         invocation.validate()?;
         runtime::require_full_readiness_environment()?;
+        failure_gate = runtime::ReadinessGate::ProjectConfiguration;
         let config = crate::cli::DecapodProjectConfig::load(workspace_root)?;
         if config
             .proof
@@ -9380,13 +9383,18 @@ fn run_current_workbranch_readiness_with(
                 "REPOSITORY_PROFILE_PROVIDER_UNSUPPORTED: repo.pr-readiness.v1 proves the reviewed local repository commands; hosted execution needs its own supported provider contract".into(),
             ));
         }
+        failure_gate = runtime::ReadinessGate::PublicationPrerequisites;
         if config.proof.uses_remote_preflight() {
             core::workspace::verify_readiness_transport_prerequisites(workspace_root)?;
         } else {
             core::workspace::verify_current_publication_prerequisites(workspace_root)?;
         }
-        let (mut options, repository) = readiness_environment(workspace_root)?;
+        failure_gate = runtime::ReadinessGate::EvidenceStorage;
+        let evidence_parent = std::env::temp_dir().canonicalize()?;
+        failure_gate = runtime::ReadinessGate::RepositoryIdentity;
+        let (mut options, repository) = readiness_environment(workspace_root, evidence_parent)?;
         options.target = invocation.target.clone();
+        failure_gate = runtime::ReadinessGate::Invocation;
         let mut signal_guard = core::bounded_process::SignalCancellationGuard::new()?;
         let cancellation = signal_guard.cancellation().clone();
         let store_root = find_governance_root(workspace_root).join(".decapod/data");
@@ -9396,6 +9404,7 @@ fn run_current_workbranch_readiness_with(
         };
         // Guard against mid-validation lease expiry, then capture task custody
         // before the potentially long proof run.
+        failure_gate = runtime::ReadinessGate::TaskHistory;
         let history_binding = core::validation_history::capture_task_binding_with_budget(
             &history_store,
             workspace_root,
@@ -9441,6 +9450,7 @@ fn run_current_workbranch_readiness_with(
                 core::readiness_profile::ProjectPrerequisites::Passed
             })
         };
+        failure_gate = runtime::ReadinessGate::AdapterSelection;
         if config.proof.uses_remote_preflight() {
             use runtime::snapshot::{SnapshotHost, SnapshotMode};
             let repository = core::snapshot_provider::Repository::new(
@@ -9472,6 +9482,7 @@ fn run_current_workbranch_readiness_with(
                     observed_s,
                     &cancellation,
                 )?;
+                failure_gate = runtime::ReadinessGate::Finalization;
                 signal_guard.restore()?;
                 return Ok(runtime::ValidationReport {
                     observed_path: core::trajectory::path::Judgment::unavailable(
@@ -9538,6 +9549,7 @@ fn run_current_workbranch_readiness_with(
                 host = host.with_artifact_directory(path.clone())?;
             }
             let mut report = runtime::validate(&options, &mut host, &cancellation);
+            failure_gate = runtime::ReadinessGate::Finalization;
             signal_guard.restore()?;
             archive_workbranch_readiness(
                 &history_store,
@@ -9569,6 +9581,7 @@ fn run_current_workbranch_readiness_with(
                 )?
             };
             let mut report = runtime::validate(&options, &mut host, &cancellation);
+            failure_gate = runtime::ReadinessGate::Finalization;
             signal_guard.restore()?;
             archive_workbranch_readiness(
                 &history_store,
@@ -9607,6 +9620,7 @@ fn run_current_workbranch_readiness_with(
             .filter(|remaining| !remaining.is_zero())
             .ok_or_else(|| error::DecapodError::ValidationError("READINESS_DEADLINE_EXCEEDED: native tool discovery exhausted the original budget".into()))?;
         let mut report = runtime::validate(&remaining_options, &mut host, &cancellation);
+        failure_gate = runtime::ReadinessGate::Finalization;
         signal_guard.restore()?;
         archive_workbranch_readiness(
             &history_store,
@@ -9638,10 +9652,9 @@ fn run_current_workbranch_readiness_with(
             runtime::ValidationGuidance::for_outcome(false)
         },
         stage_dispositions: Vec::new(),
-        blockers: vec![runtime::Blocker::new(
-            "READINESS_BLOCKED",
-            error.to_string(),
-        )],
+        blockers: vec![
+            runtime::Blocker::new("READINESS_BLOCKED", error.to_string()).at_gate(failure_gate),
+        ],
         evidence_path: None,
     })
 }
@@ -9743,7 +9756,8 @@ pub(crate) fn cleanup_published_readiness_snapshot(
     root: &Path,
     handoff: &Path,
 ) -> Result<(), error::DecapodError> {
-    let (mut options, repository) = readiness_environment(root)?;
+    let (mut options, repository) =
+        readiness_environment(root, std::env::temp_dir().canonicalize()?)?;
     options.timeout = std::time::Duration::from_secs(60);
     let repository =
         core::snapshot_provider::Repository::new(&repository.owner, &repository.repository)?;

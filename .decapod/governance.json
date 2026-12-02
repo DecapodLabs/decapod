@@ -1076,6 +1076,11 @@
       "id": "issue-2128-material-04",
       "summary": "Preserve source proof blocker serialization",
       "input_digest": "sha256:d0532729631d21418cb39f6ecfec626eb618a70c85056223e923809d6529ee5f"
+    },
+    {
+      "id": "issue-2128-material-05",
+      "summary": "Locate outer workbranch readiness failures",
+      "input_digest": "sha256:0d595472ed1c466b2130c856e558999688b25c76f707941b0c9809d9d0ce6e39"
     }
   ],
   "intents": {
