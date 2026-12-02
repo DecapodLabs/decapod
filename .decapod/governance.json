@@ -1100,6 +1100,11 @@
       "id": "2110-journal-restat-09",
       "summary": "Refresh the SEMANTICS.md projection",
       "input_digest": "sha256:63243dd73f91fdb3cf768fd6313064e45f94a25ffeae0939e01c1199d53f998a"
+    },
+    {
+      "id": "2110-journal-restat-10",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:609c3ede73f3c0fd7ec5c7779a060060017a5b5c71acf232de32dc044695160e"
     }
   ],
   "intents": {
