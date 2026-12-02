@@ -1202,6 +1202,11 @@
       "id": "2114-controller-accepted-2120-projection-04",
       "summary": "Refresh OPERATIONS.md for v0.171.7",
       "input_digest": "sha256:7c83433a679de95f7248c3a02d8052b6f6e02c34fa25be26b6cd7cf5af5d93c8"
+    },
+    {
+      "id": "2114-controller-accepted-2120-projection-05",
+      "summary": "Refresh README.md for v0.171.7",
+      "input_digest": "sha256:ac52e5ab20a7a7083e97f492b59767988b0c003e701b2eb09198669f1c3f1b2e"
     }
   ],
   "intents": {
