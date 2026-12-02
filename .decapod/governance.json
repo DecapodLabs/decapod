@@ -1351,6 +1351,11 @@
       "id": "2113-accepted-2107-projection-09",
       "summary": "Refresh .manifest.json after strict workbranch review",
       "input_digest": "sha256:e416691091c78dd8a03f612567f13938995a7f64af09fe9120ea6be6ec2109aa"
+    },
+    {
+      "id": "2113-accepted-2107-review",
+      "summary": "Re-review exact specs after accepting strict workbranch code",
+      "input_digest": "sha256:62ca6e79ec9f9c920d85b59e29ad8ca862e93c4a8677cfc8e8c7960eb730f926"
     }
   ],
   "intents": {
@@ -1396,23 +1401,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The fixture repair is isolated to the closed-file behavior of the test writer and remains byte-identical across the accepted release.",
-          "reviewed_code_fingerprint": "4bf9c907a0e58d96f743512419e23ab1d991b69e1ba744779b9855f913856815",
-          "spec_material_hash": "9b7f40e07c1532a09e0928e0611b33e372957d817c440a89311bbf88a0ddbe30"
+          "reason": "This test-only change ensures fixture executables are closed before execution and preserves the production GitHub quota transport architecture. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "9552e3bed90c4fa1dbe9b82c70505b42cb3e9a0d84431bd77be77e1baedc086d",
+          "spec_material_hash": "cb0f3a50ddfc07bd08a7d570dfacfab96bbe777f19c7e1dbb3b5a535e72e3495"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The tests continue to cover the same conditional HTTP responses and quota assertions.",
-          "reviewed_code_fingerprint": "4bf9c907a0e58d96f743512419e23ab1d991b69e1ba744779b9855f913856815",
-          "spec_material_hash": "fdca333c992494187e5a643b9ea6bd0107079524cb7822ba6a9aaa7d59ed0bf1"
+          "reason": "The child-process fixture writer preserves the HTTP conditional response and quota observations asserted by both tests. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "9552e3bed90c4fa1dbe9b82c70505b42cb3e9a0d84431bd77be77e1baedc086d",
+          "spec_material_hash": "ceb51ce1a98fb58ca82e9e5fe4a132820bc0b537a1a3b14af93cebfea995002e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture writer is test-only and retains the provider authority and network boundaries.",
-          "reviewed_code_fingerprint": "4bf9c907a0e58d96f743512419e23ab1d991b69e1ba744779b9855f913856815",
-          "spec_material_hash": "2a2bc0dd8e0e7c2520a36f0db6ffff441b3a0a4d4de57122be8a47a6f36280e2"
+          "reason": "The isolated test fixture writer changes no production credentials, permissions or network boundaries. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "9552e3bed90c4fa1dbe9b82c70505b42cb3e9a0d84431bd77be77e1baedc086d",
+          "spec_material_hash": "4e4781d884e3d3a9ca197effba4cc1ae33a48c5b037e80e28a24055515ab8880"
         }
       ],
       "state": "APPROVED",
@@ -1425,7 +1430,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796218959Z"
+      "updated_at": "1796222413Z"
     },
     "trajectory": {
       "active_boundaries": [
