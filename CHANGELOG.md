@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.172.0](https://github.com/DecapodLabs/decapod/compare/v0.171.9...v0.172.0) - 2026-12-02
+
+### Added
+
+- *(security)* harden #2031/#1964 provenance qualification, durable replay, and real-boundary enforcement
+
+### Other
+
+- *(governance)* refresh managed Dockerfile.decapod pin for v0.171.9
+
 ## [0.171.9](https://github.com/DecapodLabs/decapod/compare/v0.171.8...v0.171.9) - 2026-12-02
 
 ### Added
