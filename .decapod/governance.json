@@ -1076,6 +1076,11 @@
       "id": "2111-metadata-retry-04",
       "summary": "Document the GitHub metadata retry contract",
       "input_digest": "sha256:c0806c1d358fa09d7a5022a0d2efa7fd7f5b55e33b8df90f821b2f650d37aa50"
+    },
+    {
+      "id": "2111-metadata-retry-05",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:00b17d96ea91f4e3a7000160041c836b35ee8eaa23ab513d7ebb6164c1f8ee56"
     }
   ],
   "intents": {
