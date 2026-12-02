@@ -1179,6 +1179,11 @@
       "id": "2100-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2100",
       "input_digest": "sha256:643c91d567e3743b65a38a8f15cf6f01be50225d874dd85d20d61e3f25eab58c"
+    },
+    {
+      "id": "2100-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:3c04b00e88cce47162ba336e9687add6b38390855495001088646456ec5d93c1"
     }
   ],
   "intents": {
@@ -1385,23 +1390,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document independently measured provider terminal wait and archive collection in the existing proof engine.",
-          "reviewed_code_fingerprint": "21baad96dce6cf44a61f2ee15bb6cfcb3449a71ef4e4c71055c2091490a5bf5e",
-          "spec_material_hash": "ac012a7d31c0d1c63382dbbe4ed7621059d85ea324911b50023b2194318619cf"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "d6929252fc7be4dc0b13d0cf6b609681f8f517cee07e0bb2669d8861891bb896",
+          "spec_material_hash": "3abb67ce230df7bc6818ccc84a287d450ecf84b788f653d0c79cdbe642617f9f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the bounded diagnostic timing receipt emitted for the verified candidate and accepted target.",
-          "reviewed_code_fingerprint": "21baad96dce6cf44a61f2ee15bb6cfcb3449a71ef4e4c71055c2091490a5bf5e",
-          "spec_material_hash": "77cc9b577336c66dd7d41cd9db450d650ec12c0fb3702ed57ba9277482bf74b3"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "d6929252fc7be4dc0b13d0cf6b609681f8f517cee07e0bb2669d8861891bb896",
+          "spec_material_hash": "f636f2755c5f723ac3560d033263fde5217bdd6a314c17a0998cb0d182fec6ad"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Timing remains diagnostic while the configured provider and independently verified evidence still govern readiness.",
-          "reviewed_code_fingerprint": "21baad96dce6cf44a61f2ee15bb6cfcb3449a71ef4e4c71055c2091490a5bf5e",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "d6929252fc7be4dc0b13d0cf6b609681f8f517cee07e0bb2669d8861891bb896",
+          "spec_material_hash": "d3e9a10019884c6068bb2194cee2e87103782066ca22a2f11d1ffd18dadb3559"
         }
       ],
       "state": "APPROVED",
@@ -1412,14 +1417,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796176821Z"
+      "updated_at": "1796194089Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Measurements are informational. Preserve proof, required checks, freshness and budget. No Buildkite execution."
       ],
-      "artifact_hash": "sha256:c48bda9009e590562fcc27deb6dcdc2c61d2944a238b6046a560a02942de84ea",
+      "artifact_hash": "sha256:d5a2c588f3031af06f31c42592de7233962775f9b221ae2003fa73913f59f7fe",
       "checks": [
         {
           "name": "github_timing_and_custody_fixture",
@@ -1468,10 +1473,17 @@
             "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RVEKWNFX5N9ZBQRYD5NXEC": {
@@ -1536,6 +1548,20 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1544,6 +1570,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "Two focused GitHub-only snapshot tests passed before merging the accepted #2066 update. Fresh combined proof remains required."
       ],
       "inspected_files": [],
