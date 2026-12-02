@@ -1090,6 +1090,11 @@
       "id": "2073-docs-controller-07",
       "summary": "Refresh the README.md projection",
       "input_digest": "sha256:8cc6aa7eae3443572229e586ab45cbeedd64df852d25134fe97949d8aef4fae9"
+    },
+    {
+      "id": "2073-docs-controller-08",
+      "summary": "Refresh the SECURITY.md projection",
+      "input_digest": "sha256:64b7e704b1c2ca9b89f8c556b9cc9e8aa0f5f7ba58d95575deff70359ded2b67"
     }
   ],
   "intents": {
