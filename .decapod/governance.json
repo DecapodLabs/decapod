@@ -1180,6 +1180,11 @@
       "id": "2070-v01713-accepted-merge",
       "summary": "Reconcile managed worktree disk headroom with accepted v0.171.3",
       "input_digest": "sha256:7dc2ac7b122b49ac41881bb62c1e9e96d8b5c4e973e34e5582d3b9fa66dca1f3"
+    },
+    {
+      "id": "2070-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for managed worktree disk headroom",
+      "input_digest": "sha256:5140e2ca052457b73ca5197d9eadb7a1b94ed3c2aa9cfbdb4144403e5aa668cf"
     }
   ],
   "intents": {
@@ -1391,23 +1396,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e53d860cf410516b3818fb36eeb787c5fb0a65f62a1ca316028e8b8a4a0ea069",
-          "spec_material_hash": "a17d3f2dc0860b441eb200bd847c5e38e8cb5ff42b480788bbd706cbbda2a310"
+          "reason": "The accepted workspace policy is checked against free space at the proposed managed checkout destination.",
+          "reviewed_code_fingerprint": "a02f35313329fe5719f9b212308b8afe8a34922fcb17bd9b6aedf71f3703cc19",
+          "spec_material_hash": "c43ea32bf1bae8e4033d279087fb1feaa071aa047e71359fb45e70440112ecdd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e53d860cf410516b3818fb36eeb787c5fb0a65f62a1ca316028e8b8a4a0ea069",
-          "spec_material_hash": "0f260c4fb23dd89fd10fb89f2302f70be289d752fe22f0468074746375f23ac3"
+          "reason": "The workspace allocation diagnostic reports the required and measured free space after a refusal.",
+          "reviewed_code_fingerprint": "a02f35313329fe5719f9b212308b8afe8a34922fcb17bd9b6aedf71f3703cc19",
+          "spec_material_hash": "f924eb0396bd8be77767dd8f5fbf3e7a899265001b9452e7c5e6c68a45935139"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e53d860cf410516b3818fb36eeb787c5fb0a65f62a1ca316028e8b8a4a0ea069",
-          "spec_material_hash": "be5ce41f334e599bf038a1b143607aadda5a8fa7cb371086baf42b8d2836f010"
+          "reason": "The configured floor respects the accepted revision and preserves existing workspace custody and reuse.",
+          "reviewed_code_fingerprint": "a02f35313329fe5719f9b212308b8afe8a34922fcb17bd9b6aedf71f3703cc19",
+          "spec_material_hash": "28d2b0232024028f629d7abd5f30d00270f0e86ce024279b37cf46526e19ab76"
         }
       ],
       "state": "APPROVED",
@@ -1418,20 +1423,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796159241Z"
+      "updated_at": "1796188131Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f9d218a287c5303ffd22602a5086e4a4386dcafa70b554fb938743dff453fbbe",
+      "artifact_hash": "sha256:bcc2e445e531a6dc04bb9396e7d0a318f11c3d38ab86e26d7488bf74c990116c",
       "checks": [
         {
           "name": "github_macos_runner_acquisition",
           "status": "failed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1459,10 +1464,17 @@
             "intent_id": "intent:change_01M8RSFXPXGPQPXH6VXCX12295",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8RSFXYY4MW45XNRXVVN6N7B",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8RSFXPXGPQPXH6VXCX12295",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RSFXYY4MW45XNRXVVN6N7B": {
@@ -1512,6 +1524,25 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "PR #2070 records the prior workspace allocation controls and all five passing push workflows. Authored source and regression bytes are unchanged and fresh hosted proof is required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "docs/agent/config-schema.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/workspace_tests.rs",
+                  "tests/workspace_lifecycle_regression.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1522,6 +1553,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "PR #2070 records the prior workspace allocation controls and all five passing push workflows. Authored source and regression bytes are unchanged and fresh hosted proof is required.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46722692034/job/142917955379",
         "https://github.com/DecapodLabs/decapod/issues/2035"
       ],
