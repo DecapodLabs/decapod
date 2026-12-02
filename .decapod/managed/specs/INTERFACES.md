@@ -1,3 +1,10 @@
+## Managed resource claim diagnostics
+
+A confirmed preflight blocker returns `SHARED_RESOURCE_OCCUPIED` through
+the ordinary Cloud task claim. The diagnostic identifies the named resource
+and current blocking task. Typed transport and authorization failures
+follow their existing recovery paths.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2887,7 +2894,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55`
+- Repository signal fingerprint: `602193cf21cf9f438f0c35d7cef9cb65cc890042c4cd0cb8cd20656c62885050`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

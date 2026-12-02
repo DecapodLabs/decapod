@@ -1070,6 +1070,11 @@
       "id": "typed-resource-claim-author-2",
       "summary": "Describe managed resource claim diagnostics",
       "input_digest": "sha256:84a58d4aea4744c3665a24ab87cc78dbaf69629d880fc43523791fb8667e43cd"
+    },
+    {
+      "id": "typed-resource-claim-author-3",
+      "summary": "Document the Cloud claim contention diagnostic",
+      "input_digest": "sha256:52466cbf35eda55433d0f31a9d761bfdaccd18038711c558d51b18e85226b87a"
     }
   ],
   "intents": {
