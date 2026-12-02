@@ -78,7 +78,7 @@ commands = []
 
 [proof.required_profile]
 id = "decapod.pr-readiness.v1"
-reviewed_sources_digest = "sha256:e88a7bfba2ce4f12bc0b1199aa3b1c62a3d05e3a1f2f1d5654f7db99960f58ba"
+reviewed_sources_digest = "sha256:31b71a076718fb848ba88255e977351ac1a4649853ca197139a2773f3d8c698c"
 
 [custody]
 isolation = "container"

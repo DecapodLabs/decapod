@@ -1222,6 +1222,14 @@
       "id": "issue-2084-after-2062-spec-review",
       "summary": "Review independently required library and consumer proof on accepted release source",
       "input_digest": "sha256:d559d018243daac2c89934517214af48cad46d2e6c91128838a536471f9cd53a"
+    },
+    {
+      "id": "issue-2084-after-2062-inventory",
+      "summary": "Bind the already reviewed consumer proof controller to the release-version-only source inventory change",
+      "input_digest": "sha256:a3ad20b15ce2e1577e296371bc56e33fabdcefaba89915f9063fc0873368487f",
+      "proof_refs": [
+        "https://github.com/DecapodLabs/decapod/pull/2062"
+      ]
     }
   ],
   "intents": {
