@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c335f39152e889c313cd870726fc51c286745697",
+    "accepted_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -503,6 +503,11 @@
           "tests/init_config_behavior.rs"
         ],
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
+        "status": "open"
+      },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
         "status": "open"
       },
       "claim:reviewed-importer-01027": {
@@ -1036,236 +1041,182 @@
     }
   },
   "change": {
-    "id": "change_01M8SCJHMET926732CJ4C28DGC",
-    "base_commit": "c335f39152e889c313cd870726fc51c286745697",
+    "id": "change_01M8STGZSF17STE5HP6GC3VJ6M",
+    "base_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
     "target_base": "origin/master"
   },
   "claims": {
-    "task-commitment-atomic": {
-      "statement": "A local task and its generated commitment share a commit. Recovery fills an older missing commitment from the original successful task event exactly once.",
-      "falsifier": "A failed commitment leaves a task or creation event, existing federation evidence is duplicated, or retry changes the repaired node or event count.",
+    "issue-2045-local-correction-custody": {
+      "statement": "The actual Local CLI and RPC subprocesses recover the same current scoped correction from independent managed worktrees, and a separate repository under the same reader identity resolves only its own record.",
+      "falsifier": "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository rejects leakage, supersession loss, advisory authority inflation, or nondeterministic replay.",
       "status": "supported",
       "proof_refs": [
-        "tests/plugins/todo.rs"
+        "tests/agent_rpc_suite.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "atomic-task-lineage-0",
-      "summary": "fix(federation): write generated task commitments on the active transaction",
-      "input_digest": "sha256:800821b70874033bbe2e35859aaa769936ddb627741ab7b68f3ccd0e805c5d0b"
+      "id": "issue-2045-cli-rpc-acceptance",
+      "summary": "Verify independent Local worktree and repository knowledge custody through the RPC suite",
+      "input_digest": "sha256:f7039620ed81881d171e476e3cf476f9c06e85a373abb2e11f2dd2d720e267c5",
+      "proof_refs": [
+        "tests/agent_rpc_suite.rs"
+      ]
     },
     {
-      "id": "atomic-task-lineage-1",
-      "summary": "fix(todo): commit task creation with its federation provenance",
-      "input_digest": "sha256:0e57a44a3244118a53e884ea5c4eb23fb3682b09963d7d2a86f213386a48b08c"
+      "id": "issue-2045-spec-projection-1",
+      "summary": "Refresh the generated .decapod/managed/.manifest.json projection",
+      "input_digest": "sha256:d41699c94b3688a47065fed1563a0b7be1948016a80acadf032debdc12389820"
     },
     {
-      "id": "atomic-task-lineage-2",
-      "summary": "fix(migration): recover missing task commitments from canonical evidence",
-      "input_digest": "sha256:6329cad960b3b0804d3bab31837cba8ee6ff8bfe2ad2f6be29d906a447098bb2"
+      "id": "issue-2045-spec-projection-2",
+      "summary": "Refresh the generated .decapod/managed/specs/ARCHITECTURE.md projection",
+      "input_digest": "sha256:b93378dc6a44d9327908cc53eac956ba0499c462c95602877f78d93364255c36"
     },
     {
-      "id": "atomic-task-lineage-3",
-      "summary": "test(todo): cover atomic commitment failure and legacy recovery",
-      "input_digest": "sha256:07362a2eb2c5aca0c771145a1a453537975e12be06bbeff00d3cda072ce53ed3"
+      "id": "issue-2045-spec-projection-3",
+      "summary": "Refresh the generated .decapod/managed/specs/INTENT.md projection",
+      "input_digest": "sha256:62de6fea90e647e81f576dcd207ad746d3e2578252d5b534f625ff19b4f0328c"
     },
     {
-      "id": "atomic-task-lineage-4",
-      "summary": "docs(todo): document supported task lineage recovery",
-      "input_digest": "sha256:e9f4f160bd6409c0457d3f04a8e6e144a5a4a5d41d1e8c92b2c5b75b0a2935a2"
+      "id": "issue-2045-spec-projection-4",
+      "summary": "Refresh the generated .decapod/managed/specs/INTERFACES.md projection",
+      "input_digest": "sha256:e8f8fd9b029f412191a2382d5c55bc4d75dc11eab211a6d1bed5995ed729e21d"
     },
     {
-      "id": "atomic-task-lineage-5",
-      "summary": "docs(specs): define continuity for task creation provenance",
-      "input_digest": "sha256:a52b93889b58ed90213faacb18baebfa063abec5de4f1d2330f48b15c59b4a56"
+      "id": "issue-2045-spec-projection-5",
+      "summary": "Refresh the generated .decapod/managed/specs/OPERATIONS.md projection",
+      "input_digest": "sha256:d8dd51eb7ae5f3d0afaa4b4bdaf53f959e7263df6619869a46c93ecd3efd0c77"
     },
     {
-      "id": "atomic-task-lineage-6",
-      "summary": "docs(specs): describe the atomic task commitment transaction",
-      "input_digest": "sha256:35a1ff58e3e625551902cd6b9871fdf04f35c3b6a94202cd0ab7c889945c6b6f"
+      "id": "issue-2045-spec-projection-6",
+      "summary": "Refresh the generated .decapod/managed/specs/README.md projection",
+      "input_digest": "sha256:3e90d4747d8558fa43765522c1c73189f1f03cc366e89d8c0cbe6d0ea6b6a439"
     },
     {
-      "id": "atomic-task-lineage-7",
-      "summary": "docs(specs): record creation acknowledgement and recovery interfaces",
-      "input_digest": "sha256:eaf0c93ad14c1e80b53eb90aa3ba050ba40d8e24f295ce8dd6d36d0bfcfabc6f"
+      "id": "issue-2045-spec-projection-7",
+      "summary": "Refresh the generated .decapod/managed/specs/SECURITY.md projection",
+      "input_digest": "sha256:ed24cf6be0bb3c38af313c1208ec3eb1e743d0e27f0ca64c49ca0f6c4ffd8633"
     },
     {
-      "id": "atomic-task-lineage-8",
-      "summary": "docs(specs): preserve federation authority during lineage recovery",
-      "input_digest": "sha256:086b03faf9ac3a52cd476863b13402d034e3d53fdf9ac5995aba923c29f1741f"
+      "id": "issue-2045-spec-projection-8",
+      "summary": "Refresh the generated .decapod/managed/specs/SEMANTICS.md projection",
+      "input_digest": "sha256:44af2c57e228222d53c67e455e27a20390ce447762fa24c5b191debf5f783f76"
     },
     {
-      "id": "atomic-task-lineage-9",
-      "summary": "docs(specs): record rollback and replay regression evidence",
-      "input_digest": "sha256:b700036e3773366eb4125afffac4aa4bb3ec398ddd41653b5e7e6807a5a9e5c5"
+      "id": "issue-2045-spec-projection-9",
+      "summary": "Refresh the generated .decapod/managed/specs/VALIDATION.md projection",
+      "input_digest": "sha256:8a4ca83bbdff08b45ea7947f7ac2196fdc4e8074a23cd5219703a3cfe49ed4df"
     },
     {
-      "id": "atomic-task-lineage-projection-0",
-      "summary": "chore(specs): refresh .manifest.json for task commitment lineage",
-      "input_digest": "sha256:2489bb5fa232a99f69a93f1de76374d7876f76813666297a55b322d733abdc57"
+      "id": "issue-2045-spec-review",
+      "summary": "Record the Local knowledge acceptance spec review",
+      "input_digest": "sha256:955b50085dfaa3d27321a5831b99fa90f2bb9643e1588174e6dce9ed8e37de6f"
     },
     {
-      "id": "atomic-task-lineage-projection-1",
-      "summary": "chore(specs): refresh ARCHITECTURE.md for task commitment lineage",
-      "input_digest": "sha256:9ab53da46829753cdec11864745e96dd499ded76777a7f82f04c66b39dd4d119"
+      "id": "issue-2045-validation-spec",
+      "summary": "Describe the measured Local correction and repository isolation cases",
+      "input_digest": "sha256:be52ca4af274e62ed9b4e3798de0bfffc78b3464629b423327a8a29cd6bc8236",
+      "proof_refs": [
+        "tests/agent_rpc_suite.rs"
+      ]
     },
     {
-      "id": "atomic-task-lineage-projection-2",
-      "summary": "chore(specs): refresh INTENT.md for task commitment lineage",
-      "input_digest": "sha256:c69b1bb60361e5b5f98a916759a0d3dbb0fdeeba830cb33bd2d2d53f3a52f16c"
+      "id": "issue-2045-final-projection-1",
+      "summary": "Refresh the generated .decapod/managed/.manifest.json projection for the acceptance specification",
+      "input_digest": "sha256:b5a681afa6fa96be9debcb3728038b3563b74f7901aa8f3775c79ab1b564ba34"
     },
     {
-      "id": "atomic-task-lineage-projection-3",
-      "summary": "chore(specs): refresh INTERFACES.md for task commitment lineage",
-      "input_digest": "sha256:9a330d71ab3ed325dc609c9a52167d8ac230b20b4ba17522f92a38686b8c8b24"
+      "id": "issue-2045-accepted-master-2097",
+      "summary": "Incorporate accepted task lineage recovery and preserve the Local correction acceptance fixture",
+      "input_digest": "sha256:92debe5422db6bf2cbf220ed6897db78b807af8d5d04fedb180bab0d76c9bcbf"
     },
     {
-      "id": "atomic-task-lineage-projection-4",
-      "summary": "chore(specs): refresh OPERATIONS.md for task commitment lineage",
-      "input_digest": "sha256:c216b34f9eb9bb1a6d4cd9bb1c7c93e2743db5ac8344b6f51143aee4ae12f12a"
+      "id": "issue-2045-review-after-2097",
+      "summary": "Review the Local correction witness against current master",
+      "input_digest": "sha256:eb3b119ef835ffe408d825cac41f1c60a4a45e217896df367c301c48c44755dd"
     },
     {
-      "id": "atomic-task-lineage-projection-5",
-      "summary": "chore(specs): refresh README.md for task commitment lineage",
-      "input_digest": "sha256:8da91d43aab4fee2b806daf235a48a2ca8bb30fa33c3971ac65f5b94e8572df3"
+      "id": "2098-v01713-accepted-merge",
+      "summary": "Checkpoint the accepted v0.171.3 release reconciliation",
+      "input_digest": "sha256:e50b6fbcc6782084cd256f4a26485eea6e882126e4412f798dfb53041c943603"
     },
     {
-      "id": "atomic-task-lineage-projection-6",
-      "summary": "chore(specs): refresh SECURITY.md for task commitment lineage",
-      "input_digest": "sha256:c20dee2b70a73c7f2e2d56ae6d193c0de015243c2f8896cd6076cf518d988f22"
+      "id": "2098-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for the Local knowledge witness",
+      "input_digest": "sha256:11951bfaf8e8165513f652a3531195d8f562625366e7d01ef84ec28549955846"
     },
     {
-      "id": "atomic-task-lineage-projection-7",
-      "summary": "chore(specs): refresh SEMANTICS.md for task commitment lineage",
-      "input_digest": "sha256:959484b281b75eef4861740805f049fb992648392f8ab8592645ee417fb0fb37"
+      "id": "2098-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:de754a48e89285b431e556b72df2e7282cf3c5e1ecb81cdcc5b2102793384d28"
     },
     {
-      "id": "atomic-task-lineage-projection-8",
-      "summary": "chore(specs): refresh VALIDATION.md for task commitment lineage",
-      "input_digest": "sha256:b07b4144b35ebf61f2c14e5b90d325222a0e33272e406f8a313031d36594ebe6"
+      "id": "2098-v01713-material-03",
+      "summary": "Refresh the managed Dockerfile for v0.171.3",
+      "input_digest": "sha256:93f0390e3dc1fea0b0b80ea9f7ddfbeba547961b41f20344f9e336285482a49e"
     },
     {
-      "id": "atomic-task-lineage-clippy",
-      "summary": "Pass the already borrowed task priority directly",
-      "input_digest": "sha256:43df7898925c5105c0e96fd35459e6bac0a873f1d5640c69b437ce0ffeea71b2"
+      "id": "2098-v01713-material-04",
+      "summary": "Refresh the architecture contract snapshot",
+      "input_digest": "sha256:715dc687bbf96d8b8c4e2ed22086979aec87ae6bb3bf00ce7b73c54db077f6f1"
     },
     {
-      "id": "atomic-task-lineage-clippy-projection-0",
-      "summary": "chore(specs): refresh .manifest.json after task lineage lint correction",
-      "input_digest": "sha256:87931bf98a61e826982af1c67589e2323d61c998944aaa7e198b97538c2bf01d"
+      "id": "2098-v01713-material-05",
+      "summary": "Refresh the intent contract snapshot",
+      "input_digest": "sha256:c25fd13f704f9ecfdb07970283db9c3352fcba603f50ea0aefdda9a72a419111"
     },
     {
-      "id": "atomic-task-lineage-clippy-projection-1",
-      "summary": "chore(specs): refresh ARCHITECTURE.md after task lineage lint correction",
-      "input_digest": "sha256:95e153cb5537003dc4f6d0085df8f72cb534a9f87075581a86e8abc8991c28c9"
+      "id": "2098-v01713-material-06",
+      "summary": "Refresh the interfaces contract snapshot",
+      "input_digest": "sha256:1e7ce0b7afa5444bf12cc95dd0ed620b643535ae7fb3b44ad17ca42a044966fd"
     },
     {
-      "id": "atomic-task-lineage-clippy-projection-2",
-      "summary": "chore(specs): refresh INTENT.md after task lineage lint correction",
-      "input_digest": "sha256:3675a6771fb66b50d3853610241c6aae3cbf0bd7fdf6bb518a3cd7eef7f58779"
+      "id": "2098-v01713-material-07",
+      "summary": "Refresh the operations contract snapshot",
+      "input_digest": "sha256:361468916b4e45af6247dfbbf3cf7ff90e13502248149dbdcb3059871ca7bd9d"
     },
     {
-      "id": "atomic-task-lineage-clippy-projection-3",
-      "summary": "chore(specs): refresh INTERFACES.md after task lineage lint correction",
-      "input_digest": "sha256:27fbeab38167d4b836450621763e364ab89b33d4a4ea9f2b25b88abd69348c4a"
+      "id": "2098-v01713-material-08",
+      "summary": "Refresh the specification overview snapshot",
+      "input_digest": "sha256:5886420e96a3846f1e28044fc530c0771e96dd166e610e55c69b9ad3e91fdf9a"
     },
     {
-      "id": "atomic-task-lineage-clippy-projection-4",
-      "summary": "chore(specs): refresh OPERATIONS.md after task lineage lint correction",
-      "input_digest": "sha256:bb91e0432d00b607c3923971ac9d10d221829856cc6062268ef1b662c18ef3b2"
+      "id": "2098-v01713-material-09",
+      "summary": "Refresh the security contract snapshot",
+      "input_digest": "sha256:49567cc39cd9bd8f716017ab45d5e8bf32ded8e0a692cd7f7dead7175f32c158"
     },
     {
-      "id": "atomic-task-lineage-clippy-projection-5",
-      "summary": "chore(specs): refresh README.md after task lineage lint correction",
-      "input_digest": "sha256:6fd88a71b764a32fa1ef3e9a84cecbefc45ce453ce6639fe8dd610a4e9c0aa41"
+      "id": "2098-v01713-material-10",
+      "summary": "Refresh the semantics contract snapshot",
+      "input_digest": "sha256:8d956c1ebadf02927dd37edfc0f5f1ee9d6a079b76763f8ba0c43f8721e8bba5"
     },
     {
-      "id": "atomic-task-lineage-clippy-projection-6",
-      "summary": "chore(specs): refresh SECURITY.md after task lineage lint correction",
-      "input_digest": "sha256:54cffe13bc05c50f99ea8167c8264697a31b00af96cff201ee9b448a11229014"
-    },
-    {
-      "id": "atomic-task-lineage-clippy-projection-7",
-      "summary": "chore(specs): refresh SEMANTICS.md after task lineage lint correction",
-      "input_digest": "sha256:376a75781942b979ffe2f141ff26f5ea14e13c2af1df35adf38d0963d81a92d1"
-    },
-    {
-      "id": "atomic-task-lineage-clippy-projection-8",
-      "summary": "chore(specs): refresh VALIDATION.md after task lineage lint correction",
-      "input_digest": "sha256:56ec9d911eda556fee5438cb883baef4b7c8b6ea4c1bb899452aa810f1ea0083"
-    },
-    {
-      "id": "atomic-task-lineage-accepted-target-sync",
-      "summary": "Integrate accepted managed-branch topic handling and retain task lineage proof",
-      "input_digest": "sha256:94e46c0b3deac807587be16ca6d2831cea265746a0d144f604f558513295f47d"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-0",
-      "summary": "chore(specs): refresh .manifest.json on the accepted task-binding base",
-      "input_digest": "sha256:9de081e0cdd990d481f30108c08bc8e3cfe9397bea6a38bb7547379c15f81735"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-1",
-      "summary": "chore(specs): refresh ARCHITECTURE.md on the accepted task-binding base",
-      "input_digest": "sha256:1dde1103ba227e53a8e55e848f2c7974b55914d3baf76d325416099cb34f3590"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-2",
-      "summary": "chore(specs): refresh INTENT.md on the accepted task-binding base",
-      "input_digest": "sha256:6cddd908aede2dc9c310b982140fe7d8f6cbba949d2d4abd02c990a9dcc25ee8"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-3",
-      "summary": "chore(specs): refresh INTERFACES.md on the accepted task-binding base",
-      "input_digest": "sha256:e7b3a32676ac14d556d6dc659f596683d17087eda3d025fc9fdfd1b9099bcaec"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-4",
-      "summary": "chore(specs): refresh OPERATIONS.md on the accepted task-binding base",
-      "input_digest": "sha256:55cd6efa3f1511a8883cca22a821735da523a3b2f989e7552a9b4db04016b50b"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-5",
-      "summary": "chore(specs): refresh README.md on the accepted task-binding base",
-      "input_digest": "sha256:e33397fc0f243dd63243935a0372c2a3204e9f4fb12422e7c3c4b23595c3f498"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-6",
-      "summary": "chore(specs): refresh SECURITY.md on the accepted task-binding base",
-      "input_digest": "sha256:6bab0b6ac05802b1f51510cc31bd23b65b7c3d9da64cd75b0703334a33322910"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-7",
-      "summary": "chore(specs): refresh SEMANTICS.md on the accepted task-binding base",
-      "input_digest": "sha256:e4ce061fe3325bfd1f81bb20c96a110700d1f98ca977672cf2e77f11f0086d93"
-    },
-    {
-      "id": "atomic-task-lin-target-projection-8",
-      "summary": "chore(specs): refresh VALIDATION.md on the accepted task-binding base",
-      "input_digest": "sha256:79397c8d7f94138df172713702754ab423db610bfb60e8cf6a977c79c631b7e3"
+      "id": "2098-v01713-material-11",
+      "summary": "Refresh the managed specification manifest for v0.171.3",
+      "input_digest": "sha256:4ac084f1ce7f901eadc9e4462c5523459a53d4f2a07ecbc8d62f82406d41ea5e"
     }
   ],
   "intents": {
-    "intent:change_01M8SCJHMET926732CJ4C28DGC": {
+    "intent:change_01M8STGZSF17STE5HP6GC3VJ6M": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "task-lineage-atomic"
+        "local-correction-custody-witness"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+      "id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Make task creation and its provenance atomic and repair a committed incomplete lineage (#2081)",
-      "refined_intent": "Make task creation and its provenance atomic and repair a committed incomplete lineage (#2081)",
+      "raw_intent": "Verify cold Local correction retrieval through independent managed worktrees (#2045)\n\nRetain the measured fresh-session path and repository isolation checks as an actual CLI/RPC regression under the existing main RPC suite.",
+      "refined_intent": "Verify cold Local correction retrieval through independent managed worktrees (#2045)\n\nRetain the measured fresh-session path and repository isolation checks as an actual CLI/RPC regression under the existing main RPC suite.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1278,211 +1229,126 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Persist the automatically generated commitment with the canonical task and task creation event. Recover older intent-tagged tasks from verified canonical creation events through the kernel migration boundary. Maintain the ordinary federation trust requirement.",
+      "intent": "Verify that independent managed CLI worktrees share the current path-scoped advisory correction in one Local repository and that a second repository with no grant resolves its own positive control.",
       "phases": [],
       "proof_hooks": [
-        "Interruption after task insertion rolls back all canonical effects. Replaying a confirmed task creation finds one commitment. Recovery only fills matching canonical lineage and remains idempotent."
+        "Observe exact supersession readback, scoped and unrelated paths, replay equality, and independent same-identity Local repo isolation through the ordinary production CLI and RPC entrypoints."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves accepted branch-task binding alongside atomic task commitment recovery.",
-          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "reason": "The accepted release reconciliation refreshes version projections. The branch keeps the previously reviewed Local architecture and checkout boundaries.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves both canonical branch topic handling and same-request lineage recovery.",
-          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "reason": "Existing Local validation and runtime interfaces retain their reviewed definitions. The branch carries the existing regression through the release metadata cut.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Accepted topic changes preserve current task custody and do not widen federation mutation policy.",
-          "reviewed_code_fingerprint": "841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf",
+          "reason": "The reviewed Local isolation and task custody policy remain the same in the accepted release reconciliation.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
           "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Atomic task commitment lineage",
+      "title": "Lock in Local knowledge correction custody across fresh sessions",
       "todo_ids": [
-        "code_01m8sca0seszrfck"
+        "code_01m8sten5q8sggfv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796157983Z"
+      "updated_at": "1796179654Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a281fb240e7c5ce388b7346ea4fcff5c7b44f68785ac0ff6c6aae8af2f9a0de5",
+      "artifact_hash": "sha256:5618339ec00100b390c41edd7e443d6e64b98972cfb92334391f787104022a76",
       "checks": [
         {
-          "name": "accepted_source_reconciliation",
+          "name": "managed-local-correction-acceptance",
           "status": "passed"
-        },
-        {
-          "name": "atomic_commitment_failure_injection",
-          "status": "passed"
-        },
-        {
-          "name": "canonical_event_recovery_idempotency",
-          "status": "passed"
-        },
-        {
-          "name": "exact_candidate_projection_regeneration",
-          "status": "passed"
-        },
-        {
-          "name": "first_github_clippy",
-          "status": "failed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
+            "detail": "trajectory:branch_01M8STGZWTY4V1MJFDF59T9BNV",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
+            "detail": "trajectory:branch_01M8STGZWTY4V1MJFDF59T9BNV",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
             "kind": "trajectory_step_recorded",
             "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3": {
+          "branch_01M8STGZWTY4V1MJFDF59T9BNV": {
             "evidence_only": true,
-            "id": "branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
-            "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+            "id": "branch_01M8STGZWTY4V1MJFDF59T9BNV",
+            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
             "steps": [
               {
-                "action": "implementation",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/migration.rs",
-                  "A disposable SQLite fixture denied the commitment write after staging the task and canonical creation event. Both rolled back. Successful creation retained the valid boundary title. Recovery distinguished a projection gap from a missing canonical commitment and settled two executions to one derived commitment event."
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/agent_rpc_suite.rs",
+                  "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository"
                 ],
                 "proof_refs": [
-                  "atomic_commitment_failure_injection",
-                  "canonical_event_recovery_idempotency"
+                  "managed-local-correction-acceptance"
                 ],
                 "scope": [
-                  "task-lineage-atomic"
+                  "local-correction-custody-witness"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
-                "action": "implementation",
+                "action": "verification",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/migration.rs",
-                  "A disposable SQLite fixture denied the commitment write after staging the task and canonical creation event. Both rolled back. Successful creation retained the valid boundary title. Recovery distinguished a projection gap from a missing canonical commitment and settled two executions to one derived commitment event."
+                  ".decapod/config.toml",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/.manifest.json",
+                  "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head."
                 ],
-                "proof_refs": [
-                  "atomic_commitment_failure_injection",
-                  "canonical_event_recovery_idempotency"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "task-lineage-atomic"
+                  "local-correction-custody-witness"
                 ],
                 "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "implementation",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "The accepted GitHub executor reported one needless borrow at the new task commitment call. The follow-up removes the unnecessary borrow and keeps the same dereferenced argument and transaction behavior."
-                ],
-                "proof_refs": [
-                  "first_github_clippy"
-                ],
-                "scope": [
-                  "task-lineage-atomic"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "implementation",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "The GitHub standalone validator measured stale tracked source fingerprints after the Clippy source correction. Supported local specs refresh produced the same efb04749 candidate fingerprint and the affected generated file set."
-                ],
-                "proof_refs": [
-                  "exact_candidate_projection_regeneration"
-                ],
-                "scope": [
-                  "task-lineage-atomic"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "implementation",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "Integrated the accepted managed-branch topic fix. The merged graph contains both histories. The living specs retain both task topic and atomic commitment semantics. The previous native snapshot was stale when the accepted target advanced."
-                ],
-                "proof_refs": [
-                  "accepted_source_reconciliation"
-                ],
-                "scope": [
-                  "task-lineage-atomic"
-                ],
-                "sequence": 8,
                 "validation_findings": []
               }
             ]
@@ -1492,27 +1358,30 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "A disposable SQLite fixture denied the commitment write after staging the task and canonical creation event. Both rolled back. Successful creation retained the valid boundary title. Recovery distinguished a projection gap from a missing canonical commitment and settled two executions to one derived commitment event.",
-        "Integrated the accepted managed-branch topic fix. The merged graph contains both histories. The living specs retain both task topic and atomic commitment semantics. The previous native snapshot was stale when the accepted target advanced.",
-        "The GitHub standalone validator measured stale tracked source fingerprints after the Clippy source correction. Supported local specs refresh produced the same efb04749 candidate fingerprint and the affected generated file set.",
-        "The accepted GitHub executor reported one needless borrow at the new task commitment call. The follow-up removes the unnecessary borrow and keeps the same dereferenced argument and transaction behavior."
+        "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head.",
+        "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8SCJHMET926732CJ4C28DGC",
+      "inspected_files": [
+        "src/decapod/plugins/knowledge.rs"
+      ],
+      "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
       "modified_files": [
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/todo.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        "tests/agent_rpc_suite.rs"
       ],
       "next_transitions": [
+        "Collect current native proof and ordinary GitHub approval for the Local acceptance slice.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "task-lineage-atomic"
+        "local-correction-custody-witness"
       ],
-      "run_id": "branch_01M8SCJHSZ7AGQWJK1Q6F8X5D3",
+      "run_id": "branch_01M8STGZWTY4V1MJFDF59T9BNV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8sca0seszrfck",
+      "task_id": "code_01m8sten5q8sggfv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
