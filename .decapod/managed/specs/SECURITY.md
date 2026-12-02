@@ -1693,7 +1693,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `f485bf3215ae0b2b6517f54e510fbbf0691af3c103a2ce47c1fc7b5b3704b4d8`
+- Repository signal fingerprint: `3f64c4dc6808abb67a1dc122ab8edb3e3e2951eac9b0585ec3ab710c4bb606dc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1710,6 +1710,13 @@ of an effective amendment requires independent authority. Plans with
 instruction revisions continue through existing composition and
 reconciliation. This read carries the authority limits of the underlying
 plan and lineage.
+
+## GitHub retry and raw archive authority (#2076)
+
+Each retry reuses the sealed artifact request and inherits the original
+deadline and cancellation check. Authentication denial and byte-integrity
+failures still block proof. A raw archive handoff must reauthenticate
+provider metadata and match the expected archive digest.
 
 ## Task scope during an upstream merge
 
