@@ -1220,6 +1220,11 @@
       "id": "isolate-worktree-test-from-container-storage",
       "summary": "Keep the protected-branch worktree fixture independent of container lifecycle",
       "input_digest": "sha256:52a0c64f623161f461d4aa63e95d51f5fa3775fb22b8780035da6908d98ded6c"
+    },
+    {
+      "id": "nested-custody-worktree-fixture-0",
+      "summary": "Refresh isolated worktree fixture proof in ARCHITECTURE.md",
+      "input_digest": "sha256:6cb2c3433aa1f8d972f78a4b6c20c13cc73879a2d350283def8b6895059156c9"
     }
   ],
   "intents": {
