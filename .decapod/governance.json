@@ -1235,6 +1235,11 @@
       "id": "nested-custody-worktree-fixture-2",
       "summary": "Refresh isolated worktree fixture proof in INTERFACES.md",
       "input_digest": "sha256:867b5ebfa59e929c07be65925b190f7715e937da20d7441826317e903842a34a"
+    },
+    {
+      "id": "nested-custody-worktree-fixture-3",
+      "summary": "Refresh isolated worktree fixture proof in OPERATIONS.md",
+      "input_digest": "sha256:4721b553938bf7f24f0a3e5f855c84a434466f10351648618ec613af9c58475b"
     }
   ],
   "intents": {
