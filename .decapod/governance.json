@@ -1232,6 +1232,11 @@
       "id": "2114-controller-v01717-dockerfile",
       "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
       "input_digest": "sha256:bc78631f0b7ef72d82a65e4125e814713d05f919e25435e8c623f2a8cbabb0f5"
+    },
+    {
+      "id": "2123-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the release host workflow admission spec projections",
+      "input_digest": "sha256:ecf59b16fe98acfe2e3f1a9f6cb9460a7b4460e680d0411e502865067472ad43"
     }
   ],
   "intents": {
