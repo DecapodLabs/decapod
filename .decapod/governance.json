@@ -1145,6 +1145,11 @@
       "id": "2106-accepted-2098-material-04",
       "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
       "input_digest": "sha256:2c6b9ed82d1e2be8315a3cfac3deb5090867bfa98ece56650178f6c079ad9344"
+    },
+    {
+      "id": "2106-accepted-2098-material-05",
+      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
+      "input_digest": "sha256:fdf61591db875641d7c056b949c0794b173991170d60940fb663ea7706c38033"
     }
   ],
   "intents": {
