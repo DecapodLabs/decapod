@@ -1284,6 +1284,11 @@
       "id": "2104-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the GitHub resume guidance spec projections",
       "input_digest": "sha256:b3423b8872b1dde06b4a6fba39cd0729826fc673a9929214afe381d7cfd6bbe3"
+    },
+    {
+      "id": "2104-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:27e42e74745c67065dc1ea39aa8ca61e8f7bfa0c190498d34fc0a59493664838"
     }
   ],
   "intents": {
@@ -1327,23 +1332,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7",
-          "spec_material_hash": "a144fece5438d337695d1afaa9f017d4ebdc7ec94fe98bef04e16d44ad4d652c"
+          "reason": "The architecture describes how an exact retained GitHub handoff enables artifact collection after a deadline.",
+          "reviewed_code_fingerprint": "48aa9f591f2ed87391e34bf0c0000a00d71d54d6da3ce4d9307e385687a591f5",
+          "spec_material_hash": "7e8f01cbd6dfb3af264a87c48c889b6526e267be67a98c0fc16dc63b70eac8f1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7",
-          "spec_material_hash": "c28757f0bf4ecde2b1a10e576ac0c6241f371bfc0bdec1e8e3ca32e39772af1a"
+          "reason": "The interface documents the typed resume action and the exact private handoff required to resume proof collection.",
+          "reviewed_code_fingerprint": "48aa9f591f2ed87391e34bf0c0000a00d71d54d6da3ce4d9307e385687a591f5",
+          "spec_material_hash": "2c267e572c29ccba3af0aca31f5827b8f67d553efc8df888d878ed96590d4324"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7",
-          "spec_material_hash": "2cf2fdcebf75ca098ce32c4834af7639b9f259f5d73fc83334ef4b852a2756c5"
+          "reason": "Resume guidance preserves terminal rejection and continues to require authenticated evidence for the exact source and accepted target.",
+          "reviewed_code_fingerprint": "48aa9f591f2ed87391e34bf0c0000a00d71d54d6da3ce4d9307e385687a591f5",
+          "spec_material_hash": "5c7dafdc85e8c61a9aa424fa9f1f57f36fc1acb107f91e7743ee843338bada92"
         }
       ],
       "state": "APPROVED",
@@ -1354,7 +1359,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796193262Z"
+      "updated_at": "1796227571Z"
     },
     "trajectory": {
       "active_boundaries": [
