@@ -1252,6 +1252,11 @@
       "id": "issue-2057-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:05486abf06014501bbe06fb0b21a67c0e100731bb8919ac1604e2506599bf692"
+    },
+    {
+      "id": "issue-2057-after-2097-merge",
+      "summary": "Reconcile exact one-file checkpoint proof with accepted task-lineage changes",
+      "input_digest": "sha256:e943a42198dc1828c188de7b5907abc6a8d3746dd91c9d916fdcfa25531ab425"
     }
   ],
   "intents": {

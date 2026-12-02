@@ -199,7 +199,141 @@ pub fn all_migrations() -> Vec<Migration> {
             description: "Compact historical event envelopes, deduplicate agent prompts, initialize externalized component tables, and stamp v2 storage format compatibility (#1630, #1739)",
             up: migrate_compact_lossless_storage_v002,
         },
+        Migration {
+            id: "todo.commitment_lineage.recover.v001",
+            sequence: 1300,
+            scope: "todo",
+            kind: "rust",
+            script_path: None,
+            min_version: "0.171.2",
+            target_version: "0.171.2",
+            description: "Reconstruct missing task commitments from the canonical task creation events (#2081)",
+            up: migrate_task_commitment_lineage,
+        },
     ]
+}
+
+/// Older versions could commit a task and its creation event before the
+/// separate commitment write failed. Only a successful canonical task.add
+/// supplies enough authority to reconstruct the missing system-derived fact.
+fn migrate_task_commitment_lineage(root: &Path) -> Result<(), error::DecapodError> {
+    let data = root.join("data");
+    let path = data.join(schemas::LOCAL_DB_NAME);
+    if !path.exists() {
+        return Ok(());
+    }
+    let conn = db::db_connect(&path.to_string_lossy())?;
+    conn.execute_batch("BEGIN IMMEDIATE")?;
+    let result = repair_task_commitment_lineage_on_conn(&conn, &data);
+    match result {
+        Ok(()) => {
+            conn.execute_batch("COMMIT")?;
+            Ok(())
+        }
+        Err(error) => {
+            let _ = conn.execute_batch("ROLLBACK");
+            Err(error)
+        }
+    }
+}
+
+fn repair_task_commitment_lineage_on_conn(
+    conn: &Connection,
+    data: &Path,
+) -> Result<(), error::DecapodError> {
+    if !conn.has_table("events")? || !conn.has_table("tasks")? {
+        return Ok(());
+    }
+
+    use crate::core::store::{Store, StoreKind};
+    use crate::plugins::federation;
+
+    const MAX_REPAIRS: usize = 4096;
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: data.to_path_buf(),
+    };
+    federation::ensure_federation_schema_on_conn(conn)?;
+    let candidates = {
+        let mut stmt = conn.prepare(
+            "WITH commitments AS MATERIALIZED (
+                 SELECT json_extract(source.metadata,'$.source') AS reference
+                 FROM node_edges source JOIN nodes n ON n.id=source.source_id
+                 WHERE source.edge_type='source' AND n.node_type='commitment'
+             )
+             SELECT e.subject_id, e.event_id
+             FROM events e JOIN tasks t ON t.id=e.subject_id
+             LEFT JOIN commitments c ON c.reference='event:' || e.subject_id
+             WHERE e.stream='todo' AND e.event_type='task.add' AND e.subject_kind='task'
+               AND json_extract(e.payload,'$.payload.intent_ref') GLOB 'intent:*'
+               AND c.reference IS NULL
+             ORDER BY e.seq LIMIT ?1",
+        )?;
+        let rows = stmt.query_map([(MAX_REPAIRS + 1) as i64], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })?;
+        rows.collect::<Result<Vec<_>, _>>()?
+    };
+    let invalid = |message: &str| {
+        error::DecapodError::ValidationError(format!("TASK_COMMITMENT_RECOVERY: {message}"))
+    };
+    if candidates.len() > MAX_REPAIRS {
+        return Err(invalid(
+            "too many incomplete commitments for a bounded migration",
+        ));
+    }
+    let mut seen = HashSet::new();
+    let mut projection_gaps = 0;
+    for (task_id, event_id) in candidates {
+        if !seen.insert(task_id.clone()) {
+            return Err(invalid("multiple canonical creation events for one task"));
+        }
+        let has_federation_event: bool = conn.query_row(
+            "SELECT EXISTS(
+                 SELECT 1 FROM events e, json_each(e.payload,'$.sources') source
+                 WHERE e.stream='federation' AND e.event_type='node.create'
+                   AND json_extract(e.payload,'$.node_type')='commitment'
+                   AND source.type='text' AND source.value=?1
+             )",
+            [format!("event:{task_id}")],
+            |row| row.get(0),
+        )?;
+        if has_federation_event {
+            projection_gaps += 1;
+            continue;
+        }
+        let event =
+            events::query_subject_event_on_conn(conn, events::TODO, "task", &task_id, &event_id)?
+                .ok_or_else(|| invalid("canonical creation event unavailable"))?;
+        if event.payload["task_id"].as_str() != Some(task_id.as_str())
+            || event.payload["status"].as_str() != Some("success")
+        {
+            return Err(invalid(
+                "canonical creation envelope does not match a successful task",
+            ));
+        }
+        let payload = &event.payload["payload"];
+        let field = |name: &str| {
+            payload[name]
+                .as_str()
+                .ok_or_else(|| invalid("canonical creation event lacks a required field"))
+        };
+        federation::record_task_commitment_on_conn(
+            conn,
+            &store,
+            &task_id,
+            field("title")?,
+            field("description")?,
+            field("priority")?,
+            field("tags")?,
+        )?;
+    }
+    if projection_gaps != 0 {
+        eprintln!(
+            "TASK_COMMITMENT_PROJECTION_GAP: {projection_gaps} existing commitments require the authorized federation rebuild."
+        );
+    }
+    Ok(())
 }
 
 fn migrate_compact_event_sequence_index(root: &Path) -> Result<(), error::DecapodError> {
