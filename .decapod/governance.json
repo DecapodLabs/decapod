@@ -1285,6 +1285,11 @@
       "id": "2106-accepted-2107-review",
       "summary": "Re-review exact specs after accepting strict workbranch code",
       "input_digest": "sha256:00d478525c62a33ef2725e63a7fb5e2f428c0bc5c4c20c41171aad18e3ca91f5"
+    },
+    {
+      "id": "2106-accepted-2120-merge",
+      "summary": "Integrate the accepted v0.171.7 release metadata",
+      "input_digest": "sha256:4b0f4e53c1842bd929d36735d8a4f8b47b55370a1319a6878fa9941a1bba0d76"
     }
   ],
   "intents": {
