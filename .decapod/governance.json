@@ -1136,6 +1136,11 @@
       "id": "2093-v01713-accepted-merge",
       "summary": "Reconcile no-default-feature build repair with accepted v0.171.3",
       "input_digest": "sha256:1258904df688448a99f19c9f3224b772f8d297817ce9fea2ee4869bc52deab43"
+    },
+    {
+      "id": "2093-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for no-default-feature build repair",
+      "input_digest": "sha256:f217f7522d215f5d07aae1f6fb570a3899428f6725cc4ee8c3351a15535cbd20"
     }
   ],
   "intents": {
@@ -1181,23 +1186,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e585a172c02627767817c9a55d6fe781a6ece35e2a47c16ba2163f3fb3af1f24",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+          "reason": "The existing transport and task custody boundaries remain in place across the two feature configurations.",
+          "reviewed_code_fingerprint": "ac4df3bffb0f411ff2dcc8cec90e1db576b24248e8762ae39167b14efd4b9694",
+          "spec_material_hash": "e4042577b042ac029c0a51f68e862bd2ac2f4fa200fb04a64d8765ac3324a688"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e585a172c02627767817c9a55d6fe781a6ece35e2a47c16ba2163f3fb3af1f24",
-          "spec_material_hash": "83b8e9dc792ab0797b46d590bd83eeaf9ffdb0b8f24477ebb919c1ee2cb8b88a"
+          "reason": "The feature-disabled build retains the stored claim status without pulling in the optional Dactyl connector.",
+          "reviewed_code_fingerprint": "ac4df3bffb0f411ff2dcc8cec90e1db576b24248e8762ae39167b14efd4b9694",
+          "spec_material_hash": "3e56510843da18c8b8a3fd1564f9a2236670e0e90dd2e10982fbb9f06f628214"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "e585a172c02627767817c9a55d6fe781a6ece35e2a47c16ba2163f3fb3af1f24",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Egress declaration ownership and the live connector origin stay under the existing feature and authority checks.",
+          "reviewed_code_fingerprint": "ac4df3bffb0f411ff2dcc8cec90e1db576b24248e8762ae39167b14efd4b9694",
+          "spec_material_hash": "829511626751d2c90cda7b74226405c4a8e12577980eebaff8ef7a5da7b9749c"
         }
       ],
       "state": "APPROVED",
@@ -1208,13 +1213,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796158673Z"
+      "updated_at": "1796188861Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:03968baf4095e4e6c95d4b486546fc3a57a4b83a4ed23e5de1137962c4ffcee7",
+      "artifact_hash": "sha256:3aa2007f0622cc803228b4f6ba97ceb7e244f4aecdc492e64ea20b642566b9ff",
       "checks": [
         {
           "name": "cargo_fmt",
@@ -1237,7 +1242,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1265,10 +1270,17 @@
             "intent_id": "intent:change_01M8SK2KGQEA7BVTCAX1HQRMCD",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SK2KM8K4N5S9SZZMG1BYE5",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SK2KGQEA7BVTCAX1HQRMCD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SK2KM8K4N5S9SZZMG1BYE5": {
@@ -1316,6 +1328,21 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "The locked library and CLI compile check succeeded without default features after importing the accepted atomic task update. Previous targeted coverage remains recorded on PR #2093."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/propodus.rs",
+                  "src/decapod/core/todo.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1327,7 +1354,9 @@
         "cargo test --locked --no-default-features --lib -- --list"
       ],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The locked library and CLI compile check succeeded without default features after importing the accepted atomic task update. Previous targeted coverage remains recorded on PR #2093."
+      ],
       "inspected_files": [
         "src/decapod/core/propodus.rs",
         "src/decapod/core/todo.rs"
