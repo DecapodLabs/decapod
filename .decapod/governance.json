@@ -1191,6 +1191,11 @@
       "id": "2093-v01713-material-11",
       "summary": "Refresh the managed specification manifest for v0.171.3",
       "input_digest": "sha256:3b9bdae4315e0d0e9476e62b2fa76f4867c22a869f17518e24de2fa861e9d47a"
+    },
+    {
+      "id": "2093-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into the no-default-feature build branch",
+      "input_digest": "sha256:3ca685d90d6dcb5301512a284cb4a18e38484555c7f49ccc601a70b78507df28"
     }
   ],
   "intents": {
