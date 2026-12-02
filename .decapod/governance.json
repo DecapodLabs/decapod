@@ -1370,6 +1370,11 @@
       "id": "nested-custody-v1719-projection-8",
       "summary": "Refresh accepted release projection in OPERATIONS.md",
       "input_digest": "sha256:6d84fc9f9609923ceb983564762f29f05b512f9f4621252e107ad69372db9b01"
+    },
+    {
+      "id": "nested-custody-v1719-projection-9",
+      "summary": "Refresh accepted release projection in README.md",
+      "input_digest": "sha256:41feb30244e01dd4d9aed14bd05c3ca181c26da48e0d7ab5b36be9f2f3666ccd"
     }
   ],
   "intents": {
