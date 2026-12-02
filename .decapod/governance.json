@@ -1416,6 +1416,11 @@
       "id": "2124-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the GitHub quota fixture spec projections",
       "input_digest": "sha256:408594cda0ff387bf00e57b1f0d450d3c479b3c48d53c2cbf2e155169c9fa0d9"
+    },
+    {
+      "id": "2124-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:fe2dfb590238dd689dd4f156c0c25a070414aadcfdb34e0dfd818df3684915f3"
     }
   ],
   "intents": {
@@ -1461,23 +1466,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. This test-only change ensures fixture executables are closed before execution and preserves the production GitHub quota transport architecture. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4",
-          "spec_material_hash": "cb0f3a50ddfc07bd08a7d570dfacfab96bbe777f19c7e1dbb3b5a535e72e3495"
+          "reason": "The executable is produced by the existing isolated child-write fixture in the quota test module.",
+          "reviewed_code_fingerprint": "b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd",
+          "spec_material_hash": "b4f0ecbe47635abcb470c198854a70553b8167eeee765acef3c4f5f0be157671"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The child-process fixture writer preserves the HTTP conditional response and quota observations asserted by both tests. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4",
-          "spec_material_hash": "ceb51ce1a98fb58ca82e9e5fe4a132820bc0b537a1a3b14af93cebfea995002e"
+          "reason": "The fixture closes the executable before the test invokes it, preserving the existing transport assertions.",
+          "reviewed_code_fingerprint": "b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd",
+          "spec_material_hash": "d29cdb4ba66bedd0954d13950d2caa10ed4d9d54f5bb04adcb5f644f54a36a88"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The isolated test fixture writer changes no production credentials, permissions or network boundaries. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4",
-          "spec_material_hash": "4e4781d884e3d3a9ca197effba4cc1ae33a48c5b037e80e28a24055515ab8880"
+          "reason": "The fixture writes fixed test executables through the existing child process boundary.",
+          "reviewed_code_fingerprint": "b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd",
+          "spec_material_hash": "0877c539be328550a9ec988482aee7c46c8020c6c07bebf23d47c579b4a18998"
         }
       ],
       "state": "APPROVED",
@@ -1490,7 +1495,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796225065Z"
+      "updated_at": "1796233828Z"
     },
     "trajectory": {
       "active_boundaries": [
