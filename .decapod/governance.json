@@ -1167,6 +1167,11 @@
       "id": "2114-controller-accepted-2107-projection-08",
       "summary": "Refresh VALIDATION.md after strict workbranch review",
       "input_digest": "sha256:b003df2377aaaeeb3d1dc1155ed7da82d4bb5d14fb3a7d75f6986a85125f33ec"
+    },
+    {
+      "id": "2114-controller-accepted-2107-projection-09",
+      "summary": "Refresh .manifest.json after strict workbranch review",
+      "input_digest": "sha256:64dfa4696d433797f5b60a0f090f76efc07f8212c37127534d280bfb561df125"
     }
   ],
   "intents": {
