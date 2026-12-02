@@ -1111,6 +1111,11 @@
       "id": "2094-accepted-v01714-merge",
       "summary": "Integrate accepted v0.171.4 metadata into the validation documentation PR",
       "input_digest": "sha256:1db9ffd7304179ff9118702892d52d34563a0eb4a8b75eca5971f9c76b1c2ba9"
+    },
+    {
+      "id": "2094-live-master-rules-20261202",
+      "summary": "Record verified December 2 GitHub Actions and signature policy",
+      "input_digest": "sha256:272389468c94318261a419fcbbaa24380023e194a676748415c6116a2ba05d03"
     }
   ],
   "intents": {
@@ -1188,10 +1193,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d9d96223edb0986f95f36863e3e8d1bb6f92ebf83b9092559fc9d8c98fbc706e",
+      "artifact_hash": "sha256:301352c712878525785b1a37ebb2d417ab4ff20e42856885fd784fc8dc522e5b",
       "checks": [
         {
           "name": "exact_github_actions_app",
+          "status": "passed"
+        },
+        {
+          "name": "live_master_rules_readback",
           "status": "passed"
         },
         {
@@ -1227,10 +1236,17 @@
             "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SM0JQJV8AV05DCF52YH08S",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SM0JQJV8AV05DCF52YH08S": {
@@ -1273,6 +1289,24 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "The December 2 live rule readback confirmed both GitHub Actions App 15368 checks, strict freshness, one approving review and signed commits. The separate update restriction is absent. Rule suite 5509180713 recorded only the approved review override for the signed v0.171.4 release. The unrelated Linux fixture repair on #2113 still requires hosted validation before this docs PR advances."
+                ],
+                "proof_refs": [
+                  "live_master_rules_readback"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/publication-admission-acceptance.md"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1282,10 +1316,12 @@
       "destination": "pull request",
       "evidence": [
         "Integrated the accepted Local knowledge custody regression. Re-read both required checks and GitHub Actions App 15368 from the active rules. Verified the original publication admission document against the integrated tree.",
+        "The December 2 live rule readback confirmed both GitHub Actions App 15368 checks, strict freshness, one approving review and signed commits. The separate update restriction is absent. Rule suite 5509180713 recorded only the approved review override for the signed v0.171.4 release. The unrelated Linux fixture repair on #2113 still requires hosted validation before this docs PR advances.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46720886681",
         "https://github.com/DecapodLabs/decapod/rules/12701816"
       ],
       "inspected_files": [
+        ".decapod/managed/specs/VALIDATION.md",
         "assets/tools/source_ci_profile.rs",
         "tests/source_ci_profile_policy.rs"
       ],

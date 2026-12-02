@@ -394,11 +394,13 @@ The consumer job's `cargo test --lib` invocation
 executes the library-unit publication regressions. The core integration job
 executes its own integration targets.
 
-On December 1, 2026, the active `master` ruleset required the GitHub Actions
-checks `Tests (core)` and `Supabase consumer (offline fixtures)` from integration
-15368 with strict target freshness. It also required an approving review and
-restricted updates to `master`. The OrganizationAdmin bypass is configured
-separately. [GitHub ruleset 12701816](https://github.com/DecapodLabs/decapod/rules/12701816)
+On December 2, 2026, GitHub reported that the active `master` ruleset requires
+`Tests (core)` and `Supabase consumer (offline fixtures)` from GitHub Actions
+App 15368 with strict target freshness. The ruleset requires signed commits
+and one approving review for an ordinary merge. The separate `Restrict updates`
+rule was removed that day. GitHub recorded the authorized review bypass for
+the v0.171.4 release in its rule suite, which shows that the signature and
+required status checks passed. [Active ruleset](https://github.com/DecapodLabs/decapod/rules/12701816) · [Release rule evaluation](https://github.com/DecapodLabs/decapod/rules/insights/5509180713)
 
 ## Real recovery fixture prerequisites (#1696)
 
