@@ -2923,10 +2923,14 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `405031d0ea310ce7c875e4b5004077c5c45caf7a9f1a37cfed0affba66b9731f`
+- Repository signal fingerprint: `c49a5057d74348298f2609da8f5d9eb6dcde118d63afa8f20b73cc9f38f1f580`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
+
+## Local task and commitment failure injection
+
+The isolated SQLite fixture rejects the generated commitment write after task insertion and verifies that the task and creation event both roll back. It exercises a title at the UTF-8 byte boundary, distinguishes missing projection from absent canonical commitment, and checks that applying recovery twice yields one commitment and one canonical federation event.
 
 ## Scoped Local knowledge correction acceptance (#2045)
 

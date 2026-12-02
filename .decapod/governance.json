@@ -1126,6 +1126,11 @@
       "id": "issue-2045-final-projection-1",
       "summary": "Refresh the generated .decapod/managed/.manifest.json projection for the acceptance specification",
       "input_digest": "sha256:b5a681afa6fa96be9debcb3728038b3563b74f7901aa8f3775c79ab1b564ba34"
+    },
+    {
+      "id": "issue-2045-accepted-master-2097",
+      "summary": "Incorporate accepted task lineage recovery and preserve the Local correction acceptance fixture",
+      "input_digest": "sha256:92debe5422db6bf2cbf220ed6897db78b807af8d5d04fedb180bab0d76c9bcbf"
     }
   ],
   "intents": {
