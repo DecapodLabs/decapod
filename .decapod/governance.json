@@ -1146,6 +1146,11 @@
       "id": "2095-v01713-material-11",
       "summary": "Refresh the managed specification manifest for v0.171.3",
       "input_digest": "sha256:eef40e4aee187f298ac3ceeff49b95df853b512d365e89e7870c6269f046bb1d"
+    },
+    {
+      "id": "2095-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into the Supabase consumer reference",
+      "input_digest": "sha256:4b489ea6a6ad578b2cb7a113255ce1f398171322279c474b77c51b69853b2b94"
     }
   ],
   "intents": {
