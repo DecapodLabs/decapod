@@ -1111,6 +1111,11 @@
       "id": "2111-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the spec projections",
       "input_digest": "sha256:91fd8abd7983886e44b1301bd732cf3191c9958b8603c1d760071e2a672a7ebf"
+    },
+    {
+      "id": "2111-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:9de13dbc46d0825a3c447f9c5f993975ec8cde4e49dd412a489d1af7f189842b"
     }
   ],
   "intents": {
@@ -1156,22 +1161,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The official CLI repeats selected temporary GitHub workflow and run lookups under the existing proof budget.",
-          "reviewed_code_fingerprint": "9e1e4826c84453b3fcb8dcd1dc3b364d9a30e89ba74424ec80116eed51986141",
-          "spec_material_hash": "d36bad08585926552947138eb64b16abe0262de98d5cc1dd382f15c5f1ba1392"
+          "reviewed_code_fingerprint": "47891748bae9437dfaca63229146315ba37cc85d98a1a5508be41e29d654c560",
+          "spec_material_hash": "c8611ba35d0d07e29e6fd62e3464d9c2b558a9f7a3725196236603760b20d084"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The diagnostic distinguishes a temporary read exhausted after one repeat and preserves existing refusal semantics.",
-          "reviewed_code_fingerprint": "9e1e4826c84453b3fcb8dcd1dc3b364d9a30e89ba74424ec80116eed51986141",
-          "spec_material_hash": "8bb913167125f3b1f6819184ebef8b7412561026482ded33dd78213f8131c6c5"
+          "reviewed_code_fingerprint": "47891748bae9437dfaca63229146315ba37cc85d98a1a5508be41e29d654c560",
+          "spec_material_hash": "8e4618f64f76e693cae56256af295a380a5a678ad57081b368e774b4bb5c98fb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Each retry checks the same sealed GET authorization and immutable provider proof admission stays in the existing verifier.",
-          "reviewed_code_fingerprint": "9e1e4826c84453b3fcb8dcd1dc3b364d9a30e89ba74424ec80116eed51986141",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reviewed_code_fingerprint": "47891748bae9437dfaca63229146315ba37cc85d98a1a5508be41e29d654c560",
+          "spec_material_hash": "fb33a0df386531f9e755e3673c62a639989e16cab5218a519cc894d992234c89"
         }
       ],
       "state": "APPROVED",
@@ -1182,7 +1187,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796193014Z"
+      "updated_at": "1796238613Z"
     },
     "trajectory": {
       "active_boundaries": [
