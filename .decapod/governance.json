@@ -1346,6 +1346,11 @@
       "id": "2113-accepted-2107-projection-08",
       "summary": "Refresh VALIDATION.md after strict workbranch review",
       "input_digest": "sha256:75dae84afe4a22ccf22ae9452c9f7ffd2545522ca0674f87338184576f5d8e6a"
+    },
+    {
+      "id": "2113-accepted-2107-projection-09",
+      "summary": "Refresh .manifest.json after strict workbranch review",
+      "input_digest": "sha256:e416691091c78dd8a03f612567f13938995a7f64af09fe9120ea6be6ec2109aa"
     }
   ],
   "intents": {
