@@ -1096,6 +1096,11 @@
       "id": "2033-mcp-schema-08",
       "summary": "Describe MCP discovery registry and cursor identity",
       "input_digest": "sha256:7220c4265c4ceb42d8428e1989c254a4c4bef89d6e5709b90c023f73f5db8b75"
+    },
+    {
+      "id": "2033-mcp-schema-09",
+      "summary": "Define the MCP tool discovery extension",
+      "input_digest": "sha256:a7909292dcf22d6fbc7a6c6df4f0c377b18dc73b2e8ae352cf3945460e52d0ec"
     }
   ],
   "intents": {
