@@ -1086,6 +1086,11 @@
       "id": "issue-2089-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:df20f0685143e1fb1bc56190eb2eb480c858d52c26b8f916f2f05edba27753e3"
+    },
+    {
+      "id": "2095-v01713-accepted-merge",
+      "summary": "Reconcile Supabase consumer release guide with accepted v0.171.3",
+      "input_digest": "sha256:aa48cc3bee195afab150f0e9a1e969dcbfb2f61b38d8f9afbf95b17a077dac57"
     }
   ],
   "intents": {
