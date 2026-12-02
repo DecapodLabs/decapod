@@ -1096,6 +1096,11 @@
       "id": "2095-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for Supabase consumer release guide",
       "input_digest": "sha256:88d3e125afea7becf4ba812f3344e3325223c7cdf26d7b46628ad892a8f7a2a5"
+    },
+    {
+      "id": "2095-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:90d8176dfcbbcccd50e40c3a01960b5d614ff5415543407cd454e5f2fff26c52"
     }
   ],
   "intents": {
