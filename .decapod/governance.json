@@ -1080,6 +1080,11 @@
       "id": "2079-controller-material-06",
       "summary": "Refresh the architecture contract snapshot",
       "input_digest": "sha256:aeddb5c91b0081791f49b15529b8ae2cd19c912cd710610b82e9c11f377d7741"
+    },
+    {
+      "id": "2079-controller-material-07",
+      "summary": "Refresh the intent contract snapshot",
+      "input_digest": "sha256:5e8777f58b9cd705f1bd140961263dc9f9aec8bc591c723f6a41807bb4e52dd2"
     }
   ],
   "intents": {
