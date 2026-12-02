@@ -1090,6 +1090,11 @@
       "id": "2110-local-contention-07",
       "summary": "Record the read-only Local admission path",
       "input_digest": "sha256:a87a518b8d6ebe22e55895cb29d8061947e8fd6577f514e47492a06a73642834"
+    },
+    {
+      "id": "2110-local-contention-08",
+      "summary": "Document recovery for a blocked custody read",
+      "input_digest": "sha256:6f7458c32a3532dc6c1866e658d6f8844fa217a1763d4adc196727b3e9d4994c"
     }
   ],
   "intents": {

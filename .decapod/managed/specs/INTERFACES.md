@@ -1692,7 +1692,10 @@ Existing destinations require verified ownership, Git registration, and branch
 identity. Unknown or symlinked destinations fail with preservation guidance.
 `root_isolation` metadata describes this separation; it is not permission to
 copy root material. `workspace status` is bounded observation and does not run
-validation or refresh specifications.
+validation or refresh specifications. Local `workspace status` and
+`workspace.status` report `AUTHORING_READ_CONTENTION` as an authoring blocker
+when the custody-read window expires. Repeat the status command after the
+Local datastore becomes available.
 
 A committed claim is acknowledged before optional container preparation. The
 preparation runs outside broker/datastore locks; its failure is a warning on the
@@ -1794,6 +1797,12 @@ contiguous. Event or improvement records do not apply their mutation proposals.
 `govern artifacts checkpoint` binds staged material and semantic inputs before
 a commit. `verify-checkpoints` checks the immutable range, including merges and
 the exact head; `--target-base` can identify the accepted target separately.
+If `govern artifacts checkpoint` returns `AUTHORING_READ_CONTENTION`, the
+invocation did not reach the checkpoint document. Retry with the same ID
+after the datastore becomes available. If the acknowledgement was interrupted,
+read `govern artifacts status` to inspect the ID before retrying the
+same request with the same staged material.
+
 An existing checkpoint ID is immutable within the active PR. The checkpoint
 mutation returns `GOVERNANCE_CHECKPOINT_ID_CONFLICT` without saving if its summary,
 normalized proof references, or current material digest differ. An exact retry
@@ -2887,7 +2896,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `81366ae7aff7d42a0fd432af4647cbdf30a20e407acf6658bf677268d4c3c946`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
