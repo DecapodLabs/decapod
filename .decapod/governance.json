@@ -1135,6 +1135,11 @@
       "id": "2087-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for selective Local knowledge retrieval",
       "input_digest": "sha256:1f279385244c4f715fade8ca223dbaf7628027789aab6a4fa580016ed236b385"
+    },
+    {
+      "id": "2087-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:98d758dd3b1fa7b90214fe567e6c56a1e6735b3dcd3c87639aab41c15ad6dc26"
     }
   ],
   "intents": {
