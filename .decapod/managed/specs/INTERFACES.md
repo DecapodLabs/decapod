@@ -95,6 +95,14 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 - **`core::db::storage_health_preflight(store_root)`**: Rejects `#[cfg(unix)]` directories with `mode & 0o222 == 0` (`STORAGE_PREFLIGHT_FAILED: store root '...' has read-only mode (...); refuse write probe under privileged UID.`) before `detect_fs_type` (`UNSUPPORTED_FS_TYPES`: `nfs`, `nfs4`, `cifs`, `smbfs`, `9p`, `vboxsf`; permitting `virtiofs`/`fuse*`) and `write_probe`.
 - **Supabase/PG17 Operational Interface (`docs/book/src/reference/supabase-validation.md`, `tests/supabase_service.rs`)**: Documents `direct :5432`, `Supavisor session pooler :5432`, and `Supavisor transaction pooler :6543` (`PGRST_DB_PREPARED_STATEMENTS=false`, transaction-local `set_config(..., true)`), plus `DECAPOD_NATIVE_PROJECT_FIXTURE` (`local_native_managed_project_contract` / `local_native_managed_project_revocation` updated for `#1896` seat-revocation statuses) and fail-closed `MANAGED_CLI_FIXTURE_UNAVAILABLE` hosted gating.
 
+## Local SQLite sidecar admission
+
+The Unix rollback journal can disappear during admission. An absent path is
+valid after rechecking a zero-link observation. A linked or unsafe replacement
+still returns `STORAGE_UNSAFE_PERMISSIONS`. If the journal changes on all three
+metadata reads, `STORAGE_SIDECAR_CHANGED` advises retrying before opening the
+datastore.
+
 ## `#1630` Storage contract manifest, SQLite trigger names & benchmark report schema (`src/decapod/core/storage_contracts.rs`, `src/decapod/core/houseboat.rs`, `docs/datastore-v2/`)
 
 - **Rust & JSON contract surface (`core::storage_contracts`)**: Exports `FieldContractSpec`, `FIELD_CONTRACTS`, `field_contract_table()`, `postgres_check_constraint_sql(&FieldContractSpec)`, and `ensure_sqlite_write_boundary_triggers(&Connection)`; `contract_manifest()` adds `field_table` and `propodus_abi_v1_reconciliation`, synchronized with `docs/datastore-v2/logical_contract_v1.json` (`release: "0.169.1"`).
@@ -2887,7 +2895,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `b40eb9ab8086e353eaa86ca7ac9ebcb53e1c8f31488591879adf6fba97c8e184`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

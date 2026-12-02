@@ -1075,6 +1075,11 @@
       "id": "2110-journal-restat-04",
       "summary": "Record the bounded rollback journal metadata recheck",
       "input_digest": "sha256:bdb7449d91c681b5bb1015783812392199f9c5453e019f5c5d380c6248f0d5b7"
+    },
+    {
+      "id": "2110-journal-restat-05",
+      "summary": "Document retry after a repeatedly changing journal",
+      "input_digest": "sha256:dfad106a8a1bc0903cd53edde06b32a5084e5e3b33cd68558dab3e4832225a18"
     }
   ],
   "intents": {
