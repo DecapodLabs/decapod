@@ -1085,6 +1085,11 @@
       "id": "typed-resource-claim-author-5",
       "summary": "Record the ordinary claimant regression",
       "input_digest": "sha256:bd53a03dd291b82664cce360a7cf4d5843253c250c4825e54d8f668a60e1eda0"
+    },
+    {
+      "id": "typed-resource-claim-author-6",
+      "summary": "Align the managed workspace image with the accepted release",
+      "input_digest": "sha256:4df103d394965bab22238de2327e9e6a0b44e2f0c17f69fd5f96e2965cd20bd7"
     }
   ],
   "intents": {
