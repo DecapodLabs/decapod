@@ -1212,6 +1212,11 @@
       "id": "2114-controller-accepted-2120-projection-06",
       "summary": "Refresh SECURITY.md for v0.171.7",
       "input_digest": "sha256:6f4b0dae5ad5a7710be23da6d4e1de7d1e022d9e9b648eb124da2e091bf2ea20"
+    },
+    {
+      "id": "2114-controller-accepted-2120-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.171.7",
+      "input_digest": "sha256:1491fc9e7777ac3b909787c8678d75365bf5f0768e301403a261be4ed7f59ae3"
     }
   ],
   "intents": {
