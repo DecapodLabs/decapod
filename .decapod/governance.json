@@ -1246,6 +1246,11 @@
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2099"
       ]
+    },
+    {
+      "id": "2101-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into the independent consumer proof branch",
+      "input_digest": "sha256:5adce88a40d5cb258e3101c8c6f96ae57cf1a5d4b1a6110cee1d7db226a2fa9f"
     }
   ],
   "intents": {
