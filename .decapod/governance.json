@@ -1095,6 +1095,11 @@
       "id": "2073-docs-controller-08",
       "summary": "Refresh the SECURITY.md projection",
       "input_digest": "sha256:64b7e704b1c2ca9b89f8c556b9cc9e8aa0f5f7ba58d95575deff70359ded2b67"
+    },
+    {
+      "id": "2073-docs-controller-09",
+      "summary": "Refresh the SEMANTICS.md projection",
+      "input_digest": "sha256:935fc5aefc6e94376a6eb046ec07c0dfa7e17967bfcd56d151a16aa63bf4ff1d"
     }
   ],
   "intents": {
