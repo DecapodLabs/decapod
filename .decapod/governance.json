@@ -1100,6 +1100,11 @@
       "id": "nested-checkout-author-8",
       "summary": "Preserve fail-closed nested Git custody",
       "input_digest": "sha256:4a362756fa81878b53d5687ade6ee961acb9a4cf383a063e1db81dd78f8e61f3"
+    },
+    {
+      "id": "nested-checkout-author-9",
+      "summary": "Refresh custody semantics evidence",
+      "input_digest": "sha256:0b3526b51e89a333988fdb4f3c27b8e8a9ea3d389884594b62f5a412015a9cea"
     }
   ],
   "intents": {
