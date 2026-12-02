@@ -1187,6 +1187,11 @@
       "id": "2114-controller-accepted-2120-projection-01",
       "summary": "Refresh ARCHITECTURE.md for v0.171.7",
       "input_digest": "sha256:20ea3b965d5085772c168c022c282f6e8613cd04e96c582d02ddf282d660e48e"
+    },
+    {
+      "id": "2114-controller-accepted-2120-projection-02",
+      "summary": "Refresh INTENT.md for v0.171.7",
+      "input_digest": "sha256:3b846f68de3ffd1b58849f47e19d937048189ce70032488b118bb84821078f0e"
     }
   ],
   "intents": {
