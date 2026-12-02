@@ -1235,6 +1235,11 @@
       "id": "2106-accepted-2107-merge",
       "summary": "Integrate accepted strict workbranch review and inherited release projections",
       "input_digest": "sha256:16700a2882c36f8d44999b138e72dfa05b7d84dc08b2b392a77c862e3c7079a3"
+    },
+    {
+      "id": "2106-accepted-2107-projection-01",
+      "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
+      "input_digest": "sha256:31e117abb3f9116618cd719b0e2ae766a2869d266be6935caac2293225d2230b"
     }
   ],
   "intents": {
