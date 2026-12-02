@@ -1,5 +1,12 @@
 # Validation
 
+## Nested checkout admission (#2122)
+
+`nested_commands_keep_the_checkout_authoring_boundary` exercises CLI
+orientation and a governed RPC operation from a tracked child of a
+registered worktree. The fixture refuses a different actor, a child of
+the protected checkout and an independently initialized nested repository.
+
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
 Verified in `WT_B` (`agent/decapod-ci-seo/test_01m8fksbstm838m1-ci-sharding-latency` off `origin/master@78b9c0f18a`, `CARGO_BUILD_JOBS=2`):
@@ -2934,7 +2941,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942`
+- Repository signal fingerprint: `70ab8af8b0413971dc7600c78c91844d25b4bed0b54e14b2ff80212ae124db04`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
