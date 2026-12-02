@@ -1090,6 +1090,11 @@
       "id": "2108-preview-07",
       "summary": "Refresh the README.md projection",
       "input_digest": "sha256:b12af35fba8a1a01e26180e48136e14520ee652cc5cf253f97a3656a95933d82"
+    },
+    {
+      "id": "2108-preview-08",
+      "summary": "Refresh the SECURITY.md projection",
+      "input_digest": "sha256:637ac158b5fcf38e840d8f51917fd753a306468af93f59171ff24eb35dced51b"
     }
   ],
   "intents": {
