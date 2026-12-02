@@ -1101,6 +1101,11 @@
       "id": "issue-2128-material-09",
       "summary": "Compare real ordinary and scoped proof failures",
       "input_digest": "sha256:e16f018c49f90e9c4b76fa7f3da1f4e39593b600fe66f3dba5df92eb44afce20"
+    },
+    {
+      "id": "issue-2128-material-10",
+      "summary": "Refresh ARCHITECTURE.md for scoped recovery diagnostics",
+      "input_digest": "sha256:588b2fa57b7b01cb4560c2c6d9ab9157a9f7327900688fd0c7c7656bcb885266"
     }
   ],
   "intents": {
