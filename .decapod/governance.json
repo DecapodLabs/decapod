@@ -1091,6 +1091,11 @@
       "id": "2033-mcp-schema-07",
       "summary": "Specify bounded task-scoped MCP schema discovery",
       "input_digest": "sha256:f03612c1f36ddf6c4f2dc3e101cb4d76bb9d5a5ffcf28c34996f665a5e2a73b2"
+    },
+    {
+      "id": "2033-mcp-schema-08",
+      "summary": "Describe MCP discovery registry and cursor identity",
+      "input_digest": "sha256:7220c4265c4ceb42d8428e1989c254a4c4bef89d6e5709b90c023f73f5db8b75"
     }
   ],
   "intents": {
