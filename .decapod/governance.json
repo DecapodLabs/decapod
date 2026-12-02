@@ -1060,6 +1060,11 @@
       "id": "2114-reviewed-host-workflow-inventory",
       "summary": "Review the exact v0.171.5 release host workflow and proof inventory",
       "input_digest": "sha256:8374b1e4e70da5d999d6cb5efb66fc4deba733c875ae9e2f83edc66dd6693812"
+    },
+    {
+      "id": "2114-v01715-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.5",
+      "input_digest": "sha256:abc6100f92692c917e710976bf6ddaaba9753f9ba7566ad118bfcdef6905a046"
     }
   ],
   "intents": {
@@ -1100,6 +1105,29 @@
         "Validate the workflow with actionlint and run the actual staging step against verified v0.171.4 release files with clean and retry inputs."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing release host job retains ownership of the same published assets; the new step stages the files that job already has.",
+          "reviewed_code_fingerprint": "484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410",
+          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Fresh and retry dry runs verified the exact 11 public file names and contents, including the final distribution manifest.",
+          "reviewed_code_fingerprint": "484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410",
+          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The host stages the same previously fetched archives and locally generated manifest under the existing GitHub Actions ownership and release permissions.",
+          "reviewed_code_fingerprint": "484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410",
+          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Stage release downloads from the release host workspace",
@@ -1108,7 +1136,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796215074Z"
+      "updated_at": "1796215470Z"
     },
     "trajectory": {
       "active_boundaries": [
