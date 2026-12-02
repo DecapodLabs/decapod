@@ -1211,6 +1211,11 @@
       "id": "2113-accepted-2112-projection-03",
       "summary": "Refresh INTERFACES.md after accepted MCP negotiation",
       "input_digest": "sha256:7ab746892bea20c60c9f5a3c24b1b103c279a9de1570f76549f3c3f45fccb70b"
+    },
+    {
+      "id": "2113-accepted-2112-projection-04",
+      "summary": "Refresh OPERATIONS.md after accepted MCP negotiation",
+      "input_digest": "sha256:133a3dae7f19d694abc0c1eaf0d43cd505f97415b7ea5fa738614348097bddea"
     }
   ],
   "intents": {
