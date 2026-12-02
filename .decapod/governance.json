@@ -1231,6 +1231,11 @@
       "id": "2113-accepted-2112-projection-07",
       "summary": "Refresh SEMANTICS.md after accepted MCP negotiation",
       "input_digest": "sha256:8d29f105424671353383bf9ed057512554e7b7670a376c1a7a97acba8ec2af0c"
+    },
+    {
+      "id": "2113-accepted-2112-projection-08",
+      "summary": "Refresh VALIDATION.md after accepted MCP negotiation",
+      "input_digest": "sha256:0107132452c3ac2508e5dd1438fee4a00c8285d6845399ab8e6bd4f16c593e8c"
     }
   ],
   "intents": {
