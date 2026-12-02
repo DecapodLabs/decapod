@@ -1071,6 +1071,11 @@
       "id": "2067-cloud-resource-03",
       "summary": "Preserve Cloud resource refusals through claim execution",
       "input_digest": "sha256:eae1680be7971b44672d654d296111b32ef28854de80b7227ef06107166390ca"
+    },
+    {
+      "id": "2067-cloud-resource-04",
+      "summary": "Render Cloud resource refusals in the CLI",
+      "input_digest": "sha256:158d7fc8e51933c25272af83c2b0e6e40ceb02ee14aab5f3f24a1325fa3e3b6b"
     }
   ],
   "intents": {
