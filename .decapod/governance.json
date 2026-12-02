@@ -1082,6 +1082,11 @@
       "id": "2114-host-controller-v01716-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.171.6",
       "input_digest": "sha256:475bc9b5eef9638513a6083a394d1178624e919a13d6175aa916d807f40937ad"
+    },
+    {
+      "id": "2114-host-controller-v01716-projection-03",
+      "summary": "Refresh INTENT.md for v0.171.6",
+      "input_digest": "sha256:e03fcd4b0bc5e23234465e8263bc1d20ab03c031896a2fa248e820f991275d96"
     }
   ],
   "intents": {
