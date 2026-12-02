@@ -7,6 +7,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.5](https://github.com/DecapodLabs/decapod/compare/v0.171.4...v0.171.5) - 2026-12-02
+
+### Other
+
+- Refresh .manifest.json for v0.171.4
+- Refresh VALIDATION.md for v0.171.4
+- Refresh SEMANTICS.md for v0.171.4
+- Refresh SECURITY.md for v0.171.4
+- Refresh README.md for v0.171.4
+- Refresh OPERATIONS.md for v0.171.4
+- Refresh INTERFACES.md for v0.171.4
+- Refresh INTENT.md for v0.171.4
+- Refresh ARCHITECTURE.md for v0.171.4
+- Refresh Dockerfile.decapod for v0.171.4
+- Review the v0.171.4 proof inventory for validation documentation
+- Record the live GitHub Actions and signature requirements
+- Integrate accepted v0.171.4 release metadata
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile active GitHub merge requirements with accepted Local knowledge custody
+- Record the GitHub check docs spec review
+- Reconcile the live GitHub check docs with accepted master
+- Record the candidate spec review against current master
+- Reconcile the candidate with the accepted task-branch fix
+- Record the validation documentation review
+- Attest the documented GitHub validation checks
+- Label the original Buildkite proof in the acceptance record
+- Document the active GitHub Actions merge checks
+
 ## [0.171.4](https://github.com/DecapodLabs/decapod/compare/v0.171.3...v0.171.4) - 2026-12-02
 
 ### Other

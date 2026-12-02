@@ -1311,6 +1311,11 @@
       "id": "2112-accepted-2094-material-01",
       "summary": "Refresh .manifest.json after accepted Actions documentation",
       "input_digest": "sha256:0fb2fd0c26e1993e3b7f7aaef9455164ff753776fb76e5e10747d8b3458ff1de"
+    },
+    {
+      "id": "2112-accepted-2115-merge",
+      "summary": "Integrate the signed v0.171.5 release metadata",
+      "input_digest": "sha256:02a571a3bb55c2ddf18d22e10599260d761714c558c55988a31071cb5cf44697"
     }
   ],
   "intents": {
