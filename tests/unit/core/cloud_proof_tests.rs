@@ -381,3 +381,67 @@ fn proof_transitions_reject_mismatched_subject_stale_fingerprint_and_self_escala
             .contains("CLOUD_PROOF_RECEIPT_INVALID")
     );
 }
+
+#[test]
+fn managed_resource_preflight_requires_an_explicit_boolean_receipt() {
+    let transport = MockTransport::new();
+    let request = ResourceCheckRequest {
+        project_id: "example/project".into(),
+        resources: vec!["resource:integration".into()],
+        exclude_task_id: Some("own-task".into()),
+    };
+
+    transport.push_read(Ok(json!({ "occupied": false })));
+    assert!(
+        check_shared_resources(&transport, &request)
+            .unwrap()
+            .is_none()
+    );
+    transport.push_read(Ok(json!({
+        "occupied": true,
+        "blocking_resource": "resource:integration",
+        "blocking_task_id": "active-task",
+        "blocking_holder": "holder"
+    })));
+    assert_eq!(
+        check_shared_resources(&transport, &request)
+            .unwrap()
+            .unwrap()
+            .task_id,
+        "active-task",
+    );
+
+    for malformed in [
+        json!({}),
+        json!({"occupied": "false"}),
+        json!({"occupied": null}),
+    ] {
+        transport.push_read(Ok(malformed));
+        let Err(DecapodError::CloudResource(diagnostic)) =
+            check_shared_resources(&transport, &request)
+        else {
+            panic!("malformed resource preflight was not refused");
+        };
+        assert_eq!(
+            diagnostic.status,
+            CloudResourceFailure::InvalidResourceReceipt
+        );
+    }
+
+    transport.push_read(Err(classify_control_status(
+        Some(400),
+        "invalid_resource_scope",
+        "disposable fixture",
+        false,
+    )));
+    let Err(DecapodError::CloudResource(diagnostic)) = check_shared_resources(&transport, &request)
+    else {
+        panic!("invalid resource scope lost its diagnostic");
+    };
+    assert_eq!(
+        serde_json::to_value(diagnostic).unwrap(),
+        json!({
+            "schema_version": 1, "status": "invalid_resource_scope", "phase": "preflight",
+        })
+    );
+}

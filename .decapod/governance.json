@@ -1081,6 +1081,11 @@
       "id": "2067-cloud-resource-05",
       "summary": "Preserve Cloud resource refusal types through RPC",
       "input_digest": "sha256:ce59383c0313cde56d6739d9d071c3c9b34b29a6f08dc0622492c27b2e8e4a66"
+    },
+    {
+      "id": "2067-cloud-resource-06",
+      "summary": "Exercise explicit booleans and malformed resource receipts",
+      "input_digest": "sha256:b71831ebc48968b7790277c7822dbe3f0b058be504d7210412db80afe505fc3b"
     }
   ],
   "intents": {
