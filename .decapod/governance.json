@@ -1095,6 +1095,11 @@
       "id": "issue-2118-material-08",
       "summary": "Refresh README.md for Local completion receipts",
       "input_digest": "sha256:b61af6c69539ebf2d9e35de7a239db796d0578d8f29b92dbdcccca18a2dc0c01"
+    },
+    {
+      "id": "issue-2118-material-09",
+      "summary": "Refresh SECURITY.md for Local completion receipts",
+      "input_digest": "sha256:d721389a524685f331261ca84e073f91fe8e7ba97e43c4f804f38ab696b75f6e"
     }
   ],
   "intents": {
