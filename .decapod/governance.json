@@ -1115,6 +1115,11 @@
       "id": "issue-2118-material-12",
       "summary": "Refresh .manifest.json for Local completion receipts",
       "input_digest": "sha256:f712fcd0e54487b925c5040e788427987e448969a711a285ede690d25984bce0"
+    },
+    {
+      "id": "2118-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the Local completion receipt spec projections",
+      "input_digest": "sha256:1c4dd74c82c61879dd0e3ea506fa223103c96cb5c10c7a910285b10ad58018cc"
     }
   ],
   "intents": {
