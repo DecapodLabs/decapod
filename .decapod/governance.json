@@ -1378,6 +1378,11 @@
       "id": "2078-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the spec projections",
       "input_digest": "sha256:97c1b61da7bf40a7b0f865ebcf8e7dd7ee1a085022d75f19acff761198ca053c"
+    },
+    {
+      "id": "2078-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:086684624d9cdf30ef361f4f542870c4b79db59c6687a547a2dd76d77e8d5510"
     }
   ],
   "intents": {
@@ -1585,22 +1590,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Workspace publication retains draft state from the final verified provider readback.",
-          "reviewed_code_fingerprint": "125cc1639a00c6668d45d899b06a72185c4305ae2bb954d6cae5a50b46900a7b",
-          "spec_material_hash": "bf924ae583538e09763c65ed1332d181565f5a7bb49aaf22ef0bc41561546bab"
+          "reviewed_code_fingerprint": "bd3c502d2fb436ce8bbed83efe2637f6a076fa269576ee5717f1f75240a2093e",
+          "spec_material_hash": "db68391cfe06644581e63998a7613b17c125b29bdacea79b701f1ebb087c96fd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The existing warnings field carries a review reminder when the verified PR is a draft.",
-          "reviewed_code_fingerprint": "125cc1639a00c6668d45d899b06a72185c4305ae2bb954d6cae5a50b46900a7b",
-          "spec_material_hash": "dd5960e7daa5c83457f2ed4bac238bb6e0a1421dcd205b64ac7f687539607173"
+          "reviewed_code_fingerprint": "bd3c502d2fb436ce8bbed83efe2637f6a076fa269576ee5717f1f75240a2093e",
+          "spec_material_hash": "e21bebed241507bf3f938380dfc9acb246cf7173f07cec999a2f8202d96abb29"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The existing provider identity and exact open PR verification continue to gate the returned draft state.",
-          "reviewed_code_fingerprint": "125cc1639a00c6668d45d899b06a72185c4305ae2bb954d6cae5a50b46900a7b",
-          "spec_material_hash": "0d4dbe72b306071b2d66baef8d9f96c3f1740345d8ce2815b21e65229a2f47f6"
+          "reviewed_code_fingerprint": "bd3c502d2fb436ce8bbed83efe2637f6a076fa269576ee5717f1f75240a2093e",
+          "spec_material_hash": "c80a7beb1248c7850d19ec68e5ebd3c42a81cae914579daec8ee54217d94064c"
         }
       ],
       "state": "APPROVED",
@@ -1611,7 +1616,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796239477Z"
+      "updated_at": "1796239800Z"
     },
     "trajectory": {
       "active_boundaries": [
