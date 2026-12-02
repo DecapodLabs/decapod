@@ -1131,6 +1131,11 @@
       "id": "2113-accepted-2094-material-01",
       "summary": "Refresh fixture proof manifest for the accepted Actions documentation",
       "input_digest": "sha256:0e821b52292bd1df161f299a012662e3fd9a4ef251eb34e2d595b5b09ac96c17"
+    },
+    {
+      "id": "2113-accepted-2115-merge",
+      "summary": "Integrate the signed v0.171.5 release metadata",
+      "input_digest": "sha256:531dd85a0979418160c4c7882cf31e8027aa22b9bfd1a2f6acd6b75ab68fb1c7"
     }
   ],
   "intents": {
