@@ -1320,6 +1320,11 @@
       "id": "2103-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the spec projections",
       "input_digest": "sha256:96b310f1d5b31a981f9c74e4ccf252e68ce88238504a2f61ce2f7f91ce102e11"
+    },
+    {
+      "id": "2103-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:f574dc42a6850d466b7623d5b36aea64ad1de6461c984728265316b3b1118e95"
     }
   ],
   "intents": {
@@ -1367,22 +1372,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The architecture identifies the exact checkout as the boundary for linked-session expiry and describes the governance-root cleanup path.",
-          "reviewed_code_fingerprint": "38e8c968d5b46905ad357b5fff699d7bfab9365c80be67f1cc6c30e30a7bd991",
-          "spec_material_hash": "0083175117c17a307122b1ad90898c65cae1d98dcde92ae0651438edb2faa39d"
+          "reviewed_code_fingerprint": "962e699c8cd19ea0af7f94e25bc19e454634167bae993a406b3215703ca3d1db",
+          "spec_material_hash": "ac2be03873ca207e446df4de7f3fb44c3d858e5bc003307d2064e04f7b45d8b9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The interface documents expiry cleanup for the linked checkout and the separate root-session behavior.",
-          "reviewed_code_fingerprint": "38e8c968d5b46905ad357b5fff699d7bfab9365c80be67f1cc6c30e30a7bd991",
-          "spec_material_hash": "861c5342d1e16e317d44dee0ce144a6024c8980fafca750959c5eec79f10ee0d"
+          "reviewed_code_fingerprint": "962e699c8cd19ea0af7f94e25bc19e454634167bae993a406b3215703ca3d1db",
+          "spec_material_hash": "002891d6693668baf71465326659f57d67113d2d4d4b25ca3ab4e93453903cd9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The documented authorization boundary continues to require a live session and exact claim ownership. The branch tests preserve root cleanup and bound linked-checkout effects.",
-          "reviewed_code_fingerprint": "38e8c968d5b46905ad357b5fff699d7bfab9365c80be67f1cc6c30e30a7bd991",
-          "spec_material_hash": "34f279a732b419598b02f8b7b566e39fb8ff695fb0369564dfe022b14e9d59d6"
+          "reviewed_code_fingerprint": "962e699c8cd19ea0af7f94e25bc19e454634167bae993a406b3215703ca3d1db",
+          "spec_material_hash": "b0a733bbea24f9757dbf03d00153b211aa277ded724b7c67cf3ac220bd964c4b"
         }
       ],
       "state": "APPROVED",
@@ -1393,7 +1398,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796225397Z"
+      "updated_at": "1796237491Z"
     },
     "trajectory": {
       "active_boundaries": [
