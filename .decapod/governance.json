@@ -1090,6 +1090,11 @@
       "id": "2079-controller-material-08",
       "summary": "Refresh the interfaces contract snapshot",
       "input_digest": "sha256:f3371b76ede73cd54c606138d224c2fb813d8a990db605da123db6a067a97ee1"
+    },
+    {
+      "id": "2079-controller-material-09",
+      "summary": "Refresh the operations contract snapshot",
+      "input_digest": "sha256:c4abadbb1a745a0225fd8febe53278e798ca806dce420243384a37d3fe36bd2f"
     }
   ],
   "intents": {
