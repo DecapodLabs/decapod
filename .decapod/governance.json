@@ -1175,6 +1175,11 @@
       "id": "2106-accepted-2117-merge",
       "summary": "Integrate signed v0.171.6 master into mdBook workflow admission",
       "input_digest": "sha256:086e003c99af69d660568dbbd71d00011d6368c3e68a9068dfd6e4a341b719ce"
+    },
+    {
+      "id": "2106-v01716-reviewed-source-inventory",
+      "summary": "Review exact v0.171.6 source proof inputs",
+      "input_digest": "sha256:92f365e75a5c135e2427b6b66e24a71ed17b1ff795afae80a78f3a5928bd2c5f"
     }
   ],
   "intents": {
