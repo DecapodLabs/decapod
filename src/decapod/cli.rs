@@ -3485,7 +3485,7 @@ pub(crate) enum HarnessCommand {
         #[clap(long, default_value = "json", value_parser = ["text", "json"])]
         format: String,
     },
-    /// Generate a harness-native discovery package manifest (JSON) without mutating disk.
+    /// Print a harness discovery package in JSON or native Grok project TOML.
     Generate {
         /// Target harness: codex, claude-code, antigravity, opencode, grok-build, pi.
         #[clap(long)]
@@ -3499,6 +3499,9 @@ pub(crate) enum HarnessCommand {
         /// Minimum required Decapod semver (refuses with version_skew when newer than binary).
         #[clap(long, default_value = "0.0.0")]
         min_version: String,
+        /// Print the Grok Build MCP entry for .grok/config.toml.
+        #[clap(long)]
+        native_mcp: bool,
     },
     /// Install conflict-safe harness discovery configs and SKILL.md manifests into a repository.
     Install {
@@ -3517,6 +3520,9 @@ pub(crate) enum HarnessCommand {
         /// Minimum required Decapod semver.
         #[clap(long, default_value = "0.0.0")]
         min_version: String,
+        /// Manage only the native Grok Build MCP entry in .grok/config.toml.
+        #[clap(long, requires = "harness", conflicts_with = "all")]
+        native_mcp: bool,
     },
     /// Remove Decapod-owned entries from harness configs while preserving user settings.
     Remove {
@@ -3529,6 +3535,9 @@ pub(crate) enum HarnessCommand {
         /// Repository root directory (defaults to current working directory).
         #[clap(short, long)]
         dir: Option<PathBuf>,
+        /// Manage only the native Grok Build MCP entry in .grok/config.toml.
+        #[clap(long, requires = "harness", conflicts_with = "all")]
+        native_mcp: bool,
     },
     /// Inspect installed harness config status, version skew, disabled state, and missing binary (#875).
     Status {
