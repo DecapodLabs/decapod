@@ -1092,6 +1092,11 @@
       "id": "2080-replacement-review-07",
       "summary": "Document Constitution Sync replacement subjects and outputs",
       "input_digest": "sha256:291702bdc9ed72c75c9e5301cc3aeeda459bb5461ecf0915e42cbb7f6e899738"
+    },
+    {
+      "id": "2080-replacement-review-08",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:dee125ce91b922f14a4e2dfaedde5a01da19b2928fc0969469757bff377e623d"
     }
   ],
   "intents": {
