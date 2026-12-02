@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
+    "accepted_commit": "c335f39152e889c313cd870726fc51c286745697",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,182 +1041,158 @@
     }
   },
   "change": {
-    "id": "change_01M8STGZSF17STE5HP6GC3VJ6M",
-    "base_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
+    "id": "change_01M8SM0JKY5AFD429WFC5F0VX3",
+    "base_commit": "c335f39152e889c313cd870726fc51c286745697",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2045-local-correction-custody": {
-      "statement": "The actual Local CLI and RPC subprocesses recover the same current scoped correction from independent managed worktrees, and a separate repository under the same reader identity resolves only its own record.",
-      "falsifier": "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository rejects leakage, supersession loss, advisory authority inflation, or nondeterministic replay.",
+    "issue-2088-required-github-checks": {
+      "statement": "The living validation documentation describes the active required GitHub Actions names and provider without changing library test ownership.",
+      "falsifier": "The exact live master rule or required check-run provider differs, or the existing library recipe no longer executes the described unit suite.",
       "status": "supported",
       "proof_refs": [
-        "tests/agent_rpc_suite.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "assets/tools/source_ci_profile.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2045-cli-rpc-acceptance",
-      "summary": "Verify independent Local worktree and repository knowledge custody through the RPC suite",
-      "input_digest": "sha256:f7039620ed81881d171e476e3cf476f9c06e85a373abb2e11f2dd2d720e267c5",
-      "proof_refs": [
-        "tests/agent_rpc_suite.rs"
-      ]
+      "id": "issue-2088-validation-spec",
+      "summary": "Document the active GitHub Actions merge checks",
+      "input_digest": "sha256:e2229b0dfcb0b785ed4ddfb6f6668dc09f9fce40dbed88b003f90602a78ad486"
     },
     {
-      "id": "issue-2045-spec-projection-1",
-      "summary": "Refresh the generated .decapod/managed/.manifest.json projection",
-      "input_digest": "sha256:d41699c94b3688a47065fed1563a0b7be1948016a80acadf032debdc12389820"
+      "id": "issue-2088-historical-acceptance",
+      "summary": "Label the original Buildkite proof in the acceptance record",
+      "input_digest": "sha256:f58abc06cfcd69af99d6c240387793a626b2926ee998728b0af710cbd2440ebf"
     },
     {
-      "id": "issue-2045-spec-projection-2",
-      "summary": "Refresh the generated .decapod/managed/specs/ARCHITECTURE.md projection",
-      "input_digest": "sha256:b93378dc6a44d9327908cc53eac956ba0499c462c95602877f78d93364255c36"
+      "id": "issue-2088-validation-manifest",
+      "summary": "Attest the updated living validation record",
+      "input_digest": "sha256:30215ac7e9c9fa0ce2aad886d0e3baa8bff747c85cb2b22b31f81c207a477e54"
     },
     {
-      "id": "issue-2045-spec-projection-3",
-      "summary": "Refresh the generated .decapod/managed/specs/INTENT.md projection",
-      "input_digest": "sha256:62de6fea90e647e81f576dcd207ad746d3e2578252d5b534f625ff19b4f0328c"
+      "id": "issue-2088-spec-review",
+      "summary": "Record validation documentation spec dispositions",
+      "input_digest": "sha256:603412030dcb80e27b34353dca188db646a261d0f3d6a46a8bb5ba2bf73c22a9"
     },
     {
-      "id": "issue-2045-spec-projection-4",
-      "summary": "Refresh the generated .decapod/managed/specs/INTERFACES.md projection",
-      "input_digest": "sha256:e8f8fd9b029f412191a2382d5c55bc4d75dc11eab211a6d1bed5995ed729e21d"
+      "id": "issue-2088-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:58bf20e865bc5df33912b304865250c4b4f2fef39d873593696d614de53e87af"
     },
     {
-      "id": "issue-2045-spec-projection-5",
-      "summary": "Refresh the generated .decapod/managed/specs/OPERATIONS.md projection",
-      "input_digest": "sha256:d8dd51eb7ae5f3d0afaa4b4bdaf53f959e7263df6619869a46c93ecd3efd0c77"
+      "id": "issue-2088-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:d292c7b0e9504bf23e007b412c478307739d73ef1345d26cf974e44c98a79b16"
     },
     {
-      "id": "issue-2045-spec-projection-6",
-      "summary": "Refresh the generated .decapod/managed/specs/README.md projection",
-      "input_digest": "sha256:3e90d4747d8558fa43765522c1c73189f1f03cc366e89d8c0cbe6d0ea6b6a439"
+      "id": "issue-2088-after-2097-merge",
+      "summary": "Reconcile accepted master with the live GitHub review requirements and historical proof",
+      "input_digest": "sha256:fd3363c3c4048d6aac3b75e664d536dbf4516a64b09885fd815b3c6b8c1d76dd"
     },
     {
-      "id": "issue-2045-spec-projection-7",
-      "summary": "Refresh the generated .decapod/managed/specs/SECURITY.md projection",
-      "input_digest": "sha256:ed24cf6be0bb3c38af313c1208ec3eb1e743d0e27f0ca64c49ca0f6c4ffd8633"
+      "id": "issue-2088-after-2097-spec-review",
+      "summary": "Record spec reviews for the refreshed GitHub check documentation",
+      "input_digest": "sha256:24bfc029eb4a39b9584e82b83b18a9fc042c6e86515ae44681121b88307f746b"
     },
     {
-      "id": "issue-2045-spec-projection-8",
-      "summary": "Refresh the generated .decapod/managed/specs/SEMANTICS.md projection",
-      "input_digest": "sha256:44af2c57e228222d53c67e455e27a20390ce447762fa24c5b191debf5f783f76"
+      "id": "2094-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into active GitHub merge requirements",
+      "input_digest": "sha256:9386bb8e3e9e98bdfe24d7e15c69edb63c108ec710aedd6cae630652a496977e"
     },
     {
-      "id": "issue-2045-spec-projection-9",
-      "summary": "Refresh the generated .decapod/managed/specs/VALIDATION.md projection",
-      "input_digest": "sha256:8a4ca83bbdff08b45ea7947f7ac2196fdc4e8074a23cd5219703a3cfe49ed4df"
+      "id": "2094-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:6ecb24acd3b7eda92f8bb343a2917580dc7d0538bfd7c4bc9d98ba57856f3562"
     },
     {
-      "id": "issue-2045-spec-review",
-      "summary": "Record the Local knowledge acceptance spec review",
-      "input_digest": "sha256:955b50085dfaa3d27321a5831b99fa90f2bb9643e1588174e6dce9ed8e37de6f"
+      "id": "2094-accepted-v01714-merge",
+      "summary": "Integrate accepted v0.171.4 metadata into the validation documentation PR",
+      "input_digest": "sha256:1db9ffd7304179ff9118702892d52d34563a0eb4a8b75eca5971f9c76b1c2ba9"
     },
     {
-      "id": "issue-2045-validation-spec",
-      "summary": "Describe the measured Local correction and repository isolation cases",
-      "input_digest": "sha256:be52ca4af274e62ed9b4e3798de0bfffc78b3464629b423327a8a29cd6bc8236",
-      "proof_refs": [
-        "tests/agent_rpc_suite.rs"
-      ]
+      "id": "2094-live-master-rules-20261202",
+      "summary": "Record verified December 2 GitHub Actions and signature policy",
+      "input_digest": "sha256:272389468c94318261a419fcbbaa24380023e194a676748415c6116a2ba05d03"
     },
     {
-      "id": "issue-2045-final-projection-1",
-      "summary": "Refresh the generated .decapod/managed/.manifest.json projection for the acceptance specification",
-      "input_digest": "sha256:b5a681afa6fa96be9debcb3728038b3563b74f7901aa8f3775c79ab1b564ba34"
+      "id": "2094-v01714-source-inventory",
+      "summary": "Review the accepted v0.171.4 source inventory for the documentation PR",
+      "input_digest": "sha256:ed6e5f8dfa469dc729f98cf53a36a9ed639139a0e6a3ea0c6b3efe73ddead93f"
     },
     {
-      "id": "issue-2045-accepted-master-2097",
-      "summary": "Incorporate accepted task lineage recovery and preserve the Local correction acceptance fixture",
-      "input_digest": "sha256:92debe5422db6bf2cbf220ed6897db78b807af8d5d04fedb180bab0d76c9bcbf"
+      "id": "2094-v01714-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.4",
+      "input_digest": "sha256:bbe74dfb377c94de7b5d4a20d9ca4e75781ef34a3a042f076a705a86911b179c"
     },
     {
-      "id": "issue-2045-review-after-2097",
-      "summary": "Review the Local correction witness against current master",
-      "input_digest": "sha256:eb3b119ef835ffe408d825cac41f1c60a4a45e217896df367c301c48c44755dd"
+      "id": "2094-v01714-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.4",
+      "input_digest": "sha256:fa38afa88b39d93ca55b46ab93bc69dd9ca0df7c931e6cf454f08f473415bdad"
     },
     {
-      "id": "2098-v01713-accepted-merge",
-      "summary": "Checkpoint the accepted v0.171.3 release reconciliation",
-      "input_digest": "sha256:e50b6fbcc6782084cd256f4a26485eea6e882126e4412f798dfb53041c943603"
+      "id": "2094-v01714-projection-03",
+      "summary": "Refresh INTENT.md for v0.171.4",
+      "input_digest": "sha256:b5077ea55a47db87926fac16f200acbab974ca2e7028c378c57d847de806712a"
     },
     {
-      "id": "2098-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for the Local knowledge witness",
-      "input_digest": "sha256:11951bfaf8e8165513f652a3531195d8f562625366e7d01ef84ec28549955846"
+      "id": "2094-v01714-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.171.4",
+      "input_digest": "sha256:75092b8a298226064d996b3257c8305fd7cddfb156ffe472cb2d303ad76e4d18"
     },
     {
-      "id": "2098-v01713-material-02",
-      "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:de754a48e89285b431e556b72df2e7282cf3c5e1ecb81cdcc5b2102793384d28"
+      "id": "2094-v01714-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.171.4",
+      "input_digest": "sha256:7248fe6effff926db313900603432ae5e97e14766fb808d051fdeb6cf4234078"
     },
     {
-      "id": "2098-v01713-material-03",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:93f0390e3dc1fea0b0b80ea9f7ddfbeba547961b41f20344f9e336285482a49e"
+      "id": "2094-v01714-projection-06",
+      "summary": "Refresh README.md for v0.171.4",
+      "input_digest": "sha256:22b47e91a340dae1a29078a6ed516400181f1783010488fc04f2be58272b2d95"
     },
     {
-      "id": "2098-v01713-material-04",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:715dc687bbf96d8b8c4e2ed22086979aec87ae6bb3bf00ce7b73c54db077f6f1"
+      "id": "2094-v01714-projection-07",
+      "summary": "Refresh SECURITY.md for v0.171.4",
+      "input_digest": "sha256:8278f5e3653ed5ecc204545aa9a15e4fc5ae580a8ecd23631b83769dad1d2e1a"
     },
     {
-      "id": "2098-v01713-material-05",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:c25fd13f704f9ecfdb07970283db9c3352fcba603f50ea0aefdda9a72a419111"
+      "id": "2094-v01714-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.171.4",
+      "input_digest": "sha256:86c048817ce9903010055542816fa2b718aaf2886168a874b92bbe858177e67a"
     },
     {
-      "id": "2098-v01713-material-06",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:1e7ce0b7afa5444bf12cc95dd0ed620b643535ae7fb3b44ad17ca42a044966fd"
+      "id": "2094-v01714-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.171.4",
+      "input_digest": "sha256:55a2c1dfa18681f6bd4278352f0dc07307bc76e0852edd2556fdeedc5e02f7b4"
     },
     {
-      "id": "2098-v01713-material-07",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:361468916b4e45af6247dfbbf3cf7ff90e13502248149dbdcb3059871ca7bd9d"
-    },
-    {
-      "id": "2098-v01713-material-08",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:5886420e96a3846f1e28044fc530c0771e96dd166e610e55c69b9ad3e91fdf9a"
-    },
-    {
-      "id": "2098-v01713-material-09",
-      "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:49567cc39cd9bd8f716017ab45d5e8bf32ded8e0a692cd7f7dead7175f32c158"
-    },
-    {
-      "id": "2098-v01713-material-10",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:8d956c1ebadf02927dd37edfc0f5f1ee9d6a079b76763f8ba0c43f8721e8bba5"
-    },
-    {
-      "id": "2098-v01713-material-11",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:4ac084f1ce7f901eadc9e4462c5523459a53d4f2a07ecbc8d62f82406d41ea5e"
+      "id": "2094-v01714-projection-10",
+      "summary": "Refresh .manifest.json for v0.171.4",
+      "input_digest": "sha256:7def32bcbf180eb1777e32dda36312b17c52d62e802e18c9e6854998cebb8edf"
     }
   ],
   "intents": {
-    "intent:change_01M8STGZSF17STE5HP6GC3VJ6M": {
+    "intent:change_01M8SM0JKY5AFD429WFC5F0VX3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "local-correction-custody-witness"
+        ".decapod/managed/specs",
+        "docs/publication-admission-acceptance.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+      "id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verify cold Local correction retrieval through independent managed worktrees (#2045)\n\nRetain the measured fresh-session path and repository isolation checks as an actual CLI/RPC regression under the existing main RPC suite.",
-      "refined_intent": "Verify cold Local correction retrieval through independent managed worktrees (#2045)\n\nRetain the measured fresh-session path and repository isolation checks as an actual CLI/RPC regression under the existing main RPC suite.",
+      "raw_intent": "Document the live GitHub Actions merge checks\n\nCorrect GitHub issue 2088 using the live rule and exact check run readback. Preserve historical Buildkite qualification and the existing full library proof scope.",
+      "refined_intent": "Document the live GitHub Actions merge checks\n\nCorrect GitHub issue 2088 using the live rule and exact check run readback. Preserve historical Buildkite qualification and the existing full library proof scope.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1229,53 +1205,65 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Verify that independent managed CLI worktrees share the current path-scoped advisory correction in one Local repository and that a second repository with no grant resolves its own positive control.",
+      "intent": "Describe the verified live GitHub rule, preserve library proof coverage, and keep the historical Buildkite acceptance accurate.",
       "phases": [],
       "proof_hooks": [
-        "Observe exact supersession readback, scoped and unrelated paths, replay equality, and independent same-identity Local repo isolation through the ordinary production CLI and RPC entrypoints."
+        "Live ruleset exact names and strict freshness, check-run App and success readback, exact hosted documentation checks"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted release reconciliation refreshes version projections. The branch keeps the previously reviewed Local architecture and checkout boundaries.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "reason": "The authored change records the current forge merge policy and leaves the application architecture unchanged.",
+          "reviewed_code_fingerprint": "663594eb63f54ba83ad2c3b9b56ceb8f4a52cf7a90c69d2ff0d8fa0177ba134f",
           "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing Local validation and runtime interfaces retain their reviewed definitions. The branch carries the existing regression through the release metadata cut.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "reason": "The documentation corrects the evidence about the live checks and changes no code or CLI interface.",
+          "reviewed_code_fingerprint": "663594eb63f54ba83ad2c3b9b56ceb8f4a52cf7a90c69d2ff0d8fa0177ba134f",
           "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The reviewed Local isolation and task custody policy remain the same in the accepted release reconciliation.",
-          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "reason": "The live readback and rule suite evidence record the exact forge policy. This PR changes no authorization or enforcement code.",
+          "reviewed_code_fingerprint": "663594eb63f54ba83ad2c3b9b56ceb8f4a52cf7a90c69d2ff0d8fa0177ba134f",
           "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Lock in Local knowledge correction custody across fresh sessions",
+      "title": "Correct the documented GitHub merge checks",
       "todo_ids": [
-        "code_01m8sten5q8sggfv"
+        "docs_01m8skx1xpgwrr2r"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796179654Z"
+      "updated_at": "1796208625Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5618339ec00100b390c41edd7e443d6e64b98972cfb92334391f787104022a76",
+      "artifact_hash": "sha256:e95ece52920bdb94011166017a9ed0ea8180583dbea4597e162819d4a402262e",
       "checks": [
         {
-          "name": "managed-local-correction-acceptance",
+          "name": "accepted_documentation_source_review",
+          "status": "passed"
+        },
+        {
+          "name": "exact_github_actions_app",
+          "status": "passed"
+        },
+        {
+          "name": "live_master_rules_readback",
+          "status": "passed"
+        },
+        {
+          "name": "live_ruleset_readback",
           "status": "passed"
         }
       ],
@@ -1284,53 +1272,72 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8STGZWTY4V1MJFDF59T9BNV",
+            "detail": "trajectory:branch_01M8SM0JQJV8AV05DCF52YH08S",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8STGZWTY4V1MJFDF59T9BNV",
+            "detail": "trajectory:branch_01M8SM0JQJV8AV05DCF52YH08S",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SM0JQJV8AV05DCF52YH08S",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8SM0JQJV8AV05DCF52YH08S",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8STGZWTY4V1MJFDF59T9BNV": {
+          "branch_01M8SM0JQJV8AV05DCF52YH08S": {
             "evidence_only": true,
-            "id": "branch_01M8STGZWTY4V1MJFDF59T9BNV",
-            "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+            "id": "branch_01M8SM0JQJV8AV05DCF52YH08S",
+            "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/agent_rpc_suite.rs",
-                  "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository"
+                  "assets/tools/source_ci_profile.rs",
+                  "tests/source_ci_profile_policy.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "docs/publication-admission-acceptance.md",
+                  "https://github.com/DecapodLabs/decapod/rules/12701816",
+                  "https://github.com/DecapodLabs/decapod/actions/runs/46720886681"
                 ],
                 "proof_refs": [
-                  "managed-local-correction-acceptance"
+                  "live_ruleset_readback",
+                  "exact_github_actions_app"
                 ],
                 "scope": [
-                  "local-correction-custody-witness"
+                  ".decapod/managed/specs",
+                  "docs/publication-admission-acceptance.md"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1339,16 +1346,48 @@
                 "action": "verification",
                 "custody_event_id": "event:5",
                 "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/.manifest.json",
-                  "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head."
+                  "Integrated the accepted Local knowledge custody regression. Re-read both required checks and GitHub Actions App 15368 from the active rules. Verified the original publication admission document against the integrated tree."
                 ],
                 "proof_refs": [],
                 "scope": [
-                  "local-correction-custody-witness"
+                  ".decapod/managed/specs",
+                  "docs/publication-admission-acceptance.md"
                 ],
                 "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "The December 2 live rule readback confirmed both GitHub Actions App 15368 checks, strict freshness, one approving review and signed commits. The separate update restriction is absent. Rule suite 5509180713 recorded only the approved review override for the signed v0.171.4 release. The unrelated Linux fixture repair on #2113 still requires hosted validation before this docs PR advances."
+                ],
+                "proof_refs": [
+                  "live_master_rules_readback"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/publication-admission-acceptance.md"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Preserved the reviewed December 2 policy prose and historical acceptance document. Every inventoried proof source matches signed accepted master. The release projections were generated with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. Fresh exact hosted validation is required before merge."
+                ],
+                "proof_refs": [
+                  "accepted_documentation_source_review"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/publication-admission-acceptance.md"
+                ],
+                "sequence": 7,
                 "validation_findings": []
               }
             ]
@@ -1358,30 +1397,34 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head.",
-        "tests/agent_rpc_suite.rs::local_correction_is_shared_across_worktrees_and_scoped_to_its_repository"
+        "Integrated the accepted Local knowledge custody regression. Re-read both required checks and GitHub Actions App 15368 from the active rules. Verified the original publication admission document against the integrated tree.",
+        "Preserved the reviewed December 2 policy prose and historical acceptance document. Every inventoried proof source matches signed accepted master. The release projections were generated with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. Fresh exact hosted validation is required before merge.",
+        "The December 2 live rule readback confirmed both GitHub Actions App 15368 checks, strict freshness, one approving review and signed commits. The separate update restriction is absent. Rule suite 5509180713 recorded only the approved review override for the signed v0.171.4 release. The unrelated Linux fixture repair on #2113 still requires hosted validation before this docs PR advances.",
+        "https://github.com/DecapodLabs/decapod/actions/runs/46720886681",
+        "https://github.com/DecapodLabs/decapod/rules/12701816"
       ],
       "inspected_files": [
-        "src/decapod/plugins/knowledge.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "assets/tools/source_ci_profile.rs",
+        "tests/source_ci_profile_policy.rs"
       ],
-      "intent_id": "intent:change_01M8STGZSF17STE5HP6GC3VJ6M",
+      "intent_id": "intent:change_01M8SM0JKY5AFD429WFC5F0VX3",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
-        "tests/agent_rpc_suite.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/publication-admission-acceptance.md"
       ],
       "next_transitions": [
-        "Collect current native proof and ordinary GitHub approval for the Local acceptance slice.",
+        "Checkpoint both documentation files and run exact hosted proof",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "local-correction-custody-witness"
+        ".decapod/managed/specs",
+        "docs/publication-admission-acceptance.md"
       ],
-      "run_id": "branch_01M8STGZWTY4V1MJFDF59T9BNV",
+      "run_id": "branch_01M8SM0JQJV8AV05DCF52YH08S",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8sten5q8sggfv",
+      "task_id": "docs_01m8skx1xpgwrr2r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
