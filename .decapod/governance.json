@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1225,6 +1230,11 @@
       "id": "2072-v01713-material-11",
       "summary": "Refresh the managed specification manifest for v0.171.3",
       "input_digest": "sha256:60f327e07ad3230aa4472c988e69ebf77765fa2228aa53e1fe56a70ffd31cdef"
+    },
+    {
+      "id": "2072-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into the worktree inventory branch",
+      "input_digest": "sha256:02006fa42a2f495c2a1f755934418fb73fdffd282037a4309a7cb219e12ba5d5"
     }
   ],
   "intents": {
