@@ -1160,6 +1160,11 @@
       "id": "nested-checkout-projection-10",
       "summary": "Refresh nested checkout proof in VALIDATION.md",
       "input_digest": "sha256:5aef2de8b6e3bb212c0050b76a1283a0b48e1cbe179e7ab4261df25bcc558ed0"
+    },
+    {
+      "id": "nested-checkout-projection-12",
+      "summary": "Refresh nested checkout proof in .manifest.json",
+      "input_digest": "sha256:d6db5dc898b19e519c9a5051dd1b215e90845471ef44ad4bfa3cc80f0d91d76b"
     }
   ],
   "intents": {
