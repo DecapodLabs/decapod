@@ -1136,6 +1136,11 @@
       "id": "issue-2045-review-after-2097",
       "summary": "Review the Local correction witness against current master",
       "input_digest": "sha256:eb3b119ef835ffe408d825cac41f1c60a4a45e217896df367c301c48c44755dd"
+    },
+    {
+      "id": "2098-v01713-accepted-merge",
+      "summary": "Checkpoint the accepted v0.171.3 release reconciliation",
+      "input_digest": "sha256:e50b6fbcc6782084cd256f4a26485eea6e882126e4412f798dfb53041c943603"
     }
   ],
   "intents": {
