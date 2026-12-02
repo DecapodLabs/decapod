@@ -1165,6 +1165,11 @@
       "id": "nested-checkout-projection-12",
       "summary": "Refresh nested checkout proof in .manifest.json",
       "input_digest": "sha256:d6db5dc898b19e519c9a5051dd1b215e90845471ef44ad4bfa3cc80f0d91d76b"
+    },
+    {
+      "id": "nested-checkout-compose-accepted-provider-recovery",
+      "summary": "Integrate the accepted GitHub artifact recovery change while retaining nested checkout custody",
+      "input_digest": "sha256:feea09fe8ac76bd5d0cb338cdd0ca2ba5eb7ad99f2622481c35a4e09de37ad18"
     }
   ],
   "intents": {
