@@ -1110,6 +1110,11 @@
       "id": "nested-checkout-author-10",
       "summary": "Record the nested checkout regression",
       "input_digest": "sha256:adf8ea653d943f56d8726eef1885ab77163e4c4ce36f394b9c40effbef9c099f"
+    },
+    {
+      "id": "nested-checkout-author-11",
+      "summary": "Refresh the governed workspace image pin",
+      "input_digest": "sha256:9658cb4de4042fd6ac4cd8124d3789b8ce1322424e1b916c6c7f5aaf7ebe3786"
     }
   ],
   "intents": {
