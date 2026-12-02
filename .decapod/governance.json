@@ -1241,6 +1241,11 @@
       "id": "2074-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:bbc855d92e9ed3bd926e68d57a496715c4a11baa355979deacd9343ad5c3dc9e"
+    },
+    {
+      "id": "2112-accepted-release-01714",
+      "summary": "Integrate the accepted v0.171.4 metadata release into the existing MCP negotiation PR",
+      "input_digest": "sha256:7f44f22418958da498fa63d36d52144b347061c300cc4d761773b8927a133dd3"
     }
   ],
   "intents": {
