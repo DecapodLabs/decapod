@@ -1075,6 +1075,11 @@
       "id": "2108-preview-04",
       "summary": "Describe immutable merge preflight subjects",
       "input_digest": "sha256:a187bcf96b4f0b6c5eae68566956a3ed995f6e80b3ea8d1cfa721866afc3f897"
+    },
+    {
+      "id": "2108-preview-05",
+      "summary": "Document the conflict families and bounded path list",
+      "input_digest": "sha256:ba77d44690fa337dfcf4df8928a1b1098f676bdd7c8ede049bc82bde70caa784"
     }
   ],
   "intents": {
