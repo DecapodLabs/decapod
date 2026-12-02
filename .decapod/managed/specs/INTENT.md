@@ -1,3 +1,10 @@
+## Recover documentation drift after a scheduled PR denial
+
+Scheduled documentation checks should measure drift from the accepted revision
+even when an earlier sync branch has diverged. Report a clean result, an
+apply-ready patch needing governed recovery, or a same-repository PR covering
+the exact drift. Preserve the orphan branch and the ordinary PR review path.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
@@ -1623,7 +1630,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

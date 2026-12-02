@@ -1065,6 +1065,11 @@
       "id": "2073-docs-controller-02",
       "summary": "Verify the exact scheduled docs workflow digest and path",
       "input_digest": "sha256:4729c6e6115cb638d3c330d3c3f761f4c07dc392244c870ba286b087343de89b"
+    },
+    {
+      "id": "2073-docs-controller-03",
+      "summary": "Specify scheduled docs drift recovery outcomes",
+      "input_digest": "sha256:1d98c136644a37b703e5993d8b37c94d652927a4cf8655806c183d8160b5f5bf"
     }
   ],
   "intents": {
