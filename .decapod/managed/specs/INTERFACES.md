@@ -2937,6 +2937,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Wave 2 CLI, RPC & Assurance Interfaces (`#1886`, `#2010`, `#875`, `#1983`, `#1935`, `#1936`, `#1964`, `#1989`)
 
+- **MCP `initialize` negotiation (#2074).** The response echoes `2025-03-26` and `2024-11-05` when offered. Other offers return `2025-03-26`. The schema exports the same two implemented revisions.
+
 - **Read-only RPC `counterexample.evaluate` (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Evaluates candidate counterexample JSON in both Local and Cloud modes without session mutation, returning `{ evaluation, blockers, authorizes_publication: false, sarif? }`.
 - **Read-only CLI `decapod govern plan delivery-handoff` (`src/decapod/cli.rs`, `src/decapod/plan_governance.rs`)**: Emits `decapod.outcome-handoff.v1` with `OutcomeHandoffState`, `EvidenceApplicability`, `grants_new_authority: false`, and at most one `actionable_human_request` when human authority is required, usable by cold observers without a worktree.
 - **Grok Build trust-scoped audit (`src/decapod/core/agent_interop/registry.rs`)**: Adds `ensure_non_symlink_executable` and `evaluate_grok_trust_scoped_config_collision` (`GrokTrustScopedAuditReport`) preserving user and project `.grok/config.toml` while keeping advisory hooks separate from kernel authority.
@@ -2957,7 +2959,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `676a3d3efcd78699a8ae2f3d414518221c47054ec096e6cad8e52077ad1bd5c5`
+- Repository signal fingerprint: `fab79d1646bb5b2c59f4d4d2912c219ecc724828b5e0a26a8d70435a3538fab7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

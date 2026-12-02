@@ -805,7 +805,7 @@ fn mcp_stdio_roundtrip_and_guards() {
         .expect("spawn decapod mcp serve");
 
     let script = concat!(
-        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26"}}"#,
+        r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}"#,
         "\n",
         r#"{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}"#,
         "\n",
@@ -849,16 +849,29 @@ fn mcp_stdio_roundtrip_and_guards() {
         "read_only_session_denied"
     );
 
-    // 3. In-process Content-Length framing, duplicate JSON key rejection, unsupported protocol version,
+    // 3. In-process Content-Length framing, duplicate JSON key rejection, exact version negotiation,
     // and conflict-safe host config merge/remove.
     let mut cfg = mcp::McpServerConfig::bounded_for_root(".");
     cfg.max_frame_bytes = 2048;
     let mut srv = mcp::McpServer::new(cfg);
 
-    let bad_ver = srv
-        .handle_raw_frame(br#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"1999-01-01"}}"#)
+    let before_init = srv
+        .handle_raw_frame(br#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#)
         .unwrap();
-    assert_eq!(bad_ver.error.unwrap().code, -32602);
+    assert_eq!(before_init.error.unwrap().code, -32002);
+
+    for supported in ["2025-03-26", "2024-11-05"] {
+        let request = json!({
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": { "protocolVersion": supported }
+        });
+        let response = mcp::McpServer::new(mcp::McpServerConfig::bounded_for_root("."))
+            .handle_raw_frame(&serde_json::to_vec(&request).unwrap())
+            .unwrap();
+        assert_eq!(response.result.unwrap()["protocolVersion"], supported);
+    }
 
     let dup_key = srv
         .handle_raw_frame(br#"{"jsonrpc":"2.0","id":1,"id":2,"method":"ping"}"#)

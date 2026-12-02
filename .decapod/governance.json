@@ -1279,6 +1279,11 @@
       "id": "2104-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
       "input_digest": "sha256:487b8d81e13b497c0fe18fedbf41608d201b25a2271577e427efa63dcc21a242"
+    },
+    {
+      "id": "2104-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the GitHub resume guidance spec projections",
+      "input_digest": "sha256:b3423b8872b1dde06b4a6fba39cd0729826fc673a9929214afe381d7cfd6bbe3"
     }
   ],
   "intents": {
