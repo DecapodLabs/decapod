@@ -1220,6 +1220,11 @@
       "id": "2070-v01713-material-08",
       "summary": "Refresh the specification overview snapshot",
       "input_digest": "sha256:7efc5d06778516a32796bae89ee8a5c734737613ae7f09b3a4ff28a4e92d5889"
+    },
+    {
+      "id": "2070-v01713-material-09",
+      "summary": "Refresh the security contract snapshot",
+      "input_digest": "sha256:da396121e4874222ecfc0bb9a95718fe8cf887ab32111417ff2be7ca37195c96"
     }
   ],
   "intents": {
