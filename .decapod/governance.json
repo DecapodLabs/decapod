@@ -1328,6 +1328,11 @@
       "id": "2078-accepted-2120-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.171.7",
       "input_digest": "sha256:6d67dff0d21da6088e8372b86dea59dc6229ffa513d7d7ce55c49c24f94cfb18"
+    },
+    {
+      "id": "2078-accepted-2120-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:db6e99d78bbe9023ff90e75749b690c8bfd450e8058437e9b75b0ac16c9c1701"
     }
   ],
   "intents": {
