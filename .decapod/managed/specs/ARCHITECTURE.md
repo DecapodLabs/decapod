@@ -1328,6 +1328,11 @@ maintenance connections can nest; unrelated threads cannot inherit exclusive
 access, and shared-to-exclusive upgrades fail until handles close. No persistent
 lock filename is a stale lease to delete.
 
+For the transient SQLite rollback journal, `fs_permissions::check_storage`
+re-reads a zero-link regular-file observation before handing the datastore to
+Dactyl. A still-present replacement is checked for type, sharing, ownership,
+and link count. Only the rollback journal uses this bounded pathname recheck.
+
 Material task and agent-state mutations commit with required event evidence.
 Task revisions and conditional updates reject stale transitions. Canonical
 events use named streams with unique event identity and per-stream sequence.
@@ -2322,7 +2327,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `b40eb9ab8086e353eaa86ca7ac9ebcb53e1c8f31488591879adf6fba97c8e184`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

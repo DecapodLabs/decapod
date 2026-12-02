@@ -1070,6 +1070,11 @@
       "id": "2110-journal-restat-03",
       "summary": "Specify safe Local rollback journal disappearance",
       "input_digest": "sha256:176171b0d3d2e119c1dc40276e04edfd3dc5f176e98edfee3abc6a9042ba0eaf"
+    },
+    {
+      "id": "2110-journal-restat-04",
+      "summary": "Record the bounded rollback journal metadata recheck",
+      "input_digest": "sha256:bdb7449d91c681b5bb1015783812392199f9c5453e019f5c5d380c6248f0d5b7"
     }
   ],
   "intents": {
