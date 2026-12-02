@@ -1140,6 +1140,11 @@
       "id": "2096-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for Local verification session horizon",
       "input_digest": "sha256:b094375865d7ca581af487ed08e99fe6d92075278cb7ad36f453dceafa7e4a26"
+    },
+    {
+      "id": "2096-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:a6601a8fb38dc903014133d3dfcccc3a17ce763ababaee32e108cbb7ad070a67"
     }
   ],
   "intents": {
