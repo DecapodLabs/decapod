@@ -1151,6 +1151,11 @@
       "id": "2095-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into the Supabase consumer reference",
       "input_digest": "sha256:4b489ea6a6ad578b2cb7a113255ce1f398171322279c474b77c51b69853b2b94"
+    },
+    {
+      "id": "2095-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:7061f6d83af24e31749faeb6b270b95c44934c9ff3e77f46d71eabd188fb12aa"
     }
   ],
   "intents": {
@@ -1193,25 +1198,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The published guide remains a reference for the existing connector and session architecture.",
-          "reviewed_code_fingerprint": "a206da330488d24e58929797a2bbbfac72b11297dd6a01233811fae8f0bfd76f",
-          "spec_material_hash": "288df9b8613c54aa76ea50e25992e714d9938261a86c359d6a2537433448367d"
+          "reason": "The consumer guide follows the published release dependency boundary.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "spec_material_hash": "ad3c42d10b06003e2b5da881dce60e293d578d8b411a03047a86b2daaf4586d0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The guide links current manifest and lock-policy evidence without changing any CLI or managed connector contract.",
-          "reviewed_code_fingerprint": "a206da330488d24e58929797a2bbbfac72b11297dd6a01233811fae8f0bfd76f",
-          "spec_material_hash": "296258e47b4256610cd56bd552c50decb4fa6736d66e2e37dd4ae17e0df97fce"
+          "reason": "Verified the same guide, manifest pins and lock records against the new tree.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "spec_material_hash": "d05e9d607c6833b0360581f5eab77a74da35fb1821dfcb84acf90b099e7da00c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The current dependency checksum and Quinn version-floor checks remain required.",
-          "reviewed_code_fingerprint": "a206da330488d24e58929797a2bbbfac72b11297dd6a01233811fae8f0bfd76f",
-          "spec_material_hash": "24285f789a3c54c810daaec237dccd3af32b5123618d483fd1f4b7b7afe9a0df"
+          "reason": "The accepted Local knowledge witness has no effect on the documented connection configuration or dependency alignment.",
+          "reviewed_code_fingerprint": "586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3",
+          "spec_material_hash": "ff542feb607f55202933eec1399ac01c26aa55d9cdff20740db02e4070982506"
         }
       ],
       "state": "APPROVED",
@@ -1222,13 +1227,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796188792Z"
+      "updated_at": "1796190455Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:249781d07a3b4c5696aab68bf90dfc5e05dd45443fcc893fd1ee7ddcece52f2e",
+      "artifact_hash": "sha256:2a0078e0f086b860bb2aa3f513ab06c96da8aafc448772d9a28687e08debc423",
       "checks": [
         {
           "name": "pinned_registry_manifest_lock_and_fixture",
@@ -1267,10 +1272,17 @@
             "intent_id": "intent:change_01M8SM5B89NKKJK13WQJXAVRXD",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SM5BC19D25665QY021W7R0",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SM5B89NKKJK13WQJXAVRXD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SM5BC19D25665QY021W7R0": {
@@ -1312,6 +1324,20 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. The accepted integration preserves the verified guide and exact dependency bytes."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "docs/book/src/reference/supabase-validation.md"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1320,6 +1346,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. The accepted integration preserves the verified guide and exact dependency bytes.",
         "The refreshed guide links the exact accepted manifest and policy tests. The approved Dactyl package and Quinn records are unchanged from the previously tested workstream."
       ],
       "inspected_files": [
