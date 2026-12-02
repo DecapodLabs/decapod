@@ -1183,6 +1183,11 @@
       "proof_refs": [
         "src/decapod/core/snapshot_provider/github_artifacts.rs"
       ]
+    },
+    {
+      "id": "2076-v01713-accepted-merge",
+      "summary": "Reconcile artifact recovery with accepted v0.171.3 and preserve both spec histories",
+      "input_digest": "sha256:c77514f8a8f3ed0466cecb6b95ae7531dbffc12a12f69c1a2bd7f1a23e96dae1"
     }
   ],
   "intents": {
