@@ -1128,6 +1128,11 @@
       "id": "2102-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2102",
       "input_digest": "sha256:41f5ca8f5c59d084f2b1eb876614a250e20f4b6de0969fcbf5ea807ec2e5aed6"
+    },
+    {
+      "id": "2102-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:9224b5b283fe549fd96d958dd1a322113ae3bc467e7634d0842a1b16883cdf46"
     }
   ],
   "intents": {
@@ -1171,25 +1176,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The GitHub snapshot host owns the pre-dispatch check. The provider topology, accepted target and handoff boundary remain the same.",
-          "reviewed_code_fingerprint": "ae0b2c225384b7565af36222966fb2df58327fcc940b7d7bdecc0243206333ea",
-          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "fbe398384b31719852ea026d1807fea50fb49eeb7254fb7b76a7197885d2030d",
+          "spec_material_hash": "f15938331fdbc675caa1bf82cb0b51797c40341da4e5bd175e2003b28681ee81"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The validation report already carries typed blockers, and RELEASE_PROJECTION_DRIFT uses that existing interface. VALIDATION documents the condition and recovery.",
-          "reviewed_code_fingerprint": "ae0b2c225384b7565af36222966fb2df58327fcc940b7d7bdecc0243206333ea",
-          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "fbe398384b31719852ea026d1807fea50fb49eeb7254fb7b76a7197885d2030d",
+          "spec_material_hash": "d73662032f778a82bf4ddc43313958e6025c67f6034e2446c274f7a3a40061a5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The check reads three exact committed paths through local Git and runs before provider access. Existing custody, attestation and privacy gates remain in force.",
-          "reviewed_code_fingerprint": "ae0b2c225384b7565af36222966fb2df58327fcc940b7d7bdecc0243206333ea",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "fbe398384b31719852ea026d1807fea50fb49eeb7254fb7b76a7197885d2030d",
+          "spec_material_hash": "24eded021397f80b70be02b4b62e27e4fb05ea613732b05dea18c5263344ab38"
         }
       ],
       "state": "APPROVED",
@@ -1202,13 +1207,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796178651Z"
+      "updated_at": "1796193680Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:38a2dd7cd3ee86a40a537b17e2e5ab97f104a3cc0213eeffaf696ce1390ed51b",
+      "artifact_hash": "sha256:acadcc3f000bd33b56ba334a57dbdbee5b514b5bd00f18533b1e04e1aea7d427",
       "checks": [
         {
           "name": "hosted_release_projection_drift",
@@ -1254,10 +1259,17 @@
             "intent_id": "intent:change_01M8T8ZP4726XS936NJ3BFXEDS",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8T8ZP7H91XGBTW1V0BQ1QN7",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8T8ZP4726XS936NJ3BFXEDS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8T8ZP7H91XGBTW1V0BQ1QN7": {
@@ -1319,6 +1331,21 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed",
+                  "src/decapod/core/validation_runtime/snapshot.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1330,7 +1357,8 @@
       "destination": "pull request",
       "evidence": [
         "Focused Rust snapshot-host regression passed for metadata-only release, both stale release pins, and refreshed projections. The stale candidate caused zero remote reads and left Git status clean.",
-        "GitHub issue #2099 records the stale manifest and managed Dockerfile observed on the first v0.171.3 source handoffs."
+        "GitHub issue #2099 records the stale manifest and managed Dockerfile observed on the first v0.171.3 source handoffs.",
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
       ],
       "inspected_files": [
         "src/decapod/core/validation_runtime/snapshot.rs"
