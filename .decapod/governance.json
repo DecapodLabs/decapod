@@ -505,6 +505,11 @@
         "statement": "Both init entrypoints preserve omitted authored config choices; generated CI includes immutable range and full history",
         "status": "open"
       },
+      "claim:reviewed-github-shard-names": {
+        "falsifier": "A sole applicable core-1 row maps to Tests (core 1/1) or an unknown native name is accepted.",
+        "statement": "GitHub job name matching uses the complete reviewed source catalog including excluded matrix rows.",
+        "status": "open"
+      },
       "claim:reviewed-importer-01027": {
         "falsifier": "An observed green result or arbitrary version/digest tuple authorizes import; any required proof/profile/custody check is removed; or the selected controller artifact lacks verified accepted-executor and source provenance.",
         "proof_refs": [
@@ -1118,6 +1123,11 @@
       "proof_refs": [
         "test:github_handoff_distinguishes_release_cuts_from_stale_post_release_projections"
       ]
+    },
+    {
+      "id": "2102-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into PR #2102",
+      "input_digest": "sha256:41f5ca8f5c59d084f2b1eb876614a250e20f4b6de0969fcbf5ea807ec2e5aed6"
     }
   ],
   "intents": {
