@@ -1381,6 +1381,11 @@
       "id": "2077-v01713-material-01",
       "summary": "Review v0.171.3 proof sources for exact PR review diagnostics",
       "input_digest": "sha256:a7ddd1c4ec9e48bf0ea823041f2446bec45a3d09854a13642787da60d69df78e"
+    },
+    {
+      "id": "2077-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:ba9d161532ba49ee11983cb0ac0ef972b710730ffaecba8ad3d7249ba142c613"
     }
   ],
   "intents": {
