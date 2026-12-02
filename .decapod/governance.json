@@ -1233,6 +1233,11 @@
       "id": "2102-accepted-2105-merge",
       "summary": "Integrate current v0.171.7 and reconcile the spec projections",
       "input_digest": "sha256:a4b0df47cd909a595cb74fd02c453ed970bd47eb80bd9d8bf97d4ec8891e12bd"
+    },
+    {
+      "id": "2102-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:7ccd68456c0cbabec6939620a2fcb44f9501a2305eb9723a1843a3cd9681232f"
     }
   ],
   "intents": {
@@ -1279,22 +1284,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The architecture describes how local release projection checks protect the independently reviewed source handoff.",
-          "reviewed_code_fingerprint": "d8030e9f78595bd15e5e2746dbd164b28238879cf8fea00d01307a4d1fc2cbc4",
-          "spec_material_hash": "cc5690abdedbe287a4a087ec6fd8eca15475e038fe3cdc815715f4c767578880"
+          "reviewed_code_fingerprint": "643ea0918a292a65fcf77a8afe735210f3354d6e365a8cc56ab5f2bc58ba1ac9",
+          "spec_material_hash": "e2c95031224406671a5d6c16c6a5c08e39cb803dd7fbe3b560b25b71c074e801"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The interface documents the exact paths and remediation returned when ordinary source evidence would use stale release projections.",
-          "reviewed_code_fingerprint": "d8030e9f78595bd15e5e2746dbd164b28238879cf8fea00d01307a4d1fc2cbc4",
-          "spec_material_hash": "6b6a80548f7b01a6046c2194aed78cc6d8375e80f9fa36760f89343fe1080c7e"
+          "reviewed_code_fingerprint": "643ea0918a292a65fcf77a8afe735210f3354d6e365a8cc56ab5f2bc58ba1ac9",
+          "spec_material_hash": "75fe45da14155262a87ee0358cbda6ae86c8b20cf982ba045b440e69cc67e2e5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The exact source and accepted executor remain bound to reviewed evidence. Local projection checks preserve the hosted gate and metadata-only exception.",
-          "reviewed_code_fingerprint": "d8030e9f78595bd15e5e2746dbd164b28238879cf8fea00d01307a4d1fc2cbc4",
-          "spec_material_hash": "f4dab4f144990a0f873799a5196f12f04c7d14b6de0d0d779974693964c8260e"
+          "reviewed_code_fingerprint": "643ea0918a292a65fcf77a8afe735210f3354d6e365a8cc56ab5f2bc58ba1ac9",
+          "spec_material_hash": "69ec04d0ef23fef7639ce7605c2a829b3d2f1f4acc2acf60661b51b23c1de25a"
         }
       ],
       "state": "APPROVED",
@@ -1307,7 +1312,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796226788Z"
+      "updated_at": "1796237976Z"
     },
     "trajectory": {
       "active_boundaries": [
