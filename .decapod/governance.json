@@ -1070,6 +1070,11 @@
       "id": "nested-checkout-author-2",
       "summary": "Prove nested invocation preserves task ownership",
       "input_digest": "sha256:e7c77500f136bb435f1b0af7a31d340626a8b7aa1ad8d557c4f014a77dfcb8a3"
+    },
+    {
+      "id": "nested-checkout-author-3",
+      "summary": "Describe nested checkout resolution",
+      "input_digest": "sha256:afa64000488e9b39c24bd34e3406933498d95e0254c25e8def2f2dbda2fb76e3"
     }
   ],
   "intents": {
