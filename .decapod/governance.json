@@ -1175,6 +1175,11 @@
       "id": "issue-2035-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:61a890c06b54bc3889dc0f8dfd44d40910ec55c9fb0dce8c6310e4075c73e671"
+    },
+    {
+      "id": "2070-v01713-accepted-merge",
+      "summary": "Reconcile managed worktree disk headroom with accepted v0.171.3",
+      "input_digest": "sha256:7dc2ac7b122b49ac41881bb62c1e9e96d8b5c4e973e34e5582d3b9fa66dca1f3"
     }
   ],
   "intents": {
