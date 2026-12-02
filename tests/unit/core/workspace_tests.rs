@@ -213,26 +213,70 @@ fn detects_no_base_branch_outside_git_without_failing() {
 }
 
 #[test]
-fn merge_preflight_detects_conflicts_against_configured_base() {
+fn merge_preflight_reports_reconciliation_paths() {
     let tmp = tempdir().expect("tempdir");
-    git(tmp.path(), &["init", "-q"]);
-    git(tmp.path(), &["config", "user.email", "test@test.com"]);
-    git(tmp.path(), &["config", "user.name", "Test"]);
-    std::fs::write(tmp.path().join("file.txt"), "base\n").expect("write base");
-    git(tmp.path(), &["add", "file.txt"]);
-    git(tmp.path(), &["commit", "-m", "initial"]);
-    git(tmp.path(), &["branch", "-M", "main"]);
-    git(tmp.path(), &["checkout", "-b", "feature"]);
-    std::fs::write(tmp.path().join("file.txt"), "feature\n").expect("write feature");
-    git(tmp.path(), &["commit", "-am", "feature"]);
-    git(tmp.path(), &["checkout", "main"]);
-    std::fs::write(tmp.path().join("file.txt"), "base-update\n").expect("write base update");
-    git(tmp.path(), &["commit", "-am", "base update"]);
-    git(tmp.path(), &["checkout", "feature"]);
+    let root = tmp.path();
+    let projection = ".decapod/managed/specs/INTENT.md";
+    let authored = ".decapod/managed/specs/INTERFACES.md";
+    std::fs::create_dir_all(root.join(".decapod/managed/specs")).expect("managed spec directory");
+    let write_version = |version: &str| {
+        let attestation = format!(
+            "<!-- decapod:codebase-attestation:start -->\n{version}\n<!-- decapod:codebase-attestation:end -->\n"
+        );
+        let files = [
+            ("file.txt", version.to_owned()),
+            (".decapod/governance.json", version.to_owned()),
+            (".decapod/config.toml", version.to_owned()),
+            (".decapod/managed/.manifest.json", version.to_owned()),
+            (
+                projection,
+                format!("Same authored intent.\n\n{attestation}"),
+            ),
+            (
+                authored,
+                format!("Authored interface {version}.\n\n{attestation}"),
+            ),
+        ];
+        for (path, body) in files {
+            std::fs::write(root.join(path), body).expect("write fixture");
+        }
+    };
+    git(root, &["init", "-q"]);
+    git(root, &["config", "user.email", "test@test.com"]);
+    git(root, &["config", "user.name", "Test"]);
+    write_version("fork");
+    git(root, &["add", "."]);
+    git(root, &["commit", "-m", "initial"]);
+    git(root, &["branch", "-M", "main"]);
+    git(root, &["checkout", "-b", "feature"]);
+    write_version("candidate");
+    git(root, &["commit", "-am", "feature"]);
+    git(root, &["checkout", "main"]);
+    write_version("target");
+    git(root, &["commit", "-am", "base update"]);
+    git(root, &["checkout", "feature"]);
 
-    let error = check_merge_conflicts(tmp.path(), "main").expect_err("conflict expected");
-    assert!(error.to_string().contains("PR_MERGE_CONFLICT"));
-    assert!(error.to_string().contains("rebase or merge main"));
+    let error = check_merge_conflicts(root, "main")
+        .expect_err("conflict expected")
+        .to_string();
+    for expected in [
+        "PR_MERGE_CONFLICT",
+        "rebase or merge main",
+        "managed_spec_projection \".decapod/managed/specs/INTENT.md\"",
+        "authored_spec_review \".decapod/managed/specs/INTERFACES.md\"",
+        "managed_spec_manifest \".decapod/managed/.manifest.json\"",
+        "governance_lineage \".decapod/governance.json\"",
+        "reviewed_configuration \".decapod/config.toml\"",
+        "source_conflict \"file.txt\"",
+    ] {
+        assert!(error.contains(expected), "missing {expected}: {error}");
+    }
+    assert!(
+        git_output(root, &["status", "--porcelain"])
+            .unwrap()
+            .is_empty()
+    );
+    assert!(git_output(root, &["rev-parse", "--verify", "MERGE_HEAD"]).is_none());
 }
 
 #[test]
