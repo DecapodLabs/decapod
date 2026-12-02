@@ -2313,7 +2313,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (159): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+143 more)
+- Core modules (160): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+144 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2322,8 +2322,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Repository signal fingerprint: `c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2418,3 +2418,7 @@ uses the existing extraction rules.
 ## Atomic local task commitment
 
 `core/todo.rs` writes the task creation event and its federation commitment through the same datastore connection and transaction. It refreshes the derived federation files after the canonical commit. The versioned recovery in `core/migration.rs` uses the original successful task creation event to materialize a missing commitment on older stores.
+
+## Harness-independent action admission, effect reconciliation & assurance binding (#2031, #1964)
+
+`src/decapod/core/action_admission.rs` implements Decapod's harness-independent pre-action admission decision point (`admit_action`), post-action effect reconciliation (`reconcile_action_effect`), bounded host enforcement conformance matrix (`default_host_enforcement_matrix`), and four-question composite epoch audit (`evaluate_four_question_audit`) without introducing a daemon, generic tool runtime, or extra policy database. Pre-action authorization canonicalizes and confines agent-supplied `requested_cwd` and every `target_resource` strictly inside the independently established `BoundaryPolicy::trusted_workspace_root` (preventing `GHSA-w5fx-fh39-j5rw` / `CVE-2025-59532` path-root expansion), rejects agent-editable policy sources, shell/mutation tool aliases claimed as `read_only`, forbidden downgrade environment flags, secret-bearing metadata, delegation widening, and nonce replay. Post-action reconciliation keeps tool permission, agent completion claim, executed parameter digest, and independent host-observed effect strictly separate so TOCTOU argument/path drift, custody rotation, revocation, expiry, unexecuted claims, cooperative hooks, and bypassed paths can never promote to `governed_ready = true`.

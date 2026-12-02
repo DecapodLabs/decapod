@@ -569,6 +569,24 @@ rpc_catalog![
         description: "Evaluate a bounded executable counterexample artifact against exact candidate/base/policy bindings without self-authorizing completion (#2010)",
     },
     OpMeta {
+        op: "action.admit",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate a versioned harness-independent pre-action admission request against independently established boundary policy without inferring authority from tool names or model cwd (#2031)",
+    },
+    OpMeta {
+        op: "action.reconcile",
+        read_only: true,
+        session_required: false,
+        description: "Reconcile a pre-action admission decision against actual executed parameters and independent host-observed effects (#2031)",
+    },
+    OpMeta {
+        op: "action.matrix",
+        read_only: true,
+        session_required: false,
+        description: "Return the versioned host enforcement conformance matrix separating enforced, cooperative, unsupported, and not_run boundaries (#2031, #1964)",
+    },
+    OpMeta {
         op: "cloud.orgs",
         read_only: true,
         session_required: false,

@@ -378,6 +378,25 @@ pub struct CounterexampleEvaluateParams {
     pub include_sarif: bool,
 }
 
+/// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionAdmitParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    pub policy: crate::core::action_admission::BoundaryPolicy,
+    #[serde(default)]
+    pub nonce_ledger: crate::core::action_admission::NonceReplayLedger,
+}
+
+/// Parameters for post-action effect reconciliation (`action.reconcile`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionReconcileParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    pub policy: crate::core::action_admission::BoundaryPolicy,
+    pub observation: crate::core::action_admission::ActionEffectObservation,
+}
+
 fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
     crate::core::counterexample::PolicyEnforcementMode::Informational
 }
@@ -2341,6 +2360,9 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "policy.grant.explain"
                 | "recovery.plan"
                 | "counterexample.evaluate"
+                | "action.admit"
+                | "action.reconcile"
+                | "action.matrix"
                 | "cloud.orgs"
         )
 }
