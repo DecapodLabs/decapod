@@ -1200,6 +1200,11 @@
       "id": "2092-v01713-accepted-merge",
       "summary": "Reconcile typed advisory-context expiry with accepted v0.171.3",
       "input_digest": "sha256:445caf7d034a2a48bf6116cd1a6f4debb54a936615d0b5c192d9e5a47c37f972"
+    },
+    {
+      "id": "2092-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for typed advisory-context expiry",
+      "input_digest": "sha256:2b80d55b8a11cce1692c5521434b820f7b9bf34e8e52fa46edf1c1064de64c70"
     }
   ],
   "intents": {
@@ -1408,23 +1413,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Review the candidate architecture against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "784ac5f43c5b6c9975db810bf58a8eb7503b4047f91f4d0a2c8153f588e44e53",
-          "spec_material_hash": "9282111152d07a74905b8ec2f36d93d10e6539c5dc04a8b8d89680fdd20c0877"
+          "reason": "The existing Local advisory pipeline accounts for relevant decision boundaries.",
+          "reviewed_code_fingerprint": "f52584f58b30d902d13e2162c9fbb2a877ed2e312ab1421ea6d5ba2a8d9db9b8",
+          "spec_material_hash": "ca41260de1c33e8c8e2167093d2cde579ad1950fa3c2fcd89520f11fc833c693"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Review the candidate interfaces against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "784ac5f43c5b6c9975db810bf58a8eb7503b4047f91f4d0a2c8153f588e44e53",
-          "spec_material_hash": "0935636c4fb5c356275297fc813a27f0132c64aab0c2633ec18ed33e2a6259f2"
+          "reason": "The advisory response carries the earliest relevant expiry and preserves its existing authority label.",
+          "reviewed_code_fingerprint": "f52584f58b30d902d13e2162c9fbb2a877ed2e312ab1421ea6d5ba2a8d9db9b8",
+          "spec_material_hash": "865dacd79cc69948414d4a4943998e259ecef4d965417444e68a39e2dd414f32"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Review the candidate custody and publication authority against the accepted task branch scope.",
-          "reviewed_code_fingerprint": "784ac5f43c5b6c9975db810bf58a8eb7503b4047f91f4d0a2c8153f588e44e53",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "The Local advisory scope and existing authority boundary still apply to timed decisions.",
+          "reviewed_code_fingerprint": "f52584f58b30d902d13e2162c9fbb2a877ed2e312ab1421ea6d5ba2a8d9db9b8",
+          "spec_material_hash": "2a9c5380bf5b1cba324a9fddedc173dc0991fdfed03b02c4db72f51c3e576973"
         }
       ],
       "state": "APPROVED",
@@ -1435,13 +1440,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796158735Z"
+      "updated_at": "1796188694Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:335894a20f1c7edb21c0944fe9f458a1030cecbf60ad2d3931149ff880b01176",
+      "artifact_hash": "sha256:3babf6456cc40eb02cd864b786b3f1df29ffd762dfff2f7e44c5139414364e32",
       "checks": [
         {
           "name": "cargo_fmt",
@@ -1465,7 +1470,7 @@
         }
       ],
       "completion_claim": "Local advisory validity takes the next in-scope effective boundary or TTL. The test excludes an unrelated earlier boundary, checks UTC-offset parsing and preserves conflict and advisory authority. Historical decision selection outside this scoped deadline remains open.",
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1500,10 +1505,17 @@
             "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S6CHKREJY93QDK6Z302192": {
@@ -1562,6 +1574,21 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "PR #2092 records focused Local temporal controls and prior exact native proof. The authored source and tests are unchanged after this merge."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/",
+                  "src/decapod/plugins/knowledge.rs",
+                  "tests/unit/plugins/knowledge_tests.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1570,6 +1597,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "PR #2092 records focused Local temporal controls and prior exact native proof. The authored source and tests are unchanged after this merge.",
         "https://github.com/DecapodLabs/decapod/issues/2051",
         "tests/unit/plugins/knowledge_tests.rs"
       ],
