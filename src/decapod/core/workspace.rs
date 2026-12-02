@@ -1870,14 +1870,29 @@ pub fn check_merge_conflicts_for_branch(
             "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_BASE_REF_MISSING severity=transient auto_remediable=true audience=agent agent_action=\"fetch the configured base branch, then rerun publication\" user_note=\"The configured PR base is not available in local Git metadata.\"\nCannot preflight merge conflicts: base branch '{base_branch}' is missing locally. Fetch origin/{base_branch} and retry."
         ))
     })?;
+    let commit = |reference: &str| {
+        let commit_ref = format!("{reference}^{{commit}}");
+        let args = ["rev-parse", "--verify", "--end-of-options", &commit_ref];
+        git_output(repo_root, &args).ok_or_else(|| {
+            let detail = format!("cannot resolve {reference:?} to a commit");
+            DecapodError::ValidationError(format!(
+                "PR_MERGE_PREFLIGHT_SUBJECT_UNAVAILABLE: {detail}"
+            ))
+        })
+    };
+    let base = commit(&base_ref)?;
+    let head = commit(head_branch)?;
     let output = Command::new("git")
+        .arg("-C")
+        .arg(repo_root)
         .args([
-            "-C",
-            repo_root.to_str().unwrap_or("."),
             "merge-tree",
             "--write-tree",
-            &base_ref,
-            head_branch,
+            "--name-only",
+            "--no-messages",
+            "-z",
+            &base,
+            &head,
         ])
         .bounded_output(CONTROL_TIMEOUT)
         .map_err(DecapodError::IoError)?;
@@ -1885,20 +1900,87 @@ pub fn check_merge_conflicts_for_branch(
         return Ok(());
     }
 
-    let details = format!(
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let details = details
-        .lines()
-        .filter(|line| !line.trim().is_empty())
+    if output.status.code() != Some(1) {
+        let diagnostic = String::from_utf8_lossy(&output.stderr);
+        return Err(DecapodError::ValidationError(format!(
+            "PR_MERGE_PREFLIGHT_FAILED: Git could not compare head {head} against base {base}: {:?}",
+            diagnostic.lines().next().unwrap_or_default()
+        )));
+    }
+    let merge_base = git_output(repo_root, &["merge-base", "--all", &head, &base])
+        .filter(|bases| !bases.is_empty() && !bases.contains('\n'));
+    let mut paths = output
+        .stdout
+        .split(|byte| *byte == 0)
+        .skip(1)
+        .filter(|path| !path.is_empty())
+        .peekable();
+    let mut details = paths
+        .by_ref()
         .take(20)
-        .collect::<Vec<_>>()
-        .join("\\n");
+        .map(|path| {
+            let name = String::from_utf8_lossy(path);
+            let family =
+                merge_conflict_family(repo_root, merge_base.as_deref(), &base, &head, &name);
+            format!("{family} {name:?}")
+        })
+        .collect::<Vec<_>>();
+    if details.is_empty() {
+        details.push("manual_review Git reported a conflict without a path".into());
+    }
+    if paths.peek().is_some() {
+        details.push("manual_review additional conflict paths omitted".into());
+    }
+    let details = details.join("\\n");
     Err(DecapodError::ValidationError(format!(
-        "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_MERGE_CONFLICT severity=blocking auto_remediable=true audience=agent agent_action=\"rebase or merge {base_branch} into the feature branch, resolve conflicts, rerun validation, and retry publication\" user_note=\"The feature branch cannot be safely proposed against the configured base branch.\"\nMerge conflict preflight failed for '{head_branch}' against '{base_ref}'.\n{details}"
+        "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_MERGE_CONFLICT severity=blocking auto_remediable=true audience=agent agent_action=\"rebase or merge {base_branch} into the feature branch, resolve conflicts, rerun validation, and retry publication\" user_note=\"The feature branch cannot be safely proposed against the configured base branch.\"\nMerge conflict preflight failed for '{head_branch}' ({head}) against '{base_ref}' ({base}).\n{details}"
     )))
+}
+
+fn merge_conflict_family(
+    root: &Path,
+    merge_base: Option<&str>,
+    base: &str,
+    head: &str,
+    path: &str,
+) -> &'static str {
+    match path {
+        ".decapod/governance.json" => "governance_lineage",
+        project_specs::LOCAL_PROJECT_SPECS_MANIFEST => "managed_spec_manifest",
+        ".decapod/config.toml" => "reviewed_configuration",
+        path if project_specs::LOCAL_PROJECT_SPECS
+            .iter()
+            .any(|spec| spec.path == path) =>
+        {
+            let material = |oid: &str| {
+                // A symlink, deletion or mode change requires an authored decision.
+                let entry = git_output(root, &["ls-tree", oid, "--", path])?;
+                if !entry.starts_with("100644 blob ") {
+                    return None;
+                }
+                let output = Command::new("git")
+                    .arg("-C")
+                    .arg(root)
+                    .args(["show", &format!("{oid}:{path}")])
+                    .bounded_output(CONTROL_TIMEOUT)
+                    .ok()?;
+                let text = output.status.success().then_some(output.stdout)?;
+                String::from_utf8(text)
+                    .ok()
+                    .map(|text| project_specs::material_spec_body(&text))
+            };
+            if let Some(((before, target), candidate)) = merge_base
+                .and_then(material)
+                .zip(material(base))
+                .zip(material(head))
+                && (before == target || before == candidate || target == candidate)
+            {
+                return "managed_spec_projection";
+            }
+            "authored_spec_review"
+        }
+        _ => "source_conflict",
+    }
 }
 
 fn current_branch(repo_root: &Path) -> Result<String, DecapodError> {
