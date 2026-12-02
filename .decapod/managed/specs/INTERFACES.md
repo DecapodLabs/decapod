@@ -2888,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 ## Codebase Attestation
 
 - Repository signal fingerprint: `b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2948,7 +2948,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4`
+- Repository signal fingerprint: `b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -2983,3 +2983,10 @@ still participates in the existing task-binding checks.
 ## Local task creation recovery
 
 `decapod todo add` returns a local task receipt after the task, canonical task creation event, and generated commitment commit together. An uncertain command acknowledgement uses the original broker request identity. Older incomplete commitments are repaired by the supported versioned datastore activation path from their exact successful creation events.
+
+## Harness-independent action admission and effect reconciliation RPCs (#2031, #1964)
+
+`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, and `src/decapod/lib.rs` expose three read-only, schema-versioned governance RPC operations reusable across agent harnesses:
+- `action.admit` (`ActionAdmitParams`): evaluates `decapod.action-admission-request.v1` against an independently established `BoundaryPolicy`, ambient process environment downgrade-flag checks, and a `NonceReplayLedger`, returning `decapod.action-admission-decision.v1` (`verdict`, `cause`, `policy_version`, `effective_enforcement_mode`, `admitted_digest`, `expires_at_epoch`, `is_completion_proof = false`).
+- `action.reconcile` (`ActionReconcileParams`): reconciles `ActionAdmissionDecision`, `AgentCompletionClaim`, `ExecutedActionSnapshot`, and `HostObservedEffect` into a durable `decapod.action-effect-receipt.v1` (`reconciliation_status`, `governed_ready`, `receipt_digest`, `corrective_next_action`).
+- `action.matrix`: returns `decapod.host-enforcement-matrix.v1` separating `enforced`, `cooperative`, `unsupported`, and `not_run` across `oci_container_mediated_wrapper`, `host_cli_hook_adapter`, and `direct_unmediated_host_tool`.

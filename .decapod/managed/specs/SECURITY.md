@@ -1649,7 +1649,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 ## Codebase Attestation
 
 - Repository signal fingerprint: `b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1693,7 +1693,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `b7a0c598f45dc4fa2ad466f1882602d4c5f8142be3e721166f1860f453a433a4`
+- Repository signal fingerprint: `b59f14ec97b5971fa4d7ed43e0fa6d293358b0e98919e32db5fa40f8720940dd`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1725,3 +1725,10 @@ Scope checks require exactly one accepted merge source and no unresolved index e
 ## Authority for generated task commitments
 
 The local task transaction creates only the fixed commitment derived from the creation event. The standalone federation write retains its existing trust policy. Recovery accepts a bounded set of successful canonical task creation events and refers existing federation-event projection gaps to the federation rebuild path.
+
+## Action admission boundary and guarantee-to-enforcement discipline (#2031, #1964)
+
+Three security invariants bind published guarantees in `docs/security-assurance-matrix.md` to actual enforcement boundaries:
+1. **Authority cannot be self-generated**: `admit_action` derives workspace confinement exclusively from independently established `BoundaryPolicy::trusted_workspace_root`, rejecting external or symlink-escaping `requested_cwd` (`GHSA-w5fx-fh39-j5rw`), agent-editable policy configs, shell/interpreter aliases claimed as `read_only`, delegation widening, and overly broad or untrusted operator overrides.
+2. **Admission remains applicable at execution**: `reconcile_action_effect` verifies `admitted_digest == executed_digest`, active non-revoked custody generation, admission TTL expiry, and single-use nonces before admitting `governed_ready = true`.
+3. **Evidence reflects actual enforcement**: `HostEnforcementProfile::effective_mode` downgrades agent-modifiable hooks from `enforced` to `cooperative` and disabled/unverified hooks to `unsupported`. A valid downstream artifact from a bypassed or cooperative path never becomes governed readiness. `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects.

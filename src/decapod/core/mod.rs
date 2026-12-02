@@ -3,6 +3,7 @@
 //! This is the foundation of Decapod's runtime. All core subsystems
 //! and shared primitives live here.
 
+pub mod action_admission;
 pub mod agent_eval;
 pub mod agent_interop;
 pub mod analyze;
