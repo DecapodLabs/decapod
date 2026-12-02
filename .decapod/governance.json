@@ -1126,6 +1126,11 @@
       "id": "2113-accepted-2094-merge",
       "summary": "Integrate signed Actions admission documentation into the fixture repair",
       "input_digest": "sha256:d9e9007b9ebf60eefdfadafd2316c3ea5e9682d0889b62d2b827b39f1dec7965"
+    },
+    {
+      "id": "2113-accepted-2094-material-01",
+      "summary": "Refresh fixture proof manifest for the accepted Actions documentation",
+      "input_digest": "sha256:0e821b52292bd1df161f299a012662e3fd9a4ef251eb34e2d595b5b09ac96c17"
     }
   ],
   "intents": {
@@ -1171,23 +1176,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The only implementation file change is compiled into tests and uses an existing child-writer fixture pattern.",
+          "reason": "This test-only change ensures fixture executables are closed before execution and preserves the production GitHub quota transport architecture.",
           "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
-          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+          "spec_material_hash": "2cd19f5310eb4744f825b2532a5936f7bcba92b3dae6379986c465f34e5df5f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture construction changes and every existing transport assertion remains the same.",
+          "reason": "The child-process fixture writer preserves the HTTP conditional response and quota observations asserted by both tests.",
           "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
-          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+          "spec_material_hash": "c3a2a2d4aa41728e982d7010eb6d8a9a22f7b096189eb08ca23d1a04c8ea3e66"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The test process invokes an existing shell-writing fixture pattern using literal test inputs. Production transport and admission code are unchanged.",
+          "reason": "The isolated test fixture writer changes no production credentials, permissions or network boundaries.",
           "reviewed_code_fingerprint": "68384c358c1543bded7f5fa4953ec0b46708dc803d65c14924cd10a800b32ec3",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "spec_material_hash": "0a01317b03d46c4bc82488a5f70096e8e7cec61e92be05f33622316746f4aa7d"
         }
       ],
       "state": "APPROVED",
@@ -1200,16 +1205,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796207457Z"
+      "updated_at": "1796212972Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0bba831ba8cfb0bf079dbdb7f43376876d6dc67620ee27a320c33aad5fbcc00a",
+      "artifact_hash": "sha256:e2953fc52ed35a642bf664f5e756acfd156d0a9ed36c6d1badf125ddde6cad76",
       "checks": [
         {
           "name": "github_quota_fixtures_local",
+          "status": "passed"
+        },
+        {
+          "name": "previous_linux_consumer_suite",
           "status": "passed"
         },
         {
@@ -1256,10 +1265,17 @@
             "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8V3BYYMP76P1ZDVQ143ZNM1": {
@@ -1317,6 +1333,22 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "The original fixture branch passed all five GitHub Actions workflows, including the Linux consumer job that previously failed with ETXTBSY. Integrated signed master after PR #2094 and preserved the source fixture byte-for-byte. The current validation handoff includes the published v0.171.4 tag."
+                ],
+                "proof_refs": [
+                  "previous_linux_consumer_suite"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/snapshot_provider/github_quota.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1329,7 +1361,8 @@
       "evidence": [
         "GitHub run 46821116811 job 143269720284 reported Linux ETXTBSY before the synthetic curl could start. Both executable writers now use the existing #1838 isolated child-writing pattern. All nine original quota tests passed on the local Mac. The required exact Linux Actions run remains pending.",
         "Regenerated v0.171.4 release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile after nine original GitHub quota tests passed on macOS. The fixture source remained byte-identical to the tested source. Hosted Linux proof is pending.",
-        "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending."
+        "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending.",
+        "The original fixture branch passed all five GitHub Actions workflows, including the Linux consumer job that previously failed with ETXTBSY. Integrated signed master after PR #2094 and preserved the source fixture byte-for-byte. The current validation handoff includes the published v0.171.4 tag."
       ],
       "inspected_files": [
         "tests/unit/plugins/container_tests.rs"
