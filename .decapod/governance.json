@@ -1235,6 +1235,11 @@
       "id": "2072-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into the worktree inventory branch",
       "input_digest": "sha256:02006fa42a2f495c2a1f755934418fb73fdffd282037a4309a7cb219e12ba5d5"
+    },
+    {
+      "id": "2072-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:9f89cf318dad142cc53a0a388cc848243a28008f9ac627c20bc6a1281b399154"
     }
   ],
   "intents": {
@@ -1441,23 +1446,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing prune ownership and cleanup checks use an indexed view of registered worktrees and active task references.",
-          "reviewed_code_fingerprint": "5e4ddf2a6ef53668f31be9a2714a88da8ff0406b7a703acce6525e1c6773f242",
-          "spec_material_hash": "89a83538b5e577ecbb73fbb174e3a2120d5713be345865dc16800640ad5f8857"
+          "reason": "The prune inventory and lookup changes still preserve registered worktree and active task reference identity.",
+          "reviewed_code_fingerprint": "c3029d01971be893fc51552b61adb416aa2fc9861fa398142c9538cb6ae7847b",
+          "spec_material_hash": "0b2402e509232bb30aa11160bc2a230ecc7f75b2d454bfa1dc78e3498551dd85"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing prune result covers the process checkout, unpublished registered worktrees and unknown directories.",
-          "reviewed_code_fingerprint": "5e4ddf2a6ef53668f31be9a2714a88da8ff0406b7a703acce6525e1c6773f242",
-          "spec_material_hash": "a30eace2dc657b71c3188c64b9ef56335bfddf934523c167cd629cb653f2221d"
+          "reason": "The same published prune results remain covered by the previously passed exact workspace and task topic tests.",
+          "reviewed_code_fingerprint": "c3029d01971be893fc51552b61adb416aa2fc9861fa398142c9538cb6ae7847b",
+          "spec_material_hash": "9b9b44b3695ebd46e504ac01a2a8b7df59c60b8e4f02667d7c85d5273fbfc88b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Worktree ownership, cleanup and branch custody fences still govern the indexed scan.",
-          "reviewed_code_fingerprint": "5e4ddf2a6ef53668f31be9a2714a88da8ff0406b7a703acce6525e1c6773f242",
-          "spec_material_hash": "d1fe86203b0c91bf2ea4a09738e56e63275050fb3a72040f33f999616c62da00"
+          "reason": "The accepted Local knowledge regression does not change worktree custody or cleanup fences.",
+          "reviewed_code_fingerprint": "c3029d01971be893fc51552b61adb416aa2fc9861fa398142c9538cb6ae7847b",
+          "spec_material_hash": "625c890c26433f688dee1a0330f0e8c68bf00061b7d7debd13c6cc1050c6ad33"
         }
       ],
       "state": "APPROVED",
@@ -1468,14 +1473,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796188970Z"
+      "updated_at": "1796189395Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "No new cleanup authority, no custody or deletion changes, no Buildkite execution"
       ],
-      "artifact_hash": "sha256:7f7b20b4f16625160330ff49374a82335113f80461d2bb9f91320157fda3e98a",
+      "artifact_hash": "sha256:9d73ab47c96330950aca97a65143ee500c9e912cc32f5ebe674a13e4c72067f1",
       "checks": [
         {
           "name": "initial_inventory_compilation",
@@ -1542,10 +1547,17 @@
             "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M8RT6Y2W141PPEEN880A3QQ7",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RT6Y2W141PPEEN880A3QQ7": {
@@ -1641,6 +1653,20 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Source and unit test bytes for the tested prune inventory and typed topic changes were verified unchanged."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "core/workspace, unit fixture and living specs",
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1650,6 +1676,7 @@
       "destination": "pull request",
       "evidence": [
         "Cargo regression passed in a temporary Git repository with an active process checkout, an unpublished branch and an unregistered directory.",
+        "Integrated the accepted Local knowledge custody regression. Source and unit test bytes for the tested prune inventory and typed topic changes were verified unchanged.",
         "The first indexing edit inferred unsized Path in the parser. Parse the normalized key directly and rerun the focused test.",
         "The new integration re-ran prune inventory and managed-topic regression tests after incorporating the accepted task identifier parser."
       ],
