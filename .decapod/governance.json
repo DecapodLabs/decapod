@@ -1071,6 +1071,11 @@
       "id": "2033-mcp-schema-03",
       "summary": "Pass the MCP byte budget to the stdio server",
       "input_digest": "sha256:86bbeab7f0af4ace1d6a80c11f93ab32642e8371df87b138a38c59cd7e26f4da"
+    },
+    {
+      "id": "2033-mcp-schema-04",
+      "summary": "Verify MCP discovery limits and session scope over stdio",
+      "input_digest": "sha256:3632526ad2ec40f80703bbabbdaaa5052512fad3a6b8c52a14e6d3e8b321a347"
     }
   ],
   "intents": {
