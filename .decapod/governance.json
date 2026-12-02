@@ -1075,6 +1075,11 @@
       "id": "typed-resource-claim-author-3",
       "summary": "Document the Cloud claim contention diagnostic",
       "input_digest": "sha256:52466cbf35eda55433d0f31a9d761bfdaccd18038711c558d51b18e85226b87a"
+    },
+    {
+      "id": "typed-resource-claim-author-4",
+      "summary": "Preserve repository scope on contention",
+      "input_digest": "sha256:1666299e0d75a5506a9058d3d8a953e5ba182e96203a7ad081ea502ed32fd456"
     }
   ],
   "intents": {
