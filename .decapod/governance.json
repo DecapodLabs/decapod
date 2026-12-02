@@ -1150,6 +1150,11 @@
       "id": "issue-2083-scope-after-2097-spec-review",
       "summary": "Review Local linked-worktree session custody on accepted master",
       "input_digest": "sha256:9cb0364403d3430fdd290913ba3807c6ff9dc451c6a914fc292d65e39d669d56"
+    },
+    {
+      "id": "2083-v01713-accepted-merge",
+      "summary": "Checkpoint the accepted v0.171.3 release reconciliation",
+      "input_digest": "sha256:8adbdc6f4137f2c61ba0d88de1c8c0273f028c16a7c4b8733504815720ec6670"
     }
   ],
   "intents": {
