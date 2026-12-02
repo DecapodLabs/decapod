@@ -1111,6 +1111,11 @@
       "id": "2067-cloud-resource-11",
       "summary": "Document the Cloud resource refusal status and phase",
       "input_digest": "sha256:517bda52e5ba3093bb03ba22162de44a4567fdbee42bf9e0f3a6f006918fb8d6"
+    },
+    {
+      "id": "2067-cloud-resource-12",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:e379dfdcead78dbde47e84a2d6e41d6a13f3b336736a30b1b0c23cbf199fe3c5"
     }
   ],
   "intents": {
