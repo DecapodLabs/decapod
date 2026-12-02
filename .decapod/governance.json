@@ -1190,6 +1190,11 @@
       "id": "2087-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2087",
       "input_digest": "sha256:a85c39f994bbdf14a744efb924312c4f007dc69972dd670fea852c690ac8d332"
+    },
+    {
+      "id": "2087-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:e1649f2edd7cc48e3cc556c6ea78efe84d2657cb7fe0b51fae02ec51f8c0e149"
     }
   ],
   "intents": {
@@ -1231,25 +1236,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Local knowledge query path keeps its architecture and mandatory context channel.",
-          "reviewed_code_fingerprint": "9314971adfe5c593e8f769aef31c3d7fa643fce0aed43f67b641d7e45e8748a3",
-          "spec_material_hash": "0436c37917a89bcc41e9c47cecabe80dad5b2b2a37751c87808a3830daa5a68e"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "403137a29515d6ce3d0a0fbc8f9388af9c30c2519df04e371a9b956c302605a1",
+          "spec_material_hash": "434ce08baf33c207d13732cf6f5e24902e42e60ec85a1fa9e36ad654c9109ead"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Explicit queries without eligible terms select no advisory records and omitted queries retain their existing semantics.",
-          "reviewed_code_fingerprint": "9314971adfe5c593e8f769aef31c3d7fa643fce0aed43f67b641d7e45e8748a3",
-          "spec_material_hash": "c07b7d8d931a1a830bfd0fad85daa56336281ebafe74d20d1f96fdcea38f8a28"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "403137a29515d6ce3d0a0fbc8f9388af9c30c2519df04e371a9b956c302605a1",
+          "spec_material_hash": "c580524444906cf194b10418283447834381fed86c19ea12e74659b628c3dec3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The Local read and access scope remain unchanged. Selection within the scope behaves as documented.",
-          "reviewed_code_fingerprint": "9314971adfe5c593e8f769aef31c3d7fa643fce0aed43f67b641d7e45e8748a3",
-          "spec_material_hash": "9464920cbeb9af57948f9fa542972a04ef6b6714a0d866563d7c21bf96ce5fbc"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "403137a29515d6ce3d0a0fbc8f9388af9c30c2519df04e371a9b956c302605a1",
+          "spec_material_hash": "2c4e2bd4f587d83fe8e47371329f678d541906f27ee2c1e8e7839a5744b4808b"
         }
       ],
       "state": "APPROVED",
@@ -1260,13 +1265,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796187945Z"
+      "updated_at": "1796191940Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:eb301ad00a66cb5bb3571a73d7d44ee9fd619b5a6df60f5504b1623424cd3fca",
+      "artifact_hash": "sha256:da6643e2509763b82c48db9b10c5c2924e6e4ef956c2cbf0635df6a099f2d7bb",
       "checks": [
         {
           "name": "candidate-32-cases",
@@ -1313,10 +1318,17 @@
             "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SE24VG1XZWJAGPT10T78KB",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SE24VG1XZWJAGPT10T78KB": {
@@ -1356,6 +1368,19 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "context-retrieval-baseline"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1365,7 +1390,8 @@
       "destination": "pull request",
       "evidence": [
         "All 14 knowledge tests passed. The same 32 predeclared Local RPC cases improved from 19 to 22 exact sets. Only the three explicit no-term queries changed, and all mandate IDs were identical.",
-        "All 14 prior knowledge unit tests and the 32-case differential evaluation were recorded on PR #2087. Authored behavior and regression bytes are unchanged and fresh hosted proof is required."
+        "All 14 prior knowledge unit tests and the 32-case differential evaluation were recorded on PR #2087. Authored behavior and regression bytes are unchanged and fresh hosted proof is required.",
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
