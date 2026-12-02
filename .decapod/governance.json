@@ -1070,6 +1070,11 @@
       "id": "issue-2118-material-03",
       "summary": "Refresh Dockerfile.decapod for Local completion receipts",
       "input_digest": "sha256:f973dc1242e0663b29617974daa2bd2e8e8c7d313408a20cddbccaa9b6a362de"
+    },
+    {
+      "id": "issue-2118-material-04",
+      "summary": "Refresh ARCHITECTURE.md for Local completion receipts",
+      "input_digest": "sha256:ad0bd496d697e449d2ae913654a9a90550f40a20fa2dca16383575b98f4ed710"
     }
   ],
   "intents": {
