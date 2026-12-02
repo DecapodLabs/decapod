@@ -1096,6 +1096,11 @@
       "id": "2111-metadata-retry-08",
       "summary": "Refresh the SEMANTICS.md projection",
       "input_digest": "sha256:0a098e47bb762693dc669978365905c7ee21676c6051f6371661616e6295fe5e"
+    },
+    {
+      "id": "2111-metadata-retry-09",
+      "summary": "Refresh the VALIDATION.md projection",
+      "input_digest": "sha256:f868433481f28ecd0cc7f9398119b6b1e6f51ba144428ef6584e2a2b0badc978"
     }
   ],
   "intents": {
