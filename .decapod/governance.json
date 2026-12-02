@@ -1072,6 +1072,11 @@
       "id": "2099-material-05",
       "summary": "Refresh the architecture contract snapshot",
       "input_digest": "sha256:9986b80dd9d5ed0d92e5e9ddd89784881b8f00ae1605b4763065f4d59827639b"
+    },
+    {
+      "id": "2099-material-06",
+      "summary": "Refresh the intent contract snapshot",
+      "input_digest": "sha256:cc5fe1d940dd2dc130d4dee8cb1fd0edd3dc4bf5331e233a11964f19188214b1"
     }
   ],
   "intents": {
