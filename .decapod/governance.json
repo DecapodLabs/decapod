@@ -1101,6 +1101,11 @@
       "id": "2095-v01713-material-02",
       "summary": "Refresh the validation contract snapshot for v0.171.3",
       "input_digest": "sha256:90d8176dfcbbcccd50e40c3a01960b5d614ff5415543407cd454e5f2fff26c52"
+    },
+    {
+      "id": "2095-v01713-material-03",
+      "summary": "Refresh the managed Dockerfile for v0.171.3",
+      "input_digest": "sha256:adef301f01f78b5516f8bf917d55c87a02938fb4764a67fbe9a62a4c1fad8998"
     }
   ],
   "intents": {
