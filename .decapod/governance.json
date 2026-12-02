@@ -1061,6 +1061,11 @@
       "id": "2059-v01713-material-02",
       "summary": "Exercise reviewed release merges and reject source drift",
       "input_digest": "sha256:a3be43ad7aebffc97389ae99f3a32b45849ac4aa9c7299c1ca01d328b7696d38"
+    },
+    {
+      "id": "2059-v01713-material-03",
+      "summary": "Document proof admission after accepted metadata releases",
+      "input_digest": "sha256:2a5c1c4911550bfa6234bcc8167001ec24f9b39e7c5566ab9fae16c3869dc753"
     }
   ],
   "intents": {
