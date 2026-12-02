@@ -1070,6 +1070,11 @@
       "id": "2073-docs-activation-03",
       "summary": "Exercise scheduled docs recovery and exact PR matching",
       "input_digest": "sha256:d2dec9a0d03759adfc6aec4e3528d9235d906a50bdff5492e35d58193fdd6885"
+    },
+    {
+      "id": "2073-docs-activation-04",
+      "summary": "Bind the exact reviewed scheduled docs sources",
+      "input_digest": "sha256:cd6ffeceb2d39aaf83873f81b0e604d0db6ad4eddcec8efdb680e8df7e090c84"
     }
   ],
   "intents": {
