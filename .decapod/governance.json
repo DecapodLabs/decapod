@@ -1267,6 +1267,11 @@
       "id": "2068-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2068",
       "input_digest": "sha256:8dc6092590367329dda137db877cce3e9e7cffb97d277edc5b95bf628470aa0f"
+    },
+    {
+      "id": "2068-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:85eb82fc7ac508dd2864c77929b1e4261706a3510ea974f00a2b90b8f5639023"
     }
   ],
   "intents": {
@@ -1477,25 +1482,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted task-lineage changes coexist with exact per-file checkpoint verification.",
-          "reviewed_code_fingerprint": "6d0c8bf0aec86488da63bd70dcecf4ac497cba67f9001ab45e38dc0744612778",
-          "spec_material_hash": "986234ad660f1fce9818338fa9da4a55099a4fbed12312af542e8eb96b0f5e29"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "46a23cc8ec606de099a41e711aee5e7a4f82f45a04f26a76959ecf52f8e17baf",
+          "spec_material_hash": "51d12461df559d99e2242184c032b1e50d95cfdce6b06e66ea745ecd6e58cadf"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing candidate CLI and generated command contract document the trailer path.",
-          "reviewed_code_fingerprint": "6d0c8bf0aec86488da63bd70dcecf4ac497cba67f9001ab45e38dc0744612778",
-          "spec_material_hash": "64bcfd7637c6a7a267e58e41d0544c66998bc6921e4b50966da3df4a4c8ad0e0"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "46a23cc8ec606de099a41e711aee5e7a4f82f45a04f26a76959ecf52f8e17baf",
+          "spec_material_hash": "047514c4096fda5dc065456b016d61eeb54627bb5ec7b9340cebb9c6741c5c00"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Exact commit binding, existing checkpoints and independent verification remain in force.",
-          "reviewed_code_fingerprint": "6d0c8bf0aec86488da63bd70dcecf4ac497cba67f9001ab45e38dc0744612778",
-          "spec_material_hash": "8b43d5a7becfb610f21f3e32f0a927397788d8b73d4ecd9a4aeb4b87db754a98"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "46a23cc8ec606de099a41e711aee5e7a4f82f45a04f26a76959ecf52f8e17baf",
+          "spec_material_hash": "63703b367b64717bd1a03ea72f75041a31397d869b8c1d3f3ce40e62cb85aaa9"
         }
       ],
       "state": "APPROVED",
@@ -1506,13 +1511,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796173526Z"
+      "updated_at": "1796192686Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2d51ccc8187759319c3feec30e835d913d122f4f30772ee475859a9c0e25d156",
+      "artifact_hash": "sha256:ff9c9a5b388940642ac15a81c9d7447aa50f92771fc0a8800c139c1603b7ff60",
       "checks": [
         {
           "name": "github-macos-attempt-1",
@@ -1531,7 +1536,7 @@
           "status": "failed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1566,10 +1571,17 @@
             "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RRD39FEG2X7VHKPNCC51MP",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RRD39FEG2X7VHKPNCC51MP": {
@@ -1643,6 +1655,26 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "docs/agent/command-contracts.md",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/governance_document.rs",
+                  "src/decapod/core/governance_document/checkpoint_history.rs",
+                  "src/decapod/lib.rs",
+                  "tests/unit/core/governance_document_tests.rs",
+                  "tests/validate_termination.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1654,6 +1686,7 @@
       "destination": "pull request",
       "evidence": [
         "GitHub run 46708035417 canceled the required macOS job after 16m57s without assigning a runner or executing steps. Independent validation returned SNAPSHOT_NOT_READY. Issues #2069 and #2071 retain the failures. A new checkpoint creates a fresh exact candidate with first-attempt custody.",
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "https://github.com/DecapodLabs/decapod/actions/runs/46645604534/job/142635898289",
         "https://github.com/DecapodLabs/decapod/issues/2057"
       ],
