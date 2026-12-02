@@ -1105,6 +1105,11 @@
       "id": "2073-docs-controller-10",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:99dc0fbfb5cada18e4ef607236582eefe3ccfb58a33ed2c03b1e1faff477adce"
+    },
+    {
+      "id": "2073-docs-controller-11",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:2a054402e1842270affef86275290a1f2285bd17bdf10fc4a90d40040bf75f83"
     }
   ],
   "intents": {
