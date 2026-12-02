@@ -5023,6 +5023,9 @@ fn is_cloud_file_only_command(
                     | "policy.grant.explain"
                     | "recovery.plan"
                     | "counterexample.evaluate"
+                    | "action.admit"
+                    | "action.reconcile"
+                    | "action.matrix"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5304,6 +5307,9 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "policy.grant.explain"
             | "recovery.plan"
             | "counterexample.evaluate"
+            | "action.admit"
+            | "action.reconcile"
+            | "action.matrix"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5406,6 +5412,9 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "policy.grant.explain"
             | "recovery.plan"
             | "counterexample.evaluate"
+            | "action.admit"
+            | "action.reconcile"
+            | "action.matrix"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -10468,6 +10477,9 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "policy.grant.explain"
             | "recovery.plan"
             | "counterexample.evaluate"
+            | "action.admit"
+            | "action.reconcile"
+            | "action.matrix"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -16737,6 +16749,90 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_action_admit(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let mut params: crate::core::rpc::ActionAdmitParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid action.admit params: {e}"))
+            })?;
+        let ambient_env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
+        let decision = crate::core::action_admission::admit_action(
+            &params.request,
+            &params.policy,
+            &mut params.nonce_ledger,
+            &ambient_env,
+        );
+        let payload = serde_json::json!({
+            "decision": decision,
+            "nonce_ledger": params.nonce_ledger,
+            "is_completion_proof": false,
+        });
+        let next_ops = if payload["decision"]["verdict"] == serde_json::json!("allow") {
+            vec![AllowedOp {
+                op: "action.reconcile".to_string(),
+                reason: "Reconcile actual executed parameters and independent host-observed effect against the admitted digest".to_string(),
+                required_params: vec!["request".to_string(), "policy".to_string(), "observation".to_string()],
+            }]
+        } else {
+            vec![]
+        };
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            next_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_action_reconcile(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ActionReconcileParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid action.reconcile params: {e}"
+                ))
+            })?;
+        let receipt = crate::core::action_admission::reconcile_action_effect(
+            &params.request,
+            &params.policy,
+            &params.observation,
+        );
+        let payload = serde_json::json!({
+            "receipt": receipt,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_action_matrix(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let matrix = crate::core::action_admission::default_host_enforcement_matrix();
+        let payload = serde_json::json!({
+            "matrix": matrix,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -18487,6 +18583,9 @@ fn dispatch_rpc_request_internal(
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
         "recovery.plan" => rpc_handlers::handle_recovery_plan(&rpc_ctx),
         "counterexample.evaluate" => rpc_handlers::handle_counterexample_evaluate(&rpc_ctx),
+        "action.admit" => rpc_handlers::handle_action_admit(&rpc_ctx),
+        "action.reconcile" => rpc_handlers::handle_action_reconcile(&rpc_ctx),
+        "action.matrix" => rpc_handlers::handle_action_matrix(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(

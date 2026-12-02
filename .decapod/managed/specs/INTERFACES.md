@@ -2893,8 +2893,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Repository signal fingerprint: `c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2989,3 +2989,10 @@ still participates in the existing task-binding checks.
 ## Local task creation recovery
 
 `decapod todo add` returns a local task receipt after the task, canonical task creation event, and generated commitment commit together. An uncertain command acknowledgement uses the original broker request identity. Older incomplete commitments are repaired by the supported versioned datastore activation path from their exact successful creation events.
+
+## Harness-independent action admission and effect reconciliation RPCs (#2031, #1964)
+
+`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, and `src/decapod/lib.rs` expose three read-only, schema-versioned governance RPC operations reusable across agent harnesses:
+- `action.admit` (`ActionAdmitParams`): evaluates `decapod.action-admission-request.v1` against an independently established `BoundaryPolicy`, ambient process environment downgrade-flag checks, and a `NonceReplayLedger`, returning `decapod.action-admission-decision.v1` (`verdict`, `cause`, `policy_version`, `effective_enforcement_mode`, `admitted_digest`, `expires_at_epoch`, `is_completion_proof = false`).
+- `action.reconcile` (`ActionReconcileParams`): reconciles `ActionAdmissionDecision`, `AgentCompletionClaim`, `ExecutedActionSnapshot`, and `HostObservedEffect` into a durable `decapod.action-effect-receipt.v1` (`reconciliation_status`, `governed_ready`, `receipt_digest`, `corrective_next_action`).
+- `action.matrix`: returns `decapod.host-enforcement-matrix.v1` separating `enforced`, `cooperative`, `unsupported`, and `not_run` across `oci_container_mediated_wrapper`, `host_cli_hook_adapter`, and `direct_unmediated_host_tool`.

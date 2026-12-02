@@ -1335,6 +1335,11 @@
       "id": "nested-custody-v1718-review",
       "summary": "Bind custody specification reviews to the release-aligned candidate",
       "input_digest": "sha256:5bc1fe9d81a6ad073cfbbfbf4c224873429c2150c0c6f4f8d5f521334fcab279"
+    },
+    {
+      "id": "nested-custody-compose-release-v1719",
+      "summary": "Integrate the accepted action admission and Decapod release source",
+      "input_digest": "sha256:26888327a96683037227db3f499cec7580339eddc78b7cbacb9042380d9a2fc8"
     }
   ],
   "intents": {

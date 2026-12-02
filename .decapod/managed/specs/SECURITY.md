@@ -1655,8 +1655,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2cea36c371b35dc4ab147d6efa0232939314c365cf57dd77a8ea759e69786437`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Repository signal fingerprint: `c0ca555e69f96c49f6c320360504ac20e282aca6eaa25c64b753a06a65a9ca55`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1732,3 +1732,10 @@ Scope checks require exactly one accepted merge source and no unresolved index e
 ## Authority for generated task commitments
 
 The local task transaction creates only the fixed commitment derived from the creation event. The standalone federation write retains its existing trust policy. Recovery accepts a bounded set of successful canonical task creation events and refers existing federation-event projection gaps to the federation rebuild path.
+
+## Action admission boundary and guarantee-to-enforcement discipline (#2031, #1964)
+
+Three security invariants bind published guarantees in `docs/security-assurance-matrix.md` to actual enforcement boundaries:
+1. **Authority cannot be self-generated**: `admit_action` derives workspace confinement exclusively from independently established `BoundaryPolicy::trusted_workspace_root`, rejecting external or symlink-escaping `requested_cwd` (`GHSA-w5fx-fh39-j5rw`), agent-editable policy configs, shell/interpreter aliases claimed as `read_only`, delegation widening, and overly broad or untrusted operator overrides.
+2. **Admission remains applicable at execution**: `reconcile_action_effect` verifies `admitted_digest == executed_digest`, active non-revoked custody generation, admission TTL expiry, and single-use nonces before admitting `governed_ready = true`.
+3. **Evidence reflects actual enforcement**: `HostEnforcementProfile::effective_mode` downgrades agent-modifiable hooks from `enforced` to `cooperative` and disabled/unverified hooks to `unsupported`. A valid downstream artifact from a bypassed or cooperative path never becomes governed readiness. `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects.

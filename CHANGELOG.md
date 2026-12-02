@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.171.9](https://github.com/DecapodLabs/decapod/compare/v0.171.8...v0.171.9) - 2026-12-02
+
+### Added
+
+- *(security)* add harness-independent action admission, effect reconciliation, and assurance boundary binding (#2031, #1964)
+
+### Other
+
+- *(merge)* integrate origin/master v0.171.8 and refresh release pins
+- *(governance)* record explicit spec reviews for #2031 and #1964
+
 ## [0.171.8](https://github.com/DecapodLabs/decapod/compare/v0.171.7...v0.171.8) - 2026-12-02
 
 ### Other
