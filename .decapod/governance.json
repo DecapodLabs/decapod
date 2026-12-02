@@ -1177,6 +1177,11 @@
       "id": "2114-controller-accepted-2107-review",
       "summary": "Re-review exact specs after accepting strict workbranch code",
       "input_digest": "sha256:714757c24874b2ca7dc61c8fed620688577e6646bee9a115b76c608f66389ce6"
+    },
+    {
+      "id": "2114-controller-accepted-2120-merge",
+      "summary": "Integrate the accepted v0.171.7 release metadata",
+      "input_digest": "sha256:3082b6e41cf0d999587f16880a1b7b49f5e182e9df77e2410975ed297a2ab74a"
     }
   ],
   "intents": {
