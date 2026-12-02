@@ -1070,6 +1070,11 @@
       "id": "2110-local-contention-03",
       "summary": "Report a retryable workspace custody blocker",
       "input_digest": "sha256:504d3fb9738d9c6f6a9b09590752c732a6a88ada57e8f5f346c23f4eef174f81"
+    },
+    {
+      "id": "2110-local-contention-04",
+      "summary": "Keep workspace status and checkpoint off SQLite startup writes",
+      "input_digest": "sha256:f9d6a44db676acdef04f19cc67ea518d7be19300305ea0bc641d3b23064344f0"
     }
   ],
   "intents": {
