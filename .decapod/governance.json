@@ -1180,6 +1180,11 @@
       "id": "nested-checkout-integrated-1",
       "summary": "Refresh nested checkout proof in ARCHITECTURE.md",
       "input_digest": "sha256:d5a3bd243cb9795c442f16eb4fee7086d661b40954964cab27b905a75f69c78f"
+    },
+    {
+      "id": "nested-checkout-integrated-2",
+      "summary": "Refresh nested checkout proof in INTENT.md",
+      "input_digest": "sha256:e245e1dbffbe7bbf36a965105b1be6e8d9b3361120577d17dda81153b950a7b4"
     }
   ],
   "intents": {
