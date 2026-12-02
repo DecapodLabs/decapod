@@ -1170,6 +1170,11 @@
       "id": "2072-v01713-accepted-merge",
       "summary": "Reconcile managed worktree prune indexing with accepted v0.171.3",
       "input_digest": "sha256:3945110642ef2bd2015ffccb3c8205b592e40abd77c4ed00a2699aba1e367cd0"
+    },
+    {
+      "id": "2072-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for managed worktree prune indexing",
+      "input_digest": "sha256:ce3a3135170b1485af1f5988fe5280dad49a609d159c6bef302bf32fd1dcf3ad"
     }
   ],
   "intents": {
@@ -1376,23 +1381,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed prune inventory with accepted #2066 updates. The index preserves ownership and deletion checks.",
-          "reviewed_code_fingerprint": "5a4a4673a37567c84a8cf532825674072347c90ee62398aa4a23d6d38af8a632",
-          "spec_material_hash": "dcbe334113fe2b45f6a64e58e352eb09da01eec6e031270510050808f181068b"
+          "reason": "The existing prune ownership and cleanup checks use an indexed view of registered worktrees and active task references.",
+          "reviewed_code_fingerprint": "5e4ddf2a6ef53668f31be9a2714a88da8ff0406b7a703acce6525e1c6773f242",
+          "spec_material_hash": "89a83538b5e577ecbb73fbb174e3a2120d5713be345865dc16800640ad5f8857"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed prune inventory with accepted #2066 updates. The index preserves ownership and deletion checks.",
-          "reviewed_code_fingerprint": "5a4a4673a37567c84a8cf532825674072347c90ee62398aa4a23d6d38af8a632",
-          "spec_material_hash": "257db5e469107f6ff6d848224bb93cc1d5cd656582c9432cdd3fdb8e2eb6e011"
+          "reason": "The existing prune result covers the process checkout, unpublished registered worktrees and unknown directories.",
+          "reviewed_code_fingerprint": "5e4ddf2a6ef53668f31be9a2714a88da8ff0406b7a703acce6525e1c6773f242",
+          "spec_material_hash": "a30eace2dc657b71c3188c64b9ef56335bfddf934523c167cd629cb653f2221d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed prune inventory with accepted #2066 updates. The index preserves ownership and deletion checks.",
-          "reviewed_code_fingerprint": "5a4a4673a37567c84a8cf532825674072347c90ee62398aa4a23d6d38af8a632",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "Worktree ownership, cleanup and branch custody fences still govern the indexed scan.",
+          "reviewed_code_fingerprint": "5e4ddf2a6ef53668f31be9a2714a88da8ff0406b7a703acce6525e1c6773f242",
+          "spec_material_hash": "d1fe86203b0c91bf2ea4a09738e56e63275050fb3a72040f33f999616c62da00"
         }
       ],
       "state": "APPROVED",
@@ -1403,14 +1408,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796131355Z"
+      "updated_at": "1796188970Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "No new cleanup authority, no custody or deletion changes, no Buildkite execution"
       ],
-      "artifact_hash": "sha256:73f2bec003e7ba5139943ff9517e2324db8cdb76ecebee53f7a7b124bdcb3608",
+      "artifact_hash": "sha256:7f7b20b4f16625160330ff49374a82335113f80461d2bb9f91320157fda3e98a",
       "checks": [
         {
           "name": "initial_inventory_compilation",
@@ -1470,10 +1475,17 @@
             "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01M8RT6Y2W141PPEEN880A3QQ7",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M8RT6XZCHEVWGNHE7RF8MWSY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8RT6Y2W141PPEEN880A3QQ7": {
@@ -1555,6 +1567,20 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "The new integration re-ran prune inventory and managed-topic regression tests after incorporating the accepted task identifier parser."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "core/workspace, unit fixture and living specs",
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -1564,7 +1590,8 @@
       "destination": "pull request",
       "evidence": [
         "Cargo regression passed in a temporary Git repository with an active process checkout, an unpublished branch and an unregistered directory.",
-        "The first indexing edit inferred unsized Path in the parser. Parse the normalized key directly and rerun the focused test."
+        "The first indexing edit inferred unsized Path in the parser. Parse the normalized key directly and rerun the focused test.",
+        "The new integration re-ran prune inventory and managed-topic regression tests after incorporating the accepted task identifier parser."
       ],
       "inspected_files": [
         "src/decapod/core/workspace.rs",
