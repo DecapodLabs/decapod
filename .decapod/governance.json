@@ -1310,6 +1310,11 @@
       "id": "nested-custody-release-target-7",
       "summary": "Refresh release-bound custody proof in VALIDATION.md",
       "input_digest": "sha256:4eb34bf968aacf5d89906fbc4c545f8c31a23429d04c7a0fbf9de72191b165b9"
+    },
+    {
+      "id": "nested-custody-release-target-8",
+      "summary": "Refresh release-bound custody proof in .manifest.json",
+      "input_digest": "sha256:c0fbb3c9dc9f631fb10c0b7a0b80ef51a10aef5563dec4f8915e8d184321d911"
     }
   ],
   "intents": {
