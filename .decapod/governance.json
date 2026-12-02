@@ -1265,6 +1265,11 @@
       "id": "nested-custody-worktree-fixture-8",
       "summary": "Refresh isolated worktree fixture proof in .manifest.json",
       "input_digest": "sha256:ae915b1fecb71e02f4e38d1ef2531fe03968c2d5e18ef9384784544c84088de5"
+    },
+    {
+      "id": "nested-custody-compose-next-release",
+      "summary": "Preserve nested checkout custody on the accepted v0.171.8 source",
+      "input_digest": "sha256:4afc8b3ce0cb6610dd6cf08008eeb1774382d7b538267e9f3cf866f2af718ddc"
     }
   ],
   "intents": {
