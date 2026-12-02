@@ -1301,6 +1301,11 @@
       "id": "2112-v01714-projection-10",
       "summary": "Refresh .manifest.json for v0.171.4",
       "input_digest": "sha256:4742d3c9e99f4e71956098d1ef54239db108fe226de415f1f1845e7285d92b76"
+    },
+    {
+      "id": "2112-accepted-2094-merge",
+      "summary": "Integrate the signed Actions admission documentation from PR #2094",
+      "input_digest": "sha256:f54821be72ddd5b2e528a35b8ec0d3a23e917a64407afb54583acc669025aec0"
     }
   ],
   "intents": {
