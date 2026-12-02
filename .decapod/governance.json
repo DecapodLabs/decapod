@@ -1081,6 +1081,11 @@
       "id": "issue-2128-material-05",
       "summary": "Locate outer workbranch readiness failures",
       "input_digest": "sha256:0d595472ed1c466b2130c856e558999688b25c76f707941b0c9809d9d0ce6e39"
+    },
+    {
+      "id": "issue-2128-material-06",
+      "summary": "Expose structured readiness gates in redacted recovery",
+      "input_digest": "sha256:cb754bbb1190793bce1cee366b43499dfb678f5ce15dc691887d1317ca1db181"
     }
   ],
   "intents": {
