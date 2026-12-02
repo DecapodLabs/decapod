@@ -1116,6 +1116,11 @@
       "id": "2094-live-master-rules-20261202",
       "summary": "Record verified December 2 GitHub Actions and signature policy",
       "input_digest": "sha256:272389468c94318261a419fcbbaa24380023e194a676748415c6116a2ba05d03"
+    },
+    {
+      "id": "2094-v01714-source-inventory",
+      "summary": "Review the accepted v0.171.4 source inventory for the documentation PR",
+      "input_digest": "sha256:ed6e5f8dfa469dc729f98cf53a36a9ed639139a0e6a3ea0c6b3efe73ddead93f"
     }
   ],
   "intents": {
