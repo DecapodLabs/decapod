@@ -1174,6 +1174,11 @@
       "id": "2091-v01713-accepted-merge",
       "summary": "Reconcile snapshot resume guidance with accepted v0.171.3",
       "input_digest": "sha256:9c098f3ecf48fa63fc1693cfdac27c9c72eddde85bfc1b6aab732972f7194baf"
+    },
+    {
+      "id": "2091-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for GitHub resume guidance",
+      "input_digest": "sha256:4039b7e5950170e70601f18b1515f95d5fbb6f1e3d9181257da122396902d494"
     }
   ],
   "intents": {
@@ -1202,7 +1207,7 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": 13,
+        "file_touch_budget": 15,
         "forbidden_paths": []
       },
       "deferred_questions": [],
@@ -1217,23 +1222,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing snapshot host and validation runtime own provider execution and report selection guidance.",
-          "reviewed_code_fingerprint": "9dcfba00d5d14ae5c16b89e4f644e905efe719aa83b5105902cf037e4ad857cd",
-          "spec_material_hash": "e5edfce7ca50f473cd6de13228216835838064ef7468059cebe4fa8c72b8a221"
+          "reason": "The existing snapshot host and validation runtime own provider execution and recovery guidance.",
+          "reviewed_code_fingerprint": "676a3d3efcd78699a8ae2f3d414518221c47054ec096e6cad8e52077ad1bd5c5",
+          "spec_material_hash": "ed78d6b3986bde4725d0b7d3afb32e2e0b9e0f0dd885b7a98e450f24575a2639"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the typed resume action, private handoff locator and provider artifact input.",
-          "reviewed_code_fingerprint": "9dcfba00d5d14ae5c16b89e4f644e905efe719aa83b5105902cf037e4ad857cd",
-          "spec_material_hash": "c813baed6608aeeb67c5f42b4f6d1d7df5985ff2ceff21244977b1545c40aa99"
+          "reason": "The published interface records the typed resume action, private handoff locator and optional provider artifact input.",
+          "reviewed_code_fingerprint": "676a3d3efcd78699a8ae2f3d414518221c47054ec096e6cad8e52077ad1bd5c5",
+          "spec_material_hash": "b172b3580d78f8f9dd260f0f6d715fe0301f6195901a5f48e621af9464c8bc7a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Resume rebuilds the exact source identity and authenticates required provider evidence through the existing trusted controller.",
-          "reviewed_code_fingerprint": "9dcfba00d5d14ae5c16b89e4f644e905efe719aa83b5105902cf037e4ad857cd",
-          "spec_material_hash": "29d3b000ec072a820148c26c38ab726d6636654af4a463e7ca1eb03d60fb8231"
+          "reason": "The existing independent controller still verifies exact source identity and authenticates each required artifact.",
+          "reviewed_code_fingerprint": "676a3d3efcd78699a8ae2f3d414518221c47054ec096e6cad8e52077ad1bd5c5",
+          "spec_material_hash": "63c003171b3f90a523b249543c330795803f93571f09019dafc9ede099d40512"
         }
       ],
       "state": "APPROVED",
@@ -1244,13 +1249,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796168268Z"
+      "updated_at": "1796181053Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e7d61bdaed50cae946aef85d998ba9108a4fedb05467bfc6d49723685134d2a",
+      "artifact_hash": "sha256:935ed9895547ba3b1b903dfc34c0d4cfda7e288ea79435045e2923bd5a599c01",
       "checks": [
         {
           "name": "github_snapshot_deadline_controls",
@@ -1278,10 +1283,17 @@
             "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SY7004JQ8H316ZPRPD267H",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SY7004JQ8H316ZPRPD267H": {
@@ -1303,6 +1315,19 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Three focused GitHub Actions tests passed on the unchanged authored code before the v0.171.3 reconciliation. The prior hosted run rejected immutable CI Git ancestry during accepted-target movement. Current exact GitHub validation is required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "exact-github-preflight-resume-guidance"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1311,6 +1336,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Three focused GitHub Actions tests passed on the unchanged authored code before the v0.171.3 reconciliation. The prior hosted run rejected immutable CI Git ancestry during accepted-target movement. Current exact GitHub validation is required.",
         "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ],
       "inspected_files": [],
