@@ -1315,6 +1315,11 @@
       "id": "2103-v01717-dockerfile",
       "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
       "input_digest": "sha256:28822e6269ec917cd2b339dedb19241c729914cafe37754d4ae00f88d6435fda"
+    },
+    {
+      "id": "2103-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the spec projections",
+      "input_digest": "sha256:96b310f1d5b31a981f9c74e4ccf252e68ce88238504a2f61ce2f7f91ce102e11"
     }
   ],
   "intents": {
