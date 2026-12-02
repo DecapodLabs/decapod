@@ -1101,6 +1101,11 @@
       "id": "875-grok-mcp-09",
       "summary": "Record Grok project trust and backup boundaries",
       "input_digest": "sha256:2ca9db2337a20203707fca4cec4d734faaf774c83d528967e028a178ce0d07ba"
+    },
+    {
+      "id": "875-grok-mcp-10",
+      "summary": "Refresh the OPERATIONS.md projection",
+      "input_digest": "sha256:baf05d1328bcd7f5f32c6b09a32f1347e8bb5a483dacf78eb8f7d4f9b0d7957d"
     }
   ],
   "intents": {
