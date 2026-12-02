@@ -2887,7 +2887,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91`
+- Repository signal fingerprint: `1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2948,7 +2948,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `64f887d1e1472a428aafbf4612c8a6334570728c1d3fb8cb98c533849dd4d957`
+- Repository signal fingerprint: `6682286e775ad3877a0a644f1658f84fe8bcf546bb7b38c9f577be3c9ac2a228`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

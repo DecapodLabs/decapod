@@ -1915,6 +1915,13 @@ own actual evidence; source tests do not establish them.
 
 ## Immutable CI and version-only release command proof (#1397)
 
+The strict workbranch regression exercises provider admission after two
+accepted Cargo version-only releases, including a first-parent release merge,
+and a subsequent source commit. It
+checks the exact raw candidate inventory and accepted executor at dispatch.
+Negative cases cover a candidate-only version bump, mixed accepted source
+changes, file mode drift, dependency changes, and new workflow bytes.
+
 `ci_event_context_policy` preserves its existing accepted-carrier tests, including
 regular committed configuration custody. Its original local run exposed the
 legacy carrier's unavailable `tomllib` on the host interpreter (52 passed, one
@@ -2927,7 +2934,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91`
+- Repository signal fingerprint: `1f35da59468ff514e58c8f8d6cf20322cf1692bd75987b97fdb9b8b306c97942`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
