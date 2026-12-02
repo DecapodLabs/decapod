@@ -1117,6 +1117,11 @@
       "id": "2080-replacement-review-12",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:bd2d9c20ec393baa73ba45fb751dcc0dc57dbf28e86c113aaf4613b8e0ba2984"
+    },
+    {
+      "id": "2080-replacement-review-13",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:22c3192b14983a8dd6b8e8f153f8f4e047cc68063381f7ff02c87c5b91e29237"
     }
   ],
   "intents": {
