@@ -1060,6 +1060,11 @@
       "id": "2079-controller-material-02",
       "summary": "Verify the mdBook digest preserves required checks and stays path-bound",
       "input_digest": "sha256:73845a268e160eaa875b889acc2388a23443d920b1c9a521d82fba09e98cda12"
+    },
+    {
+      "id": "2079-controller-material-03",
+      "summary": "Document the reviewed Deploy Docs installer transition",
+      "input_digest": "sha256:78824714dd2633ce55e8f1e62c7afab2ab27b0ee26fcb5bb929b0d320b1d38fd"
     }
   ],
   "intents": {

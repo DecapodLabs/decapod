@@ -2859,6 +2859,12 @@ Standalone validation passed on `59526e792` before the v0.158.0 cut at `1bdb1e6e
 - **Linux `ETXTBSY` fixture isolation & headless macOS Podman (`tests/unit/plugins/container_tests.rs`)**: Shared `write_executable_fixture` child-process writer covers all fake runtime shell fixtures in `container_tests.rs`; `verify_headless_podman_machine_args` and `verify_headless_vfkit_args` regressions reject `--log-level=debug`, `--gui`, and `virtio-gpu`/`virtio-input` display/input devices while verifying env scrubbing and headless diagnostics.
 - **README badge (`tests/unit/lib_init_prompt_tests.rs`)**: Unit test verifies `[init].readme_badge` default `true`, config roundtrip opt-out, `protected_paths` respect, and idempotent version upgrades.
 
+## Reviewed Deploy Docs installer transition (#2079)
+
+The independent controller admits the reviewed `.github/workflows/docs.yml` installer update at `sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2` alongside the currently accepted workflow. The new workflow downloads the pinned mdBook archive to a temporary file, verifies its SHA-256 digest, and extracts the executable before making it available to later steps. The controller ships first so it can validate the separate workflow activation.
+
+The readiness profile tests compare the required check keys, roles, and kinds for both Deploy Docs definitions. They also verify that supplying the installer digest as the CI workflow remains a controller contract error.
+
 ## Wave 7 Shard A Verification Matrix (#1079, #1122, #1047, #1134, #1388, #1626, #1672, #1879, #1890, #1573)
 
 - **Manifest migration & content-bumping refresh (`tests/unit/core/project_specs_tests.rs`, `tests/projection_consistency.rs`, `tests/init_validate_green_field.rs`)**: Verifies backward-compatible read fallback from `.decapod/managed/specs/.manifest.json`, migration to `.decapod/managed/.manifest.json` with legacy cleanup, deterministic `codebase-contract` updates on module additions, authored-prose preservation, and idempotence.
@@ -2923,7 +2929,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `841864c64092a27a8ff7cecd8395929c687c075b9b54ada5f94a44731090f1cf`
+- Repository signal fingerprint: `48878e268d664be58deb8b400cc73cd665ff310483efc0e6afc1c002335bd2a1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
