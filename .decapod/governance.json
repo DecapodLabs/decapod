@@ -1065,6 +1065,11 @@
       "id": "2110-local-contention-02",
       "summary": "Bound read-only checkout custody verification",
       "input_digest": "sha256:0e1222a371069a99dc576ecb039f9e9612696f3c81505f3b2d2e59559ce45282"
+    },
+    {
+      "id": "2110-local-contention-03",
+      "summary": "Report a retryable workspace custody blocker",
+      "input_digest": "sha256:504d3fb9738d9c6f6a9b09590752c732a6a88ada57e8f5f346c23f4eef174f81"
     }
   ],
   "intents": {
