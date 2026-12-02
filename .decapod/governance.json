@@ -1080,6 +1080,11 @@
       "id": "2110-local-contention-05",
       "summary": "Exercise Local checkpoints and status under a held SQLite writer",
       "input_digest": "sha256:24472aa23946e1400277f1c2b3ccf3e216009719adc9af0596304606f0293a4f"
+    },
+    {
+      "id": "2110-local-contention-06",
+      "summary": "Describe expected Local workspace contention recovery",
+      "input_digest": "sha256:c47f8563d41baf685e60f084d118bcc2ad735e0873cb8d711e1a223a06a17199"
     }
   ],
   "intents": {

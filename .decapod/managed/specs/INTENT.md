@@ -1,3 +1,11 @@
+## Local workspace operations during datastore contention
+
+Independent Local worktrees should remain inspectable and able to record
+checkpoints while another task reserves the SQLite writer. A lock that also
+blocks custody reads must stop admission with a retryable diagnostic. After an
+interruption, the caller can inspect the exact checkpoint ID and retry with the
+same staged changes, summary, and proof references.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
@@ -1623,7 +1631,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `81366ae7aff7d42a0fd432af4647cbdf30a20e407acf6658bf677268d4c3c946`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
