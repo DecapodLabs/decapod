@@ -1182,6 +1182,11 @@
       "id": "2114-controller-accepted-2120-merge",
       "summary": "Integrate the accepted v0.171.7 release metadata",
       "input_digest": "sha256:3082b6e41cf0d999587f16880a1b7b49f5e182e9df77e2410975ed297a2ab74a"
+    },
+    {
+      "id": "2114-controller-accepted-2120-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:20ea3b965d5085772c168c022c282f6e8613cd04e96c582d02ddf282d660e48e"
     }
   ],
   "intents": {
@@ -1227,22 +1232,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The independent controller uses the existing finite path and digest catalog to admit one exact reviewed release transition. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "08f95d6d515a54a612a3f1b890f3d84a770bfd59fe935008a9e1d928fd5030fc",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The independent controller uses the existing finite path and digest catalog to admit one exact reviewed release transition. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "74cace2b4b6ed8c8bd1b6c17847d694328b8d5a7b3745d93d5507a4fb2550595",
           "spec_material_hash": "c3ffd43ba3ea1ae181e83e88b6e444ba9d73bdae12030e8b0529f465eb29d124"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same validation entry point and catalog obligations apply to the reviewed release workflow. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "08f95d6d515a54a612a3f1b890f3d84a770bfd59fe935008a9e1d928fd5030fc",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The same validation entry point and catalog obligations apply to the reviewed release workflow. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "74cace2b4b6ed8c8bd1b6c17847d694328b8d5a7b3745d93d5507a4fb2550595",
           "spec_material_hash": "afbd2489a154599c53c00718b03ae970575fb56650d174422fc57ee64a987f5d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The exact reviewed digest is scoped to release.yml and required executor and ownership checks remain in force. Reviewed against the current source and inherited strict workbranch contract.",
-          "reviewed_code_fingerprint": "08f95d6d515a54a612a3f1b890f3d84a770bfd59fe935008a9e1d928fd5030fc",
+          "reason": "Reviewed the documented contract against the current v0.171.7 release baseline. The exact reviewed digest is scoped to release.yml and required executor and ownership checks remain in force. Reviewed against the current source and inherited strict workbranch contract.",
+          "reviewed_code_fingerprint": "74cace2b4b6ed8c8bd1b6c17847d694328b8d5a7b3745d93d5507a4fb2550595",
           "spec_material_hash": "7bd1fc6b0c33f46f5d3ad89f57a0e59a522f764f192c5d3c8867277cc06f59bd"
         }
       ],
@@ -1254,7 +1259,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796222434Z"
+      "updated_at": "1796225061Z"
     },
     "trajectory": {
       "active_boundaries": [
