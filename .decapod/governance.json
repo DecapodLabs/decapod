@@ -1436,6 +1436,11 @@
       "id": "2077-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2077",
       "input_digest": "sha256:2e8895a97f039197c8eabca10feb2b6bf16d21dcc43cfa7fe32d80f9434936f4"
+    },
+    {
+      "id": "2077-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:8eff38d724824aa279207424a5c24115402968a6315a68abe395e0476c776c45"
     }
   ],
   "intents": {
@@ -1542,23 +1547,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The workspace diagnostic uses the existing GitHub readback boundary and binds it to the current candidate and target.",
-          "reviewed_code_fingerprint": "9c9380f67046904a037aefdeb8068101a05e6cf2e943e7d9787a027fb1282d12",
-          "spec_material_hash": "918f0c9bd94c7385b3e8dc353d0c36f2a0a2a51e249516527092495f0b7dce0b"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "b1143b5e517c00f78752926b68deb41b9921b1c13151194b3e6cb6a171caf143",
+          "spec_material_hash": "a7bc11c0d4611878e356a816670281eaa2f60cc36be6560a41a4359d235f4f79"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The diagnostic reports the independent review dependency after existing exact GitHub checks.",
-          "reviewed_code_fingerprint": "9c9380f67046904a037aefdeb8068101a05e6cf2e943e7d9787a027fb1282d12",
-          "spec_material_hash": "d30609cb05551d0042d67501ebf2a140e1aedf7aaedda1c583c9d739d51f79d0"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "b1143b5e517c00f78752926b68deb41b9921b1c13151194b3e6cb6a171caf143",
+          "spec_material_hash": "d7e94b5f8508f09266a7131eb15ab70f4622ab86192945c32fb79c420ecd0fc5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Matching the repository, PR, source, target and state remains necessary for the advisory observation.",
-          "reviewed_code_fingerprint": "9c9380f67046904a037aefdeb8068101a05e6cf2e943e7d9787a027fb1282d12",
-          "spec_material_hash": "86dde072e81d13bdc21ea1829e3d19658bface339a30ed1bac775cb4410c6601"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "b1143b5e517c00f78752926b68deb41b9921b1c13151194b3e6cb6a171caf143",
+          "spec_material_hash": "817c7664699ee8a829fd44b07fe578eeaee4257d924cc34fc027ac8e9cf9e665"
         }
       ],
       "state": "APPROVED",
@@ -1569,14 +1574,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796187839Z"
+      "updated_at": "1796191376Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Read only, existing approval, direct Git policy, task and proof authorities unchanged"
       ],
-      "artifact_hash": "sha256:715c93691e382f60618553861dd3ca08c89152bbc1f484d4ee06e4525568f4b7",
+      "artifact_hash": "sha256:42e86e3dd30d9c6c01d3e5157103655a2d7b4d1d0deb3bd694348c7d8fa84820",
       "checks": [
         {
           "name": "clippy-preflight-first-attempt",
@@ -1667,10 +1672,17 @@
             "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S1KH6QZMEHEQVQ66X1F02K": {
@@ -1776,6 +1788,20 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "One exact GitHub PR review observation on existing workspace diagnostics",
+                  "root"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1784,6 +1810,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "Live #2082 on current master reports the observed active update restriction independently of pending checks. Mismatched #2062 and offline probes expose unavailable observations. The exact ref update rule is 12701816.",
         "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks.",
         "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout.",
