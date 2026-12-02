@@ -1060,6 +1060,11 @@
       "id": "2071-ci-controller-01",
       "summary": "Admit the prospective attempt-scoped CI workflow digest",
       "input_digest": "sha256:42399bff047497b988a90509daa7cd3bd4557cbfd16362c8f95d3ff01fc4e613"
+    },
+    {
+      "id": "2071-ci-controller-02",
+      "summary": "Verify exact CI workflow digest and path admission",
+      "input_digest": "sha256:427eb7d02551f89b380c6932002d71d6f40b35620d9eb04bd384a8447d291b3b"
     }
   ],
   "intents": {

@@ -312,25 +312,35 @@ fn accepted_executor_never_authorizes_changed_candidate_workflows_or_carriers() 
 #[test]
 fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_digests() {
     let executor = accepted_executor();
-    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
-    let (_, next_digest) = reviewed_next_hop_workflow_digests()
+    let mut verified_attempt_scoped_ci = false;
+    for &(path, digest) in reviewed_next_hop_workflow_digests()
         .iter()
-        .find(|(path, _)| *path == ".github/workflows/ci.yml")
-        .unwrap();
-    sources
-        .files
-        .insert(".github/workflows/ci.yml".into(), (*next_digest).into());
-    declaration.reviewed_sources_digest = sources.digest().unwrap();
-    assert!(
-        required_source_catalog_with_executor(
-            Some(&declaration),
-            &sources,
-            &facts,
-            Some(&executor),
-        )
-        .is_ok()
-    );
+        .filter(|(path, _)| *path == ".github/workflows/ci.yml")
+    {
+        let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+        sources.files.insert(path.into(), digest.into());
+        declaration.reviewed_sources_digest = sources.digest().unwrap();
+        assert!(
+            required_source_catalog_with_executor(
+                Some(&declaration),
+                &sources,
+                &facts,
+                Some(&executor),
+            )
+            .is_ok(),
+            "exact reviewed {path} digest {digest}"
+        );
+        assert!(!is_reviewed_workflow_digest(
+            ".github/workflows/constitution-sync.yml",
+            "",
+            Some(digest),
+        ));
+        verified_attempt_scoped_ci |=
+            digest == "sha256:54f04075a44c7db59914d3b5dcf5d3ed6ec4474488b52064e2ef0b39829c6d35";
+    }
+    assert!(verified_attempt_scoped_ci);
 
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
     sources.files.insert(
         ".github/workflows/ci.yml".into(),
         d("unreviewed ci workflow edit"),
