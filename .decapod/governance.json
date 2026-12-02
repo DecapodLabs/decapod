@@ -1321,6 +1321,11 @@
       "id": "2112-v01715-reviewed-source-inventory",
       "summary": "Review the exact v0.171.5 proof source inventory",
       "input_digest": "sha256:ececca175dc6c8055a4a247dc8d25cd470d8572bb111d5a8b787646750f044cd"
+    },
+    {
+      "id": "2112-v01715-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.5",
+      "input_digest": "sha256:5da56258f880da66f855bc19edbc288f60f39e63bc45229f760c6e1d8cdd989f"
     }
   ],
   "intents": {
@@ -1531,22 +1536,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The MCP adapter keeps the exact stdio and bounded decoding behavior already exercised on the prior head.",
-          "reviewed_code_fingerprint": "64f887d1e1472a428aafbf4612c8a6334570728c1d3fb8cb98c533849dd4d957",
+          "reason": "The negotiated versions and exact MCP server, conformance test and documentation are unchanged across the metadata release.",
+          "reviewed_code_fingerprint": "a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91",
           "spec_material_hash": "f1466aaf7eefc4498d1cc2dd24a1b325cd92cfa5def4c64aa32abfb3191f7b42"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The accepted governance documentation preserves the supported MCP version response and its client compatibility coverage.",
-          "reviewed_code_fingerprint": "64f887d1e1472a428aafbf4612c8a6334570728c1d3fb8cb98c533849dd4d957",
+          "reason": "The negotiated versions and exact MCP server, conformance test and documentation are unchanged across the metadata release.",
+          "reviewed_code_fingerprint": "a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91",
           "spec_material_hash": "2a13da202950c7c0c91d428cd69f088eb79d9e8bf139e694bfed32b6dee01a72"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The four MCP implementation, test and documentation files are byte-identical after the base update.",
-          "reviewed_code_fingerprint": "64f887d1e1472a428aafbf4612c8a6334570728c1d3fb8cb98c533849dd4d957",
+          "reason": "The negotiated versions and exact MCP server, conformance test and documentation are unchanged across the metadata release.",
+          "reviewed_code_fingerprint": "a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91",
           "spec_material_hash": "abb1e5132abcce1a7fe9c13a6c49b20746bd844130310cf3917938a581c4d5e0"
         }
       ],
@@ -1558,16 +1563,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796212318Z"
+      "updated_at": "1796214181Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e9a56cf9a746b873445dd3dc05dff62abcda8b82c0ec8171e3692a0fc98a633c",
+      "artifact_hash": "sha256:54ae35416f57819f4e0c063e1e0b689eab6d6013982d32fb761cebecc9ec421e",
       "checks": [
         {
           "name": "accepted_release_proof_inventory",
+          "status": "passed"
+        },
+        {
+          "name": "authored_change_preserved",
           "status": "passed"
         },
         {
@@ -1644,10 +1653,17 @@
             "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
             "kind": "trajectory_step_recorded",
             "sequence": 9
+          },
+          {
+            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
+            "event_id": "event:10",
+            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "kind": "trajectory_step_recorded",
+            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 9,
+        "next_sequence": 10,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8S53500JJCFZC881A8NZ8FK": {
@@ -1771,6 +1787,25 @@
                 ],
                 "sequence": 9,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:10",
+                "observations": [
+                  "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag."
+                ],
+                "proof_refs": [
+                  "authored_change_preserved"
+                ],
+                "scope": [
+                  ".decapod/",
+                  "docs/agent/mcp.md",
+                  "docs/book/src/concepts/mcp.md",
+                  "src/decapod/core/agent_interop/mcp.rs",
+                  "tests/agent_interop_conformance.rs"
+                ],
+                "sequence": 10,
+                "validation_findings": []
               }
             ]
           }
@@ -1781,6 +1816,7 @@
       "evidence": [
         "All GitHub Actions passed for the former exact MCP head. Integrated signed master after PR #2094 changed the accepted base, preserved the exact MCP implementation, test and docs, and fetched the newly published v0.171.4 tag before preparing the new provider handoff.",
         "Compared all 114 inventoried inputs against the accepted v0.171.4 merge and previous master. Only the accepted Cargo.toml and Cargo.lock package version edits changed inventory bytes. Every candidate inventoried file matches the accepted version. The MCP code, docs and tests match the published previous head.",
+        "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag.",
         "Integrated the accepted Local knowledge custody regression. Verified unchanged source, stdio test, and documentation bytes for the previously demonstrated version reply and tool discovery.",
         "Integrated the signed v0.171.4 metadata release, reviewed the 114 exact proof source entries, and regenerated release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. All five original push workflows passed; the refreshed head needs new GitHub Actions evidence. The protocol source, docs and tests are byte-identical to the original published head.",
         "https://github.com/DecapodLabs/decapod/issues/2074",
