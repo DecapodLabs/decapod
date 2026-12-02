@@ -14056,9 +14056,9 @@ fn run_integration_command(cli: IntegrationCli) -> Result<(), error::DecapodErro
 
 fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::DecapodError> {
     use core::agent_interop::registry::{
-        HarnessId, generate_harness_package, harness_compatibility_matrix, inspect_harness_package,
-        install_harness_package, remove_harness_package, rollback_harness_package,
-        update_harness_package,
+        HarnessId, change_grok_project_mcp, generate_harness_package, harness_compatibility_matrix,
+        inspect_harness_package, install_harness_package, remove_harness_package,
+        render_grok_project_mcp, rollback_harness_package, update_harness_package,
     };
 
     let resolve_repo_root = |dir: Option<PathBuf>| -> Result<PathBuf, error::DecapodError> {
@@ -14087,6 +14087,16 @@ fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::Decapod
             }
         };
 
+    let require_grok = |harness: HarnessId| {
+        if harness == HarnessId::GrokBuild {
+            Ok(())
+        } else {
+            Err(error::DecapodError::ValidationError(
+                "--native-mcp requires --harness grok-build".into(),
+            ))
+        }
+    };
+
     match cli.command {
         HarnessCommand::Matrix { format } => {
             let matrix = harness_compatibility_matrix();
@@ -14114,16 +14124,24 @@ fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::Decapod
             dir,
             executable,
             min_version,
+            native_mcp,
         } => {
             let id = HarnessId::parse(&harness).map_err(error::DecapodError::ValidationError)?;
             let root = resolve_repo_root(dir)?;
             let exe = resolve_exe(executable);
             let pkg = generate_harness_package(id, &exe, &root.to_string_lossy(), &min_version)
                 .map_err(error::DecapodError::ValidationError)?;
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&pkg).map_err(io::Error::other)?
-            );
+            if native_mcp {
+                require_grok(id)?;
+                let config =
+                    render_grok_project_mcp(&exe).map_err(error::DecapodError::ValidationError)?;
+                print!("{config}");
+            } else {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&pkg).map_err(io::Error::other)?
+                );
+            }
             Ok(())
         }
         HarnessCommand::Install {
@@ -14132,10 +14150,24 @@ fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::Decapod
             dir,
             executable,
             min_version,
+            native_mcp,
         } => {
-            let root = resolve_repo_root(dir)?;
             let exe = resolve_exe(executable);
             let targets = select_harnesses(harness, all)?;
+            if native_mcp {
+                require_grok(targets[0])?;
+                let root = core::workspace::discover_repo_root(dir.as_deref())?;
+                generate_harness_package(targets[0], &exe, &root.to_string_lossy(), &min_version)
+                    .map_err(error::DecapodError::ValidationError)?;
+                let report = change_grok_project_mcp(&root, Some(&exe))
+                    .map_err(error::DecapodError::ValidationError)?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+                return Ok(());
+            }
+            let root = resolve_repo_root(dir)?;
             let mut reports = Vec::with_capacity(targets.len());
             for id in targets {
                 let rep = install_harness_package(&root, id, &exe, &min_version)
@@ -14148,9 +14180,25 @@ fn run_harness_integration_command(cli: HarnessCli) -> Result<(), error::Decapod
             );
             Ok(())
         }
-        HarnessCommand::Remove { harness, all, dir } => {
-            let root = resolve_repo_root(dir)?;
+        HarnessCommand::Remove {
+            harness,
+            all,
+            dir,
+            native_mcp,
+        } => {
             let targets = select_harnesses(harness, all)?;
+            if native_mcp {
+                require_grok(targets[0])?;
+                let root = core::workspace::discover_repo_root(dir.as_deref())?;
+                let report = change_grok_project_mcp(&root, None)
+                    .map_err(error::DecapodError::ValidationError)?;
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+                return Ok(());
+            }
+            let root = resolve_repo_root(dir)?;
             let mut reports = Vec::with_capacity(targets.len());
             for id in targets {
                 let rep = remove_harness_package(&root, id)

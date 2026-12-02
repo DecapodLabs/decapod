@@ -1066,6 +1066,11 @@
       "id": "875-grok-mcp-02",
       "summary": "Apply a reversible native Grok project entry",
       "input_digest": "sha256:d18658bf173d87f8605b020ceb7c9f10dc5b5ae127690326cc7343e96b8d6f60"
+    },
+    {
+      "id": "875-grok-mcp-03",
+      "summary": "Route explicit Grok project MCP operations",
+      "input_digest": "sha256:487728e7a6018d3278ec10fa445bea86b2cfc6bec2cc537bb94160e12746760a"
     }
   ],
   "intents": {
