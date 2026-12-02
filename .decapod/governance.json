@@ -1185,6 +1185,11 @@
       "id": "nested-checkout-integrated-2",
       "summary": "Refresh nested checkout proof in INTENT.md",
       "input_digest": "sha256:e245e1dbffbe7bbf36a965105b1be6e8d9b3361120577d17dda81153b950a7b4"
+    },
+    {
+      "id": "nested-checkout-integrated-3",
+      "summary": "Refresh nested checkout proof in INTERFACES.md",
+      "input_digest": "sha256:add54cb1d74adf1adad66c5b05899685c5574b367bc0600349de068aa34ffc0c"
     }
   ],
   "intents": {
