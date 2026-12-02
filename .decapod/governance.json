@@ -1152,6 +1152,11 @@
       "id": "2114-controller-accepted-2107-projection-05",
       "summary": "Refresh README.md after strict workbranch review",
       "input_digest": "sha256:e335a206e3d62ae0303b22cf5bf6e94aa42bb2368cbb5a67e753d6c9b3572ec7"
+    },
+    {
+      "id": "2114-controller-accepted-2107-projection-06",
+      "summary": "Refresh SECURITY.md after strict workbranch review",
+      "input_digest": "sha256:a6ffaeae1065cb807770893445114ede676d883b1e0ac247e26a6421dd9b1f73"
     }
   ],
   "intents": {
