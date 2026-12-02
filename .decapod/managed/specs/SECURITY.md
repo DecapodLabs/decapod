@@ -1,3 +1,10 @@
+## Grok Build project MCP trust
+
+The optional project MCP entry invokes read-only `mcp serve` without setting
+trust, configuring hooks, or changing global Grok settings. The installer
+refuses symlinked configuration paths and executables, keeps preimage backups
+in ignored project-private state, and omits raw TOML text from parser errors.
+
 ## Recorded custody for historical completion (#2065)
 
 The historical completion grant admits the original task's time-only lease
@@ -1642,7 +1649,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `5ffc1a065acf22e8f3416c1fe76d0dfa171e4f9424faff6ee1a840601c5db125`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

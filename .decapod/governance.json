@@ -1096,6 +1096,11 @@
       "id": "875-grok-mcp-08",
       "summary": "Define native Grok project MCP commands",
       "input_digest": "sha256:fe266de2a0777358e086e98690dca1cf6c581a73dcd0d5aea1278c191e6f9247"
+    },
+    {
+      "id": "875-grok-mcp-09",
+      "summary": "Record Grok project trust and backup boundaries",
+      "input_digest": "sha256:2ca9db2337a20203707fca4cec4d734faaf774c83d528967e028a178ce0d07ba"
     }
   ],
   "intents": {
