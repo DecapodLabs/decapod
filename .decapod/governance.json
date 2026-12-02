@@ -1340,6 +1340,11 @@
       "id": "2106-v01717-dockerfile",
       "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
       "input_digest": "sha256:1c3ec6cd2256436216cb5dac8955bd3650b9d78d09f1e3f87bdc65a67b43426e"
+    },
+    {
+      "id": "2106-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the mdBook workflow admission spec projections",
+      "input_digest": "sha256:27ebfe8c38297c4e7d2e2d0395841b60a29e00deee31570cdaca20ae37865fd7"
     }
   ],
   "intents": {
