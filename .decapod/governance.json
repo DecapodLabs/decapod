@@ -1090,6 +1090,11 @@
       "id": "2071-ci-controller-07",
       "summary": "Refresh the README.md projection",
       "input_digest": "sha256:aa3f8efdca98d0cc70c388abd6efb132c9e9be49b6d5824e360ec9fb6b07775a"
+    },
+    {
+      "id": "2071-ci-controller-08",
+      "summary": "Refresh the SECURITY.md projection",
+      "input_digest": "sha256:eafd96960e3f76ce80a8346bf8c88f730feca610dee439673023f5da0181b6c3"
     }
   ],
   "intents": {
