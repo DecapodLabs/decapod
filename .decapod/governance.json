@@ -1070,6 +1070,11 @@
       "id": "2071-ci-controller-03",
       "summary": "Specify the CI rerun proof expectation",
       "input_digest": "sha256:19e9fbe508254fa2629b7342b9798781d51d6ceab6b88455e0769f43cd17d003"
+    },
+    {
+      "id": "2071-ci-controller-04",
+      "summary": "Record the CI workflow controller prerequisite",
+      "input_digest": "sha256:de569b6ca068bc1819f0e94f1e65a4546cbcf8317bcde1425e713f87e4f7c297"
     }
   ],
   "intents": {
