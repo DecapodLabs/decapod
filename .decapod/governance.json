@@ -1097,6 +1097,11 @@
       "id": "2080-replacement-review-08",
       "summary": "Refresh the OPERATIONS.md projection",
       "input_digest": "sha256:dee125ce91b922f14a4e2dfaedde5a01da19b2928fc0969469757bff377e623d"
+    },
+    {
+      "id": "2080-replacement-review-09",
+      "summary": "Refresh the README.md projection",
+      "input_digest": "sha256:8d70cce5546addcc758b28a68370a0c6df016407ddaa1a6df3970af8ce95555e"
     }
   ],
   "intents": {
