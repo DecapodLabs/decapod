@@ -1286,6 +1286,11 @@
       "id": "2113-v01716-projection-07",
       "summary": "Refresh SECURITY.md for v0.171.6",
       "input_digest": "sha256:da8347e08eb0fbbe0efdd1c5294a0be0e0309d052121c9ae9ea8fb761c9a9ab0"
+    },
+    {
+      "id": "2113-v01716-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.171.6",
+      "input_digest": "sha256:60bf151ef23d6706d27635a642346689358a51f891f83d13fd9f377df7118867"
     }
   ],
   "intents": {
