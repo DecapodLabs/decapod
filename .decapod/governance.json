@@ -1083,6 +1083,15 @@
         "tests/action_admission_2031.rs",
         "tests/security_guarantee_assurance_1964.rs"
       ]
+    },
+    {
+      "id": "spec-review-2031-1964",
+      "summary": "Record explicit review-spec dispositions for ARCHITECTURE.md, INTERFACES.md, and SECURITY.md",
+      "input_digest": "sha256:e01c788713010777f7c1d16742914db309382f95cfbae709985ce51564319d48",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ]
     }
   ],
   "intents": {
@@ -1122,6 +1131,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Reviewed .decapod/managed/specs/ARCHITECTURE.md against src/decapod/core/action_admission.rs, rpc.rs, interop.rs, lib.rs, docs/security-assurance-matrix.md, tests/action_admission_2031.rs, and tests/security_guarantee_assurance_1964.rs; all symbols, RPCs, invariants, and test anchors match current code.",
+          "reviewed_code_fingerprint": "a83a66c21a5b4a456b419f42d78033ff48df5431244b31bdf5bd1ad7ffe490fb",
+          "spec_material_hash": "70a074c4275e6a9e6a1c364aa99819fa67f76dd1f9df721735e5492a53717fa0"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Reviewed .decapod/managed/specs/INTERFACES.md against src/decapod/core/action_admission.rs, rpc.rs, interop.rs, lib.rs, docs/security-assurance-matrix.md, tests/action_admission_2031.rs, and tests/security_guarantee_assurance_1964.rs; all symbols, RPCs, invariants, and test anchors match current code.",
+          "reviewed_code_fingerprint": "a83a66c21a5b4a456b419f42d78033ff48df5431244b31bdf5bd1ad7ffe490fb",
+          "spec_material_hash": "012fb281985b084c289de20cd52912339dcd689e109f1f4edc8a8196924d05a3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed .decapod/managed/specs/SECURITY.md against src/decapod/core/action_admission.rs, rpc.rs, interop.rs, lib.rs, docs/security-assurance-matrix.md, tests/action_admission_2031.rs, and tests/security_guarantee_assurance_1964.rs; all symbols, RPCs, invariants, and test anchors match current code.",
+          "reviewed_code_fingerprint": "a83a66c21a5b4a456b419f42d78033ff48df5431244b31bdf5bd1ad7ffe490fb",
+          "spec_material_hash": "ce42ceefdd9fa894925910dda4ea0deddc43a866afc1f0620600f3ee0d845c3c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Solve #2031 harness-independent action admission/effect reconciliation and #1964 security guarantee boundary binding",
@@ -1130,7 +1162,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796237595Z"
+      "updated_at": "1796237640Z"
     },
     "trajectory": {
       "active_boundaries": [
