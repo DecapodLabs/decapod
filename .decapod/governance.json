@@ -1212,6 +1212,11 @@
       "id": "issue-2084-spec-review",
       "summary": "Record the candidate spec review against the prospective workflow and the current authority",
       "input_digest": "sha256:a92afc788849e1b378105efd334e40c2a0bea3b1b986642dab59babc3392d789"
+    },
+    {
+      "id": "issue-2084-after-2062-merge",
+      "summary": "Reconcile independently measured consumer and library proof with accepted v0.171.3 release source",
+      "input_digest": "sha256:21c210ff1ff2e29faf4f5c788e8a582aa2a1188eec3f9f86fa40140b29646e49"
     }
   ],
   "intents": {
