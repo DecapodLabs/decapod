@@ -1258,6 +1258,11 @@
       "id": "2078-v01713-material-09",
       "summary": "Refresh the security contract snapshot",
       "input_digest": "sha256:1c9be5ee2d849a062d76b6e930c8c4988946f088077acee263f20eb340d57f40"
+    },
+    {
+      "id": "2078-v01713-material-10",
+      "summary": "Refresh the semantics contract snapshot",
+      "input_digest": "sha256:70db59db1f915b90aec8318bfd273a3378cd0fb613185e7543cff205f62ea19a"
     }
   ],
   "intents": {
