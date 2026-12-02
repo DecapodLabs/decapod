@@ -1090,6 +1090,11 @@
       "id": "nested-checkout-author-6",
       "summary": "Refresh operational proof projection",
       "input_digest": "sha256:94d85aa18a085a416e0df331e831d75eb0e8e37a1575cff9daf2969a1485b513"
+    },
+    {
+      "id": "nested-checkout-author-7",
+      "summary": "Refresh the workspace specification index",
+      "input_digest": "sha256:60a21ca091b57723efc7258c379ba28f0df070f51a4c23da43493c2f133eb23d"
     }
   ],
   "intents": {
