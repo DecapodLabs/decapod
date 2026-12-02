@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "accepted_commit": "d0fc99b47c0ecadc2bc14b4262dc9f8fa8ba3f99",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,361 +1041,45 @@
     }
   },
   "change": {
-    "id": "change_01M8S534W0PEXPFPEM8C6T702Y",
-    "base_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "id": "change_01M8VHC7F058BVB1ZESBT808WA",
+    "base_commit": "d0fc99b47c0ecadc2bc14b4262dc9f8fa8ba3f99",
     "target_base": "origin/master"
   },
   "claims": {
-    "mcp-version-negotiation": {
-      "statement": "The MCP initializer preserves exact supported offers and negotiates 2025-03-26 with the pinned newer Grok Build offer without granting tool authority.",
-      "falsifier": "The returned version is unsupported, exact supported offers change, or pre-initialize or read-only mutation gates regress.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/agent_interop_conformance.rs"
-      ]
+    "release-host-transition": {
+      "statement": "The controller adds the exact reviewed release host staging digest for the release workflow and retains the required check catalog and path boundary.",
+      "falsifier": "The reviewed release workflow is rejected, its check catalog changes, or the same digest is admitted at another workflow path.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "2074-mcp-negotiation-1",
-      "summary": "Choose a supported MCP version for initialization",
-      "input_digest": "sha256:d3d59de3eccd2dc993aa31e5fad895d8ca8bd23b9186f40a9a9ed0a04f444049",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-mcp-negotiation-2",
-      "summary": "Verify MCP version selection through stdio and admission",
-      "input_digest": "sha256:6f662c181c744b203b04a07113c8fae42e858a46e7fc1bede2b0bc08460eb9cc",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-mcp-negotiation-3",
-      "summary": "Document MCP initialization version selection",
-      "input_digest": "sha256:539ac421e3a8de3b100c4f4bcf86a825a43f062759992a629ea2e5339a9c1d25",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-mcp-negotiation-4",
-      "summary": "Record the Grok Build version negotiation result",
-      "input_digest": "sha256:a4fa955a52db3597435393b0e4f7361751fe8e16e8ea7c782c2d6a5d81223ade",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-mcp-negotiation-5",
-      "summary": "Record the MCP version negotiation intent",
-      "input_digest": "sha256:ef70cf607f7d9411c4c60a2fb6bacc29bfaed96429b6fc228de10a172844c031",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-mcp-negotiation-6",
-      "summary": "Describe MCP initialization version selection",
-      "input_digest": "sha256:fdeee27f658b556f2d118de1d96383d0c9d5f481fce49f0f7c59c60bc625fc55",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-mcp-negotiation-7",
-      "summary": "Specify the supported MCP version response",
-      "input_digest": "sha256:915b35f52910ffff11cddcf83e3991713acd4c0ad87c6c828700dd17b1599aab",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-ARCHITECTURE.md",
-      "summary": "Attest ARCHITECTURE.md for MCP version negotiation",
-      "input_digest": "sha256:8a905387944624b86801c71878cc126ecb7b7cbbed775398efaa120c1a7e790d",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-INTENT.md",
-      "summary": "Attest INTENT.md for MCP version negotiation",
-      "input_digest": "sha256:aced905c76a190db4b5775ddf9eeef5a259adde934a9f30db1fff15e9daff70b",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-INTERFACES.md",
-      "summary": "Attest INTERFACES.md for MCP version negotiation",
-      "input_digest": "sha256:6130458b5982523a09d15f81a86febaec709a0cd23b3fdf438bed9c3084fab26",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-OPERATIONS.md",
-      "summary": "Attest OPERATIONS.md for MCP version negotiation",
-      "input_digest": "sha256:f7d5816d48e5e6bec2e2d66c11552eafb87c303c24070aa2be8ed0c0d9da3a64",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-README.md",
-      "summary": "Attest README.md for MCP version negotiation",
-      "input_digest": "sha256:701ff907ce358785c63f019ecb5bb2d5d65d9d9424a3e17da6f4680b40508f45",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-SECURITY.md",
-      "summary": "Attest SECURITY.md for MCP version negotiation",
-      "input_digest": "sha256:11100e3b7ef55730df44321a32ab71d852261a6aa68dd691b7ef618021d6d057",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-SEMANTICS.md",
-      "summary": "Attest SEMANTICS.md for MCP version negotiation",
-      "input_digest": "sha256:43f1856452afe551c914f53324cdc3e298b3cca0f31813d7470b37b69cd38494",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-VALIDATION.md",
-      "summary": "Attest VALIDATION.md for MCP version negotiation",
-      "input_digest": "sha256:6bfc41893b8dd68bfcacd0baebd800551ec84236d856ba6284532c4ff7624b7e",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-projected-.manifest.json",
-      "summary": "Attest .manifest.json for MCP version negotiation",
-      "input_digest": "sha256:723fae60cb72c7b5a41b6b97d3e76b6ea0296491c5d147f9782549e2807d5ed3",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2074"
-      ]
-    },
-    {
-      "id": "2074-mcp-proof",
-      "summary": "Record stdio, native host and documentation verification",
-      "input_digest": "sha256:87863ca151eaa1bedbd97b32aff6ce063793d5217a4d37fc88a824294e359d3b",
-      "proof_refs": [
-        "tests/agent_interop_conformance.rs"
-      ]
-    },
-    {
-      "id": "2074-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into the MCP version negotiation branch",
-      "input_digest": "sha256:2bf24ccfbaaae0ddc6c87898fe314fb537e750e2f6066dade749873faa9fbe1d"
-    },
-    {
-      "id": "2074-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:dd3ebb401ea69f70972f6740d67f46d2881338fa1b64b082d8eb54fa33bf9d86"
-    },
-    {
-      "id": "2074-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:f3b774010a7afe400af64af35d33df6fe18ff18e9164593385f6eb3fcaf60536"
-    },
-    {
-      "id": "2074-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:f435fc38959997d8706364cbff1d2c240cfbcc9ea1ac608f706dceb2c544cd21"
-    },
-    {
-      "id": "2074-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:a3ae43d8668754194a81c7cbcac639bef2a74bc684e11d3c8c538c2f0c953ec5"
-    },
-    {
-      "id": "2074-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:32dcc1cf0052c1ece6a6282b020e2a94a757d828331a929d9a3bba0e0443f622"
-    },
-    {
-      "id": "2074-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:84a1157d1ee4d1ccf31736d4da45fc9e35b26e4706737fd1f898dfac0323fcab"
-    },
-    {
-      "id": "2074-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:20bd0bd62a84b030f20bc992146f4a878a7741c3283ac76d1684fe71ea309909"
-    },
-    {
-      "id": "2074-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:4be9290fc4c38484f66f32348ce2197ee5d13f5aad286d6f9ddffee82711b6e2"
-    },
-    {
-      "id": "2074-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:bbc855d92e9ed3bd926e68d57a496715c4a11baa355979deacd9343ad5c3dc9e"
-    },
-    {
-      "id": "2112-accepted-release-01714",
-      "summary": "Integrate the accepted v0.171.4 metadata release into the existing MCP negotiation PR",
-      "input_digest": "sha256:7f44f22418958da498fa63d36d52144b347061c300cc4d761773b8927a133dd3"
-    },
-    {
-      "id": "2112-v01714-source-inventory",
-      "summary": "Review the accepted v0.171.4 proof source inventory",
-      "input_digest": "sha256:083b277023feecc8015d877e53d75e5e559f733f0449f7fbbd4cdea3d2f7c569"
-    },
-    {
-      "id": "2112-v01714-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.4",
-      "input_digest": "sha256:6d9d304c8c6e0067877dbd4a064c525242108b0ebb36e3a0357341774fab540e"
-    },
-    {
-      "id": "2112-v01714-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.4",
-      "input_digest": "sha256:6190350e3553e9d960a21780f8be66241a204e873393b84ae424b93844f9d791"
-    },
-    {
-      "id": "2112-v01714-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.4",
-      "input_digest": "sha256:8623aabdd8d6786cad629e090e5d417adec5d7ab74107d8c0810833e0aa927d8"
-    },
-    {
-      "id": "2112-v01714-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.4",
-      "input_digest": "sha256:3a46a49b4d6c951959f6c2a271061b4ccf7d5d48a6468b6d32a4766a1c40707f"
-    },
-    {
-      "id": "2112-v01714-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.4",
-      "input_digest": "sha256:7b7226627a73206f93d23cb89060075f551b1f56ab35157020a5a81a902855ea"
-    },
-    {
-      "id": "2112-v01714-projection-06",
-      "summary": "Refresh README.md for v0.171.4",
-      "input_digest": "sha256:a41faafcde64c101e83b53062987af369a6d660eab31053a612e1865b8fb6c28"
-    },
-    {
-      "id": "2112-v01714-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.4",
-      "input_digest": "sha256:e3c28f2ae2af39a67a576ec40854f69a18cfe6ab5c471c4581ace4822b990488"
-    },
-    {
-      "id": "2112-v01714-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.4",
-      "input_digest": "sha256:5112e0080555a26d5c6811b9b6b2a63e6035f57789ed94e4acd87623ea885824"
-    },
-    {
-      "id": "2112-v01714-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.4",
-      "input_digest": "sha256:2b91ab225974d7daa7307a75ffa5c2b115ebe4239056d2a64f596c40385ac1f8"
-    },
-    {
-      "id": "2112-v01714-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.4",
-      "input_digest": "sha256:4742d3c9e99f4e71956098d1ef54239db108fe226de415f1f1845e7285d92b76"
-    },
-    {
-      "id": "2112-accepted-2094-merge",
-      "summary": "Integrate the signed Actions admission documentation from PR #2094",
-      "input_digest": "sha256:f54821be72ddd5b2e528a35b8ec0d3a23e917a64407afb54583acc669025aec0"
-    },
-    {
-      "id": "2112-accepted-2094-material-01",
-      "summary": "Refresh .manifest.json after accepted Actions documentation",
-      "input_digest": "sha256:0fb2fd0c26e1993e3b7f7aaef9455164ff753776fb76e5e10747d8b3458ff1de"
-    },
-    {
-      "id": "2112-accepted-2115-merge",
-      "summary": "Integrate the signed v0.171.5 release metadata",
-      "input_digest": "sha256:02a571a3bb55c2ddf18d22e10599260d761714c558c55988a31071cb5cf44697"
-    },
-    {
-      "id": "2112-v01715-reviewed-source-inventory",
-      "summary": "Review the exact v0.171.5 proof source inventory",
-      "input_digest": "sha256:ececca175dc6c8055a4a247dc8d25cd470d8572bb111d5a8b787646750f044cd"
-    },
-    {
-      "id": "2112-v01715-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.5",
-      "input_digest": "sha256:5da56258f880da66f855bc19edbc288f60f39e63bc45229f760c6e1d8cdd989f"
-    },
-    {
-      "id": "2112-v01715-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.5",
-      "input_digest": "sha256:976c02d9abe75b33bb28729d928fd1c1b365c885e30d642079c27d08a0486e44"
-    },
-    {
-      "id": "2112-v01715-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.5",
-      "input_digest": "sha256:8e313d209f873a7161605f3777ad8bc97a641105489b1ad4e58b2bc7520c6595"
-    },
-    {
-      "id": "2112-v01715-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.5",
-      "input_digest": "sha256:6fb4cb4f6887b9a35eae95b67d0093f1d27d5e27b1e781ec402949c1dc922529"
-    },
-    {
-      "id": "2112-v01715-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.5",
-      "input_digest": "sha256:42231d270f3a147146ad697c81fca995899f1f4ceea75d7ec4c3a44b043f04e7"
-    },
-    {
-      "id": "2112-v01715-projection-06",
-      "summary": "Refresh README.md for v0.171.5",
-      "input_digest": "sha256:e6ad756c50fdc272ca0d5332f6439fb2605bb0f59909f68942c92983a2f5e114"
-    },
-    {
-      "id": "2112-v01715-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.5",
-      "input_digest": "sha256:c59b98a28339adc6c7e79c9d9c6881afb507f148294e7ab48684b7ee77da5b0d"
-    },
-    {
-      "id": "2112-v01715-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.5",
-      "input_digest": "sha256:7e0cdedea48ac1afa3e394e9b730a2acac8e38ce7eb0beaac9c92f06f9884944"
-    },
-    {
-      "id": "2112-v01715-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.5",
-      "input_digest": "sha256:d7b574f4a38c8837516c07e7ea91d726d359f29d02472b1ed57abc44018c7caa"
-    },
-    {
-      "id": "2112-v01715-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.5",
-      "input_digest": "sha256:fb83b4c8fb65e4cf3cbe7b6dc63afe331ae138cf5a74ec2a6762bb15a6232f7d"
+      "id": "2114-host-controller-entry",
+      "summary": "Admit the reviewed release host workflow digest",
+      "input_digest": "sha256:e8acabad21df106c7771a865921d03cc685f61e31f005893af68930cc7ca78a7"
     }
   ],
   "intents": {
-    "intent:change_01M8S534W0PEXPFPEM8C6T702Y": {
+    "intent:change_01M8VHC7F058BVB1ZESBT808WA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/agent_interop/mcp.rs",
-        "tests/agent_interop_conformance.rs",
-        "docs/agent/mcp.md",
-        "docs/book/src/concepts/mcp.md",
-        ".decapod/"
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        ".decapod/managed/specs/VALIDATION.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+      "id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Complete MCP version negotiation and align the shipped documentation\n\nMove the prepared scope of issue 2074 into a workspace covering source, stdio tests, embedded agent documentation and the book. Preserve the original task history. Verify both supported offers, counter-offer and real pinned Grok Build connection without changing project trust.",
-      "refined_intent": "Complete MCP version negotiation and align the shipped documentation\n\nMove the prepared scope of issue 2074 into a workspace covering source, stdio tests, embedded agent documentation and the book. Preserve the original task history. Verify both supported offers, counter-offer and real pinned Grok Build connection without changing project trust.",
+      "raw_intent": "Admit the exact reviewed release host staging workflow in the independent controller\n\nPrepare the independently releasable controller prerequisite for GitHub #2114. Admit exactly the reviewed SHA-256 for .github/workflows/release.yml through the path-bound next-hop list and verify acceptance and wrong-path rejection while retaining the current workflow.",
+      "refined_intent": "Admit the exact reviewed release host staging workflow in the independent controller\n\nPrepare the independently releasable controller prerequisite for GitHub #2114. Admit exactly the reviewed SHA-256 for .github/workflows/release.yml through the path-bound next-hop list and verify acceptance and wrong-path rejection while retaining the current workflow.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1407,449 +1091,87 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation. | Negotiate and document supported MCP versions | Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation. | Negotiate and document supported MCP versions | Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation. | Negotiate and document supported MCP versions | Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation. | Negotiate and document supported MCP versions | Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation. | Negotiate and document supported MCP versions | Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation. | Negotiate and document supported MCP versions | Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation. | Negotiate and document supported MCP versions | Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        }
-      ],
       "human_questions": [],
-      "intent": "Select supported revisions during MCP initialization, validate the actual stdio path, align current published guidance, and keep project trust and tool admission intact.",
-      "original_request": "Close DecapodLabs/decapod issues through verified dedicated file commits, normal PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address #2074 protocol negotiation and matching shipped documentation.",
+      "intent": "Prepare the independent controller prerequisite for #2114. Add the verified host-staging digest for .github/workflows/release.yml and keep the exact required check catalog and path admission boundary.",
       "phases": [],
       "proof_hooks": [
-        "mcp_stdio_roundtrip_and_guards"
+        "Confirm the activation workflow digest from its signed branch. Run the required GitHub Actions tests covering exact release workflow admission, required catalog preservation, and rejection at another path."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The negotiated versions and exact MCP server, conformance test and documentation are unchanged across the metadata release.",
-          "reviewed_code_fingerprint": "a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91",
-          "spec_material_hash": "f1466aaf7eefc4498d1cc2dd24a1b325cd92cfa5def4c64aa32abfb3191f7b42"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The negotiated versions and exact MCP server, conformance test and documentation are unchanged across the metadata release.",
-          "reviewed_code_fingerprint": "a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91",
-          "spec_material_hash": "2a13da202950c7c0c91d428cd69f088eb79d9e8bf139e694bfed32b6dee01a72"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The negotiated versions and exact MCP server, conformance test and documentation are unchanged across the metadata release.",
-          "reviewed_code_fingerprint": "a92e8518c55d48319af706e65ee3639610681633fac866b758bd540b6d735c91",
-          "spec_material_hash": "abb1e5132abcce1a7fe9c13a6c49b20746bd844130310cf3917938a581c4d5e0"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Negotiate and document supported MCP versions",
+      "title": "Admit the reviewed release host workflow digest",
       "todo_ids": [
-        "docs_01m8s511pyjs6tcr"
+        "bugs_01m8vh910v584jcg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796214181Z"
+      "updated_at": "1796220639Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:54ae35416f57819f4e0c063e1e0b689eab6d6013982d32fb761cebecc9ec421e",
+      "artifact_hash": "sha256:9d9867b6aa13818d966ea23d608b695b52a6b820f2b38e36c53c3142dc0ae152",
       "checks": [
         {
-          "name": "accepted_release_proof_inventory",
+          "name": "exact_signed_workflow_digest",
           "status": "passed"
         },
         {
-          "name": "authored_change_preserved",
-          "status": "passed"
-        },
-        {
-          "name": "embedded-mcp-doc-alignment",
-          "status": "passed"
-        },
-        {
-          "name": "grok-build-1-0-77-native-handshake",
-          "status": "passed"
-        },
-        {
-          "name": "mcp-stdio-roundtrip",
-          "status": "passed"
-        },
-        {
-          "name": "previous_mcp_material_preserved",
+          "name": "rust_format",
           "status": "passed"
         }
       ],
-      "completion_claim": "The actual stdio adapter echoed both supported offers, counter-offered the newest supported revision, and preserved tool admission. Grok Build 1.0.77 accepted 2025-03-26 and discovered six tools. The embedded and published guidance passed local alignment.",
       "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
+            "detail": "trajectory:branch_01M8VHC7N8RW0BXB60EHTG9BJN",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01M8S53500JJCFZC881A8NZ8FK",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8S53500JJCFZC881A8NZ8FK": {
+          "branch_01M8VHC7N8RW0BXB60EHTG9BJN": {
             "evidence_only": true,
-            "id": "branch_01M8S53500JJCFZC881A8NZ8FK",
-            "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
+            "id": "branch_01M8VHC7N8RW0BXB60EHTG9BJN",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "steps": [
               {
-                "action": "execution",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "docs/book/src/concepts/mcp.md",
-                  "https://github.com/DecapodLabs/decapod/issues/2074"
+                  "src/decapod/core/readiness_profile.rs",
+                  "The new allowlist entry equals the SHA-256 of release.yml at signed commit c0c3ee59b768b1ce314585af72fb057840cc4e37. The actual release workflow in this independent controller branch is unchanged. Hosted proof will exercise catalog preservation and wrong-path rejection."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "exact_signed_workflow_digest",
+                  "rust_format"
+                ],
                 "scope": [
-                  ".decapod/",
-                  "docs/agent/mcp.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs"
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "tests/agent_interop_conformance.rs",
-                  "https://github.com/DecapodLabs/decapod/issues/2074#issuecomment-7317240353"
-                ],
-                "proof_refs": [
-                  "mcp-stdio-roundtrip",
-                  "grok-build-1-0-77-native-handshake",
-                  "embedded-mcp-doc-alignment"
-                ],
-                "scope": [
-                  ".decapod/",
-                  "docs/agent/mcp.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Verified unchanged source, stdio test, and documentation bytes for the previously demonstrated version reply and tool discovery."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "docs/agent/mcp.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:7",
-                "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/config.toml",
-                  "Compared all 114 inventoried inputs against the accepted v0.171.4 merge and previous master. Only the accepted Cargo.toml and Cargo.lock package version edits changed inventory bytes. Every candidate inventoried file matches the accepted version. The MCP code, docs and tests match the published previous head."
-                ],
-                "proof_refs": [
-                  "accepted_release_proof_inventory"
-                ],
-                "scope": [
-                  ".decapod/",
-                  "docs/agent/mcp.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "Integrated the signed v0.171.4 metadata release, reviewed the 114 exact proof source entries, and regenerated release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. All five original push workflows passed; the refreshed head needs new GitHub Actions evidence. The protocol source, docs and tests are byte-identical to the original published head."
-                ],
-                "proof_refs": [
-                  "previous_mcp_material_preserved"
-                ],
-                "scope": [
-                  ".decapod/",
-                  "docs/agent/mcp.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "All GitHub Actions passed for the former exact MCP head. Integrated signed master after PR #2094 changed the accepted base, preserved the exact MCP implementation, test and docs, and fetched the newly published v0.171.4 tag before preparing the new provider handoff."
-                ],
-                "proof_refs": [
-                  "previous_mcp_material_preserved"
-                ],
-                "scope": [
-                  ".decapod/",
-                  "docs/agent/mcp.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:10",
-                "observations": [
-                  "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag."
-                ],
-                "proof_refs": [
-                  "authored_change_preserved"
-                ],
-                "scope": [
-                  ".decapod/",
-                  "docs/agent/mcp.md",
-                  "docs/book/src/concepts/mcp.md",
-                  "src/decapod/core/agent_interop/mcp.rs",
-                  "tests/agent_interop_conformance.rs"
-                ],
-                "sequence": 10,
                 "validation_findings": []
               }
             ]
@@ -1859,40 +1181,25 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All GitHub Actions passed for the former exact MCP head. Integrated signed master after PR #2094 changed the accepted base, preserved the exact MCP implementation, test and docs, and fetched the newly published v0.171.4 tag before preparing the new provider handoff.",
-        "Compared all 114 inventoried inputs against the accepted v0.171.4 merge and previous master. Only the accepted Cargo.toml and Cargo.lock package version edits changed inventory bytes. Every candidate inventoried file matches the accepted version. The MCP code, docs and tests match the published previous head.",
-        "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag.",
-        "Integrated the accepted Local knowledge custody regression. Verified unchanged source, stdio test, and documentation bytes for the previously demonstrated version reply and tool discovery.",
-        "Integrated the signed v0.171.4 metadata release, reviewed the 114 exact proof source entries, and regenerated release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile. All five original push workflows passed; the refreshed head needs new GitHub Actions evidence. The protocol source, docs and tests are byte-identical to the original published head.",
-        "https://github.com/DecapodLabs/decapod/issues/2074",
-        "https://github.com/DecapodLabs/decapod/issues/2074#issuecomment-7317240353",
-        "tests/agent_interop_conformance.rs"
+        "The new allowlist entry equals the SHA-256 of release.yml at signed commit c0c3ee59b768b1ce314585af72fb057840cc4e37. The actual release workflow in this independent controller branch is unchanged. Hosted proof will exercise catalog preservation and wrong-path rejection."
       ],
       "inspected_files": [
-        ".decapod/config.toml",
-        "docs/book/src/concepts/mcp.md",
-        "src/decapod/core/agent_interop/mcp.rs"
+        "src/decapod/core/readiness_profile.rs"
       ],
-      "intent_id": "intent:change_01M8S534W0PEXPFPEM8C6T702Y",
-      "modified_files": [
-        ".decapod/config.toml"
-      ],
+      "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
+      "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "independently-released-controller",
-        "mcp-stdio-tests"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/",
-        "docs/agent/mcp.md",
-        "docs/book/src/concepts/mcp.md",
-        "src/decapod/core/agent_interop/mcp.rs",
-        "tests/agent_interop_conformance.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
-      "run_id": "branch_01M8S53500JJCFZC881A8NZ8FK",
+      "run_id": "branch_01M8VHC7N8RW0BXB60EHTG9BJN",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01m8s511pyjs6tcr",
+      "task_id": "bugs_01m8vh910v584jcg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
