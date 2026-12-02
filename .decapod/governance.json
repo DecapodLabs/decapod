@@ -1265,6 +1265,11 @@
       "id": "2103-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the worktree cleanup spec projections",
       "input_digest": "sha256:4a31bc048f931934c583dfb688b2d1a8e949b7f726f7068673ac3953e1aa5fbb"
+    },
+    {
+      "id": "2103-accepted-2120-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:0069ba2d4f16966576ed1cbdbd834b591f7f04c5e082dd48fa9d77990fe9509b"
     }
   ],
   "intents": {
@@ -1311,23 +1316,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "9408e84b4cc9337bd47c249e25c58a1903d98ad2ea9161575298c84528b78d57",
-          "spec_material_hash": "edf0ce9736b9328026c3e8fa13d48d3514388e62c0bb9f3b29b0497812a0cb63"
+          "reason": "The architecture identifies the exact checkout as the boundary for linked-session expiry and describes the governance-root cleanup path.",
+          "reviewed_code_fingerprint": "38e8c968d5b46905ad357b5fff699d7bfab9365c80be67f1cc6c30e30a7bd991",
+          "spec_material_hash": "0083175117c17a307122b1ad90898c65cae1d98dcde92ae0651438edb2faa39d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "9408e84b4cc9337bd47c249e25c58a1903d98ad2ea9161575298c84528b78d57",
-          "spec_material_hash": "09ae84c9ee38789d19ad9c1ec9e4288c922e1c0fba27d11a72b829c850ac7caa"
+          "reason": "The interface documents expiry cleanup for the linked checkout and the separate root-session behavior.",
+          "reviewed_code_fingerprint": "38e8c968d5b46905ad357b5fff699d7bfab9365c80be67f1cc6c30e30a7bd991",
+          "spec_material_hash": "861c5342d1e16e317d44dee0ce144a6024c8980fafca750959c5eec79f10ee0d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "9408e84b4cc9337bd47c249e25c58a1903d98ad2ea9161575298c84528b78d57",
-          "spec_material_hash": "e88e9f16ecd3f53f9a914722fb19a100475893a8cf56877fdc7449ddd3e05bb5"
+          "reason": "The documented authorization boundary continues to require a live session and exact claim ownership. The branch tests preserve root cleanup and bound linked-checkout effects.",
+          "reviewed_code_fingerprint": "38e8c968d5b46905ad357b5fff699d7bfab9365c80be67f1cc6c30e30a7bd991",
+          "spec_material_hash": "34f279a732b419598b02f8b7b566e39fb8ff695fb0369564dfe022b14e9d59d6"
         }
       ],
       "state": "APPROVED",
@@ -1338,7 +1343,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796192873Z"
+      "updated_at": "1796225397Z"
     },
     "trajectory": {
       "active_boundaries": [
