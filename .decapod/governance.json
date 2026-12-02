@@ -1091,6 +1091,11 @@
       "id": "2067-cloud-resource-07",
       "summary": "Exercise definitive claim refusal and unknown effects",
       "input_digest": "sha256:94d7200710f63d6697054eed3d59c14675657af7dc5a030af1d3eab412b8591a"
+    },
+    {
+      "id": "2067-cloud-resource-08",
+      "summary": "Verify visible resource refusal through the Cloud CLI",
+      "input_digest": "sha256:ff79e37ecab0b7aba61f965545ff44564659bb3503ae85838fe35110ecc7fade"
     }
   ],
   "intents": {
