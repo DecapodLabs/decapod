@@ -1100,6 +1100,11 @@
       "id": "2073-docs-activation-09",
       "summary": "Refresh the README.md projection",
       "input_digest": "sha256:1adb089dac117c0575a2bd704a097e2b3d5597373d626f071e82e2fb52321c79"
+    },
+    {
+      "id": "2073-docs-activation-10",
+      "summary": "Refresh the SECURITY.md projection",
+      "input_digest": "sha256:17bf72b61c043b8e980b921372e997af9fdd9851cacb93215e7b5e7f72e42f24"
     }
   ],
   "intents": {
