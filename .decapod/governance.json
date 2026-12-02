@@ -1101,6 +1101,11 @@
       "id": "2067-cloud-resource-09",
       "summary": "Specify the Cloud resource claim outcomes",
       "input_digest": "sha256:92841c98404b7a0b50c185db5d170f50dbc22ae6e66d2027d34a9688da0a67d8"
+    },
+    {
+      "id": "2067-cloud-resource-10",
+      "summary": "Describe resource refusal transport and custody",
+      "input_digest": "sha256:c56a321bf2e8335ae9f0f579392e516dc1e7a1aba69405ccf257dd47710c5fe0"
     }
   ],
   "intents": {
