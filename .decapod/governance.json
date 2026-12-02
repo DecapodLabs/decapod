@@ -1111,6 +1111,11 @@
       "id": "2033-mcp-schema-11",
       "summary": "Refresh the README.md projection",
       "input_digest": "sha256:b37dae04aae21877d6ffe6533500aa5f60b813988254c8f329d80d99db54864f"
+    },
+    {
+      "id": "2033-mcp-schema-12",
+      "summary": "Refresh the SECURITY.md projection",
+      "input_digest": "sha256:658fdf2c0a80b355bdfc0fba68757398f871e22b31af1b1abad6e18997a5a069"
     }
   ],
   "intents": {
