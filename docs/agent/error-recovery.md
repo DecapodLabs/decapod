@@ -299,6 +299,14 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 - **Reason:** A historical event log file is still present in the live data directory (not yet imported/retired).
 - **Protocol:** Run `decapod activate` (or any path that runs migrations). Decapod imports into `decapod.db` and moves the file to `.decapod/data/.retired-jsonl/`. Do not hand-edit or re-create JSONL ledgers as dual authority.
 
+### Missing task commitment lineage
+
+Use the installed release that includes the task commitment recovery migration,
+then run `decapod activate` in the affected repository. It derives the missing
+commitment from the canonical successful task creation event. If recovery finds
+the commitment event and reports a projection gap, use the authorized
+`decapod data federation rebuild` path and repeat normal validation.
+
 ### `LEGACY_EVENT_PAYLOAD` / federation rebuild wiped `node_type` or titles
 - **Reason:** Older pre-0.95 one-shot imports copied a full event envelope into `events.payload` instead of the inner domain object. Runtime authority is **only** `.decapod/data/decapod.db`. Replay then reads `node_type`, `title`, and edge endpoints as absent, which can make `federation.rebuild_determinism` diverge and turn the lineage gate red after rebuild.
 - **Automatic recovery:** Current Decapod repairs double-wrapped federation payloads on activate/migration (`federation.events.unwrap_legacy_payload.v001`) and again as defense-in-depth during `decapod data federation rebuild`. Replay normalizes known legacy shapes through one shared boundary before projection. Rebuild always reads the `events` table (`stream = 'federation'`), not a live JSONL log.

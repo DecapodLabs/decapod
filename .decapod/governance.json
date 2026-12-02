@@ -1086,6 +1086,11 @@
       "id": "issue-2088-review-after-2082",
       "summary": "Review the candidate against the approved current master",
       "input_digest": "sha256:d292c7b0e9504bf23e007b412c478307739d73ef1345d26cf974e44c98a79b16"
+    },
+    {
+      "id": "issue-2088-after-2097-merge",
+      "summary": "Reconcile accepted master with the live GitHub review requirements and historical proof",
+      "input_digest": "sha256:fd3363c3c4048d6aac3b75e664d536dbf4516a64b09885fd815b3c6b8c1d76dd"
     }
   ],
   "intents": {
