@@ -1065,6 +1065,11 @@
       "id": "2079-controller-material-03",
       "summary": "Document the reviewed Deploy Docs installer transition",
       "input_digest": "sha256:78824714dd2633ce55e8f1e62c7afab2ab27b0ee26fcb5bb929b0d320b1d38fd"
+    },
+    {
+      "id": "2079-controller-material-04",
+      "summary": "Review the v0.171.3 proof source inventory",
+      "input_digest": "sha256:fc6f8087059e8e9242ae095382cfdbb36a768344cee913823a93d431e945814b"
     }
   ],
   "intents": {
