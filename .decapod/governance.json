@@ -1214,6 +1214,11 @@
       "id": "2091-v01713-material-08",
       "summary": "Refresh the specification overview snapshot",
       "input_digest": "sha256:5e9993775f24e97423ef7fac0199764547121964357a294adaa779335b8c2553"
+    },
+    {
+      "id": "2091-v01713-material-09",
+      "summary": "Refresh the security contract snapshot",
+      "input_digest": "sha256:d33fc77e28a7c51727b824760f09237cd96e6499a34ee37789a0af56eb4a1ea3"
     }
   ],
   "intents": {
