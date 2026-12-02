@@ -1081,6 +1081,11 @@
       "id": "2113-v01714-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.171.4",
       "input_digest": "sha256:04b73640080f650ca0c2fceb25c0de18fdc3d5dd50edf1ca734da50817306878"
+    },
+    {
+      "id": "2113-v01714-projection-03",
+      "summary": "Refresh INTENT.md for v0.171.4",
+      "input_digest": "sha256:d0d4ce1ea1d6577853fa77cbeb2c24767beee6f75273089730dab7abf2605297"
     }
   ],
   "intents": {
