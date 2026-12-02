@@ -1092,6 +1092,11 @@
       "id": "2114-host-controller-v01716-projection-04",
       "summary": "Refresh INTERFACES.md for v0.171.6",
       "input_digest": "sha256:2b000e456911db14ac962d4b519236fb56dc8da432a5b5f85d0ed8c3c8be1a2e"
+    },
+    {
+      "id": "2114-host-controller-v01716-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.171.6",
+      "input_digest": "sha256:bf688cac222bdc0174c7ff8b657eaee0139a663d8ef487313bfdaa5690edbb32"
     }
   ],
   "intents": {
