@@ -1178,6 +1178,11 @@
       "id": "2102-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the release preflight spec projections",
       "input_digest": "sha256:cad69a900c63b278fa691def521fcb5e29b51b707f0fefddb4451cc867356bda"
+    },
+    {
+      "id": "2102-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:d2045a232e079504fc5de1f6bba6a9c525153571bdcedf6ed69cb0ab827ed812"
     }
   ],
   "intents": {
@@ -1223,23 +1228,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "fbe398384b31719852ea026d1807fea50fb49eeb7254fb7b76a7197885d2030d",
-          "spec_material_hash": "f15938331fdbc675caa1bf82cb0b51797c40341da4e5bd175e2003b28681ee81"
+          "reason": "The architecture describes how local release projection checks protect the independently reviewed source handoff.",
+          "reviewed_code_fingerprint": "d8030e9f78595bd15e5e2746dbd164b28238879cf8fea00d01307a4d1fc2cbc4",
+          "spec_material_hash": "cc5690abdedbe287a4a087ec6fd8eca15475e038fe3cdc815715f4c767578880"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "fbe398384b31719852ea026d1807fea50fb49eeb7254fb7b76a7197885d2030d",
-          "spec_material_hash": "d73662032f778a82bf4ddc43313958e6025c67f6034e2446c274f7a3a40061a5"
+          "reason": "The interface documents the exact paths and remediation returned when ordinary source evidence would use stale release projections.",
+          "reviewed_code_fingerprint": "d8030e9f78595bd15e5e2746dbd164b28238879cf8fea00d01307a4d1fc2cbc4",
+          "spec_material_hash": "6b6a80548f7b01a6046c2194aed78cc6d8375e80f9fa36760f89343fe1080c7e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "fbe398384b31719852ea026d1807fea50fb49eeb7254fb7b76a7197885d2030d",
-          "spec_material_hash": "24eded021397f80b70be02b4b62e27e4fb05ea613732b05dea18c5263344ab38"
+          "reason": "The exact source and accepted executor remain bound to reviewed evidence. Local projection checks preserve the hosted gate and metadata-only exception.",
+          "reviewed_code_fingerprint": "d8030e9f78595bd15e5e2746dbd164b28238879cf8fea00d01307a4d1fc2cbc4",
+          "spec_material_hash": "f4dab4f144990a0f873799a5196f12f04c7d14b6de0d0d779974693964c8260e"
         }
       ],
       "state": "APPROVED",
@@ -1252,7 +1257,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796193680Z"
+      "updated_at": "1796226788Z"
     },
     "trajectory": {
       "active_boundaries": [
