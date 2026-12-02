@@ -1044,7 +1044,10 @@
     "issue-2099-release-drift": {
       "statement": "Ordinary Decapod source handoff reports both stale release projections from the committed source and leaves the tree unchanged.",
       "falsifier": "A stale committed Dockerfile or manifest produces an upload handoff, a valid metadata-only release is refused, or the gate changes tracked bytes.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "test:github_handoff_distinguishes_release_cuts_from_stale_post_release_projections"
+      ]
     }
   },
   "checkpoints": [
@@ -1107,6 +1110,14 @@
       "id": "2099-material-12",
       "summary": "Refresh the managed specification manifest for v0.171.3",
       "input_digest": "sha256:33bb6db7b62a00be4bcd33d68d2c0989276f52c3fd74f66c8bb07f7f0997e1d8"
+    },
+    {
+      "id": "2099-focused-proof",
+      "summary": "Record the passing release projection regression",
+      "input_digest": "sha256:82f83a45edeba09f569ad9cc273eeb880afa1308611e9fda4500133076014b48",
+      "proof_refs": [
+        "test:github_handoff_distinguishes_release_cuts_from_stale_post_release_projections"
+      ]
     }
   ],
   "intents": {
@@ -1187,7 +1198,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3388e699a9b0360b862cea35975e29195e206e966a9f700b6a4b3e77ef761de3",
+      "artifact_hash": "sha256:38a2dd7cd3ee86a40a537b17e2e5ab97f104a3cc0213eeffaf696ce1390ed51b",
       "checks": [
         {
           "name": "hosted_release_projection_drift",
@@ -1195,10 +1206,10 @@
         },
         {
           "name": "local_snapshot_regression",
-          "status": "partial"
+          "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1226,10 +1237,17 @@
             "intent_id": "intent:change_01M8T8ZP4726XS936NJ3BFXEDS",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8T8ZP7H91XGBTW1V0BQ1QN7",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8T8ZP4726XS936NJ3BFXEDS",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8T8ZP7H91XGBTW1V0BQ1QN7": {
@@ -1274,6 +1292,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Focused Rust snapshot-host regression passed for metadata-only release, both stale release pins, and refreshed projections. The stale candidate caused zero remote reads and left Git status clean."
+                ],
+                "proof_refs": [
+                  "local_snapshot_regression"
+                ],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed",
+                  "src/decapod/core/validation_runtime/snapshot.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1284,6 +1319,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Focused Rust snapshot-host regression passed for metadata-only release, both stale release pins, and refreshed projections. The stale candidate caused zero remote reads and left Git status clean.",
         "GitHub issue #2099 records the stale manifest and managed Dockerfile observed on the first v0.171.3 source handoffs."
       ],
       "inspected_files": [
