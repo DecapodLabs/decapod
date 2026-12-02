@@ -1229,6 +1229,11 @@
       "id": "2100-accepted-2120-merge",
       "summary": "Integrate current v0.171.7 and reconcile the GitHub stage timing spec projections",
       "input_digest": "sha256:c7a5fc2e72932f124d9248eb9abe375a754bc498620c2af2db606e7eeeaa1d9d"
+    },
+    {
+      "id": "2100-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:d051ee08973a53445930e3ec8eb07f83a659d8f66df748f54ba93923f619faba"
     }
   ],
   "intents": {
@@ -1435,23 +1440,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "d6929252fc7be4dc0b13d0cf6b609681f8f517cee07e0bb2669d8861891bb896",
-          "spec_material_hash": "3abb67ce230df7bc6818ccc84a287d450ecf84b788f653d0c79cdbe642617f9f"
+          "reason": "The architecture separates the hosted provider wait from the artifact custody and collection stage.",
+          "reviewed_code_fingerprint": "cc4c97259946cb91045aae272ded52f33705c81276223006292ab768c07d5b13",
+          "spec_material_hash": "73801b34e078f4bfb6ba8a0327e8fd18d3a86ef579bc4a626ccd0f837aca1850"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "d6929252fc7be4dc0b13d0cf6b609681f8f517cee07e0bb2669d8861891bb896",
-          "spec_material_hash": "f636f2755c5f723ac3560d033263fde5217bdd6a314c17a0998cb0d182fec6ad"
+          "reason": "Readiness evidence exposes the measured GitHub wait and collection durations for the exact candidate.",
+          "reviewed_code_fingerprint": "cc4c97259946cb91045aae272ded52f33705c81276223006292ab768c07d5b13",
+          "spec_material_hash": "29b947a6ec39ee901cec8fc8b5291481b4c896f95bf4a1ff00d06c73da2571ea"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "d6929252fc7be4dc0b13d0cf6b609681f8f517cee07e0bb2669d8861891bb896",
-          "spec_material_hash": "d3e9a10019884c6068bb2194cee2e87103782066ca22a2f11d1ffd18dadb3559"
+          "reason": "Stage timing remains observable when custody rejects the report. The same required proof graph determines readiness.",
+          "reviewed_code_fingerprint": "cc4c97259946cb91045aae272ded52f33705c81276223006292ab768c07d5b13",
+          "spec_material_hash": "6ad033c7f351ba5d845a28444d6e58e6ee6d774e349efae48468402adde166c6"
         }
       ],
       "state": "APPROVED",
@@ -1462,7 +1467,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796194089Z"
+      "updated_at": "1796229776Z"
     },
     "trajectory": {
       "active_boundaries": [
