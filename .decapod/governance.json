@@ -1062,6 +1062,11 @@
       "id": "2080-replacement-review-01",
       "summary": "Stage exact Constitution Sync release replacement workflow",
       "input_digest": "sha256:16b175f83a4127681ab177d20f772ac76d237466070a511fa886b4a8a0a070db"
+    },
+    {
+      "id": "2080-replacement-review-02",
+      "summary": "Prove release replacement and ordinary fast-forward verification",
+      "input_digest": "sha256:31b77096ee3dbd3022cd3bc5b46cd4ba760caf3eeb7fdeb9a8333b492611b3d2"
     }
   ],
   "intents": {
