@@ -93,13 +93,21 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
 }
 
 /// Reviewed next-hop transition digests admitted alongside `reviewed_workflow_digests()`
-/// so a controller cut before a workflow rollout can still validate that single
-/// reviewed transition without breaking concurrent PRs or lowering policy checks.
+/// so a released controller can validate exact workflow transitions while
+/// preserving acceptance of the currently deployed workflow.
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
-    &[(
-        ".github/workflows/ci.yml",
-        "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
-    )]
+    &[
+        (
+            ".github/workflows/ci.yml",
+            "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
+        ),
+        // Integration artifacts are scoped to the workflow attempt. Pinned
+        // dependency archives may retry within the existing download budget.
+        (
+            ".github/workflows/ci.yml",
+            "sha256:54f04075a44c7db59914d3b5dcf5d3ed6ec4474488b52064e2ef0b39829c6d35",
+        ),
+    ]
 }
 
 pub fn is_reviewed_workflow_digest(path: &str, expected: &str, actual: Option<&str>) -> bool {
