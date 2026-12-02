@@ -1345,6 +1345,11 @@
       "id": "nested-custody-isolate-fixture-tools",
       "summary": "Keep ambient container state outside local-only workspace fixtures",
       "input_digest": "sha256:2b9d28381d689f528e8176cfe31739da5ee21ca9131fc62a3c54a8668128a2d7"
+    },
+    {
+      "id": "nested-custody-v1719-projection-4",
+      "summary": "Refresh accepted release projection in Dockerfile.decapod",
+      "input_digest": "sha256:701d6f6d137993cfabcc2137b0cc3bf88a89f52e6930da0d1da1821b12c58e08"
     }
   ],
   "intents": {
