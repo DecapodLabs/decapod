@@ -1215,6 +1215,11 @@
       "id": "2103-accepted-2098-merge",
       "summary": "Integrate accepted Local knowledge custody evidence into PR #2103",
       "input_digest": "sha256:ec17fb2f273edf5ea8c9efb81f4f992c230472465afafafb53b8fe827d6330ad"
+    },
+    {
+      "id": "2103-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:b556aab882d5fcd432556f13660827bf0524787a93c8427dd3c66712186a44bd"
     }
   ],
   "intents": {
@@ -1259,25 +1264,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted release reconciliation refreshes version projections. The branch keeps the previously reviewed Local architecture and checkout boundaries.",
-          "reviewed_code_fingerprint": "bb8760d50feac8a37b93d27e7ee5f97594788fbdc9221e9c477c1cb3c8232bd5",
-          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
+          "reviewed_code_fingerprint": "9408e84b4cc9337bd47c249e25c58a1903d98ad2ea9161575298c84528b78d57",
+          "spec_material_hash": "edf0ce9736b9328026c3e8fa13d48d3514388e62c0bb9f3b29b0497812a0cb63"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing Local validation and runtime interfaces retain their reviewed definitions. The branch carries the existing regression through the release metadata cut.",
-          "reviewed_code_fingerprint": "bb8760d50feac8a37b93d27e7ee5f97594788fbdc9221e9c477c1cb3c8232bd5",
-          "spec_material_hash": "76f7a1125e4a20a7afa5f5fdc26a1d0cdeddeedb85a788213d81159796d2ee5b"
+          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
+          "reviewed_code_fingerprint": "9408e84b4cc9337bd47c249e25c58a1903d98ad2ea9161575298c84528b78d57",
+          "spec_material_hash": "09ae84c9ee38789d19ad9c1ec9e4288c922e1c0fba27d11a72b829c850ac7caa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The reviewed Local isolation and task custody policy remain the same in the accepted release reconciliation.",
-          "reviewed_code_fingerprint": "bb8760d50feac8a37b93d27e7ee5f97594788fbdc9221e9c477c1cb3c8232bd5",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
+          "reviewed_code_fingerprint": "9408e84b4cc9337bd47c249e25c58a1903d98ad2ea9161575298c84528b78d57",
+          "spec_material_hash": "e88e9f16ecd3f53f9a914722fb19a100475893a8cf56877fdc7449ddd3e05bb5"
         }
       ],
       "state": "APPROVED",
@@ -1288,13 +1293,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796179652Z"
+      "updated_at": "1796192873Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0a41952c730d36755d9723292ffb8113a15fc7c5ac016af167248b4b066bfc72",
+      "artifact_hash": "sha256:4475d70a67469ca4f435aa59d9f29d7b4bd2dd97cd5a3c57c8082b23e7417bf0",
       "checks": [
         {
           "name": "accepted-baseline-cross-checkout-failure",
@@ -1337,10 +1342,17 @@
             "intent_id": "intent:change_01M8SGMH7ZXCP9VT23WR6TR66S",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SGMHB435P6P9PX4NKPGM5T",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SGMH7ZXCP9VT23WR6TR66S",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8SGMHB435P6P9PX4NKPGM5T": {
@@ -1389,6 +1401,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/lib.rs",
+                  "tests/entrypoint_correctness.rs"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1397,6 +1425,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
         "Reconciled the accepted release metadata with a new checkpoint on the merge commit. Retained the same authored runtime and test bytes. Exact provider proof is required on the current head.",
         "The real CLI baseline fixture on accepted master released the peer claim. Both final candidate expiration tests passed. They cover valid replacement, scoped expiry, peer readback, explicit release, and main-checkout expiry."
       ],
