@@ -1085,6 +1085,11 @@
       "id": "2110-local-contention-06",
       "summary": "Describe expected Local workspace contention recovery",
       "input_digest": "sha256:c47f8563d41baf685e60f084d118bcc2ad735e0873cb8d711e1a223a06a17199"
+    },
+    {
+      "id": "2110-local-contention-07",
+      "summary": "Record the read-only Local admission path",
+      "input_digest": "sha256:a87a518b8d6ebe22e55895cb29d8061947e8fd6577f514e47492a06a73642834"
     }
   ],
   "intents": {
