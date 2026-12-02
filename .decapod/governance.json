@@ -1226,6 +1226,11 @@
       "id": "2074-accepted-2098-material-06",
       "summary": "Refresh README.md for accepted Local knowledge custody",
       "input_digest": "sha256:84a1157d1ee4d1ccf31736d4da45fc9e35b26e4706737fd1f898dfac0323fcab"
+    },
+    {
+      "id": "2074-accepted-2098-material-07",
+      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
+      "input_digest": "sha256:20bd0bd62a84b030f20bc992146f4a878a7741c3283ac76d1684fe71ea309909"
     }
   ],
   "intents": {
