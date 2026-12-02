@@ -1106,6 +1106,11 @@
       "id": "875-grok-mcp-10",
       "summary": "Refresh the OPERATIONS.md projection",
       "input_digest": "sha256:baf05d1328bcd7f5f32c6b09a32f1347e8bb5a483dacf78eb8f7d4f9b0d7957d"
+    },
+    {
+      "id": "875-grok-mcp-11",
+      "summary": "Refresh the README.md projection",
+      "input_digest": "sha256:20bfbdcdb0711e16969f4ada0b94fb030c9b3e4be793de5354e046d60ea1f441"
     }
   ],
   "intents": {
