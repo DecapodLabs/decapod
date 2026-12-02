@@ -1726,6 +1726,203 @@ fn capability_registry_skill_discovery_manifest_compiler_fragment_composition_an
 }
 
 #[test]
+fn grok_native_project_mcp_package_uses_literal_read_only_command() {
+    let project = tempfile::tempdir().unwrap();
+    let generate = |harness: &str, executable: &str, extra: &[&str]| {
+        Command::new(decapod_bin())
+            .current_dir(project.path())
+            .args(["integration", "harness", "generate", "--harness", harness])
+            .args(["--executable", executable])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let executable = "/tools/with spaces/decapod";
+    let native = generate("grok-build", executable, &["--native-mcp"]);
+    assert!(native.status.success(), "{:?}", native);
+    let config: toml::Table = toml::from_str(std::str::from_utf8(&native.stdout).unwrap()).unwrap();
+    let server = config["mcp_servers"]["decapod"].as_table().unwrap();
+    assert_eq!(server["command"].as_str(), Some(executable));
+    assert_eq!(
+        server["args"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|arg| arg.as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["mcp", "serve"]
+    );
+    assert_eq!(server.len(), 2);
+    assert!(!project.path().join(".grok").exists());
+
+    let rpc = generate("grok-build", executable, &[]);
+    assert!(rpc.status.success(), "{:?}", rpc);
+    let fallback: serde_json::Value = serde_json::from_slice(&rpc.stdout).unwrap();
+    assert_eq!(fallback["config_path_hint"], ".grok/decapod-rpc.json");
+    assert_eq!(
+        fallback["config_payload"]["decapod"]["adapter"],
+        "rpc-stdin"
+    );
+    let interpolated = generate("grok-build", "${DECAPOD_BIN}", &["--native-mcp"]);
+    assert!(!interpolated.status.success());
+    assert!(interpolated.stdout.is_empty());
+    let other_host = generate("pi", executable, &["--native-mcp"]);
+    assert!(!other_host.status.success());
+    assert!(other_host.stdout.is_empty());
+}
+
+#[test]
+fn grok_native_project_mcp_install_and_remove_preserve_authored_configuration() {
+    let project = tempfile::tempdir().unwrap();
+    let repo = project.path();
+    assert!(
+        Command::new("git")
+            .current_dir(repo)
+            .args(["init", "-q"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let config = repo.join(".grok/config.toml");
+    let backup = repo.join(".decapod/data/harness-backups/grok-build-project-mcp.toml");
+    let rpc_config = repo.join(".grok/decapod-rpc.json");
+    let bin = decapod_bin();
+    let run = |operation, args: &[&str]| {
+        Command::new(&bin)
+            .current_dir(repo)
+            .args([
+                "integration",
+                "harness",
+                operation,
+                "--harness",
+                "grok-build",
+                "--native-mcp",
+            ])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let report = |operation, args: &[&str]| {
+        let result = run(operation, args);
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        serde_json::from_slice::<Value>(&result.stdout).unwrap()
+    };
+    assert!(!run("install", &[]).status.success());
+    assert!(!repo.join(".decapod").exists());
+    assert!(!repo.join(".grok").exists());
+    std::fs::create_dir(repo.join(".decapod")).unwrap();
+    std::fs::create_dir(repo.join(".grok")).unwrap();
+    let authored = "# Retain this comment\r\n[mcp_servers.existing]\r\ncommand = '/bin/sh'";
+    std::fs::write(&config, authored).unwrap();
+    std::fs::write(&rpc_config, "{}").unwrap();
+
+    let installed = report("install", &[]);
+    assert_eq!(installed["changed"], true);
+    assert_eq!(installed["installed"], true);
+    assert_eq!(std::fs::read_to_string(&backup).unwrap(), authored);
+    let combined = std::fs::read_to_string(&config).unwrap();
+    assert!(combined.starts_with(authored));
+    let parsed: toml::Table = toml::from_str(&combined).unwrap();
+    assert_eq!(
+        parsed["mcp_servers"]["existing"]["command"].as_str(),
+        Some("/bin/sh")
+    );
+    assert_eq!(
+        parsed["mcp_servers"]["decapod"]["command"].as_str(),
+        bin.to_str()
+    );
+    assert_eq!(report("install", &[])["changed"], false);
+    assert_eq!(std::fs::read_to_string(&config).unwrap(), combined);
+    let nested = repo.join("nested-project");
+    std::fs::create_dir(&nested).unwrap();
+    assert!(
+        Command::new("git")
+            .current_dir(&nested)
+            .args(["init", "-q"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let outside = run("install", &["--dir", nested.to_str().unwrap()]);
+    assert!(!outside.status.success());
+    assert_eq!(std::fs::read_to_string(&config).unwrap(), combined);
+    assert!(!nested.join(".grok").exists());
+
+    #[cfg(unix)]
+    {
+        let link = repo.join("linked-executable");
+        std::os::unix::fs::symlink(&bin, &link).unwrap();
+        assert!(
+            !run("install", &["--executable", link.to_str().unwrap()])
+                .status
+                .success()
+        );
+        assert_eq!(std::fs::read_to_string(&config).unwrap(), combined);
+    }
+
+    #[cfg(unix)]
+    let combined = {
+        use std::os::unix::fs::PermissionsExt;
+        let replacement_bin = repo.join("replacement decapod");
+        std::fs::write(&replacement_bin, "#!/bin/sh\nexit 0\n").unwrap();
+        std::fs::set_permissions(&replacement_bin, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let updated = report(
+            "install",
+            &["--executable", replacement_bin.to_str().unwrap()],
+        );
+        assert_eq!(updated["changed"], true);
+        assert_eq!(std::fs::read_to_string(&backup).unwrap(), combined);
+        let config = std::fs::read_to_string(&config).unwrap();
+        let parsed: toml::Table = toml::from_str(&config).unwrap();
+        assert_eq!(
+            parsed["mcp_servers"]["decapod"]["command"].as_str(),
+            replacement_bin.to_str()
+        );
+        config
+    };
+
+    let edited_entry = combined.replace("args = ", "tool_timeout_sec = 13\nargs = ");
+    assert_ne!(edited_entry, combined);
+    std::fs::write(&config, &edited_entry).unwrap();
+    assert!(!run("remove", &[]).status.success());
+    assert_eq!(std::fs::read_to_string(&config).unwrap(), edited_entry);
+
+    let new_authored = "\n\n[authored]\nkeep = true\n";
+    let edited = format!("{combined}{new_authored}");
+    std::fs::write(&config, &edited).unwrap();
+    let removed = report("remove", &[]);
+    assert_eq!(removed["changed"], true);
+    assert_eq!(removed["installed"], false);
+    assert_eq!(
+        std::fs::read_to_string(&config).unwrap(),
+        format!("{authored}{new_authored}")
+    );
+    assert_eq!(std::fs::read_to_string(&backup).unwrap(), edited);
+    assert_eq!(std::fs::read_to_string(&rpc_config).unwrap(), "{}");
+    assert_eq!(report("remove", &[])["changed"], false);
+
+    for unrelated in [
+        "[mcp_servers.decapod]\ncommand = '/owned/by/user'\n",
+        "mcp_servers = { unrelated = {command = '/bin/sh'} }\n",
+        "unexpected = \"fixture-private-value\n",
+    ] {
+        std::fs::write(&config, unrelated).unwrap();
+        let refused = run("install", &[]);
+        assert!(!refused.status.success());
+        assert!(!String::from_utf8_lossy(&refused.stderr).contains("fixture-private-value"));
+        assert_eq!(std::fs::read_to_string(&config).unwrap(), unrelated);
+    }
+    let collision = "[mcp_servers.decapod]\ncommand = '/owned/by/user'\n";
+    std::fs::write(&config, collision).unwrap();
+    assert!(!run("remove", &[]).status.success());
+    assert_eq!(std::fs::read_to_string(&config).unwrap(), collision);
+}
+
+#[test]
 fn rule_metadata_precedence_and_injection_rejection() {
     // ---- #1724: Taxonomy completeness ----
     let matrix = rules::coding_rule_taxonomy_matrix();

@@ -1071,6 +1071,11 @@
       "id": "875-grok-mcp-03",
       "summary": "Route explicit Grok project MCP operations",
       "input_digest": "sha256:487728e7a6018d3278ec10fa445bea86b2cfc6bec2cc537bb94160e12746760a"
+    },
+    {
+      "id": "875-grok-mcp-04",
+      "summary": "Verify Grok project installation and collision handling",
+      "input_digest": "sha256:1e022e3bb549fc35d4951ce6df8f22a958ca6e8a2331fb03b309e6375cd4c1d7"
     }
   ],
   "intents": {
