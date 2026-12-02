@@ -1298,6 +1298,11 @@
       "id": "2105-accepted-2107-merge",
       "summary": "Integrate accepted strict workbranch review and inherited release projections",
       "input_digest": "sha256:8516aa93486cdc3cde501a69a947acbaa7b59eaa3cbd6b2a82350edb8ae4d734"
+    },
+    {
+      "id": "2105-accepted-2107-projection-01",
+      "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
+      "input_digest": "sha256:822380840e40817ffb3e4660074d92ffe8876491ba99928cd1a6834015c9c04e"
     }
   ],
   "intents": {
@@ -1506,23 +1511,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0",
-          "spec_material_hash": "5c8c30a6b57fc6e1d4ce0b2d9da39266e21b437afde1d29487b19f77aa3c91b7"
+          "reason": "The scoped retry and unchanged artifact custody checks are documented in the architecture. Accepted strict workbranch review provides the independent controller baseline.",
+          "reviewed_code_fingerprint": "08eca5e9ebc41cc50b9bf3151fd0dca2618d09730caf60bde553d2fbe7e441d3",
+          "spec_material_hash": "ef323824e7a235ed3003d880bea0abffb2da44846f1d56445ebb418f0a2fe982"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0",
-          "spec_material_hash": "bfdc0bb0a57982301f16e1319c500ee24ddeaff6ece6cee6d87e5decedc95bf9"
+          "reason": "The interface records the same authenticated resume behavior for bounded archive transport retry against the current source.",
+          "reviewed_code_fingerprint": "08eca5e9ebc41cc50b9bf3151fd0dca2618d09730caf60bde553d2fbe7e441d3",
+          "spec_material_hash": "61873e616f90a4a7b750cfac4572320e129c54b3e8de8a5c35ade6efb3a3f8de"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0",
-          "spec_material_hash": "84ba8889dec3cebfc58f2f72f6ca9955216092fb66bdf0a3d08fb425cd617606"
+          "reason": "Artifact evidence remains bound to the exact workflow attempt, size and digest after integrating the current controller.",
+          "reviewed_code_fingerprint": "08eca5e9ebc41cc50b9bf3151fd0dca2618d09730caf60bde553d2fbe7e441d3",
+          "spec_material_hash": "06f3e1d2b6c3ddd37fdb40d5b75f4ded46ed4911e06068f3a399d50317161660"
         }
       ],
       "state": "APPROVED",
@@ -1533,7 +1538,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796193465Z"
+      "updated_at": "1796223030Z"
     },
     "trajectory": {
       "active_boundaries": [
