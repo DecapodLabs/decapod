@@ -1270,6 +1270,11 @@
       "id": "nested-custody-compose-next-release",
       "summary": "Preserve nested checkout custody on the accepted v0.171.8 source",
       "input_digest": "sha256:4afc8b3ce0cb6610dd6cf08008eeb1774382d7b538267e9f3cf866f2af718ddc"
+    },
+    {
+      "id": "nested-custody-release-target-0",
+      "summary": "Refresh release-bound custody proof in ARCHITECTURE.md",
+      "input_digest": "sha256:f2e58ba6dda5b2bc820ef6ace9ed718cc37fba6a84aa0954d770e01183acc2e4"
     }
   ],
   "intents": {
@@ -1352,7 +1357,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f390c20c6e72a66714dfa4df66d10a159c5d8b718ad6c03d2b1129e293d13209",
+      "artifact_hash": "sha256:9ffa548b49163a7cd4d56faab5504ab44f768492d71a2ebf35a79339f2b9f60a",
       "checks": [
         {
           "name": "local_worktree_interlock_after_explicit_host_fixture",
@@ -1371,6 +1376,10 @@
           "status": "failed"
         },
         {
+          "name": "release_bound_current_interlock",
+          "status": "passed"
+        },
+        {
           "name": "released_binary_nested_failure_reproduced",
           "status": "passed"
         },
@@ -1383,7 +1392,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "integration",
       "custody": {
         "events": [
           {
@@ -1418,10 +1427,17 @@
             "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8VTHQ00NCPS6KBE09EQBRXH",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8VTHQ00NCPS6KBE09EQBRXH": {
@@ -1490,6 +1506,24 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "The previous exact provider proof correctly refused publication when the release advanced master. The new merge preserves only the accepted release changes and both custody tests passed on the composition."
+                ],
+                "proof_refs": [
+                  "release_bound_current_interlock"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "tests/workspace_interlock.rs"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1500,7 +1534,8 @@
       "evidence": [
         "Both published 0.171.3 and 0.171.7 rejected a tracked child of a registered worktree while Git and root orientation succeeded. The new process fixture exercised owner CLI and RPC from the child, and rejected a different actor, protected root and independently initialized child repository.",
         "GitHub core job 143656010695 printed two passing assertions but failed to clean a rootless container storage entry owned by another mapped UID. Select worktree isolation explicitly in the preexisting Git worktree test. Both cases passed together locally. The exact provider suite still must pass on the revised candidate.",
-        "The exact composition with the accepted GitHub artifact recovery path preserves the native nested CLI and RPC custody regression."
+        "The exact composition with the accepted GitHub artifact recovery path preserves the native nested CLI and RPC custody regression.",
+        "The previous exact provider proof correctly refused publication when the release advanced master. The new merge preserves only the accepted release changes and both custody tests passed on the composition."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8VTHPT73QG9Q9N1J4H7X49H",
