@@ -1066,6 +1066,11 @@
       "id": "2033-mcp-schema-02",
       "summary": "Page MCP tools and serve exact schema selections",
       "input_digest": "sha256:7395b263f967c2b9819159f6d811af94eb9bff38323d021455b19be3fcb42c43"
+    },
+    {
+      "id": "2033-mcp-schema-03",
+      "summary": "Pass the MCP byte budget to the stdio server",
+      "input_digest": "sha256:86bbeab7f0af4ace1d6a80c11f93ab32642e8371df87b138a38c59cd7e26f4da"
     }
   ],
   "intents": {
