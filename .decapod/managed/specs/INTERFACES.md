@@ -1,3 +1,11 @@
+## Managed Cloud named-resource diagnostics
+
+A named-resource rejection returns `resource_occupied` with a `preflight` or
+`claim` phase. `invalid_resource_scope` and `invalid_resource_receipt` are
+separate refusals. The `claim` phase depends on a transport that identifies the
+definite named-resource response. Authorization, unavailability, and unknown
+commit outcomes retain their own diagnostics.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2887,7 +2895,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `586c3320207b9aa5edea65bb1052b03f03c1860342121b43dd397fef9a276de3`
+- Repository signal fingerprint: `3d94d1ddbddd5cf2a6025119333e6f5767cc808bf6e1d92aa7318599833aa9cc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

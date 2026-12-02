@@ -1106,6 +1106,11 @@
       "id": "2067-cloud-resource-10",
       "summary": "Describe resource refusal transport and custody",
       "input_digest": "sha256:c56a321bf2e8335ae9f0f579392e516dc1e7a1aba69405ccf257dd47710c5fe0"
+    },
+    {
+      "id": "2067-cloud-resource-11",
+      "summary": "Document the Cloud resource refusal status and phase",
+      "input_digest": "sha256:517bda52e5ba3093bb03ba22162de44a4567fdbee42bf9e0f3a6f006918fb8d6"
     }
   ],
   "intents": {
