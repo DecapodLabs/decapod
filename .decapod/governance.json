@@ -1105,6 +1105,11 @@
       "id": "2108-preview-10",
       "summary": "Refresh the VALIDATION.md projection",
       "input_digest": "sha256:617327a5845266cf5da2bf6b41c9ddcf47c47bcc161c2cb92d4514c59f663ebd"
+    },
+    {
+      "id": "2108-preview-11",
+      "summary": "Refresh the managed spec manifest",
+      "input_digest": "sha256:15b63f12eff77db72cf119aad4aaad5977bb75b53da9a403d9045bf5352eac31"
     }
   ],
   "intents": {
