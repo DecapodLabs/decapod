@@ -1060,6 +1060,11 @@
       "id": "2110-local-contention-01",
       "summary": "Expose the Local legacy recovery fence to workspace dispatch",
       "input_digest": "sha256:2f63f7ad0ebbac8482d52e8be8b22b4bdb7e7e9a9ad7f6a2cd3374238df4daa3"
+    },
+    {
+      "id": "2110-local-contention-02",
+      "summary": "Bound read-only checkout custody verification",
+      "input_digest": "sha256:0e1222a371069a99dc576ecb039f9e9612696f3c81505f3b2d2e59559ce45282"
     }
   ],
   "intents": {
