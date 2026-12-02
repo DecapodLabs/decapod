@@ -1116,6 +1116,11 @@
       "id": "issue-2128-material-12",
       "summary": "Refresh INTERFACES.md for scoped recovery diagnostics",
       "input_digest": "sha256:bfa4ae1866cf3d4211acbaaa027bc6f4be7d70665b8aa86a7e503caae4cc912b"
+    },
+    {
+      "id": "issue-2128-material-13",
+      "summary": "Refresh OPERATIONS.md for scoped recovery diagnostics",
+      "input_digest": "sha256:3eb309529cd892047a3ac7b4008d745ae5fb43605638a648815a81d901113b9d"
     }
   ],
   "intents": {
