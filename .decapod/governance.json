@@ -1057,6 +1057,11 @@
       "id": "2099-material-02",
       "summary": "Document the release projection preflight and regression",
       "input_digest": "sha256:41b494de5a5a33d4aa0cc39b841100f3c61afef6ddb34f1001fa0bdfac77a4b4"
+    },
+    {
+      "id": "2099-material-03",
+      "summary": "Review the v0.171.3 proof source inventory",
+      "input_digest": "sha256:a2a54771869229c2575bcae47bb6eab74139412a88a355019a8d27fcfb011f1c"
     }
   ],
   "intents": {
