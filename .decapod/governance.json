@@ -1106,6 +1106,11 @@
       "id": "2094-accepted-2098-material-01",
       "summary": "Refresh .manifest.json for accepted Local knowledge custody",
       "input_digest": "sha256:6ecb24acd3b7eda92f8bb343a2917580dc7d0538bfd7c4bc9d98ba57856f3562"
+    },
+    {
+      "id": "2094-accepted-v01714-merge",
+      "summary": "Integrate accepted v0.171.4 metadata into the validation documentation PR",
+      "input_digest": "sha256:1db9ffd7304179ff9118702892d52d34563a0eb4a8b75eca5971f9c76b1c2ba9"
     }
   ],
   "intents": {
