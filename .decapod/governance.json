@@ -1245,6 +1245,11 @@
       "id": "exact-requests-consumer-docs-merge",
       "summary": "Integrate the accepted consumer guides and preserve the separate signing authority",
       "input_digest": "sha256:06690ccd3b98b0bf8680c013d4d2e188ddd9e485ffd2eb9292bd98c0d750c54d"
+    },
+    {
+      "id": "exact-device-consumer-docs-projection-5",
+      "summary": "Refresh the exact device signing projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:aaacdd7c587545712371c6a3ddffc3ebdce1025972ea5809596137f06e5735df"
     }
   ],
   "intents": {
