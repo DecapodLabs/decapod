@@ -1575,6 +1575,11 @@
       "id": "2096-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve both current session contract entries",
       "input_digest": "sha256:1d9ce9ca08ae694a026b6f05f1bf52c5091e75895f165eee98f79f84545523c4"
+    },
+    {
+      "id": "2096-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:d443f9dc984f7a03688816f4341407b10b79560b2eef81b1c4f357bb7a3a2fbb"
     }
   ],
   "intents": {
@@ -1621,22 +1626,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The diagnostic uses the existing Local session and task authority.",
-          "reviewed_code_fingerprint": "6a18ae01d542a809498a4ae63568a8303a0d3ce970e64f90e37a507a852cf2d3",
-          "spec_material_hash": "5a05c32a9f9bbb87340656e411113efb4760a267216597346ebfb807c0630321"
+          "reviewed_code_fingerprint": "55310d172141a605022e8482dcba0b3bf47960174214b69db02e5ebfd3129676",
+          "spec_material_hash": "436bf5c13ee5d8bb85bc2708e27275229a1cd604b76fc4d72d16870b9ef37694"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Validation reports the usable Local session horizon separately from the task lease.",
-          "reviewed_code_fingerprint": "6a18ae01d542a809498a4ae63568a8303a0d3ce970e64f90e37a507a852cf2d3",
-          "spec_material_hash": "2f2c6e7d3486f04bba21593c0c24eef1f7d727a40d15170fc6eec5c423706d54"
+          "reviewed_code_fingerprint": "55310d172141a605022e8482dcba0b3bf47960174214b69db02e5ebfd3129676",
+          "spec_material_hash": "a62ef539992b80df3b61c1946155a38104dced596d99dfb0ce55ca4b14087c2e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The advisory preserves the current custody and validation requirements.",
-          "reviewed_code_fingerprint": "6a18ae01d542a809498a4ae63568a8303a0d3ce970e64f90e37a507a852cf2d3",
-          "spec_material_hash": "a43c5a1c2ae53326b7582da633b2a0a46836f824e99aeeb13b695c9095994ef1"
+          "reviewed_code_fingerprint": "55310d172141a605022e8482dcba0b3bf47960174214b69db02e5ebfd3129676",
+          "spec_material_hash": "8346c7169eec48d05bc303da2de94832b5dd6e8f8bcc8d0b54886615f1788df3"
         }
       ],
       "state": "APPROVED",
@@ -1647,7 +1652,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796323591Z"
+      "updated_at": "1796335791Z"
     },
     "trajectory": {
       "active_boundaries": [
