@@ -1230,6 +1230,11 @@
       "id": "resource-refusal-v01723-projection-4",
       "summary": "Refresh the exact resource refusal projection in .decapod/managed/.manifest.json",
       "input_digest": "sha256:7d74df33f3ed5854ca68090937f4ea0483955d7d8206056e8e87dcec07efe250"
+    },
+    {
+      "id": "resource-refusal-v01723-projection-5",
+      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:b1f4348a0b69480a3a49fe6f96f219de695e13a4523b63cd9df0f3493755aebe"
     }
   ],
   "intents": {
