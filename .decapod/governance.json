@@ -1096,6 +1096,16 @@
         "tests/action_admission_2031.rs",
         "tests/security_guarantee_assurance_1964.rs"
       ]
+    },
+    {
+      "id": "cp-causal-witness-03",
+      "summary": "Merge origin/master (v0.172.1 release-plz) and refresh Dockerfile pin, specs, and checkpoints",
+      "input_digest": "sha256:86cc7125ba7a8a8606a90cb3607d2e6e0c5cb6520857c99804962b0e600527d6",
+      "proof_refs": [
+        "docs/security-assurance-matrix.md",
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ]
     }
   ],
   "intents": {
@@ -1139,22 +1149,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified causal execution witness, atomic reconciliation, target-fingerprinted approvals, and DurableFlowTaintRecord architecture against merged origin/master (PR #2124).",
-          "reviewed_code_fingerprint": "4c2e8d440a6c700fac4d68150cca60243c0d0a9ba9b7e525fe32a4710c05cfc2",
+          "reason": "Verified causal execution witness, atomic reconciliation, target-fingerprinted approvals, and DurableFlowTaintRecord architecture against merged origin/master (v0.172.1).",
+          "reviewed_code_fingerprint": "a2f3106a98c44aefe134162647af4acd0c4b7c8236f8ea5a397ede379c3884f8",
           "spec_material_hash": "a0b8efb7e7087ff01fc5cc12ce34131935918032787fce399aa5dbdbda0ab82c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified action.execute_confined, action.admit, and action.reconcile RPC interface contracts against merged origin/master (PR #2124).",
-          "reviewed_code_fingerprint": "4c2e8d440a6c700fac4d68150cca60243c0d0a9ba9b7e525fe32a4710c05cfc2",
+          "reason": "Verified action.execute_confined, action.admit, and action.reconcile RPC interface contracts against merged origin/master (v0.172.1).",
+          "reviewed_code_fingerprint": "a2f3106a98c44aefe134162647af4acd0c4b7c8236f8ea5a397ede379c3884f8",
           "spec_material_hash": "91744dafd42c25e5279c5ba952f84813aed842d54e82fe7b7b5aaa41220a6ff2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified causal execution-boundary witness, atomic reconciliation concurrency, approval fingerprinting, and #2032 flow-taint security boundaries against merged origin/master (PR #2124).",
-          "reviewed_code_fingerprint": "4c2e8d440a6c700fac4d68150cca60243c0d0a9ba9b7e525fe32a4710c05cfc2",
+          "reason": "Verified causal execution-boundary witness, atomic reconciliation concurrency, approval fingerprinting, and #2032 flow-taint security boundaries against merged origin/master (v0.172.1).",
+          "reviewed_code_fingerprint": "a2f3106a98c44aefe134162647af4acd0c4b7c8236f8ea5a397ede379c3884f8",
           "spec_material_hash": "7e2fccb935f3bb664c28876b64866e1fac17e34c944e3e92340110c1b69d1bda"
         }
       ],
@@ -1166,7 +1176,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796258727Z"
+      "updated_at": "1796260812Z"
     },
     "trajectory": {
       "active_boundaries": [
