@@ -1085,6 +1085,11 @@
       "id": "issue-2142-historical-guidance-material-06",
       "summary": "Refresh Dockerfile.decapod for historical recovery guidance",
       "input_digest": "sha256:0ec7240b50bc77cec8fa2e8bb026166d9af1e95365b2110bab3e21f6c4fdeec9"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-07",
+      "summary": "Refresh ARCHITECTURE.md for historical recovery guidance",
+      "input_digest": "sha256:aeaa52aa45964761f96b1f7efd2f89c45e85f9d12ba1d9f4c2d417bf75d582c0"
     }
   ],
   "intents": {
