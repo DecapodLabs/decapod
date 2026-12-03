@@ -1067,6 +1067,11 @@
       "id": "issue-2116-material-02",
       "summary": "Preserve bounded project check diagnostics in JSON",
       "input_digest": "sha256:f4385f756af71c0659057a6ff2caea2f826c6eed7f4785429a092f1a40bdc449"
+    },
+    {
+      "id": "issue-2116-material-03",
+      "summary": "Verify refresh evidence survives bounded project check failure",
+      "input_digest": "sha256:afa5f40f55b6ff07b519d9b2158ad860bc76df4c409a36d3c9d7568c50e6e1f5"
     }
   ],
   "intents": {

@@ -303,6 +303,8 @@ fn successful_validation_cleans_only_its_temporary_artifacts() {
 #[test]
 fn validate_terminates_with_typed_error_under_db_contention() {
     let (_tmp, dir, password) = setup_repo();
+    let dockerfile_path = dir.join(".decapod/managed/Dockerfile.decapod");
+    fs::write(&dockerfile_path, "FROM rust:1.91.1-alpine\n").expect("write stale Dockerfile");
     let task_id = format!("test_validation_cleanup_{}", std::process::id());
     let temp_before = validation_temp_dirs();
     let db_path = dir.join(".decapod").join("data").join("decapod.db");
@@ -315,7 +317,13 @@ fn validate_terminates_with_typed_error_under_db_contention() {
     let start = Instant::now();
     let validate = run_decapod(
         &dir,
-        &["govern", "project-check"],
+        &[
+            "govern",
+            "project-check",
+            "--format",
+            "json",
+            "--refresh-specs",
+        ],
         &[
             ("DECAPOD_AGENT_ID", "unknown"),
             ("DECAPOD_SESSION_PASSWORD", &password),
@@ -335,6 +343,21 @@ fn validate_terminates_with_typed_error_under_db_contention() {
     assert!(
         stderr.contains("VALIDATE_TIMEOUT_OR_LOCK"),
         "validate stderr should contain typed bounded-time failure marker; got: {stderr}"
+    );
+    let payload: Value = serde_json::from_slice(&validate.stdout)
+        .expect("project check should return JSON after bounded failure");
+    assert_eq!(payload["status"], "fail");
+    assert_eq!(payload["scope"], "project_prerequisites");
+    assert_eq!(payload["publication_ready"], false);
+    assert_eq!(payload["error"]["code"], "VALIDATE_TIMEOUT_OR_LOCK");
+    assert!(
+        payload["self_heal"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|action| {
+                action["action"] == "heal_generated_dockerfile" && action["outcome"] == "refreshed"
+            })
     );
 
     assert!(
