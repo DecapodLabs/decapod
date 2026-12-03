@@ -5023,6 +5023,9 @@ fn is_cloud_file_only_command(
                     | "policy.grant.explain"
                     | "recovery.plan"
                     | "counterexample.evaluate"
+                    | "action.admit"
+                    | "action.reconcile"
+                    | "action.matrix"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5308,6 +5311,9 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "policy.grant.explain"
             | "recovery.plan"
             | "counterexample.evaluate"
+            | "action.admit"
+            | "action.reconcile"
+            | "action.matrix"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5414,6 +5420,9 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "policy.grant.explain"
             | "recovery.plan"
             | "counterexample.evaluate"
+            | "action.admit"
+            | "action.reconcile"
+            | "action.matrix"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -10505,6 +10514,9 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "policy.grant.explain"
             | "recovery.plan"
             | "counterexample.evaluate"
+            | "action.admit"
+            | "action.reconcile"
+            | "action.matrix"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -16774,6 +16786,155 @@ mod rpc_handlers {
         ))
     }
 
+    pub(crate) fn handle_action_admit(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let mut params: crate::core::rpc::ActionAdmitParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid action.admit params: {e}"))
+            })?;
+        let ambient_env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
+        let now_epoch = now_epoch_secs();
+        let decision = match params.policy {
+            Some(caller_policy) => {
+                if params.require_authoritative {
+                    crate::core::action_admission::reject_untrusted_policy_admission(
+                        &params.request,
+                    )
+                } else {
+                    let raw = crate::core::action_admission::admit_action(
+                        &params.request,
+                        &caller_policy,
+                        &mut params.nonce_ledger,
+                        &ambient_env,
+                    );
+                    crate::core::action_admission::qualify_simulated_decision(raw)
+                }
+            }
+            None => {
+                let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
+                    .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
+                    .map(|rec| rec.token);
+                let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
+                    project_root: ctx.project_root.to_path_buf(),
+                    store_root: ctx.store.root.clone(),
+                    agent_id: ctx.agent_id.to_string(),
+                    active_session_token,
+                    task_id: params.task_id.clone(),
+                    now_epoch,
+                };
+                crate::core::action_admission::admit_action_authoritative(
+                    &kernel_ctx,
+                    &params.request,
+                    &ambient_env,
+                )?
+            }
+        };
+        let authoritative = decision.provenance.authoritative;
+        let simulated_profile = decision.provenance.simulated_profile;
+        let payload = serde_json::json!({
+            "decision": decision,
+            "nonce_ledger": params.nonce_ledger,
+            "is_completion_proof": false,
+            "authoritative": authoritative,
+            "simulated_profile": simulated_profile,
+        });
+        let next_ops = if payload["decision"]["verdict"] == serde_json::json!("allow")
+            && authoritative
+        {
+            vec![AllowedOp {
+                op: "action.reconcile".to_string(),
+                reason: "Reconcile actual executed parameters and independent kernel/host-observed effect against the persisted admission decision".to_string(),
+                required_params: vec!["request".to_string(), "observation".to_string(), "task_id".to_string()],
+            }]
+        } else {
+            vec![]
+        };
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            next_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_action_reconcile(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ActionReconcileParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid action.reconcile params: {e}"
+                ))
+            })?;
+        let now_epoch = now_epoch_secs();
+        let receipt = match params.policy {
+            Some(caller_policy) => {
+                let raw = crate::core::action_admission::reconcile_action_effect(
+                    &params.request,
+                    &caller_policy,
+                    &params.observation,
+                );
+                crate::core::action_admission::qualify_simulated_receipt(raw)
+            }
+            None => {
+                let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
+                    .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
+                    .map(|rec| rec.token);
+                let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
+                    project_root: ctx.project_root.to_path_buf(),
+                    store_root: ctx.store.root.clone(),
+                    agent_id: ctx.agent_id.to_string(),
+                    active_session_token,
+                    task_id: params.task_id.clone(),
+                    now_epoch,
+                };
+                crate::core::action_admission::reconcile_action_effect_authoritative(
+                    &kernel_ctx,
+                    &params.request,
+                    &params.observation,
+                    params.oci_boundary_evidence.as_ref(),
+                )?
+            }
+        };
+        let authoritative = receipt.provenance.authoritative;
+        let simulated_profile = receipt.provenance.simulated_profile;
+        let payload = serde_json::json!({
+            "receipt": receipt,
+            "authoritative": authoritative,
+            "simulated_profile": simulated_profile,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_action_matrix(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let matrix = crate::core::action_admission::default_host_enforcement_matrix();
+        let payload = serde_json::json!({
+            "matrix": matrix,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
     pub(crate) fn handle_observe(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         match crate::core::observability_projections::dispatch_observe_rpc_op(
             ctx.project_root,
@@ -18524,6 +18685,9 @@ fn dispatch_rpc_request_internal(
         "policy.grant.explain" => rpc_handlers::handle_policy_grant_explain(&rpc_ctx),
         "recovery.plan" => rpc_handlers::handle_recovery_plan(&rpc_ctx),
         "counterexample.evaluate" => rpc_handlers::handle_counterexample_evaluate(&rpc_ctx),
+        "action.admit" => rpc_handlers::handle_action_admit(&rpc_ctx),
+        "action.reconcile" => rpc_handlers::handle_action_reconcile(&rpc_ctx),
+        "action.matrix" => rpc_handlers::handle_action_matrix(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(
