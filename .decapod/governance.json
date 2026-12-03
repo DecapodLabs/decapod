@@ -1165,6 +1165,11 @@
       "id": "exact-device-signing-source-inventory",
       "summary": "Reconcile the reviewed source inventory for the exact signing dependency",
       "input_digest": "sha256:7f08a21688695fefa80bcc1043b5906e7a4e5de50ae0238822e98378ffd1fb9b"
+    },
+    {
+      "id": "reviewed-config-managed-manifest",
+      "summary": "Bind managed projections to the reviewed proof source inventory",
+      "input_digest": "sha256:1c053cbd6b70f6f0a1ebacb17474dbc6ec186b784bcda49c67ac0f80d0ca0196"
     }
   ],
   "intents": {
