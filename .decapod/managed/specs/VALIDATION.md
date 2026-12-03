@@ -13,6 +13,13 @@ through the real anonymous transport path.
 
 # Validation
 
+## Broker child liveness fixture
+
+The operating-system broker fixture keeps the child alive with a piped input
+owned by the test. Waiting closes the pipe and reaps the child even when an
+assertion unwinds. The fixture checks live-writer refusal, reused process
+identity, and repair after the child exits.
+
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
 Verified in `WT_B` (`agent/decapod-ci-seo/test_01m8fksbstm838m1-ci-sharding-latency` off `origin/master@78b9c0f18a`, `CARGO_BUILD_JOBS=2`):
