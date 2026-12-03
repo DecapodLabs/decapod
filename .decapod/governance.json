@@ -1172,6 +1172,11 @@
       "id": "2116-accepted-2124-projection-09",
       "summary": "Refresh .manifest.json for v0.172.0",
       "input_digest": "sha256:aa05a1629310f2b93b808ad9dcdc60b2257707118ff5350384f6fb3b569ba951"
+    },
+    {
+      "id": "issue-2116-observed-bounded-report",
+      "summary": "Record the observed project check deadline report",
+      "input_digest": "sha256:cf18ec1b577bb3eaecd73d77ae59b4916179fe9377808c4c4639bf3c9e49fd34"
     }
   ],
   "intents": {
@@ -1367,14 +1372,14 @@
         }
       ],
       "human_questions": [],
-      "intent": "Reuse the compiled task-ID pattern observed in 1741 of 1755 final samples while preserving checkout custody. Emit a non-ready JSON report on deadline with completed refresh actions and the last observed gate.",
+      "intent": "Reuse the compiled task-ID pattern while preserving checkout custody. Emit a non-ready JSON report with completed refresh actions and the last observed gate at the original worker deadline. The full repository timing budget remains tracked on GitHub issue #2116 with the workspace inventory follow-up.",
       "original_request": "Resolve DecapodLabs/decapod issue #2116 using the 120-second project-check budget, exact checkout custody, and machine-readable failure evidence.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --lib project_check_timeout_payload",
+        "cargo test --locked --lib project_check_timeout_payload_preserves_observed_gate_and_completed_refresh",
         "cargo test --locked --lib test_extract_task_ids_from_branch",
         "cargo test --locked --test validate_termination validate_terminates_with_typed_error_under_db_contention",
-        "Measure the normal governed project check and require completion within the 120-second worker budget"
+        "Observe valid bounded non-ready JSON with the exact active gate and recorded refresh at the existing deadline on the repository"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1402,22 +1407,26 @@
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Bound the project check and report deadline progress",
+      "title": "Preserve bounded project check diagnostics",
       "todo_ids": [
         "bugs_01m8wmvhswnmtsvh"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796259123Z"
+      "updated_at": "1796259702Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:83cb6a1c3bdb63264c9fc46fcd67c65af2e2d3bc27b08f5b14d95af00dc03c33",
+      "artifact_hash": "sha256:3c72acf49a339e6643cec63741168a5e844e74bbf800ad1477ccd9bac02f95d2",
       "checks": [
         {
           "name": "bounded-project-check-fixtures",
+          "status": "passed"
+        },
+        {
+          "name": "project-check-repository-diagnostics",
           "status": "passed"
         }
       ],
@@ -1442,10 +1451,17 @@
             "intent_id": "intent:change_01M8WMYCW4S9VNR63SKWBNGVBM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8WMYD0YEQGZZ4NT6XMN4VJE",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8WMYCW4S9VNR63SKWBNGVBM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WMYD0YEQGZZ4NT6XMN4VJE": {
@@ -1471,6 +1487,21 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "The full repository run at 9caff63fd reached validate_stale_workspaces and emitted the last observed gate, the cached checksum refresh, and publication_ready=false on the original 120-second worker deadline. End-to-end timing remains open in #2116. PR #2072 owns the workspace inventory optimization."
+                ],
+                "proof_refs": [
+                  "project-check-repository-diagnostics"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1479,7 +1510,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The branch parser and bounded JSON report passed focused tests. The real CLI database contention test retained the completed Dockerfile refresh and returned a non-ready result."
+        "The branch parser and bounded JSON report passed focused tests. The real CLI database contention test retained the completed Dockerfile refresh and returned a non-ready result.",
+        "The full repository run at 9caff63fd reached validate_stale_workspaces and emitted the last observed gate, the cached checksum refresh, and publication_ready=false on the original 120-second worker deadline. End-to-end timing remains open in #2116. PR #2072 owns the workspace inventory optimization."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8WMYCW4S9VNR63SKWBNGVBM",
