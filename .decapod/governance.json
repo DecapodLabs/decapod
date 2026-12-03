@@ -1456,6 +1456,11 @@
       "id": "2093-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:ad923c8886cf1a7dac78195b13badf3f37e8308de1058c0a0ec96e36ab5dabbf"
+    },
+    {
+      "id": "2093-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:76e9a7ff6ada1460e83d7eaedae2b30fe799d01766ee0ff2b5f00161c0ba459f"
     }
   ],
   "intents": {
@@ -1501,23 +1506,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The cloud transport remains optional in the Rust feature graph.",
+          "reason": "The Cloud transport stays optional in the Rust feature graph.",
           "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
-          "spec_material_hash": "02e56fb7ce72c11ec28575159251826598e5aa60fc328b163fc96b4295ac207d"
+          "spec_material_hash": "22e5d0c97d1f125c1e38630b12f8774a2affa55e877e43eadb76c472db6dce26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing egress inventory works with the Supabase feature enabled or disabled.",
+          "reason": "The egress inventory works across the optional Cloud feature boundary.",
           "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
-          "spec_material_hash": "0077de00727a74a2dd2860d44387dd16e8e7a9b3e1692ab7e2ea7293dfccc922"
+          "spec_material_hash": "d1b3704d0f66536157549677d3f9d7a1f7d145b6bad011e8cdd31f960b7c13ef"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Default-feature transport retains the vendor connector origin and the existing policy.",
+          "reason": "Default-feature transport retains the reviewed vendor connector origin.",
           "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
-          "spec_material_hash": "80230f8378613ad7c7ad85c7ff43f12959263ac2a4549f50b96b9c5723e9fb2a"
+          "spec_material_hash": "7bda79002932329eae12dc1133aeefb1c60b16a4fa1d4a685c678265a9025963"
         }
       ],
       "state": "APPROVED",
@@ -1528,7 +1533,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796261708Z"
+      "updated_at": "1796269652Z"
     },
     "trajectory": {
       "active_boundaries": [
