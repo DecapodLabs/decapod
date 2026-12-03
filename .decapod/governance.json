@@ -1086,6 +1086,16 @@
         "tests/action_admission_2031.rs",
         "tests/security_guarantee_assurance_1964.rs"
       ]
+    },
+    {
+      "id": "cp-causal-witness-02",
+      "summary": "Merge origin/master (PR #2124), preserve VALIDATION.md prose, and refresh specs/checkpoints for revalidation",
+      "input_digest": "sha256:11e0b4bd9d9790bffd0945dbd399153d6f0b8c8985464f47c844395fc80dc6c1",
+      "proof_refs": [
+        "docs/security-assurance-matrix.md",
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ]
     }
   ],
   "intents": {
@@ -1129,22 +1139,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented KernelExecutionWitness, execute_admitted_action_confined, inspect_oci_container_boundary, atomic concurrent reconciliation, target-fingerprinted live DB approvals, and DurableFlowTaintRecord.",
-          "reviewed_code_fingerprint": "8b107d549d29eeb7ab36edc62f8358cf7b36b44701a525ed5233a7016afcf504",
+          "reason": "Verified causal execution witness, atomic reconciliation, target-fingerprinted approvals, and DurableFlowTaintRecord architecture against merged origin/master (PR #2124).",
+          "reviewed_code_fingerprint": "4c2e8d440a6c700fac4d68150cca60243c0d0a9ba9b7e525fe32a4710c05cfc2",
           "spec_material_hash": "a0b8efb7e7087ff01fc5cc12ce34131935918032787fce399aa5dbdbda0ab82c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented action.execute_confined RPC contract (ActionExecuteConfinedParams), updated action.admit durable flow-taint and approval fingerprinting, and updated action.reconcile causal witness and atomic concurrency guarantees.",
-          "reviewed_code_fingerprint": "8b107d549d29eeb7ab36edc62f8358cf7b36b44701a525ed5233a7016afcf504",
+          "reason": "Verified action.execute_confined, action.admit, and action.reconcile RPC interface contracts against merged origin/master (PR #2124).",
+          "reviewed_code_fingerprint": "4c2e8d440a6c700fac4d68150cca60243c0d0a9ba9b7e525fe32a4710c05cfc2",
           "spec_material_hash": "91744dafd42c25e5279c5ba952f84813aed842d54e82fe7b7b5aaa41220a6ff2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented causal execution-boundary attribution, atomic concurrency serialization, live target-fingerprinted DB approval narrowing, and #2032 durable worktree flow taint boundaries.",
-          "reviewed_code_fingerprint": "8b107d549d29eeb7ab36edc62f8358cf7b36b44701a525ed5233a7016afcf504",
+          "reason": "Verified causal execution-boundary witness, atomic reconciliation concurrency, approval fingerprinting, and #2032 flow-taint security boundaries against merged origin/master (PR #2124).",
+          "reviewed_code_fingerprint": "4c2e8d440a6c700fac4d68150cca60243c0d0a9ba9b7e525fe32a4710c05cfc2",
           "spec_material_hash": "7e2fccb935f3bb664c28876b64866e1fac17e34c944e3e92340110c1b69d1bda"
         }
       ],
@@ -1156,7 +1166,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796257338Z"
+      "updated_at": "1796258727Z"
     },
     "trajectory": {
       "active_boundaries": [
