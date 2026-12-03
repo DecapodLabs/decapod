@@ -1343,6 +1343,11 @@
       "id": "2102-accepted-2095-projection-01",
       "summary": "Refresh .manifest.json for v0.172.1",
       "input_digest": "sha256:652b7c697c432815270743b5ed0107d95d57fb673d266ab5b08f4a1f1a8cfc45"
+    },
+    {
+      "id": "2102-accepted-2143-merge",
+      "summary": "Integrate the signed metadata-only v0.172.2 release",
+      "input_digest": "sha256:2cd825b1f0ff5225b4457abd11b035ea5b32bd26046e26f979ec425e13d6849e"
     }
   ],
   "intents": {
