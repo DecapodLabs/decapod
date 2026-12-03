@@ -26,6 +26,7 @@ The operating-system broker fixture keeps the child alive with a piped input
 owned by the test. Waiting closes the pipe and reaps the child even when an
 assertion unwinds. The fixture checks live-writer refusal, reused process
 identity, and repair after the child exits.
+
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
 
 Verified in `WT_B` (`agent/decapod-ci-seo/test_01m8fksbstm838m1-ci-sharding-latency` off `origin/master@78b9c0f18a`, `CARGO_BUILD_JOBS=2`):
@@ -2966,7 +2967,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6c69e38a1e79b82938a3fd70ac34a5e82caffbd544bf0f64e9f57c065dea8516`
+- Repository signal fingerprint: `883bde470369ad229786ecce2cc2c5c41b058feec0504cbc6bb6cbc23cf98d3c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
