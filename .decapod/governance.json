@@ -1107,6 +1107,11 @@
       "id": "issue-2116-material-10",
       "summary": "Refresh SECURITY.md for the bounded project check",
       "input_digest": "sha256:8fe802520519a2428c377bc08e45fa1fb8bc36c8403ba2060e2d16dbac202c90"
+    },
+    {
+      "id": "issue-2116-material-11",
+      "summary": "Refresh SEMANTICS.md for the bounded project check",
+      "input_digest": "sha256:cb83e9a3bc3e6703efd235bea51d3118f66124a075f8342624c10f1a48a3fd2a"
     }
   ],
   "intents": {
