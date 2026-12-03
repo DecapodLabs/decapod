@@ -1060,6 +1060,11 @@
       "id": "issue-2070-disk-floor-material-01",
       "summary": "Deserialize the configured workspace free-space floor",
       "input_digest": "sha256:ed7ab975ae7960f2940fd334b4b3eb17b2ee8dc4f90054670fc90559ab956a35"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-02",
+      "summary": "Describe the optional disk floor in config schema output",
+      "input_digest": "sha256:5336a7aae06bd4996e59b83eb2d6931c0264fc92278f169046a3c52bbee988ea"
     }
   ],
   "intents": {
