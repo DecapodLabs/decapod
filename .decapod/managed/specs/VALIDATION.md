@@ -8,7 +8,7 @@
 - **Loopback HTTP boundary & docs alignment coverage (`tests/cloud_admin_boundary.rs`, `tests/doc_alignment.rs`)**:
   - `cloud_billing_portal_enforces_https_zero_credentials_and_limits_overage_cap_exhausted`, `dactyl_019_six_account_operations_and_problem_codes_route_cleanly_without_sqlite`, and `cloud_orgs_tolerates_mfa_and_billing_binding_probe_errors_and_enroll_without_token_directs_browser` exercise the compiled `decapod` binary over loopback HTTP against exact Propodus wire shapes without creating local SQLite stores.
   - `tests/doc_alignment.rs::test_docs_landing_page_links_local_and_cloud_offerings` verifies restored `/pricing` links and V9 pricing copy alongside preserved post-PR-#2008 `Proof`, `Research`, `METACOGNITION FOR`, and zero em-dash invariants.
-- **Proof source inventory reconciliation**: `.decapod/config.toml` `[proof.required_profile].reviewed_sources_digest` reconciled to `sha256:ee5b1b204e1eeb690f26171baa343ed2ae96b3802cbc400a9c3a0145afdfa29f` after reviewing `origin/master` (`073ee8aea` `chore: release v0.173.0` Cargo.toml/Cargo.lock version bump with zero workflow/helper/toolchain changes).
+- **Proof source inventory reconciliation**: `.decapod/config.toml` `[proof.required_profile].reviewed_sources_digest` reconciled to `sha256:c55c360462f74825a1c1d062a3ba5eb86dd8ba8417c91bc201ce1447e61deaeb` after reviewing `origin/master` (`28c11c42a` `chore: release v0.173.1` Cargo.toml/Cargo.lock version bump with zero workflow/helper/toolchain changes).
 - **Evidence boundary**: Loopback HTTP boundary tests establish CLI/RPC client wire parity and diagnostics; live hosted Propodus/Supabase/Stripe environments remain outside offline tests, and authoritative PR readiness requires exact-candidate `decapod validate` (including GitHub Actions preflight).
 
 ## Integrated security lifecycle, Dactyl `0.23.0` transport, and assurance verification (#2145, #2031, #2032, #1964, #2047)
@@ -2973,7 +2973,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `64b481bde96631e9111c73a4388fe47877d9b265489d849e3166722f327081c0`
+- Repository signal fingerprint: `ec14a80a83e594341ed7404ec19d0a19036434b2a0465f633b02d59ed36ef064`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

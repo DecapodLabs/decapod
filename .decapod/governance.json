@@ -1088,6 +1088,11 @@
       "id": "cp:reconcile-v0173-inventory",
       "summary": "Record reviewed v0.173.0 proof source inventory digest in .decapod/config.toml",
       "input_digest": "sha256:d6262c7f151eeca176eca0ff720b273d286eadd422d4d8d874c8aef631d0a171"
+    },
+    {
+      "id": "cp:merge-v0173-1",
+      "summary": "Merge origin/master v0.173.1 (28c11c42a) and record reviewed proof source inventory digest",
+      "input_digest": "sha256:d22d61b83b96a1826219f0ed15ce17c1c9a144f43f0420febe54cd01313e2ba0"
     }
   ],
   "intents": {
