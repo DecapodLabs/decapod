@@ -1250,6 +1250,11 @@
       "id": "v01723-managed-baseline-merge",
       "summary": "Integrate accepted no-default build changes and published Decapod 0.172.3",
       "input_digest": "sha256:12f76dfbe7f3ac6b10ea799c1175b4af4ba3a026cd40f9a2fe4fd1251d295715"
+    },
+    {
+      "id": "v01723-managed-managed-dockerfile",
+      "summary": "Stage the exact managed Dockerfile produced by the verified 0.172.3 controller",
+      "input_digest": "sha256:cd949ac064d04d89a664185fe5f92c6cd45765aea57cfa57b1de046b8a82a42f"
     }
   ],
   "intents": {
