@@ -1390,6 +1390,11 @@
       "id": "2106-accepted-2105-projection-09",
       "summary": "Refresh .manifest.json for v0.171.7",
       "input_digest": "sha256:9f6cc87b5600dba6c86c5cf2fc828cff3ee8b31471e26b3d5337d45da39bf477"
+    },
+    {
+      "id": "2106-accepted-2141-merge",
+      "summary": "Integrate signed v0.172.1 and reconcile the reviewed mdBook spec projections",
+      "input_digest": "sha256:fa187d49b337decaab3e3ff61a94e0217e5289f572a351f7619900fbeef7536f"
     }
   ],
   "intents": {
