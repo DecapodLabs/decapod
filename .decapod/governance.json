@@ -1240,6 +1240,11 @@
       "id": "v01722-managed-projection-13",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:60f6eaf66726a22794b6dd32957020860016bc19b5d49d08c9589df4610bae6d"
+    },
+    {
+      "id": "v01722-managed-dockerfile",
+      "summary": "Record the generated Dockerfile profile for the exact evaluating release",
+      "input_digest": "sha256:5ec781993443c885d87680a3a8234a54ca8d9607d205e3ed5c1be1db6244b845"
     }
   ],
   "intents": {
