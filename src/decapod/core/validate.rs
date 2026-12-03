@@ -2083,7 +2083,20 @@ fn validate_project_config_toml(
             if let Err(err) = check_org_overlay_candidate_downgrade(&accepted_cfg, &typed_config) {
                 fail(&err.to_string(), ctx);
             }
+            if let Err(err) =
+                crate::core::action_admission::check_security_policy_candidate_downgrade(
+                    &accepted_cfg,
+                    &typed_config,
+                )
+            {
+                fail(&err, ctx);
+            }
         }
+    }
+    if let Err(err) =
+        crate::core::action_admission::validate_security_config(&typed_config.security)
+    {
+        fail(&err, ctx);
     }
 
     let proof_names: Vec<_> = typed_config
@@ -3900,7 +3913,12 @@ pub fn validate_project_config_downgrade_check(
             "POLICY_SELF_AUTHORIZATION_REJECTED: candidate .decapod/config.toml cannot enable governance.standing_pr_merge = true beyond accepted policy (#1983)".to_string(),
         ));
     }
-    check_org_overlay_candidate_downgrade(&accepted_cfg, &candidate)
+    check_org_overlay_candidate_downgrade(&accepted_cfg, &candidate)?;
+    crate::core::action_admission::check_security_policy_candidate_downgrade(
+        &accepted_cfg,
+        &candidate,
+    )
+    .map_err(error::DecapodError::ValidationError)
 }
 
 fn validate_override_authority(
@@ -6963,6 +6981,72 @@ fn validate_projection_consistency(
     Ok(())
 }
 
+fn validate_security_admission_gate(
+    store: &Store,
+    ctx: &ValidationContext,
+    working_root: &Path,
+) -> Result<(), error::DecapodError> {
+    info(
+        "Security Admission & Causal Witness Gate (#2031/#2032/#2145)",
+        ctx,
+    );
+
+    let active_task_id = plan_governance::load_plan(working_root)
+        .ok()
+        .flatten()
+        .and_then(|p| p.todo_ids.first().cloned());
+
+    let report = crate::core::action_admission::verify_security_readiness_for_candidate(
+        working_root,
+        &store.root,
+        active_task_id.as_deref(),
+    )?;
+
+    let ci_git_skipped = std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok();
+    let mut enforced_failures = 0usize;
+    for blocker in &report.blockers {
+        let always_enforced = matches!(
+            blocker.code.as_str(),
+            "SECURITY_POLICY_DOWNGRADE"
+                | "SECURITY_CONFIG_INVALID"
+                | "MANDATORY_DOWNGRADE_FLAG_REJECTED"
+        );
+        if always_enforced || !ci_git_skipped {
+            enforced_failures += 1;
+            fail(
+                &format!(
+                    "{}: {} (recovery: {})",
+                    blocker.code, blocker.detail, blocker.recovery
+                ),
+                ctx,
+            );
+        }
+    }
+
+    if enforced_failures == 0 {
+        if report.require_causal_witness {
+            pass(
+                &format!(
+                    "Accepted security profile '{}' satisfied ({} witnessed file(s), {} reconciled receipt(s))",
+                    report.enforcement_profile,
+                    report.witnessed_files.len(),
+                    report.reconciled_receipt_digests.len()
+                ),
+                ctx,
+            );
+        } else {
+            pass(
+                &format!(
+                    "Security admission gate passed under '{}' compatibility profile (no policy downgrade or adverse receipts)",
+                    report.enforcement_profile
+                ),
+                ctx,
+            );
+        }
+    }
+    Ok(())
+}
+
 fn validate_plan_governed_execution_gate(
     store: &Store,
     ctx: &ValidationContext,
@@ -8847,6 +8931,13 @@ pub fn run_validation(
             ctx,
             "validate_plan_governed_execution_gate",
             validate_plan_governed_execution_gate(store, ctx, working_root)
+        );
+        gate!(
+            s,
+            timings,
+            ctx,
+            "validate_security_admission_gate",
+            validate_security_admission_gate(store, ctx, working_root)
         );
     });
 
