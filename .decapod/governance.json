@@ -1160,6 +1160,11 @@
       "id": "decapod-exact-device-reviews",
       "summary": "Record exact Cloud signing specification reviews",
       "input_digest": "sha256:8ce7a4b049de04d3a0818e7d9c448d9e79c3f5b907df7e37b23ac158787521ea"
+    },
+    {
+      "id": "exact-device-signing-source-inventory",
+      "summary": "Reconcile the reviewed source inventory for the exact signing dependency",
+      "input_digest": "sha256:7f08a21688695fefa80bcc1043b5906e7a4e5de50ae0238822e98378ffd1fb9b"
     }
   ],
   "intents": {
@@ -1236,11 +1241,19 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:98d39a3492d779835ed86efbf19d63b05573a931e5e1bf523d7e8705507696ba",
+      "artifact_hash": "sha256:4ec0c0b05e881eee6dfd200c61e0b4dc693e2fc3bfacf10ab42a77b892b110c0",
       "checks": [
+        {
+          "name": "exact_source_inventory",
+          "status": "passed"
+        },
         {
           "name": "local_and_socket_wire_proof",
           "status": "passed"
+        },
+        {
+          "name": "previous_source_inventory",
+          "status": "failed"
         },
         {
           "name": "prior_fixture_admission_missing",
@@ -1251,7 +1264,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "integration",
       "custody": {
         "events": [
           {
@@ -1272,10 +1285,17 @@
             "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8WJNTB5XQ101VFEKPT5CM6A",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WJNTB5XQ101VFEKPT5CM6A": {
@@ -1301,6 +1321,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  "The official controller found no workflow adapter changes. Every source fingerprint matches candidate bytes, including the reviewed toolchain symlink. Only Cargo manifests differ inside the source inventory, relative to both the accepted release and the prior inventory checkpoint. The existing GitHub exact source proof graph remains in force."
+                ],
+                "proof_refs": [
+                  "exact_source_inventory",
+                  "previous_source_inventory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1309,11 +1346,13 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "The official controller found no workflow adapter changes. Every source fingerprint matches candidate bytes, including the reviewed toolchain symlink. Only Cargo manifests differ inside the source inventory, relative to both the accepted release and the prior inventory checkpoint. The existing GitHub exact source proof graph remains in force.",
         "Verified the published Dactyl crate against its registry SHA and exact source tag. The loopback fixture was missing the accepted repository contributor admission route. After restoring that fixture, three tests passed for actual scoped device proofs including exact received bytes, host socket signing and device lifecycle. Production strict admission remains governed by Propodus."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
       "modified_files": [
+        ".decapod/config.toml",
         "src/decapod/core/cloud_dpop.rs",
         "src/decapod/core/container_signer.rs"
       ],
