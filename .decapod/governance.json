@@ -1105,6 +1105,11 @@
       "id": "issue-2148-live-child-material-10",
       "summary": "Refresh SEMANTICS.md for broker liveness fixture",
       "input_digest": "sha256:2f6eec2ce3795932dcbdce9ee407b967f4fee47ac9d039ef15410fd8b30140f7"
+    },
+    {
+      "id": "issue-2148-live-child-material-11",
+      "summary": "Refresh .manifest.json for broker liveness fixture",
+      "input_digest": "sha256:ebc84a1f88a63acc2498f5137c98c3814da8c00af71226792d23b82e6e697d15"
     }
   ],
   "intents": {
