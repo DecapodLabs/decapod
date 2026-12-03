@@ -1085,6 +1085,11 @@
       "id": "issue-2116-partial-maintenance-material-06",
       "summary": "Refresh ARCHITECTURE.md for scoped workspace maintenance",
       "input_digest": "sha256:5e7543151553e1a144b99783a0f1718527034be3c353d3cd999691ba9afba921"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-07",
+      "summary": "Refresh INTENT.md for scoped workspace maintenance",
+      "input_digest": "sha256:88362201d95ef82fde349071781178529b562a12a5782d2e1a07200a4015f8a0"
     }
   ],
   "intents": {
