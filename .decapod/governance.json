@@ -1170,6 +1170,11 @@
       "id": "2118-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:5c053f54feaf2191d9b3b36773b0a0d96e5c9d6a708f19a1ba067d953063c658"
+    },
+    {
+      "id": "2118-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:9d3688085c23a36195fb4d69453338c5d672860b44913736305cbaff83512d20"
     }
   ],
   "intents": {
@@ -1356,23 +1361,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Local completion uses existing broker denial and task custody interfaces.",
-          "reviewed_code_fingerprint": "c8b165b1b0d7d306db43993639633c6f99315b7470e4f8bae6bd364cde5042d0",
-          "spec_material_hash": "2ecfee5fdcfe10fc17303158f3a38d5b40e862d9e4a11bb6cc1e1fa592e9e57f"
+          "reason": "Local completion uses the existing broker denial and task custody interfaces.",
+          "reviewed_code_fingerprint": "ce4502641fcba34223160c9a138d027f028daf7840e17dcffd479e09e808a32c",
+          "spec_material_hash": "b2324c8bc8abdf303d6d6d0235500e74ab632f441e8d0bb2ab80396b56ac2fc3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The Local broker returns a terminal receipt when a scoped completion fails its grant check before the first write.",
-          "reviewed_code_fingerprint": "c8b165b1b0d7d306db43993639633c6f99315b7470e4f8bae6bd364cde5042d0",
-          "spec_material_hash": "70fb3f08825b41f6e2e6ccaf1caaae96818a58c9e7b9433fb188ca862b020e3f"
+          "reason": "The Local broker records a terminal receipt for a scoped grant refusal before any write.",
+          "reviewed_code_fingerprint": "ce4502641fcba34223160c9a138d027f028daf7840e17dcffd479e09e808a32c",
+          "spec_material_hash": "b1cfb6bcb12e8f5a60459bd138a53bee047dd901fd472de1878ecd7d3344e139"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The scoped grant remains authoritative for Local task completion, and a rejection preserves the existing task state.",
-          "reviewed_code_fingerprint": "c8b165b1b0d7d306db43993639633c6f99315b7470e4f8bae6bd364cde5042d0",
-          "spec_material_hash": "0dabe7da84070f1a9b305145fe11bdf4eaeaeaeb3d960135a6ea8cd7409cfe69"
+          "reason": "The same scoped grant governs completion and a refusal preserves task state.",
+          "reviewed_code_fingerprint": "ce4502641fcba34223160c9a138d027f028daf7840e17dcffd479e09e808a32c",
+          "spec_material_hash": "d83ed72274fb1fa701d66522f12a03e8bc5df54bf8aa9f5a3da36f7fbc0012db"
         }
       ],
       "state": "APPROVED",
@@ -1383,7 +1388,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796233226Z"
+      "updated_at": "1796273032Z"
     },
     "trajectory": {
       "active_boundaries": [
