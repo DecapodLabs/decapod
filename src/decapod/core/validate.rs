@@ -967,10 +967,9 @@ fn validate_repo_store_dogfood(
     store: &Store,
     ctx: &ValidationContext,
     working_root: &Path,
+    broker_content: Option<&str>,
 ) -> Result<(), error::DecapodError> {
-    if DbBroker::new(&store.root).is_cloud()
-        || crate::core::cloud_workspace::is_cloud_project(working_root)
-    {
+    let Some(broker_content) = broker_content else {
         info("Store: cloud (hosted custody verification)", ctx);
         let main_root = crate::core::workspace::get_main_repo_root(working_root)
             .unwrap_or_else(|_| working_root.to_path_buf());
@@ -1008,7 +1007,7 @@ fn validate_repo_store_dogfood(
             }
         }
         return Ok(());
-    }
+    };
     info("Store: repo (dogfood backlog semantics)", ctx);
 
     let db_path = store.root.join(crate::core::schemas::LOCAL_DB_NAME);
@@ -1039,8 +1038,7 @@ fn validate_repo_store_dogfood(
     );
 
     // Broker log integrity check
-    let broker = DbBroker::new(&store.root);
-    let replay_report = broker.verify_replay()?;
+    let replay_report = DbBroker::verify_replay_from_audit_lines(broker_content)?;
     if replay_report.divergences.is_empty() {
         pass("Audit log integrity verified (no pending event gaps)", ctx);
     } else {
@@ -8400,9 +8398,9 @@ pub fn run_validation(
     let is_cloud_backend = DbBroker::new(&store.root).is_cloud()
         || crate::core::cloud_workspace::is_cloud_project(working_root);
     let broker_content = if is_cloud_backend {
-        String::new()
+        None
     } else {
-        events::query_serialized_lines(&store.root, events::BROKER)?
+        Some(events::query_serialized_lines(&store.root, events::BROKER)?)
     };
 
     // Store validations — run sequentially since they set up state
@@ -8414,7 +8412,7 @@ pub fn run_validation(
         }
         StoreKind::Repo => {
             let start = Instant::now();
-            validate_repo_store_dogfood(store, &ctx, working_root)?;
+            validate_repo_store_dogfood(store, &ctx, working_root, broker_content.as_deref())?;
             let _ = start;
         }
     }
@@ -8428,7 +8426,7 @@ pub fn run_validation(
     std::thread::scope(|s| {
         let ctx = &ctx;
         let timings = &timings;
-        let broker = broker_content.as_str();
+        let broker = broker_content.as_deref().unwrap_or_default();
 
         gate!(
             s,

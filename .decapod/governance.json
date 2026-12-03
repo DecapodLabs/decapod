@@ -1060,6 +1060,11 @@
       "id": "issue-2116-broker-material-01",
       "summary": "Verify replay from the canonical audit snapshot",
       "input_digest": "sha256:1078505a42b7d3d588cd0349f202ed1fe0e3df49a4c10dba46c6745118758129"
+    },
+    {
+      "id": "issue-2116-broker-material-02",
+      "summary": "Share one broker journal read across local validation gates",
+      "input_digest": "sha256:fbbb2062383eaca0bd498c689a76cf2e1edfff3e3f2537bc3883a8cb688b6ac7"
     }
   ],
   "intents": {
