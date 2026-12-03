@@ -1122,6 +1122,11 @@
       "id": "issue-2116-material-13",
       "summary": "Refresh .manifest.json for the bounded project check",
       "input_digest": "sha256:98016e1fb365dbda21f23f2275b78b78459997d112f8a71785ef522a22c16f52"
+    },
+    {
+      "id": "2116-accepted-2124-merge",
+      "summary": "Integrate the accepted GitHub quota fixture and reconcile the reviewed spec projections",
+      "input_digest": "sha256:5e9556eb360c4fb9d55b44bc045955f2f6e827f96bf297f02ad943abb317ef3c"
     }
   ],
   "intents": {
