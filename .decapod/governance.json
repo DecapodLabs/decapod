@@ -1420,6 +1420,11 @@
       "id": "v01723-signer-projection-11",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:01a6a132bc8905cc75e4ad7e437204f1656897c7309696f8e0d1146149ae1cf8"
+    },
+    {
+      "id": "v01723-signer-projection-12",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:8ec57d6240bbce245077d64475181876704683b4db0f1d2943e8ec7d239cb48b"
     }
   ],
   "intents": {
