@@ -1125,6 +1125,11 @@
       "id": "issue-2142-historical-guidance-material-14",
       "summary": "Refresh .manifest.json for historical recovery guidance",
       "input_digest": "sha256:984ab5cd6b26a3789d71b58fdf9fc91d3e9b65a3f053dea7ec56896b7c692af0"
+    },
+    {
+      "id": "2142-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:361c4b8822215206647206d631ed90dfb3fd985fff99748bd2d4bc629e18474d"
     }
   ],
   "intents": {
