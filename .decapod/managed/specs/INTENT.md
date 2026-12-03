@@ -1,3 +1,7 @@
+## Managed CLI sign-in in first-party Cloud mode
+
+First-party Cloud sign-in is available before device authorization. The CLI uses the managed project for interactive login and preserves repository-scoped device custody for signed operations.
+
 ## Post-merge TODO completion after lease expiry (#2065)
 
 A Local task owner can complete an accepted, previously validated commit after
