@@ -1533,6 +1533,11 @@
       "id": "2078-accepted-2157-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.173.2",
       "input_digest": "sha256:aa1acc505716e2dfb33122e08b66324515fcaea534fd375176098629a91ef454"
+    },
+    {
+      "id": "2078-accepted-2157-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.173.2",
+      "input_digest": "sha256:95862e8fdfdf6bfb1282ed10702eb427af2a5d893d5cc33c23d0f046b0aa85bd"
     }
   ],
   "intents": {
