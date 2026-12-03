@@ -1085,6 +1085,11 @@
       "id": "issue-2160-workflow-fixture-material-05",
       "summary": "Refresh Dockerfile.decapod for v0.173.2",
       "input_digest": "sha256:8735bca84e373e88ec9391356ebf3b114fc82117827c07a9af2696646f291265"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-06",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
+      "input_digest": "sha256:c6e571aba668933acc6150d27a2ff9d3d09315418c5f2ff859db2b4c76f41b67"
     }
   ],
   "intents": {
