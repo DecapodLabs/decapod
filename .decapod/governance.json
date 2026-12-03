@@ -1421,6 +1421,11 @@
       "id": "2101-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:bafc3b6d6117807b98a21b2bc3fb84f87f4125b7eb773820d2ed430e64aa3c5b"
+    },
+    {
+      "id": "2101-accepted-2157-reconciled-0",
+      "summary": "Preserve the consumer proof admission alongside the Release transition",
+      "input_digest": "sha256:88ccba9e624b726059086b23533e9ac6aa124b13b5f7faf1268fbc194ef075f1"
     }
   ],
   "intents": {
