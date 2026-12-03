@@ -1425,6 +1425,11 @@
       "id": "2103-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:d21899dd17ec65c2396f0898abd66602dd5b2f3fb04cd04ff5438cbd45a7a7b2"
+    },
+    {
+      "id": "2103-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:13c6c7f383a0a5577bc84d3812b77f17e2ee2014702d777e7f44a24750459892"
     }
   ],
   "intents": {
@@ -1471,23 +1476,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Expired linked sessions release assignments for their canonical worktree only.",
+          "reason": "Expired linked sessions release assignments only in their canonical checkout.",
           "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
-          "spec_material_hash": "ecc1fe6f0d49febe2bc94a71ed47de4415a38f9edc4ff982711d5a58890512a0"
+          "spec_material_hash": "688522c2dd7a544e08bf78dd89d61cf5676cd4ca95045c6665922f5800b32504"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing session cleanup API respects the session checkout scope.",
+          "reason": "The existing cleanup API applies the exact checkout scope.",
           "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
-          "spec_material_hash": "90e840aa3b0444859fcaa692562af54d82b2acd9386b011bd0f5a47ff53a0a4e"
+          "spec_material_hash": "229ababc950d9a2470cfdec449d65dcf351bd6875558c5686a9531e28c800208"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "A live replacement still prevents cleanup and other checkouts retain their custody.",
+          "reason": "Current sessions and the custody of other checkouts remain protected.",
           "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
-          "spec_material_hash": "98499c524dbf7ff74eb643f3a9174f2c0a4809489a953bc86a8dcd01e9bf3b91"
+          "spec_material_hash": "087253728b6b6ab8a50be265d2db7a61db778e86a187c60d177e6c9039be77cf"
         }
       ],
       "state": "APPROVED",
@@ -1498,7 +1503,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796266630Z"
+      "updated_at": "1796270178Z"
     },
     "trajectory": {
       "active_boundaries": [
