@@ -11,6 +11,7 @@ admits any evidence.
 - **Accepted policy derivation (`src/decapod/cli.rs`, `src/decapod/core/action_admission.rs`)**: `DecapodProjectConfig.security` (`SecurityConfig` / `SecurityEnforcementProfile`: `cooperative`, `host_mediated`, `oci_confined`) is loaded from accepted base `.decapod/config.toml` via `resolve_effective_security_project_config` rather than untrusted candidate edits. `derive_kernel_boundary_policy` binds accepted `protected_paths`, `allowed_write_subpaths`, `allowed_egress_hosts`, `require_forge_protection`, and `minimum_boundary_qualification`, refusing silent profile downgrade from `oci_confined` to `host_mediated` or `cooperative`.
 - **Non-bypassable validation & publication gates (`src/decapod/core/validate.rs`, `src/decapod/core/validation_runtime.rs`, `src/decapod/core/workspace.rs`, `src/decapod/lib.rs`)**: `verify_security_readiness_for_candidate` runs across local validation (`validate_security_admission_gate`), remote-preflight readiness (`validation_runtime::validate`), CLI pre-dispatch (`run_validate_command`), and `publish_workspace_with_options`, cross-checking candidate changed files against verified `KernelExecutionWitness` / `ActionEffectReceipt` records in `decapod.db`, enforcing `check_security_policy_candidate_downgrade`, rejecting `FORBIDDEN_DOWNGRADE_ENV_FLAGS`, and binding `evaluate_four_question_audit`.
 - **Cross-agent continuation, task-scoped flow taint & Dactyl `0.23.0` mirror**: `admit_action_authoritative` persists durable flow taint under both worktree (`action_flow_taint:*`) and task (`action_task_flow_taint:*`) keys and derives canonical main-repo identity across worktrees (`derive_kernel_repo_identity`), while `reconcile_action_effect_authoritative` mirrors reconciled receipts onto `dactyl-db = "=0.23.0"` `dactyl_action_receipts` append-only hash-chained streams.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
@@ -2335,7 +2336,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `24b1a0eea30edb133db12ad3228375f1b4603541b4b795a99829a7e50c95a0d0`
+- Repository signal fingerprint: `0f2d8f5d9ba1d5aa9d9103599dd49a83c54b6d8e46859bdf2e7d31997fae582d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
