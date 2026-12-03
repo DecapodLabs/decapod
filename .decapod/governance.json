@@ -1085,6 +1085,11 @@
       "id": "decapod-exact-device-author-5",
       "summary": "Exercise broker binding and active session validation",
       "input_digest": "sha256:56225a79c693485ce94d092af48975cd4b99d5c980edfe4fe6f3e9151d1c6ada"
+    },
+    {
+      "id": "decapod-exact-device-author-6",
+      "summary": "Preserve scoped signer assurance fixtures",
+      "input_digest": "sha256:e325f73a26714e88274af6b49b6cee440196f262a321a91219f8e8ee2d25f802"
     }
   ],
   "intents": {
