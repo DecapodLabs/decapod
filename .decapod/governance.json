@@ -1130,6 +1130,11 @@
       "id": "2110-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:1f8c1b1211e61f5d9b4985302e6abfdde894addac09b43e7cb9f3cf6d8b3f650"
+    },
+    {
+      "id": "2110-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:539177736d0e259a7d0f2266f0b7683c020d89d5bc632fc4a94682ad4d7173d1"
     }
   ],
   "intents": {
@@ -1174,22 +1179,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The targeted Local commands preserve read-only custody and file-only checkpoint application when SQLite writers overlap.",
-          "reviewed_code_fingerprint": "81366ae7aff7d42a0fd432af4647cbdf30a20e407acf6658bf677268d4c3c946",
-          "spec_material_hash": "772721016d45406fb8b557cd6fe00225be711ea2eb525bd91cc7ed855bad9236"
+          "reviewed_code_fingerprint": "fbf004c91ab2e14cebc9b02e151cc32fff94a54957669c4684d372e15a593aea",
+          "spec_material_hash": "73bc4c36e28c5f217ff609aaf378d952937851710d29dbae95efc0178ddcfbf6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Custody-read contention surfaces a retryable blocker for status and confirms non-admission for checkpoint. Exact same-ID readback handles unknown acknowledgement.",
-          "reviewed_code_fingerprint": "81366ae7aff7d42a0fd432af4647cbdf30a20e407acf6658bf677268d4c3c946",
-          "spec_material_hash": "a7d34ba7a79d73dffb5decc8fca2ae9c68ce5ef0d83639d8e442df757235f00c"
+          "reviewed_code_fingerprint": "fbf004c91ab2e14cebc9b02e151cc32fff94a54957669c4684d372e15a593aea",
+          "spec_material_hash": "8596a4f19d7d16114139af9d2af20afb6b06144cdbcc5627c0fc4ce2c183e54f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Session authentication, legacy recovery, canonical custody and immutable checkpoint rules remain enforced.",
-          "reviewed_code_fingerprint": "81366ae7aff7d42a0fd432af4647cbdf30a20e407acf6658bf677268d4c3c946",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reviewed_code_fingerprint": "fbf004c91ab2e14cebc9b02e151cc32fff94a54957669c4684d372e15a593aea",
+          "spec_material_hash": "1c5de8e99399a6967dce3a1a4554d7fc8921668a503521c1ebbb042c75de1347"
         }
       ],
       "state": "APPROVED",
@@ -1200,7 +1205,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796195352Z"
+      "updated_at": "1796277621Z"
     },
     "trajectory": {
       "active_boundaries": [
