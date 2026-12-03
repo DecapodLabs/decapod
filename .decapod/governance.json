@@ -1083,6 +1083,11 @@
       "id": "cp:v9-doc-alignment-3way",
       "summary": "Refine V9 single-plan 80% Supabase free-tier-equivalent individual entitlement and horizontal infrastructure scaling copy in docs/book",
       "input_digest": "sha256:271bd38bb21adfca58acec50070e0f422893840b93b13bc3652ef287497daa19"
+    },
+    {
+      "id": "cp:reconcile-v0173-inventory",
+      "summary": "Record reviewed v0.173.0 proof source inventory digest in .decapod/config.toml",
+      "input_digest": "sha256:d6262c7f151eeca176eca0ff720b273d286eadd422d4d8d874c8aef631d0a171"
     }
   ],
   "intents": {
