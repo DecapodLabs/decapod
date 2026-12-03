@@ -1090,6 +1090,11 @@
       "id": "issue-2116-partial-maintenance-material-07",
       "summary": "Refresh INTENT.md for scoped workspace maintenance",
       "input_digest": "sha256:88362201d95ef82fde349071781178529b562a12a5782d2e1a07200a4015f8a0"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-08",
+      "summary": "Refresh OPERATIONS.md for scoped workspace maintenance",
+      "input_digest": "sha256:4e19e8f31d25b1edb0c15ae9769ba52a7a11047d094ecd44ab843d46131c1a4c"
     }
   ],
   "intents": {
