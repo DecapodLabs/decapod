@@ -1240,6 +1240,11 @@
       "id": "2070-accepted-2154-projection-10",
       "summary": "Refresh .manifest.json for v0.173.0",
       "input_digest": "sha256:bbf4cd171b615b2655f956caa6acfa01b1f1626bd144afc63347d84882346010"
+    },
+    {
+      "id": "2070-accepted-2153-merge",
+      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
+      "input_digest": "sha256:a2be02521562564aace5216bbe7bfb0840612f17d2385ac5eadb27dbcc8cd30e"
     }
   ],
   "intents": {
