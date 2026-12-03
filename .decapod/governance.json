@@ -1209,6 +1209,16 @@
         "tests/action_admission_2031.rs",
         "tests/consumer_readiness.rs"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-12",
+      "summary": "Merge PR #2103 (origin/master 0410eb030), refresh specs and spec reviews for full validate",
+      "input_digest": "sha256:c96704d6ac350bfce8b99593b4e9041c565974935e29367af15aa83a6f9601d1",
+      "proof_refs": [
+        "src/decapod/core/action_admission.rs",
+        "tests/action_admission_2031.rs",
+        "tests/consumer_readiness.rs"
+      ]
     }
   ],
   "intents": {
@@ -1252,23 +1262,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2145 architecture specs after read-only request_dedupe scan fix.",
-          "reviewed_code_fingerprint": "3424b732d44973c5cf1658055277d3caff320b0f81801736c0fe68161d66abcc",
-          "spec_material_hash": "49dfcad54b265543b90e2b125a2f9b24c8dc1d1cff3dec3c5db41b4a29d56379"
+          "reason": "Verified #2145 architecture specs after merging PR #2103.",
+          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
+          "spec_material_hash": "158e89d7651e6ec963db8a88bc47ed7bbadaa4171c0141a8bedf7521d431bb10"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2145 interface specs after read-only request_dedupe scan fix.",
-          "reviewed_code_fingerprint": "3424b732d44973c5cf1658055277d3caff320b0f81801736c0fe68161d66abcc",
-          "spec_material_hash": "81633904b7f4a896d2e9bc9e8d65f8359db8ccf1dbca6d407c52f8d1380c4966"
+          "reason": "Verified #2145 interface specs after merging PR #2103.",
+          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
+          "spec_material_hash": "177824ef70f97b8fe4c78a75bcda3b054790f11e03e65ab272725ccc4cd820e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2145 security specs after read-only request_dedupe scan fix.",
-          "reviewed_code_fingerprint": "3424b732d44973c5cf1658055277d3caff320b0f81801736c0fe68161d66abcc",
-          "spec_material_hash": "9be58b601485b75a7559e57577522e5c4bd8c838a38d273bee2e09153dfbc924"
+          "reason": "Verified #2145 security specs after merging PR #2103.",
+          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
+          "spec_material_hash": "eb9e3392deae0ab38c89b863f190e6df59624f60460bda33679ac139a6e2ce10"
         }
       ],
       "state": "APPROVED",
@@ -1279,7 +1289,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796295703Z"
+      "updated_at": "1796296952Z"
     },
     "trajectory": {
       "active_boundaries": [
