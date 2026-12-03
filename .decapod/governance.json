@@ -1211,6 +1211,11 @@
       "id": "2111-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:7c9fb1cfccf3d8e48d0fd74fc31778770a292c7c2b99f252ae8f77ade2deba3e"
+    },
+    {
+      "id": "2111-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:3988934451a9a717b9787baf6e7f8ea22e4052b37f2296b601e1ffafedf71135"
     }
   ],
   "intents": {
@@ -1255,23 +1260,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The official CLI repeats selected temporary GitHub workflow and run lookups under the existing proof budget.",
-          "reviewed_code_fingerprint": "24b1a0eea30edb133db12ad3228375f1b4603541b4b795a99829a7e50c95a0d0",
-          "spec_material_hash": "6ea52b52999f9f577bfeb1d585a8a0c649eeec81afc553bb308e29d6409c643d"
+          "reason": "Temporary workflow and run metadata reads can retry once within the existing deadline.",
+          "reviewed_code_fingerprint": "0f2d8f5d9ba1d5aa9d9103599dd49a83c54b6d8e46859bdf2e7d31997fae582d",
+          "spec_material_hash": "4fa7e85db92ca9f61c0904f373a17a0cde5750ad3b8d15d2745039a651a15e46"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The diagnostic distinguishes a temporary read exhausted after one repeat and preserves existing refusal semantics.",
-          "reviewed_code_fingerprint": "24b1a0eea30edb133db12ad3228375f1b4603541b4b795a99829a7e50c95a0d0",
-          "spec_material_hash": "e8f29d942855153e7d96253b00978b2df718b94b6475141c0ccd9a5fb26f370f"
+          "reason": "The exact snapshot handoff remains available if authenticated proof collection stops.",
+          "reviewed_code_fingerprint": "0f2d8f5d9ba1d5aa9d9103599dd49a83c54b6d8e46859bdf2e7d31997fae582d",
+          "spec_material_hash": "6be25f47d1cb9cf781070cf101102a0fb9161149efd9399dba1470f9edcbbb60"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Each retry checks the same sealed GET authorization and immutable provider proof admission stays in the existing verifier.",
-          "reviewed_code_fingerprint": "24b1a0eea30edb133db12ad3228375f1b4603541b4b795a99829a7e50c95a0d0",
-          "spec_material_hash": "2d27d06fd141bf5c3f3d4eb2420f50df310c37924f3b4bd6c4c463d344228a60"
+          "reason": "A retry uses the original authorization and preserves terminal access refusal and cancellation.",
+          "reviewed_code_fingerprint": "0f2d8f5d9ba1d5aa9d9103599dd49a83c54b6d8e46859bdf2e7d31997fae582d",
+          "spec_material_hash": "eb366f362adac7223b0222e9cbf9c5958956d84992134bb2147add2bdedae8ac"
         }
       ],
       "state": "APPROVED",
@@ -1282,7 +1287,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796276350Z"
+      "updated_at": "1796340578Z"
     },
     "trajectory": {
       "active_boundaries": [
