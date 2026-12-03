@@ -1181,6 +1181,16 @@
         "tests/action_admission_2031.rs",
         "tests/security_guarantee_assurance_1964.rs"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-09",
+      "summary": "Merge v0.172.4 (origin/master 71e8f8f93), align 0.172.4 entrypoints, update reviewed source inventory digest, and refresh specs for full validate",
+      "input_digest": "sha256:af266cb9ac7ab4a77d21de58ab9816e439ede287125833680af00981ba893442",
+      "proof_refs": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "tests/action_admission_2031.rs"
+      ]
     }
   ],
   "intents": {
@@ -1224,22 +1234,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2145 architecture specs after merging PR #2102.",
-          "reviewed_code_fingerprint": "575e83093bce41c85f3b81447043880ec71f00d17434962960c629e28ffce2cd",
+          "reason": "Verified #2145 architecture specs after merging v0.172.4.",
+          "reviewed_code_fingerprint": "ef824bb8d5d3e762f5cb20de2434c5a3668cb8604064a957378eaa9154d0c01b",
           "spec_material_hash": "49dfcad54b265543b90e2b125a2f9b24c8dc1d1cff3dec3c5db41b4a29d56379"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2145 interface specs after merging PR #2102.",
-          "reviewed_code_fingerprint": "575e83093bce41c85f3b81447043880ec71f00d17434962960c629e28ffce2cd",
+          "reason": "Verified #2145 interface specs after merging v0.172.4.",
+          "reviewed_code_fingerprint": "ef824bb8d5d3e762f5cb20de2434c5a3668cb8604064a957378eaa9154d0c01b",
           "spec_material_hash": "81633904b7f4a896d2e9bc9e8d65f8359db8ccf1dbca6d407c52f8d1380c4966"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2145 security specs after merging PR #2102.",
-          "reviewed_code_fingerprint": "575e83093bce41c85f3b81447043880ec71f00d17434962960c629e28ffce2cd",
+          "reason": "Verified #2145 security specs after merging v0.172.4.",
+          "reviewed_code_fingerprint": "ef824bb8d5d3e762f5cb20de2434c5a3668cb8604064a957378eaa9154d0c01b",
           "spec_material_hash": "9be58b601485b75a7559e57577522e5c4bd8c838a38d273bee2e09153dfbc924"
         }
       ],
@@ -1251,7 +1261,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796289793Z"
+      "updated_at": "1796292277Z"
     },
     "trajectory": {
       "active_boundaries": [
