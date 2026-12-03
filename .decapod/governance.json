@@ -1361,6 +1361,11 @@
       "id": "2095-accepted-2124-merge",
       "summary": "Integrate the accepted GitHub quota fixture and reconcile the reviewed spec projections",
       "input_digest": "sha256:1e0473101d0dfa4597d42f0f7392881a61dfe70b4002de3ae0f1f4075ad9da9c"
+    },
+    {
+      "id": "2095-accepted-2124-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.0",
+      "input_digest": "sha256:d8c8651f7de03ddc6b6226fda355a9f10ebaac0da9f348817f7745ec72b375cc"
     }
   ],
   "intents": {
@@ -1405,23 +1410,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The consumer guide describes the published dependency boundary and links the source policy for the current release.",
-          "reviewed_code_fingerprint": "34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7",
-          "spec_material_hash": "e6944b6a9497350965e74e8e6158062bcdb32a8fd6053d5d549925ec4c13214c"
+          "reason": "The guide continues to describe the released consumer dependency boundary.",
+          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "spec_material_hash": "0c07c7e9a5c0633dfd34a660d88f1e42f421a162fdadae7841b9930d8ec33064"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The guide links the executable dependency policy, and the accepted package and fixture retain the same connector version.",
-          "reviewed_code_fingerprint": "34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7",
-          "spec_material_hash": "77c0afd8c82f6bbd2ce788e59c7580f453250a3ff60052caa47d33ce5e2d3234"
+          "reason": "The guide keeps the exact published consumer version and fixture links.",
+          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "spec_material_hash": "571836cb9b4d7e301b0d9caeece6dadbc213550053851e8c956793cb7abbaa3d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The documentation distinguishes the historical adoption from the current pinned registry dependencies and preserves the existing security policy.",
-          "reviewed_code_fingerprint": "34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7",
-          "spec_material_hash": "7f501056c4c617e18a38400b46320cde25c3b0b1a41229987e88c21d3bb2948f"
+          "reason": "The documentation retains the accepted connector and dependency security policy.",
+          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "spec_material_hash": "f89ee768bd58dcae3047662bfe92c8870871fe06430c92415da0e5e42d1fb308"
         }
       ],
       "state": "APPROVED",
@@ -1432,7 +1437,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796257432Z"
+      "updated_at": "1796258890Z"
     },
     "trajectory": {
       "active_boundaries": [
