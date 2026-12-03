@@ -1430,6 +1430,11 @@
       "id": "2135-accepted-2156-merge",
       "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
       "input_digest": "sha256:1278114c91d2534d76795a4274376abb91c886922051cb32f5f1c7cc9231a692"
+    },
+    {
+      "id": "2135-accepted-2157-merge",
+      "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
+      "input_digest": "sha256:ee9fabff5fdd916dcb69a5d462879d2e12a8e6b30631ec254e1a8711e4e5000b"
     }
   ],
   "intents": {
