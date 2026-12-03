@@ -978,6 +978,40 @@ fn uses_contributor_admission(project_root: &Path) -> bool {
 }
 
 #[cfg(feature = "supabase-cloud")]
+fn managed_auth_origin(selected: &str) -> &str {
+    if selected.trim_end_matches('/') == FIRST_PARTY_CLOUD_ORIGIN {
+        dactyl_db::DEFAULT_CLOUD_ORIGIN
+    } else {
+        selected
+    }
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn discover_login_connectors(
+    datastore_origin: &str,
+    auth_origin: &str,
+) -> Result<
+    (
+        dactyl_db::CloudConnector,
+        dactyl_db::CloudConnector,
+        dactyl_db::CloudResponseMetadata,
+    ),
+    dactyl_db::DactylError,
+> {
+    let (auth, metadata) = dactyl_db::CloudConnector::discover_with_metadata(auth_origin)?;
+    let datastore = if datastore_origin == auth_origin {
+        auth.clone()
+    } else {
+        let profile = auth.rpc_config();
+        dactyl_db::CloudConnector::with_config(
+            dactyl_db::SupabaseRpcConfig::v1(datastore_origin, profile.publishable_key())
+                .with_schema(profile.schema()),
+        )?
+    };
+    Ok((datastore, auth, metadata))
+}
+
+#[cfg(feature = "supabase-cloud")]
 fn acquire_for_journey(
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -992,8 +1026,8 @@ fn acquire_for_journey(
     DecapodError,
 > {
     let selected = selected_origin()?;
-    let (mut connector, discover_meta) =
-        dactyl_db::CloudConnector::discover_with_metadata(&selected).map_err(|error| {
+    let (mut connector, auth_connector, discover_meta) =
+        discover_login_connectors(&selected, managed_auth_origin(&selected)).map_err(|error| {
             transport_error_for_repository(error, Some(&identity.canonical_name))
         })?;
     if let Some(signer) = crate::core::cloud_dpop::active_request_proof_signer(
@@ -1064,7 +1098,7 @@ fn acquire_for_journey(
                     DpopStepError::Decapod(error) => error,
                 })
             } else {
-                connector
+                auth_connector
                     .refresh_session(&refresh)
                     .map_err(|error| one_time_error(error, Some(&identity.canonical_name)))
                     .and_then(managed_session)
@@ -1095,7 +1129,7 @@ fn acquire_for_journey(
         state.bootstrap = Some(bootstrap);
         state.phase = Phase::Preparing;
         guard.replace(state.clone())?;
-        let flow = match connector.start_authentication_with_purpose(
+        let flow = match auth_connector.start_authentication_with_purpose(
             &identity.canonical_name,
             &private,
             contributor.then_some("contributor"),
@@ -1132,7 +1166,7 @@ fn acquire_for_journey(
             .as_deref()
             .expect("validated flow")
             .to_owned();
-        let status = connector
+        let status = auth_connector
             .authentication_status(&flow_id, &private)
             .map_err(|error| {
                 transport_error_for_repository(error, Some(&identity.canonical_name))
@@ -1151,7 +1185,7 @@ fn acquire_for_journey(
         }
         state.phase = Phase::ExchangingBootstrap;
         guard.replace(state.clone())?;
-        let exchange = match connector.exchange_authentication_code(&flow_id, &private) {
+        let exchange = match auth_connector.exchange_authentication_code(&flow_id, &private) {
             Ok(exchange) => exchange,
             Err(error) => {
                 persist_restart(&mut guard, state)?;
@@ -1181,7 +1215,7 @@ fn acquire_for_journey(
             .to_owned();
         state.phase = Phase::ExchangingSession;
         guard.replace(state.clone())?;
-        let session = match connector.exchange_session(&code, &private) {
+        let session = match auth_connector.exchange_session(&code, &private) {
             Ok(session) => session,
             Err(error) => {
                 persist_restart(&mut guard, state)?;
@@ -1201,7 +1235,7 @@ fn acquire_for_journey(
             .as_ref()
             .expect("validated completion state");
         let private = secrets(bootstrap)?;
-        match connector.complete_authentication(
+        match auth_connector.complete_authentication(
             bootstrap
                 .flow_id
                 .as_deref()
@@ -2718,6 +2752,76 @@ mod cloud_admin_client_tests {
         let quar = diagnostic_for_status_code("provider_quarantined", None).unwrap();
         assert_eq!(quar.status, CloudAuthStatus::ActionRequired);
         assert_eq!(quar.error_code_str(), Some("provider_quarantined"));
+    }
+
+    #[test]
+    fn first_party_login_keeps_managed_auth_disjoint_from_datastore() {
+        use std::io::{BufRead, BufReader, Write};
+        use std::net::TcpListener;
+
+        assert_eq!(
+            managed_auth_origin(FIRST_PARTY_CLOUD_ORIGIN),
+            dactyl_db::DEFAULT_CLOUD_ORIGIN
+        );
+        let listener = TcpListener::bind("127.0.0.1:0").expect("managed listener");
+        let origin = format!("http://{}", listener.local_addr().expect("managed address"));
+        assert_eq!(managed_auth_origin(&origin), origin);
+        let datastore_listener = TcpListener::bind("127.0.0.1:0").expect("datastore listener");
+        datastore_listener
+            .set_nonblocking(true)
+            .expect("datastore listener mode");
+        let datastore_origin = format!(
+            "http://{}",
+            datastore_listener.local_addr().expect("datastore address")
+        );
+        let auth_origin = origin.clone();
+        let server = std::thread::spawn(move || {
+            let (mut socket, _) = listener.accept().expect("discovery connection");
+            socket
+                .set_read_timeout(Some(std::time::Duration::from_secs(3)))
+                .expect("read timeout");
+            let mut reader = BufReader::new(&socket);
+            let mut line = String::new();
+            reader.read_line(&mut line).expect("discovery request");
+            assert!(line.starts_with("GET /functions/v1/decapod-onboarding/config "));
+            loop {
+                line.clear();
+                if reader.read_line(&mut line).expect("request header") == 0 || line == "\r\n" {
+                    break;
+                }
+            }
+            let body = serde_json::json!({
+                "version": 1,
+                "project_origin": auth_origin,
+                "publishable_key": "sb_publishable_split_origin_fixture",
+                "schema": "dactyl_api",
+            })
+            .to_string();
+            write!(
+                socket,
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body,
+            )
+            .expect("discovery response");
+        });
+
+        let (datastore, auth, _) =
+            discover_login_connectors(&datastore_origin, &origin).expect("trusted profile");
+        assert_eq!(datastore.origin(), datastore_origin);
+        assert_eq!(auth.origin(), origin);
+        assert_eq!(datastore.rpc_config().schema(), auth.rpc_config().schema());
+        assert_eq!(
+            datastore.rpc_config().publishable_key(),
+            auth.rpc_config().publishable_key()
+        );
+        server
+            .join()
+            .expect("managed profile received the only request");
+        assert_eq!(
+            datastore_listener.accept().unwrap_err().kind(),
+            std::io::ErrorKind::WouldBlock
+        );
     }
 
     #[test]
