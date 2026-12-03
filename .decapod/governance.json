@@ -1205,6 +1205,11 @@
       "id": "2118-accepted-2095-projection-07",
       "summary": "Refresh SEMANTICS.md for v0.172.1",
       "input_digest": "sha256:0ea0ba70f88ac23fb3b99a46d1e437a77661b82ab364a7abdcce221a9a9ddcb5"
+    },
+    {
+      "id": "2118-accepted-2095-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.172.1",
+      "input_digest": "sha256:a1b4480890db564b9cbda9a8564ed8bb77b88252f16e9d00d997ad359c0316f2"
     }
   ],
   "intents": {
