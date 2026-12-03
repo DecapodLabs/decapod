@@ -1110,6 +1110,11 @@
       "id": "issue-2119-publication-grant-material-11",
       "summary": "Refresh VALIDATION.md for publication grant readiness",
       "input_digest": "sha256:42cba444d0dffb7d980bffd83c1fe8da48f117275fd30b4e34cbe1f47601b0ab"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-12",
+      "summary": "Refresh .manifest.json for publication grant readiness",
+      "input_digest": "sha256:3c2ec341b791372ae5df43e43a9a1a6a9c2dabfd03fec92d1e93f175db68f840"
     }
   ],
   "intents": {
