@@ -1075,6 +1075,11 @@
       "id": "managed-cli-author-3",
       "summary": "Specify managed CLI login and refresh interfaces",
       "input_digest": "sha256:5b7b9e35774f3cf2c24b80596a9e33425a6dd4a5d426bb6e7f4286f9fa8df40a"
+    },
+    {
+      "id": "managed-cli-author-4",
+      "summary": "Record the trusted CLI control plane and signed datastore boundary",
+      "input_digest": "sha256:0f825791d922ca045b4d037f1408953a28ccb8d5a0251d2ea46bb047b3131651"
     }
   ],
   "intents": {

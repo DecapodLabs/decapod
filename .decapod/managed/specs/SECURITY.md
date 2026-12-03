@@ -1,3 +1,7 @@
+## Managed CLI sign-in in first-party Cloud mode
+
+The client selects the managed Auth origin from the built-in relationship with the first-party datastore host. Dactyl rejects mismatched deployment profiles. The client constructs the datastore connector from the verified profile and keeps the repository custody identity and request signer on that datastore origin.
+
 ## Recorded custody for historical completion (#2065)
 
 The historical completion grant admits the original task's time-only lease
