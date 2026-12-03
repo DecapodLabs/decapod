@@ -7,6 +7,75 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.1](https://github.com/DecapodLabs/decapod/compare/v0.173.0...v0.173.1) - 2026-12-03
+
+### Other
+
+- Refresh .manifest.json for v0.173.0
+- Refresh VALIDATION.md for v0.173.0
+- Refresh SEMANTICS.md for v0.173.0
+- Refresh SECURITY.md for v0.173.0
+- Refresh README.md for v0.173.0
+- Refresh OPERATIONS.md for v0.173.0
+- Refresh INTERFACES.md for v0.173.0
+- Refresh INTENT.md for v0.173.0
+- Refresh ARCHITECTURE.md for v0.173.0
+- Refresh Dockerfile.decapod for v0.173.0
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.4
+- Refresh VALIDATION.md for v0.172.4
+- Refresh SEMANTICS.md for v0.172.4
+- Refresh SECURITY.md for v0.172.4
+- Refresh README.md for v0.172.4
+- Refresh OPERATIONS.md for v0.172.4
+- Refresh INTERFACES.md for v0.172.4
+- Refresh INTENT.md for v0.172.4
+- Refresh ARCHITECTURE.md for v0.172.4
+- Refresh Dockerfile.decapod for v0.172.4
+- Integrate signed v0.172.4 metadata
+- Refresh .manifest.json for v0.172.3
+- Refresh VALIDATION.md for v0.172.3
+- Refresh SEMANTICS.md for v0.172.3
+- Refresh SECURITY.md for v0.172.3
+- Refresh README.md for v0.172.3
+- Refresh OPERATIONS.md for v0.172.3
+- Refresh INTERFACES.md for v0.172.3
+- Refresh INTENT.md for v0.172.3
+- Refresh ARCHITECTURE.md for v0.172.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.3
+- Refresh VALIDATION.md for v0.172.3
+- Refresh SEMANTICS.md for v0.172.3
+- Refresh SECURITY.md for v0.172.3
+- Refresh README.md for v0.172.3
+- Refresh OPERATIONS.md for v0.172.3
+- Refresh INTERFACES.md for v0.172.3
+- Refresh INTENT.md for v0.172.3
+- Refresh ARCHITECTURE.md for v0.172.3
+- Refresh Dockerfile.decapod for v0.172.3
+- Integrate signed v0.172.3 metadata
+- Refresh .manifest.json for v0.172.2
+- Refresh VALIDATION.md for v0.172.2
+- Refresh SEMANTICS.md for v0.172.2
+- Refresh SECURITY.md for v0.172.2
+- Refresh README.md for v0.172.2
+- Refresh OPERATIONS.md for v0.172.2
+- Refresh INTERFACES.md for v0.172.2
+- Refresh INTENT.md for v0.172.2
+- Refresh ARCHITECTURE.md for v0.172.2
+- Integrate current signed master
+- Refresh .manifest.json for broker liveness fixture
+- Refresh SEMANTICS.md for broker liveness fixture
+- Refresh SECURITY.md for broker liveness fixture
+- Refresh README.md for broker liveness fixture
+- Refresh OPERATIONS.md for broker liveness fixture
+- Refresh INTERFACES.md for broker liveness fixture
+- Refresh INTENT.md for broker liveness fixture
+- Refresh ARCHITECTURE.md for broker liveness fixture
+- Refresh Dockerfile.decapod for broker liveness fixture
+- Document the controlled broker liveness fixture
+- Control the broker probe child lifetime with its input pipe
+
 ## [0.173.0](https://github.com/DecapodLabs/decapod/compare/v0.172.4...v0.173.0) - 2026-12-03
 
 ### Added
