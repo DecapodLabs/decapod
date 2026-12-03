@@ -1450,6 +1450,11 @@
       "id": "2106-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:26cfb917465b5e23a06e3e2606257829ef5b69bb7fe6e09dc85affc4c5143cf0"
+    },
+    {
+      "id": "2106-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:8c47e20262d0adfe14dcc9586b52a3e8b619cca1cad56ae26faeba089ba3e14f"
     }
   ],
   "intents": {
@@ -1496,23 +1501,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing documentation workflow digest catalog admits the reviewed mdBook installer.",
+          "reason": "The existing controller catalog admits the verified mdBook installer bytes.",
           "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
-          "spec_material_hash": "3422375787a9ab97eb800bc0664ddc26db0f12a54efa416756df1c4b91e4c22b"
+          "spec_material_hash": "1f00a4faf02a2ebc2c547f796aa1607d0035c266b66fdaef45a265c7dfcf7c95"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The installer workflow digest is admitted only at the reviewed Deploy Docs workflow path.",
+          "reason": "The digest is bound to the Deploy Docs workflow.",
           "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
-          "spec_material_hash": "2eeb25b9e1c37272db486ac6d35d4eeedfe3ea7f7f34c334a98357e4506e9254"
+          "spec_material_hash": "7e29c27e74a278228186c53b2c7657c7b971daefd2240fcb1fb3cb49f5542501"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The verifier still checks the exact workflow bytes and path.",
+          "reason": "The existing verifier enforces the reviewed digest and exact path.",
           "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
-          "spec_material_hash": "399b72c8ad942a461dddcd7e51963074d38a013c23f060e8ca30cb20d5db04ba"
+          "spec_material_hash": "be9f07f3f515dbc715c41699900889388a884719c1422cbc6d443ec817a4cbe6"
         }
       ],
       "state": "APPROVED",
@@ -1523,7 +1528,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796262448Z"
+      "updated_at": "1796269977Z"
     },
     "trajectory": {
       "active_boundaries": [
