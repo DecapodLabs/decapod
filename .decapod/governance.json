@@ -1115,6 +1115,11 @@
       "id": "2110-journal-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:1277bbbd5e673a47bb33bdfca9b513db88b6f859bcfb16796aca5c3c852a3406"
+    },
+    {
+      "id": "2110-journal-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:ada4a806187d067e7f4712b538eb7a16504e3c17df790ae2c9ff868c699bc5bb"
     }
   ],
   "intents": {
@@ -1159,22 +1164,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The file admission boundary rechecks an unlinked rollback journal before Dactyl opens storage.",
-          "reviewed_code_fingerprint": "b40eb9ab8086e353eaa86ca7ac9ebcb53e1c8f31488591879adf6fba97c8e184",
-          "spec_material_hash": "c9f69e8a8e55b6eefd06733bfb32d23ca56f49d51c9f0577b43c235eaab4a817"
+          "reviewed_code_fingerprint": "188283e2535cc0934eb23450baf0c8b17729ed7f40697f61cbe57a66ca9d505f",
+          "spec_material_hash": "72a78ed570676d40f3b4affc032dab4e15fa92d1259cb2f6d2212cb36c1793b9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The bounded read distinguishes repeated sidecar uncertainty from an unsafe replacement and gives a safe retry.",
-          "reviewed_code_fingerprint": "b40eb9ab8086e353eaa86ca7ac9ebcb53e1c8f31488591879adf6fba97c8e184",
-          "spec_material_hash": "23b6eb8ee385df32ffd3585b9bf0cb7ebf307ee64601413055ab246f054229b4"
+          "reviewed_code_fingerprint": "188283e2535cc0934eb23450baf0c8b17729ed7f40697f61cbe57a66ca9d505f",
+          "spec_material_hash": "5718015fa9f60a02560924ba1574122670566c988d979820e5b100a013ae5f61"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Directory, symlink, link count, ownership, and mode validation remain enforced for all live paths.",
-          "reviewed_code_fingerprint": "b40eb9ab8086e353eaa86ca7ac9ebcb53e1c8f31488591879adf6fba97c8e184",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reviewed_code_fingerprint": "188283e2535cc0934eb23450baf0c8b17729ed7f40697f61cbe57a66ca9d505f",
+          "spec_material_hash": "1f5bb331e7b4c901477e7c29429e64540373f2d978303634a1912344497d8eae"
         }
       ],
       "state": "APPROVED",
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796196336Z"
+      "updated_at": "1796277616Z"
     },
     "trajectory": {
       "active_boundaries": [
