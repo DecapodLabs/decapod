@@ -1520,6 +1520,11 @@
       "id": "2106-accepted-2157-source-0",
       "summary": "Admit the reviewed mdBook workflow at its exact path",
       "input_digest": "sha256:caba80819921c0ff09d6b40c93b398c470e091be068f514436adf0e6cf7ec343"
+    },
+    {
+      "id": "2106-accepted-2157-source-1",
+      "summary": "Verify mdBook admission alongside the accepted release workflow",
+      "input_digest": "sha256:9ba01c064c300c541a123e15fe126c55f34f5a9845d3bd561a5f21a8655cf9fe"
     }
   ],
   "intents": {
