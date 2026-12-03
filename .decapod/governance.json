@@ -1230,6 +1230,11 @@
       "id": "exact-device-1721-spec-review",
       "summary": "Record current Cloud signature specification reviews",
       "input_digest": "sha256:7fd0076c07277fd2c034f8743a7cace3a2875c6a5890911c836465ae81571d03"
+    },
+    {
+      "id": "exact-device-1721-managed-dockerfile",
+      "summary": "Adopt the generated 0.172.1 Dockerfile from the evaluating source controller",
+      "input_digest": "sha256:da1aca7a6f56334719f8cd04c6ea90b7d2920500511da82c71413faebde0fbee"
     }
   ],
   "intents": {
