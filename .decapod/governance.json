@@ -1672,6 +1672,11 @@
       "id": "2123-accepted-2156-merge",
       "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
       "input_digest": "sha256:940962b4c8e510862a24785625583441a762a3ced311854e9411d1e89e151858"
+    },
+    {
+      "id": "2123-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:135cf59bee93dcb6013b90d4ff9cbbae2a48f1c09c9942ce54fe6024cddc5be2"
     }
   ],
   "intents": {
@@ -1718,21 +1723,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The reviewed release workflow digest catalog admits the exact host job.",
-          "reviewed_code_fingerprint": "94e0933fa681b5f7516a4fee0a566d31a77dd8ff4f8d9bfc067e7e37442d027f",
+          "reviewed_code_fingerprint": "759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847",
           "spec_material_hash": "34f78044e6d23e97b4aac036b7b076d195003dbd5c32b675a18f76b3ad0ce2dc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The digest is path-bound to the Release workflow.",
-          "reviewed_code_fingerprint": "94e0933fa681b5f7516a4fee0a566d31a77dd8ff4f8d9bfc067e7e37442d027f",
+          "reviewed_code_fingerprint": "759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847",
           "spec_material_hash": "1bb09720f7743633e7d58fc42b2960df5073de5909ff796d7555d8457e3a777d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The verifier continues comparing reviewed workflow bytes at their exact path.",
-          "reviewed_code_fingerprint": "94e0933fa681b5f7516a4fee0a566d31a77dd8ff4f8d9bfc067e7e37442d027f",
+          "reviewed_code_fingerprint": "759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847",
           "spec_material_hash": "8f016e06b0dfa190f72cb3f569df0c1a52c43eb0e2a3fe1608e9386ed3d35a0d"
         }
       ],
@@ -1744,7 +1749,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796319652Z"
+      "updated_at": "1796323597Z"
     },
     "trajectory": {
       "active_boundaries": [
