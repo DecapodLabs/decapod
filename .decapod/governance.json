@@ -1090,6 +1090,11 @@
       "id": "issue-2116-broker-material-07",
       "summary": "Refresh INTERFACES.md for local broker validation",
       "input_digest": "sha256:6bf48bffc5d7e22e3b60fc850faaab525c9e1c109c4d17624281300456c01245"
+    },
+    {
+      "id": "issue-2116-broker-material-08",
+      "summary": "Refresh OPERATIONS.md for local broker validation",
+      "input_digest": "sha256:466d2c53c755763d5758c1da5f665298b0506452a648a5a0a8eee5408301a432"
     }
   ],
   "intents": {
