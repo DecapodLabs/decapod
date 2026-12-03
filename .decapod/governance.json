@@ -1065,6 +1065,11 @@
       "id": "issue-2142-historical-guidance-material-02",
       "summary": "Offer fresh verification when historical proof is unavailable",
       "input_digest": "sha256:b2fd41b0fc3b5ea1f3121fe5266cc288a7ef3d88a20d7ef8ffa83f76529547e6"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-03",
+      "summary": "Explain the custody requirement in plan proof guidance",
+      "input_digest": "sha256:6244fef6055bd54fa29e9300a80c6bb17afbcc144a220f5f882881ae1514b301"
     }
   ],
   "intents": {
