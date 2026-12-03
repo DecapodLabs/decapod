@@ -1483,6 +1483,11 @@
       "id": "2078-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed specs",
       "input_digest": "sha256:f1a1ec943fa1f34307b85f5b90384db49f0fc8ad38f745584bd0c7e8e2ca3e80"
+    },
+    {
+      "id": "2078-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:3c59b65b5aba17d88f13e6579ffb61bb3db6f7c239ed2306f689054c76c0f0b9"
     }
   ],
   "intents": {
@@ -1691,21 +1696,21 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing exact forge readback supplies the published PR draft status.",
           "reviewed_code_fingerprint": "cc8ef6884bf1cf2f2552d1642212db521a34f25fb9ec74831db27f52f72274a0",
-          "spec_material_hash": "d1593a5142f33859b33cc08c84261a6dd473ccd4f84f4027bf093fc42dd4c58f"
+          "spec_material_hash": "940b83f2ec0ddb6b91618af7936cf011902add9bb91e2f951062669dcfbd8877"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "CLI and RPC place verified draft feedback in the existing publishing result.",
           "reviewed_code_fingerprint": "cc8ef6884bf1cf2f2552d1642212db521a34f25fb9ec74831db27f52f72274a0",
-          "spec_material_hash": "c71013b983b2c062879d7c7b2695aadfeb760bb9221733b2b09c51ac1a14717b"
+          "spec_material_hash": "3941926aba891fe5e13c6d243f8d6760a8364305a5abdaca422b968777488756"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The exact PR and publication authority checks continue to apply to draft readback.",
           "reviewed_code_fingerprint": "cc8ef6884bf1cf2f2552d1642212db521a34f25fb9ec74831db27f52f72274a0",
-          "spec_material_hash": "51be87877bb7d02c1f8262309d366e4fa997f0a3990ca8e8b653cfeeba6766ce"
+          "spec_material_hash": "d92c6c57642d9f060cc0c13e5029bb3c62414f0e266652510ce843c78df0a0cc"
         }
       ],
       "state": "APPROVED",
@@ -1716,7 +1721,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796267793Z"
+      "updated_at": "1796273313Z"
     },
     "trajectory": {
       "active_boundaries": [
