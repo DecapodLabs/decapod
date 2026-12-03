@@ -13,6 +13,7 @@ Resumed validation still authenticates the complete required provider evidence.
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
 - **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**: Exposes read-only `action.status` and `action.audit` alongside `action.matrix`, `action.admit`, `action.execute_confined`, and `action.reconcile`; registers all six operations in `static_capabilities()`, populates `ContextCapsule.security` in `agent.init` / `context.resolve`, attaches `OrientationPacket.security` in `infer orientation`, and keeps `docs/agent/{command-contracts,config-schema,api-index,payload-examples,error-recovery,state-model}.md` synchronized via `decapod docs build`.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2905,7 +2906,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab`
+- Repository signal fingerprint: `becc9af36a69673454a5dbc3d74ad5225fa977d4e4d4d54ffa153f22d9f7ecc0`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
