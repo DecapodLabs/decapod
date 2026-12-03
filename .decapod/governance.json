@@ -1120,6 +1120,11 @@
       "id": "2110-journal-accepted-2095-projection-01",
       "summary": "Refresh ARCHITECTURE.md for v0.172.1",
       "input_digest": "sha256:ada4a806187d067e7f4712b538eb7a16504e3c17df790ae2c9ff868c699bc5bb"
+    },
+    {
+      "id": "2110-journal-accepted-2095-projection-02",
+      "summary": "Refresh INTENT.md for v0.172.1",
+      "input_digest": "sha256:7b52644938731859b57f2fc33dedc8e337fe9f9dcf4d01af21351e44f7ded165"
     }
   ],
   "intents": {
