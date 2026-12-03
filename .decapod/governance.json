@@ -1070,6 +1070,11 @@
       "id": "managed-cli-author-2",
       "summary": "Explain separated first-party Cloud connector custody",
       "input_digest": "sha256:fc23595abfde5b0c69a6d3f9d545ed6c0a53d13e3053e76183da280a9942c7db"
+    },
+    {
+      "id": "managed-cli-author-3",
+      "summary": "Specify managed CLI login and refresh interfaces",
+      "input_digest": "sha256:5b7b9e35774f3cf2c24b80596a9e33425a6dd4a5d426bb6e7f4286f9fa8df40a"
     }
   ],
   "intents": {

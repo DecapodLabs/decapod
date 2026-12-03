@@ -1,3 +1,7 @@
+## Managed CLI sign-in in first-party Cloud mode
+
+First-party CLI profile discovery, PKCE start and polling, code and human session exchange, completion and human refresh reach the managed project. Other configured origins retain their existing combined discovery and sign-in contract. Repository access and datastore operations continue through the existing scoped connector.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
