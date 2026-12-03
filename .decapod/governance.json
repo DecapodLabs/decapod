@@ -1240,6 +1240,11 @@
       "id": "exact-device-dactyl-bazel-lock",
       "summary": "Regenerate and verify Bazel metadata for the pinned Dactyl 0.22.1 source",
       "input_digest": "sha256:6ab06159193db11c756147e038ca08252020500524264040ba4fd8d2ef88b8e6"
+    },
+    {
+      "id": "exact-requests-consumer-docs-merge",
+      "summary": "Integrate the accepted consumer guides and preserve the separate signing authority",
+      "input_digest": "sha256:06690ccd3b98b0bf8680c013d4d2e188ddd9e485ffd2eb9292bd98c0d750c54d"
     }
   ],
   "intents": {
