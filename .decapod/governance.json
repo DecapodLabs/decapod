@@ -1105,6 +1105,11 @@
       "id": "issue-2070-disk-floor-material-10",
       "summary": "Document the accepted disk policy authority",
       "input_digest": "sha256:66a3d0c1f9adfbd8940bc17319ea93251f9f68f47eaa16012a211fd5bcff929a"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-11",
+      "summary": "Refresh OPERATIONS.md for worktree disk floor",
+      "input_digest": "sha256:480841acd8efd02672038a69a828ffc7eb23a7e68665d97f28f68738c6910696"
     }
   ],
   "intents": {
