@@ -7360,6 +7360,45 @@ pub fn list_tasks(
     list_tasks_local(root, status, scope, tags, title_search, dir)
 }
 
+pub(crate) struct WorkspaceTaskCustody {
+    pub(crate) id: String,
+    pub(crate) hash: String,
+    pub(crate) status: String,
+    pub(crate) assigned_to: String,
+}
+
+pub(crate) fn list_workspace_task_custody(
+    root: &Path,
+) -> Result<Vec<WorkspaceTaskCustody>, error::DecapodError> {
+    if cloud_runtime(root)?.is_some() {
+        let tasks = list_tasks(root, None, None, None, None, None)?;
+        return Ok(tasks
+            .into_iter()
+            .map(|task| WorkspaceTaskCustody {
+                id: task.id,
+                hash: task.hash,
+                status: task.status,
+                assigned_to: task.assigned_to,
+            })
+            .collect());
+    }
+    let broker = DbBroker::new(root);
+    broker.with_conn(&todo_db_path(root), "decapod", None, "todo.list", |conn| {
+        ensure_schema(conn)?;
+        let mut stmt = conn
+            .prepare("SELECT id, hash, status, assigned_to FROM tasks ORDER BY updated_at DESC")?;
+        let rows = stmt.query_map([], |row| {
+            Ok(WorkspaceTaskCustody {
+                id: row.get(0)?,
+                hash: row.get(1)?,
+                status: row.get(2)?,
+                assigned_to: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
+            })
+        })?;
+        Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    })
+}
+
 pub(crate) fn list_tasks_local(
     root: &Path,
     status: Option<String>,

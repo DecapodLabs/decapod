@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3d24727e62450f0efa463ecd72b3f01073c65138",
+    "accepted_commit": "d4042dad926901275c9319396d95cfcc92c1fa09",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,553 +1041,46 @@
     }
   },
   "change": {
-    "id": "change_01M8V3BYTS1D56GGMNFRDBV628",
-    "base_commit": "3d24727e62450f0efa463ecd72b3f01073c65138",
+    "id": "change_01M8WV3364AK24Q916KWKPZABB",
+    "base_commit": "d4042dad926901275c9319396d95cfcc92c1fa09",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2113-quota-fixtures": {
-      "statement": "The synthetic curl fixtures are created in a child process and preserve the GitHub quota tests existing transport assertions.",
-      "falsifier": "A fixture writer in the parallel test process still holds its runnable file open or any existing quota or conditional transport assertion changes.",
+    "issue-2116-workspace-task-custody": {
+      "statement": "Read canonical task identity, hash, status and assignee during workspace prune without loading unrelated task details.",
+      "falsifier": "The projection changes a task custody field or a workspace prune eligibility decision.",
       "status": "supported",
       "proof_refs": [
-        "test:conditional_etag_revalidation_uses_if_none_match_and_preserves_quota_on_304",
-        "test:exhausted_success_prevents_a_second_request_when_reset_is_unknown_or_budget_expires"
+        "tests/unit/core/todo_tests.rs::workspace_task_custody_matches_task_list"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "2113-fixture-material-01",
-      "summary": "Keep GitHub quota fixture writes out of the parallel test process",
-      "input_digest": "sha256:15444b583e41fe6b9464960a8aee5878634b370ac0ced6e78e8725cec8370e63"
-    },
-    {
-      "id": "2113-fixture-material-02",
-      "summary": "Record Linux executable fixture isolation in validation",
-      "input_digest": "sha256:10a6ce79093d18a652a93110531e7a619f306b4f7adc62114d9a3fc3dce1acf7"
-    },
-    {
-      "id": "2113-v01714-source-inventory",
-      "summary": "Review the accepted v0.171.4 proof source inventory for the test repair",
-      "input_digest": "sha256:a9b7ae7eb925c429732febfff5d4518dc10a8a8c1b3806ddd8b317f7b38f3419"
-    },
-    {
-      "id": "2113-v01714-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.4",
-      "input_digest": "sha256:5095cd80571bdf09472eea876955dee1ca447e885bfa52a452d8e85e909ec404"
-    },
-    {
-      "id": "2113-v01714-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.4",
-      "input_digest": "sha256:04b73640080f650ca0c2fceb25c0de18fdc3d5dd50edf1ca734da50817306878"
-    },
-    {
-      "id": "2113-v01714-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.4",
-      "input_digest": "sha256:d0d4ce1ea1d6577853fa77cbeb2c24767beee6f75273089730dab7abf2605297"
-    },
-    {
-      "id": "2113-v01714-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.4",
-      "input_digest": "sha256:0cfbafa5f0974b8deaaeb62999442f349e0cc0e2c15fc3a6573bb9a36c4f0ed9"
-    },
-    {
-      "id": "2113-v01714-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.4",
-      "input_digest": "sha256:9c6463b2a6704d21543c44e6d50a75f75b024f1749da5528a5b458f547e0810e"
-    },
-    {
-      "id": "2113-v01714-projection-06",
-      "summary": "Refresh README.md for v0.171.4",
-      "input_digest": "sha256:04cd539635a1238a287c484315519ce4f7caccb4f145d367cbf6cd8cc6e908fb"
-    },
-    {
-      "id": "2113-v01714-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.4",
-      "input_digest": "sha256:1debbe6189e3df7a520d8c4975b4c72d9bac5d7d1e58cd11dd63efeeeefc82ff"
-    },
-    {
-      "id": "2113-v01714-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.4",
-      "input_digest": "sha256:15e2f4bf7180d81bc836a441c5ca1352cf15d7d10aec8b0c1504d2ac4c96bff6"
-    },
-    {
-      "id": "2113-v01714-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.4",
-      "input_digest": "sha256:125e76e625d90ec0ed16a316ffa669f0ad757147950aaae708603ff3315cb1e1"
-    },
-    {
-      "id": "2113-v01714-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.4",
-      "input_digest": "sha256:2d76b974155a86608aff6b96ac370697fe01f86f992c6269f72f1d691df26860"
-    },
-    {
-      "id": "2113-accepted-2094-merge",
-      "summary": "Integrate signed Actions admission documentation into the fixture repair",
-      "input_digest": "sha256:d9e9007b9ebf60eefdfadafd2316c3ea5e9682d0889b62d2b827b39f1dec7965"
-    },
-    {
-      "id": "2113-accepted-2094-material-01",
-      "summary": "Refresh fixture proof manifest for the accepted Actions documentation",
-      "input_digest": "sha256:0e821b52292bd1df161f299a012662e3fd9a4ef251eb34e2d595b5b09ac96c17"
-    },
-    {
-      "id": "2113-accepted-2115-merge",
-      "summary": "Integrate the signed v0.171.5 release metadata",
-      "input_digest": "sha256:531dd85a0979418160c4c7882cf31e8027aa22b9bfd1a2f6acd6b75ab68fb1c7"
-    },
-    {
-      "id": "2113-v01715-reviewed-source-inventory",
-      "summary": "Review the exact v0.171.5 proof source inventory",
-      "input_digest": "sha256:993e49eea8937f08efc4f66b49495b27b04ac6167d1be83edbc80d949dcc6254"
-    },
-    {
-      "id": "2113-v01715-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.5",
-      "input_digest": "sha256:0f2b6ef69b561481a49d5708f9fe4aac20e20cb65b6672ddbbefb854d1649899"
-    },
-    {
-      "id": "2113-v01715-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.5",
-      "input_digest": "sha256:c49dd4cdaec914392cff2e0bbf3736933f904da657abb60bdc8fb44092554cea"
-    },
-    {
-      "id": "2113-v01715-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.5",
-      "input_digest": "sha256:145993b82f120dda7d6145a875e15eb2c5b3c3e433eb175fdb5c2422995ee8e3"
-    },
-    {
-      "id": "2113-v01715-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.5",
-      "input_digest": "sha256:b51c59ce792d65d151ba96a6167d43727e25c72d9428f756ce30776a3657a56d"
-    },
-    {
-      "id": "2113-v01715-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.5",
-      "input_digest": "sha256:c2e3b1f730671277b8785e1abef0858e07fbd3e533e331446d0e7377f7b7633a"
-    },
-    {
-      "id": "2113-v01715-projection-06",
-      "summary": "Refresh README.md for v0.171.5",
-      "input_digest": "sha256:1889c5b1438a078bee57783b21f4f06617b5eca45504c3476aa610dd41155587"
-    },
-    {
-      "id": "2113-v01715-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.5",
-      "input_digest": "sha256:203243a1bb0a3989db85318431f785ebe62b1d0bf772adc06602a60dcec34076"
-    },
-    {
-      "id": "2113-v01715-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.5",
-      "input_digest": "sha256:f32cea21fdddf2d33c87a671578ce982bd72d9fd9a94770612f09e876082a2da"
-    },
-    {
-      "id": "2113-v01715-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.5",
-      "input_digest": "sha256:98c9858b892da32d76243bda205a33c0ea223bee719f66c2ebf3468d77b9fd28"
-    },
-    {
-      "id": "2113-v01715-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.5",
-      "input_digest": "sha256:c6f4690a43a05095ba86914802d66c5ad7d29e7c53c4587c5965290bcfffac35"
-    },
-    {
-      "id": "2113-accepted-2112-merge",
-      "summary": "Integrate signed MCP negotiation into the fixture repair",
-      "input_digest": "sha256:c5355eac7c662d125a2e234a8349a130eef87cd97ab213354c8d315ed18a3347"
-    },
-    {
-      "id": "2113-accepted-2112-projection-01",
-      "summary": "Refresh ARCHITECTURE.md after accepted MCP negotiation",
-      "input_digest": "sha256:1db4503d148e266ba301d56e91f9bc5053d161d4394dd747d8ca04baad48ad48"
-    },
-    {
-      "id": "2113-accepted-2112-projection-02",
-      "summary": "Refresh INTENT.md after accepted MCP negotiation",
-      "input_digest": "sha256:82f55be0ed21d23cb7a2d2edb35735a344edd2b9a75ad613e46b6876d7aebeb7"
-    },
-    {
-      "id": "2113-accepted-2112-projection-03",
-      "summary": "Refresh INTERFACES.md after accepted MCP negotiation",
-      "input_digest": "sha256:7ab746892bea20c60c9f5a3c24b1b103c279a9de1570f76549f3c3f45fccb70b"
-    },
-    {
-      "id": "2113-accepted-2112-projection-04",
-      "summary": "Refresh OPERATIONS.md after accepted MCP negotiation",
-      "input_digest": "sha256:133a3dae7f19d694abc0c1eaf0d43cd505f97415b7ea5fa738614348097bddea"
-    },
-    {
-      "id": "2113-accepted-2112-projection-05",
-      "summary": "Refresh README.md after accepted MCP negotiation",
-      "input_digest": "sha256:2d97ef2890f4715dd74d3a69a4a7b0bcb11dc7f8b0accdef4bf13559244f5aef"
-    },
-    {
-      "id": "2113-accepted-2112-projection-06",
-      "summary": "Refresh SECURITY.md after accepted MCP negotiation",
-      "input_digest": "sha256:6360eddc3909a2b5b620e8244da91c4f618cf3a39cbb78b43a7a52fa8134156b"
-    },
-    {
-      "id": "2113-accepted-2112-projection-07",
-      "summary": "Refresh SEMANTICS.md after accepted MCP negotiation",
-      "input_digest": "sha256:8d29f105424671353383bf9ed057512554e7b7670a376c1a7a97acba8ec2af0c"
-    },
-    {
-      "id": "2113-accepted-2112-projection-08",
-      "summary": "Refresh VALIDATION.md after accepted MCP negotiation",
-      "input_digest": "sha256:0107132452c3ac2508e5dd1438fee4a00c8285d6845399ab8e6bd4f16c593e8c"
-    },
-    {
-      "id": "2113-accepted-2112-projection-09",
-      "summary": "Refresh .manifest.json after accepted MCP negotiation",
-      "input_digest": "sha256:96016a1ec0a83d81ba3eaab8205fb2a95361d7199d7caef8d3894d481a51dfc8"
-    },
-    {
-      "id": "2113-accepted-2117-merge",
-      "summary": "Integrate signed v0.171.6 release metadata containing the MCP fix",
-      "input_digest": "sha256:02e4aecf6bad28a937af3d9748062b4d1da7d6eec3b8920024035690e5bb4d57"
-    },
-    {
-      "id": "2113-v01716-reviewed-source-inventory",
-      "summary": "Review exact v0.171.6 proof source inventory for the fixture repair",
-      "input_digest": "sha256:39c70d2ff865b6b41573f702a66c1f7d2665a1a2f28c76efeab0da75e83298b2"
-    },
-    {
-      "id": "2113-v01716-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.6",
-      "input_digest": "sha256:caa7ff019d64ea8be0ec4e6ea2116cc1936651b5ebdea62179fa0d976da061a9"
-    },
-    {
-      "id": "2113-v01716-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.6",
-      "input_digest": "sha256:17e7e423cf61032aaa3c3d6bf4d8f4aa2848252d13bb10603de3bc313e3e6bad"
-    },
-    {
-      "id": "2113-v01716-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.6",
-      "input_digest": "sha256:e95fdf5f8f6000be9a08a350eb780fd8895c4eed408b6353eb61e1bbfa0f0c7e"
-    },
-    {
-      "id": "2113-v01716-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.6",
-      "input_digest": "sha256:428334495d00ba0c60c35771b972c5f45b376ab88f600ccace050f45981b7dc2"
-    },
-    {
-      "id": "2113-v01716-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.6",
-      "input_digest": "sha256:a1185ac82f3e874a28a51556ff6affc4527549cf2073d0be2df7972e9dd65066"
-    },
-    {
-      "id": "2113-v01716-projection-06",
-      "summary": "Refresh README.md for v0.171.6",
-      "input_digest": "sha256:4b3760b8a749e23d20913d43d8e25226a8009e606df7534cd96876c6f5661fe3"
-    },
-    {
-      "id": "2113-v01716-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.6",
-      "input_digest": "sha256:da8347e08eb0fbbe0efdd1c5294a0be0e0309d052121c9ae9ea8fb761c9a9ab0"
-    },
-    {
-      "id": "2113-v01716-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.6",
-      "input_digest": "sha256:60bf151ef23d6706d27635a642346689358a51f891f83d13fd9f377df7118867"
-    },
-    {
-      "id": "2113-v01716-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.6",
-      "input_digest": "sha256:24322e1ddb597113f1d95857c0f6ee0d43f5a70a63e2ddb3e1d9537b3f5f7c4c"
-    },
-    {
-      "id": "2113-v01716-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.6",
-      "input_digest": "sha256:d4d10d6d603befb92a75a614d8185cbd28a66ad66880cd0ca7d3fe1401ac85f2"
-    },
-    {
-      "id": "2113-accepted-2107-merge",
-      "summary": "Integrate accepted strict workbranch review and inherited release projections",
-      "input_digest": "sha256:da795949810bbd078a08bbc72a056afcb42fd541b8e378a1b75641365ffa0de5"
-    },
-    {
-      "id": "2113-accepted-2107-projection-01",
-      "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
-      "input_digest": "sha256:d046f8086b7b713ccec6dcd5b590f88a529f8ef6d0c7013a323a4b3321b45bef"
-    },
-    {
-      "id": "2113-accepted-2107-projection-02",
-      "summary": "Refresh INTENT.md after strict workbranch review",
-      "input_digest": "sha256:2a1d59fae3dca708dc1e1d0cc93a01976e0dd9841d6d39f6026556b3120ced9b"
-    },
-    {
-      "id": "2113-accepted-2107-projection-03",
-      "summary": "Refresh INTERFACES.md after strict workbranch review",
-      "input_digest": "sha256:231f88ffbaa9ad4c9ed8466096bfa89126fcfe005497a45d6364e43e24695ecd"
-    },
-    {
-      "id": "2113-accepted-2107-projection-04",
-      "summary": "Refresh OPERATIONS.md after strict workbranch review",
-      "input_digest": "sha256:b8fd09cd445f58f0e717bd557752778c192155c1ab068b357ee7b1967f35e06d"
-    },
-    {
-      "id": "2113-accepted-2107-projection-05",
-      "summary": "Refresh README.md after strict workbranch review",
-      "input_digest": "sha256:fd18e04673aaf8288ae9b5cca4f2534a20b5d6ecabd30cedc112148748628c4f"
-    },
-    {
-      "id": "2113-accepted-2107-projection-06",
-      "summary": "Refresh SECURITY.md after strict workbranch review",
-      "input_digest": "sha256:4b7cf67ec96d681e6d182bd9031221a8f3704a1187fc9060c9f4756dc7720dbb"
-    },
-    {
-      "id": "2113-accepted-2107-projection-07",
-      "summary": "Refresh SEMANTICS.md after strict workbranch review",
-      "input_digest": "sha256:1aba514b98b9cb3a5f646995c2f68d4ba4562092692f1adba7b2e29a8f2fb96c"
-    },
-    {
-      "id": "2113-accepted-2107-projection-08",
-      "summary": "Refresh VALIDATION.md after strict workbranch review",
-      "input_digest": "sha256:75dae84afe4a22ccf22ae9452c9f7ffd2545522ca0674f87338184576f5d8e6a"
-    },
-    {
-      "id": "2113-accepted-2107-projection-09",
-      "summary": "Refresh .manifest.json after strict workbranch review",
-      "input_digest": "sha256:e416691091c78dd8a03f612567f13938995a7f64af09fe9120ea6be6ec2109aa"
-    },
-    {
-      "id": "2113-accepted-2107-review",
-      "summary": "Re-review exact specs after accepting strict workbranch code",
-      "input_digest": "sha256:62ca6e79ec9f9c920d85b59e29ad8ca862e93c4a8677cfc8e8c7960eb730f926"
-    },
-    {
-      "id": "2113-accepted-2120-merge",
-      "summary": "Integrate the accepted v0.171.7 release metadata",
-      "input_digest": "sha256:937f85c82502327a20c62d411f10715323be54e8d5ba61f7520a2df61da01ec7"
-    },
-    {
-      "id": "2113-accepted-2120-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:3b93ae35d108d234ea7a10a4ec267cd465e08d81fabd0ba7f823c8d62411b28b"
-    },
-    {
-      "id": "2113-accepted-2120-projection-02",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:3db6eb29e3be018aae524af0083cc4769b05b2cabb8b4e98f2964807d2f3f38d"
-    },
-    {
-      "id": "2113-accepted-2120-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:53297a903653e119d813ab9f062db281c97c13826eb1ea41c84d6d9a64dd17b6"
-    },
-    {
-      "id": "2113-accepted-2120-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:6e5c68f8c32ac1af17eee3d2c047f21d12ed136b708cd05c1a527a05eed57a28"
-    },
-    {
-      "id": "2113-accepted-2120-projection-05",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:2057c149a420d20d7a9ef9d99fb32930a385ee534d21c6947223f31d73977825"
-    },
-    {
-      "id": "2113-accepted-2120-projection-06",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:f82c858d8edd6e2618e4a39b4c1209081ddcb5d415749aa7bb5bb27d61568462"
-    },
-    {
-      "id": "2113-accepted-2120-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:09f04e8c6d14e6366c27b62b8c8525e4e4910b07923725c503a4b9b3e5ecd327"
-    },
-    {
-      "id": "2113-accepted-2120-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:56339bc74b9b2da8820b01487f96ee6613bf13bca9a75794612dea04e764f644"
-    },
-    {
-      "id": "2113-accepted-2120-projection-09",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:d7404c071ea81600ff7181b6b24625b8e2beec4fb0bed87befd8caea64d70d80"
-    },
-    {
-      "id": "2113-v01717-dockerfile",
-      "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
-      "input_digest": "sha256:f2e1e967c18784a3eddf18acf16f932196dff3a363527e6d4cab7be32a63b21b"
-    },
-    {
-      "id": "2124-accepted-2105-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the GitHub quota fixture spec projections",
-      "input_digest": "sha256:408594cda0ff387bf00e57b1f0d450d3c479b3c48d53c2cbf2e155169c9fa0d9"
-    },
-    {
-      "id": "2124-accepted-2105-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:fe2dfb590238dd689dd4f156c0c25a070414aadcfdb34e0dfd818df3684915f3"
-    },
-    {
-      "id": "2124-accepted-2105-projection-02",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:3034be4e179437c91c75b8c2ad63cb4ec83c335c41e4f3eb12b0b005db20bd82"
-    },
-    {
-      "id": "2124-accepted-2105-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:bf7e169a3d14f2aa16621267a6331facc3bdb15af89e8bcbbcd97b2702a456b0"
-    },
-    {
-      "id": "2124-accepted-2105-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:3cd8d8f29fe8b5937a8f04d16cf4c03ee4ef37301f9896474274199474b72c0a"
-    },
-    {
-      "id": "2124-accepted-2105-projection-05",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:3917b4830eaa84ba41a40f49c7343f8220cd6ed91725dc7e0b8494638318f292"
-    },
-    {
-      "id": "2124-accepted-2105-projection-06",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:57cbb4f0b188b79a4ba8c45c38e3e2f9efdb9b20a81a45b7a16ba9f33b0e57ab"
-    },
-    {
-      "id": "2124-accepted-2105-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:edd64dab5b34bdf7475467bac50cd4672e2db582a7254fddb83fa6d9a096c9b3"
-    },
-    {
-      "id": "2124-accepted-2105-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:3eea54f78eb6b2bb456600c04d8f85aa8e7c4b7418e0dc0e021ec7399ed1afd2"
-    },
-    {
-      "id": "2124-accepted-2105-projection-09",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:7ba53205745489b2b79c66e87b89c61601895dad6ec94e449dc0cc815c8db6ea"
-    },
-    {
-      "id": "2124-accepted-2131-merge",
-      "summary": "Integrate current v0.171.8 and reconcile the GitHub quota fixture spec projections",
-      "input_digest": "sha256:4e61c68760d4734fc8c4e192246ca8d4830d5b6ef354a167d9e8dfcb52fcddac"
-    },
-    {
-      "id": "2124-accepted-2131-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.8",
-      "input_digest": "sha256:60988f785d874deb65b7db940e2aabedc6edc9277fbd860697f687cd5181f81d"
-    },
-    {
-      "id": "2124-accepted-2131-projection-02",
-      "summary": "Refresh INTENT.md for v0.171.8",
-      "input_digest": "sha256:b9c02afbc0428e4d2df457697e8b9e3d41ab4d6aed9d4c190a7f6024ce69de0d"
-    },
-    {
-      "id": "2124-accepted-2131-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.171.8",
-      "input_digest": "sha256:6a8637daae61d2572ab9cebed242204a827bac9fff1bc3881d4a21f061a4a4ad"
-    },
-    {
-      "id": "2124-accepted-2131-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.171.8",
-      "input_digest": "sha256:d605c651edcc105c4cc7b6d8d59992c23f4c32ac3c0cc46a17fb570f730b8339"
-    },
-    {
-      "id": "2124-accepted-2131-projection-05",
-      "summary": "Refresh README.md for v0.171.8",
-      "input_digest": "sha256:1906362753079591ecb028cb45b3e75edd62a8e8c6b72b3c02f13d0987bc74bb"
-    },
-    {
-      "id": "2124-accepted-2131-projection-06",
-      "summary": "Refresh SECURITY.md for v0.171.8",
-      "input_digest": "sha256:6c725893602055baac850578772cb8adb75e800601d02e40d88e87805686c516"
-    },
-    {
-      "id": "2124-accepted-2131-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.171.8",
-      "input_digest": "sha256:1d92309d562d259b63967422bc50b5bf6159e806f979c4de42fa21c05acca04f"
-    },
-    {
-      "id": "2124-accepted-2131-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.171.8",
-      "input_digest": "sha256:98a0c172c89a6173831982e31470d08d00a6194902d0687ed4c4ca22536cba1e"
-    },
-    {
-      "id": "2124-accepted-2131-projection-09",
-      "summary": "Refresh .manifest.json for v0.171.8",
-      "input_digest": "sha256:b5607d15777f00dd8530431f2b9573f9c590ee4c42b45d85a436fdd9b8cb94b1"
-    },
-    {
-      "id": "2124-accepted-2138-merge",
-      "summary": "Integrate current v0.172.0 and reconcile the GitHub quota fixture spec projections",
-      "input_digest": "sha256:92d715c098987af4fb9b9353a3f5971c6786b887246f69659070aad91dea7576"
-    },
-    {
-      "id": "2124-accepted-2138-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.172.0",
-      "input_digest": "sha256:171a987e723db48235312ee64ce70b4f3a047d0b3a3ab783c80567471b5dd677"
-    },
-    {
-      "id": "2124-accepted-2138-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.0",
-      "input_digest": "sha256:76b37aa498e19d6dc1036fb7e1934379f56a48ddebe10e1dc18d65b08c283e4d"
-    },
-    {
-      "id": "2124-accepted-2138-projection-03",
-      "summary": "Refresh INTENT.md for v0.172.0",
-      "input_digest": "sha256:fc5a4d50daa4f1071ee8e9efab3748e97324d46468e007baa8685dbfa94b8c85"
-    },
-    {
-      "id": "2124-accepted-2138-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.172.0",
-      "input_digest": "sha256:9fbfa67a48d7e02ccf1640910a390254294e280c59d93c994f7cb4a1b0c46e55"
-    },
-    {
-      "id": "2124-accepted-2138-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.172.0",
-      "input_digest": "sha256:06285b79ef7270ca553aeda2b426d0c6de6833b98aa85579c5d498d9425e2d5a"
-    },
-    {
-      "id": "2124-accepted-2138-projection-06",
-      "summary": "Refresh README.md for v0.172.0",
-      "input_digest": "sha256:5bf36b0f7b305691e7650d03f92a67ca862accf4284c32e0c8a807a5302ed5a1"
-    },
-    {
-      "id": "2124-accepted-2138-projection-07",
-      "summary": "Refresh SECURITY.md for v0.172.0",
-      "input_digest": "sha256:9e45d3b13a56d4585509293f3c7b021dcc279ce9f4f8f34aeaf230cbfabbc77e"
-    },
-    {
-      "id": "2124-accepted-2138-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.172.0",
-      "input_digest": "sha256:3fd6fe7ac74e0bb01bfe84d23a8a857f9db56a11c52ca6c9f7c3125f91e3ee1c"
-    },
-    {
-      "id": "2124-accepted-2138-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.172.0",
-      "input_digest": "sha256:c5250f5ae6ea82e2afb44854ba7017bd126702ae08e0c28f2e806081e5785602"
-    },
-    {
-      "id": "2124-accepted-2138-projection-10",
-      "summary": "Refresh .manifest.json for v0.172.0",
-      "input_digest": "sha256:1ddc8fa4e7ca934e72e6f49300bd93a95ee4c7e0083817ef8dbd9c9ff8da8922"
+      "id": "issue-2116-prune-custody-material-01",
+      "summary": "Read the canonical task custody projection",
+      "input_digest": "sha256:56d5cdb882b7f3b3ade8b8c5292d6eb8fd2a3ea37c57e258af0eca80b932ae2a"
     }
   ],
   "intents": {
-    "intent:change_01M8V3BYTS1D56GGMNFRDBV628": {
+    "intent:change_01M8WV3364AK24Q916KWKPZABB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/snapshot_provider/github_quota.rs",
-        ".decapod/managed/specs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+      "id": "intent:change_01M8WV3364AK24Q916KWKPZABB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix the Linux GitHub quota test executable fixture\n\nResolve GitHub issue #2113 and the required Actions regression observed on existing PR #2094. Use the established child-writes-executable fixture pattern. Keep transport behavior and assertions unchanged.",
-      "refined_intent": "Fix the Linux GitHub quota test executable fixture\n\nResolve GitHub issue #2113 and the required Actions regression observed on existing PR #2094. Use the established child-writes-executable fixture pattern. Keep transport behavior and assertions unchanged.",
+      "raw_intent": "Read only task custody fields during workspace prune\n\nGitHub #2116. Use the authoritative task identity, hash, status and assignee for prune eligibility without loading unrelated owner, comment and tag details. Preserve Cloud and ownership safeguards.",
+      "refined_intent": "Read only task custody fields during workspace prune\n\nGitHub #2116. Use the authoritative task identity, hash, status and assignee for prune eligibility without loading unrelated owner, comment and tag details. Preserve Cloud and ownership safeguards.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1595,81 +1088,202 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": 22,
+        "file_touch_budget": null,
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Reduce the measured 17.75-second task inventory stage inside the bounded project check on DecapodLabs/decapod #2116 while preserving every workspace protection. | Read the task custody projection during workspace prune | Read the same canonical task custody values via the Local broker without per-task details that prune never inspects.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d4042dad926901275c9319396d95cfcc92c1fa09"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Reduce the measured 17.75-second task inventory stage inside the bounded project check on DecapodLabs/decapod #2116 while preserving every workspace protection. | Read the task custody projection during workspace prune | Read the same canonical task custody values via the Local broker without per-task details that prune never inspects.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d4042dad926901275c9319396d95cfcc92c1fa09"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Reduce the measured 17.75-second task inventory stage inside the bounded project check on DecapodLabs/decapod #2116 while preserving every workspace protection. | Read the task custody projection during workspace prune | Read the same canonical task custody values via the Local broker without per-task details that prune never inspects.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d4042dad926901275c9319396d95cfcc92c1fa09"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Reduce the measured 17.75-second task inventory stage inside the bounded project check on DecapodLabs/decapod #2116 while preserving every workspace protection. | Read the task custody projection during workspace prune | Read the same canonical task custody values via the Local broker without per-task details that prune never inspects.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d4042dad926901275c9319396d95cfcc92c1fa09"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Reduce the measured 17.75-second task inventory stage inside the bounded project check on DecapodLabs/decapod #2116 while preserving every workspace protection. | Read the task custody projection during workspace prune | Read the same canonical task custody values via the Local broker without per-task details that prune never inspects.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d4042dad926901275c9319396d95cfcc92c1fa09"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Reduce the measured 17.75-second task inventory stage inside the bounded project check on DecapodLabs/decapod #2116 while preserving every workspace protection. | Read the task custody projection during workspace prune | Read the same canonical task custody values via the Local broker without per-task details that prune never inspects.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "d4042dad926901275c9319396d95cfcc92c1fa09"
+        }
+      ],
       "human_questions": [],
-      "intent": "Remove the Linux executable fixture race in the GitHub quota transport tests observed in required CI for #2094. Use a separate child process for fixture writes, preserving test assertions and provider behavior.",
+      "intent": "Read the same canonical task custody values via the Local broker without per-task details that prune never inspects.",
+      "original_request": "Reduce the measured 17.75-second task inventory stage inside the bounded project check on DecapodLabs/decapod #2116 while preserving every workspace protection.",
       "phases": [],
       "proof_hooks": [
-        "The existing four request, denial, conditional and unexpected-304 transport tests keep their assertions and pass using child-written executable fixtures.",
-        "The required GitHub Actions offline consumer lane passes against the exact accepted base without ETXTBSY."
+        "cargo test --locked --lib workspace_task_custody_matches_task_list",
+        "cargo test --locked --test workspace_prune_regression"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The executable is produced by the existing isolated child-write fixture in the quota test module.",
-          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
-          "spec_material_hash": "c5077c8f5058f0a97772e6d635674b6ca00719789d927562d888cabc253ab4b3"
+          "reason": "Workspace prune reads only its four required task custody fields through the canonical broker.",
+          "reviewed_code_fingerprint": "f465541d96885acd38f2b1f6990f6261f59df56a28a5dd5073c34bd50f480ac2",
+          "spec_material_hash": "81224c721cdd2d22bfcec9f925becd5adf7139faf9dbe876b586c35bc75c004a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture closes the executable before the test invokes it, preserving the existing transport assertions.",
-          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "reason": "The affected helpers are internal and retain the existing CLI and validation interfaces.",
+          "reviewed_code_fingerprint": "f465541d96885acd38f2b1f6990f6261f59df56a28a5dd5073c34bd50f480ac2",
           "spec_material_hash": "75487fd6c737716a0960a1e3e98cc32d409db107c98343055810bd24aef9d030"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture writes fixed test executables through the existing child process boundary.",
-          "reviewed_code_fingerprint": "8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3",
+          "reason": "Workspace prune retains current task, ownership, dirty, and protected-branch checks.",
+          "reviewed_code_fingerprint": "f465541d96885acd38f2b1f6990f6261f59df56a28a5dd5073c34bd50f480ac2",
           "spec_material_hash": "003894fd39f9bf17f919f4ddb39c964197fc2614ab2d410b2d2fd594f31dabc0"
         }
       ],
       "state": "APPROVED",
-      "stop_conditions": [
-        "Keep the change in the synthetic fixture setup and release-bound governance materials."
-      ],
-      "title": "Remove Linux fork races in the synthetic GitHub quota executables",
+      "stop_conditions": [],
+      "title": "Read the task custody projection during workspace prune",
       "todo_ids": [
-        "bugs_01m8v3a39jxk11s8"
+        "bugs_01m8wv0492aatfmv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796255949Z"
+      "updated_at": "1796265052Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:16285a4d5ac9cc4509e95b181255f6d79284585e603dc3ae106b6a842f1972e7",
+      "artifact_hash": "sha256:df256b89b5051b8779af21d0b3db4c4a1e07d2bd52325ed23f6bd134511a75a7",
       "checks": [
         {
-          "name": "authored_change_preserved",
-          "status": "passed"
-        },
-        {
-          "name": "authored_fixture_preserved",
-          "status": "passed"
-        },
-        {
-          "name": "github_quota_fixtures_local",
-          "status": "passed"
-        },
-        {
-          "name": "previous_linux_consumer_suite",
-          "status": "passed"
-        },
-        {
-          "name": "quota_fixture_source_preserved",
-          "status": "passed"
-        },
-        {
-          "name": "release_proof_inventory",
+          "name": "workspace-task-custody-parity",
           "status": "passed"
         }
       ],
@@ -1678,225 +1292,79 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "intent_id": "intent:change_01M8WV3364AK24Q916KWKPZABB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "intent_id": "intent:change_01M8WV3364AK24Q916KWKPZABB",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
+            "detail": "trajectory:branch_01M8WV33AZMGSZDYMZ74ADDP1K",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "intent_id": "intent:change_01M8WV3364AK24Q916KWKPZABB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8V3BYYMP76P1ZDVQ143ZNM1": {
+          "branch_01M8WV33AZMGSZDYMZ74ADDP1K": {
             "evidence_only": true,
-            "id": "branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
-            "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+            "id": "branch_01M8WV33AZMGSZDYMZ74ADDP1K",
+            "intent_id": "intent:change_01M8WV3364AK24Q916KWKPZABB",
             "steps": [
               {
                 "action": "verification",
-                "command": "cargo test --locked --lib core::snapshot_provider::github_quota::tests:: -- --nocapture",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/unit/plugins/container_tests.rs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs",
-                  "GitHub run 46821116811 job 143269720284 reported Linux ETXTBSY before the synthetic curl could start. Both executable writers now use the existing #1838 isolated child-writing pattern. All nine original quota tests passed on the local Mac. The required exact Linux Actions run remains pending."
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/workspace.rs",
+                  "tests/unit/core/todo_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  "The focused fixture preserved all four custody values, including a legacy missing assignee. All four normal prune regression cases passed. The isolated combined repository comparison at the original deadline reported fail at validate_stale_workspaces in 138.21s end to end."
                 ],
                 "proof_refs": [
-                  "github_quota_fixtures_local"
+                  "workspace-task-custody-parity"
                 ],
                 "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending."
-                ],
-                "proof_refs": [
-                  "release_proof_inventory"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Regenerated v0.171.4 release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile after nine original GitHub quota tests passed on macOS. The fixture source remained byte-identical to the tested source. Hosted Linux proof is pending."
-                ],
-                "proof_refs": [
-                  "quota_fixture_source_preserved"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "The original fixture branch passed all five GitHub Actions workflows, including the Linux consumer job that previously failed with ETXTBSY. Integrated signed master after PR #2094 and preserved the source fixture byte-for-byte. The current validation handoff includes the published v0.171.4 tag."
-                ],
-                "proof_refs": [
-                  "previous_linux_consumer_suite"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag."
-                ],
-                "proof_refs": [
-                  "authored_change_preserved"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "All five push workflows passed on the former fixture commit, including the Linux reproduction lane. The signed merge of #2112 advanced accepted master. Reconciled the unchanged fixture source with the new baseline before preparing exact provider proof."
-                ],
-                "proof_refs": [
-                  "previous_linux_consumer_suite"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:10",
-                "observations": [
-                  "Integrated the signed metadata release containing MCP negotiation, reviewed all 114 proof inputs and regenerated the release-bound projections using the accepted v0.171.6 source. The fixture change is byte-identical to the earlier repair that passed all five push workflows."
-                ],
-                "proof_refs": [
-                  "authored_fixture_preserved"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs"
-                ],
-                "sequence": 10,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --lib core::snapshot_provider::github_quota::tests:: -- --nocapture"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All five push workflows passed on the former fixture commit, including the Linux reproduction lane. The signed merge of #2112 advanced accepted master. Reconciled the unchanged fixture source with the new baseline before preparing exact provider proof.",
-        "GitHub run 46821116811 job 143269720284 reported Linux ETXTBSY before the synthetic curl could start. Both executable writers now use the existing #1838 isolated child-writing pattern. All nine original quota tests passed on the local Mac. The required exact Linux Actions run remains pending.",
-        "Integrated signed v0.171.5 metadata from PR #2115 and reviewed all 114 exact proof source inputs. The native controller built from verified signed master emitted the updated projections before the local project specs scan hit its 120-second deadline. Reconciled the generated files and preserved the authored change byte-for-byte. The refreshed handoff includes the published exact v0.171.5 tag.",
-        "Integrated the signed metadata release containing MCP negotiation, reviewed all 114 proof inputs and regenerated the release-bound projections using the accepted v0.171.6 source. The fixture change is byte-identical to the earlier repair that passed all five push workflows.",
-        "Regenerated v0.171.4 release-bound projections with a private tool built from the verified signed accepted master, with the pinned toolchain and lockfile after nine original GitHub quota tests passed on macOS. The fixture source remained byte-identical to the tested source. Hosted Linux proof is pending.",
-        "The fixture and validation prose touch none of the 114 inventoried proof source paths. Used the exact independently compared v0.171.4 accepted inventory from PR #2112. Release-bound projections and fresh provider proof remain pending.",
-        "The original fixture branch passed all five GitHub Actions workflows, including the Linux consumer job that previously failed with ETXTBSY. Integrated signed master after PR #2094 and preserved the source fixture byte-for-byte. The current validation handoff includes the published v0.171.4 tag."
+        "The focused fixture preserved all four custody values, including a legacy missing assignee. All four normal prune regression cases passed. The isolated combined repository comparison at the original deadline reported fail at validate_stale_workspaces in 138.21s end to end."
       ],
-      "inspected_files": [
-        "tests/unit/plugins/container_tests.rs"
-      ],
-      "intent_id": "intent:change_01M8V3BYTS1D56GGMNFRDBV628",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8WV3364AK24Q916KWKPZABB",
       "modified_files": [
-        "src/decapod/core/snapshot_provider/github_quota.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/workspace.rs",
+        "tests/unit/core/todo_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs",
-        "src/decapod/core/snapshot_provider/github_quota.rs"
+        "root"
       ],
-      "run_id": "branch_01M8V3BYYMP76P1ZDVQ143ZNM1",
+      "run_id": "branch_01M8WV33AZMGSZDYMZ74ADDP1K",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8v3a39jxk11s8",
+      "task_id": "bugs_01m8wv0492aatfmv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
