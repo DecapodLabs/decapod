@@ -1070,6 +1070,11 @@
       "id": "issue-2148-live-child-material-03",
       "summary": "Refresh Dockerfile.decapod for broker liveness fixture",
       "input_digest": "sha256:29a68d8fa340390cad1ba00286523058fbb3219fe1886ca0e7b38cbd5e626465"
+    },
+    {
+      "id": "issue-2148-live-child-material-04",
+      "summary": "Refresh ARCHITECTURE.md for broker liveness fixture",
+      "input_digest": "sha256:6f3fcc11d4f9377b3865e5f281ebec7383190d70db63569e583868281898bde4"
     }
   ],
   "intents": {
