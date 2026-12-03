@@ -179,4 +179,12 @@ The human book remains a separate index in `llms.txt`.
 | [MCP Integration](mcp.md) | Using Decapod via Model Context Protocol. |
 | [Repository Readiness](repository-readiness.md) | Repository proof profiles and readiness contracts. |
 
+### Independently Authorized Execution and Security Boundaries (`#2031`, `#2032`, `#2145`)
+
+During orientation (`agent.init`, `context.resolve`, `decapod infer orientation`, `decapod action status`), Decapod reports the repository's accepted `[security]` enforcement profile (`cooperative`, `host_mediated`, or `oci_confined`), active durable flow taint labels, and causal execution witness coverage.
+
+- **Under `host_mediated` or `oci_confined`:** Authored candidate changes must run through kernel-mediated execution (`decapod action write` / `decapod action exec`, or the underlying RPC sequence `action.admit` -> `action.execute_confined` -> `action.reconcile`) so persisted `KernelExecutionWitness` and `ActionEffectReceipt` records satisfy `decapod validate` and `decapod workspace publish`.
+- **Under `cooperative` (default):** Existing compatibility workflows remain usable without claiming kernel-enforced mediation; candidate policy downgrades and forbidden bypass flags remain blocked.
+- **No self-authorization:** An agent cannot weaken accepted `[security]`, `[custody]`, or `[governance]` settings in `.decapod/config.toml`, manufacture its own authority, or satisfy readiness with unmediated host edits.
+
 Do not attempt to bypass Decapod boundaries. If you encounter a block, resolve it through the governed policy path or ask the human operator.
