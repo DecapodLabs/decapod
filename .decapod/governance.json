@@ -1090,6 +1090,11 @@
       "id": "issue-2070-disk-floor-material-07",
       "summary": "Document disk policy in workspace allocation",
       "input_digest": "sha256:9cc14106145c32ab6a4c15db17516fc7402df970f8bd9c01db577a1562b0c14a"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-08",
+      "summary": "Record workspace disk capacity intent",
+      "input_digest": "sha256:38c732136054df419ee868a4bd68ceeb2206859df217fa8e7e32c41b764b515d"
     }
   ],
   "intents": {
