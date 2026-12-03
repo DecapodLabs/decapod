@@ -1065,6 +1065,11 @@
       "id": "issue-2160-workflow-fixture-material-01",
       "summary": "Use reviewed path-bound workflow admission in the runtime fixture",
       "input_digest": "sha256:ce1764ea290ac12f6e02d3e96d8f75fdf7f89dcd993fa906a691cf7436f71444"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-02",
+      "summary": "Stage the final release manifest from verified local outputs",
+      "input_digest": "sha256:61327bee95d5e0907581c050ce1874b583c2261965059df9657d30706450f376"
     }
   ],
   "intents": {
