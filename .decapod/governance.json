@@ -1455,6 +1455,11 @@
       "id": "2072-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:2f5d67504b2e2cd0e06752edac55d76ac0db104a8e72603a67ab724c6e50a312"
+    },
+    {
+      "id": "2072-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:e8c51b346d035f36f7e81c4b7ef5a9b7ba894fdf053809e0c7da1da42f6dd52f"
     }
   ],
   "intents": {
@@ -1661,23 +1666,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Pruning indexes the existing Git worktree snapshot once.",
-          "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
-          "spec_material_hash": "974f7585555af5b647db5e7ed95ec301c645b5de3dfd35caa4312f98e919a88a"
+          "reason": "Local prune indexes the registered worktree snapshot and active task claims once per inventory scan.",
+          "reviewed_code_fingerprint": "8124690af26022223e36e49e542aba927b331e448fe8a8a123a60f322a7d4d0c",
+          "spec_material_hash": "64ee114568bca03554dbd3ef8115fc5186cf62c4db9aafe99efdaba6ec62fbc4"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing workspace prune report retains the same eligibility rules.",
-          "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
-          "spec_material_hash": "87dd90e12d336721b2dc2a6d72e5836298723fafed77f991bd9367c8977248da"
+          "reason": "Prune retains the existing classifications for current, unpublished, and unregistered workspaces.",
+          "reviewed_code_fingerprint": "8124690af26022223e36e49e542aba927b331e448fe8a8a123a60f322a7d4d0c",
+          "spec_material_hash": "22a68e3beb186b1cde5e2db36e4dd0849c09bf9100588790e81a0d65f04ff94d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Ownership, current claims, Git ancestry and cleanup checks continue to govern prune.",
-          "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
-          "spec_material_hash": "bef27f4ffc99af08710de6aaf3b965fa99605416d40f3e1208e1ddf9b6693186"
+          "reason": "The inventory index preserves the ownership checks and active claim protection during forced prune.",
+          "reviewed_code_fingerprint": "8124690af26022223e36e49e542aba927b331e448fe8a8a123a60f322a7d4d0c",
+          "spec_material_hash": "23f24d63f1f2c57aff77306b45e095704adbf878252d1cc10c76e7f4566b8d0e"
         }
       ],
       "state": "APPROVED",
@@ -1688,7 +1693,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796269522Z"
+      "updated_at": "1796339210Z"
     },
     "trajectory": {
       "active_boundaries": [
