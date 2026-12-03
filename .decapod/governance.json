@@ -1065,6 +1065,11 @@
       "id": "issue-2070-disk-floor-material-02",
       "summary": "Describe the optional disk floor in config schema output",
       "input_digest": "sha256:5336a7aae06bd4996e59b83eb2d6931c0264fc92278f169046a3c52bbee988ea"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-03",
+      "summary": "Check committed disk headroom before allocating a worktree",
+      "input_digest": "sha256:e8f53da02b998ce81bb40b0fac8ffd1569d9c9a21872114e019d1cc40ab677b2"
     }
   ],
   "intents": {
