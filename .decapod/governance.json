@@ -1338,6 +1338,11 @@
       "id": "2102-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:b59822549588f5bfe9ba0d7bf4e81ad444f5bb2131b47d23b4c7f90b576cda39"
+    },
+    {
+      "id": "2102-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:652b7c697c432815270743b5ed0107d95d57fb673d266ab5b08f4a1f1a8cfc45"
     }
   ],
   "intents": {
@@ -1383,23 +1388,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Snapshot preparation checks committed release projections before contacting the provider.",
+          "reason": "Snapshot preparation inspects the committed release projections.",
           "reviewed_code_fingerprint": "7d6efeb98fe51f96329eff38f65547a3f655053d6b7f4b096433d3922308d684",
-          "spec_material_hash": "9813d1d7d048de0a497e87de917afa3af05d50bd7084166a623aa150e558bd58"
+          "spec_material_hash": "8cbbe1dcc68a9ec8836cb172feda0a18d2d737cec77c8983bc711eeae11767aa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The typed RELEASE_PROJECTION_DRIFT blocker names stale tracked paths and their recovery command.",
+          "reason": "The existing typed blocker identifies stale paths and their supported recovery.",
           "reviewed_code_fingerprint": "7d6efeb98fe51f96329eff38f65547a3f655053d6b7f4b096433d3922308d684",
-          "spec_material_hash": "970a29957183d1de4db0d906e522106a3daa9a579aee056fc609beeeb6eeee60"
+          "spec_material_hash": "30e5e16b5ccff6094b921c10e26844b0e2e5f5f68af38c46aa33d29cd156ad49"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted scope and exact provider proof verification continue to apply.",
+          "reason": "Accepted scope and exact provider proof remain required.",
           "reviewed_code_fingerprint": "7d6efeb98fe51f96329eff38f65547a3f655053d6b7f4b096433d3922308d684",
-          "spec_material_hash": "7bf2d2fd2690fd100ca88d007598e33e6224e57a65b64fbc4d569ca1f319b4ce"
+          "spec_material_hash": "95fcfd1963aae62f122dd860438e7131a7e8f4855bc61fe996d94c982d6ae89a"
         }
       ],
       "state": "APPROVED",
@@ -1412,7 +1417,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796264019Z"
+      "updated_at": "1796269975Z"
     },
     "trajectory": {
       "active_boundaries": [
