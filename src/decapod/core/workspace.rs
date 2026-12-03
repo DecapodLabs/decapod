@@ -3167,6 +3167,26 @@ pub(crate) fn publish_workspace_with_options(
             &changed_files,
         )?;
     }
+    let publish_task_id = crate::plan_governance::load_plan(repo_root)
+        .ok()
+        .flatten()
+        .and_then(|p| p.todo_ids.first().cloned());
+    let sec_report = crate::core::action_admission::verify_security_readiness_for_candidate(
+        repo_root,
+        &main_repo.join(".decapod/data"),
+        publish_task_id.as_deref(),
+    )?;
+    if !sec_report.ready {
+        let details = sec_report
+            .blockers
+            .iter()
+            .map(|b| format!("{}: {} [{}]", b.code, b.detail, b.recovery))
+            .collect::<Vec<_>>()
+            .join("; ");
+        return Err(DecapodError::ValidationError(format!(
+            "SECURITY_ADMISSION_BLOCKED: {details}"
+        )));
+    }
 
     let dir = repo_root.to_str().unwrap_or(".");
 

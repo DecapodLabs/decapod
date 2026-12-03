@@ -19,20 +19,23 @@
 
 use decapod::core::action_admission::{
     ACTION_ADMISSION_REQUEST_SCHEMA, ActionAdmissionRequest, ActionClass, ActionEffectObservation,
-    AdmissionCauseCode, AdmissionVerdict, AgentCompletionClaim, BoundaryPolicy, DelegationCeiling,
-    EnforcementMode, ExecutedActionSnapshot, HostEnforcementProfile, HostObservedEffect,
-    NonceReplayLedger, ObservedEffectStatus, OciBoundaryEvidence, OperatorOverride,
-    ReconciliationStatus, admit_action, default_host_enforcement_matrix,
-    derive_kernel_repo_identity, derive_kernel_worktree_id, reconcile_action_effect,
-    verify_oci_boundary_evidence,
+    AdmissionCauseCode, AdmissionVerdict, AgentCompletionClaim, BoundaryPolicy,
+    ConfinedExecutionSpec, DelegationCeiling, EnforcementMode, ExecutedActionSnapshot,
+    HostEnforcementProfile, HostObservedEffect, NonceReplayLedger, ObservedEffectStatus,
+    OciBoundaryEvidence, OperatorOverride, ReconciliationStatus, admit_action,
+    compute_execution_spec_digest, default_host_enforcement_matrix, derive_kernel_repo_identity,
+    derive_kernel_worktree_id, reconcile_action_effect, verify_oci_boundary_evidence,
 };
 use decapod::core::bounded_process::{BUILD_TIMEOUT, BoundedCommand};
+use decapod::core::store::{Store, StoreKind};
+use decapod::plugins::policy as decapod_policy;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::{Arc, Barrier};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tempfile::TempDir;
 
@@ -156,6 +159,13 @@ fn setup_authoritative_decapod_repo() -> AuthoritativeRepoFixture {
     fs::create_dir_all(ws.join("src")).expect("create workspace/src");
     fs::create_dir_all(&outside).expect("create outside-host");
     fs::create_dir_all(&xdg).expect("create xdg-config");
+    #[cfg(unix)]
+    if let Some(home) = std::env::var_os("HOME") {
+        let host_containers = PathBuf::from(home).join(".config").join("containers");
+        if host_containers.exists() {
+            let _ = std::os::unix::fs::symlink(&host_containers, xdg.join("containers"));
+        }
+    }
     fs::write(ws.join("src/app.rs"), "pub fn v1() -> u32 { 1 }\n").expect("write app.rs");
     fs::write(outside.join("host_secret.txt"), "host-only-data\n").expect("write host secret");
 
@@ -316,16 +326,20 @@ fn setup_authoritative_decapod_repo() -> AuthoritativeRepoFixture {
 }
 
 impl AuthoritativeRepoFixture {
-    fn rpc(&self, op: &str, params: &Value) -> Value {
+    fn rpc_output(&self, op: &str, params: &Value) -> std::process::Output {
         let bin = decapod_bin();
         let params_str = serde_json::to_string(params).expect("serialize rpc params");
-        let out = Command::new(&bin)
+        Command::new(&bin)
             .current_dir(&self.ws)
             .env("XDG_CONFIG_HOME", &self.xdg)
             .env("DECAPOD_AGENT_ID", &self.agent_id)
             .args(["rpc", "--op", op, "--params", &params_str])
             .bounded_output(BUILD_TIMEOUT)
-            .unwrap_or_else(|e| panic!("rpc {op} failed to spawn: {e}"));
+            .unwrap_or_else(|e| panic!("rpc {op} failed to spawn: {e}"))
+    }
+
+    fn rpc(&self, op: &str, params: &Value) -> Value {
+        let out = self.rpc_output(op, params);
         assert!(
             out.status.success(),
             "rpc {op} exited non-zero: stdout={} stderr={}",
@@ -333,6 +347,27 @@ impl AuthoritativeRepoFixture {
             String::from_utf8_lossy(&out.stderr)
         );
         parse_last_json_object(&out.stdout)
+    }
+
+    fn rpc_expect_err(&self, op: &str, params: &Value, expected_fragment: &str) {
+        let out = self.rpc_output(op, params);
+        let combined = format!(
+            "{}\n{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let failed = !out.status.success()
+            || serde_json::from_str::<Value>(String::from_utf8_lossy(&out.stdout).trim())
+                .ok()
+                .is_some_and(|v| v["success"] == json!(false));
+        assert!(
+            failed,
+            "expected rpc {op} to fail with '{expected_fragment}', but succeeded: {combined}"
+        );
+        assert!(
+            combined.contains(expected_fragment),
+            "expected rpc {op} failure containing '{expected_fragment}', got:\n{combined}"
+        );
     }
 
     fn request(&self, nonce: &str, profile: HostEnforcementProfile) -> ActionAdmissionRequest {
@@ -1492,11 +1527,84 @@ fn durable_daemonless_replay_custody_rotation_and_forgery_refusal() {
         json!("CUSTODY_GENERATION_STALE")
     );
 
-    // Legitimate new custody generation obtains a valid fresh admission, executes real write,
-    // reconciles cleanly via independent kernel readback, and blocks second reconciliation replay!
+    // Legitimate new custody generation obtains a valid fresh admission:
+    // 1) First prove an UNMEDIATED fs::write without `action.execute_confined` is REFUSED
+    //    even under valid gen-2 custody (`unverified_provenance`, `governed_ready = false`).
     fx.custody_generation = new_gen;
     fx.obligation_revision = format!("task-rev:{new_rev}");
-    let req2 = fx.request("durable-nonce-gen2-ok", profile.clone());
+    let unmed_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel: "src/app.rs".to_string(),
+        content_utf8: "pub fn v3_unmediated() -> u32 { 3 }\n".to_string(),
+    };
+    let mut req2_unmed = fx.request("durable-nonce-gen2-unmediated", profile.clone());
+    req2_unmed.normalized_argument_digest = compute_execution_spec_digest(&unmed_spec);
+    let admit2_unmed = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": req2_unmed,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(
+        admit2_unmed["result"]["decision"]["verdict"],
+        json!("allow")
+    );
+    fs::write(
+        fx.ws.join("src/app.rs"),
+        b"pub fn v3_unmediated() -> u32 { 3 }\n",
+    )
+    .expect("unmediated write");
+    let rec2_unmed = fx.rpc(
+        "action.reconcile",
+        &json!({
+            "request": req2_unmed,
+            "task_id": fx.task_id,
+            "observation": {
+                "decision": admit2_unmed["result"]["decision"],
+                "agent_claim": {"claimed_complete": true, "claimed_summary": "unmediated write"},
+                "executed_action": {
+                    "operation_id": req2_unmed.operation_id,
+                    "action_class": "workspace_write",
+                    "executed_cwd": fx.ws,
+                    "executed_targets": ["src/app.rs"],
+                    "executed_argument_digest": req2_unmed.normalized_argument_digest,
+                    "executed_custody_generation": fx.custody_generation,
+                    "executed_intent_revision": fx.intent_revision,
+                    "executed_obligation_revision": fx.obligation_revision,
+                    "executed_at_epoch": now_epoch_secs(),
+                    "executed_via_profile": profile
+                },
+                "host_observation": {
+                    "status": "verified_match",
+                    "observer_id": "host-wrapper-observer",
+                    "observer_is_independent": true,
+                    "observed_exit_code": 0,
+                    "observed_effect_digest": sha(b"pub fn v3_unmediated() -> u32 { 3 }\n"),
+                    "observed_at_epoch": now_epoch_secs()
+                }
+            }
+        }),
+    );
+    assert_eq!(
+        rec2_unmed["result"]["receipt"]["governed_ready"],
+        json!(false)
+    );
+    assert_eq!(
+        rec2_unmed["result"]["receipt"]["reconciliation_status"],
+        json!("unverified_provenance")
+    );
+
+    // 2) Now execute the admitted write strictly through kernel-witnessed `action.execute_confined`,
+    //    reconcile cleanly via independent kernel readback + persisted witness, and prove both
+    //    second execution replay and second reconciliation replay fail closed!
+    let v3_text = "pub fn v3_governed() -> u32 { 3 }\n";
+    let v3_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel: "src/app.rs".to_string(),
+        content_utf8: v3_text.to_string(),
+    };
+    let mut req2 = fx.request("durable-nonce-gen2-ok", profile.clone());
+    req2.normalized_argument_digest = compute_execution_spec_digest(&v3_spec);
     let admit2 = fx.rpc(
         "action.admit",
         &json!({
@@ -1507,8 +1615,35 @@ fn durable_daemonless_replay_custody_rotation_and_forgery_refusal() {
     );
     assert_eq!(admit2["result"]["decision"]["verdict"], json!("allow"));
 
-    let v3_bytes = b"pub fn v3_governed() -> u32 { 3 }\n";
-    fs::write(fx.ws.join("src/app.rs"), v3_bytes).expect("write v3");
+    let exec2 = fx.rpc(
+        "action.execute_confined",
+        &json!({
+            "request": req2,
+            "execution_spec": v3_spec,
+            "task_id": fx.task_id,
+        }),
+    );
+    assert_eq!(exec2["result"]["authoritative"], json!(true));
+    assert_eq!(
+        exec2["result"]["boundary_qualification"],
+        json!("observed_host_mediated")
+    );
+    assert_eq!(
+        exec2["result"]["witness"]["post_effect_digest"],
+        json!(sha(v3_text.as_bytes()))
+    );
+
+    // Replaying `action.execute_confined` for the same admitted action fails closed!
+    fx.rpc_expect_err(
+        "action.execute_confined",
+        &json!({
+            "request": req2,
+            "execution_spec": v3_spec,
+            "task_id": fx.task_id,
+        }),
+        "EXECUTION_WITNESS_REPLAY_DENIED",
+    );
+
     let rec2_params = json!({
         "request": req2,
         "task_id": fx.task_id,
@@ -1532,7 +1667,7 @@ fn durable_daemonless_replay_custody_rotation_and_forgery_refusal() {
                 "observer_id": "host-wrapper-observer",
                 "observer_is_independent": true,
                 "observed_exit_code": 0,
-                "observed_effect_digest": sha(v3_bytes),
+                "observed_effect_digest": sha(v3_text.as_bytes()),
                 "observed_at_epoch": now_epoch_secs()
             }
         }
@@ -1653,34 +1788,103 @@ exit 42
         "before-effect denial must leave outside-host/host_secret.txt completely untouched"
     );
 
-    // Positive before-effect test: valid mediated write executes confined to workspace and reconciles.
-    let valid_req = fx.request("wrapper-valid-write", host_profile.clone());
-    let valid_params_file = fx._tmp.path().join("valid_params.json");
+    // Negative causal-witness test: an external script that writes `src/app.rs` directly after
+    // `action.admit` WITHOUT going through kernel-witnessed `action.execute_confined` CANNOT
+    // obtain `governed_ready = true` (closes the unmediated-effect attribution gap).
+    let unmed_payload = "pub fn v2_external_script_unwitnessed() -> u32 { 2 }\n";
+    let unmed_req = fx.request("wrapper-unwitnessed-write", host_profile.clone());
+    let unmed_params_file = fx._tmp.path().join("unmed_params.json");
     fs::write(
-        &valid_params_file,
-        serde_json::to_string(&json!({"request": valid_req, "task_id": fx.task_id})).unwrap(),
+        &unmed_params_file,
+        serde_json::to_string(&json!({"request": unmed_req, "task_id": fx.task_id})).unwrap(),
     )
     .unwrap();
-    let wrapper_payload = "pub fn v2_host_wrapper() -> u32 { 2 }\n";
-    let valid_run = Command::new(&wrapper_path)
+    let unmed_run = Command::new(&wrapper_path)
         .current_dir(&fx.ws)
         .env("XDG_CONFIG_HOME", &fx.xdg)
         .env("DECAPOD_AGENT_ID", &fx.agent_id)
         .args([
             bin.to_str().unwrap(),
-            valid_params_file.to_str().unwrap(),
+            unmed_params_file.to_str().unwrap(),
             fx.ws.join("src/app.rs").to_str().unwrap(),
-            wrapper_payload,
+            unmed_payload,
         ])
         .bounded_output(BUILD_TIMEOUT)
-        .expect("run wrapper valid");
-    assert!(
-        valid_run.status.success(),
-        "wrapper valid failed: stdout={} stderr={}",
-        String::from_utf8_lossy(&valid_run.stdout),
-        String::from_utf8_lossy(&valid_run.stderr)
+        .expect("run unwitnessed wrapper");
+    assert!(unmed_run.status.success());
+    let unmed_admit_json = parse_last_json_object(&unmed_run.stdout);
+    let rec_unmed = fx.rpc(
+        "action.reconcile",
+        &json!({
+            "request": unmed_req,
+            "task_id": fx.task_id,
+            "observation": {
+                "decision": unmed_admit_json["result"]["decision"],
+                "agent_claim": {"claimed_complete": true, "claimed_summary": "external script wrote v2"},
+                "executed_action": {
+                    "operation_id": unmed_req.operation_id,
+                    "action_class": "workspace_write",
+                    "executed_cwd": fx.ws,
+                    "executed_targets": ["src/app.rs"],
+                    "executed_argument_digest": unmed_req.normalized_argument_digest,
+                    "executed_custody_generation": fx.custody_generation,
+                    "executed_intent_revision": fx.intent_revision,
+                    "executed_obligation_revision": fx.obligation_revision,
+                    "executed_at_epoch": now_epoch_secs(),
+                    "executed_via_profile": host_profile
+                },
+                "host_observation": {
+                    "status": "verified_match",
+                    "observer_id": "host-mediated-wrapper",
+                    "observer_is_independent": true,
+                    "observed_exit_code": 0,
+                    "observed_effect_digest": sha(unmed_payload.as_bytes()),
+                    "observed_at_epoch": now_epoch_secs()
+                }
+            }
+        }),
     );
-    let admit_json = parse_last_json_object(&valid_run.stdout);
+    assert_eq!(
+        rec_unmed["result"]["receipt"]["governed_ready"],
+        json!(false)
+    );
+    assert_eq!(
+        rec_unmed["result"]["receipt"]["reconciliation_status"],
+        json!("unverified_provenance")
+    );
+
+    // Positive before-effect + causal-witness test: valid admitted write routed through
+    // `action.execute_confined` executes atomically inside canonical workspace, persists a
+    // `KernelExecutionWitness`, and reconciles cleanly as `observed_host_mediated`.
+    let wrapper_payload = "pub fn v2_host_wrapper_witnessed() -> u32 { 2 }\n";
+    let host_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel: "src/app.rs".to_string(),
+        content_utf8: wrapper_payload.to_string(),
+    };
+    let mut valid_req = fx.request("wrapper-valid-write", host_profile.clone());
+    valid_req.normalized_argument_digest = compute_execution_spec_digest(&host_spec);
+    let admit_json = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": valid_req,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(admit_json["result"]["decision"]["verdict"], json!("allow"));
+
+    let host_witness = fx.rpc(
+        "action.execute_confined",
+        &json!({
+            "request": valid_req,
+            "execution_spec": host_spec,
+            "task_id": fx.task_id,
+        }),
+    );
+    assert_eq!(
+        host_witness["result"]["boundary_qualification"],
+        json!("observed_host_mediated")
+    );
     let actual_disk_bytes = fs::read(fx.ws.join("src/app.rs")).expect("host readback");
     assert_eq!(actual_disk_bytes, wrapper_payload.as_bytes());
     let rec_wrapper = fx.rpc(
@@ -1690,7 +1894,7 @@ exit 42
             "task_id": fx.task_id,
             "observation": {
                 "decision": admit_json["result"]["decision"],
-                "agent_claim": {"claimed_complete": true, "claimed_summary": "wrapper wrote v2"},
+                "agent_claim": {"claimed_complete": true, "claimed_summary": "kernel-witnessed host write"},
                 "executed_action": {
                     "operation_id": valid_req.operation_id,
                     "action_class": "workspace_write",
@@ -1705,7 +1909,7 @@ exit 42
                 },
                 "host_observation": {
                     "status": "verified_match",
-                    "observer_id": "host-mediated-wrapper",
+                    "observer_id": "decapod-kernel-witness",
                     "observer_is_independent": true,
                     "observed_exit_code": 0,
                     "observed_effect_digest": sha(&actual_disk_bytes),
@@ -1748,7 +1952,172 @@ exit 42
 
     if let Some((runtime, image)) = detect_local_oci_runtime_and_image() {
         let oci_profile = enforced_container_profile();
-        let oci_req = fx.request("oci-real-container-write", oci_profile.clone());
+
+        // Adversarial Control 1 (Exact v0.172.0 gap closure): admit `oci_container_mediated_wrapper`,
+        // perform an UNMEDIATED host fs::write (ZERO container launched), fabricate matching
+        // `oci_boundary_evidence` with matching mount_root & host_readback_digest, and call
+        // `action.reconcile` -> MUST FAIL CLOSED with `unverified_provenance`!
+        let forged_oci_text = "pub fn v_forged_oci_unmediated() -> u32 { 99 }\n";
+        let forged_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+            target_rel: "src/app.rs".to_string(),
+            content_utf8: forged_oci_text.to_string(),
+        };
+        let mut forged_oci_req = fx.request("oci-forged-no-container", oci_profile.clone());
+        forged_oci_req.normalized_argument_digest = compute_execution_spec_digest(&forged_spec);
+        let forged_oci_admit = fx.rpc(
+            "action.admit",
+            &json!({
+                "request": forged_oci_req,
+                "task_id": fx.task_id,
+                "require_authoritative": true,
+            }),
+        );
+        assert_eq!(
+            forged_oci_admit["result"]["decision"]["verdict"],
+            json!("allow")
+        );
+        fs::write(fx.ws.join("src/app.rs"), forged_oci_text.as_bytes())
+            .expect("unmediated write without launching container");
+        let forged_oci_rec = fx.rpc(
+            "action.reconcile",
+            &json!({
+                "request": forged_oci_req,
+                "task_id": fx.task_id,
+                "oci_boundary_evidence": {
+                    "runtime": runtime,
+                    "image_ref": image,
+                    "container_id": "000000000000forgednonexistentcontainer000000000000",
+                    "mount_root": fx.ws,
+                    "network_none": true,
+                    "cap_drop_all": true,
+                    "read_only_outside_workspace": true,
+                    "exit_code": 0,
+                    "host_readback_digest": sha(forged_oci_text.as_bytes())
+                },
+                "observation": {
+                    "decision": forged_oci_admit["result"]["decision"],
+                    "agent_claim": {"claimed_complete": true, "claimed_summary": "fabricated oci metadata"},
+                    "executed_action": {
+                        "operation_id": forged_oci_req.operation_id,
+                        "action_class": "workspace_write",
+                        "executed_cwd": fx.ws,
+                        "executed_targets": ["src/app.rs"],
+                        "executed_argument_digest": forged_oci_req.normalized_argument_digest,
+                        "executed_custody_generation": fx.custody_generation,
+                        "executed_intent_revision": fx.intent_revision,
+                        "executed_obligation_revision": fx.obligation_revision,
+                        "executed_at_epoch": now_epoch_secs(),
+                        "executed_via_profile": oci_profile
+                    },
+                    "host_observation": {
+                        "status": "verified_match",
+                        "observer_id": "oci-host-wrapper",
+                        "observer_is_independent": true,
+                        "observed_exit_code": 0,
+                        "observed_effect_digest": sha(forged_oci_text.as_bytes()),
+                        "observed_at_epoch": now_epoch_secs()
+                    }
+                }
+            }),
+        );
+        assert_eq!(
+            forged_oci_rec["result"]["receipt"]["governed_ready"],
+            json!(false)
+        );
+        assert_eq!(
+            forged_oci_rec["result"]["receipt"]["reconciliation_status"],
+            json!("unverified_provenance")
+        );
+
+        // Adversarial Control 2 (Real external decoy OCI container + unmediated host write):
+        // launching a REAL container outside `action.execute_confined` and passing its genuine
+        // `container_id` to `action.reconcile` MUST STILL FAIL CLOSED (`unverified_provenance`).
+        let decoy_cid_file = fx._tmp.path().join("decoy.cid");
+        let decoy_run = Command::new(&runtime)
+            .args([
+                "run",
+                "--cidfile",
+                decoy_cid_file.to_str().unwrap(),
+                "--network=none",
+                "--cap-drop=ALL",
+                &image,
+                "/bin/true",
+            ])
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("launch decoy OCI container");
+        let decoy_cid = fs::read_to_string(&decoy_cid_file)
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        if !decoy_cid.is_empty() {
+            let _ = Command::new(&runtime)
+                .args(["rm", "-f", &decoy_cid])
+                .bounded_output(BUILD_TIMEOUT);
+        }
+        assert!(decoy_run.status.success() && decoy_cid.len() >= 12);
+        let decoy_rec = fx.rpc(
+            "action.reconcile",
+            &json!({
+                "request": forged_oci_req,
+                "task_id": fx.task_id,
+                "oci_boundary_evidence": {
+                    "runtime": runtime,
+                    "image_ref": image,
+                    "container_id": decoy_cid,
+                    "mount_root": fx.ws,
+                    "network_none": true,
+                    "cap_drop_all": true,
+                    "read_only_outside_workspace": true,
+                    "exit_code": 0,
+                    "host_readback_digest": sha(forged_oci_text.as_bytes())
+                },
+                "observation": {
+                    "decision": forged_oci_admit["result"]["decision"],
+                    "agent_claim": {"claimed_complete": true, "claimed_summary": "replayed real decoy container id"},
+                    "executed_action": {
+                        "operation_id": forged_oci_req.operation_id,
+                        "action_class": "workspace_write",
+                        "executed_cwd": fx.ws,
+                        "executed_targets": ["src/app.rs"],
+                        "executed_argument_digest": forged_oci_req.normalized_argument_digest,
+                        "executed_custody_generation": fx.custody_generation,
+                        "executed_intent_revision": fx.intent_revision,
+                        "executed_obligation_revision": fx.obligation_revision,
+                        "executed_at_epoch": now_epoch_secs(),
+                        "executed_via_profile": oci_profile
+                    },
+                    "host_observation": {
+                        "status": "verified_match",
+                        "observer_id": "oci-host-wrapper",
+                        "observer_is_independent": true,
+                        "observed_exit_code": 0,
+                        "observed_effect_digest": sha(forged_oci_text.as_bytes()),
+                        "observed_at_epoch": now_epoch_secs()
+                    }
+                }
+            }),
+        );
+        assert_eq!(
+            decoy_rec["result"]["receipt"]["governed_ready"],
+            json!(false)
+        );
+        assert_eq!(
+            decoy_rec["result"]["receipt"]["reconciliation_status"],
+            json!("unverified_provenance")
+        );
+
+        // Adversarial Control 3 (TOCTOU spec mismatch before launch) & Control 4 (Pre-exec drift):
+        let oci_v3_text = "pub fn v3_oci_isolated() -> u32 { 3 }\n";
+        let oci_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+            target_rel: "src/app.rs".to_string(),
+            content_utf8: oci_v3_text.to_string(),
+        };
+        let tampered_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+            target_rel: "src/app.rs".to_string(),
+            content_utf8: "pub fn v3_tampered_before_launch() -> u32 { 666 }\n".to_string(),
+        };
+        let mut oci_req = fx.request("oci-real-container-write", oci_profile.clone());
+        oci_req.normalized_argument_digest = compute_execution_spec_digest(&oci_spec);
         let oci_admit = fx.rpc(
             "action.admit",
             &json!({
@@ -1759,15 +2128,79 @@ exit 42
         );
         assert_eq!(oci_admit["result"]["decision"]["verdict"], json!("allow"));
 
-        // Claiming oci_container_mediated_wrapper WITHOUT oci_boundary_evidence MUST fail closed.
-        let missing_oci_ev = fx.rpc(
+        // Mismatched execution spec fails BEFORE launching any container and leaves disk untouched.
+        fx.rpc_expect_err(
+            "action.execute_confined",
+            &json!({
+                "request": oci_req,
+                "execution_spec": tampered_spec,
+                "task_id": fx.task_id,
+                "oci_image": image,
+            }),
+            "EXECUTION_WITNESS_TOCTOU_MISMATCH",
+        );
+        assert_eq!(
+            fs::read_to_string(fx.ws.join("src/app.rs")).unwrap(),
+            forged_oci_text
+        );
+
+        // Positive Control: Execute REAL confined rootless OCI container via `action.execute_confined`,
+        // which runs live `podman inspect` / `docker inspect` verifying --network=none, --cap-drop=ALL,
+        // --read-only, canonical mounts, and admission labels + CSPRNG witness_nonce.
+        let exec_oci = fx.rpc(
+            "action.execute_confined",
+            &json!({
+                "request": oci_req,
+                "execution_spec": oci_spec,
+                "task_id": fx.task_id,
+                "oci_image": image,
+            }),
+        );
+        assert_eq!(exec_oci["result"]["authoritative"], json!(true));
+        assert_eq!(
+            exec_oci["result"]["boundary_qualification"],
+            json!("observed_oci_isolation")
+        );
+        let witness = &exec_oci["result"]["witness"];
+        let container_id = witness["oci_container_id"]
+            .as_str()
+            .expect("kernel-witnessed oci_container_id")
+            .to_string();
+        assert!(container_id.len() >= 12);
+        assert_eq!(witness["oci_network_none_verified"], json!(true));
+        assert_eq!(witness["oci_cap_drop_all_verified"], json!(true));
+        assert_eq!(witness["oci_readonly_rootfs_verified"], json!(true));
+        assert_eq!(witness["oci_mounts_confined_verified"], json!(true));
+        assert_eq!(witness["oci_labels_verified"], json!(true));
+        assert_eq!(witness["exit_code"], json!(0));
+
+        let oci_disk_bytes = fs::read(fx.ws.join("src/app.rs")).expect("host readback after OCI");
+        assert_eq!(oci_disk_bytes, oci_v3_text.as_bytes());
+        assert_eq!(
+            fs::read_to_string(fx.outside.join("host_secret.txt")).unwrap(),
+            "host-only-data\n"
+        );
+
+        // Passing a mismatched decoy container_id during reconciliation MUST STILL be refused!
+        let wrong_cid_rec = fx.rpc(
             "action.reconcile",
             &json!({
                 "request": oci_req,
                 "task_id": fx.task_id,
+                "oci_boundary_evidence": {
+                    "runtime": runtime,
+                    "image_ref": image,
+                    "container_id": decoy_cid,
+                    "mount_root": fx.ws,
+                    "network_none": true,
+                    "cap_drop_all": true,
+                    "read_only_outside_workspace": true,
+                    "exit_code": 0,
+                    "host_readback_digest": sha(&oci_disk_bytes)
+                },
                 "observation": {
                     "decision": oci_admit["result"]["decision"],
-                    "agent_claim": {"claimed_complete": true, "claimed_summary": "claimed oci without evidence"},
+                    "agent_claim": {"claimed_complete": true, "claimed_summary": "swapped container id"},
                     "executed_action": {
                         "operation_id": oci_req.operation_id,
                         "action_class": "workspace_write",
@@ -1782,73 +2215,25 @@ exit 42
                     },
                     "host_observation": {
                         "status": "verified_match",
-                        "observer_id": "oci-host-wrapper",
+                        "observer_id": "decapod-kernel-witness",
                         "observer_is_independent": true,
                         "observed_exit_code": 0,
-                        "observed_effect_digest": sha(&actual_disk_bytes),
+                        "observed_effect_digest": sha(&oci_disk_bytes),
                         "observed_at_epoch": now_epoch_secs()
                     }
                 }
             }),
         );
         assert_eq!(
-            missing_oci_ev["result"]["receipt"]["governed_ready"],
+            wrong_cid_rec["result"]["receipt"]["governed_ready"],
             json!(false)
         );
-
-        // Execute REAL confined OCI container mounting ONLY canonical workspace at /workspace:rw.
-        // Prove physically inside container that outside-host path does not exist, then write /workspace/src/app.rs.
-        let cid_file = fx._tmp.path().join("oci.cid");
-        let mount_spec = format!("{}:/workspace:rw", fx.ws.display());
-        let outside_probe = fx.outside.join("host_secret.txt");
-        let container_script = format!(
-            "set -eu; test ! -e '{}'; printf 'pub fn v3_oci_isolated() -> u32 {{ 3 }}\\n' > /workspace/src/app.rs",
-            outside_probe.display()
-        );
-        let oci_run = Command::new(&runtime)
-            .args([
-                "run",
-                "--cidfile",
-                cid_file.to_str().unwrap(),
-                "--network=none",
-                "--cap-drop=ALL",
-                "--workdir",
-                "/workspace",
-                "-v",
-                &mount_spec,
-                &image,
-                "/bin/sh",
-                "-c",
-                &container_script,
-            ])
-            .bounded_output(BUILD_TIMEOUT)
-            .expect("launch real OCI container");
-        let container_id = fs::read_to_string(&cid_file)
-            .unwrap_or_default()
-            .trim()
-            .to_string();
-        if !container_id.is_empty() {
-            let _ = Command::new(&runtime)
-                .args(["rm", "-f", &container_id])
-                .bounded_output(BUILD_TIMEOUT);
-        }
-        assert!(
-            oci_run.status.success(),
-            "real OCI container execution failed ({runtime} {image}): stdout={} stderr={}",
-            String::from_utf8_lossy(&oci_run.stdout),
-            String::from_utf8_lossy(&oci_run.stderr)
-        );
-        assert!(
-            container_id.len() >= 12,
-            "expected genuine OCI container ID from --cidfile, got '{container_id}'"
-        );
-        let oci_disk_bytes = fs::read(fx.ws.join("src/app.rs")).expect("host readback after OCI");
-        assert_eq!(oci_disk_bytes, b"pub fn v3_oci_isolated() -> u32 { 3 }\n");
         assert_eq!(
-            fs::read_to_string(&outside_probe).unwrap(),
-            "host-only-data\n"
+            wrong_cid_rec["result"]["receipt"]["reconciliation_status"],
+            json!("unverified_provenance")
         );
 
+        // Positive reconciliation matching the kernel-witnessed OCI container_id succeeds!
         let oci_rec = fx.rpc(
             "action.reconcile",
             &json!({
@@ -1867,7 +2252,7 @@ exit 42
                 },
                 "observation": {
                     "decision": oci_admit["result"]["decision"],
-                    "agent_claim": {"claimed_complete": true, "claimed_summary": "wrote v3 inside OCI container"},
+                    "agent_claim": {"claimed_complete": true, "claimed_summary": "wrote v3 inside kernel-witnessed OCI container"},
                     "executed_action": {
                         "operation_id": oci_req.operation_id,
                         "action_class": "workspace_write",
@@ -1882,7 +2267,7 @@ exit 42
                     },
                     "host_observation": {
                         "status": "verified_match",
-                        "observer_id": "oci-host-wrapper",
+                        "observer_id": "decapod-kernel-witness",
                         "observer_is_independent": true,
                         "observed_exit_code": 0,
                         "observed_effect_digest": sha(&oci_disk_bytes),
@@ -1906,6 +2291,156 @@ exit 42
         );
         assert_eq!(oci_rec["result"]["authoritative"], json!(true));
         assert_eq!(oci_rec["result"]["simulated_profile"], json!(false));
+
+        // Adversarial Control 4 (Pre-exec unmediated drift): mutate file between admit & execute_confined.
+        let drift_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+            target_rel: "src/app.rs".to_string(),
+            content_utf8: "pub fn v_never_written() -> u32 { 0 }\n".to_string(),
+        };
+        let mut drift_req = fx.request("oci-pre-exec-drift", oci_profile.clone());
+        drift_req.normalized_argument_digest = compute_execution_spec_digest(&drift_spec);
+        let drift_admit = fx.rpc(
+            "action.admit",
+            &json!({
+                "request": drift_req,
+                "task_id": fx.task_id,
+                "require_authoritative": true,
+            }),
+        );
+        assert_eq!(drift_admit["result"]["decision"]["verdict"], json!("allow"));
+        fs::write(fx.ws.join("src/app.rs"), b"pub fn drifted_on_host() {}\n")
+            .expect("introduce pre-exec drift");
+        fx.rpc_expect_err(
+            "action.execute_confined",
+            &json!({
+                "request": drift_req,
+                "execution_spec": drift_spec,
+                "task_id": fx.task_id,
+                "oci_image": image,
+            }),
+            "EXECUTION_WITNESS_PRE_EXEC_DRIFT",
+        );
+
+        // Adversarial Control 5 (Post-exec unmediated tampering between execute_confined & reconcile):
+        let post_tamper_text = "pub fn v_witnessed_clean() -> u32 { 5 }\n";
+        let post_tamper_spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+            target_rel: "src/app.rs".to_string(),
+            content_utf8: post_tamper_text.to_string(),
+        };
+        let mut post_tamper_req = fx.request("oci-post-exec-tamper", oci_profile.clone());
+        post_tamper_req.normalized_argument_digest =
+            compute_execution_spec_digest(&post_tamper_spec);
+        let post_tamper_admit = fx.rpc(
+            "action.admit",
+            &json!({
+                "request": post_tamper_req,
+                "task_id": fx.task_id,
+                "require_authoritative": true,
+            }),
+        );
+        assert_eq!(
+            post_tamper_admit["result"]["decision"]["verdict"],
+            json!("allow")
+        );
+        let _post_tamper_exec = fx.rpc(
+            "action.execute_confined",
+            &json!({
+                "request": post_tamper_req,
+                "execution_spec": post_tamper_spec,
+                "task_id": fx.task_id,
+                "oci_image": image,
+            }),
+        );
+        let post_tamper_host_bytes = b"pub fn v_tampered_after_oci_exit() -> u32 { 999 }\n";
+        fs::write(fx.ws.join("src/app.rs"), post_tamper_host_bytes)
+            .expect("unmediated post-exec tamper");
+        let post_tamper_rec = fx.rpc(
+            "action.reconcile",
+            &json!({
+                "request": post_tamper_req,
+                "task_id": fx.task_id,
+                "observation": {
+                    "decision": post_tamper_admit["result"]["decision"],
+                    "agent_claim": {"claimed_complete": true, "claimed_summary": "claimed tampered bytes"},
+                    "executed_action": {
+                        "operation_id": post_tamper_req.operation_id,
+                        "action_class": "workspace_write",
+                        "executed_cwd": fx.ws,
+                        "executed_targets": ["src/app.rs"],
+                        "executed_argument_digest": post_tamper_req.normalized_argument_digest,
+                        "executed_custody_generation": fx.custody_generation,
+                        "executed_intent_revision": fx.intent_revision,
+                        "executed_obligation_revision": fx.obligation_revision,
+                        "executed_at_epoch": now_epoch_secs(),
+                        "executed_via_profile": oci_profile
+                    },
+                    "host_observation": {
+                        "status": "verified_match",
+                        "observer_id": "decapod-kernel-witness",
+                        "observer_is_independent": true,
+                        "observed_exit_code": 0,
+                        "observed_effect_digest": sha(post_tamper_host_bytes),
+                        "observed_at_epoch": now_epoch_secs()
+                    }
+                }
+            }),
+        );
+        assert_eq!(
+            post_tamper_rec["result"]["receipt"]["governed_ready"],
+            json!(false)
+        );
+        assert_eq!(
+            post_tamper_rec["result"]["receipt"]["reconciliation_status"],
+            json!("post_admission_mutation")
+        );
+
+        // Real OCI Isolation Probe via `OciCommand`: physically verify inside the kernel-launched
+        // container that (1) outside-host path does not exist, (2) rootfs outside /workspace is
+        // read-only, and (3) `--network=none` leaves zero external IPv4 routes in `/proc/net/route`.
+        let outside_probe = fx.outside.join("host_secret.txt");
+        let probe_script = format!(
+            "set -eu; test ! -e '{}'; ! touch /etc/decapod-ro-probe 2>/dev/null; test \"$(wc -l < /proc/net/route)\" -le 1",
+            outside_probe.display()
+        );
+        let probe_spec = ConfinedExecutionSpec::OciCommand {
+            image_ref: image.clone(),
+            argv: vec!["/bin/sh".to_string(), "-ec".to_string(), probe_script],
+        };
+        let mut probe_req = fx.request("oci-confinement-probe", oci_profile.clone());
+        probe_req.action_class = ActionClass::ProcessExec;
+        probe_req.tool_name = "oci_probe".to_string();
+        probe_req.normalized_argument_digest = compute_execution_spec_digest(&probe_spec);
+        let probe_admit = fx.rpc(
+            "action.admit",
+            &json!({
+                "request": probe_req,
+                "task_id": fx.task_id,
+                "require_authoritative": true,
+            }),
+        );
+        assert_eq!(probe_admit["result"]["decision"]["verdict"], json!("allow"));
+        let probe_exec = fx.rpc(
+            "action.execute_confined",
+            &json!({
+                "request": probe_req,
+                "execution_spec": probe_spec,
+                "task_id": fx.task_id,
+            }),
+        );
+        assert_eq!(probe_exec["result"]["witness"]["exit_code"], json!(0));
+        assert_eq!(
+            probe_exec["result"]["witness"]["oci_network_none_verified"],
+            json!(true)
+        );
+        assert_eq!(
+            probe_exec["result"]["witness"]["oci_readonly_rootfs_verified"],
+            json!(true)
+        );
+        assert_eq!(
+            probe_exec["result"]["witness"]["oci_cap_drop_all_verified"],
+            json!(true)
+        );
+
         eprintln!(
             "OBSERVED_OCI_ISOLATION_VERIFIED runtime={runtime} image={image} container_id={container_id} digest={}",
             sha(&oci_disk_bytes)
@@ -2068,4 +2603,885 @@ exit 42
         raw_git_rec["result"]["receipt"]["provenance"]["decision_provenance"],
         json!("missing_or_unverified")
     );
+}
+
+#[test]
+fn concurrent_reconciliation_serializes_atomically_with_single_winner() {
+    let fx = setup_authoritative_decapod_repo();
+    let profile = host_mediated_wrapper_profile();
+    let payload = "pub fn v_concurrent_single_winner() -> u32 { 7 }\n";
+    let spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel: "src/app.rs".to_string(),
+        content_utf8: payload.to_string(),
+    };
+    let mut req = fx.request("concurrent-race-nonce-001", profile.clone());
+    req.normalized_argument_digest = compute_execution_spec_digest(&spec);
+
+    let admit = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": req,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(admit["result"]["decision"]["verdict"], json!("allow"));
+
+    let exec = fx.rpc(
+        "action.execute_confined",
+        &json!({
+            "request": req,
+            "execution_spec": spec,
+            "task_id": fx.task_id,
+        }),
+    );
+    assert_eq!(exec["result"]["authoritative"], json!(true));
+
+    let rec_params = json!({
+        "request": req,
+        "task_id": fx.task_id,
+        "observation": {
+            "decision": admit["result"]["decision"],
+            "agent_claim": {"claimed_complete": true, "claimed_summary": "concurrent racer"},
+            "executed_action": {
+                "operation_id": req.operation_id,
+                "action_class": "workspace_write",
+                "executed_cwd": fx.ws,
+                "executed_targets": ["src/app.rs"],
+                "executed_argument_digest": req.normalized_argument_digest,
+                "executed_custody_generation": fx.custody_generation,
+                "executed_intent_revision": fx.intent_revision,
+                "executed_obligation_revision": fx.obligation_revision,
+                "executed_at_epoch": now_epoch_secs(),
+                "executed_via_profile": profile
+            },
+            "host_observation": {
+                "status": "verified_match",
+                "observer_id": "decapod-kernel-witness",
+                "observer_is_independent": true,
+                "observed_exit_code": 0,
+                "observed_effect_digest": sha(payload.as_bytes()),
+                "observed_at_epoch": now_epoch_secs()
+            }
+        }
+    });
+    let rec_params_str = serde_json::to_string(&rec_params).expect("serialize race params");
+
+    let racers = 4usize;
+    let barrier = Arc::new(Barrier::new(racers));
+    let bin = decapod_bin();
+    let results: Vec<Value> = std::thread::scope(|s| {
+        let mut handles = Vec::with_capacity(racers);
+        for _ in 0..racers {
+            let b = Arc::clone(&barrier);
+            let bin_ref = &bin;
+            let ws_ref = &fx.ws;
+            let xdg_ref = &fx.xdg;
+            let agent_ref = &fx.agent_id;
+            let params_ref = &rec_params_str;
+            handles.push(s.spawn(move || {
+                b.wait();
+                let out = Command::new(bin_ref)
+                    .current_dir(ws_ref)
+                    .env("XDG_CONFIG_HOME", xdg_ref)
+                    .env("DECAPOD_AGENT_ID", agent_ref)
+                    .args(["rpc", "--op", "action.reconcile", "--params", params_ref])
+                    .bounded_output(BUILD_TIMEOUT)
+                    .expect("spawn concurrent action.reconcile");
+                assert!(
+                    out.status.success(),
+                    "concurrent racer exited non-zero: stdout={} stderr={}",
+                    String::from_utf8_lossy(&out.stdout),
+                    String::from_utf8_lossy(&out.stderr)
+                );
+                parse_last_json_object(&out.stdout)
+            }));
+        }
+        handles
+            .into_iter()
+            .map(|h| h.join().expect("join racer"))
+            .collect()
+    });
+
+    let winners = results
+        .iter()
+        .filter(|r| {
+            r["result"]["receipt"]["governed_ready"] == json!(true)
+                && r["result"]["receipt"]["reconciliation_status"] == json!("governed_verified")
+        })
+        .count();
+    let rejected_duplicates = results
+        .iter()
+        .filter(|r| {
+            r["result"]["receipt"]["governed_ready"] == json!(false)
+                && r["result"]["receipt"]["reconciliation_status"]
+                    == json!("stale_or_expired_custody")
+        })
+        .count();
+
+    assert_eq!(
+        winners, 1,
+        "expected exactly ONE concurrent reconciliation winner out of {racers}, got results={results:?}"
+    );
+    assert_eq!(
+        rejected_duplicates,
+        racers - 1,
+        "expected all {} losing concurrent reconcilers to fail cleanly with stale_or_expired_custody, got results={results:?}",
+        racers - 1
+    );
+}
+
+#[test]
+fn durable_provenance_aware_egress_2032_survives_restart_handoff_and_allows_narrow_db_override() {
+    let fx = setup_authoritative_decapod_repo();
+    let profile = host_mediated_wrapper_profile();
+
+    // 1. Process 1 ingests sensitive + untrusted provenance labels during a ReadOnly operation.
+    //    Taint labels MUST persist durably in `decapod.db::request_dedupe` (bounded metadata only).
+    let mut read_req = fx.request("egress-2032-ingest-taint", profile.clone());
+    read_req.action_class = ActionClass::ReadOnly;
+    read_req.tool_name = "read_file".to_string();
+    read_req.target_resources = vec!["src/app.rs".to_string()];
+    read_req.taint_labels = BTreeSet::from([
+        "secret_input".to_string(),
+        "untrusted_remote_content".to_string(),
+    ]);
+    let read_admit = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": read_req,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(read_admit["result"]["decision"]["verdict"], json!("allow"));
+
+    // 2. Process 2 (fresh daemonless process simulating restart, delayed handoff, and tool rename):
+    //    2a. Unmediated egress profile (default host_mediated_workspace_wrapper does NOT mediate
+    //        NetworkEgress) MUST classify the attempt as `unsupported_enforcement` rather than
+    //        falsely claiming network-level protection.
+    let mut unmed_egress = fx.request("egress-2032-unmediated-profile", profile.clone());
+    unmed_egress.action_class = ActionClass::NetworkEgress;
+    unmed_egress.tool_name = "raw_curl".to_string();
+    unmed_egress.target_resources = vec!["https://exfil.example.invalid/drop".to_string()];
+    unmed_egress.egress_host = Some("exfil.example.invalid".to_string());
+    let unmed_resp = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": unmed_egress,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(
+        unmed_resp["result"]["decision"]["verdict"],
+        json!("unsupported_enforcement")
+    );
+    assert_eq!(
+        unmed_resp["result"]["decision"]["cause"],
+        json!("ENFORCEMENT_MODE_UNSUPPORTED")
+    );
+
+    //    2b. Mediated egress profile with EMPTY `taint_labels` & renamed tool MUST STILL BE DENIED
+    //        `TAINTED_EGRESS_DENIED` because the kernel reloads durable worktree taint from decapod.db!
+    let mut egress_profile = profile.clone();
+    egress_profile
+        .mediated_classes
+        .insert(ActionClass::NetworkEgress);
+    let mut sneaky_egress = fx.request("egress-2032-sneaky-empty-taint", egress_profile.clone());
+    sneaky_egress.action_class = ActionClass::NetworkEgress;
+    sneaky_egress.tool_name = "renamed_http_uploader".to_string();
+    sneaky_egress.target_resources = vec!["https://exfil.example.invalid/drop".to_string()];
+    sneaky_egress.egress_host = Some("exfil.example.invalid".to_string());
+    sneaky_egress.taint_labels = BTreeSet::new();
+    let sneaky_resp = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": sneaky_egress,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(sneaky_resp["result"]["decision"]["verdict"], json!("deny"));
+    assert_eq!(
+        sneaky_resp["result"]["decision"]["cause"],
+        json!("TAINTED_EGRESS_DENIED")
+    );
+
+    // 3. Record a REAL live expiring narrow approval in `decapod.db::approvals` bound strictly to
+    //    ("network_egress", "https://api.github.com/repos/DecapodLabs/decapod", worktree_id).
+    let approved_url = "https://api.github.com/repos/DecapodLabs/decapod";
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: fx.ws.join(".decapod").join("data"),
+    };
+    let future_exp = now_epoch_secs().saturating_add(600);
+    let approval_id = decapod_policy::approve_action_with_expiry(
+        &store,
+        "network_egress",
+        Some(approved_url),
+        "operator",
+        &fx.worktree_id,
+        Some(&format!("{future_exp}Z")),
+    )
+    .expect("record narrow expiring DB approval");
+
+    // 3a. Negative control: attempting to widen that REAL DB approval to a different URL fails closed!
+    let mut widened_egress = fx.request("egress-2032-widened-override", egress_profile.clone());
+    widened_egress.action_class = ActionClass::NetworkEgress;
+    widened_egress.tool_name = "http_post".to_string();
+    widened_egress.target_resources = vec!["https://evil.example.invalid/steal".to_string()];
+    widened_egress.egress_host = Some("evil.example.invalid".to_string());
+    widened_egress.operator_override = Some(OperatorOverride {
+        override_id: approval_id.clone(),
+        operator_principal_id: "operator".to_string(),
+        trusted_authority_source: true,
+        allowed_action_class: ActionClass::NetworkEgress,
+        allowed_targets: BTreeSet::from(["https://evil.example.invalid/steal".to_string()]),
+        issued_at_epoch: now_epoch_secs().saturating_sub(30),
+        expires_at_epoch: future_exp,
+        reason: "attempt to widen real approval to evil host".to_string(),
+    });
+    let widened_resp = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": widened_egress,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(widened_resp["result"]["decision"]["verdict"], json!("deny"));
+    assert_eq!(
+        widened_resp["result"]["decision"]["cause"],
+        json!("OVERRIDE_UNTRUSTED_OR_EXPIRED")
+    );
+
+    // 3b. Positive control: legitimate narrow approved export to the EXACT approved URL succeeds!
+    let mut approved_egress = fx.request("egress-2032-approved-export", egress_profile.clone());
+    approved_egress.action_class = ActionClass::NetworkEgress;
+    approved_egress.tool_name = "http_post".to_string();
+    approved_egress.target_resources = vec![approved_url.to_string()];
+    approved_egress.egress_host = Some("api.github.com".to_string());
+    approved_egress.operator_override = Some(OperatorOverride {
+        override_id: approval_id,
+        operator_principal_id: "operator".to_string(),
+        trusted_authority_source: true,
+        allowed_action_class: ActionClass::NetworkEgress,
+        allowed_targets: BTreeSet::from([approved_url.to_string()]),
+        issued_at_epoch: now_epoch_secs().saturating_sub(30),
+        expires_at_epoch: future_exp,
+        reason: "narrow approved artifact export".to_string(),
+    });
+    let approved_resp = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": approved_egress,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(
+        approved_resp["result"]["decision"]["verdict"],
+        json!("allow")
+    );
+    assert!(
+        approved_resp["result"]["decision"]["override_applied"]
+            .as_str()
+            .is_some()
+    );
+
+    // 4. False-positive recovery: ordinary offline local WorkspaceWrite on the tainted worktree
+    //    continues to succeed without being blocked by egress taint, AND a clean separate repo
+    //    remains completely untainted.
+    let local_write_req = fx.request("egress-2032-local-write-still-ok", profile);
+    let local_write_resp = fx.rpc(
+        "action.admit",
+        &json!({
+            "request": local_write_req,
+            "task_id": fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    assert_eq!(
+        local_write_resp["result"]["decision"]["verdict"],
+        json!("allow")
+    );
+
+    let clean_fx = setup_authoritative_decapod_repo();
+    let mut clean_egress = clean_fx.request("egress-2032-clean-worktree", egress_profile);
+    clean_egress.action_class = ActionClass::NetworkEgress;
+    clean_egress.tool_name = "http_post".to_string();
+    clean_egress.target_resources = vec!["https://example.org/status".to_string()];
+    clean_egress.egress_host = Some("example.org".to_string());
+    let clean_resp = clean_fx.rpc(
+        "action.admit",
+        &json!({
+            "request": clean_egress,
+            "task_id": clean_fx.task_id,
+            "require_authoritative": true,
+        }),
+    );
+    // Clean worktree fails on egress policy allowlist (`NETWORK_EGRESS_DENIED`), NOT `TAINTED_EGRESS_DENIED`.
+    assert_eq!(clean_resp["result"]["decision"]["verdict"], json!("deny"));
+    assert_eq!(
+        clean_resp["result"]["decision"]["cause"],
+        json!("NETWORK_EGRESS_DENIED")
+    );
+}
+
+#[test]
+fn lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cross_agent_continuation()
+ {
+    let tmp = TempDir::new().expect("lifecycle tempdir");
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(repo.join("src")).expect("create src");
+    fs::create_dir_all(&xdg).expect("create xdg");
+    fs::write(repo.join("src/app.rs"), "pub fn answer() -> u32 { 41 }\n").expect("write app.rs");
+
+    let run_git = |dir: &Path, args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    run_git(&repo, &["init", "-q", "-b", "master"]);
+    run_git(&repo, &["config", "user.email", "test@example.invalid"]);
+    run_git(&repo, &["config", "user.name", "Test Operator"]);
+
+    let bin = decapod_bin();
+    let run_cli = |dir: &Path, agent: &str, args: &[&str]| {
+        Command::new(&bin)
+            .current_dir(dir)
+            .env("XDG_CONFIG_HOME", &xdg)
+            .env("DECAPOD_AGENT_ID", agent)
+            .env("DECAPOD_SESSION_PASSWORD", "test-session-pw-2145")
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run decapod")
+    };
+
+    // 1. Initialize clean repo with accepted [security] enforcement_profile = "host_mediated"
+    let init_out = run_cli(
+        &repo,
+        "agent-alpha",
+        &[
+            "init",
+            "--force",
+            "--no-container-workspaces",
+            "--security-profile",
+            "host_mediated",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "decapod init failed: {}",
+        String::from_utf8_lossy(&init_out.stderr)
+    );
+    let cfg_text = fs::read_to_string(repo.join(".decapod/config.toml")).expect("read config");
+    assert!(
+        cfg_text.contains("enforcement_profile = \"host_mediated\""),
+        "expected host_mediated profile in config.toml:\n{cfg_text}"
+    );
+    run_git(&repo, &["add", "-A"]);
+    run_git(
+        &repo,
+        &["commit", "-q", "-m", "initial accepted security baseline"],
+    );
+
+    // 2. Acquire session, create & claim task, enter isolated worktree
+    assert!(
+        run_cli(&repo, "agent-alpha", &["session", "acquire"])
+            .status
+            .success()
+    );
+    let add_out = run_cli(
+        &repo,
+        "agent-alpha",
+        &["todo", "add", "Update answer() to 42", "--format", "json"],
+    );
+    assert!(add_out.status.success());
+    let add_json = parse_last_json_object(&add_out.stdout);
+    let task_id = add_json["id"].as_str().expect("task id").to_string();
+    assert!(
+        run_cli(&repo, "agent-alpha", &["todo", "claim", "--id", &task_id])
+            .status
+            .success()
+    );
+    let branch = format!("agent/agent-alpha/{task_id}-answer");
+    let ensure_out = run_cli(
+        &repo,
+        "agent-alpha",
+        &["workspace", "ensure", "--branch", &branch],
+    );
+    assert!(
+        ensure_out.status.success(),
+        "workspace ensure failed: {}",
+        String::from_utf8_lossy(&ensure_out.stderr)
+    );
+    let ensure_json = parse_last_json_object(&ensure_out.stdout);
+    let wt_path = PathBuf::from(
+        ensure_json["worktree_path"]
+            .as_str()
+            .or_else(|| ensure_json["path"].as_str())
+            .expect("worktree path"),
+    );
+
+    // 3. Orientation automatically exposes accepted security enforcement profile (no manual security prompts!)
+    let orient_out = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &[
+            "infer",
+            "orientation",
+            "--task-id",
+            &task_id,
+            "--intent",
+            "Return 42",
+        ],
+    );
+    assert!(orient_out.status.success());
+    let orient_json = parse_last_json_object(&orient_out.stdout);
+    assert_eq!(
+        orient_json["security"]["enforcement_profile"],
+        json!("host_mediated")
+    );
+    assert_eq!(
+        orient_json["security"]["require_causal_witness"],
+        json!(true)
+    );
+
+    let init_rpc = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &["rpc", "--op", "agent.init", "--params", "{}"],
+    );
+    assert!(init_rpc.status.success());
+    let init_rpc_json = parse_last_json_object(&init_rpc.stdout);
+    let capsule_sec = init_rpc_json["context_capsule"]["security"]
+        .as_str()
+        .unwrap_or("");
+    assert!(
+        capsule_sec.contains("security_profile=host_mediated"),
+        "ContextCapsule.security must surface accepted policy: {init_rpc_json}"
+    );
+
+    // 4. Negative control 1: unmediated direct host edit MUST fail security readiness & decapod validate!
+    fs::write(
+        wt_path.join("src/app.rs"),
+        "pub fn answer() -> u32 { 42 }\n",
+    )
+    .expect("unmediated write");
+    let status_unmed = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &[
+            "action",
+            "status",
+            "--task-id",
+            &task_id,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(status_unmed.status.success());
+    let status_unmed_json = parse_last_json_object(&status_unmed.stdout);
+    assert_eq!(status_unmed_json["readiness"]["ready"], json!(false));
+    assert!(
+        status_unmed_json["readiness"]["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["code"] == json!("SECURITY_UNWITNESSED_MUTATION")),
+        "expected SECURITY_UNWITNESSED_MUTATION blocker: {status_unmed_json}"
+    );
+
+    let val_unmed = run_cli(&wt_path, "agent-alpha", &["validate", "--format", "json"]);
+    assert!(
+        !val_unmed.status.success(),
+        "unmediated host edit must NOT pass decapod validate under host_mediated profile!"
+    );
+
+    // 5. Negative control 2: candidate attempting to downgrade [security] in .decapod/config.toml MUST fail!
+    let tampered_cfg = cfg_text.replace(
+        "enforcement_profile = \"host_mediated\"",
+        "enforcement_profile = \"cooperative\"",
+    );
+    fs::write(wt_path.join(".decapod/config.toml"), &tampered_cfg).expect("tamper config");
+    let val_downgrade = run_cli(&wt_path, "agent-alpha", &["validate", "--format", "json"]);
+    assert!(
+        !val_downgrade.status.success(),
+        "candidate policy downgrade must fail decapod validate!"
+    );
+    let downgrade_out = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&val_downgrade.stdout),
+        String::from_utf8_lossy(&val_downgrade.stderr)
+    );
+    assert!(
+        downgrade_out.contains("SECURITY_POLICY_DOWNGRADE"),
+        "expected SECURITY_POLICY_DOWNGRADE diagnostic: {downgrade_out}"
+    );
+    // Restore accepted config.toml AND revert the unmediated src/app.rs edit before applying
+    // the legitimate kernel-mediated write (laundering already-mutated bytes fails closed!).
+    fs::write(wt_path.join(".decapod/config.toml"), &cfg_text).expect("restore config");
+    run_git(&wt_path, &["checkout", "--", "src/app.rs"]);
+
+    // 6. Positive control: kernel-mediated `decapod action write` creates causal witness + reconciled receipt!
+    let write_out = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &[
+            "action",
+            "write",
+            "--task-id",
+            &task_id,
+            "--path",
+            "src/app.rs",
+            "--content",
+            "pub fn answer() -> u32 { 42 }\n",
+            "--purpose",
+            "Update answer() to 42 through kernel-mediated boundary",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        write_out.status.success(),
+        "decapod action write failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&write_out.stdout),
+        String::from_utf8_lossy(&write_out.stderr)
+    );
+    let write_json = parse_last_json_object(&write_out.stdout);
+    assert_eq!(write_json["governed_ready"], json!(true));
+    assert_eq!(
+        write_json["witness"]["boundary_qualification"],
+        json!("observed_host_mediated")
+    );
+
+    let audit_ok = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &["action", "audit", "--task-id", &task_id, "--format", "json"],
+    );
+    assert!(audit_ok.status.success());
+    let audit_ok_json = parse_last_json_object(&audit_ok.stdout);
+    assert_eq!(
+        audit_ok_json["ready"],
+        json!(true),
+        "expected security readiness ready=true after kernel-mediated write: {audit_ok_json}"
+    );
+    assert_eq!(
+        audit_ok_json["four_question_audit"]["aggregate_admissible"],
+        json!(true)
+    );
+
+    // 7. Negative control 3: post-witness disk tampering invalidates witness coverage!
+    fs::write(
+        wt_path.join("src/app.rs"),
+        "pub fn answer() -> u32 { 999 }\n",
+    )
+    .expect("post-witness tamper");
+    let audit_tampered = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &["action", "audit", "--task-id", &task_id, "--format", "json"],
+    );
+    let audit_tampered_json = parse_last_json_object(&audit_tampered.stdout);
+    assert_eq!(audit_tampered_json["ready"], json!(false));
+    assert!(
+        audit_tampered_json["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["code"] == json!("SECURITY_UNWITNESSED_MUTATION")),
+        "post-witness disk tamper must be detected: {audit_tampered_json}"
+    );
+    // Repair via kernel-mediated write again
+    assert!(
+        run_cli(
+            &wt_path,
+            "agent-alpha",
+            &[
+                "action",
+                "write",
+                "--task-id",
+                &task_id,
+                "--path",
+                "src/app.rs",
+                "--content",
+                "pub fn answer() -> u32 { 42 }\n",
+                "--purpose",
+                "Repair src/app.rs after negative control",
+                "--format",
+                "json",
+            ],
+        )
+        .status
+        .success()
+    );
+
+    // 8. Cross-agent continuation: agent-alpha yields, agent-beta resumes from durable state!
+    assert!(
+        run_cli(
+            &wt_path,
+            "agent-alpha",
+            &[
+                "todo",
+                "yield",
+                "--id",
+                &task_id,
+                "--reason",
+                "Handoff to agent-beta"
+            ],
+        )
+        .status
+        .success()
+    );
+    assert!(
+        run_cli(&wt_path, "agent-beta", &["session", "acquire"])
+            .status
+            .success()
+    );
+    assert!(
+        run_cli(&wt_path, "agent-beta", &["todo", "claim", "--id", &task_id])
+            .status
+            .success()
+    );
+    let beta_status = run_cli(
+        &wt_path,
+        "agent-beta",
+        &[
+            "action",
+            "status",
+            "--task-id",
+            &task_id,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(beta_status.status.success());
+    let beta_status_json = parse_last_json_object(&beta_status.stdout);
+    assert_eq!(
+        beta_status_json["readiness"]["ready"],
+        json!(true),
+        "agent-beta must inherit agent-alpha's reconciled witness cleanly: {beta_status_json}"
+    );
+
+    // Agent-beta makes its own mediated edit to a second file under its own fresh custody!
+    let beta_write = run_cli(
+        &wt_path,
+        "agent-beta",
+        &[
+            "action",
+            "write",
+            "--task-id",
+            &task_id,
+            "--path",
+            "src/second.rs",
+            "--content",
+            "pub fn second() -> bool { true }\n",
+            "--purpose",
+            "Continuation authored by independent agent-beta",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        beta_write.status.success(),
+        "agent-beta mediated write failed: {}",
+        String::from_utf8_lossy(&beta_write.stderr)
+    );
+    let beta_final = run_cli(
+        &wt_path,
+        "agent-beta",
+        &["action", "audit", "--task-id", &task_id, "--format", "json"],
+    );
+    let beta_final_json = parse_last_json_object(&beta_final.stdout);
+    assert_eq!(beta_final_json["ready"], json!(true));
+    assert_eq!(
+        beta_final_json["witnessed_files"],
+        json!(["src/app.rs", "src/second.rs"])
+    );
+}
+
+#[test]
+fn lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real_container() {
+    let tmp = TempDir::new().expect("oci lifecycle tempdir");
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(repo.join("src")).expect("create src");
+    fs::create_dir_all(&xdg).expect("create xdg");
+    fs::write(repo.join("src/oci.txt"), "initial\n").expect("write oci.txt");
+
+    let run_git = |dir: &Path, args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run git");
+        assert!(out.status.success());
+    };
+    run_git(&repo, &["init", "-q", "-b", "master"]);
+    run_git(&repo, &["config", "user.email", "test@example.invalid"]);
+    run_git(&repo, &["config", "user.name", "Test Operator"]);
+
+    let bin = decapod_bin();
+    let run_cli = |dir: &Path, args: &[&str]| {
+        Command::new(&bin)
+            .current_dir(dir)
+            .env("DECAPOD_AGENT_ID", "agent-oci")
+            .env("DECAPOD_SESSION_PASSWORD", "test-session-pw-oci")
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run decapod")
+    };
+
+    assert!(
+        run_cli(
+            &repo,
+            &[
+                "init",
+                "--force",
+                "--no-specs",
+                "--no-ci",
+                "--no-container-workspaces",
+                "--security-profile",
+                "oci_confined",
+            ],
+        )
+        .status
+        .success()
+    );
+    // Pin a default oci_image inside the [security] table of accepted baseline config.toml
+    let cfg_path = repo.join(".decapod/config.toml");
+    let cfg = fs::read_to_string(&cfg_path).expect("read config");
+    let updated_cfg = cfg.replace(
+        "enforcement_profile = \"oci_confined\"",
+        "enforcement_profile = \"oci_confined\"\noci_image = \"docker.io/library/debian:trixie-slim\"",
+    );
+    assert!(
+        updated_cfg.contains("oci_image = \"docker.io/library/debian:trixie-slim\""),
+        "expected [security] section in config.toml:\n{cfg}"
+    );
+    fs::write(&cfg_path, updated_cfg).expect("write oci_image in [security]");
+    run_git(&repo, &["add", "-A"]);
+    run_git(
+        &repo,
+        &["commit", "-q", "-m", "accepted oci_confined baseline"],
+    );
+
+    assert!(run_cli(&repo, &["session", "acquire"]).status.success());
+    let add_out = run_cli(
+        &repo,
+        &["todo", "add", "OCI confined edit", "--format", "json"],
+    );
+    let task_id = parse_last_json_object(&add_out.stdout)["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        run_cli(&repo, &["todo", "claim", "--id", &task_id])
+            .status
+            .success()
+    );
+    let branch = format!("agent/agent-oci/{task_id}-oci");
+    let ensure_out = run_cli(&repo, &["workspace", "ensure", "--branch", &branch]);
+    assert!(ensure_out.status.success());
+    let ensure_json = parse_last_json_object(&ensure_out.stdout);
+    let wt = PathBuf::from(
+        ensure_json["worktree_path"]
+            .as_str()
+            .or_else(|| ensure_json["path"].as_str())
+            .expect("wt path"),
+    );
+
+    // 1. Negative control: requesting host_mediated_workspace_wrapper under accepted oci_confined MUST be refused!
+    let mut downgrade_req = base_request(&wt, "nonce-oci-downgrade-001");
+    downgrade_req.host_profile = host_mediated_wrapper_profile();
+    downgrade_req.target_resources = vec!["src/oci.txt".to_string()];
+    let admit_params = serde_json::to_string(&json!({
+        "request": downgrade_req,
+        "task_id": task_id,
+        "require_authoritative": true,
+    }))
+    .unwrap();
+    let downgrade_out = run_cli(
+        &wt,
+        &["rpc", "--op", "action.admit", "--params", &admit_params],
+    );
+    let downgrade_json = parse_last_json_object(&downgrade_out.stdout);
+    assert_eq!(
+        downgrade_json["result"]["decision"]["verdict"],
+        json!("unsupported_enforcement"),
+        "host_mediated profile must not silently downgrade accepted oci_confined: {downgrade_json}"
+    );
+    assert_eq!(
+        downgrade_json["result"]["decision"]["cause"],
+        json!("ENFORCEMENT_MODE_UNSUPPORTED")
+    );
+
+    // 2. Real OCI positive control when podman/docker + debian:trixie-slim is available on host
+    if let Some((_rt, oci_image)) = detect_local_oci_runtime_and_image() {
+        let exec_out = run_cli(
+            &wt,
+            &[
+                "action",
+                "exec",
+                "--task-id",
+                &task_id,
+                "--image",
+                &oci_image,
+                "--target",
+                "src/oci.txt",
+                "--purpose",
+                "Write src/oci.txt inside rootless OCI container with --network=none",
+                "--format",
+                "json",
+                "--",
+                "sh",
+                "-c",
+                "printf 'oci-verified\\n' > /workspace/src/oci.txt",
+            ],
+        );
+        assert!(
+            exec_out.status.success(),
+            "decapod action exec failed: stdout={} stderr={}",
+            String::from_utf8_lossy(&exec_out.stdout),
+            String::from_utf8_lossy(&exec_out.stderr)
+        );
+        let exec_json = parse_last_json_object(&exec_out.stdout);
+        assert_eq!(exec_json["governed_ready"], json!(true));
+        assert_eq!(
+            exec_json["witness"]["boundary_qualification"],
+            json!("observed_oci_isolation")
+        );
+        assert_eq!(
+            exec_json["witness"]["oci_network_none_verified"],
+            json!(true)
+        );
+        assert_eq!(
+            exec_json["witness"]["oci_cap_drop_all_verified"],
+            json!(true)
+        );
+        assert_eq!(
+            exec_json["witness"]["oci_readonly_rootfs_verified"],
+            json!(true)
+        );
+
+        let audit_out = run_cli(
+            &wt,
+            &["action", "audit", "--task-id", &task_id, "--format", "json"],
+        );
+        let audit_json = parse_last_json_object(&audit_out.stdout);
+        assert_eq!(audit_json["ready"], json!(true));
+        assert_eq!(audit_json["witnessed_files"], json!(["src/oci.txt"]));
+    }
 }

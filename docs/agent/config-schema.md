@@ -39,6 +39,9 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::laya_readiness::Configuration::is_default"
     )]
     pub laya: crate::core::laya_readiness::Configuration,
+    /// Repository-accepted security enforcement profile and mediation policy (#2031, #2032, #2145).
+    #[serde(default, skip_serializing_if = "SecurityConfig::is_default")]
+    pub security: SecurityConfig,
 }
 ```
 
@@ -600,3 +603,17 @@ The versioned physical recovery command supports empty input/exact canonical
 copies only, requires an active local session for apply, and never establishes
 task completion or publication readiness. Actor labels and policy files remain
 in the local host's trust domain; protect them independently when needed.
+
+## Accepted Security Enforcement Policy (`[security]`)
+
+`[security]` in `.decapod/config.toml` configures repository-level mediation requirements:
+
+- `enforcement_profile`: `"cooperative"` (default backwards-compatible mode; never promoted to kernel-enforced), `"host_mediated"` (requires `observed_host_mediated` or stronger causal witnesses for authored candidate changes), or `"oci_confined"` (requires `observed_oci_isolation` rootless OCI execution with `--network=none`, `--cap-drop=ALL`, `--read-only`, and live runtime inspection).
+- `required_action_classes`: explicit list of governed action classes (`workspace_write`, `process_exec`, `network_egress`, `vcs_mutation`, `remote_publication`, `credential_access`).
+- `allowed_write_subpaths`: optional repository-relative subpath allowlist enforced by kernel admission.
+- `allowed_egress_hosts`: exact non-wildcard host allowlist for mediated network egress (default empty = deny all).
+- `require_causal_witness`: always `true` under `host_mediated` and `oci_confined` (cannot be disabled).
+- `require_forge_protection`: requires independently verified forge protection for governed remote publication.
+- `oci_image`: optional default OCI image for `oci_confined`.
+
+Accepted base policy is authoritative: candidate branches cannot weaken `security.enforcement_profile`, disable `require_causal_witness` or `require_forge_protection`, remove required action classes, widen `allowed_egress_hosts` or `allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` / `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.

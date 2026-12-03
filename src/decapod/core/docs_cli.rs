@@ -785,6 +785,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
         writeln!(file, "\n{}", todo_handoff_contract().trim_end())?;
         writeln!(file, "\n{}", claim_scope_contract().trim_end())?;
         writeln!(file, "\n{}", legacy_todo_recovery_contract().trim_end())?;
+        writeln!(file, "\n{}", action_security_command_contract().trim_end())?;
     }
 
     if update_schema {
@@ -809,6 +810,7 @@ reports `scope=pre_build`, `publication_ready=false`, and `proof_ready=false`."#
             "\n{}",
             legacy_todo_recovery_config_contract().trim_end()
         )?;
+        writeln!(file, "\n{}", security_config_contract().trim_end())?;
     }
 
     Ok(())
@@ -1393,4 +1395,30 @@ fn constitution_overlay_command_contract() -> &'static str {
 - **Verification & Offline Use:** `decapod constitution overlay status [--format text|json]` inspects trust (`verified_signature`, `verified_digest`, `local_configured`, `tampered`) and freshness (`fresh`, `offline_cached`, `stale`). `verify` fails closed on invalid, tampered, stale, or conflicting overlays. `import <PATH>` verifies and caches bundles locally for disconnected offline execution; `clear` removes the imported cache.
 - **No Secret Leakage:** `organization_private` directives retain hash provenance in context capsules while redacting private policy text from portable context bundles (`ORG_OVERLAY_PRIVATE_LEAK_REJECTED`).
 - **RPC:** `constitution.get` (`resolved: true`) and `constitution.overlay.status` (read-only)."#
+}
+
+fn action_security_command_contract() -> &'static str {
+    r#"## Independently Authorized Execution and Causal Witnesses (`decapod action`, `#2031`, `#2032`, `#2145`)
+
+- **Orientation & Status:** `decapod action status [--task-id <ID>] [--format json|text]` (RPC: `action.status`) inspects the accepted `[security]` enforcement profile (`cooperative`, `host_mediated`, or `oci_confined`), active durable flow taint, witnessed vs unwitnessed candidate files, and current security readiness blockers without mutating state.
+- **Host Conformance Matrix:** `decapod action matrix [--format json|text]` (RPC: `action.matrix`) emits the versioned `decapod.host-enforcement-matrix.v1` classifying `observed_oci_isolation`, `observed_host_mediated`, `cooperative_adapter_only`, `simulated_profile`, and `unmediated_bypass`.
+- **Kernel-Mediated Execution:** `decapod action write --task-id <ID> --path <REL> (--content <TEXT> | --from-file <PATH>) --purpose <TEXT>` and `decapod action exec --task-id <ID> [--image <IMG>] [--target <REL>] --purpose <TEXT> -- <ARGV...>` invoke the authoritative three-step kernel sequence (`action.admit` -> `action.execute_confined` -> `action.reconcile`) so pre-action admission, rootless OCI or atomic host-mediated execution, causal `KernelExecutionWitness` persistence, and atomic `ActionEffectReceipt` reconciliation are bound to live custody and accepted policy.
+- **Four-Question Audit:** `decapod action audit [--task-id <ID>] [--format json|text]` (RPC: `action.audit`) evaluates the composite Intent, Custody, Trajectory, and Proof invariant (`decapod.four-question-audit.v1`) against current repository state.
+- **Validation & Publication Enforcement:** Under `host_mediated` or `oci_confined`, `decapod validate` and `decapod workspace publish` fail closed whenever an authored candidate file lacks a matching authoritative reconciled causal execution witness (`SECURITY_UNWITNESSED_MUTATION`), an execution claim is left unreconciled (`SECURITY_UNRECONCILED_EXECUTION`), an adverse receipt is unremediated (`SECURITY_ADVERSE_RECEIPT`), or a candidate attempts to weaken accepted `[security]`, `[custody]`, or `[governance]` policy (`SECURITY_POLICY_DOWNGRADE`)."#
+}
+
+fn security_config_contract() -> &'static str {
+    r#"## Accepted Security Enforcement Policy (`[security]`)
+
+`[security]` in `.decapod/config.toml` configures repository-level mediation requirements:
+
+- `enforcement_profile`: `"cooperative"` (default backwards-compatible mode; never promoted to kernel-enforced), `"host_mediated"` (requires `observed_host_mediated` or stronger causal witnesses for authored candidate changes), or `"oci_confined"` (requires `observed_oci_isolation` rootless OCI execution with `--network=none`, `--cap-drop=ALL`, `--read-only`, and live runtime inspection).
+- `required_action_classes`: explicit list of governed action classes (`workspace_write`, `process_exec`, `network_egress`, `vcs_mutation`, `remote_publication`, `credential_access`).
+- `allowed_write_subpaths`: optional repository-relative subpath allowlist enforced by kernel admission.
+- `allowed_egress_hosts`: exact non-wildcard host allowlist for mediated network egress (default empty = deny all).
+- `require_causal_witness`: always `true` under `host_mediated` and `oci_confined` (cannot be disabled).
+- `require_forge_protection`: requires independently verified forge protection for governed remote publication.
+- `oci_image`: optional default OCI image for `oci_confined`.
+
+Accepted base policy is authoritative: candidate branches cannot weaken `security.enforcement_profile`, disable `require_causal_witness` or `require_forge_protection`, remove required action classes, widen `allowed_egress_hosts` or `allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` / `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`."#
 }

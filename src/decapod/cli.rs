@@ -336,6 +336,9 @@ pub(crate) struct InitGroupCli {
     /// Configure the local isolation mode: worktree or container.
     #[clap(long, value_enum)]
     pub isolation_mode: Option<IsolationMode>,
+    /// Configure accepted security enforcement profile: cooperative, host_mediated, or oci_confined.
+    #[clap(long, value_enum)]
+    pub security_profile: Option<SecurityEnforcementProfile>,
     /// External tracker provider metadata (for example, beads).
     #[clap(long)]
     pub tracker_provider: Option<String>,
@@ -481,6 +484,9 @@ pub(crate) struct InitWithCli {
     /// Configure the local isolation mode: worktree or container.
     #[clap(long, value_enum)]
     pub isolation_mode: Option<IsolationMode>,
+    /// Configure accepted security enforcement profile: cooperative, host_mediated, or oci_confined.
+    #[clap(long, value_enum)]
+    pub security_profile: Option<SecurityEnforcementProfile>,
     /// External tracker provider metadata (for example, beads).
     #[clap(long)]
     pub tracker_provider: Option<String>,
@@ -539,6 +545,9 @@ pub(crate) struct InitWithCli {
     /// Preserve reviewed post-proof Laya configuration during init refresh.
     #[clap(skip)]
     pub existing_laya: crate::core::laya_readiness::Configuration,
+    /// Preserve reviewed security enforcement policy during init refresh.
+    #[clap(skip)]
+    pub existing_security: SecurityConfig,
     /// Require optional Laya readiness decisions after deterministic validation passes.
     /// Omission preserves the existing setting; runtime/model setup is separate.
     #[clap(long, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
@@ -612,6 +621,124 @@ pub struct DecapodProjectConfig {
         skip_serializing_if = "crate::core::laya_readiness::Configuration::is_default"
     )]
     pub laya: crate::core::laya_readiness::Configuration,
+    /// Repository-accepted security enforcement profile and mediation policy (#2031, #2032, #2145).
+    #[serde(default, skip_serializing_if = "SecurityConfig::is_default")]
+    pub security: SecurityConfig,
+}
+
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Default,
+    Serialize,
+    Deserialize,
+    PartialEq,
+    Eq,
+    PartialOrd,
+    Ord,
+    clap::ValueEnum,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum SecurityEnforcementProfile {
+    /// Existing cooperative compatibility mode; does not assert kernel-enforced mediation.
+    #[default]
+    #[clap(name = "cooperative")]
+    Cooperative,
+    /// Mandatory host-mediated workspace writes with kernel-recorded causal execution witnesses.
+    #[clap(name = "host_mediated", alias = "host-mediated")]
+    HostMediated,
+    /// Mandatory rootless OCI container isolation with live runtime inspection and causal witnesses.
+    #[clap(name = "oci_confined", alias = "oci-confined")]
+    OciConfined,
+}
+
+impl SecurityEnforcementProfile {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Cooperative => "cooperative",
+            Self::HostMediated => "host_mediated",
+            Self::OciConfined => "oci_confined",
+        }
+    }
+
+    pub const fn rank(self) -> u8 {
+        match self {
+            Self::Cooperative => 0,
+            Self::HostMediated => 1,
+            Self::OciConfined => 2,
+        }
+    }
+
+    pub const fn requires_mandatory_mediation(self) -> bool {
+        !matches!(self, Self::Cooperative)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct SecurityConfig {
+    /// Accepted enforcement profile: cooperative (default), host_mediated, or oci_confined.
+    #[serde(default)]
+    pub enforcement_profile: SecurityEnforcementProfile,
+    /// Action classes requiring independent admission + causal witnesses under enforced profiles.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub required_action_classes: Vec<String>,
+    /// Optional repository-relative write subpath allowlist enforced by kernel admission.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub allowed_write_subpaths: Vec<String>,
+    /// Explicit network egress host allowlist for mediated egress requests (empty = deny all).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub allowed_egress_hosts: Vec<String>,
+    /// Require verified causal execution witnesses for authored candidate mutations.
+    /// Defaults to true when `enforcement_profile` is `host_mediated` or `oci_confined`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub require_causal_witness: Option<bool>,
+    /// Require independently verified remote forge protection before governed remote publication.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub require_forge_protection: bool,
+    /// Optional default OCI image reference used under `oci_confined` profile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_image: Option<String>,
+}
+
+impl SecurityConfig {
+    pub fn is_default(&self) -> bool {
+        self.enforcement_profile == SecurityEnforcementProfile::Cooperative
+            && self.required_action_classes.is_empty()
+            && self.allowed_write_subpaths.is_empty()
+            && self.allowed_egress_hosts.is_empty()
+            && self.require_causal_witness.is_none()
+            && !self.require_forge_protection
+            && self.oci_image.is_none()
+    }
+
+    pub fn effective_require_causal_witness(&self) -> bool {
+        if self.enforcement_profile.requires_mandatory_mediation() {
+            // Mandatory mediation profiles always require causal witnesses; cannot be opted out.
+            true
+        } else {
+            self.require_causal_witness.unwrap_or(false)
+        }
+    }
+
+    pub fn effective_required_action_classes(&self) -> Vec<String> {
+        if !self.required_action_classes.is_empty() {
+            let mut classes = self.required_action_classes.clone();
+            classes.sort();
+            classes.dedup();
+            return classes;
+        }
+        if self.enforcement_profile.requires_mandatory_mediation() {
+            vec![
+                "network_egress".to_string(),
+                "process_exec".to_string(),
+                "workspace_write".to_string(),
+            ]
+        } else {
+            Vec::new()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
@@ -1153,6 +1280,7 @@ impl Default for DecapodProjectConfig {
             maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
             agent_maintenance: crate::core::db_maintenance::DbMaintenanceConfig::default(),
             laya: crate::core::laya_readiness::Configuration::default(),
+            security: SecurityConfig::default(),
         }
     }
 }
@@ -3143,6 +3271,89 @@ pub(crate) enum Command {
     /// Strictly read-only observability projections and optional authenticated loopback HTTP server
     #[clap(name = "observe")]
     Observe(ObserveCli),
+
+    /// Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
+    #[clap(name = "action")]
+    Action(ActionCli),
+}
+
+#[derive(clap::Args, Debug)]
+pub(crate) struct ActionCli {
+    #[clap(subcommand)]
+    pub command: ActionCommand,
+}
+
+#[derive(Subcommand, Debug)]
+pub(crate) enum ActionCommand {
+    /// Inspect the versioned host enforcement matrix without mutating state.
+    Matrix {
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Inspect accepted security policy, durable flow taint, causal witnesses, and readiness status for this workspace.
+    Status {
+        /// Claimed task ID for custody and witness binding.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Evaluate the four-question Intent · Custody · Trajectory · Proof security audit for the active task (#2047).
+    Audit {
+        /// Claimed task ID for audit binding.
+        #[clap(long)]
+        task_id: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Admit, execute through the required confined boundary, and reconcile a workspace file write with a causal witness.
+    Write {
+        /// Claimed task ID providing live execution custody.
+        #[clap(long)]
+        task_id: String,
+        /// Repository-relative path to write inside the isolated worktree.
+        #[clap(long)]
+        path: String,
+        /// UTF-8 file content to write (mutually exclusive with --from-file).
+        #[clap(long, conflicts_with = "from_file")]
+        content: Option<String>,
+        /// Path to a local file whose UTF-8 content will be written atomically (mutually exclusive with --content).
+        #[clap(long, conflicts_with = "content")]
+        from_file: Option<PathBuf>,
+        /// Stated engineering purpose bound to the admission decision and receipt.
+        #[clap(long)]
+        purpose: String,
+        /// Optional OCI image reference when running under oci_confined profile.
+        #[clap(long)]
+        oci_image: Option<String>,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+    },
+    /// Admit, execute a command inside a rootless OCI container (--network=none, --cap-drop=ALL, --read-only), and reconcile causal witnesses.
+    Exec {
+        /// Claimed task ID providing live execution custody.
+        #[clap(long)]
+        task_id: String,
+        /// OCI container image reference (falls back to accepted security.oci_image if configured).
+        #[clap(long)]
+        image: Option<String>,
+        /// Repository-relative target paths expected to be written or observed (repeatable).
+        #[clap(long = "target")]
+        targets: Vec<String>,
+        /// Stated engineering purpose bound to the admission decision and receipt.
+        #[clap(long)]
+        purpose: String,
+        /// Output format: 'json' or 'text'.
+        #[clap(long, default_value = "json", value_parser = ["json", "text"])]
+        format: String,
+        /// Command and arguments to execute inside the confined OCI container.
+        #[clap(last = true, required = true)]
+        argv: Vec<String>,
+    },
 }
 
 #[derive(clap::Args, Debug)]
