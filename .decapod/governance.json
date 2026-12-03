@@ -1425,6 +1425,11 @@
       "id": "2135-accepted-2153-projection-09",
       "summary": "Refresh .manifest.json for v0.173.0",
       "input_digest": "sha256:f83d37484860ec5aed3ff1aecd06f0bd690f9aa1fdb7feec496e3f005db836f4"
+    },
+    {
+      "id": "2135-accepted-2156-merge",
+      "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
+      "input_digest": "sha256:1278114c91d2534d76795a4274376abb91c886922051cb32f5f1c7cc9231a692"
     }
   ],
   "intents": {
