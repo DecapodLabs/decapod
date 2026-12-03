@@ -1401,6 +1401,11 @@
       "id": "2093-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 release metadata",
       "input_digest": "sha256:d062a094298a0fae3eaa4a5f391842b02034846e078ab2f92a616497069bfdb8"
+    },
+    {
+      "id": "2093-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:e964cef5bda8fe21a6d97d8adc117c6309c5e9c9ee7d9f75a108b3967125b7b0"
     }
   ],
   "intents": {
@@ -1447,21 +1452,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The cloud transport remains optional in the Rust feature graph.",
-          "reviewed_code_fingerprint": "c13ec9a44578c1f3f4d0bb03b32ee17fce4f257d6381817c6e8260704aac5de7",
+          "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
           "spec_material_hash": "02e56fb7ce72c11ec28575159251826598e5aa60fc328b163fc96b4295ac207d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The existing egress inventory works with the Supabase feature enabled or disabled.",
-          "reviewed_code_fingerprint": "c13ec9a44578c1f3f4d0bb03b32ee17fce4f257d6381817c6e8260704aac5de7",
+          "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
           "spec_material_hash": "0077de00727a74a2dd2860d44387dd16e8e7a9b3e1692ab7e2ea7293dfccc922"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Default-feature transport keeps the vendor connector origin. Feature-disabled builds keep the existing policy rules.",
-          "reviewed_code_fingerprint": "c13ec9a44578c1f3f4d0bb03b32ee17fce4f257d6381817c6e8260704aac5de7",
+          "reason": "Default-feature transport retains the vendor connector origin and the existing policy.",
+          "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
           "spec_material_hash": "80230f8378613ad7c7ad85c7ff43f12959263ac2a4549f50b96b9c5723e9fb2a"
         }
       ],
@@ -1473,7 +1478,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796259288Z"
+      "updated_at": "1796261708Z"
     },
     "trajectory": {
       "active_boundaries": [
