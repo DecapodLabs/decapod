@@ -1290,6 +1290,11 @@
       "id": "exact-device-consumer-docs-projection-13",
       "summary": "Refresh the exact device signing projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:4e2d28bab86c9db7a1ab8abef0c8d31df150347c3e3fb79506d5cf29d04b5506"
+    },
+    {
+      "id": "exact-device-consumer-docs-spec-review",
+      "summary": "Record current Cloud signature specification reviews",
+      "input_digest": "sha256:9989ee1299cb2931dd07d1e059218d1c9404ed53038e563b9d4ba26d811a26b5"
     }
   ],
   "intents": {
@@ -1335,21 +1340,21 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Records the same signed target/body contract alongside the accepted release.",
           "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
-          "spec_material_hash": "35b8e867c3d328c50a442c9c7900ef86cafbc03b8657a820d71513283b149593"
+          "spec_material_hash": "b335230bb766bcb1b0c99d812f6bfd55725e1569a0fad95cf6aa69bea2554843"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Records the same signed target/body contract alongside the accepted release.",
           "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
-          "spec_material_hash": "215957948c4760f1a871d36635bca1445556d9cbaac01f426d1958d82868eb17"
+          "spec_material_hash": "0c4b0931ca6c6e7a1d1d3b271a288cfc96d94e586a077d32b097befbdba33911"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Records the same signed target/body contract alongside the accepted release.",
           "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
-          "spec_material_hash": "04074638b0bee95de8a9f72e292c2e90a47d767aed118f40f2c95f45c677ab60"
+          "spec_material_hash": "bac1d97aafd74af08097bc45200d4a376370fbbf9e0ca9c91d37a47600d4b18b"
         }
       ],
       "state": "APPROVED",
@@ -1360,7 +1365,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796262363Z"
+      "updated_at": "1796274935Z"
     },
     "trajectory": {
       "active_boundaries": [
