@@ -1060,6 +1060,11 @@
       "id": "decapod-exact-device-author-0",
       "summary": "Pin the published Dactyl exact request proof transport",
       "input_digest": "sha256:077eb6a69d5b9245b74bb8c2becf1f6d73cd77face40c9dbd09bee6b05868f09"
+    },
+    {
+      "id": "decapod-exact-device-author-1",
+      "summary": "Record the checksum-verified Dactyl 0.22.1 package",
+      "input_digest": "sha256:baf45c38308e472dcdf4f0afea2ab03c1159c9d23d1e6812927d6138d55c9fe9"
     }
   ],
   "intents": {
