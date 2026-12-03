@@ -1130,6 +1130,11 @@
       "id": "managed-cli-projection-12",
       "summary": "Refresh managed CLI projection for .decapod/managed/specs/SEMANTICS.md",
       "input_digest": "sha256:4eee218b7b20706eb7008f113db6ca70391310e1ec7ac1039208cba7ed843b35"
+    },
+    {
+      "id": "managed-cli-projection-13",
+      "summary": "Refresh managed CLI projection for .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:aa292d5d54acdcb1a8fedc0f8256b280fc51563c78b2851a967f41112d42ad93"
     }
   ],
   "intents": {
