@@ -1191,6 +1191,11 @@
       "id": "2111-accepted-2095-projection-06",
       "summary": "Refresh SECURITY.md for v0.172.1",
       "input_digest": "sha256:fd516bb01c8bf27c6be519900af35e1de49c73b9cd236e1e3b6271d240aca9da"
+    },
+    {
+      "id": "2111-accepted-2095-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.172.1",
+      "input_digest": "sha256:5e6d72157a57a988dc074a9a70d8c34c1ca87ecacd959c40fdc1b0fbb3a080f1"
     }
   ],
   "intents": {
