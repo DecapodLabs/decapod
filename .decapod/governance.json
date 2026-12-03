@@ -1090,6 +1090,11 @@
       "id": "issue-2148-live-child-material-07",
       "summary": "Refresh OPERATIONS.md for broker liveness fixture",
       "input_digest": "sha256:1550cfd617e77dd5553856fbe96f8fa08e60af4e09abaefea643b184c9734158"
+    },
+    {
+      "id": "issue-2148-live-child-material-08",
+      "summary": "Refresh README.md for broker liveness fixture",
+      "input_digest": "sha256:9b9cdab6e8924cc61ea2fd40340ea9c59d5de83545ba0be3dc979f90e08a1644"
     }
   ],
   "intents": {
