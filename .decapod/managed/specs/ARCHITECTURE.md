@@ -2,7 +2,6 @@
 
 In first-party Cloud mode, the CLI discovers the versioned profile on the managed project. It uses the verified publishable key and schema to construct the first-party datastore connector. Dactyl sends managed OAuth traffic through a separate connector. Repository and device custody remain bound to the selected datastore origin.
 
-
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a
@@ -2327,7 +2326,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615`
+- Repository signal fingerprint: `1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

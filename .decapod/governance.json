@@ -1265,6 +1265,11 @@
       "id": "v01723-managed-projection-4",
       "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
       "input_digest": "sha256:63f0e3a26397f0b8e88cccdc432ad3cc9a5d4924cbe59e96838a76b96d61097a"
+    },
+    {
+      "id": "v01723-managed-projection-6",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:08906e49d6602d4a5d4f3055e22be40b61e639d929a031895ccccd7042bfa35d"
     }
   ],
   "intents": {
