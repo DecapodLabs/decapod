@@ -1105,6 +1105,11 @@
       "id": "issue-2142-historical-guidance-material-10",
       "summary": "Refresh README.md for historical recovery guidance",
       "input_digest": "sha256:aa0cc22cb04cfcf425ab2c28629b0b6b50c03763781814b14ff501045ddf9ff5"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-11",
+      "summary": "Refresh SECURITY.md for historical recovery guidance",
+      "input_digest": "sha256:af9a30e77dbed732405928d0ad46d9ead2fe0493b8c86844b824a5c639c876b6"
     }
   ],
   "intents": {
