@@ -1105,6 +1105,11 @@
       "id": "issue-2116-prune-custody-material-10",
       "summary": "Refresh SECURITY.md for workspace prune custody",
       "input_digest": "sha256:5e61d2c6aba14dc3af6b86443108e082a63bcd0b5b3a006490c70124ee359550"
+    },
+    {
+      "id": "issue-2116-prune-custody-material-11",
+      "summary": "Refresh SEMANTICS.md for workspace prune custody",
+      "input_digest": "sha256:4722b53a5fab4e9f354d4eb9db60049699195081d97237331fdb091b5529c64a"
     }
   ],
   "intents": {
