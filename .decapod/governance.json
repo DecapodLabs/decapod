@@ -1060,6 +1060,11 @@
       "id": "issue-2116-prune-custody-material-01",
       "summary": "Read the canonical task custody projection",
       "input_digest": "sha256:56d5cdb882b7f3b3ade8b8c5292d6eb8fd2a3ea37c57e258af0eca80b932ae2a"
+    },
+    {
+      "id": "issue-2116-prune-custody-material-02",
+      "summary": "Use the custody projection during workspace prune",
+      "input_digest": "sha256:64b8675a41fc4566e4fecf912efc2118c62eebf23cf87ed69da37f6a40e4dea8"
     }
   ],
   "intents": {

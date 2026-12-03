@@ -4092,7 +4092,7 @@ fn prune_workspaces_report_with_process_dir(
     let store_root = main_repo.join(".decapod").join("data");
     let tasks =
         if !crate::core::cloud_workspace::is_cloud_project(&main_repo) && store_root.exists() {
-            todo::list_tasks(&store_root, None, None, None, None, None)?
+            todo::list_workspace_task_custody(&store_root)?
         } else {
             vec![]
         };
