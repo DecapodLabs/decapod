@@ -1380,6 +1380,11 @@
       "id": "v01723-signer-managed-dockerfile",
       "summary": "Stage the exact managed Dockerfile produced by the verified 0.172.3 controller",
       "input_digest": "sha256:af49d7f8e5b2cfccfdb4958c25bb22bfde68d8dab7394325d67146be3fe2437c"
+    },
+    {
+      "id": "v01723-signer-inventory",
+      "summary": "Review the complete source proof inventory against the accepted release",
+      "input_digest": "sha256:231d92dfb1a9ef53a496012c09004917db4430d98465a9dd97a21edf854c6af9"
     }
   ],
   "intents": {
