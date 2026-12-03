@@ -1165,6 +1165,11 @@
       "id": "2119-accepted-2157-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.2",
       "input_digest": "sha256:09c75e8aecb05924134e4a456aa17a411949758bebc77a67112cf0829be9344b"
+    },
+    {
+      "id": "2119-accepted-2157-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.173.2",
+      "input_digest": "sha256:40f8c6dbe50b0821f46bb390b37e18b4ceeacac5a4fe9bf7bf458c5cf18573ef"
     }
   ],
   "intents": {
