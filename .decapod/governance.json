@@ -1062,6 +1062,11 @@
       "id": "issue-2116-material-01",
       "summary": "Reuse the compiled task ID pattern in checkout custody checks",
       "input_digest": "sha256:eca1e5e8311e653d92ec279aad0f4881a7db8eba005d2d8d26b5f1d108a25d23"
+    },
+    {
+      "id": "issue-2116-material-02",
+      "summary": "Preserve bounded project check diagnostics in JSON",
+      "input_digest": "sha256:f4385f756af71c0659057a6ff2caea2f826c6eed7f4785429a092f1a40bdc449"
     }
   ],
   "intents": {

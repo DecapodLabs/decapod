@@ -8971,15 +8971,26 @@ fn run_validate_command_local(
         heal_actions.push(action);
     }
 
-    let mut report = run_validation_bounded_with_receipt(
-        &store,
-        governance_root,
-        workspace_root,
-        validate_cli.verbose,
-        true,
-        validate_cli.projections,
-        scope.records_receipt(),
-    )?;
+    let run_project_validation = |heal_actions: &[ValidationHealAction]| {
+        run_validation_bounded_with_receipt(
+            &store,
+            governance_root,
+            workspace_root,
+            validate_cli.verbose,
+            true,
+            validate_cli.projections,
+            scope.records_receipt(),
+        )
+        .inspect_err(|error| {
+            if scope == ValidationScope::ProjectPrerequisites
+                && validate_cli.format == "json"
+                && let Some(payload) = project_check_timeout_payload(error, heal_actions)
+            {
+                println!("{payload:#}");
+            }
+        })
+    };
+    let mut report = run_project_validation(&heal_actions)?;
     for _ in 0..2 {
         if report.fail_count == 0 {
             break;
@@ -8989,15 +9000,7 @@ fn run_validate_command_local(
             break;
         }
         heal_actions.append(&mut round_actions);
-        report = run_validation_bounded_with_receipt(
-            &store,
-            governance_root,
-            workspace_root,
-            validate_cli.verbose,
-            true,
-            validate_cli.projections,
-            scope.records_receipt(),
-        )?;
+        report = run_project_validation(&heal_actions)?;
     }
 
     restrict_ci_local_report(scope, &mut report);
@@ -9121,6 +9124,62 @@ fn run_validate_command_local(
         }
     }
     Ok(())
+}
+
+fn project_check_timeout_payload(
+    error: &error::DecapodError,
+    heal_actions: &[ValidationHealAction],
+) -> Option<serde_json::Value> {
+    let error::DecapodError::ValidationError(message) = error else {
+        return None;
+    };
+    let code = "VALIDATE_TIMEOUT_OR_LOCK";
+    if !message.starts_with("VALIDATE_TIMEOUT_OR_LOCK:") {
+        return None;
+    }
+
+    // The supervisor appends the last observed gate to the bounded error.
+    // Carry its label separately from the process details printed on stderr.
+    let gate = message
+        .split_once(" Active gate: ")
+        .and_then(|(_, progress)| progress.split_once(" ("))
+        .map(|(gate, _)| gate)
+        .filter(|gate| {
+            !gate.is_empty() && gate.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        });
+    Some(serde_json::json!({
+        "status": "fail",
+        "scope": ValidationScope::ProjectPrerequisites.label(),
+        "publication_ready": false,
+        "self_heal": heal_actions,
+        "gate": gate,
+        "error": {
+            "code": code,
+            "reason_code": classify_validate_failure_reason(message),
+        },
+    }))
+}
+
+#[cfg(test)]
+#[test]
+fn project_check_timeout_payload_preserves_observed_gate_and_completed_refresh() {
+    let error = error::DecapodError::ValidationError(
+        "VALIDATE_TIMEOUT_OR_LOCK: validate exceeded timeout (120s). Terminated to preserve proof-gate liveness. Active gate: validate_project_specs_docs (running).".into(),
+    );
+    let heal_actions = [ValidationHealAction {
+        action: "heal_generated_dockerfile".into(),
+        outcome: "refreshed".into(),
+        detail: "Refreshed managed Dockerfile release pins".into(),
+    }];
+    let payload = project_check_timeout_payload(&error, &heal_actions).unwrap();
+    assert_eq!(payload["scope"], "project_prerequisites");
+    assert_eq!(payload["publication_ready"], false);
+    assert_eq!(payload["gate"], "validate_project_specs_docs");
+    assert_eq!(
+        payload["error"]["reason_code"],
+        "timeout_running_validations"
+    );
+    assert_eq!(payload["self_heal"][0]["outcome"], "refreshed");
 }
 
 fn reject_remote_arguments_in_partial_scope(
