@@ -1090,6 +1090,11 @@
       "id": "decapod-exact-device-author-6",
       "summary": "Preserve scoped signer assurance fixtures",
       "input_digest": "sha256:e325f73a26714e88274af6b49b6cee440196f262a321a91219f8e8ee2d25f802"
+    },
+    {
+      "id": "decapod-exact-device-author-7",
+      "summary": "Describe exact requests in the managed transport architecture",
+      "input_digest": "sha256:2a743ffb6203b28c051754a609a9623f28290fe0f8a23324d560b4bb4b13d986"
     }
   ],
   "intents": {
