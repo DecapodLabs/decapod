@@ -1105,6 +1105,11 @@
       "id": "issue-2116-partial-maintenance-material-10",
       "summary": "Refresh SECURITY.md for scoped workspace maintenance",
       "input_digest": "sha256:509292c2e1dc53e281d16e4711bc111053cb48ac35ed0ecc8ff7df1576144976"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-11",
+      "summary": "Refresh SEMANTICS.md for scoped workspace maintenance",
+      "input_digest": "sha256:0d3e416b1b911aaf46ccf155db313304b2d568eaaef2d2165c1a327e92fc9d48"
     }
   ],
   "intents": {
