@@ -1534,6 +1534,11 @@
       "id": "2104-accepted-2156-projection-06",
       "summary": "Refresh README.md for v0.173.1",
       "input_digest": "sha256:32247c458ac73fe23cf478ba57f00527aa3ee14533a0bef1210ebb65e20182a9"
+    },
+    {
+      "id": "2104-accepted-2156-projection-07",
+      "summary": "Refresh SECURITY.md for v0.173.1",
+      "input_digest": "sha256:62cae1883479667b4149fdef71539aa5022ab3105cc229c8b13b8e26403754c9"
     }
   ],
   "intents": {
