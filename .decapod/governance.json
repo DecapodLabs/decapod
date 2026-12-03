@@ -1070,6 +1070,11 @@
       "id": "decapod-exact-device-author-2",
       "summary": "Sign the exact target and body under the device proof",
       "input_digest": "sha256:47f07c013bb1839bda00f0b7ec1939706517fe0e2c60211f3ba63a453fd353a1"
+    },
+    {
+      "id": "decapod-exact-device-author-3",
+      "summary": "Carry exact request binding through the scoped signer broker",
+      "input_digest": "sha256:fe21090990be9df1c5a3f5c2ddfddf902d2e33f7b233ab5a7b70c1e6db514d2d"
     }
   ],
   "intents": {

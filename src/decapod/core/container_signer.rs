@@ -7,7 +7,10 @@
 //! repository scope, actor identity, device revocation, and target origin on
 //! every signing request.
 
-use crate::core::cloud_dpop::{DeviceKeyMaterial, DeviceKeyStore, dpop_access_token_hash};
+use crate::core::cloud_dpop::{
+    DeviceKeyMaterial, DeviceKeyStore, DpopRequestIntegrity, DpopSigningInput,
+    dpop_access_token_hash,
+};
 use crate::core::error::DecapodError;
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, BufReader, Write};
@@ -83,6 +86,8 @@ pub struct ContainerSignRequest {
     pub aud: Option<String>,
     #[serde(default)]
     pub access_token_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub request_integrity: Option<DpopRequestIntegrity>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -317,19 +322,29 @@ impl ContainerSignerPolicy {
             }
         };
 
-        let ath_value = req.access_token_sha256.clone().or_else(|| {
-            self.access_token_digest
-                .as_deref()
-                .and_then(|tok| dpop_access_token_hash(tok).ok())
-        });
-        match key.sign_dpop_proof_with_ath(
-            &req.method,
-            &req.url,
-            ath_value.as_deref(),
-            req.nonce.as_deref(),
-            req.aud.as_deref(),
-            Some(now_secs),
-        ) {
+        let session_ath = self
+            .access_token_digest
+            .as_deref()
+            .and_then(|token| dpop_access_token_hash(token).ok());
+        if req.request_integrity.is_some()
+            && let (Some(provided), Some(expected)) = (&req.access_token_sha256, &session_ath)
+            && provided != expected
+        {
+            return deny(
+                "CONTAINER_SIGNER_SESSION_DENIED",
+                "exact request proof does not match the bound device session",
+            );
+        }
+        let ath_value = req.access_token_sha256.clone().or(session_ath);
+        match key.sign_dpop_request(DpopSigningInput {
+            method: &req.method,
+            url: &req.url,
+            ath: ath_value.as_deref(),
+            nonce: req.nonce.as_deref(),
+            audience: req.aud.as_deref(),
+            now_secs: Some(now_secs),
+            request_integrity: req.request_integrity.as_ref(),
+        }) {
             Ok(proof) => ContainerSignResponse {
                 ok: true,
                 code: None,
