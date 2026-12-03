@@ -1115,6 +1115,11 @@
       "id": "issue-2116-partial-maintenance-material-12",
       "summary": "Refresh VALIDATION.md for scoped workspace maintenance",
       "input_digest": "sha256:b46ba0af855b5e0d67701cc253e3086ba9190f81d61862ba8102cbfa43cb01c0"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-13",
+      "summary": "Refresh .manifest.json for scoped workspace maintenance",
+      "input_digest": "sha256:8ce3ba764ebcd0345ac8b92da8bb73119f3e58d53038ef5f236bd0fb73226d21"
     }
   ],
   "intents": {
