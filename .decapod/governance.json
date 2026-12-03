@@ -1283,6 +1283,11 @@
       "id": "2102-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
       "input_digest": "sha256:f1e61118d0c9f3a66c6d9948e197b6d933f379d3023bc1599921cfaac0fbf68a"
+    },
+    {
+      "id": "2102-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:1ffbd1fef6176b958488a1ea996a888ce715a238f3c2dfd6a826a643cc4351e6"
     }
   ],
   "intents": {
@@ -1328,23 +1333,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The architecture describes how local release projection checks protect the independently reviewed source handoff.",
-          "reviewed_code_fingerprint": "643ea0918a292a65fcf77a8afe735210f3354d6e365a8cc56ab5f2bc58ba1ac9",
-          "spec_material_hash": "e2c95031224406671a5d6c16c6a5c08e39cb803dd7fbe3b560b25b71c074e801"
+          "reason": "Snapshot preparation checks committed release projections before contacting the provider.",
+          "reviewed_code_fingerprint": "7d6efeb98fe51f96329eff38f65547a3f655053d6b7f4b096433d3922308d684",
+          "spec_material_hash": "9813d1d7d048de0a497e87de917afa3af05d50bd7084166a623aa150e558bd58"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The interface documents the exact paths and remediation returned when ordinary source evidence would use stale release projections.",
-          "reviewed_code_fingerprint": "643ea0918a292a65fcf77a8afe735210f3354d6e365a8cc56ab5f2bc58ba1ac9",
-          "spec_material_hash": "75fe45da14155262a87ee0358cbda6ae86c8b20cf982ba045b440e69cc67e2e5"
+          "reason": "The typed RELEASE_PROJECTION_DRIFT blocker names stale tracked paths and their recovery command.",
+          "reviewed_code_fingerprint": "7d6efeb98fe51f96329eff38f65547a3f655053d6b7f4b096433d3922308d684",
+          "spec_material_hash": "970a29957183d1de4db0d906e522106a3daa9a579aee056fc609beeeb6eeee60"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The exact source and accepted executor remain bound to reviewed evidence. Local projection checks preserve the hosted gate and metadata-only exception.",
-          "reviewed_code_fingerprint": "643ea0918a292a65fcf77a8afe735210f3354d6e365a8cc56ab5f2bc58ba1ac9",
-          "spec_material_hash": "69ec04d0ef23fef7639ce7605c2a829b3d2f1f4acc2acf60661b51b23c1de25a"
+          "reason": "The accepted scope and exact provider proof verification continue to apply.",
+          "reviewed_code_fingerprint": "7d6efeb98fe51f96329eff38f65547a3f655053d6b7f4b096433d3922308d684",
+          "spec_material_hash": "7bf2d2fd2690fd100ca88d007598e33e6224e57a65b64fbc4d569ca1f319b4ce"
         }
       ],
       "state": "APPROVED",
@@ -1357,7 +1362,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796237976Z"
+      "updated_at": "1796264019Z"
     },
     "trajectory": {
       "active_boundaries": [
