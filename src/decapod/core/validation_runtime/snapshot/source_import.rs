@@ -345,9 +345,22 @@ pub(super) fn github_sources(
                 Ok(())
             })();
             if let Err(error) = imported {
-                // Transport/authentication failures stop this invocation. Do not
-                // retry another artifact or silently switch acquisition routes.
+                // A remaining transport or authentication failure stops this
+                // invocation. An explicit handoff re-verifies the same artifacts.
                 if transport_failed {
+                    if directory.is_none()
+                        && (github::retryable_zip_transport_error(&error)
+                            || error.kind() == io::ErrorKind::Other)
+                    {
+                        let handoff = evidence_directory.join("snapshot-handoff.json");
+                        return Err(io::Error::new(
+                            error.kind(),
+                            format!(
+                                "{error}. After collecting raw ZIPs from the authenticated provider, resume with decapod validate --snapshot-resume <handoff> --provider-artifacts <directory>. The handoff is {}.",
+                                handoff.display()
+                            ),
+                        ));
+                    }
                     return Err(error);
                 }
                 for obligation in &obligations {
