@@ -1375,6 +1375,11 @@
       "id": "resource-refusal-v01730-projection-12",
       "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:9d57f7f2bd67b07d9490a0afe3d4b6c058106fa73e92204d9290dfd7c60f617d"
+    },
+    {
+      "id": "2135-accepted-2153-merge",
+      "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
+      "input_digest": "sha256:b43a89106ab1cf7c598f000861bc151350e4dd8bbe73daebf2b5741dc80434ce"
     }
   ],
   "intents": {
