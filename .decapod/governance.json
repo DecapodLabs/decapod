@@ -1075,6 +1075,11 @@
       "id": "issue-2116-prune-custody-material-04",
       "summary": "Document the task fields used for prune custody",
       "input_digest": "sha256:31c6455bedce84e0a948e5dc2a861df142f65716bda0c88b776521a634bfd569"
+    },
+    {
+      "id": "issue-2116-prune-custody-material-05",
+      "summary": "Refresh Dockerfile.decapod for workspace prune custody",
+      "input_digest": "sha256:bc8637aed3e9fd7c854a9512bb8a753654c09d364b22a21030cdc9bdc49e3243"
     }
   ],
   "intents": {
