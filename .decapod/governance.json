@@ -1130,6 +1130,11 @@
       "id": "issue-2070-disk-floor-material-15",
       "summary": "Refresh .manifest.json for worktree disk floor",
       "input_digest": "sha256:e24e9ec10fbe5e723e62c9deaa062d8cdbefe3de6984105a7f81aabae8bb6aea"
+    },
+    {
+      "id": "2070-accepted-2150-merge",
+      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
+      "input_digest": "sha256:513a014f21935d4ba65ecf4c30e00036d3ff9177de72f3858f42e87b60dfb524"
     }
   ],
   "intents": {
