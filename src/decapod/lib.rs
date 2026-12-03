@@ -8978,7 +8978,7 @@ fn run_validate_command_local(
         validate_cli.verbose,
         true,
         validate_cli.projections,
-        scope.records_receipt(),
+        scope,
     )?;
     for _ in 0..2 {
         if report.fail_count == 0 {
@@ -8996,7 +8996,7 @@ fn run_validate_command_local(
             validate_cli.verbose,
             true,
             validate_cli.projections,
-            scope.records_receipt(),
+            scope,
         )?;
     }
 
@@ -9716,7 +9716,7 @@ pub(crate) fn enforce_workbranch_readiness_before_push(
             false,
             true,
             false,
-            false,
+            ValidationScope::PublicationReadiness,
         )?;
         if project.fail_count != 0 {
             return Err(publication_failure("PUBLICATION_NOT_READY: project prerequisite checks failed; continue working on the branch".into()));
@@ -9944,6 +9944,14 @@ fn is_transient_storage_error(err: &error::DecapodError) -> bool {
     err.storage_failure_kind().is_retryable()
 }
 
+struct ValidationWorkerOptions {
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    scope: ValidationScope,
+    timeout: std::time::Duration,
+}
+
 // Legacy project-prerequisite receipts are preparation evidence only. Full
 // publication readiness remains external to the frozen candidate so a receipt
 // cannot change the material that it claims to prove.
@@ -9954,7 +9962,7 @@ fn run_validation_bounded_with_receipt(
     verbose: bool,
     refresh_specs: bool,
     projections: bool,
-    record_receipt: bool,
+    scope: ValidationScope,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
     core::workspace::initialize_workbranch_governance(workspace_root, &current_agent_id(), None)?;
     let timeout_secs = validate_timeout_secs();
@@ -9963,10 +9971,13 @@ fn run_validation_bounded_with_receipt(
         store,
         governance_root,
         workspace_root,
-        verbose,
-        refresh_specs,
-        projections,
-        std::time::Duration::from_secs(timeout_secs),
+        ValidationWorkerOptions {
+            verbose,
+            refresh_specs,
+            projections,
+            scope,
+            timeout: std::time::Duration::from_secs(timeout_secs),
+        },
     )
     .map_err(normalize_validate_error);
     let result = result.map_err(|err| {
@@ -9980,7 +9991,7 @@ fn run_validation_bounded_with_receipt(
     match result {
         Ok(mut report) if report.fail_count == 0 => {
             report.temporary_artifacts_cleaned = validate::cleanup_validation_temp_paths()?;
-            if record_receipt {
+            if scope.records_receipt() {
                 record_validation_proof(workspace_root, &report)?;
                 write_validation_receipt(workspace_root, &report)?;
             }
@@ -10002,10 +10013,7 @@ fn run_validation_in_child_process(
     store: &Store,
     governance_root: &Path,
     workspace_root: &Path,
-    verbose: bool,
-    refresh_specs: bool,
-    projections: bool,
-    timeout: std::time::Duration,
+    options: ValidationWorkerOptions,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
     let executable = std::env::current_exe().map_err(error::DecapodError::IoError)?;
     let store_kind = match store.kind {
@@ -10023,6 +10031,7 @@ fn run_validation_in_child_process(
             "json",
         ])
         .env("DECAPOD_VALIDATE_WORKER", "1")
+        .env(validate::LOCAL_VALIDATION_SCOPE_ENV, options.scope.label())
         .env("DECAPOD_VALIDATE_SKIP_IMAGE_PRUNE", "1")
         .env("DECAPOD_VALIDATE_SKIP_CONTAINER_CLEANUP", "1")
         .env(
@@ -10039,13 +10048,13 @@ fn run_validation_in_child_process(
         )
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    if verbose {
+    if options.verbose {
         command.arg("--verbose");
     }
-    if refresh_specs {
+    if options.refresh_specs {
         command.arg("--refresh-specs");
     }
-    if projections {
+    if options.projections {
         command.arg("--projections");
     }
 
@@ -10059,7 +10068,7 @@ fn run_validation_in_child_process(
     );
     core::bounded_process::configure_child_nofile_limit(&mut command);
     let child = command.spawn().map_err(error::DecapodError::IoError)?;
-    match supervise_piped_child(child, timeout)? {
+    match supervise_piped_child(child, options.timeout)? {
         PipedChildOutput::Exited { stdout, stderr } => {
             let result = decode_validation_worker_output(&stdout, &stderr);
             let _ = fs::remove_file(&progress_path);
@@ -10083,7 +10092,7 @@ fn run_validation_in_child_process(
             let _ = fs::remove_file(&progress_path);
             Err(error::DecapodError::ValidationError(format!(
                 "VALIDATE_TIMEOUT_OR_LOCK: validate exceeded timeout ({}s). Terminated to preserve proof-gate liveness.{}",
-                timeout.as_secs(),
+                options.timeout.as_secs(),
                 progress_hint
             )))
         }
@@ -14571,7 +14580,7 @@ fn run_workspace_command(
                     false,
                     true,
                     false,
-                    false,
+                    ValidationScope::PublicationReadiness,
                 )?;
                 if report.fail_count > 0 {
                     for failure in &report.failures {
@@ -15911,7 +15920,7 @@ mod rpc_handlers {
             false,
             true,
             false,
-            false,
+            scope,
         );
 
         if scope == super::ValidationScope::CiLocal {
