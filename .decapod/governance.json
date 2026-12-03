@@ -1287,6 +1287,11 @@
       "id": "2123-accepted-2138-merge",
       "summary": "Integrate current v0.172.0 and reconcile the release host workflow admission spec projections",
       "input_digest": "sha256:81a65dd37ce1d3de89f1a8ddb9c1cbe2fdd136ca1b06e4748c1a4b653c25140d"
+    },
+    {
+      "id": "2123-accepted-2138-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.0",
+      "input_digest": "sha256:a1592a5625a53d38296e9b04e05e6ab041649f6cab23207fe0039af93167ce2c"
     }
   ],
   "intents": {
@@ -1333,22 +1338,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The readiness controller admits the reviewed Release workflow through the existing workflow digest catalog.",
-          "reviewed_code_fingerprint": "983b68d19d3e3e25d4bec004f4d69b204d2a2e360682fdcf1bdada8f9719a278",
-          "spec_material_hash": "4278fff021b1ac07e6be9d4a9c3e3f04a6d2538db02595c38e07058a2db64198"
+          "reviewed_code_fingerprint": "ffe67b399e68ba1d9e6528f318a3367fe101ce11bc414a99a0811f1d8b282cf6",
+          "spec_material_hash": "c2506d6101a0a40413b91d1f28361a2be17c5ad5fdc84064bb4e402777aedb3b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The candidate Release digest is admitted only at the configured Release workflow path.",
-          "reviewed_code_fingerprint": "983b68d19d3e3e25d4bec004f4d69b204d2a2e360682fdcf1bdada8f9719a278",
-          "spec_material_hash": "2e6899247d638146e94479bae5efb6aaeef2d29176316b888ac57c949cdc012a"
+          "reviewed_code_fingerprint": "ffe67b399e68ba1d9e6528f318a3367fe101ce11bc414a99a0811f1d8b282cf6",
+          "spec_material_hash": "65c85c235bb68e91455092dd2c05176d147d8b4e86e1dda9a1eff76a094b6bb1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The profile verifies exact workflow bytes and restricts the digest to its reviewed path.",
-          "reviewed_code_fingerprint": "983b68d19d3e3e25d4bec004f4d69b204d2a2e360682fdcf1bdada8f9719a278",
-          "spec_material_hash": "bf0927b4ab69f228bacb6ba28f87c40e31cd6b6c2fa99eb57762f7eab131d2eb"
+          "reviewed_code_fingerprint": "ffe67b399e68ba1d9e6528f318a3367fe101ce11bc414a99a0811f1d8b282cf6",
+          "spec_material_hash": "de8dfac92a9dc61ea0e045b6ee25b551df48d310ef871d3e86ebe05b3eaf3459"
         }
       ],
       "state": "APPROVED",
@@ -1359,7 +1364,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796234233Z"
+      "updated_at": "1796256666Z"
     },
     "trajectory": {
       "active_boundaries": [
