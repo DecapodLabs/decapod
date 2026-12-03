@@ -1225,6 +1225,11 @@
       "id": "exact-device-1721-projection-13",
       "summary": "Refresh the exact device signing projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:92bf0a54bb158530d729187e8286277a2d3a0d0ca2516fb2918919ee5d5f4b14"
+    },
+    {
+      "id": "exact-device-1721-spec-review",
+      "summary": "Record current Cloud signature specification reviews",
+      "input_digest": "sha256:7fd0076c07277fd2c034f8743a7cace3a2875c6a5890911c836465ae81571d03"
     }
   ],
   "intents": {
@@ -1268,23 +1273,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Records the signed target/body binding and the same managed device and scoped broker authority.",
-          "reviewed_code_fingerprint": "8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987",
-          "spec_material_hash": "e955f5b1cb1060164c1fbcea48ccb8f9e4c7e4f39dd1346c54d7a0f0b9bd1556"
+          "reason": "Records the same signed target/body contract alongside the accepted release.",
+          "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
+          "spec_material_hash": "35b8e867c3d328c50a442c9c7900ef86cafbc03b8657a820d71513283b149593"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the signed target/body binding and the same managed device and scoped broker authority.",
-          "reviewed_code_fingerprint": "8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987",
-          "spec_material_hash": "2bc630f15ee75010fc17a008772c67b4a811ce6af82dd95535768a3a2e8a3848"
+          "reason": "Records the same signed target/body contract alongside the accepted release.",
+          "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
+          "spec_material_hash": "215957948c4760f1a871d36635bca1445556d9cbaac01f426d1958d82868eb17"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Records the signed target/body binding and the same managed device and scoped broker authority.",
-          "reviewed_code_fingerprint": "8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987",
-          "spec_material_hash": "9d1f0881ce29d22ae8671ca16120a848986db1525f1341e9e93bcca4c716b26c"
+          "reason": "Records the same signed target/body contract alongside the accepted release.",
+          "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
+          "spec_material_hash": "04074638b0bee95de8a9f72e292c2e90a47d767aed118f40f2c95f45c677ab60"
         }
       ],
       "state": "APPROVED",
@@ -1295,7 +1300,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796256614Z"
+      "updated_at": "1796262363Z"
     },
     "trajectory": {
       "active_boundaries": [
