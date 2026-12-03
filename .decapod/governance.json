@@ -1466,6 +1466,11 @@
       "id": "2093-accepted-2143-merge",
       "summary": "Integrate the signed metadata-only v0.172.2 release",
       "input_digest": "sha256:d14a952411845e0c08d7c45786bfb9c4e1aa9b565c5acabaaf9a49bff62e856e"
+    },
+    {
+      "id": "2093-accepted-2143-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.2",
+      "input_digest": "sha256:c480684f0a2116ae5b33aea6a003ef01b31dcb1e5a55dd88daa884e106dde6f2"
     }
   ],
   "intents": {
@@ -1512,21 +1517,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The Cloud transport stays optional in the Rust feature graph.",
-          "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
+          "reviewed_code_fingerprint": "ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615",
           "spec_material_hash": "22e5d0c97d1f125c1e38630b12f8774a2affa55e877e43eadb76c472db6dce26"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The egress inventory works across the optional Cloud feature boundary.",
-          "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
+          "reviewed_code_fingerprint": "ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615",
           "spec_material_hash": "d1b3704d0f66536157549677d3f9d7a1f7d145b6bad011e8cdd31f960b7c13ef"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Default-feature transport retains the reviewed vendor connector origin.",
-          "reviewed_code_fingerprint": "462d0cc5a98dfcdb0a241ad7b6c9cddc1ad6cad124e32d97e33270da82abeee4",
+          "reviewed_code_fingerprint": "ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615",
           "spec_material_hash": "7bda79002932329eae12dc1133aeefb1c60b16a4fa1d4a685c678265a9025963"
         }
       ],
@@ -1538,7 +1543,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796269652Z"
+      "updated_at": "1796278584Z"
     },
     "trajectory": {
       "active_boundaries": [
