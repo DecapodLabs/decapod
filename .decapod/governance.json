@@ -1172,6 +1172,15 @@
         "Cargo.toml",
         "MODULE.bazel.lock"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-08",
+      "summary": "Merge PR #2102 (origin/master 20be40592), refresh specs and spec reviews for full validate",
+      "input_digest": "sha256:2d95d11f98bf9ecd3aa319dddc168064c515a919ec821ca2c5ad697bf0624b8b",
+      "proof_refs": [
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
+      ]
     }
   ],
   "intents": {
@@ -1215,23 +1224,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture for #2145 security lifecycle integration, [security] policy anti-downgrade, cross-agent task taint, and dactyl-db 0.23.0 receipt mirror after merging v0.172.3.",
-          "reviewed_code_fingerprint": "9da634b6b011fb7da0eb46ed3488b8660c1c174262c5b693ad232ced6c5ebe53",
-          "spec_material_hash": "8ba57e8e5f291da8a2afb45693ed0156f9503cd89dcf7bc9774a1af07c7584bd"
+          "reason": "Verified #2145 architecture specs after merging PR #2102.",
+          "reviewed_code_fingerprint": "575e83093bce41c85f3b81447043880ec71f00d17434962960c629e28ffce2cd",
+          "spec_material_hash": "49dfcad54b265543b90e2b125a2f9b24c8dc1d1cff3dec3c5db41b4a29d56379"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated CLI/RPC interfaces for action status/audit/write/exec, init --security-profile, [security] config schema, and security orientation/context surfaces.",
-          "reviewed_code_fingerprint": "9da634b6b011fb7da0eb46ed3488b8660c1c174262c5b693ad232ced6c5ebe53",
-          "spec_material_hash": "89293c3e298c718e3921b23cbd269d7d1f5f47c5d27b0a41d62697d3489f2c0a"
+          "reason": "Verified #2145 interface specs after merging PR #2102.",
+          "reviewed_code_fingerprint": "575e83093bce41c85f3b81447043880ec71f00d17434962960c629e28ffce2cd",
+          "spec_material_hash": "81633904b7f4a896d2e9bc9e8d65f8359db8ccf1dbca6d407c52f8d1380c4966"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated security boundary model for enforcement profiles, accepted-base anti-downgrade, causal witness readiness gate, and dactyl-db 0.23.0 receipt chaining.",
-          "reviewed_code_fingerprint": "9da634b6b011fb7da0eb46ed3488b8660c1c174262c5b693ad232ced6c5ebe53",
-          "spec_material_hash": "3a85cda9505c8a28df13fb858c240fc215398935a29a46e92b1371dca5c23a41"
+          "reason": "Verified #2145 security specs after merging PR #2102.",
+          "reviewed_code_fingerprint": "575e83093bce41c85f3b81447043880ec71f00d17434962960c629e28ffce2cd",
+          "spec_material_hash": "9be58b601485b75a7559e57577522e5c4bd8c838a38d273bee2e09153dfbc924"
         }
       ],
       "state": "APPROVED",
@@ -1242,7 +1251,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796289064Z"
+      "updated_at": "1796289793Z"
     },
     "trajectory": {
       "active_boundaries": [
