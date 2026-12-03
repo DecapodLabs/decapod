@@ -1110,6 +1110,11 @@
       "id": "2110-journal-restat-11",
       "summary": "Refresh the managed spec manifest",
       "input_digest": "sha256:ca5e66274d4dd38e6a49d6fc65291504ff11bf931b1d474a5304a9d4d1adb79c"
+    },
+    {
+      "id": "2110-journal-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:1277bbbd5e673a47bb33bdfca9b513db88b6f859bcfb16796aca5c3c852a3406"
     }
   ],
   "intents": {
