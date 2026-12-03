@@ -35,6 +35,7 @@ const MATRIX_DOC: &str = include_str!("../docs/security-assurance-matrix.md");
 const README_DOC: &str = include_str!("../README.md");
 const SECURITY_DOC: &str = include_str!("../SECURITY.md");
 const TRUST_INVENTORY_DOC: &str = include_str!("../docs/trust-and-egress-inventory.md");
+const PUB_ADMISSION_DOC: &str = include_str!("../docs/publication-admission-acceptance.md");
 const TS_README_DOC: &str = include_str!("../bindings/typescript/README.md");
 
 #[derive(Default)]
@@ -114,10 +115,20 @@ fn security_assurance_matrix_covers_published_claims_without_unqualified_absolut
         ("README.md", README_DOC),
         ("SECURITY.md", SECURITY_DOC),
         ("docs/security-assurance-matrix.md", MATRIX_DOC),
+        (
+            "docs/publication-admission-acceptance.md",
+            PUB_ADMISSION_DOC,
+        ),
         ("bindings/typescript/README.md", TS_README_DOC),
     ] {
         let lower = content.to_ascii_lowercase();
-        for forbidden in ["unspoofable", "100% guaranteed", "guaranteed secure"] {
+        for forbidden in [
+            "unspoofable",
+            "100% guaranteed",
+            "guaranteed secure",
+            "absolute enforcement",
+            "no supervision",
+        ] {
             assert!(
                 !lower.contains(forbidden),
                 "{name} contains unqualified security claim '{forbidden}'"
@@ -129,6 +140,30 @@ fn security_assurance_matrix_covers_published_claims_without_unqualified_absolut
             && !README_DOC.to_ascii_lowercase().contains("zero telemetry"),
         "docs must not make unqualified zero-telemetry claims"
     );
+    for required_2031_1964_anchor in [
+        "action_admission.rs",
+        "GHSA-w5fx-fh39-j5rw",
+        "action.matrix",
+        "ProvenanceSource",
+        "observed_oci_isolation",
+        "observed_host_mediated",
+        "simulated_fixture_profile",
+        "decapod.db::request_dedupe",
+        "#2032",
+        "#2130",
+        "evaluate_four_question_audit",
+        "semantic_alignment = not_proven",
+        "RULE-ADMISSION-CWD-012",
+        "RULE-ADMISSION-TOCTOU-013",
+        "RULE-ADMISSION-ENFORCEMENT-014",
+        "RULE-FOUR-QUESTION-EPOCH-015",
+        "RULE-ADMISSION-PROVENANCE-016",
+    ] {
+        assert!(
+            MATRIX_DOC.contains(required_2031_1964_anchor),
+            "docs/security-assurance-matrix.md missing #2031/#1964 anchor '{required_2031_1964_anchor}'"
+        );
+    }
 }
 
 #[test]
@@ -693,6 +728,73 @@ fn mutation_checks_detect_weakened_uncovered_security_boundaries() {
                 "core::http_transport::tests::slow_and_unauthorized_peers_fail_closed_within_timeout",
             ],
         },
+        AssuranceFaultSpec {
+            rule_id: "RULE-ADMISSION-CWD-012",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: "    if !canonical_cwd.starts_with(&canonical_root) {",
+            fault_replacement: "    if false && !canonical_cwd.starts_with(&canonical_root) {",
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::invariant1_cwd_and_path_confinement_blocks_ghsa_w5fx_escape_and_allows_in_workspace",
+            ],
+        },
+        AssuranceFaultSpec {
+            rule_id: "RULE-ADMISSION-TOCTOU-013",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: r#"    if admitted_digest != &executed_digest
+        || obs.host_observation.status == ObservedEffectStatus::MutatedAfterAdmission
+    {"#,
+            fault_replacement: r#"    if false
+        && (admitted_digest != &executed_digest
+            || obs.host_observation.status == ObservedEffectStatus::MutatedAfterAdmission)
+    {"#,
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::invariant2_reconciliation_rejects_toctou_arg_mutation_and_custody_rotation",
+            ],
+        },
+        AssuranceFaultSpec {
+            rule_id: "RULE-ADMISSION-ENFORCEMENT-014",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: "    if exec_mode != EnforcementMode::Enforced {",
+            fault_replacement: "    if false && exec_mode != EnforcementMode::Enforced {",
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::invariant3_cooperative_or_bypassed_execution_cannot_promote_to_governed_ready",
+            ],
+        },
+        AssuranceFaultSpec {
+            rule_id: "RULE-FOUR-QUESTION-EPOCH-015",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: r#"    let epochs_coherent = input.intent_epoch == input.custody_epoch
+        && input.custody_epoch == input.trajectory_epoch
+        && input.trajectory_epoch == input.proof_epoch;"#,
+            fault_replacement: "    let epochs_coherent = true;",
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::four_question_audit_rejects_cross_epoch_and_self_observation",
+            ],
+        },
+        AssuranceFaultSpec {
+            rule_id: "RULE-ADMISSION-PROVENANCE-016",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: "    if receipt.governed_ready {",
+            fault_replacement: "    if false && receipt.governed_ready {",
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::provenance_qualification_rejects_caller_forged_policy_and_unverified_oci",
+            ],
+        },
     ];
 
     // 1. Baseline positive + negative controls must pass in the unfaulted isolated copy.
@@ -925,4 +1027,86 @@ fn confinement_assurance_rejects_toctou_swap_symlink_mutation_rlimit_degradation
         !MATRIX_DOC.contains('\u{2014}'),
         "docs/security-assurance-matrix.md must contain zero em-dashes"
     );
+}
+
+#[test]
+fn four_question_composite_audit_rejects_cross_dimensional_and_cross_epoch_mismatches() {
+    use decapod::core::action_admission::{
+        EnforcementMode, FourQuestionAuditInput, SemanticAlignmentStatus,
+        evaluate_four_question_audit,
+    };
+
+    let coherent = FourQuestionAuditInput {
+        intent_revision: "intent-rev-10".to_string(),
+        intent_epoch: 10,
+        intent_independently_authorized: true,
+        custody_principal_id: "agent-antigravity".to_string(),
+        custody_epoch: 10,
+        custody_generation: 4,
+        custody_enforcement_mode: EnforcementMode::Enforced,
+        custody_host_isolated: true,
+        trajectory_epoch: 10,
+        trajectory_observer_id: "host-sidecar-observer".to_string(),
+        trajectory_observer_independent: true,
+        trajectory_subject_sha: "a".repeat(40),
+        trajectory_effect_observed: true,
+        proof_epoch: 10,
+        proof_candidate_sha: "a".repeat(40),
+        proof_criteria_revision: "intent-rev-10".to_string(),
+        proof_verifier_independent: true,
+        proof_passed: true,
+        proof_endpoint_admissible: true,
+    };
+
+    // Positive control: all four dimensions hold and bind to the exact same epoch/candidate.
+    let ok = evaluate_four_question_audit(&coherent);
+    assert!(ok.aggregate_admissible);
+    assert!(ok.epochs_coherent);
+    assert_eq!(
+        ok.semantic_alignment,
+        SemanticAlignmentStatus::BoundedCriteriaMatched
+    );
+    assert!(ok.mismatches.is_empty());
+
+    // Negative 1: all four plausible claims refer to four different epochs -> no aggregate green badge!
+    let mut split_epochs = coherent.clone();
+    split_epochs.intent_epoch = 7;
+    split_epochs.custody_epoch = 8;
+    split_epochs.trajectory_epoch = 9;
+    split_epochs.proof_epoch = 10;
+    let split_verdict = evaluate_four_question_audit(&split_epochs);
+    assert!(!split_verdict.aggregate_admissible);
+    assert!(!split_verdict.epochs_coherent);
+    assert_eq!(
+        split_verdict.semantic_alignment,
+        SemanticAlignmentStatus::NotProven
+    );
+    assert!(
+        split_verdict
+            .mismatches
+            .iter()
+            .any(|m| m.starts_with("epoch_mismatch:"))
+    );
+
+    // Negative 2: authenticated actor without host isolation (cooperative-only) fails custody.
+    let mut unisolated = coherent.clone();
+    unisolated.custody_enforcement_mode = EnforcementMode::Cooperative;
+    unisolated.custody_host_isolated = false;
+    let uniso_verdict = evaluate_four_question_audit(&unisolated);
+    assert!(!uniso_verdict.custody_ok);
+    assert!(!uniso_verdict.aggregate_admissible);
+
+    // Negative 3: trajectory observed by the same untrusted acting principal fails trajectory.
+    let mut self_observed = coherent.clone();
+    self_observed.trajectory_observer_id = coherent.custody_principal_id.clone();
+    let self_verdict = evaluate_four_question_audit(&self_observed);
+    assert!(!self_verdict.trajectory_ok);
+    assert!(!self_verdict.aggregate_admissible);
+
+    // Negative 4: proof candidate SHA diverges from trajectory subject SHA.
+    let mut wrong_proof = coherent;
+    wrong_proof.proof_candidate_sha = "f".repeat(40);
+    let wrong_verdict = evaluate_four_question_audit(&wrong_proof);
+    assert!(!wrong_verdict.proof_ok);
+    assert!(!wrong_verdict.aggregate_admissible);
 }

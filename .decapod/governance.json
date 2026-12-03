@@ -1125,6 +1125,11 @@
       "id": "2110-local-contention-14",
       "summary": "Refresh the managed spec manifest",
       "input_digest": "sha256:177c8526404582e1b498e28ad195901b02cb82eb58924bdeeeb4c64792e8ee92"
+    },
+    {
+      "id": "2110-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:1f8c1b1211e61f5d9b4985302e6abfdde894addac09b43e7cb9f3cf6d8b3f650"
     }
   ],
   "intents": {
