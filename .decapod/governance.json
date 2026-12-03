@@ -1130,6 +1130,11 @@
       "id": "2114-accepted-2157-activation-merge",
       "summary": "Integrate signed master with the independently admitted release workflow",
       "input_digest": "sha256:5ce66b581da905e9c04df295da26abfdfd256ff54fedc324de8086dea1091ebd"
+    },
+    {
+      "id": "2114-accepted-2157-source-inventory",
+      "summary": "Record the exact independently admitted release workflow inventory",
+      "input_digest": "sha256:2cc847761a82eb6db761c57906a40d5ae117da39f8d0213eb18d719be13f4095"
     }
   ],
   "intents": {
