@@ -101,6 +101,40 @@ impl fmt::Debug for DeviceKeyMaterial {
     }
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct DpopRequestIntegrity {
+    pub version: u8,
+    pub target_sha256: String,
+    pub body_sha256: String,
+}
+
+impl From<&dactyl_db::RequestProofIntegrity> for DpopRequestIntegrity {
+    fn from(input: &dactyl_db::RequestProofIntegrity) -> Self {
+        Self {
+            version: input.version(),
+            target_sha256: input.target_sha256().to_owned(),
+            body_sha256: input.body_sha256().to_owned(),
+        }
+    }
+}
+
+fn is_base64url_sha256(digest: &str) -> bool {
+    digest.len() == 43
+        && base64url_decode(digest)
+            .is_ok_and(|bytes| bytes.len() == 32 && base64url_encode(&bytes) == digest)
+}
+
+pub(crate) struct DpopSigningInput<'a> {
+    pub method: &'a str,
+    pub url: &'a str,
+    pub ath: Option<&'a str>,
+    pub nonce: Option<&'a str>,
+    pub audience: Option<&'a str>,
+    pub now_secs: Option<i64>,
+    pub request_integrity: Option<&'a DpopRequestIntegrity>,
+}
+
 impl DeviceKeyMaterial {
     pub fn generate(backend: DeviceKeyStorageBackend) -> Result<Self, DecapodError> {
         let rng = SystemRandom::new();
@@ -160,6 +194,40 @@ impl DeviceKeyMaterial {
         audience: Option<&str>,
         now_secs: Option<i64>,
     ) -> Result<String, DecapodError> {
+        self.sign_dpop_request(DpopSigningInput {
+            method,
+            url,
+            ath,
+            nonce,
+            audience,
+            now_secs,
+            request_integrity: None,
+        })
+    }
+
+    pub(crate) fn sign_dpop_request(
+        &self,
+        input: DpopSigningInput<'_>,
+    ) -> Result<String, DecapodError> {
+        let DpopSigningInput {
+            method,
+            url,
+            ath,
+            nonce,
+            audience,
+            now_secs,
+            request_integrity,
+        } = input;
+        if let Some(binding) = request_integrity
+            && (binding.version != 1
+                || !is_base64url_sha256(&binding.target_sha256)
+                || !is_base64url_sha256(&binding.body_sha256)
+                || !ath.is_some_and(is_base64url_sha256))
+        {
+            return Err(DecapodError::ValidationError(
+                "invalid exact device request binding".into(),
+            ));
+        }
         let pair = Ed25519KeyPair::from_pkcs8(&self.pkcs8_bytes).map_err(|_| {
             DecapodError::ValidationError("device signing key is unavailable or corrupt".into())
         })?;
@@ -205,6 +273,9 @@ impl DeviceKeyMaterial {
                     serde_json::Value::String(trimmed.to_string()),
                 );
             }
+        }
+        if let Some(binding) = request_integrity {
+            claims.insert("decapod_req".to_owned(), serde_json::json!(binding));
         }
 
         let header_bytes = serde_json::to_vec(&header).map_err(|e| {
@@ -1534,14 +1605,16 @@ impl DeviceDpopSigner {
             .ok()
             .and_then(|guard| guard.clone());
         let nonce = input.nonce().or(cached_nonce.as_deref());
-        self.key.sign_dpop_proof_with_ath(
-            input.method(),
-            input.canonical_url(),
-            input.access_token_sha256(),
+        let request_integrity = input.request_integrity().map(DpopRequestIntegrity::from);
+        self.key.sign_dpop_request(DpopSigningInput {
+            method: input.method(),
+            url: input.canonical_url(),
+            ath: input.access_token_sha256(),
             nonce,
-            self.audience.as_deref(),
-            None,
-        )
+            audience: self.audience.as_deref(),
+            now_secs: None,
+            request_integrity: request_integrity.as_ref(),
+        })
     }
 }
 
@@ -1612,6 +1685,7 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
             nonce,
             aud: None,
             access_token_sha256: input.access_token_sha256().map(str::to_string),
+            request_integrity: input.request_integrity().map(DpopRequestIntegrity::from),
         };
         let resp =
             crate::core::container_signer::request_signature_via_socket(&self.socket_path, &req)
@@ -1639,6 +1713,15 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
                 code: Some("invalid_dpop_proof".to_string()),
                 message: "host container signer returned no DPoP proof".to_string(),
             })?;
+        if let Some(expected) = req.request_integrity.as_ref()
+            && !proof_has_request_integrity(&proof, expected)
+        {
+            return Err(dactyl_db::DactylError::Adapter {
+                kind: dactyl_db::AdapterErrorKind::Capability,
+                code: Some("unsupported_request_proof".to_owned()),
+                message: "host device signer did not return the exact request binding".to_owned(),
+            });
+        }
         dactyl_db::RequestProof::dpop(proof)
     }
 
@@ -1651,6 +1734,21 @@ impl dactyl_db::RequestProofSigner for ContainerBrokerDpopSigner {
             *guard = Some(trimmed.to_string());
         }
     }
+}
+
+fn proof_has_request_integrity(proof: &str, expected: &DpopRequestIntegrity) -> bool {
+    #[derive(Deserialize)]
+    struct Claims {
+        decapod_req: DpopRequestIntegrity,
+    }
+
+    proof
+        .split('.')
+        .nth(1)
+        .filter(|payload| payload.len() <= 8192)
+        .and_then(|payload| base64url_decode(payload).ok())
+        .and_then(|payload| serde_json::from_slice::<Claims>(&payload).ok())
+        .is_some_and(|claims| claims.decapod_req == *expected)
 }
 
 pub fn is_dpop_access_token(token: &str) -> bool {

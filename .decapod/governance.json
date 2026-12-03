@@ -1065,6 +1065,11 @@
       "id": "decapod-exact-device-author-1",
       "summary": "Record the checksum-verified Dactyl 0.22.1 package",
       "input_digest": "sha256:baf45c38308e472dcdf4f0afea2ab03c1159c9d23d1e6812927d6138d55c9fe9"
+    },
+    {
+      "id": "decapod-exact-device-author-2",
+      "summary": "Sign the exact target and body under the device proof",
+      "input_digest": "sha256:47f07c013bb1839bda00f0b7ec1939706517fe0e2c60211f3ba63a453fd353a1"
     }
   ],
   "intents": {
