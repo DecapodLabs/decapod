@@ -1220,6 +1220,11 @@
       "id": "resource-refusal-v01723-merge",
       "summary": "Reconcile the exact resource refusal candidate with signed accepted Decapod 0.172.3",
       "input_digest": "sha256:2bacc08a9cf3ab0ad72c9eca54bbdf47c37c90b6bd92f8f08bee4347ba50b4fd"
+    },
+    {
+      "id": "resource-refusal-v01723-dockerfile",
+      "summary": "Record the exact signed release container projection",
+      "input_digest": "sha256:b0d6edd71d2145ceb0a6dd9d1242167b29ee9882315101da5bab152ea16f8da9"
     }
   ],
   "intents": {
