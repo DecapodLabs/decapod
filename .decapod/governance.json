@@ -1361,6 +1361,11 @@
       "id": "2101-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:e5f353ad110a42e6d05ad233edb17797019fbc18ac000175bda98c148f334961"
+    },
+    {
+      "id": "2101-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:12dc8402926f92e02e9a0f7dd76c42c4e8e52f4306a405d838be6d0e23e63216"
     }
   ],
   "intents": {
@@ -1405,23 +1410,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The proof graph preserves separate Cloud consumer and Rust library responsibilities and binds the Core aggregate to the library receipt.",
-          "reviewed_code_fingerprint": "8891afd0bc5a80244358ea7a86272aef513f24290f07b2b3502862481f5cbb77",
-          "spec_material_hash": "b8c7cf91593cfca5b635e0d32323e9cfe02028519aad636593d0297c5e727467"
+          "reason": "Source CI admits independent consumer and Rust library evidence.",
+          "reviewed_code_fingerprint": "f3cae9d777a1b2970d198383b7118e4eeff5f6724a96890b234bcbe9f327cbdf",
+          "spec_material_hash": "4599e37b1a3ed7178666f02ef65b6cd5670e255a775a06dd6eef9fca3ab6e870"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The candidate preserves the workflow receipt identities and exact evidence bindings while admitting the reviewed split graph.",
-          "reviewed_code_fingerprint": "8891afd0bc5a80244358ea7a86272aef513f24290f07b2b3502862481f5cbb77",
-          "spec_material_hash": "9e1bc470c31c72882cb2db1b690d8a3c5abd4fab0f02062be3ba8b9a6275f74d"
+          "reason": "The exact receipt contract binds Core to its library result.",
+          "reviewed_code_fingerprint": "f3cae9d777a1b2970d198383b7118e4eeff5f6724a96890b234bcbe9f327cbdf",
+          "spec_material_hash": "f5487be11960648dd4060a773357ff48b4376b0521e0517fdcf21841796b6ac2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The source inventory includes the exact executor change. The currently deployed workflow bytes and independent evidence boundary are preserved.",
-          "reviewed_code_fingerprint": "8891afd0bc5a80244358ea7a86272aef513f24290f07b2b3502862481f5cbb77",
-          "spec_material_hash": "bae6bd50bc4b2ed263068dbd220e872b73de59e1710015d139232469b02c60bc"
+          "reason": "The reviewed graph retains source-bound requirements and all applicable test coverage.",
+          "reviewed_code_fingerprint": "f3cae9d777a1b2970d198383b7118e4eeff5f6724a96890b234bcbe9f327cbdf",
+          "spec_material_hash": "679f3c146e9d621d3171bd8ae2e1be1ff472e41de48c9417b3d49b46ea3b38a9"
         }
       ],
       "state": "APPROVED",
@@ -1432,7 +1437,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796228811Z"
+      "updated_at": "1796270740Z"
     },
     "trajectory": {
       "active_boundaries": [
