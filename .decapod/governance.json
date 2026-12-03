@@ -1375,6 +1375,11 @@
       "id": "2086-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:d34d7d401ffff008be2a661d560c2d813072f8eb1ef70ad6724dc40c9b9fdc07"
+    },
+    {
+      "id": "2086-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:ee7ca5e951acb12ad4908f39c19b2b66f9a61776f3d4eb373ffbc5b29691abc8"
     }
   ],
   "intents": {
@@ -1422,23 +1427,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Authenticated RPC clients use the same exclusive task custody transition as CLI clients.",
-          "reviewed_code_fingerprint": "c7e6924d96a1014d2f08a5e7a433008efcf5c91225a606fb55c99d5a305ff396",
-          "spec_material_hash": "226576e41f156ebe8b0f59a29d13424fe1d846cce6b0a890b7702c9561d0b642"
+          "reason": "The authenticated RPC enters the existing exclusive custody transition.",
+          "reviewed_code_fingerprint": "f3b0f17c787074a1f838cdc29a61451a2596dea0515d6d0bc0272c86bbfa5f88",
+          "spec_material_hash": "26bdccdd4e2e031305a33a8b51bc176f89023d8047d8cff481629c346e0c421c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The task claim RPC reports a scoped conflict and supports claiming complementary work.",
-          "reviewed_code_fingerprint": "c7e6924d96a1014d2f08a5e7a433008efcf5c91225a606fb55c99d5a305ff396",
-          "spec_material_hash": "f0fa921e918b305d2b89add094eac45e50fe51eeb5b8491e8e491bb000d8bcc9"
+          "reason": "The todo.claim route exposes the typed conflict and complementary work guidance.",
+          "reviewed_code_fingerprint": "f3b0f17c787074a1f838cdc29a61451a2596dea0515d6d0bc0272c86bbfa5f88",
+          "spec_material_hash": "6fa51256cd4849cebca17cc5d683ee51319a5ecd344afee846fa68bba9c3a9ed"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The shared transition preserves the incumbent task and requires authenticated actor custody.",
-          "reviewed_code_fingerprint": "c7e6924d96a1014d2f08a5e7a433008efcf5c91225a606fb55c99d5a305ff396",
-          "spec_material_hash": "56a2ac53121d93d4e3f690f26c1c255077596a801b1f7452476103a8be0b3e5a"
+          "reason": "The route uses the current exclusive lease and existing protected checkout and actor checks.",
+          "reviewed_code_fingerprint": "f3b0f17c787074a1f838cdc29a61451a2596dea0515d6d0bc0272c86bbfa5f88",
+          "spec_material_hash": "0dacf488be155e92390edb9bcbfdd6c2d646c173846afa590990aefd979afbde"
         }
       ],
       "state": "APPROVED",
@@ -1449,7 +1454,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796275398Z"
+      "updated_at": "1796339646Z"
     },
     "trajectory": {
       "active_boundaries": [
