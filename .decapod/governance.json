@@ -1095,6 +1095,11 @@
       "id": "issue-2119-publication-grant-material-08",
       "summary": "Refresh README.md for publication grant readiness",
       "input_digest": "sha256:4094e0e755611f40de360f0c3520b46437b6d9d41987a00664b4750263ac438d"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-09",
+      "summary": "Refresh SECURITY.md for publication grant readiness",
+      "input_digest": "sha256:5fdadd188481d81c7dbb6d6b66f62086506d998ba5aa5cf314d49b7fcea9fad8"
     }
   ],
   "intents": {
