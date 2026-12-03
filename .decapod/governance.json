@@ -1070,6 +1070,11 @@
       "id": "issue-2119-publication-grant-material-03",
       "summary": "Document publication grant blockers in full readiness",
       "input_digest": "sha256:c4fb6007271a4cb635e5f0d41f3d8afa5a8ae571e70dab8f927563d1a36f2d0f"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-04",
+      "summary": "Refresh Dockerfile.decapod for publication grant readiness",
+      "input_digest": "sha256:3f48ab9a2697d3aa812fadc0ff64400b0f57cf76d6464191b5fb348a32e07d0f"
     }
   ],
   "intents": {
