@@ -1170,6 +1170,11 @@
       "id": "managed-cli-current-projection-10",
       "summary": "Refresh managed sign-in proof for .decapod/managed/specs/README.md",
       "input_digest": "sha256:f84ee1fb8a8d03a8606f42cd872ff43046dbc38dc2e183b508ac28ed12deecdb"
+    },
+    {
+      "id": "managed-cli-current-projection-11",
+      "summary": "Refresh managed sign-in proof for .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:479e7a675faaf023ae10700808ec279b2e69253adf1ba996ac9957dbc57e9c93"
     }
   ],
   "intents": {
