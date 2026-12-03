@@ -1400,6 +1400,11 @@
       "id": "nested-custody-v1719-reviews",
       "summary": "Bind current custody and fixture verification to accepted source",
       "input_digest": "sha256:56f96c4a9c115f0318c6c5998b6b0dc4323b16069e4f3373157641ed96fd525c"
+    },
+    {
+      "id": "2134-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:40f97f4a529c4c459cef4821b8f6ca9960f95037501f464e3d18f8ce75a24c69"
     }
   ],
   "intents": {
