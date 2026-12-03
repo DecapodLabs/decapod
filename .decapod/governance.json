@@ -1075,6 +1075,11 @@
       "id": "issue-2116-partial-maintenance-material-04",
       "summary": "Document deferred workspace pruning in project checks",
       "input_digest": "sha256:65f3aec7874e44b82c29460305c7b364695bf17c4c8d3a2027d5743295c8474b"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-05",
+      "summary": "Refresh Dockerfile.decapod for scoped workspace maintenance",
+      "input_digest": "sha256:5f3f147c1b133ad3aae615a39aaff830dd5c77f5b584703aabc2a3d44cb2984d"
     }
   ],
   "intents": {
