@@ -1225,6 +1225,11 @@
       "id": "v01722-managed-projection-10",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/README.md",
       "input_digest": "sha256:ea133f75540a5f71cfe02f2c2c5c0580fb8026a47f58fdb3a340260573c7e89c"
+    },
+    {
+      "id": "v01722-managed-projection-11",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:6729ca38283e81fce9c7157ae3704e37c58b7b4607eb3a299c03d98b383b35b9"
     }
   ],
   "intents": {
