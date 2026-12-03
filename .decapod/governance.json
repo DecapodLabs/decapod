@@ -1225,6 +1225,11 @@
       "id": "resource-refusal-v01723-dockerfile",
       "summary": "Record the exact signed release container projection",
       "input_digest": "sha256:b0d6edd71d2145ceb0a6dd9d1242167b29ee9882315101da5bab152ea16f8da9"
+    },
+    {
+      "id": "resource-refusal-v01723-projection-4",
+      "summary": "Refresh the exact resource refusal projection in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:7d74df33f3ed5854ca68090937f4ea0483955d7d8206056e8e87dcec07efe250"
     }
   ],
   "intents": {
@@ -1268,23 +1273,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Cloud task claim adapter preserves the authoritative resource refusal from preflight.",
-          "reviewed_code_fingerprint": "205fbb9abfc72a9c49d78d08a61408d0fe8699c36497ce9048d35bf4f04e1b95",
-          "spec_material_hash": "cf9c3555e82f83769b80b0a5b06369b6389ac1655020d4650f3579520650b957"
+          "reason": "Preserves the scoped Cloud refusal contract and independently checked contention alongside the accepted release.",
+          "reviewed_code_fingerprint": "b6665cfdb09a71249da0635afd0c748bc1f9853b3d4ace6a0d8f016a157d1a1c",
+          "spec_material_hash": "7cf91b38dc60cb057be5b92b8f6776d0ea2da4e6c3e99af39cf7187dcfbc52cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The CLI returns the existing typed occupied-resource refusal and retains generic storage errors for other failures.",
-          "reviewed_code_fingerprint": "205fbb9abfc72a9c49d78d08a61408d0fe8699c36497ce9048d35bf4f04e1b95",
-          "spec_material_hash": "22dcc97f13069392eb7daca068ee10cc691c73f12a13d2b2a224f28839b8af00"
+          "reason": "Preserves the scoped Cloud refusal contract and independently checked contention alongside the accepted release.",
+          "reviewed_code_fingerprint": "b6665cfdb09a71249da0635afd0c748bc1f9853b3d4ace6a0d8f016a157d1a1c",
+          "spec_material_hash": "dd7ceb0904a04608737c33356c7cb5c706a5661464f91523a49962f4f6e50a3b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The authoritative backend keeps the existing atomic custody and tenant boundaries.",
-          "reviewed_code_fingerprint": "205fbb9abfc72a9c49d78d08a61408d0fe8699c36497ce9048d35bf4f04e1b95",
-          "spec_material_hash": "6d0d5c06205f1d71339ca01043a218b2b8786de234d905965fa63f51ba249b24"
+          "reason": "Preserves the scoped Cloud refusal contract and independently checked contention alongside the accepted release.",
+          "reviewed_code_fingerprint": "b6665cfdb09a71249da0635afd0c748bc1f9853b3d4ace6a0d8f016a157d1a1c",
+          "spec_material_hash": "376c353fce3758ec8032fa85ccf0b25712774c449dba23f734aa7d45435d96af"
         }
       ],
       "state": "APPROVED",
@@ -1295,7 +1300,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796274820Z"
+      "updated_at": "1796287384Z"
     },
     "trajectory": {
       "active_boundaries": [
