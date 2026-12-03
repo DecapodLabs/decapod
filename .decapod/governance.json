@@ -1135,6 +1135,11 @@
       "id": "2110-journal-accepted-2095-projection-04",
       "summary": "Refresh OPERATIONS.md for v0.172.1",
       "input_digest": "sha256:09dacd63b841ca7f680a8a79c3e82405be15a312569e33b46a8b63d6af34cd45"
+    },
+    {
+      "id": "2110-journal-accepted-2095-projection-05",
+      "summary": "Refresh README.md for v0.172.1",
+      "input_digest": "sha256:4500301edb7aaf8b9ca78e43da1a65fc69c238b99630cf251813d5e9038eb633"
     }
   ],
   "intents": {
