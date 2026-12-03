@@ -1345,6 +1345,11 @@
       "id": "post-2102-managed-projection-11",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:6d3c816f9e040c7746bef3bfb0d546edec7c8ed0c130be3ed259d9e63f8145d8"
+    },
+    {
+      "id": "post-2102-managed-projection-12",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:7d28eff4ae7be3639659687ea727c0e7304c4b86fb88ef91df79caddec23700c"
     }
   ],
   "intents": {
