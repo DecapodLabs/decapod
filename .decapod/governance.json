@@ -1215,6 +1215,11 @@
       "id": "2148-accepted-2149-projection-10",
       "summary": "Refresh .manifest.json for v0.172.3",
       "input_digest": "sha256:02761f323bc0ed96d21a7b94d6e5cbac689b94a7786b6fd7956bbbd900222425"
+    },
+    {
+      "id": "2148-accepted-2102-merge",
+      "summary": "Integrate current signed master and reconcile the fixture and projection specs",
+      "input_digest": "sha256:b6192d599b5c7f26cd808c4d39ae2efa5d93f0b0a26898b41b74f6cc9a00ceb8"
     }
   ],
   "intents": {
