@@ -1080,6 +1080,11 @@
       "id": "issue-2119-publication-grant-material-05",
       "summary": "Refresh ARCHITECTURE.md for publication grant readiness",
       "input_digest": "sha256:43b6f8d35b3ec5be6c7dcab85aaaadd3ab4562e3e9329e4aba7bdcbd9d3f7d75"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-06",
+      "summary": "Refresh INTENT.md for publication grant readiness",
+      "input_digest": "sha256:d977b65778b065cb332408413c95abc90fb154a0d639c4915657bd966bd1110c"
     }
   ],
   "intents": {
