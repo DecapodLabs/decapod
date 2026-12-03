@@ -2,7 +2,6 @@
 
 First-party CLI profile discovery, PKCE start and polling, code and human session exchange, completion and human refresh reach the managed project. Other configured origins retain their existing combined discovery and sign-in contract. Repository access and datastore operations continue through the existing scoped connector.
 
-
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2894,7 +2893,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615`
+- Repository signal fingerprint: `1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
