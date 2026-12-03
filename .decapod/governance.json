@@ -1350,6 +1350,11 @@
       "id": "2096-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
       "input_digest": "sha256:f22e38b4819f4c5c5e32f5fb5df21d027eaa7bb1fa76030821233356fd37b924"
+    },
+    {
+      "id": "2096-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:7c6cb109aecccd6a9ad59ad20449696f531226a18c9cddf2e4f62746b23ddffa"
     }
   ],
   "intents": {
@@ -1395,23 +1400,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Local proof lifecycle reports the authenticated checkout session horizon alongside the proof operation budget.",
-          "reviewed_code_fingerprint": "1d41e42de400e3a91f0b9c397fb9d39ffc70aef772c3b9c2f045c83115fe32bb",
-          "spec_material_hash": "e6424ff76fda5b6744aaee21e9550bc68f782c4ecb71dc777cd170201dd88640"
+          "reason": "Local task-bound validation observes the authenticated checkout session horizon.",
+          "reviewed_code_fingerprint": "7db1d44674d1a852af10d59c7a83b0ed6cec1289445c2e75bce7815e94a32df0",
+          "spec_material_hash": "034655ef18c6741a6b968c7889241bbbb5052590b816f39ceec8b4205ac7758a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The diagnostic emits the remaining duration after task custody is verified and preserves the exact provider proof result.",
-          "reviewed_code_fingerprint": "1d41e42de400e3a91f0b9c397fb9d39ffc70aef772c3b9c2f045c83115fe32bb",
-          "spec_material_hash": "3bbcfc11a6b43b55c8d051e3c3a6442980c8a162d742502af5cee12fa8a87e7a"
+          "reason": "A bounded stderr diagnostic describes the usable session horizon before proof execution.",
+          "reviewed_code_fingerprint": "7db1d44674d1a852af10d59c7a83b0ed6cec1289445c2e75bce7815e94a32df0",
+          "spec_material_hash": "91f495c2f1fe713977f700dade0aafd59d2b9752c5b52c6adf67c992fa1b31a9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The diagnostic exposes only elapsed-time information and preserves the existing Local session and task custody checks.",
-          "reviewed_code_fingerprint": "1d41e42de400e3a91f0b9c397fb9d39ffc70aef772c3b9c2f045c83115fe32bb",
-          "spec_material_hash": "9aeda57ae373cae648ab808342e307216e5a634d5b87a34340067373e1a072b8"
+          "reason": "The session horizon diagnostic follows custody verification and confers no additional authority.",
+          "reviewed_code_fingerprint": "7db1d44674d1a852af10d59c7a83b0ed6cec1289445c2e75bce7815e94a32df0",
+          "spec_material_hash": "4043331a6320273b4d6b2f11363c964649b3100e7d526b930c27867309188cb0"
         }
       ],
       "state": "APPROVED",
@@ -1422,7 +1427,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796239037Z"
+      "updated_at": "1796267704Z"
     },
     "trajectory": {
       "active_boundaries": [
