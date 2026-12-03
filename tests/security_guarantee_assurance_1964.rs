@@ -158,6 +158,10 @@ fn security_assurance_matrix_covers_published_claims_without_unqualified_absolut
         "RULE-ADMISSION-ENFORCEMENT-014",
         "RULE-FOUR-QUESTION-EPOCH-015",
         "RULE-ADMISSION-PROVENANCE-016",
+        "RULE-ADMISSION-WITNESS-017",
+        "action.execute_confined",
+        "KernelExecutionWitness",
+        "DurableFlowTaintRecord",
     ] {
         assert!(
             MATRIX_DOC.contains(required_2031_1964_anchor),
@@ -793,6 +797,25 @@ fn mutation_checks_detect_weakened_uncovered_security_boundaries() {
                 "--offline",
                 "--lib",
                 "core::action_admission::tests::provenance_qualification_rejects_caller_forged_policy_and_unverified_oci",
+            ],
+        },
+        AssuranceFaultSpec {
+            rule_id: "RULE-ADMISSION-WITNESS-017",
+            source_file: "src/decapod/core/action_admission.rs",
+            target_snippet: r#"    let Some(witness) = witness_opt else {
+        return Err((
+            ReconciliationStatus::UnverifiedProvenance,
+            "missing kernel-persisted execution witness in decapod.db::request_dedupe; caller-supplied isolation metadata and filesystem changes alone cannot prove causal execution through the claimed boundary".to_string(),
+        ));
+    };"#,
+            fault_replacement: r#"    let Some(witness) = witness_opt else {
+        return Ok(persisted.boundary_qualification);
+    };"#,
+            cargo_args: &[
+                "test",
+                "--offline",
+                "--lib",
+                "core::action_admission::tests::causal_execution_witness_rejects_missing_or_mismatched_witness_and_forged_oci",
             ],
         },
     ];

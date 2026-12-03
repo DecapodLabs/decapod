@@ -273,6 +273,7 @@ kernel to capture current identity; a supplied stale hash is rejected.
 - **Trajectories:** Agent-recorded custody evidence for intent, boundaries, inspected and modified files, assumptions, tool calls, checks, and proof references across a run.
 - **Living Specifications:** Agent-authored interpretations under `.decapod/managed/specs/`. Decapod requires and validates them but does not independently author their semantic claims.
 - **Validation Receipts and Evidence:** Decapod records validation outcomes and binds required evidence to identified repository state. A failed result leaves the task incomplete.
+- **Causal Execution Witnesses and Flow Taint:** Under `host_mediated` or `oci_confined` security profiles, Decapod persists single-use admissions, `KernelExecutionWitness` records (bound to live OCI runtime inspection or atomic host-mediated writes and SHA-256 readbacks), atomic `ActionEffectReceipt` records, and durable worktree+task-scoped `DurableFlowTaintRecord` labels in `decapod.db::request_dedupe` without storing raw secrets. These records participate directly in `decapod validate`, `decapod workspace publish`, and cross-agent task continuation.
 - **Projections:** Generated views derived from supported authoritative inputs. Refresh may update them, but a projection does not become a second source of truth.
 - **Publication State:** A governed transition that remains blocked while required validation, evidence, or approval is unsatisfied.
 
