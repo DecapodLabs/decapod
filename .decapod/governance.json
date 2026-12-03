@@ -1092,6 +1092,11 @@
       "id": "issue-2116-material-07",
       "summary": "Refresh INTENT.md for the bounded project check",
       "input_digest": "sha256:aab1e11f792dd1691bb877fbc9be2f730f44a89d2cfa59db09d76fea88d47f7e"
+    },
+    {
+      "id": "issue-2116-material-08",
+      "summary": "Refresh OPERATIONS.md for the bounded project check",
+      "input_digest": "sha256:75604c0a39f8f417d7fe4c4bae8933865025d635ea9df06ea5f69233ec5b2eab"
     }
   ],
   "intents": {
