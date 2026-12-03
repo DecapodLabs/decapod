@@ -1410,6 +1410,11 @@
       "id": "2096-accepted-2095-projection-01",
       "summary": "Refresh .manifest.json for v0.172.1",
       "input_digest": "sha256:f8171ca6908d93c2be58c2faa0b48ae091b276b17959ebe0b3f1b33db6bb5e93"
+    },
+    {
+      "id": "2096-accepted-2154-merge",
+      "summary": "Integrate current signed master and preserve both current session contract entries",
+      "input_digest": "sha256:3727151ea59cac592f2ebd2dfcca3454809362cb78abcef84edad5b3f50a4891"
     }
   ],
   "intents": {
