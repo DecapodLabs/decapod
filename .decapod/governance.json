@@ -1305,6 +1305,11 @@
       "id": "v01723-managed-projection-13",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:c98d2c8d2a4fb28d89843f9b7e5d0c0507992228540f520b9240901ed5f9bda4"
+    },
+    {
+      "id": "post-2102-managed-merge",
+      "summary": "Integrate accepted snapshot projection preflight without changing the reviewed Cloud behavior",
+      "input_digest": "sha256:f722953ea4c22e90d2e9ec4e103792e3ceb19ebb7c66110239834a9b8d3dbbe1"
     }
   ],
   "intents": {
