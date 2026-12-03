@@ -1120,6 +1120,11 @@
       "id": "issue-2116-partial-maintenance-material-13",
       "summary": "Refresh .manifest.json for scoped workspace maintenance",
       "input_digest": "sha256:8ce3ba764ebcd0345ac8b92da8bb73119f3e58d53038ef5f236bd0fb73226d21"
+    },
+    {
+      "id": "2116-maintenance-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:b1c7ae35563e67e740f0c1a1e081510b7b559766f119baf9dd1b8430b03c4e7d"
     }
   ],
   "intents": {
