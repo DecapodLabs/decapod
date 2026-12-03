@@ -2901,6 +2901,7 @@ The readiness profile tests compare the required check keys, roles, and kinds fo
 Before GitHub snapshot handoff, Decapod compares the candidate commit's crate version with its tracked managed manifest and Dockerfile. A candidate with stale release projections stops with `RELEASE_PROJECTION_DRIFT` and names the files to refresh and commit. The check reads the committed tree and leaves the worktree unchanged. The metadata-only release shape remains eligible to advance version metadata ahead of the next managed refresh.
 
 The local Git regression covers a metadata-only release, the next ordinary candidate with stale pins, and an ordinary candidate with refreshed pins. The hosted generated-drift gate continues to verify the full managed projection.
+
 ## Wave 7 Shard A Verification Matrix (#1079, #1122, #1047, #1134, #1388, #1626, #1672, #1879, #1890, #1573)
 
 - **Manifest migration & content-bumping refresh (`tests/unit/core/project_specs_tests.rs`, `tests/projection_consistency.rs`, `tests/init_validate_green_field.rs`)**: Verifies backward-compatible read fallback from `.decapod/managed/specs/.manifest.json`, migration to `.decapod/managed/.manifest.json` with legacy cleanup, deterministic `codebase-contract` updates on module additions, authored-prose preservation, and idempotence.
@@ -2965,7 +2966,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7`
+- Repository signal fingerprint: `21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
