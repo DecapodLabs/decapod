@@ -1115,6 +1115,11 @@
       "id": "issue-2142-historical-guidance-material-12",
       "summary": "Refresh SEMANTICS.md for historical recovery guidance",
       "input_digest": "sha256:a14b8e402b4fe8f51fd10a1896073af77a3a2751825ad3907df32b1e849cdacf"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-13",
+      "summary": "Refresh VALIDATION.md for historical recovery guidance",
+      "input_digest": "sha256:b4e3276c7600109b37f54dc6cebe55ff98befc00f6d0284e3ceff6a7da8bf347"
     }
   ],
   "intents": {
