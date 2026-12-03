@@ -593,6 +593,18 @@ rpc_catalog![
         description: "Return the versioned host enforcement conformance matrix separating observed isolation, host-mediated wrappers, cooperative hooks, simulated profiles, and unsupported boundaries (#2031, #1964)",
     },
     OpMeta {
+        op: "action.status",
+        read_only: true,
+        session_required: false,
+        description: "Return accepted security enforcement profile, durable flow taint, causal execution witnesses, and readiness blockers for the current workspace (#2145)",
+    },
+    OpMeta {
+        op: "action.audit",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate the four-question Intent, Custody, Trajectory, and Proof composite invariant against current repository state (#2047, #2145)",
+    },
+    OpMeta {
         op: "cloud.orgs",
         read_only: true,
         session_required: false,

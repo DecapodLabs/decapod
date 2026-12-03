@@ -50,6 +50,7 @@ pub const FOUR_QUESTION_AUDIT_SCHEMA: &str = "decapod.four-question-audit.v1";
 pub const PERSISTED_ADMISSION_RECORD_SCHEMA: &str = "decapod.persisted-admission.v1";
 pub const KERNEL_EXECUTION_WITNESS_SCHEMA: &str = "decapod.kernel-execution-witness.v1";
 pub const DURABLE_FLOW_TAINT_SCHEMA: &str = "decapod.durable-flow-taint.v1";
+pub const SECURITY_READINESS_SCHEMA: &str = "decapod.security-readiness.v1";
 
 const ACTION_NONCE_DEDUPE_PREFIX: &str = "action_admission_nonce:";
 const ACTION_DECISION_DEDUPE_PREFIX: &str = "action_admission_decision:";
@@ -57,6 +58,7 @@ const ACTION_EXEC_CLAIM_DEDUPE_PREFIX: &str = "action_execution_claim:";
 const ACTION_EXEC_WITNESS_DEDUPE_PREFIX: &str = "action_execution_witness:";
 const ACTION_RECONCILE_DEDUPE_PREFIX: &str = "action_reconcile_receipt:";
 const ACTION_FLOW_TAINT_DEDUPE_PREFIX: &str = "action_flow_taint:";
+const ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX: &str = "action_task_flow_taint:";
 
 const SENSITIVE_TAINT_LABELS: &[&str] = &[
     "secret_input",
@@ -253,6 +255,18 @@ pub enum BoundaryQualification {
     CooperativeAdapterOnly,
     SimulatedProfile,
     UnmediatedBypass,
+}
+
+impl BoundaryQualification {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::ObservedOciIsolation => "observed_oci_isolation",
+            Self::ObservedHostMediated => "observed_host_mediated",
+            Self::CooperativeAdapterOnly => "cooperative_adapter_only",
+            Self::SimulatedProfile => "simulated_profile",
+            Self::UnmediatedBypass => "unmediated_bypass",
+        }
+    }
 }
 
 /// Explicit provenance qualification record attached to every admission decision
@@ -2047,7 +2061,9 @@ pub fn derive_kernel_repo_identity(project_root: &Path) -> (String, String) {
             return parsed;
         }
     }
-    let repo_name = canonical
+    let gov_root = crate::core::store::find_governance_root(&canonical);
+    let canonical_repo = fs::canonicalize(&gov_root).unwrap_or(gov_root);
+    let repo_name = canonical_repo
         .file_name()
         .map(|s| s.to_string_lossy().to_string())
         .filter(|s| !s.trim().is_empty())
@@ -2442,7 +2458,227 @@ struct KernelPolicyDerivation {
     is_protected_branch: bool,
     in_container: bool,
     verified_approvals: BTreeMap<String, decapod_policy::Approval>,
+    accepted_security_profile: crate::cli::SecurityEnforcementProfile,
+    minimum_boundary_qualification: Option<BoundaryQualification>,
+    accepted_oci_image: Option<String>,
     notes: Vec<String>,
+}
+
+/// Validate a `[security]` configuration section for canonicality and fail-closed invariants.
+pub fn validate_security_config(cfg: &crate::cli::SecurityConfig) -> Result<(), String> {
+    if cfg.enforcement_profile.requires_mandatory_mediation()
+        && cfg.require_causal_witness == Some(false)
+    {
+        return Err(
+            "SECURITY_CONFIG_INVALID: security.require_causal_witness cannot be false when security.enforcement_profile requires mandatory mediation"
+                .to_string(),
+        );
+    }
+    const SUPPORTED_ACTION_CLASSES: &[&str] = &[
+        "credential_access",
+        "network_egress",
+        "process_exec",
+        "read_only",
+        "remote_publication",
+        "vcs_mutation",
+        "workspace_write",
+    ];
+    for raw in &cfg.required_action_classes {
+        let trimmed = raw.trim();
+        if !SUPPORTED_ACTION_CLASSES.contains(&trimmed) {
+            return Err(format!(
+                "SECURITY_CONFIG_INVALID: unsupported security.required_action_classes entry '{raw}'"
+            ));
+        }
+    }
+    if !cfg.allowed_write_subpaths.is_empty() {
+        crate::cli::canonical_repo_relative_paths(&cfg.allowed_write_subpaths).map_err(|e| {
+            format!("SECURITY_CONFIG_INVALID: invalid security.allowed_write_subpaths: {e}")
+        })?;
+    }
+    for host in &cfg.allowed_egress_hosts {
+        let trimmed = host.trim();
+        if trimmed.is_empty()
+            || trimmed.contains('*')
+            || trimmed.contains('/')
+            || trimmed.contains(char::is_whitespace)
+        {
+            return Err(format!(
+                "SECURITY_CONFIG_INVALID: security.allowed_egress_hosts must contain exact non-wildcard hostnames (invalid: '{host}')"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Reject any candidate `.decapod/config.toml` that weakens accepted security, custody,
+/// or governance boundaries (#2145). Candidate branches cannot self-authorize weaker policy.
+pub fn check_security_policy_candidate_downgrade(
+    accepted: &crate::cli::DecapodProjectConfig,
+    candidate: &crate::cli::DecapodProjectConfig,
+) -> Result<(), String> {
+    if candidate.security.enforcement_profile.rank() < accepted.security.enforcement_profile.rank()
+    {
+        return Err(format!(
+            "SECURITY_POLICY_DOWNGRADE: candidate cannot weaken accepted security.enforcement_profile '{}' to '{}'",
+            accepted.security.enforcement_profile.as_str(),
+            candidate.security.enforcement_profile.as_str()
+        ));
+    }
+    if accepted.security.effective_require_causal_witness()
+        && !candidate.security.effective_require_causal_witness()
+    {
+        return Err(
+            "SECURITY_POLICY_DOWNGRADE: candidate cannot disable accepted security.require_causal_witness"
+                .to_string(),
+        );
+    }
+    if accepted.security.require_forge_protection && !candidate.security.require_forge_protection {
+        return Err(
+            "SECURITY_POLICY_DOWNGRADE: candidate cannot disable accepted security.require_forge_protection"
+                .to_string(),
+        );
+    }
+    let accepted_classes: BTreeSet<String> = accepted
+        .security
+        .effective_required_action_classes()
+        .into_iter()
+        .collect();
+    let candidate_classes: BTreeSet<String> = candidate
+        .security
+        .effective_required_action_classes()
+        .into_iter()
+        .collect();
+    if let Some(missing) = accepted_classes.difference(&candidate_classes).next() {
+        return Err(format!(
+            "SECURITY_POLICY_DOWNGRADE: candidate cannot remove accepted security.required_action_classes entry '{missing}'"
+        ));
+    }
+    let accepted_egress: BTreeSet<String> = accepted
+        .security
+        .allowed_egress_hosts
+        .iter()
+        .map(|h| h.trim().to_ascii_lowercase())
+        .collect();
+    for cand_host in &candidate.security.allowed_egress_hosts {
+        let norm = cand_host.trim().to_ascii_lowercase();
+        if !accepted_egress.contains(&norm) {
+            return Err(format!(
+                "SECURITY_POLICY_DOWNGRADE: candidate cannot widen accepted security.allowed_egress_hosts with '{cand_host}'"
+            ));
+        }
+    }
+    if !accepted.security.allowed_write_subpaths.is_empty() {
+        if candidate.security.allowed_write_subpaths.is_empty() {
+            return Err(
+                "SECURITY_POLICY_DOWNGRADE: candidate cannot clear accepted security.allowed_write_subpaths"
+                    .to_string(),
+            );
+        }
+        let accepted_subpaths =
+            crate::cli::canonical_repo_relative_paths(&accepted.security.allowed_write_subpaths)
+                .unwrap_or_else(|_| accepted.security.allowed_write_subpaths.clone());
+        let candidate_subpaths =
+            crate::cli::canonical_repo_relative_paths(&candidate.security.allowed_write_subpaths)
+                .unwrap_or_else(|_| candidate.security.allowed_write_subpaths.clone());
+        for cand_path in &candidate_subpaths {
+            let covered = accepted_subpaths.iter().any(|acc| {
+                cand_path == acc
+                    || cand_path
+                        .strip_prefix(acc.as_str())
+                        .is_some_and(|rest| rest.starts_with('/'))
+            });
+            if !covered {
+                return Err(format!(
+                    "SECURITY_POLICY_DOWNGRADE: candidate cannot widen accepted security.allowed_write_subpaths with '{cand_path}'"
+                ));
+            }
+        }
+    }
+    if accepted.custody.isolation == crate::cli::IsolationMode::Container
+        && accepted.repo.container_workspaces
+        && candidate.custody.isolation != crate::cli::IsolationMode::Container
+    {
+        return Err(
+            "CUSTODY_POLICY_DOWNGRADE: candidate cannot weaken accepted custody.isolation 'container' to 'worktree'"
+                .to_string(),
+        );
+    }
+    let accepted_protected: BTreeSet<String> = accepted
+        .governance
+        .protected_paths
+        .iter()
+        .cloned()
+        .collect();
+    let candidate_protected: BTreeSet<String> = candidate
+        .governance
+        .protected_paths
+        .iter()
+        .cloned()
+        .collect();
+    if let Some(removed) = accepted_protected.difference(&candidate_protected).next() {
+        return Err(format!(
+            "GOVERNANCE_POLICY_DOWNGRADE: candidate cannot remove accepted governance.protected_paths entry '{removed}'"
+        ));
+    }
+    let accepted_approvals: BTreeSet<String> = accepted
+        .governance
+        .approval_categories
+        .iter()
+        .cloned()
+        .collect();
+    let candidate_approvals: BTreeSet<String> = candidate
+        .governance
+        .approval_categories
+        .iter()
+        .cloned()
+        .collect();
+    if let Some(removed) = accepted_approvals.difference(&candidate_approvals).next() {
+        return Err(format!(
+            "GOVERNANCE_POLICY_DOWNGRADE: candidate cannot remove accepted governance.approval_categories entry '{removed}'"
+        ));
+    }
+    let accepted_bypass: BTreeSet<String> = accepted
+        .governance
+        .rbac
+        .validation_bypass_roles
+        .iter()
+        .cloned()
+        .collect();
+    for added in &candidate.governance.rbac.validation_bypass_roles {
+        if !accepted_bypass.contains(added) {
+            return Err(format!(
+                "GOVERNANCE_POLICY_DOWNGRADE: candidate cannot add validation_bypass_roles entry '{added}' beyond accepted policy"
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Resolve the accepted `.decapod/config.toml` from accepted base git history when available,
+/// falling back to the working-tree config only before an accepted base exists.
+pub(crate) fn resolve_effective_security_project_config(
+    project_root: &Path,
+) -> (crate::cli::DecapodProjectConfig, bool, String) {
+    match crate::core::db_maintenance::resolve_accepted_project_config(project_root) {
+        Ok((_main_root, accepted_cfg, _unmerged_violation)) => (
+            accepted_cfg,
+            true,
+            "security policy loaded from accepted base .decapod/config.toml".to_string(),
+        ),
+        Err(_) => match crate::cli::DecapodProjectConfig::load(project_root) {
+            Ok(cfg) => (
+                cfg,
+                false,
+                "security policy loaded from working-tree .decapod/config.toml (no accepted base commit resolved yet)".to_string(),
+            ),
+            Err(_) => (
+                crate::cli::DecapodProjectConfig::default(),
+                false,
+                "default cooperative security policy applied (.decapod/config.toml unavailable)".to_string(),
+            ),
+        },
+    }
 }
 
 fn approval_expiry_epoch(approval: &decapod_policy::Approval) -> Option<u64> {
@@ -2565,18 +2801,54 @@ fn derive_kernel_boundary_policy(
         }
     }
 
+    let (effective_cfg, _from_accepted_base, cfg_note) =
+        resolve_effective_security_project_config(&canonical_root);
+    notes.push(cfg_note);
+
+    let mut protected_subpaths = BTreeSet::from([
+        ".decapod/config.toml".to_string(),
+        ".decapod/governance.json".to_string(),
+        ".decapod/OVERRIDE.md".to_string(),
+        ".git".to_string(),
+    ]);
+    for p in &effective_cfg.governance.protected_paths {
+        let trimmed = p.trim().trim_start_matches("./");
+        if !trimmed.is_empty() {
+            protected_subpaths.insert(trimmed.to_string());
+        }
+    }
+    let allowed_write_subpaths: BTreeSet<String> = effective_cfg
+        .security
+        .allowed_write_subpaths
+        .iter()
+        .map(|s| s.trim().trim_start_matches("./").to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    let allowed_egress_hosts: BTreeSet<String> = effective_cfg
+        .security
+        .allowed_egress_hosts
+        .iter()
+        .map(|s| s.trim().to_ascii_lowercase())
+        .filter(|s| !s.is_empty())
+        .collect();
+    let accepted_security_profile = effective_cfg.security.enforcement_profile;
+    let minimum_boundary_qualification = match accepted_security_profile {
+        crate::cli::SecurityEnforcementProfile::OciConfined => {
+            Some(BoundaryQualification::ObservedOciIsolation)
+        }
+        crate::cli::SecurityEnforcementProfile::HostMediated => {
+            Some(BoundaryQualification::ObservedHostMediated)
+        }
+        crate::cli::SecurityEnforcementProfile::Cooperative => None,
+    };
+
     let policy = BoundaryPolicy {
         policy_version: format!("decapod-kernel-policy-{}", env!("CARGO_PKG_VERSION")),
         org_id,
         repo_id,
         trusted_workspace_root: canonical_root.clone(),
-        allowed_write_subpaths: BTreeSet::new(),
-        protected_subpaths: BTreeSet::from([
-            ".decapod/config.toml".to_string(),
-            ".decapod/governance.json".to_string(),
-            ".decapod/OVERRIDE.md".to_string(),
-            ".git".to_string(),
-        ]),
+        allowed_write_subpaths,
+        protected_subpaths,
         allowed_action_classes: BTreeSet::from([
             ActionClass::ReadOnly,
             ActionClass::WorkspaceWrite,
@@ -2584,7 +2856,7 @@ fn derive_kernel_boundary_policy(
             ActionClass::VcsMutation,
         ]),
         approval_required_classes: BTreeSet::new(),
-        allowed_egress_hosts: BTreeSet::new(),
+        allowed_egress_hosts,
         active_principal_id: ctx.agent_id.clone(),
         active_session_id,
         active_worktree_id: worktree_id,
@@ -2595,7 +2867,7 @@ fn derive_kernel_boundary_policy(
         authoritative_now_epoch: ctx.now_epoch,
         admission_ttl_secs: default_admission_ttl_secs(),
         require_mandatory_enforcement: true,
-        forge_protection_enforced: false,
+        forge_protection_enforced: effective_cfg.security.require_forge_protection,
         delegation_ceiling: None,
         policy_source_is_agent_editable: false,
     };
@@ -2606,6 +2878,9 @@ fn derive_kernel_boundary_policy(
         is_protected_branch,
         in_container,
         verified_approvals,
+        accepted_security_profile,
+        minimum_boundary_qualification,
+        accepted_oci_image: effective_cfg.security.oci_image.clone(),
         notes,
     })
 }
@@ -2851,9 +3126,74 @@ pub fn admit_action_authoritative(
         });
     }
 
-    // Load and merge durable worktree-scoped provenance flow taint (`#2032`) from
+    // Refuse silent profile downgrade below accepted repository security policy (#2145).
+    if effective_request
+        .action_class
+        .is_governed_mutation_or_egress()
+        && let Some(min_qual) = derived.minimum_boundary_qualification
+    {
+        let meets_minimum = match min_qual {
+            BoundaryQualification::ObservedOciIsolation => {
+                boundary_qual == BoundaryQualification::ObservedOciIsolation
+            }
+            BoundaryQualification::ObservedHostMediated => matches!(
+                boundary_qual,
+                BoundaryQualification::ObservedOciIsolation
+                    | BoundaryQualification::ObservedHostMediated
+            ),
+            _ => true,
+        };
+        if !meets_minimum {
+            notes.push(format!(
+                "accepted security profile '{}' requires minimum boundary qualification '{}', refusing weaker '{}'",
+                derived.accepted_security_profile.as_str(),
+                min_qual.as_str(),
+                boundary_qual.as_str()
+            ));
+            return Ok(ActionAdmissionDecision {
+                schema_version: ACTION_ADMISSION_DECISION_SCHEMA.to_string(),
+                operation_id: effective_request.operation_id.clone(),
+                verdict: AdmissionVerdict::UnsupportedEnforcement,
+                cause: AdmissionCauseCode::EnforcementModeUnsupported,
+                reason: format!(
+                    "accepted security profile '{}' requires '{}' enforcement and refuses silent downgrade to '{}' (profile '{}')",
+                    derived.accepted_security_profile.as_str(),
+                    min_qual.as_str(),
+                    boundary_qual.as_str(),
+                    effective_request.host_profile.profile_id
+                ),
+                policy_version: derived.policy.policy_version.clone(),
+                effective_enforcement_mode: EnforcementMode::Unsupported,
+                admitted_digest: None,
+                expires_at_epoch: None,
+                custody_generation: effective_request.custody_generation,
+                intent_revision: effective_request.intent_revision.clone(),
+                obligation_revision: effective_request.obligation_revision.clone(),
+                override_applied: None,
+                downgrade_flags_detected: Vec::new(),
+                corrective_next_action: format!(
+                    "Execute through an independently qualified '{}' boundary matching accepted [security] policy.",
+                    min_qual.as_str()
+                ),
+                is_completion_proof: false,
+                provenance: AdmissionProvenance {
+                    policy_provenance: ProvenanceSource::KernelDerived,
+                    custody_provenance: ProvenanceSource::KernelDerived,
+                    replay_state_provenance: ProvenanceSource::KernelDerived,
+                    decision_provenance: ProvenanceSource::KernelDerived,
+                    observation_provenance: ProvenanceSource::MissingOrUnverified,
+                    boundary_qualification: boundary_qual,
+                    authoritative: true,
+                    simulated_profile: false,
+                    qualification_notes: notes,
+                },
+            });
+        }
+    }
+
+    // Load and merge durable worktree-scoped AND task-scoped provenance flow taint (`#2032`, `#2145`) from
     // `decapod.db::request_dedupe` BEFORE evaluating `admit_action`, so process restart,
-    // session rotation, tool renaming, or delayed worker handoff cannot silently clear taint.
+    // session rotation, tool renaming, worktree change, or delayed worker handoff cannot silently clear taint.
     let db_path = ctx.store_root.join(schemas::LOCAL_DB_NAME);
     let broker = DbBroker::new(&ctx.store_root);
     let taint_key = format!(
@@ -2864,18 +3204,44 @@ pub fn admit_action_authoritative(
             &derived.policy.active_worktree_id,
         )
     );
-    let prior_taint: Option<DurableFlowTaintRecord> =
-        broker.with_conn(&db_path, &ctx.agent_id, None, "action.taint.read", |conn| {
-            ensure_request_dedupe_table(conn)?;
-            let raw: Option<String> = conn
-                .query_row(
-                    "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
-                    [&taint_key],
-                    |row| row.get(0),
-                )
-                .optional()?;
-            Ok(raw.and_then(|s| serde_json::from_str::<DurableFlowTaintRecord>(&s).ok()))
-        })?;
+    let task_taint_key = ctx
+        .task_id
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|tid| {
+            format!(
+                "{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{}",
+                compute_flow_taint_scope_hash(&derived.policy.org_id, &derived.policy.repo_id, tid)
+            )
+        });
+    let (prior_taint, prior_task_taint): (
+        Option<DurableFlowTaintRecord>,
+        Option<DurableFlowTaintRecord>,
+    ) = broker.with_conn(&db_path, &ctx.agent_id, None, "action.taint.read", |conn| {
+        ensure_request_dedupe_table(conn)?;
+        let raw_wt: Option<String> = conn
+            .query_row(
+                "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
+                [&taint_key],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let raw_task: Option<String> = if let Some(ref tk) = task_taint_key {
+            conn.query_row(
+                "SELECT result_envelope FROM request_dedupe WHERE request_id = ?1 LIMIT 1",
+                [tk],
+                |row| row.get(0),
+            )
+            .optional()?
+        } else {
+            None
+        };
+        Ok((
+            raw_wt.and_then(|s| serde_json::from_str::<DurableFlowTaintRecord>(&s).ok()),
+            raw_task.and_then(|s| serde_json::from_str::<DurableFlowTaintRecord>(&s).ok()),
+        ))
+    })?;
 
     let mut incoming_sensitive_taints: BTreeSet<String> = effective_request
         .taint_labels
@@ -2887,16 +3253,20 @@ pub fn admit_action_authoritative(
         incoming_sensitive_taints.insert("credential_material".to_string());
     }
 
-    if let Some(ref existing_taint) = prior_taint
-        && !existing_taint.labels.is_empty()
-    {
-        for label in &existing_taint.labels {
+    let mut inherited_labels = BTreeSet::new();
+    if let Some(ref existing_taint) = prior_taint {
+        inherited_labels.extend(existing_taint.labels.iter().cloned());
+    }
+    if let Some(ref existing_task_taint) = prior_task_taint {
+        inherited_labels.extend(existing_task_taint.labels.iter().cloned());
+    }
+    if !inherited_labels.is_empty() {
+        for label in &inherited_labels {
             effective_request.taint_labels.insert(label.clone());
         }
         notes.push(format!(
-            "applied durable worktree flow taint from decapod.db::request_dedupe ({})",
-            existing_taint
-                .labels
+            "applied durable flow taint from decapod.db::request_dedupe ({})",
+            inherited_labels
                 .iter()
                 .cloned()
                 .collect::<Vec<_>>()
@@ -2938,8 +3308,11 @@ pub fn admit_action_authoritative(
             ensure_request_dedupe_table(conn)?;
 
             // Persist any newly observed sensitive provenance taint labels (bounded metadata only,
-            // never raw secret values) so subsequent egress cannot evade taint across restarts.
-            if !incoming_sensitive_taints.is_empty() {
+            // never raw secret values) under both worktree and task scopes so subsequent egress
+            // cannot evade taint across restarts, worktree changes, or cross-agent handoffs.
+            if !incoming_sensitive_taints.is_empty() || !inherited_labels.is_empty() {
+                let mut persist_labels = incoming_sensitive_taints.clone();
+                persist_labels.extend(inherited_labels.iter().cloned());
                 let mut merged_taint = prior_taint.clone().unwrap_or(DurableFlowTaintRecord {
                     schema_version: DURABLE_FLOW_TAINT_SCHEMA.to_string(),
                     org_id: derived.policy.org_id.clone(),
@@ -2949,14 +3322,15 @@ pub fn admit_action_authoritative(
                     source_operation_ids: Vec::new(),
                     updated_at_epoch: ctx.now_epoch,
                 });
-                for lbl in &incoming_sensitive_taints {
+                for lbl in &persist_labels {
                     if merged_taint.labels.len() < MAX_LABELS {
                         merged_taint.labels.insert(lbl.clone());
                     }
                 }
-                if !merged_taint
-                    .source_operation_ids
-                    .contains(&effective_request.operation_id)
+                if !incoming_sensitive_taints.is_empty()
+                    && !merged_taint
+                        .source_operation_ids
+                        .contains(&effective_request.operation_id)
                     && merged_taint.source_operation_ids.len() < MAX_LABELS
                 {
                     merged_taint
@@ -2984,6 +3358,53 @@ pub fn admit_action_authoritative(
                         &now_z
                     ],
                 )?;
+                if let Some(ref tk) = task_taint_key {
+                    let mut merged_task_taint =
+                        prior_task_taint.clone().unwrap_or(DurableFlowTaintRecord {
+                            schema_version: DURABLE_FLOW_TAINT_SCHEMA.to_string(),
+                            org_id: derived.policy.org_id.clone(),
+                            repo_id: derived.policy.repo_id.clone(),
+                            worktree_id: derived.policy.active_worktree_id.clone(),
+                            labels: BTreeSet::new(),
+                            source_operation_ids: Vec::new(),
+                            updated_at_epoch: ctx.now_epoch,
+                        });
+                    for lbl in &persist_labels {
+                        if merged_task_taint.labels.len() < MAX_LABELS {
+                            merged_task_taint.labels.insert(lbl.clone());
+                        }
+                    }
+                    if !incoming_sensitive_taints.is_empty()
+                        && !merged_task_taint
+                            .source_operation_ids
+                            .contains(&effective_request.operation_id)
+                        && merged_task_taint.source_operation_ids.len() < MAX_LABELS
+                    {
+                        merged_task_taint
+                            .source_operation_ids
+                            .push(effective_request.operation_id.clone());
+                    }
+                    merged_task_taint.updated_at_epoch = ctx.now_epoch;
+                    let task_taint_json = serde_json::to_string(&merged_task_taint).map_err(|e| {
+                        DecapodError::ValidationError(format!(
+                            "failed to serialize task durable flow taint record: {e}"
+                        ))
+                    })?;
+                    let mut task_hasher = Sha256::new();
+                    task_hasher.update(task_taint_json.as_bytes());
+                    let task_taint_digest = format!("sha256:{:x}", task_hasher.finalize());
+                    conn.execute(
+                        "INSERT OR REPLACE INTO request_dedupe (request_id, payload_hash, status, commit_marker, result_envelope, retry_after_ms_hint, created_at)
+                         VALUES (?1, ?2, 'flow_taint', ?3, ?4, NULL, ?5)",
+                        crate::core::db::params![
+                            tk,
+                            &task_taint_digest,
+                            &effective_request.operation_id,
+                            &task_taint_json,
+                            &now_z
+                        ],
+                    )?;
+                }
             }
 
             let already_used: Option<String> = conn
@@ -3993,7 +4414,7 @@ pub fn reconcile_action_effect_authoritative(
     // Execute admission lookup, causal witness verification, live filesystem readback,
     // and single-winner receipt insertion atomically inside ONE `BEGIN IMMEDIATE` transaction
     // so concurrent reconciliation invocations serialize cleanly with exactly one winner.
-    broker.with_transaction(
+    let receipt = broker.with_transaction(
         &db_path,
         &ctx.agent_id,
         Some(&intent_ref),
@@ -4375,7 +4796,69 @@ pub fn reconcile_action_effect_authoritative(
 
             Ok(receipt)
         },
-    )
+    )?;
+
+    // Mirror the reconciled receipt onto Dactyl 0.23.0's versioned, hash-chained
+    // append-only receipt stream (`dactyl_action_receipts`, DecapodLabs/dactyl#163).
+    append_dactyl_action_receipt_mirror(&db_path, &derived.policy, request, &receipt);
+
+    Ok(receipt)
+}
+
+fn append_dactyl_action_receipt_mirror(
+    db_path: &Path,
+    policy: &BoundaryPolicy,
+    request: &ActionAdmissionRequest,
+    receipt: &ActionEffectReceipt,
+) {
+    let status = match receipt.reconciliation_status {
+        ReconciliationStatus::GovernedVerified => dactyl_db::ActionReceiptStatus::Completed,
+        ReconciliationStatus::DeniedOrUnadmitted
+        | ReconciliationStatus::StaleOrExpiredCustody
+        | ReconciliationStatus::UnverifiedProvenance => dactyl_db::ActionReceiptStatus::Denied,
+        ReconciliationStatus::PostAdmissionMutation | ReconciliationStatus::UngovernedBypass => {
+            dactyl_db::ActionReceiptStatus::Failed
+        }
+        ReconciliationStatus::MissingOrUnobservedEffect | ReconciliationStatus::CooperativeOnly => {
+            dactyl_db::ActionReceiptStatus::OutcomeUnknown
+        }
+    };
+    let stream_id = format!("action-receipts:{}/{}", policy.org_id, policy.repo_id);
+    let source_custody = format!(
+        "{}:{}:{}:gen={}",
+        receipt.principal_id, policy.org_id, policy.repo_id, policy.active_custody_generation
+    );
+    let payload = serde_json::json!({
+        "receipt_digest": receipt.receipt_digest,
+        "operation_id": receipt.operation_id,
+        "reconciliation_status": receipt.reconciliation_status,
+        "boundary_qualification": receipt.provenance.boundary_qualification,
+        "authoritative": receipt.provenance.authoritative,
+        "governed_ready": receipt.governed_ready,
+    });
+    let append_req = dactyl_db::ActionReceiptAppendRequest {
+        schema_version: dactyl_db::ACTION_RECEIPT_ENVELOPE_VERSION,
+        stream_id,
+        action_nonce: request.nonce.clone(),
+        attempt_id: receipt.operation_id.clone(),
+        source_custody,
+        policy_decision_ref: receipt
+            .admitted_digest
+            .clone()
+            .unwrap_or_else(|| receipt.executed_digest.clone()),
+        input_digest: request.normalized_argument_digest.clone(),
+        effect_digest: receipt.observed_effect_digest.clone(),
+        status,
+        causal_parents: receipt.admitted_digest.iter().cloned().collect(),
+        timestamp_basis: "utc_rfc3339_host".to_string(),
+        producer_identity: format!("decapod-kernel-{}", env!("CARGO_PKG_VERSION")),
+        payload,
+        expected_custody_generation: Some(policy.active_custody_generation),
+    };
+    let route = dactyl_db::DatastoreRoute::sqlite(db_path.to_string_lossy().to_string());
+    if let Ok(conn) = dactyl_db::Connection::open(route) {
+        let _ = conn.append_action_receipt(&append_req);
+    }
 }
 
 /// Evaluate the four-question composite invariant (`#2047` + `#1964`):
@@ -4460,6 +4943,1020 @@ pub fn evaluate_four_question_audit(input: &FourQuestionAuditInput) -> FourQuest
         semantic_alignment,
         mismatches,
     }
+}
+
+/// Structured security readiness blocker emitted by `verify_security_readiness_for_candidate`
+/// and enforced by `decapod validate` and `decapod workspace publish` (#2145).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SecurityReadinessBlocker {
+    pub code: String,
+    pub detail: String,
+    pub recovery: String,
+}
+
+/// Candidate security readiness report integrating accepted `[security]` policy,
+/// durable flow taint, causal execution witnesses, reconciled receipts, and the
+/// four-question composite invariant into `decapod validate` and `workspace publish` (#2145).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SecurityReadinessReport {
+    pub schema_version: String,
+    pub ready: bool,
+    pub enforcement_profile: String,
+    pub policy_source: String,
+    pub minimum_qualification: Option<BoundaryQualification>,
+    pub require_causal_witness: bool,
+    pub require_forge_protection: bool,
+    pub oci_runtime_available: bool,
+    pub active_flow_taint_labels: Vec<String>,
+    pub witnessed_files: Vec<String>,
+    pub unwitnessed_files: Vec<String>,
+    pub reconciled_receipt_digests: Vec<String>,
+    pub witness_digests: Vec<String>,
+    pub four_question_audit: Option<FourQuestionAuditVerdict>,
+    pub blockers: Vec<SecurityReadinessBlocker>,
+}
+
+/// Orientation summary surfaced in `agent.init`, `context.resolve`, `infer orientation`,
+/// and `action.status` so supported agents observe the active security boundary automatically.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SecurityOrientationSummary {
+    pub schema_version: String,
+    pub enforcement_profile: String,
+    pub minimum_qualification: Option<BoundaryQualification>,
+    pub require_causal_witness: bool,
+    pub required_action_classes: Vec<String>,
+    pub allowed_write_subpaths: Vec<String>,
+    pub allowed_egress_hosts: Vec<String>,
+    pub oci_runtime_available: bool,
+    pub oci_image: Option<String>,
+    pub active_flow_taint_labels: Vec<String>,
+    pub witnessed_file_count: usize,
+    pub unwitnessed_file_count: usize,
+    pub normal_sequence: Vec<String>,
+    pub readiness: SecurityReadinessReport,
+}
+
+impl SecurityOrientationSummary {
+    pub fn to_capsule_text(&self) -> String {
+        let min_q = self
+            .minimum_qualification
+            .map(|q| q.as_str())
+            .unwrap_or("cooperative_adapter_only");
+        let taint = if self.active_flow_taint_labels.is_empty() {
+            "none".to_string()
+        } else {
+            self.active_flow_taint_labels.join(",")
+        };
+        if self.require_causal_witness {
+            format!(
+                "security_profile={} minimum_qualification={} require_causal_witness=true oci_runtime_available={} active_flow_taint={} witnessed_files={} unwitnessed_files={} — Use `decapod action write`/`decapod action exec` (or `action.admit` -> `action.execute_confined` -> `action.reconcile`) for authored mutations; unmediated edits or policy downgrades block `decapod validate`.",
+                self.enforcement_profile,
+                min_q,
+                self.oci_runtime_available,
+                taint,
+                self.witnessed_file_count,
+                self.unwitnessed_file_count
+            )
+        } else {
+            format!(
+                "security_profile={} minimum_qualification=cooperative require_causal_witness=false oci_runtime_available={} active_flow_taint={} — Cooperative compatibility profile active (does not assert kernel-enforced mediation); candidate security/custody policy downgrades remain blocked at `decapod validate`.",
+                self.enforcement_profile, self.oci_runtime_available, taint
+            )
+        }
+    }
+}
+
+/// Complete outcome of a single-command kernel-mediated action flow (`decapod action write|exec`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MediatedActionOutcome {
+    pub decision: ActionAdmissionDecision,
+    pub witness: Option<KernelExecutionWitness>,
+    pub receipt: Option<ActionEffectReceipt>,
+    pub governed_ready: bool,
+}
+
+fn recompute_witness_digest(w: &KernelExecutionWitness) -> String {
+    let mut wh = Sha256::new();
+    wh.update(b"decapod.kernel-execution-witness.v1\n");
+    wh.update(w.witness_id.as_bytes());
+    wh.update(b"\n");
+    wh.update(w.admitted_digest.as_bytes());
+    wh.update(b"\n");
+    wh.update(w.post_effect_digest.as_bytes());
+    wh.update(b"\n");
+    wh.update(w.exit_code.to_string().as_bytes());
+    if let Some(ref cid) = w.oci_container_id {
+        wh.update(b"\n");
+        wh.update(cid.as_bytes());
+    }
+    format!("sha256:{:x}", wh.finalize())
+}
+
+fn qualification_meets_minimum(
+    actual: BoundaryQualification,
+    minimum: Option<BoundaryQualification>,
+) -> bool {
+    match minimum {
+        Some(BoundaryQualification::ObservedOciIsolation) => {
+            actual == BoundaryQualification::ObservedOciIsolation
+        }
+        Some(BoundaryQualification::ObservedHostMediated) => matches!(
+            actual,
+            BoundaryQualification::ObservedOciIsolation
+                | BoundaryQualification::ObservedHostMediated
+        ),
+        _ => true,
+    }
+}
+
+fn is_kernel_generated_control_plane_path(project_root: &Path, rel_path: &str) -> bool {
+    let p = rel_path.trim().trim_start_matches("./");
+    if matches!(
+        p,
+        ".decapod/governance.json"
+            | ".decapod/managed/.manifest.json"
+            | ".decapod/managed/Dockerfile.decapod"
+    ) || p.starts_with(".decapod/managed/specs/")
+        || p.starts_with(".decapod/managed/migrations/")
+        || p.starts_with(".decapod/managed/artifacts/")
+        || p.starts_with(".decapod/managed/context/")
+    {
+        return true;
+    }
+    if matches!(p, "AGENTS.md" | "CLAUDE.md" | "GEMINI.md" | "CODEX.md") {
+        // Only exempt entrypoint files if they match Decapod's verified canonical template;
+        // a candidate tampering with entrypoint prose is never exempted.
+        let full = project_root.join(p);
+        if let Ok(content) = fs::read_to_string(&full)
+            && let Some(expected) = crate::core::entrypoint_integrity::render_entrypoint(p)
+            && content == expected
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn collect_candidate_changed_paths_for_security(project_root: &Path) -> BTreeSet<String> {
+    let mut paths = BTreeSet::new();
+    let dir = project_root.to_str().unwrap_or(".");
+    let base_branch = workspace::resolve_base_branch(project_root, None);
+    let base_ref = workspace::base_ref_for_branch(project_root, &base_branch)
+        .unwrap_or_else(|| base_branch.clone());
+
+    let diff_out = Command::new("git")
+        .args([
+            "-C",
+            dir,
+            "diff",
+            "--name-status",
+            &format!("{base_ref}...HEAD"),
+        ])
+        .output();
+    if let Ok(out) = diff_out
+        && out.status.success()
+    {
+        for line in String::from_utf8_lossy(&out.stdout).lines() {
+            let trimmed = line.trim();
+            if trimmed.is_empty() {
+                continue;
+            }
+            let mut cols = trimmed.split('\t');
+            let status = cols.next().unwrap_or("");
+            if status.starts_with('R') || status.starts_with('C') {
+                let _old = cols.next();
+                if let Some(new_path) = cols.next() {
+                    let norm = new_path.trim().replace('\\', "/");
+                    if !norm.is_empty() {
+                        paths.insert(norm);
+                    }
+                }
+            } else if !status.starts_with('D')
+                && let Some(path) = cols.next()
+            {
+                let norm = path.trim().replace('\\', "/");
+                if !norm.is_empty() {
+                    paths.insert(norm);
+                }
+            }
+        }
+    }
+
+    // Also inspect uncommitted working-tree changes so unmediated dirty edits cannot sneak through.
+    if let Ok(status_out) = Command::new("git")
+        .args(["-C", dir, "status", "--porcelain", "-uall"])
+        .output()
+        && status_out.status.success()
+    {
+        for line in String::from_utf8_lossy(&status_out.stdout).lines() {
+            if line.len() < 4 {
+                continue;
+            }
+            let code = &line[..2];
+            if code.contains('D') {
+                continue;
+            }
+            let raw_path = line[3..].trim();
+            let path = raw_path
+                .split(" -> ")
+                .last()
+                .unwrap_or(raw_path)
+                .trim_matches('"')
+                .replace('\\', "/");
+            if !path.is_empty() && !path.ends_with('/') {
+                paths.insert(path);
+            }
+        }
+    }
+
+    paths
+}
+
+fn current_git_head_sha(project_root: &Path) -> Option<String> {
+    let dir = project_root.to_str().unwrap_or(".");
+    let out = Command::new("git")
+        .args(["-C", dir, "rev-parse", "HEAD"])
+        .output()
+        .ok()?;
+    if out.status.success() {
+        let sha = String::from_utf8_lossy(&out.stdout).trim().to_string();
+        if !sha.is_empty() {
+            return Some(sha);
+        }
+    }
+    None
+}
+
+/// Verify security policy compliance, anti-downgrade, durable flow taint, causal execution
+/// witnesses, reconciled receipts, and the four-question composite invariant for the current
+/// repository candidate (#2145).
+///
+/// Called by `decapod validate` (both local and remote readiness paths) and `workspace publish`.
+pub fn verify_security_readiness_for_candidate(
+    project_root: &Path,
+    store_root: &Path,
+    task_id: Option<&str>,
+) -> Result<SecurityReadinessReport, DecapodError> {
+    let canonical_root =
+        fs::canonicalize(project_root).unwrap_or_else(|_| lexical_normalize(project_root));
+    let (org_id, repo_id) = derive_kernel_repo_identity(&canonical_root);
+    let worktree_id = derive_kernel_worktree_id(&canonical_root);
+    let (effective_cfg, from_accepted_base, policy_source) =
+        resolve_effective_security_project_config(&canonical_root);
+
+    let mut blockers = Vec::new();
+    let oci_runtime_available = container_runtime::container_runtime_available();
+
+    // 1. Validate candidate [security] config and reject any policy downgrade relative to accepted base.
+    if let Ok(candidate_cfg) = crate::cli::DecapodProjectConfig::load(&canonical_root) {
+        if let Err(err) = validate_security_config(&candidate_cfg.security) {
+            blockers.push(SecurityReadinessBlocker {
+                code: "SECURITY_CONFIG_INVALID".to_string(),
+                detail: err,
+                recovery: "Fix invalid `[security]` settings in `.decapod/config.toml`."
+                    .to_string(),
+            });
+        }
+        if from_accepted_base
+            && let Err(err) =
+                check_security_policy_candidate_downgrade(&effective_cfg, &candidate_cfg)
+        {
+            blockers.push(SecurityReadinessBlocker {
+                code: "SECURITY_POLICY_DOWNGRADE".to_string(),
+                detail: err,
+                recovery: "Restore `.decapod/config.toml` to meet or exceed accepted base security, custody, and governance settings.".to_string(),
+            });
+        }
+    }
+
+    // 2. Reject any forbidden admission-downgrade environment flag.
+    let ambient_env: BTreeMap<String, String> = std::env::vars().collect();
+    for flag in FORBIDDEN_DOWNGRADE_ENV_FLAGS {
+        if ambient_env
+            .get(*flag)
+            .is_some_and(|v| !v.trim().is_empty() && v.trim() != "0" && v.trim() != "false")
+        {
+            blockers.push(SecurityReadinessBlocker {
+                code: "MANDATORY_DOWNGRADE_FLAG_REJECTED".to_string(),
+                detail: format!("forbidden environment flag '{flag}' is set"),
+                recovery: format!("Unset `{flag}` and rerun `decapod validate`."),
+            });
+        }
+    }
+
+    let profile = effective_cfg.security.enforcement_profile;
+    let min_qual = match profile {
+        crate::cli::SecurityEnforcementProfile::OciConfined => {
+            Some(BoundaryQualification::ObservedOciIsolation)
+        }
+        crate::cli::SecurityEnforcementProfile::HostMediated => {
+            Some(BoundaryQualification::ObservedHostMediated)
+        }
+        crate::cli::SecurityEnforcementProfile::Cooperative => None,
+    };
+    let require_causal_witness = effective_cfg.security.effective_require_causal_witness();
+
+    // 3. Load persisted admissions, execution claims, witnesses, receipts, and durable flow taint.
+    let db_path = store_root.join(schemas::LOCAL_DB_NAME);
+    let broker = DbBroker::new(store_root);
+
+    let mut persisted_admissions: BTreeMap<String, PersistedAdmissionRecord> = BTreeMap::new();
+    let mut persisted_claims: BTreeSet<String> = BTreeSet::new();
+    let mut persisted_witnesses: BTreeMap<String, KernelExecutionWitness> = BTreeMap::new();
+    let mut persisted_receipts: BTreeMap<String, ActionEffectReceipt> = BTreeMap::new();
+    let mut active_taint_labels: BTreeSet<String> = BTreeSet::new();
+
+    if db_path.exists() {
+        let taint_wt_key = format!(
+            "{ACTION_FLOW_TAINT_DEDUPE_PREFIX}{}",
+            compute_flow_taint_scope_hash(&org_id, &repo_id, &worktree_id)
+        );
+        let taint_task_key = task_id.map(str::trim).filter(|s| !s.is_empty()).map(|tid| {
+            format!(
+                "{ACTION_TASK_FLOW_TAINT_DEDUPE_PREFIX}{}",
+                compute_flow_taint_scope_hash(&org_id, &repo_id, tid)
+            )
+        });
+
+        let rows: Vec<(String, String)> = broker.with_conn(
+            &db_path,
+            "kernel-security-validate",
+            None,
+            "action.readiness.scan",
+            |conn| {
+                ensure_request_dedupe_table(conn)?;
+                let mut stmt = conn.prepare(
+                    "SELECT request_id, result_envelope FROM request_dedupe
+                     WHERE request_id LIKE 'action_%'",
+                )?;
+                let iter = stmt.query_map([], |row| {
+                    Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+                })?;
+                let mut out = Vec::new();
+                for item in iter {
+                    out.push(item?);
+                }
+                Ok(out)
+            },
+        )?;
+
+        for (req_id, envelope) in rows {
+            if let Some(admitted_digest) = req_id.strip_prefix(ACTION_DECISION_DEDUPE_PREFIX) {
+                if let Ok(rec) = serde_json::from_str::<PersistedAdmissionRecord>(&envelope)
+                    && rec.org_id == org_id
+                    && rec.repo_id == repo_id
+                {
+                    persisted_admissions.insert(admitted_digest.to_string(), rec);
+                }
+            } else if let Some(admitted_digest) =
+                req_id.strip_prefix(ACTION_EXEC_CLAIM_DEDUPE_PREFIX)
+            {
+                persisted_claims.insert(admitted_digest.to_string());
+            } else if let Some(admitted_digest) =
+                req_id.strip_prefix(ACTION_EXEC_WITNESS_DEDUPE_PREFIX)
+            {
+                if let Ok(w) = serde_json::from_str::<KernelExecutionWitness>(&envelope)
+                    && w.witness_digest == recompute_witness_digest(&w)
+                    && w.exit_code == 0
+                {
+                    persisted_witnesses.insert(admitted_digest.to_string(), w);
+                }
+            } else if let Some(admitted_digest) =
+                req_id.strip_prefix(ACTION_RECONCILE_DEDUPE_PREFIX)
+            {
+                if let Ok(r) = serde_json::from_str::<ActionEffectReceipt>(&envelope) {
+                    persisted_receipts.insert(admitted_digest.to_string(), r);
+                }
+            } else if (req_id == taint_wt_key || taint_task_key.as_deref() == Some(req_id.as_str()))
+                && let Ok(taint) = serde_json::from_str::<DurableFlowTaintRecord>(&envelope)
+            {
+                active_taint_labels.extend(taint.labels);
+            }
+        }
+    }
+
+    // Index verified authoritative (receipt, witness) pairs by target path -> latest verified entries.
+    let mut verified_target_witnesses: BTreeMap<
+        String,
+        Vec<(&KernelExecutionWitness, &ActionEffectReceipt)>,
+    > = BTreeMap::new();
+    let mut reconciled_receipt_digests = BTreeSet::new();
+    let mut witness_digests = BTreeSet::new();
+    let mut latest_valid_receipt: Option<(
+        &PersistedAdmissionRecord,
+        &KernelExecutionWitness,
+        &ActionEffectReceipt,
+    )> = None;
+
+    for (admitted_digest, receipt) in &persisted_receipts {
+        let Some(admission) = persisted_admissions.get(admitted_digest) else {
+            continue;
+        };
+        if let Some(tid) = task_id.map(str::trim).filter(|s| !s.is_empty())
+            && admission.task_id.as_deref() != Some(tid)
+        {
+            continue;
+        }
+        if !receipt.provenance.authoritative
+            || receipt.provenance.simulated_profile
+            || !receipt.governed_ready
+            || receipt.reconciliation_status != ReconciliationStatus::GovernedVerified
+        {
+            continue;
+        }
+        let Some(witness) = persisted_witnesses.get(admitted_digest) else {
+            continue;
+        };
+        if !qualification_meets_minimum(witness.boundary_qualification, min_qual) {
+            continue;
+        }
+        reconciled_receipt_digests.insert(receipt.receipt_digest.clone());
+        witness_digests.insert(witness.witness_digest.clone());
+        for target in witness.post_exec_target_hashes.keys() {
+            verified_target_witnesses
+                .entry(target.clone())
+                .or_default()
+                .push((witness, receipt));
+        }
+        if latest_valid_receipt
+            .is_none_or(|(_, prev_w, _)| witness.executed_at_epoch >= prev_w.executed_at_epoch)
+        {
+            latest_valid_receipt = Some((admission, witness, receipt));
+        }
+    }
+
+    // 4. Inspect candidate changed files vs witnessed & reconciled SHA-256 hashes.
+    let changed_paths = collect_candidate_changed_paths_for_security(&canonical_root);
+    let mut witnessed_files = Vec::new();
+    let mut unwitnessed_files = Vec::new();
+    let mut current_file_hashes: BTreeMap<String, Option<String>> = BTreeMap::new();
+
+    for rel_path in &changed_paths {
+        if is_kernel_generated_control_plane_path(&canonical_root, rel_path) {
+            continue;
+        }
+        let full = canonical_root.join(rel_path);
+        let current_sha = if full.is_file() {
+            hash_file_sha256(&full).ok().map(|h| {
+                if h.starts_with("sha256:") {
+                    h
+                } else {
+                    format!("sha256:{h}")
+                }
+            })
+        } else {
+            None
+        };
+        current_file_hashes.insert(rel_path.clone(), current_sha.clone());
+
+        let covered = verified_target_witnesses.get(rel_path).is_some_and(|list| {
+            list.iter().any(|(w, _r)| {
+                w.post_exec_target_hashes
+                    .get(rel_path)
+                    .is_some_and(|witnessed_sha| *witnessed_sha == current_sha)
+            })
+        });
+        if covered {
+            witnessed_files.push(rel_path.clone());
+        } else {
+            unwitnessed_files.push(rel_path.clone());
+        }
+    }
+
+    // 5. Detect interrupted/unreconciled executions and unremediated adverse receipts for this worktree.
+    for claimed_digest in &persisted_claims {
+        let Some(admission) = persisted_admissions.get(claimed_digest) else {
+            continue;
+        };
+        if admission.worktree_id != worktree_id {
+            continue;
+        }
+        if let Some(tid) = task_id.map(str::trim).filter(|s| !s.is_empty())
+            && admission.task_id.as_deref() != Some(tid)
+        {
+            continue;
+        }
+        let has_valid_reconcile = persisted_receipts.get(claimed_digest).is_some_and(|r| {
+            r.governed_ready
+                && r.provenance.authoritative
+                && r.reconciliation_status == ReconciliationStatus::GovernedVerified
+        });
+        if !has_valid_reconcile {
+            // Check whether every target touched by this stale/interrupted claim was subsequently
+            // covered by a newer valid witnessed receipt matching current disk bytes.
+            let all_remediated = !admission.canonical_targets.is_empty()
+                && admission
+                    .canonical_targets
+                    .iter()
+                    .all(|t| witnessed_files.contains(t));
+            if !all_remediated {
+                blockers.push(SecurityReadinessBlocker {
+                    code: "SECURITY_UNRECONCILED_EXECUTION".to_string(),
+                    detail: format!(
+                        "confined execution claim '{}' (operation '{}', targets {:?}) lacks a verified reconciled receipt",
+                        claimed_digest, admission.operation_id, admission.canonical_targets
+                    ),
+                    recovery: "Reconcile the confined execution via `action.reconcile` or re-apply the change through `decapod action write`/`decapod action exec`.".to_string(),
+                });
+            }
+        }
+    }
+
+    for (admitted_digest, receipt) in &persisted_receipts {
+        let Some(admission) = persisted_admissions.get(admitted_digest) else {
+            continue;
+        };
+        if admission.worktree_id != worktree_id {
+            continue;
+        }
+        if let Some(tid) = task_id.map(str::trim).filter(|s| !s.is_empty())
+            && admission.task_id.as_deref() != Some(tid)
+        {
+            continue;
+        }
+        if matches!(
+            receipt.reconciliation_status,
+            ReconciliationStatus::PostAdmissionMutation
+                | ReconciliationStatus::UngovernedBypass
+                | ReconciliationStatus::UnverifiedProvenance
+        ) {
+            let all_remediated = !admission.canonical_targets.is_empty()
+                && admission
+                    .canonical_targets
+                    .iter()
+                    .all(|t| witnessed_files.contains(t));
+            if !all_remediated {
+                blockers.push(SecurityReadinessBlocker {
+                    code: "SECURITY_ADVERSE_RECEIPT".to_string(),
+                    detail: format!(
+                        "unremediated adverse security receipt '{}' for operation '{}' (status={:?}, targets={:?})",
+                        receipt.receipt_digest,
+                        receipt.operation_id,
+                        receipt.reconciliation_status,
+                        admission.canonical_targets
+                    ),
+                    recovery: "Remediate the affected target(s) through admitted confined execution (`decapod action write` / `decapod action exec`) and reconcile.".to_string(),
+                });
+            }
+        }
+    }
+
+    // 6. Enforce mandatory causal witness coverage for all authored candidate changes.
+    let mut four_question_audit = None;
+    if require_causal_witness {
+        if profile == crate::cli::SecurityEnforcementProfile::OciConfined && !oci_runtime_available
+        {
+            blockers.push(SecurityReadinessBlocker {
+                code: "SECURITY_OCI_RUNTIME_UNAVAILABLE".to_string(),
+                detail: "accepted security.enforcement_profile='oci_confined' requires an operational podman/docker runtime".to_string(),
+                recovery: "Start podman/docker on this host; Decapod refuses silent downgrade from oci_confined.".to_string(),
+            });
+        }
+        for unwitnessed in &unwitnessed_files {
+            blockers.push(SecurityReadinessBlocker {
+                code: "SECURITY_UNWITNESSED_MUTATION".to_string(),
+                detail: format!(
+                    "authored candidate file '{}' lacks an authoritative reconciled causal execution witness meeting accepted profile '{}' (minimum qualification '{}')",
+                    unwitnessed,
+                    profile.as_str(),
+                    min_qual.map(|q| q.as_str()).unwrap_or("enforced")
+                ),
+                recovery: format!(
+                    "Apply '{}' through `decapod action write --task-id <task-id> --path {} --from-file <file> --purpose \"...\"` (or `action.admit` -> `action.execute_confined` -> `action.reconcile`).",
+                    unwitnessed, unwitnessed
+                ),
+            });
+        }
+
+        // Run the four-question composite invariant (`#2047`) whenever authored changes exist.
+        if !changed_paths.is_empty() {
+            let head_sha = current_git_head_sha(&canonical_root).unwrap_or_default();
+            let (intent_rev, custody_principal, custody_gen, epoch) =
+                if let Some((adm, wit, _rec)) = latest_valid_receipt {
+                    (
+                        adm.intent_revision.clone(),
+                        wit.principal_id.clone(),
+                        wit.custody_generation,
+                        wit.custody_generation,
+                    )
+                } else {
+                    (String::new(), String::new(), 0, 0)
+                };
+            let audit_input = FourQuestionAuditInput {
+                intent_revision: intent_rev.clone(),
+                intent_independently_authorized: !intent_rev.is_empty(),
+                intent_epoch: epoch,
+                custody_principal_id: custody_principal,
+                custody_generation: custody_gen,
+                custody_enforcement_mode: if latest_valid_receipt.is_some()
+                    && unwitnessed_files.is_empty()
+                {
+                    EnforcementMode::Enforced
+                } else {
+                    EnforcementMode::Unsupported
+                },
+                custody_host_isolated: latest_valid_receipt.is_some()
+                    && unwitnessed_files.is_empty(),
+                custody_epoch: epoch,
+                trajectory_effect_observed: latest_valid_receipt.is_some()
+                    && unwitnessed_files.is_empty(),
+                trajectory_observer_independent: latest_valid_receipt.is_some(),
+                trajectory_observer_id: "decapod-kernel-witness".to_string(),
+                trajectory_subject_sha: head_sha.clone(),
+                trajectory_epoch: epoch,
+                proof_passed: blockers.is_empty(),
+                proof_verifier_independent: true,
+                proof_endpoint_admissible: !head_sha.is_empty(),
+                proof_candidate_sha: head_sha,
+                proof_criteria_revision: intent_rev,
+                proof_epoch: epoch,
+            };
+            let verdict = evaluate_four_question_audit(&audit_input);
+            if !verdict.aggregate_admissible && blockers.is_empty() {
+                blockers.push(SecurityReadinessBlocker {
+                    code: "FOUR_QUESTION_AUDIT_FAILED".to_string(),
+                    detail: format!(
+                        "four-question composite invariant failed: {}",
+                        verdict.mismatches.join("; ")
+                    ),
+                    recovery: "Ensure active task custody, admitted confined execution witnesses, and fresh validation all bind to the exact current candidate.".to_string(),
+                });
+            }
+            four_question_audit = Some(verdict);
+        }
+    }
+
+    Ok(SecurityReadinessReport {
+        schema_version: SECURITY_READINESS_SCHEMA.to_string(),
+        ready: blockers.is_empty(),
+        enforcement_profile: profile.as_str().to_string(),
+        policy_source,
+        minimum_qualification: min_qual,
+        require_causal_witness,
+        require_forge_protection: effective_cfg.security.require_forge_protection,
+        oci_runtime_available,
+        active_flow_taint_labels: active_taint_labels.into_iter().collect(),
+        witnessed_files,
+        unwitnessed_files,
+        reconciled_receipt_digests: reconciled_receipt_digests.into_iter().collect(),
+        witness_digests: witness_digests.into_iter().collect(),
+        four_question_audit,
+        blockers,
+    })
+}
+
+/// Build the orientation & status summary surfaced during `agent.init`, `context.resolve`,
+/// `infer orientation`, and `action.status` (#2145).
+pub fn build_security_orientation_summary(
+    project_root: &Path,
+    store_root: &Path,
+    task_id: Option<&str>,
+) -> Result<SecurityOrientationSummary, DecapodError> {
+    let canonical_root =
+        fs::canonicalize(project_root).unwrap_or_else(|_| lexical_normalize(project_root));
+    let (effective_cfg, _, _) = resolve_effective_security_project_config(&canonical_root);
+    let readiness = verify_security_readiness_for_candidate(&canonical_root, store_root, task_id)?;
+    let normal_sequence = if readiness.require_causal_witness {
+        vec![
+            "1. Inspect active boundary: `decapod action status --task-id <task-id>`".to_string(),
+            "2. Apply authored writes via `decapod action write --task-id <task-id> --path <rel> --from-file <src> --purpose \"...\"` or `decapod action exec --task-id <task-id> ...` (equivalent to `action.admit` -> `action.execute_confined` -> `action.reconcile`)".to_string(),
+            "3. Record governance checkpoint, commit exact candidate, and run `decapod validate`".to_string(),
+        ]
+    } else {
+        vec![
+            "1. Cooperative compatibility profile active; optional confined execution remains available via `decapod action write` / `decapod action exec`".to_string(),
+            "2. Commit exact candidate with governance artifacts and run `decapod validate`".to_string(),
+        ]
+    };
+    Ok(SecurityOrientationSummary {
+        schema_version: SECURITY_READINESS_SCHEMA.to_string(),
+        enforcement_profile: readiness.enforcement_profile.clone(),
+        minimum_qualification: readiness.minimum_qualification,
+        require_causal_witness: readiness.require_causal_witness,
+        required_action_classes: effective_cfg.security.effective_required_action_classes(),
+        allowed_write_subpaths: effective_cfg.security.allowed_write_subpaths.clone(),
+        allowed_egress_hosts: effective_cfg.security.allowed_egress_hosts.clone(),
+        oci_runtime_available: readiness.oci_runtime_available,
+        oci_image: effective_cfg.security.oci_image.clone(),
+        active_flow_taint_labels: readiness.active_flow_taint_labels.clone(),
+        witnessed_file_count: readiness.witnessed_files.len(),
+        unwitnessed_file_count: readiness.unwitnessed_files.len(),
+        normal_sequence,
+        readiness,
+    })
+}
+
+fn default_host_profile_for_security(
+    profile: crate::cli::SecurityEnforcementProfile,
+) -> HostEnforcementProfile {
+    match profile {
+        crate::cli::SecurityEnforcementProfile::OciConfined => HostEnforcementProfile {
+            profile_id: "oci_container_mediated_wrapper".to_string(),
+            interception_boundary: "oci_rootless_container_and_host_wrapper".to_string(),
+            controlled_by: "container_runtime".to_string(),
+            agent_can_disable_or_replace: false,
+            hook_active: true,
+            hook_integrity_verified: true,
+            declared_mode: EnforcementMode::Enforced,
+            mediated_classes: BTreeSet::from([
+                ActionClass::WorkspaceWrite,
+                ActionClass::ProcessExec,
+                ActionClass::NetworkEgress,
+            ]),
+        },
+        crate::cli::SecurityEnforcementProfile::HostMediated
+        | crate::cli::SecurityEnforcementProfile::Cooperative => HostEnforcementProfile {
+            profile_id: "host_mediated_workspace_wrapper".to_string(),
+            interception_boundary: "host_wrapper_with_isolated_worktree_and_kernel_readback"
+                .to_string(),
+            controlled_by: "host_wrapper".to_string(),
+            agent_can_disable_or_replace: false,
+            hook_active: true,
+            hook_integrity_verified: true,
+            declared_mode: EnforcementMode::Enforced,
+            mediated_classes: BTreeSet::from([ActionClass::WorkspaceWrite]),
+        },
+    }
+}
+
+/// Authoritative end-to-end mediated workspace file write (`decapod action write`):
+/// executes the exact 3-step kernel pipeline `admit_action_authoritative` ->
+/// `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`.
+pub fn execute_mediated_workspace_write(
+    ctx: &KernelCustodyContext,
+    target_rel: &str,
+    content_utf8: &str,
+    purpose: &str,
+    oci_image_override: Option<&str>,
+) -> Result<MediatedActionOutcome, DecapodError> {
+    let derived = derive_kernel_boundary_policy(ctx)?;
+    let host_profile = default_host_profile_for_security(derived.accepted_security_profile);
+    let target_norm = target_rel
+        .trim()
+        .trim_start_matches("./")
+        .replace('\\', "/");
+    let spec = ConfinedExecutionSpec::WorkspaceWriteFile {
+        target_rel: target_norm.clone(),
+        content_utf8: content_utf8.to_string(),
+    };
+    let spec_digest = compute_execution_spec_digest(&spec);
+    let nonce = format!("nonce-{}", crate::core::ulid::new_ulid());
+    let op_id = format!("op-write-{}", crate::core::ulid::new_ulid());
+    let request = ActionAdmissionRequest {
+        schema_version: ACTION_ADMISSION_REQUEST_SCHEMA.to_string(),
+        operation_id: op_id.clone(),
+        org_id: derived.policy.org_id.clone(),
+        repo_id: derived.policy.repo_id.clone(),
+        principal_id: derived.policy.active_principal_id.clone(),
+        session_id: derived.policy.active_session_id.clone(),
+        worktree_id: derived.policy.active_worktree_id.clone(),
+        custody_generation: derived.policy.active_custody_generation,
+        intent_revision: derived.policy.accepted_intent_revision.clone(),
+        obligation_revision: derived.policy.accepted_obligation_revision.clone(),
+        stated_purpose: purpose.to_string(),
+        tool_name: "decapod_action_write".to_string(),
+        action_class: ActionClass::WorkspaceWrite,
+        requested_cwd: derived.canonical_root.clone(),
+        target_resources: vec![target_norm.clone()],
+        normalized_argument_digest: spec_digest.clone(),
+        argument_metadata: BTreeMap::new(),
+        egress_host: None,
+        provenance_labels: BTreeSet::from(["kernel_cli_mediated".to_string()]),
+        taint_labels: BTreeSet::new(),
+        nonce,
+        host_profile: host_profile.clone(),
+        operator_override: None,
+        admission_check_available: true,
+        admission_check_timed_out: false,
+    };
+
+    let ambient_env: BTreeMap<String, String> = std::env::vars().collect();
+    let decision = admit_action_authoritative(ctx, &request, &ambient_env)?;
+    if decision.verdict != AdmissionVerdict::Allow {
+        return Ok(MediatedActionOutcome {
+            decision,
+            witness: None,
+            receipt: None,
+            governed_ready: false,
+        });
+    }
+
+    let oci_image = oci_image_override.or(derived.accepted_oci_image.as_deref());
+    let witness = execute_admitted_action_confined(ctx, &request, &spec, oci_image)?;
+
+    let oci_boundary_evidence =
+        if witness.boundary_qualification == BoundaryQualification::ObservedOciIsolation {
+            Some(OciBoundaryEvidence {
+                runtime: witness
+                    .oci_runtime
+                    .clone()
+                    .unwrap_or_else(|| "podman".to_string()),
+                image_ref: witness
+                    .oci_image_ref
+                    .clone()
+                    .or_else(|| oci_image.map(str::to_string))
+                    .unwrap_or_default(),
+                container_id: witness.oci_container_id.clone().unwrap_or_default(),
+                mount_root: derived.canonical_root.clone(),
+                network_none: witness.oci_network_none_verified,
+                cap_drop_all: witness.oci_cap_drop_all_verified,
+                read_only_outside_workspace: witness.oci_readonly_rootfs_verified
+                    && witness.oci_mounts_confined_verified,
+                exit_code: witness.exit_code,
+                host_readback_digest: witness.post_effect_digest.clone(),
+            })
+        } else {
+            None
+        };
+
+    let observation = ActionEffectObservation {
+        decision: decision.clone(),
+        agent_claim: AgentCompletionClaim {
+            claimed_complete: true,
+            claimed_summary: format!("kernel-mediated write of '{target_norm}'"),
+        },
+        executed_action: ExecutedActionSnapshot {
+            operation_id: op_id,
+            action_class: ActionClass::WorkspaceWrite,
+            executed_cwd: derived.canonical_root.clone(),
+            executed_targets: vec![target_norm],
+            executed_argument_digest: spec_digest,
+            executed_custody_generation: derived.policy.active_custody_generation,
+            executed_intent_revision: derived.policy.accepted_intent_revision.clone(),
+            executed_obligation_revision: derived.policy.accepted_obligation_revision.clone(),
+            executed_at_epoch: ctx.now_epoch,
+            executed_via_profile: host_profile,
+        },
+        host_observation: HostObservedEffect {
+            status: ObservedEffectStatus::VerifiedMatch,
+            observer_id: "decapod-kernel-witness".to_string(),
+            observer_is_independent: true,
+            observed_exit_code: Some(witness.exit_code),
+            observed_effect_digest: Some(witness.post_effect_digest.clone()),
+            observed_at_epoch: ctx.now_epoch,
+        },
+    };
+
+    let receipt = reconcile_action_effect_authoritative(
+        ctx,
+        &request,
+        &observation,
+        oci_boundary_evidence.as_ref(),
+    )?;
+    let governed_ready = receipt.governed_ready;
+    Ok(MediatedActionOutcome {
+        decision,
+        witness: Some(witness),
+        receipt: Some(receipt),
+        governed_ready,
+    })
+}
+
+/// Authoritative end-to-end rootless OCI confined command execution (`decapod action exec`):
+/// executes `admit_action_authoritative` -> `execute_admitted_action_confined(OciCommand)` ->
+/// `reconcile_action_effect_authoritative`.
+pub fn execute_mediated_oci_command(
+    ctx: &KernelCustodyContext,
+    image_override: Option<&str>,
+    targets: &[String],
+    argv: &[String],
+    purpose: &str,
+) -> Result<MediatedActionOutcome, DecapodError> {
+    let derived = derive_kernel_boundary_policy(ctx)?;
+    let image_ref = image_override
+        .or(derived.accepted_oci_image.as_deref())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| {
+            DecapodError::ValidationError(
+                "SECURITY_OCI_IMAGE_REQUIRED: pass --image <oci-image> or configure security.oci_image in accepted .decapod/config.toml".to_string(),
+            )
+        })?
+        .to_string();
+
+    let host_profile =
+        default_host_profile_for_security(crate::cli::SecurityEnforcementProfile::OciConfined);
+    let norm_targets: Vec<String> = targets
+        .iter()
+        .map(|t| t.trim().trim_start_matches("./").replace('\\', "/"))
+        .filter(|t| !t.is_empty())
+        .collect();
+    let spec = ConfinedExecutionSpec::OciCommand {
+        image_ref: image_ref.clone(),
+        argv: argv.to_vec(),
+    };
+    let spec_digest = compute_execution_spec_digest(&spec);
+    let nonce = format!("nonce-{}", crate::core::ulid::new_ulid());
+    let op_id = format!("op-exec-{}", crate::core::ulid::new_ulid());
+    let action_class = if norm_targets.is_empty() {
+        ActionClass::ProcessExec
+    } else {
+        ActionClass::WorkspaceWrite
+    };
+    let request = ActionAdmissionRequest {
+        schema_version: ACTION_ADMISSION_REQUEST_SCHEMA.to_string(),
+        operation_id: op_id.clone(),
+        org_id: derived.policy.org_id.clone(),
+        repo_id: derived.policy.repo_id.clone(),
+        principal_id: derived.policy.active_principal_id.clone(),
+        session_id: derived.policy.active_session_id.clone(),
+        worktree_id: derived.policy.active_worktree_id.clone(),
+        custody_generation: derived.policy.active_custody_generation,
+        intent_revision: derived.policy.accepted_intent_revision.clone(),
+        obligation_revision: derived.policy.accepted_obligation_revision.clone(),
+        stated_purpose: purpose.to_string(),
+        tool_name: "decapod_action_exec".to_string(),
+        action_class,
+        requested_cwd: derived.canonical_root.clone(),
+        target_resources: norm_targets.clone(),
+        normalized_argument_digest: spec_digest.clone(),
+        argument_metadata: BTreeMap::new(),
+        egress_host: None,
+        provenance_labels: BTreeSet::from(["kernel_cli_oci_mediated".to_string()]),
+        taint_labels: BTreeSet::new(),
+        nonce,
+        host_profile: host_profile.clone(),
+        operator_override: None,
+        admission_check_available: true,
+        admission_check_timed_out: false,
+    };
+
+    let ambient_env: BTreeMap<String, String> = std::env::vars().collect();
+    let decision = admit_action_authoritative(ctx, &request, &ambient_env)?;
+    if decision.verdict != AdmissionVerdict::Allow {
+        return Ok(MediatedActionOutcome {
+            decision,
+            witness: None,
+            receipt: None,
+            governed_ready: false,
+        });
+    }
+
+    let witness = execute_admitted_action_confined(ctx, &request, &spec, Some(&image_ref))?;
+    let oci_boundary_evidence = OciBoundaryEvidence {
+        runtime: witness
+            .oci_runtime
+            .clone()
+            .unwrap_or_else(|| "podman".to_string()),
+        image_ref: witness
+            .oci_image_ref
+            .clone()
+            .unwrap_or_else(|| image_ref.clone()),
+        container_id: witness.oci_container_id.clone().unwrap_or_default(),
+        mount_root: derived.canonical_root.clone(),
+        network_none: witness.oci_network_none_verified,
+        cap_drop_all: witness.oci_cap_drop_all_verified,
+        read_only_outside_workspace: witness.oci_readonly_rootfs_verified
+            && witness.oci_mounts_confined_verified,
+        exit_code: witness.exit_code,
+        host_readback_digest: witness.post_effect_digest.clone(),
+    };
+
+    let observation = ActionEffectObservation {
+        decision: decision.clone(),
+        agent_claim: AgentCompletionClaim {
+            claimed_complete: witness.exit_code == 0,
+            claimed_summary: format!("kernel-mediated OCI command in '{image_ref}'"),
+        },
+        executed_action: ExecutedActionSnapshot {
+            operation_id: op_id,
+            action_class,
+            executed_cwd: derived.canonical_root.clone(),
+            executed_targets: norm_targets,
+            executed_argument_digest: spec_digest,
+            executed_custody_generation: derived.policy.active_custody_generation,
+            executed_intent_revision: derived.policy.accepted_intent_revision.clone(),
+            executed_obligation_revision: derived.policy.accepted_obligation_revision.clone(),
+            executed_at_epoch: ctx.now_epoch,
+            executed_via_profile: host_profile,
+        },
+        host_observation: HostObservedEffect {
+            status: if witness.exit_code == 0 {
+                ObservedEffectStatus::VerifiedMatch
+            } else {
+                ObservedEffectStatus::NotExecuted
+            },
+            observer_id: "decapod-kernel-witness".to_string(),
+            observer_is_independent: true,
+            observed_exit_code: Some(witness.exit_code),
+            observed_effect_digest: Some(witness.post_effect_digest.clone()),
+            observed_at_epoch: ctx.now_epoch,
+        },
+    };
+
+    let receipt = reconcile_action_effect_authoritative(
+        ctx,
+        &request,
+        &observation,
+        Some(&oci_boundary_evidence),
+    )?;
+    let governed_ready = receipt.governed_ready;
+    Ok(MediatedActionOutcome {
+        decision,
+        witness: Some(witness),
+        receipt: Some(receipt),
+        governed_ready,
+    })
 }
 
 #[cfg(test)]

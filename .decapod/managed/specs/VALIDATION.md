@@ -1,3 +1,8 @@
+## Integrated security lifecycle, Dactyl `0.23.0` transport, and assurance verification (#2145, #2031, #2032, #1964, #2047)
+
+- `tests/action_admission_2031.rs` (`lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cross_agent_continuation`, `lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real_container`, plus all 7 existing admission/replay/OCI/race/taint tests): verifies orientation surfacing (`infer orientation`, `agent.init`, `action status`), unmediated direct-edit refusal at `decapod validate`, candidate `[security]` policy downgrade refusal (`SECURITY_POLICY_DOWNGRADE`), post-witness disk tamper refusal, kernel-mediated `decapod action write` & real rootless Podman `decapod action exec` (`--network=none`, `--cap-drop=ALL`, `--read-only`), cross-agent continuation from durable state, and `oci_confined` host-downgrade refusal.
+- `tests/security_guarantee_assurance_1964.rs` (`5/5` incl. all 11 single-fault mutation checks), `tests/doc_alignment.rs` (`5/5`), `core::assets::validation_contract_tests` (`2/2`), and `tests/release_dependency_policy.rs` (`dactyl-db = "=0.23.0"` registry pin and lockfile checksum) all verified cleanly alongside `decapod docs build`.
+
 ## Linux synthetic GitHub quota fixtures
 
 The GitHub quota transport tests write their executable fixtures in a child

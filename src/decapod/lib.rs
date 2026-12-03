@@ -2746,6 +2746,7 @@ fn init_with_from_config(
         protected_paths: config.governance.protected_paths.clone(),
         approval_categories: config.governance.approval_categories.clone(),
         isolation_mode: Some(config.custody.isolation),
+        security_profile: Some(config.security.enforcement_profile),
         tracker_provider: (config.tracker.provider != "decapod")
             .then(|| config.tracker.provider.clone()),
         tracker_project: config.tracker.project.clone(),
@@ -2776,6 +2777,7 @@ fn init_with_from_config(
             .clone(),
         existing_readme_badge: Some(config.init.readme_badge),
         existing_laya: config.laya.clone(),
+        existing_security: config.security.clone(),
         laya_decisions: Some(config.laya.mode == core::laya_readiness::Mode::Required),
         validation_buildkite_preflights: Some(config.proof.validation_buildkite_preflights),
         restart_cloud_signin: false,
@@ -2896,6 +2898,10 @@ fn preserve_unspecified_init_options(
     init.existing_publication_deny_identifiers = existing.existing_publication_deny_identifiers;
     init.existing_readme_badge = existing.existing_readme_badge;
     init.existing_laya = existing.existing_laya;
+    init.existing_security = existing.existing_security;
+    if !explicit("security_profile") {
+        init.security_profile = existing.security_profile;
+    }
 }
 
 fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjectConfig {
@@ -3024,6 +3030,16 @@ fn config_from_init_with(init: &InitWithCli, repo: RepoContext) -> DecapodProjec
         maintenance: Default::default(),
         agent_maintenance: Default::default(),
         laya: init.existing_laya.clone(),
+        security: {
+            let mut sec = init.existing_security.clone();
+            if let Some(profile) = init.security_profile {
+                sec.enforcement_profile = profile;
+                if profile.requires_mandatory_mediation() {
+                    sec.require_causal_witness = Some(true);
+                }
+            }
+            sec
+        },
     }
 }
 
@@ -3944,6 +3960,9 @@ pub fn run() -> Result<(), error::DecapodError> {
         Command::Observe(observe_cli) => {
             return run_observe_command(observe_cli);
         }
+        Command::Action(action_cli) => {
+            return run_action_command(action_cli);
+        }
         command => command,
     };
 
@@ -4202,6 +4221,8 @@ pub fn run() -> Result<(), error::DecapodError> {
                             existing_publication_deny_identifiers: Vec::new(),
                             existing_readme_badge: None,
                             existing_laya: crate::core::laya_readiness::Configuration::default(),
+                            existing_security: crate::cli::SecurityConfig::default(),
+                            security_profile: init_group.security_profile,
                             laya_decisions: init_group.laya_decisions,
                             validation_buildkite_preflights: init_group
                                 .validation_buildkite_preflights,
@@ -4968,6 +4989,7 @@ fn is_cloud_file_only_command(
         | Command::Eval(_)
         | Command::Analyze(_)
         | Command::Observe(_)
+        | Command::Action(_)
         | Command::Validate(_)
         | Command::Session(_)
         | Command::Mcp(_)
@@ -5027,6 +5049,8 @@ fn is_cloud_file_only_command(
                     | "action.execute_confined"
                     | "action.reconcile"
                     | "action.matrix"
+                    | "action.status"
+                    | "action.audit"
                     | "standards.resolve"
                     | "mentor.obligations"
                     | "assurance.evaluate"
@@ -5145,6 +5169,7 @@ fn command_requires_worktree(command: &Command) -> bool {
         | Command::Integration(_)
         | Command::Houseboat(_)
         | Command::Observe(_)
+        | Command::Action(_)
         | Command::Qa(_) => false,
         Command::Data(data_cli) => !matches!(
             &data_cli.command,
@@ -5181,6 +5206,7 @@ fn command_requires_todo_scoped_worktree(command: &Command) -> bool {
             | Command::Capabilities(_)
             | Command::System(_)
             | Command::Observe(_)
+            | Command::Action(_)
             | Command::Qa(_)
     )
 }
@@ -5202,6 +5228,7 @@ fn command_requires_canonical_worktree_path(command: &Command) -> bool {
             | Command::Capabilities(_)
             | Command::System(_)
             | Command::Observe(_)
+            | Command::Action(_)
             | Command::Qa(_)
     )
 }
@@ -5316,6 +5343,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "action.execute_confined"
             | "action.reconcile"
             | "action.matrix"
+            | "action.status"
+            | "action.audit"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5426,6 +5455,8 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "action.execute_confined"
             | "action.reconcile"
             | "action.matrix"
+            | "action.status"
+            | "action.audit"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -5496,7 +5527,8 @@ fn requires_session_token(command: &Command) -> bool {
         | Command::Houseboat(_)
         | Command::Mcp(_)
         | Command::A2a(_)
-        | Command::Observe(_) => false,
+        | Command::Observe(_)
+        | Command::Action(_) => false,
         Command::Context(ContextGroupCli {
             command: ContextGroupCommand::Preflight(_) | ContextGroupCommand::Impact(_),
         }) => false,
@@ -8784,6 +8816,20 @@ fn run_validate_command(
             ));
         }
     }
+    if let Err(err) =
+        crate::core::action_admission::validate_security_config(&candidate_cfg.security)
+    {
+        return Err(error::DecapodError::ValidationError(err));
+    }
+    if let Ok((_, accepted_cfg, _)) =
+        crate::core::db_maintenance::resolve_accepted_project_config(workspace_root)
+        && let Err(err) = crate::core::action_admission::check_security_policy_candidate_downgrade(
+            &accepted_cfg,
+            &candidate_cfg,
+        )
+    {
+        return Err(error::DecapodError::ValidationError(err));
+    }
     let proof = &candidate_cfg.proof;
     scope.dispatch(
         proof.uses_remote_preflight(),
@@ -10492,6 +10538,8 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "action.execute_confined"
             | "action.reconcile"
             | "action.matrix"
+            | "action.status"
+            | "action.audit"
             | "interop.capability_contracts"
             | "interop.cloud_parity"
             | "interop.envelope.verify"
@@ -13740,6 +13788,240 @@ fn resolve_observe_root(dir: Option<PathBuf>) -> Result<PathBuf, error::DecapodE
     Ok(find_decapod_project_root(&base).unwrap_or(base))
 }
 
+fn resolve_active_agent_session_token(
+    project_root: &Path,
+    agent_id: &str,
+    now_epoch: u64,
+) -> Result<Option<String>, error::DecapodError> {
+    if let Some(rec) = read_agent_session(project_root, agent_id)?
+        && rec.expires_at_epoch_secs > now_epoch
+    {
+        return Ok(Some(rec.token));
+    }
+    let gov_root = find_governance_root(project_root);
+    if gov_root != project_root
+        && let Some(rec) = read_agent_session(&gov_root, agent_id)?
+        && rec.expires_at_epoch_secs > now_epoch
+    {
+        return Ok(Some(rec.token));
+    }
+    Ok(None)
+}
+
+fn run_action_command(cli: ActionCli) -> Result<(), error::DecapodError> {
+    let cwd = std::env::current_dir()?;
+    let project_root = find_decapod_project_root(&cwd).unwrap_or(cwd);
+    let store_root = find_governance_root(&project_root)
+        .join(".decapod")
+        .join("data");
+
+    match cli.command {
+        ActionCommand::Matrix { format } => {
+            let matrix = core::action_admission::default_host_enforcement_matrix();
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&matrix)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Host Enforcement Matrix ({}, {} entries):",
+                    matrix.schema_version,
+                    matrix.entries.len()
+                );
+                for entry in &matrix.entries {
+                    println!(
+                        "  {} | {:?} | mode={:?} | controlled_by={} | agent_can_disable={}",
+                        entry.host_profile,
+                        entry.action_class,
+                        entry.mode,
+                        entry.controlled_by,
+                        entry.agent_can_disable_or_replace
+                    );
+                }
+            }
+            Ok(())
+        }
+        ActionCommand::Status { task_id, format } => {
+            let summary = core::action_admission::build_security_orientation_summary(
+                &project_root,
+                &store_root,
+                task_id.as_deref(),
+            )?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&summary)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!("{}", summary.to_capsule_text());
+                if !summary.readiness.blockers.is_empty() {
+                    println!("Blockers:");
+                    for b in &summary.readiness.blockers {
+                        println!("  - {}: {} ({})", b.code, b.detail, b.recovery);
+                    }
+                }
+            }
+            Ok(())
+        }
+        ActionCommand::Audit { task_id, format } => {
+            let readiness = core::action_admission::verify_security_readiness_for_candidate(
+                &project_root,
+                &store_root,
+                task_id.as_deref(),
+            )?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&readiness)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "Security Readiness: ready={} profile={} witnessed={} unwitnessed={}",
+                    readiness.ready,
+                    readiness.enforcement_profile,
+                    readiness.witnessed_files.len(),
+                    readiness.unwitnessed_files.len()
+                );
+                if let Some(ref fqa) = readiness.four_question_audit {
+                    println!(
+                        "Four-Question Audit: admissible={} intent={} custody={} trajectory={} proof={} epochs_coherent={}",
+                        fqa.aggregate_admissible,
+                        fqa.intent_ok,
+                        fqa.custody_ok,
+                        fqa.trajectory_ok,
+                        fqa.proof_ok,
+                        fqa.epochs_coherent
+                    );
+                }
+                for b in &readiness.blockers {
+                    println!("  BLOCKER {}: {} ({})", b.code, b.detail, b.recovery);
+                }
+            }
+            Ok(())
+        }
+        ActionCommand::Write {
+            task_id,
+            path,
+            content,
+            from_file,
+            purpose,
+            oci_image,
+            format,
+        } => {
+            let content_utf8 = match (content, from_file) {
+                (Some(text), None) => text,
+                (None, Some(src)) => std::fs::read_to_string(&src).map_err(|e| {
+                    error::DecapodError::ValidationError(format!(
+                        "Failed to read --from-file '{}': {e}",
+                        src.display()
+                    ))
+                })?,
+                _ => {
+                    return Err(error::DecapodError::ValidationError(
+                        "Provide exactly one of --content <TEXT> or --from-file <PATH>."
+                            .to_string(),
+                    ));
+                }
+            };
+            let agent_id = current_agent_id();
+            let now_epoch = now_epoch_secs();
+            let active_session_token =
+                resolve_active_agent_session_token(&project_root, &agent_id, now_epoch)?;
+            let kernel_ctx = core::action_admission::KernelCustodyContext {
+                project_root: project_root.clone(),
+                store_root,
+                agent_id,
+                active_session_token,
+                task_id: Some(task_id),
+                now_epoch,
+            };
+            let outcome = core::action_admission::execute_mediated_workspace_write(
+                &kernel_ctx,
+                &path,
+                &content_utf8,
+                &purpose,
+                oci_image.as_deref(),
+            )?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&outcome)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "verdict={:?} cause={:?} governed_ready={} reason={}",
+                    outcome.decision.verdict,
+                    outcome.decision.cause,
+                    outcome.governed_ready,
+                    outcome.decision.reason
+                );
+            }
+            if !outcome.governed_ready {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "ACTION_WRITE_NOT_GOVERNED_READY: verdict={:?} cause={:?}: {}",
+                    outcome.decision.verdict, outcome.decision.cause, outcome.decision.reason
+                )));
+            }
+            Ok(())
+        }
+        ActionCommand::Exec {
+            task_id,
+            image,
+            targets,
+            purpose,
+            format,
+            argv,
+        } => {
+            let agent_id = current_agent_id();
+            let now_epoch = now_epoch_secs();
+            let active_session_token =
+                resolve_active_agent_session_token(&project_root, &agent_id, now_epoch)?;
+            let kernel_ctx = core::action_admission::KernelCustodyContext {
+                project_root: project_root.clone(),
+                store_root,
+                agent_id,
+                active_session_token,
+                task_id: Some(task_id),
+                now_epoch,
+            };
+            let outcome = core::action_admission::execute_mediated_oci_command(
+                &kernel_ctx,
+                image.as_deref(),
+                &targets,
+                &argv,
+                &purpose,
+            )?;
+            if format == "json" {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&outcome)
+                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                );
+            } else {
+                println!(
+                    "verdict={:?} cause={:?} governed_ready={} reason={}",
+                    outcome.decision.verdict,
+                    outcome.decision.cause,
+                    outcome.governed_ready,
+                    outcome.decision.reason
+                );
+            }
+            if !outcome.governed_ready {
+                return Err(error::DecapodError::ValidationError(format!(
+                    "ACTION_EXEC_NOT_GOVERNED_READY: verdict={:?} cause={:?}: {}",
+                    outcome.decision.verdict, outcome.decision.cause, outcome.decision.reason
+                )));
+            }
+            Ok(())
+        }
+    }
+}
+
 fn run_observe_command(cli: ObserveCli) -> Result<(), error::DecapodError> {
     use core::observability_projections as obs;
 
@@ -14814,6 +15096,13 @@ mod rpc_handlers {
             }
         }
 
+        let security_summary = core::action_admission::build_security_orientation_summary(
+            ctx.project_root,
+            &ctx.store.root,
+            None,
+        )
+        .ok()
+        .map(|s| s.to_capsule_text());
         let context_capsule = if workspace_status.can_work {
             Some(ContextCapsule {
                 fragments: vec![],
@@ -14821,7 +15110,7 @@ mod rpc_handlers {
                 authority_chain: None,
                 spec: Some("Agent initialized; complete required proof is pending".to_string()),
                 architecture: None,
-                security: None,
+                security: security_summary,
                 standards: Some({
                     let resolved = standards::resolve_standards(ctx.project_root)?;
                     let mut map = std::collections::HashMap::new();
@@ -15070,7 +15359,13 @@ mod rpc_handlers {
                 authority_chain: Some(authority.chain),
                 spec: local_specs.intent.clone(),
                 architecture: local_specs.architecture.clone(),
-                security: None,
+                security: core::action_admission::build_security_orientation_summary(
+                    ctx.project_root,
+                    &ctx.store.root,
+                    None,
+                )
+                .ok()
+                .map(|s| s.to_capsule_text()),
                 standards: Some({
                     let mut m = std::collections::HashMap::new();
                     m.insert(
@@ -16785,9 +17080,8 @@ mod rpc_handlers {
                 }
             }
             None => {
-                let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
-                    .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
-                    .map(|rec| rec.token);
+                let active_session_token =
+                    resolve_active_agent_session_token(ctx.project_root, ctx.agent_id, now_epoch)?;
                 let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
                     project_root: ctx.project_root.to_path_buf(),
                     store_root: ctx.store.root.clone(),
@@ -16852,9 +17146,8 @@ mod rpc_handlers {
                 ))
             })?;
         let now_epoch = now_epoch_secs();
-        let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
-            .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
-            .map(|rec| rec.token);
+        let active_session_token =
+            resolve_active_agent_session_token(ctx.project_root, ctx.agent_id, now_epoch)?;
         let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
             project_root: ctx.project_root.to_path_buf(),
             store_root: ctx.store.root.clone(),
@@ -16912,9 +17205,8 @@ mod rpc_handlers {
                 crate::core::action_admission::qualify_simulated_receipt(raw)
             }
             None => {
-                let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
-                    .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
-                    .map(|rec| rec.token);
+                let active_session_token =
+                    resolve_active_agent_session_token(ctx.project_root, ctx.agent_id, now_epoch)?;
                 let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
                     project_root: ctx.project_root.to_path_buf(),
                     store_root: ctx.store.root.clone(),
@@ -16954,6 +17246,63 @@ mod rpc_handlers {
         let matrix = crate::core::action_admission::default_host_enforcement_matrix();
         let payload = serde_json::json!({
             "matrix": matrix,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_action_status(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ActionStatusParams = if ctx.request.params.is_null() {
+            crate::core::rpc::ActionStatusParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid action.status params: {e}"))
+            })?
+        };
+        let summary = crate::core::action_admission::build_security_orientation_summary(
+            ctx.project_root,
+            &ctx.store.root,
+            params.task_id.as_deref(),
+        )?;
+        let payload = serde_json::json!({
+            "security": summary,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_action_audit(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ActionAuditParams = if ctx.request.params.is_null() {
+            crate::core::rpc::ActionAuditParams::default()
+        } else {
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!("Invalid action.audit params: {e}"))
+            })?
+        };
+        let readiness = crate::core::action_admission::verify_security_readiness_for_candidate(
+            ctx.project_root,
+            &ctx.store.root,
+            params.task_id.as_deref(),
+        )?;
+        let payload = serde_json::json!({
+            "readiness": readiness,
+            "four_question_audit": readiness.four_question_audit,
         });
         Ok(success_response(
             ctx.request.id.clone(),
@@ -18721,6 +19070,8 @@ fn dispatch_rpc_request_internal(
         "action.execute_confined" => rpc_handlers::handle_action_execute_confined(&rpc_ctx),
         "action.reconcile" => rpc_handlers::handle_action_reconcile(&rpc_ctx),
         "action.matrix" => rpc_handlers::handle_action_matrix(&rpc_ctx),
+        "action.status" => rpc_handlers::handle_action_status(&rpc_ctx),
+        "action.audit" => rpc_handlers::handle_action_audit(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {
             let outcome = execute_cloud_admin_rpc(project_root, request);
             Ok(cloud_admin_rpc_response(
@@ -19596,6 +19947,7 @@ fn run_infer_orientation(
         derived_duties: vec![],
         duty_summary: None,
         delivery_endpoint: None,
+        security: None,
     };
 
     let mut task_title: Option<String> = None;
@@ -19762,6 +20114,37 @@ fn run_infer_orientation(
 
     if packet.allowed_scope.is_empty() {
         packet.allowed_scope = derived.allowed_scope.clone();
+    }
+
+    let sec_store_root = find_governance_root(project_root)
+        .join(".decapod")
+        .join("data");
+    if let Ok(sec_summary) = core::action_admission::build_security_orientation_summary(
+        project_root,
+        &sec_store_root,
+        cli.task_id.as_deref(),
+    ) {
+        if sec_summary.require_causal_witness {
+            packet.constraints.push(format!(
+                "Accepted security profile '{}' requires causal execution witnesses (minimum qualification '{}'); route authored mutations via `decapod action write` / `decapod action exec` or `action.admit` -> `action.execute_confined` -> `action.reconcile`.",
+                sec_summary.enforcement_profile,
+                sec_summary
+                    .minimum_qualification
+                    .map(|q| q.as_str())
+                    .unwrap_or("enforced")
+            ));
+            packet.proof_required.push(format!(
+                "All authored candidate mutations carry reconciled authoritative causal witnesses meeting '{}'",
+                sec_summary.enforcement_profile
+            ));
+        }
+        if !sec_summary.active_flow_taint_labels.is_empty() {
+            packet.constraints.push(format!(
+                "Active durable flow taint labels ({}): mediated network egress is denied unless explicitly authorized by a live operator approval.",
+                sec_summary.active_flow_taint_labels.join(", ")
+            ));
+        }
+        packet.security = Some(sec_summary);
     }
 
     let effective_duties = if !packet.governed_plan.derived_duties.is_empty() {

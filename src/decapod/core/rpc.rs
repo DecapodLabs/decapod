@@ -40,6 +40,8 @@ pub struct OrientationPacket {
     pub duty_summary: Option<crate::core::professional_defaults::DutyCompactSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub security: Option<crate::core::action_admission::SecurityOrientationSummary>,
 }
 
 /// The plan context agents must see before selecting an implementation path.
@@ -427,6 +429,29 @@ pub struct ActionReconcileParams {
     /// Optional independently verified OCI container boundary evidence.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub oci_boundary_evidence: Option<crate::core::action_admission::OciBoundaryEvidence>,
+}
+
+/// Parameters for read-only host enforcement conformance matrix (`action.matrix`, `#2031`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionMatrixParams {}
+
+/// Parameters for read-only security boundary orientation and witness status (`action.status`, `#2145`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionStatusParams {
+    /// Optional claimed task ID for custody, flow taint, and witness binding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+}
+
+/// Parameters for read-only four-question Intent · Custody · Trajectory · Proof audit (`action.audit`, `#2047`, `#2145`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionAuditParams {
+    /// Optional claimed task ID for audit binding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
 }
 
 fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
@@ -1561,6 +1586,54 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "action.matrix".to_string(),
+                description:
+                    "Inspect the versioned host enforcement conformance matrix across observed OCI, host-mediated, cooperative, simulated, and unmediated boundaries"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.status".to_string(),
+                description:
+                    "Inspect accepted security enforcement profile, durable flow taint, causal execution witnesses, and candidate security readiness"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.admit".to_string(),
+                description:
+                    "Evaluate harness-independent pre-action admission against kernel-derived accepted policy, custody, and durable replay/taint state"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.execute_confined".to_string(),
+                description:
+                    "Execute an admitted action through a kernel-controlled rootless OCI or atomic host-mediated boundary and persist a non-forgeable KernelExecutionWitness"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "action.reconcile".to_string(),
+                description:
+                    "Atomically reconcile a persisted admission decision, causal execution witness, and live kernel readback into an authoritative ActionEffectReceipt"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.audit".to_string(),
+                description:
+                    "Evaluate the four-question Intent, Custody, Trajectory, and Proof composite audit for the active candidate"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
                 stability: "stable".to_string(),
@@ -2393,6 +2466,8 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "recovery.plan"
                 | "counterexample.evaluate"
                 | "action.matrix"
+                | "action.status"
+                | "action.audit"
                 | "cloud.orgs"
         )
 }

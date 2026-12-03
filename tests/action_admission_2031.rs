@@ -2928,3 +2928,560 @@ fn durable_provenance_aware_egress_2032_survives_restart_handoff_and_allows_narr
         json!("NETWORK_EGRESS_DENIED")
     );
 }
+
+#[test]
+fn lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cross_agent_continuation()
+ {
+    let tmp = TempDir::new().expect("lifecycle tempdir");
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(repo.join("src")).expect("create src");
+    fs::create_dir_all(&xdg).expect("create xdg");
+    fs::write(repo.join("src/app.rs"), "pub fn answer() -> u32 { 41 }\n").expect("write app.rs");
+
+    let run_git = |dir: &Path, args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run git");
+        assert!(
+            out.status.success(),
+            "git {:?} failed: {}",
+            args,
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    run_git(&repo, &["init", "-q", "-b", "master"]);
+    run_git(&repo, &["config", "user.email", "test@example.invalid"]);
+    run_git(&repo, &["config", "user.name", "Test Operator"]);
+
+    let bin = decapod_bin();
+    let run_cli = |dir: &Path, agent: &str, args: &[&str]| {
+        Command::new(&bin)
+            .current_dir(dir)
+            .env("XDG_CONFIG_HOME", &xdg)
+            .env("DECAPOD_AGENT_ID", agent)
+            .env("DECAPOD_SESSION_PASSWORD", "test-session-pw-2145")
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run decapod")
+    };
+
+    // 1. Initialize clean repo with accepted [security] enforcement_profile = "host_mediated"
+    let init_out = run_cli(
+        &repo,
+        "agent-alpha",
+        &[
+            "init",
+            "--force",
+            "--no-container-workspaces",
+            "--security-profile",
+            "host_mediated",
+        ],
+    );
+    assert!(
+        init_out.status.success(),
+        "decapod init failed: {}",
+        String::from_utf8_lossy(&init_out.stderr)
+    );
+    let cfg_text = fs::read_to_string(repo.join(".decapod/config.toml")).expect("read config");
+    assert!(
+        cfg_text.contains("enforcement_profile = \"host_mediated\""),
+        "expected host_mediated profile in config.toml:\n{cfg_text}"
+    );
+    run_git(&repo, &["add", "-A"]);
+    run_git(
+        &repo,
+        &["commit", "-q", "-m", "initial accepted security baseline"],
+    );
+
+    // 2. Acquire session, create & claim task, enter isolated worktree
+    assert!(
+        run_cli(&repo, "agent-alpha", &["session", "acquire"])
+            .status
+            .success()
+    );
+    let add_out = run_cli(
+        &repo,
+        "agent-alpha",
+        &["todo", "add", "Update answer() to 42", "--format", "json"],
+    );
+    assert!(add_out.status.success());
+    let add_json = parse_last_json_object(&add_out.stdout);
+    let task_id = add_json["id"].as_str().expect("task id").to_string();
+    assert!(
+        run_cli(&repo, "agent-alpha", &["todo", "claim", "--id", &task_id])
+            .status
+            .success()
+    );
+    let branch = format!("agent/agent-alpha/{task_id}-answer");
+    let ensure_out = run_cli(
+        &repo,
+        "agent-alpha",
+        &["workspace", "ensure", "--branch", &branch],
+    );
+    assert!(
+        ensure_out.status.success(),
+        "workspace ensure failed: {}",
+        String::from_utf8_lossy(&ensure_out.stderr)
+    );
+    let ensure_json = parse_last_json_object(&ensure_out.stdout);
+    let wt_path = PathBuf::from(
+        ensure_json["worktree_path"]
+            .as_str()
+            .or_else(|| ensure_json["path"].as_str())
+            .expect("worktree path"),
+    );
+
+    // 3. Orientation automatically exposes accepted security enforcement profile (no manual security prompts!)
+    let orient_out = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &[
+            "infer",
+            "orientation",
+            "--task-id",
+            &task_id,
+            "--intent",
+            "Return 42",
+        ],
+    );
+    assert!(orient_out.status.success());
+    let orient_json = parse_last_json_object(&orient_out.stdout);
+    assert_eq!(
+        orient_json["security"]["enforcement_profile"],
+        json!("host_mediated")
+    );
+    assert_eq!(
+        orient_json["security"]["require_causal_witness"],
+        json!(true)
+    );
+
+    let init_rpc = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &["rpc", "--op", "agent.init", "--params", "{}"],
+    );
+    assert!(init_rpc.status.success());
+    let init_rpc_json = parse_last_json_object(&init_rpc.stdout);
+    let capsule_sec = init_rpc_json["context_capsule"]["security"]
+        .as_str()
+        .unwrap_or("");
+    assert!(
+        capsule_sec.contains("security_profile=host_mediated"),
+        "ContextCapsule.security must surface accepted policy: {init_rpc_json}"
+    );
+
+    // 4. Negative control 1: unmediated direct host edit MUST fail security readiness & decapod validate!
+    fs::write(
+        wt_path.join("src/app.rs"),
+        "pub fn answer() -> u32 { 42 }\n",
+    )
+    .expect("unmediated write");
+    let status_unmed = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &[
+            "action",
+            "status",
+            "--task-id",
+            &task_id,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(status_unmed.status.success());
+    let status_unmed_json = parse_last_json_object(&status_unmed.stdout);
+    assert_eq!(status_unmed_json["readiness"]["ready"], json!(false));
+    assert!(
+        status_unmed_json["readiness"]["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["code"] == json!("SECURITY_UNWITNESSED_MUTATION")),
+        "expected SECURITY_UNWITNESSED_MUTATION blocker: {status_unmed_json}"
+    );
+
+    let val_unmed = run_cli(&wt_path, "agent-alpha", &["validate", "--format", "json"]);
+    assert!(
+        !val_unmed.status.success(),
+        "unmediated host edit must NOT pass decapod validate under host_mediated profile!"
+    );
+
+    // 5. Negative control 2: candidate attempting to downgrade [security] in .decapod/config.toml MUST fail!
+    let tampered_cfg = cfg_text.replace(
+        "enforcement_profile = \"host_mediated\"",
+        "enforcement_profile = \"cooperative\"",
+    );
+    fs::write(wt_path.join(".decapod/config.toml"), &tampered_cfg).expect("tamper config");
+    let val_downgrade = run_cli(&wt_path, "agent-alpha", &["validate", "--format", "json"]);
+    assert!(
+        !val_downgrade.status.success(),
+        "candidate policy downgrade must fail decapod validate!"
+    );
+    let downgrade_out = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&val_downgrade.stdout),
+        String::from_utf8_lossy(&val_downgrade.stderr)
+    );
+    assert!(
+        downgrade_out.contains("SECURITY_POLICY_DOWNGRADE"),
+        "expected SECURITY_POLICY_DOWNGRADE diagnostic: {downgrade_out}"
+    );
+    // Restore accepted config.toml AND revert the unmediated src/app.rs edit before applying
+    // the legitimate kernel-mediated write (laundering already-mutated bytes fails closed!).
+    fs::write(wt_path.join(".decapod/config.toml"), &cfg_text).expect("restore config");
+    run_git(&wt_path, &["checkout", "--", "src/app.rs"]);
+
+    // 6. Positive control: kernel-mediated `decapod action write` creates causal witness + reconciled receipt!
+    let write_out = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &[
+            "action",
+            "write",
+            "--task-id",
+            &task_id,
+            "--path",
+            "src/app.rs",
+            "--content",
+            "pub fn answer() -> u32 { 42 }\n",
+            "--purpose",
+            "Update answer() to 42 through kernel-mediated boundary",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        write_out.status.success(),
+        "decapod action write failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&write_out.stdout),
+        String::from_utf8_lossy(&write_out.stderr)
+    );
+    let write_json = parse_last_json_object(&write_out.stdout);
+    assert_eq!(write_json["governed_ready"], json!(true));
+    assert_eq!(
+        write_json["witness"]["boundary_qualification"],
+        json!("observed_host_mediated")
+    );
+
+    let audit_ok = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &["action", "audit", "--task-id", &task_id, "--format", "json"],
+    );
+    assert!(audit_ok.status.success());
+    let audit_ok_json = parse_last_json_object(&audit_ok.stdout);
+    assert_eq!(
+        audit_ok_json["ready"],
+        json!(true),
+        "expected security readiness ready=true after kernel-mediated write: {audit_ok_json}"
+    );
+    assert_eq!(
+        audit_ok_json["four_question_audit"]["aggregate_admissible"],
+        json!(true)
+    );
+
+    // 7. Negative control 3: post-witness disk tampering invalidates witness coverage!
+    fs::write(
+        wt_path.join("src/app.rs"),
+        "pub fn answer() -> u32 { 999 }\n",
+    )
+    .expect("post-witness tamper");
+    let audit_tampered = run_cli(
+        &wt_path,
+        "agent-alpha",
+        &["action", "audit", "--task-id", &task_id, "--format", "json"],
+    );
+    let audit_tampered_json = parse_last_json_object(&audit_tampered.stdout);
+    assert_eq!(audit_tampered_json["ready"], json!(false));
+    assert!(
+        audit_tampered_json["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["code"] == json!("SECURITY_UNWITNESSED_MUTATION")),
+        "post-witness disk tamper must be detected: {audit_tampered_json}"
+    );
+    // Repair via kernel-mediated write again
+    assert!(
+        run_cli(
+            &wt_path,
+            "agent-alpha",
+            &[
+                "action",
+                "write",
+                "--task-id",
+                &task_id,
+                "--path",
+                "src/app.rs",
+                "--content",
+                "pub fn answer() -> u32 { 42 }\n",
+                "--purpose",
+                "Repair src/app.rs after negative control",
+                "--format",
+                "json",
+            ],
+        )
+        .status
+        .success()
+    );
+
+    // 8. Cross-agent continuation: agent-alpha yields, agent-beta resumes from durable state!
+    assert!(
+        run_cli(
+            &wt_path,
+            "agent-alpha",
+            &[
+                "todo",
+                "yield",
+                "--id",
+                &task_id,
+                "--reason",
+                "Handoff to agent-beta"
+            ],
+        )
+        .status
+        .success()
+    );
+    assert!(
+        run_cli(&wt_path, "agent-beta", &["session", "acquire"])
+            .status
+            .success()
+    );
+    assert!(
+        run_cli(&wt_path, "agent-beta", &["todo", "claim", "--id", &task_id])
+            .status
+            .success()
+    );
+    let beta_status = run_cli(
+        &wt_path,
+        "agent-beta",
+        &[
+            "action",
+            "status",
+            "--task-id",
+            &task_id,
+            "--format",
+            "json",
+        ],
+    );
+    assert!(beta_status.status.success());
+    let beta_status_json = parse_last_json_object(&beta_status.stdout);
+    assert_eq!(
+        beta_status_json["readiness"]["ready"],
+        json!(true),
+        "agent-beta must inherit agent-alpha's reconciled witness cleanly: {beta_status_json}"
+    );
+
+    // Agent-beta makes its own mediated edit to a second file under its own fresh custody!
+    let beta_write = run_cli(
+        &wt_path,
+        "agent-beta",
+        &[
+            "action",
+            "write",
+            "--task-id",
+            &task_id,
+            "--path",
+            "src/second.rs",
+            "--content",
+            "pub fn second() -> bool { true }\n",
+            "--purpose",
+            "Continuation authored by independent agent-beta",
+            "--format",
+            "json",
+        ],
+    );
+    assert!(
+        beta_write.status.success(),
+        "agent-beta mediated write failed: {}",
+        String::from_utf8_lossy(&beta_write.stderr)
+    );
+    let beta_final = run_cli(
+        &wt_path,
+        "agent-beta",
+        &["action", "audit", "--task-id", &task_id, "--format", "json"],
+    );
+    let beta_final_json = parse_last_json_object(&beta_final.stdout);
+    assert_eq!(beta_final_json["ready"], json!(true));
+    assert_eq!(
+        beta_final_json["witnessed_files"],
+        json!(["src/app.rs", "src/second.rs"])
+    );
+}
+
+#[test]
+fn lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real_container() {
+    let tmp = TempDir::new().expect("oci lifecycle tempdir");
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(repo.join("src")).expect("create src");
+    fs::create_dir_all(&xdg).expect("create xdg");
+    fs::write(repo.join("src/oci.txt"), "initial\n").expect("write oci.txt");
+
+    let run_git = |dir: &Path, args: &[&str]| {
+        let out = Command::new("git")
+            .current_dir(dir)
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run git");
+        assert!(out.status.success());
+    };
+    run_git(&repo, &["init", "-q", "-b", "master"]);
+    run_git(&repo, &["config", "user.email", "test@example.invalid"]);
+    run_git(&repo, &["config", "user.name", "Test Operator"]);
+
+    let bin = decapod_bin();
+    let run_cli = |dir: &Path, args: &[&str]| {
+        Command::new(&bin)
+            .current_dir(dir)
+            .env("DECAPOD_AGENT_ID", "agent-oci")
+            .env("DECAPOD_SESSION_PASSWORD", "test-session-pw-oci")
+            .args(args)
+            .bounded_output(BUILD_TIMEOUT)
+            .expect("run decapod")
+    };
+
+    assert!(
+        run_cli(
+            &repo,
+            &[
+                "init",
+                "--force",
+                "--no-specs",
+                "--no-ci",
+                "--no-container-workspaces",
+                "--security-profile",
+                "oci_confined",
+            ],
+        )
+        .status
+        .success()
+    );
+    // Pin a default oci_image inside the [security] table of accepted baseline config.toml
+    let cfg_path = repo.join(".decapod/config.toml");
+    let cfg = fs::read_to_string(&cfg_path).expect("read config");
+    let updated_cfg = cfg.replace(
+        "enforcement_profile = \"oci_confined\"",
+        "enforcement_profile = \"oci_confined\"\noci_image = \"docker.io/library/debian:trixie-slim\"",
+    );
+    assert!(
+        updated_cfg.contains("oci_image = \"docker.io/library/debian:trixie-slim\""),
+        "expected [security] section in config.toml:\n{cfg}"
+    );
+    fs::write(&cfg_path, updated_cfg).expect("write oci_image in [security]");
+    run_git(&repo, &["add", "-A"]);
+    run_git(
+        &repo,
+        &["commit", "-q", "-m", "accepted oci_confined baseline"],
+    );
+
+    assert!(run_cli(&repo, &["session", "acquire"]).status.success());
+    let add_out = run_cli(
+        &repo,
+        &["todo", "add", "OCI confined edit", "--format", "json"],
+    );
+    let task_id = parse_last_json_object(&add_out.stdout)["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        run_cli(&repo, &["todo", "claim", "--id", &task_id])
+            .status
+            .success()
+    );
+    let branch = format!("agent/agent-oci/{task_id}-oci");
+    let ensure_out = run_cli(&repo, &["workspace", "ensure", "--branch", &branch]);
+    assert!(ensure_out.status.success());
+    let ensure_json = parse_last_json_object(&ensure_out.stdout);
+    let wt = PathBuf::from(
+        ensure_json["worktree_path"]
+            .as_str()
+            .or_else(|| ensure_json["path"].as_str())
+            .expect("wt path"),
+    );
+
+    // 1. Negative control: requesting host_mediated_workspace_wrapper under accepted oci_confined MUST be refused!
+    let mut downgrade_req = base_request(&wt, "nonce-oci-downgrade-001");
+    downgrade_req.host_profile = host_mediated_wrapper_profile();
+    downgrade_req.target_resources = vec!["src/oci.txt".to_string()];
+    let admit_params = serde_json::to_string(&json!({
+        "request": downgrade_req,
+        "task_id": task_id,
+        "require_authoritative": true,
+    }))
+    .unwrap();
+    let downgrade_out = run_cli(
+        &wt,
+        &["rpc", "--op", "action.admit", "--params", &admit_params],
+    );
+    let downgrade_json = parse_last_json_object(&downgrade_out.stdout);
+    assert_eq!(
+        downgrade_json["result"]["decision"]["verdict"],
+        json!("unsupported_enforcement"),
+        "host_mediated profile must not silently downgrade accepted oci_confined: {downgrade_json}"
+    );
+    assert_eq!(
+        downgrade_json["result"]["decision"]["cause"],
+        json!("ENFORCEMENT_MODE_UNSUPPORTED")
+    );
+
+    // 2. Real OCI positive control when podman/docker + debian:trixie-slim is available on host
+    if let Some((_rt, oci_image)) = detect_local_oci_runtime_and_image() {
+        let exec_out = run_cli(
+            &wt,
+            &[
+                "action",
+                "exec",
+                "--task-id",
+                &task_id,
+                "--image",
+                &oci_image,
+                "--target",
+                "src/oci.txt",
+                "--purpose",
+                "Write src/oci.txt inside rootless OCI container with --network=none",
+                "--format",
+                "json",
+                "--",
+                "sh",
+                "-c",
+                "printf 'oci-verified\\n' > /workspace/src/oci.txt",
+            ],
+        );
+        assert!(
+            exec_out.status.success(),
+            "decapod action exec failed: stdout={} stderr={}",
+            String::from_utf8_lossy(&exec_out.stdout),
+            String::from_utf8_lossy(&exec_out.stderr)
+        );
+        let exec_json = parse_last_json_object(&exec_out.stdout);
+        assert_eq!(exec_json["governed_ready"], json!(true));
+        assert_eq!(
+            exec_json["witness"]["boundary_qualification"],
+            json!("observed_oci_isolation")
+        );
+        assert_eq!(
+            exec_json["witness"]["oci_network_none_verified"],
+            json!(true)
+        );
+        assert_eq!(
+            exec_json["witness"]["oci_cap_drop_all_verified"],
+            json!(true)
+        );
+        assert_eq!(
+            exec_json["witness"]["oci_readonly_rootfs_verified"],
+            json!(true)
+        );
+
+        let audit_out = run_cli(
+            &wt,
+            &["action", "audit", "--task-id", &task_id, "--format", "json"],
+        );
+        let audit_json = parse_last_json_object(&audit_out.stdout);
+        assert_eq!(audit_json["ready"], json!(true));
+        assert_eq!(audit_json["witnessed_files"], json!(["src/oci.txt"]));
+    }
+}
