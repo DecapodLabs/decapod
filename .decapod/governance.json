@@ -1180,6 +1180,11 @@
       "id": "exact-device-signing-1721-inventory",
       "summary": "Reconcile the reviewed source inventory for the exact signing dependency",
       "input_digest": "sha256:311cc6167b0a70a13754690c5798367a5c23f931d29bbdfdc7432e3c58d0227e"
+    },
+    {
+      "id": "exact-device-1721-projection-5",
+      "summary": "Refresh the exact device signing projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:9c314dfb39adfd315fcbd8ba6aecf36d8128eb2566c951e441e40c010e6555d9"
     }
   ],
   "intents": {
