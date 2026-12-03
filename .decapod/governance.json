@@ -1080,6 +1080,11 @@
       "id": "issue-2116-broker-material-05",
       "summary": "Refresh Dockerfile.decapod for local broker validation",
       "input_digest": "sha256:6aee7f7c3b9a55bd045b257018ee6ac54a02eed36267a600df0d516915574a5c"
+    },
+    {
+      "id": "issue-2116-broker-material-06",
+      "summary": "Refresh INTENT.md for local broker validation",
+      "input_digest": "sha256:4cd84abf72287b6d47e75651247fdc15aacbd8887caccd7b47f612551927a5da"
     }
   ],
   "intents": {
