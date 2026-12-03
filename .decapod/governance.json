@@ -1345,6 +1345,11 @@
       "id": "2087-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:c6c07e89cdc8e8de4f887df354f65904d4dfca34c9226e53378af6f2eb6a488e"
+    },
+    {
+      "id": "2087-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:7a264a225e3c785009423d2795c88b786ec809e99a92d2f3b84b56d66ef1ef57"
     }
   ],
   "intents": {
@@ -1388,23 +1393,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "An explicit query without eligible lexical terms selects no Local advisory records.",
-          "reviewed_code_fingerprint": "0a70f1790ba7ad9125771a287665f3aa191f74f9f2d83c214a6561e388f6dbf5",
-          "spec_material_hash": "b9911a2242f3c4cb7a20c3971e8b008b7e44591d4c1c931bfc8119d0d9d3e815"
+          "reason": "An explicit Local query with no eligible terms selects no advisory records.",
+          "reviewed_code_fingerprint": "4c60574ef629e8f3a7d484db3bf5163350c1b18fc7ce41ee9f27c6dade2f3b7c",
+          "spec_material_hash": "cc50de00d0a7863ebb042a807abdad36f39442e5a3026e58f37d0c1ce9829326"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The Local query preserves scope-based retrieval when omitted and includes mandatory context for explicit queries.",
-          "reviewed_code_fingerprint": "0a70f1790ba7ad9125771a287665f3aa191f74f9f2d83c214a6561e388f6dbf5",
-          "spec_material_hash": "eee376d5e5b05789a6512ae60fdf8e5de64ee8d562f9f4e8b4b4844ce55b6e16"
+          "reason": "Local context still includes mandatory records and preserves scope retrieval for omitted searches.",
+          "reviewed_code_fingerprint": "4c60574ef629e8f3a7d484db3bf5163350c1b18fc7ce41ee9f27c6dade2f3b7c",
+          "spec_material_hash": "c40e06810538b0c452ba29aa3c6fb218b543900cb4ebf446be3a44e7535153b2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The retrieval rule preserves mandatory context and the existing scope restrictions.",
-          "reviewed_code_fingerprint": "0a70f1790ba7ad9125771a287665f3aa191f74f9f2d83c214a6561e388f6dbf5",
-          "spec_material_hash": "e3efad25df25774b8b9667070e0cfca19dd0618918fed222c815b7df7f1f0681"
+          "reason": "The Local query behavior preserves mandate visibility and scope constraints.",
+          "reviewed_code_fingerprint": "4c60574ef629e8f3a7d484db3bf5163350c1b18fc7ce41ee9f27c6dade2f3b7c",
+          "spec_material_hash": "3dd93f52ad5775b2f42da2298f3200f45c53031663e66fdd566353b906d9346c"
         }
       ],
       "state": "APPROVED",
@@ -1415,7 +1420,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796275856Z"
+      "updated_at": "1796339720Z"
     },
     "trajectory": {
       "active_boundaries": [
