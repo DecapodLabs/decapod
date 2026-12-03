@@ -1559,6 +1559,11 @@
       "id": "2104-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:eec62932efdd0b90b87a14844e2287e11131465d6863ba51bc66d392bad09c23"
+    },
+    {
+      "id": "2104-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:15ed19972b3aa90fabbfa22f096401708c1dfd1e6895482c2e15ccdb7a2f6a41"
     }
   ],
   "intents": {
@@ -1603,22 +1608,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Exact provider validation retains a private handoff when a collection deadline intervenes.",
-          "reviewed_code_fingerprint": "52f8aea0f66c3b1c784ce3ae7dd70d96df42780e6e96868dce25dc213e4b3bc4",
-          "spec_material_hash": "5e371191c1d2227b6597c4c4d45a8471c406b4f75cb6ff46dbc221d08bc879f6"
+          "reviewed_code_fingerprint": "c16e14fede5edfc18b4baa9324582b860501b97e680b1ec63e60926aa5daf46f",
+          "spec_material_hash": "a450d3a7307f60f890253a17a58c86065dc323967057e09da13dbbd9993a53be"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "A retained private handoff supplies the typed resume action after a collection deadline.",
-          "reviewed_code_fingerprint": "52f8aea0f66c3b1c784ce3ae7dd70d96df42780e6e96868dce25dc213e4b3bc4",
-          "spec_material_hash": "1802a5cb4c6513369d0259d8a0ada2522d5f5d8e016c33df09ca9455a9a19e5c"
+          "reviewed_code_fingerprint": "c16e14fede5edfc18b4baa9324582b860501b97e680b1ec63e60926aa5daf46f",
+          "spec_material_hash": "1d5b6c2dfc833b0c9e07de83d7dbf5c01124ee6df963767b3a4d918b5d688eba"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Resume remains bound to exact source, provider and mandatory proof.",
-          "reviewed_code_fingerprint": "52f8aea0f66c3b1c784ce3ae7dd70d96df42780e6e96868dce25dc213e4b3bc4",
-          "spec_material_hash": "3dcc2fcee5c60cf35cf02eb0f8db3c41b5ac9696b77a65568eaa43add6023159"
+          "reviewed_code_fingerprint": "c16e14fede5edfc18b4baa9324582b860501b97e680b1ec63e60926aa5daf46f",
+          "spec_material_hash": "bc47504ce755d91b1d36f31fa496d8ffa912cf0478c3f17a2d03ef4e64efc6bc"
         }
       ],
       "state": "APPROVED",
@@ -1629,7 +1634,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796324028Z"
+      "updated_at": "1796336190Z"
     },
     "trajectory": {
       "active_boundaries": [
