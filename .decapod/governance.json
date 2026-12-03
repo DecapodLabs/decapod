@@ -1110,6 +1110,11 @@
       "id": "issue-2160-workflow-fixture-material-10",
       "summary": "Refresh README.md for v0.173.2",
       "input_digest": "sha256:f3cd5b5ebfdeb3c1efdd76223427539115aadc4a03f3778ab4bc68c473a8703f"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-11",
+      "summary": "Refresh SECURITY.md for v0.173.2",
+      "input_digest": "sha256:934eef07cb7389196985a430690a54278cc2e02eb8ba92dee6eb7f1eef590694"
     }
   ],
   "intents": {
