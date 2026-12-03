@@ -1394,6 +1394,11 @@
       "id": "2104-accepted-2141-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.172.1",
       "input_digest": "sha256:f8e548dfbde4e4a5ea54edf06fdd8105a8eee34080bcb5c13b44c6fee454794f"
+    },
+    {
+      "id": "2104-accepted-2141-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:a6e1d69fc876cdedd3e3f372c348c1a797754fe259f4b67ea25fdf56f83e4307"
     }
   ],
   "intents": {
