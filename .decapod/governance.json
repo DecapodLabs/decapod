@@ -1405,6 +1405,11 @@
       "id": "2106-accepted-2141-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.172.1",
       "input_digest": "sha256:d19a63f350488a9db68d4d94be50ea7dfa889d8e8d941fbaa72b2d7b5208495d"
+    },
+    {
+      "id": "2106-accepted-2141-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.1",
+      "input_digest": "sha256:fa072d6604118779e99538f15b2f31c780c917cc24eae77309ecca74faa87cbd"
     }
   ],
   "intents": {
