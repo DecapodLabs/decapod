@@ -1315,6 +1315,11 @@
       "id": "post-2102-resource-projection-12",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/SEMANTICS.md",
       "input_digest": "sha256:2eea5a9f5298e692fc2d6fd0db701d24419726d17e19c1b2cc73e5a9b11006c2"
+    },
+    {
+      "id": "post-2102-resource-projection-13",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:f0a70ffe6599e3155d1a40fce2dce66b44fddd96cdcc6f07ad3bc31ab0861262"
     }
   ],
   "intents": {
