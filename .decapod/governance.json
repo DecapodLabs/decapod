@@ -1100,6 +1100,11 @@
       "id": "issue-2160-workflow-fixture-material-08",
       "summary": "Refresh INTERFACES.md for v0.173.2",
       "input_digest": "sha256:e719e4533b25e2fc475a7c2216cc6bb4008c0c62457181c725f0b5a1fabac67b"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-09",
+      "summary": "Refresh OPERATIONS.md for v0.173.2",
+      "input_digest": "sha256:83f49116dc13deacc16cb6600329b8bf96d111b58b2550f176c43bb683de9056"
     }
   ],
   "intents": {
