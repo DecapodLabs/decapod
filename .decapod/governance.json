@@ -1090,6 +1090,11 @@
       "id": "managed-cli-projection-4",
       "summary": "Refresh managed CLI projection for .decapod/managed/.manifest.json",
       "input_digest": "sha256:4c748b1b3cb4e87572d03f60e7bb34cd2abd251c4aa810ff9ab6c437932bb170"
+    },
+    {
+      "id": "managed-cli-projection-5",
+      "summary": "Refresh managed CLI projection for .decapod/managed/Dockerfile.decapod",
+      "input_digest": "sha256:95e050ead5b4e5679b265ee2ea7b141780d08422b68c6b73fea8a94c7735a1a6"
     }
   ],
   "intents": {
