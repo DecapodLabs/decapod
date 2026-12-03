@@ -1113,6 +1113,14 @@
         "tests/release_dependency_policy.rs",
         "tests/security_guarantee_assurance_1964.rs"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-02",
+      "summary": "Restore v0.172.4 managed Dockerfile.decapod pin from accepted base after workspace ensure",
+      "input_digest": "sha256:185cf21ef3616bfb60f4c6a50865e037f953313c90d2208d92ff5eca0cb7a315",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
