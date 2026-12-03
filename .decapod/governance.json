@@ -1165,6 +1165,11 @@
       "id": "2148-accepted-2149-merge",
       "summary": "Integrate the signed metadata-only v0.172.3 release",
       "input_digest": "sha256:2e9fa23c2852fe1765f811556f08cc3e7ef432c05cf2043154438f90a528b114"
+    },
+    {
+      "id": "2148-accepted-2149-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.3",
+      "input_digest": "sha256:ade83e1558732281e8c25d955d90409b0ba75b8c0a0b864ce12638c2cc2d0142"
     }
   ],
   "intents": {
@@ -1373,21 +1378,21 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The test retains the existing operating-system broker probe.",
-          "reviewed_code_fingerprint": "b9e8a381e107c89369cb85becfbc4425879a9c3b4ca78349b27071da460a55b5",
+          "reviewed_code_fingerprint": "c84ebcc3f4dcf5460ef39bb3ba15bd113f5ef0de6a5c7e1940cdd14077747064",
           "spec_material_hash": "00c6aa4bd1864d560a91ca1f2a440513b625a2c4c6f5d7d47b26cb1145c01d99"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Only the fixture controls the test child lifetime.",
-          "reviewed_code_fingerprint": "b9e8a381e107c89369cb85becfbc4425879a9c3b4ca78349b27071da460a55b5",
+          "reviewed_code_fingerprint": "c84ebcc3f4dcf5460ef39bb3ba15bd113f5ef0de6a5c7e1940cdd14077747064",
           "spec_material_hash": "ce3da2f8b9ba7381ea1dda652a54c08ed9541401e7fd53f46ff0b3a5cda98eec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The fixture still exercises existing live and stopped custody assertions.",
-          "reviewed_code_fingerprint": "b9e8a381e107c89369cb85becfbc4425879a9c3b4ca78349b27071da460a55b5",
+          "reviewed_code_fingerprint": "c84ebcc3f4dcf5460ef39bb3ba15bd113f5ef0de6a5c7e1940cdd14077747064",
           "spec_material_hash": "21b5b9cbdeef8dda4bd67b8edaadd8dd33b86972f04d7c057ef3456804b4df59"
         }
       ],
@@ -1399,7 +1404,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796283286Z"
+      "updated_at": "1796285318Z"
     },
     "trajectory": {
       "active_boundaries": [
