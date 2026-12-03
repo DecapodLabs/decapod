@@ -1185,6 +1185,11 @@
       "id": "managed-cli-current-projection-13",
       "summary": "Refresh managed sign-in proof for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:d2d3b9d8d77dff0c5d4cb553e32d92e5587b883121c89dafc706257494d5d590"
+    },
+    {
+      "id": "v01722-managed-baseline-merge",
+      "summary": "Integrate the independently verified published Decapod 0.172.2 source",
+      "input_digest": "sha256:a30276e4a27ffde7b29bba20fa279b71c8fa8a551ba64d831ddb545bc58cae03"
     }
   ],
   "intents": {
