@@ -1512,6 +1512,11 @@
       "id": "2123-accepted-2150-merge",
       "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
       "input_digest": "sha256:191581b70bf68f36c78ae155cdedb03e3eb4c50856756e5eda3499071ffaa037"
+    },
+    {
+      "id": "2123-accepted-2150-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.4",
+      "input_digest": "sha256:7dbd12a9a419cd2f63fe9aeb0c59ad76863052ccfc25ee87a0b9052f4c66cb48"
     }
   ],
   "intents": {
@@ -1558,22 +1563,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The reviewed release workflow digest catalog admits the exact host job.",
-          "reviewed_code_fingerprint": "09ba35844c05276693dcdcdb4288a6914fb9ec7be38602c817e84e5ed122d0b5",
-          "spec_material_hash": "c9a12b88c20d0d0091a309287846483d4108aec598913c90d51afc3906d71d7f"
+          "reviewed_code_fingerprint": "25563c87131b6eaf2f53846b6ceaf044b4bc4c98f06aa5b731dbed1765bd473c",
+          "spec_material_hash": "0a97e2b6f75f53423f5f8e19eb906d4b5215608568532701a8cf9f10b639da6b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The digest is path-bound to the Release workflow.",
-          "reviewed_code_fingerprint": "09ba35844c05276693dcdcdb4288a6914fb9ec7be38602c817e84e5ed122d0b5",
-          "spec_material_hash": "55c9a98181235bda1464cb977628c249e5db3c04075c33c94bc29baf52d54ca2"
+          "reviewed_code_fingerprint": "25563c87131b6eaf2f53846b6ceaf044b4bc4c98f06aa5b731dbed1765bd473c",
+          "spec_material_hash": "716da9c2b3cc37d2dcc5d950262fed8f52f7f14d12c9577bbddd74e7ce79b002"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The verifier continues comparing reviewed workflow bytes at their exact path.",
-          "reviewed_code_fingerprint": "09ba35844c05276693dcdcdb4288a6914fb9ec7be38602c817e84e5ed122d0b5",
-          "spec_material_hash": "2a78cfcd68e0249837fa2dabb1dc397d4879aa5b0192ec25f5b9599e68f4a84d"
+          "reviewed_code_fingerprint": "25563c87131b6eaf2f53846b6ceaf044b4bc4c98f06aa5b731dbed1765bd473c",
+          "spec_material_hash": "40a555056466f3bfc2f160b08fd9bb37221275b066e16d9ad9eb6ecfdba0e6e7"
         }
       ],
       "state": "APPROVED",
@@ -1584,7 +1589,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796285602Z"
+      "updated_at": "1796293204Z"
     },
     "trajectory": {
       "active_boundaries": [
