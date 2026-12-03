@@ -1195,6 +1195,11 @@
       "id": "v01722-managed-inventory",
       "summary": "Verify each reviewed proof input against the published and accepted source",
       "input_digest": "sha256:6bf1d04f0e1241f4fff0f60918ed51c9efc4b2a10d8dd2f51350d421db716ea7"
+    },
+    {
+      "id": "v01722-managed-projection-5",
+      "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:d7c52e48cb8c745778baabc4aedd18982a6a8804caa02fb9da24ce85c1c203b8"
     }
   ],
   "intents": {
@@ -1238,23 +1243,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves prior managed sign-in behavior alongside the current accepted consumer guides.",
-          "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
-          "spec_material_hash": "ad1c6e2e52ba7aeb639b9a20e9fe61585b31146e19642fa2a89d8190e56c688c"
+          "reason": "Preserve the authored Cloud contract against the current verified release.",
+          "reviewed_code_fingerprint": "2239e1bfdc9d7ebb98eb2d08b19d5c22f42ca7c94ac7306b11544c83ecf7f898",
+          "spec_material_hash": "23ea2e51dc4256c2da7d4c666e313bf113955b5409a0bc20e8d9d23c1b9e0e9e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves prior managed sign-in behavior alongside the current accepted consumer guides.",
-          "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
-          "spec_material_hash": "c17f558a7dbb2c54dc6c816d7f656d18214df2abb4783639e82694098f859022"
+          "reason": "Preserve the authored Cloud contract against the current verified release.",
+          "reviewed_code_fingerprint": "2239e1bfdc9d7ebb98eb2d08b19d5c22f42ca7c94ac7306b11544c83ecf7f898",
+          "spec_material_hash": "3e4f915d260611152fabd3dcd76661a50bd6a3fdbe2fffde45b0bd8d1436bf63"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves prior managed sign-in behavior alongside the current accepted consumer guides.",
-          "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
-          "spec_material_hash": "a24816977a0bc4502152e2edc556f60bc025ba084432d8f2a94b8ade0f1bf74e"
+          "reason": "Preserve the authored Cloud contract against the current verified release.",
+          "reviewed_code_fingerprint": "2239e1bfdc9d7ebb98eb2d08b19d5c22f42ca7c94ac7306b11544c83ecf7f898",
+          "spec_material_hash": "901f65afb32dc6172c3ee341037e0d896981ac1e04cd9894e90281106dbc5d41"
         }
       ],
       "state": "APPROVED",
@@ -1265,7 +1270,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796274818Z"
+      "updated_at": "1796279595Z"
     },
     "trajectory": {
       "active_boundaries": [
