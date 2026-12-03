@@ -1060,6 +1060,11 @@
       "id": "issue-2148-live-child-material-01",
       "summary": "Control the broker probe child lifetime with its input pipe",
       "input_digest": "sha256:a071be2cec03186267a9ccd1c354651d7eef31a1ae56e3faed4963e6ae4d8055"
+    },
+    {
+      "id": "issue-2148-live-child-material-02",
+      "summary": "Document the controlled broker liveness fixture",
+      "input_digest": "sha256:c990f0149af943a83b38a19a5a52b566413bfb094597990ad8787195fceca507"
     }
   ],
   "intents": {
