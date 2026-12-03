@@ -1117,6 +1117,11 @@
       "id": "issue-2116-material-12",
       "summary": "Refresh VALIDATION.md for the bounded project check",
       "input_digest": "sha256:9ad465e9960e943ad203645b1a2970d2024fa2b6846364173993a08256397995"
+    },
+    {
+      "id": "issue-2116-material-13",
+      "summary": "Refresh .manifest.json for the bounded project check",
+      "input_digest": "sha256:98016e1fb365dbda21f23f2275b78b78459997d112f8a71785ef522a22c16f52"
     }
   ],
   "intents": {
