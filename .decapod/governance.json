@@ -1093,6 +1093,11 @@
       "id": "cp:merge-v0173-1",
       "summary": "Merge origin/master v0.173.1 (28c11c42a) and record reviewed proof source inventory digest",
       "input_digest": "sha256:d22d61b83b96a1826219f0ed15ce17c1c9a144f43f0420febe54cd01313e2ba0"
+    },
+    {
+      "id": "cp:refresh-v0173-1-projections",
+      "summary": "Refresh .decapod/managed/.manifest.json and Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:cc129c4573593697493d2f09c4de9d6cb30185f3bb1b4eb9d1fd3f0df31c2d41"
     }
   ],
   "intents": {
