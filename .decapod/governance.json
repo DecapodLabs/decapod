@@ -1215,6 +1215,11 @@
       "id": "2135-accepted-2095-projection-09",
       "summary": "Refresh .manifest.json for v0.172.1",
       "input_digest": "sha256:c443de6c4e77c2595bfd2f62ba9ca3ba68dbd56e5d9e3ce18132817ba8e32115"
+    },
+    {
+      "id": "resource-refusal-v01723-merge",
+      "summary": "Reconcile the exact resource refusal candidate with signed accepted Decapod 0.172.3",
+      "input_digest": "sha256:2bacc08a9cf3ab0ad72c9eca54bbdf47c37c90b6bd92f8f08bee4347ba50b4fd"
     }
   ],
   "intents": {
