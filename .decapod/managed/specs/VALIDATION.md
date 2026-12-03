@@ -13,6 +13,13 @@ through the real anonymous transport path.
 
 # Validation
 
+## Reviewed release workflow transitions
+
+Validation runtime fixtures check the exact checked-out workflow bytes with the
+same path-bound current and next-hop digest catalog as the accepted executor.
+The release host stages its verified local archives, checksums and final manifest
+directly, and the Actions artifact retains independent evidence of the manifest.
+
 ## Broker child liveness fixture
 
 The operating-system broker fixture keeps the child alive with a piped input
@@ -2966,7 +2973,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847`
+- Repository signal fingerprint: `5a2075a57911b40744cd3ae3ec41e26512c17bfe90f0c349fae98b216d3a1bfb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
