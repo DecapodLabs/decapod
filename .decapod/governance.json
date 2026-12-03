@@ -1460,6 +1460,11 @@
       "id": "post-2102-signer-projection-9",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/OPERATIONS.md",
       "input_digest": "sha256:9a643afbd17d13fdacd8f469ffb08e6167018ec745087c6b0220bca35690cee9"
+    },
+    {
+      "id": "post-2102-signer-projection-10",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/README.md",
+      "input_digest": "sha256:54b47a70cbb890895fb9b0dd9e8ec782ebb82eec01cbf3bb84e44cba5cbbda61"
     }
   ],
   "intents": {
