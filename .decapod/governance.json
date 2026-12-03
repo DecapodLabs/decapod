@@ -1105,6 +1105,11 @@
       "id": "issue-2119-publication-grant-material-10",
       "summary": "Refresh SEMANTICS.md for publication grant readiness",
       "input_digest": "sha256:af5489f4b10ecc303a300c3041061bd63afd87ef8069efd27a77d2880728d793"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-11",
+      "summary": "Refresh VALIDATION.md for publication grant readiness",
+      "input_digest": "sha256:42cba444d0dffb7d980bffd83c1fe8da48f117275fd30b4e34cbe1f47601b0ab"
     }
   ],
   "intents": {
