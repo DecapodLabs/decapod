@@ -1082,6 +1082,11 @@
       "id": "issue-2116-material-05",
       "summary": "Refresh Dockerfile.decapod for the bounded project check",
       "input_digest": "sha256:bf30c11d6d92e1223425e83249c842cd868ef74b2dc4af3bdc185f3651409a60"
+    },
+    {
+      "id": "issue-2116-material-06",
+      "summary": "Refresh ARCHITECTURE.md for the bounded project check",
+      "input_digest": "sha256:8334b6dae2a715691d61f0cd367b9d94cdb619eef726d53bc1b0fd7b5dc28954"
     }
   ],
   "intents": {
