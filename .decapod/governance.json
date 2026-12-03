@@ -1065,6 +1065,18 @@
         "tests/security_guarantee_assurance_1964.rs"
       ]
     },
+    "claim:dactyl-action-receipt-mirror-163": {
+      "statement": "Authoritative action.reconcile mirrors reconciled ActionEffectReceipts onto dactyl-db 0.23.0 append-only hash-chained dactyl_action_receipts without breaking local daemonless custody or release dependency policy.",
+      "falsifier": "Cargo.toml/Cargo.lock/MODULE.bazel.lock drift from crates.io dactyl-db =0.23.0 checksum or receipt mirroring breaks authoritative reconciliation.",
+      "status": "supported",
+      "proof_refs": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "src/decapod/core/action_admission.rs",
+        "tests/release_dependency_policy.rs"
+      ]
+    },
     "claim:durable-flow-taint-2032": {
       "statement": "Sensitive and untrusted provenance labels persist as bounded worktree metadata (DurableFlowTaintRecord) in decapod.db::request_dedupe across daemonless restarts and tool renames without storing raw secrets, blocking unapproved egress while admitting narrow expiring target-fingerprinted decapod.db::approvals exports and keeping offline local writes unaffected.",
       "falsifier": "Restarting a daemonless process with empty taint_labels or widening a live DB approval to a different URL bypasses TaintedEgressDenied, or taint blocks offline local writes or unrelated worktrees.",
@@ -1073,6 +1085,19 @@
         "docs/security-assurance-matrix.md",
         "src/decapod/core/action_admission.rs",
         "tests/action_admission_2031.rs"
+      ]
+    },
+    "claim:lifecycle-security-integration-2145": {
+      "statement": "Configured [security] enforcement profiles (cooperative, host_mediated, oci_confined) participate end-to-end across orientation, context resolution, mediated execution (action write/exec), cross-agent continuation, decapod validate, and workspace publish; candidates cannot weaken accepted [security]/[custody]/[governance] policy or obtain governed readiness from unmediated writes, missing causal witnesses, unreconciled claims, or downgraded enforcement profiles.",
+      "falsifier": "A candidate passes decapod validate or workspace publish while weakening accepted [security] config, leaving unmediated edits unwitnessed, skipping causal witness verification, or silently downgrading oci_confined to host_mediated; or a second agent loses durable flow taint on handoff.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/action_admission.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/workspace.rs",
+        "tests/action_admission_2031.rs",
+        "tests/security_guarantee_assurance_1964.rs"
       ]
     }
   },
@@ -1115,6 +1140,18 @@
         "docs/security-assurance-matrix.md",
         "tests/action_admission_2031.rs",
         "tests/security_guarantee_assurance_1964.rs"
+      ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-05",
+      "summary": "Integrate #2145 security lifecycle (profiles, orientation/context, action write/exec/status/audit, policy anti-downgrade, witness readiness gate, cross-agent taint, dactyl-db 0.23.0 receipt mirror), merge v0.172.3, and refresh specs/docs",
+      "input_digest": "sha256:45bb810b5f0c6212f3ce1c85bfd49a539485366bdd199188c7ff0d7c2f4d73e6",
+      "proof_refs": [
+        "docs/security-assurance-matrix.md",
+        "tests/action_admission_2031.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/security_guarantee_assurance_1964.rs",
+        "tests/trust_egress_gate.rs"
       ]
     }
   ],
@@ -1159,23 +1196,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified causal execution witness, atomic reconciliation, target-fingerprinted approvals, and DurableFlowTaintRecord architecture against merged origin/master (PR #2095).",
-          "reviewed_code_fingerprint": "a2f3106a98c44aefe134162647af4acd0c4b7c8236f8ea5a397ede379c3884f8",
-          "spec_material_hash": "a0b8efb7e7087ff01fc5cc12ce34131935918032787fce399aa5dbdbda0ab82c"
+          "reason": "Updated architecture for #2145 security lifecycle integration, [security] policy anti-downgrade, cross-agent task taint, and dactyl-db 0.23.0 receipt mirror after merging v0.172.3.",
+          "reviewed_code_fingerprint": "9da634b6b011fb7da0eb46ed3488b8660c1c174262c5b693ad232ced6c5ebe53",
+          "spec_material_hash": "8ba57e8e5f291da8a2afb45693ed0156f9503cd89dcf7bc9774a1af07c7584bd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified action.execute_confined, action.admit, and action.reconcile RPC interface contracts against merged origin/master (PR #2095).",
-          "reviewed_code_fingerprint": "a2f3106a98c44aefe134162647af4acd0c4b7c8236f8ea5a397ede379c3884f8",
-          "spec_material_hash": "91744dafd42c25e5279c5ba952f84813aed842d54e82fe7b7b5aaa41220a6ff2"
+          "reason": "Updated CLI/RPC interfaces for action status/audit/write/exec, init --security-profile, [security] config schema, and security orientation/context surfaces.",
+          "reviewed_code_fingerprint": "9da634b6b011fb7da0eb46ed3488b8660c1c174262c5b693ad232ced6c5ebe53",
+          "spec_material_hash": "89293c3e298c718e3921b23cbd269d7d1f5f47c5d27b0a41d62697d3489f2c0a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified causal execution-boundary witness, atomic reconciliation concurrency, approval fingerprinting, and #2032 flow-taint security boundaries against merged origin/master (PR #2095).",
-          "reviewed_code_fingerprint": "a2f3106a98c44aefe134162647af4acd0c4b7c8236f8ea5a397ede379c3884f8",
-          "spec_material_hash": "7e2fccb935f3bb664c28876b64866e1fac17e34c944e3e92340110c1b69d1bda"
+          "reason": "Updated security boundary model for enforcement profiles, accepted-base anti-downgrade, causal witness readiness gate, and dactyl-db 0.23.0 receipt chaining.",
+          "reviewed_code_fingerprint": "9da634b6b011fb7da0eb46ed3488b8660c1c174262c5b693ad232ced6c5ebe53",
+          "spec_material_hash": "3a85cda9505c8a28df13fb858c240fc215398935a29a46e92b1371dca5c23a41"
         }
       ],
       "state": "APPROVED",
@@ -1186,14 +1223,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796269391Z"
+      "updated_at": "1796289064Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0c25433483bfb1a179840b58a5918a1d9ab67ff719c364981b488ec37a8e2f95",
+      "artifact_hash": "sha256:0190bd292eeb82a47908a7b14cea88d5ef3738b6c80efa47cacb506405ed84d5",
       "checks": [
+        {
+          "name": "action_admission_2031",
+          "status": "passed"
+        },
         {
           "name": "action_admission_2031_live_oci_and_concurrency",
           "status": "passed"
@@ -1203,7 +1244,19 @@
           "status": "passed"
         },
         {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "capability_contract_drift",
+          "status": "passed"
+        },
+        {
           "name": "clippy_and_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
           "status": "passed"
         },
         {
@@ -1211,7 +1264,23 @@
           "status": "passed"
         },
         {
+          "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "security_guarantee_assurance_1964",
+          "status": "passed"
+        },
+        {
           "name": "security_guarantee_assurance_1964_matrix_and_controls",
+          "status": "passed"
+        },
+        {
+          "name": "trust_egress_gate",
+          "status": "passed"
+        },
+        {
+          "name": "validation_contract_tests",
           "status": "passed"
         }
       ],
@@ -1236,10 +1305,17 @@
             "intent_id": "intent:change_01M8WJ98CT609V2HTXNNFCNXW1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8WJ98HADX9NA96P0XC6F0K6",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8WJ98CT609V2HTXNNFCNXW1",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WJ98HADX9NA96P0XC6F0K6": {
@@ -1286,6 +1362,50 @@
                 "validation_findings": [
                   "Full 11-rule isolated mutation suite (including RULE-ADMISSION-WITNESS-017) and full source-CI shard graph will execute under decapod validate."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/action_admission.rs",
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/docs_cli.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/lib.rs",
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "MODULE.bazel.lock",
+                  "tests/action_admission_2031.rs",
+                  "tests/release_dependency_policy.rs",
+                  "docs/security-assurance-matrix.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "All 53 targeted integration/unit tests pass (action_admission_2031 9/9 including real rootless Podman OCI execution and cross-agent handoff, security_guarantee_assurance_1964 5/5 including 11 single-fault mutation checks, trust_egress_gate 10/10, release_dependency_policy 5/5 for dactyl-db 0.23.0, doc_alignment 5/5, agent_interop_conformance 14/14, capability_contract_drift 3/3, validation_contract_tests 2/2) and cargo fmt/clippy --all-targets --all-features -- -D warnings pass cleanly."
+                ],
+                "proof_refs": [
+                  "action_admission_2031",
+                  "security_guarantee_assurance_1964",
+                  "trust_egress_gate",
+                  "release_dependency_policy",
+                  "doc_alignment",
+                  "agent_interop_conformance",
+                  "capability_contract_drift",
+                  "validation_contract_tests",
+                  "clippy_and_fmt"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1300,6 +1420,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "All 53 targeted integration/unit tests pass (action_admission_2031 9/9 including real rootless Podman OCI execution and cross-agent handoff, security_guarantee_assurance_1964 5/5 including 11 single-fault mutation checks, trust_egress_gate 10/10, release_dependency_policy 5/5 for dactyl-db 0.23.0, doc_alignment 5/5, agent_interop_conformance 14/14, capability_contract_drift 3/3, validation_contract_tests 2/2) and cargo fmt/clippy --all-targets --all-features -- -D warnings pass cleanly.",
         "Verified official v0.172.0 binary (sha256:aeca9bb9d3ce873d6f0e76165d20b7a2b30a94cb5ef690b88312a0178c608a24) and reproduced unmediated-write + fabricated-OCI + concurrent-race gaps; verified 7/7 tests in tests/action_admission_2031.rs including OBSERVED_OCI_ISOLATION_VERIFIED (podman debian:trixie-slim container_id=89e2fccbcfd4ea3ed5448c49990f14fe367184d7d90074c5f42f91d2763a70e6), 4-way concurrent reconciliation single-winner test, and #2032 durable flow-taint suite."
       ],
       "inspected_files": [
@@ -1314,15 +1435,26 @@
       "intent_id": "intent:change_01M8WJ98CT609V2HTXNNFCNXW1",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
         "docs/security-assurance-matrix.md",
+        "src/decapod/cli.rs",
         "src/decapod/core/action_admission.rs",
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/docs_cli.rs",
         "src/decapod/core/interop.rs",
         "src/decapod/core/rpc.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/workspace.rs",
         "src/decapod/lib.rs",
         "tests/action_admission_2031.rs",
+        "tests/release_dependency_policy.rs",
         "tests/security_guarantee_assurance_1964.rs"
       ],
       "next_transitions": [
