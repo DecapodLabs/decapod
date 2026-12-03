@@ -1470,6 +1470,11 @@
       "id": "2134-accepted-2153-projection-03",
       "summary": "Refresh INTERFACES.md for v0.173.0",
       "input_digest": "sha256:f61ad17e2a74f120a8e0069b1a011e756419e150bee44c3b80072cfd913aec6e"
+    },
+    {
+      "id": "2134-accepted-2153-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.173.0",
+      "input_digest": "sha256:f704ce5d5842af9e8ccbafdb7f23d1bc7e112517a62eb9d843e5a99a1fc3faec"
     }
   ],
   "intents": {
