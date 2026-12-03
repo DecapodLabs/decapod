@@ -1444,6 +1444,11 @@
       "id": "2104-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:acb15c99ab1f9e331247184b5241a77dd8b129cd38d3edfcd17e5076ddb70019"
+    },
+    {
+      "id": "2104-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:67150b1db9ce8ea3eea88e696451dbc482ebec7cbc7661444c7fc8f1b6d53f97"
     }
   ],
   "intents": {
@@ -1487,23 +1492,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Exact provider validation retains a private handoff when a collection deadline intervenes.",
+          "reason": "Provider collection preserves a private handoff if its deadline intervenes.",
           "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
-          "spec_material_hash": "7543f9c86073bf1b18a9e47a498e63ded15c7d5ca963fc4a7b8fc40ae6a16995"
+          "spec_material_hash": "5d305ef0707dea30dd8688a47f063aede6ba4f4f411d542621e1795c68a86c73"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "A retained private handoff supplies the typed resume action after a collection deadline.",
+          "reason": "The structured result offers the exact resume action when a handoff survives.",
           "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
-          "spec_material_hash": "73708108ade5bf350e59c2381bc6217c8e6796908ddc473a120cd2cad0fa1234"
+          "spec_material_hash": "7090e37e470d92dbf27a2f8a0b6cc72a271a3554423d38204b6b5f1362403fb9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Resume remains bound to exact source, provider and mandatory proof.",
+          "reason": "Resume remains bound to the original source and required provider proof.",
           "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
-          "spec_material_hash": "6b8afb306584877d4214dd490fb3e69a411d2a5e7c03301bf2a4bb3e64cd918e"
+          "spec_material_hash": "17ffc001f1999bddba0fd09c58c04e83f58dfc6613bc7013feffc45043fa7d66"
         }
       ],
       "state": "APPROVED",
@@ -1514,7 +1519,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796266565Z"
+      "updated_at": "1796270183Z"
     },
     "trajectory": {
       "active_boundaries": [
