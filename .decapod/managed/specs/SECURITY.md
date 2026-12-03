@@ -1,3 +1,9 @@
+## Committed policy controls worktree headroom (#2035)
+
+The new-worktree check reads `workspace.min_free_bytes` from the exact Git
+base used for the checkout. An uncommitted configuration edit has no effect
+on this decision. Registered worktree reuse preserves the existing checkout.
+
 ## Recorded custody for historical completion (#2065)
 
 The historical completion grant admits the original task's time-only lease
@@ -1648,7 +1654,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `544f2d775dc3c2f23f2bc1c3a0c60a96e3111d8245c9d9f5e07ee2982c03ede7`
+- Repository signal fingerprint: `b78f2b9ef048f981a82066e4e562db750eda7f9a365de82c215cc91af70bc9e6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1693,7 +1699,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7`
+- Repository signal fingerprint: `d24c66de37964544e14cd3762ad85829add023121864b9be54d96af4419e1f14`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

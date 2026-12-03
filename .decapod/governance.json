@@ -1100,6 +1100,11 @@
       "id": "issue-2070-disk-floor-material-09",
       "summary": "Document the workspace disk setting and errors",
       "input_digest": "sha256:3e2f7adeb6dc1bd1d72e9afc3d6704663ccca406537df18570ab53f33779ae5f"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-10",
+      "summary": "Document the accepted disk policy authority",
+      "input_digest": "sha256:66a3d0c1f9adfbd8940bc17319ea93251f9f68f47eaa16012a211fd5bcff929a"
     }
   ],
   "intents": {
