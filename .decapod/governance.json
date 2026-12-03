@@ -1110,6 +1110,11 @@
       "id": "issue-2116-broker-material-11",
       "summary": "Refresh SEMANTICS.md for local broker validation",
       "input_digest": "sha256:0bdef221eae257e55dcd94f098973494306b0cc4ede2b4d4899970589dde792f"
+    },
+    {
+      "id": "issue-2116-broker-material-12",
+      "summary": "Refresh VALIDATION.md for local broker validation",
+      "input_digest": "sha256:b41c8ef1e4209d038ee4d2375a49b79e6d95cae5931b7b82af5971523c5bc5c8"
     }
   ],
   "intents": {
