@@ -1120,6 +1120,11 @@
       "id": "issue-2070-disk-floor-material-13",
       "summary": "Refresh SEMANTICS.md for worktree disk floor",
       "input_digest": "sha256:10aa8fc6258de965b0e910f664e50b0ba3aaf2fc931d568ad0d2395edf864e25"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-14",
+      "summary": "Refresh VALIDATION.md for worktree disk floor",
+      "input_digest": "sha256:7ed7cbd8f7f8b15570675f0a79c9506eb5f2bbed8184707689a1891517678d99"
     }
   ],
   "intents": {
