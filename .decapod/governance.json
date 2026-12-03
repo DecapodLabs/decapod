@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0410eb030a9f8321bc9a0d7ad88899f0118b37ff",
+    "accepted_commit": "3b699fd686a84840fad558f0ccb851812556233b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,107 +1041,362 @@
     }
   },
   "change": {
-    "id": "change_01M8XWN5ZK1G494215DTDKM3W9",
-    "base_commit": "0410eb030a9f8321bc9a0d7ad88899f0118b37ff",
+    "id": "change_01M8XBJBAFYWVG148N3PV9F7HA",
+    "base_commit": "3b699fd686a84840fad558f0ccb851812556233b",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:atomic-concurrent-reconcile-2031": {
-      "statement": "Concurrent daemonless action.reconcile invocations against the same admitted digest serialize inside one atomic DbBroker::with_transaction so exactly one caller receives governed_verified and all concurrent duplicates receive structured stale_or_expired_custody refusals.",
-      "falsifier": "Parallel OS processes reconciling the same admitted digest either produce more than one governed_ready=true receipt or fail with raw SQLite UNIQUE constraint errors.",
+    "issue-2148-live-child": {
+      "statement": "The broker liveness fixture keeps its child alive under a test-owned input pipe and reaps it when the test releases it.",
+      "falsifier": "The child expires without the test closing its input, or any live, reused or stopped identity assertion is removed.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/action_admission.rs",
-        "tests/action_admission_2031.rs"
-      ]
-    },
-    "claim:causal-execution-witness-2031": {
-      "statement": "Authoritative action.reconcile refuses governed_ready=true unless a kernel-persisted KernelExecutionWitness recorded by action.execute_confined matches the persisted admission, active session/lease custody, live OCI runtime inspect verification (for oci_container_mediated_wrapper), and live kernel filesystem readback.",
-      "falsifier": "Fabricated OCI metadata, a real external decoy container, an unmediated host write, TOCTOU pre-launch drift, or post-execution disk tampering produces governed_ready=true, or bypassing require_causal_execution_witness escapes RULE-ADMISSION-WITNESS-017.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/action_admission.rs",
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    "claim:dactyl-action-receipt-mirror-163": {
-      "statement": "Authoritative action.reconcile mirrors reconciled ActionEffectReceipts onto dactyl-db 0.23.0 append-only hash-chained dactyl_action_receipts without breaking local daemonless custody or release dependency policy.",
-      "falsifier": "Cargo.toml/Cargo.lock/MODULE.bazel.lock drift from crates.io dactyl-db =0.23.0 checksum or receipt mirroring breaks authoritative reconciliation.",
-      "status": "supported",
-      "proof_refs": [
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "src/decapod/core/action_admission.rs",
-        "tests/release_dependency_policy.rs"
-      ]
-    },
-    "claim:durable-flow-taint-2032": {
-      "statement": "Sensitive and untrusted provenance labels persist as bounded worktree and task metadata (DurableFlowTaintRecord) in decapod.db::request_dedupe across daemonless restarts, cross-agent handoff, and tool renames without storing raw secrets, blocking unapproved egress while admitting narrow expiring target-fingerprinted decapod.db::approvals exports and keeping offline local writes unaffected.",
-      "falsifier": "Restarting a daemonless process with empty taint_labels or widening a live DB approval to a different URL bypasses TaintedEgressDenied, or taint blocks offline local writes or unrelated worktrees.",
-      "status": "supported",
-      "proof_refs": [
-        "docs/security-assurance-matrix.md",
-        "src/decapod/core/action_admission.rs",
-        "tests/action_admission_2031.rs"
-      ]
-    },
-    "claim:lifecycle-security-integration-2145": {
-      "statement": "Configured [security] enforcement profiles (cooperative, host_mediated, oci_confined) participate end-to-end across orientation, context resolution, mediated execution (action write/exec), cross-agent continuation, decapod validate, and workspace publish; candidates cannot weaken accepted [security]/[custody]/[governance] policy or obtain governed readiness from unmediated writes, missing causal witnesses, unreconciled claims, or downgraded enforcement profiles.",
-      "falsifier": "A candidate passes decapod validate or workspace publish while weakening accepted [security] config, leaving unmediated edits unwitnessed, skipping causal witness verification, or silently downgrading oci_confined to host_mediated; or a second agent loses durable flow taint on handoff.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "tests/unit/core/broker_tests.rs::real_os_probe_distinguishes_live_child_pid_reuse_and_dead_child"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-security-lifecycle-2145-01",
-      "summary": "Integrate causal execution witnesses, lifecycle security enforcement profiles, policy anti-downgrade, durable cross-agent flow taint, and dactyl-db 0.23.0 action receipt mirror (#2145, #2031, #2032, #1964)",
-      "input_digest": "sha256:f8effd33a03cb54de7009ae38b5ad1e5c13a7213119c1adeb58a06db03f60169",
-      "proof_refs": [
-        "docs/security-assurance-matrix.md",
-        "tests/action_admission_2031.rs",
-        "tests/consumer_readiness.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
+      "id": "issue-2148-live-child-material-01",
+      "summary": "Control the broker probe child lifetime with its input pipe",
+      "input_digest": "sha256:a071be2cec03186267a9ccd1c354651d7eef31a1ae56e3faed4963e6ae4d8055"
     },
     {
-      "id": "cp-security-lifecycle-2145-02",
-      "summary": "Restore v0.172.4 managed Dockerfile.decapod pin from accepted base after workspace ensure",
-      "input_digest": "sha256:185cf21ef3616bfb60f4c6a50865e037f953313c90d2208d92ff5eca0cb7a315",
-      "proof_refs": [
-        ".decapod/managed/Dockerfile.decapod"
-      ]
+      "id": "issue-2148-live-child-material-02",
+      "summary": "Document the controlled broker liveness fixture",
+      "input_digest": "sha256:c990f0149af943a83b38a19a5a52b566413bfb094597990ad8787195fceca507"
+    },
+    {
+      "id": "issue-2148-live-child-material-03",
+      "summary": "Refresh Dockerfile.decapod for broker liveness fixture",
+      "input_digest": "sha256:29a68d8fa340390cad1ba00286523058fbb3219fe1886ca0e7b38cbd5e626465"
+    },
+    {
+      "id": "issue-2148-live-child-material-04",
+      "summary": "Refresh ARCHITECTURE.md for broker liveness fixture",
+      "input_digest": "sha256:6f3fcc11d4f9377b3865e5f281ebec7383190d70db63569e583868281898bde4"
+    },
+    {
+      "id": "issue-2148-live-child-material-05",
+      "summary": "Refresh INTENT.md for broker liveness fixture",
+      "input_digest": "sha256:7aca8cddcfefdf6e6ccdc02a2560404e25d3b08a659e1f8975d4796efc688a71"
+    },
+    {
+      "id": "issue-2148-live-child-material-06",
+      "summary": "Refresh INTERFACES.md for broker liveness fixture",
+      "input_digest": "sha256:6aca10b81b76d15fd9d74385be81c7b556d906928816c899a8ef488ec6ea60ac"
+    },
+    {
+      "id": "issue-2148-live-child-material-07",
+      "summary": "Refresh OPERATIONS.md for broker liveness fixture",
+      "input_digest": "sha256:1550cfd617e77dd5553856fbe96f8fa08e60af4e09abaefea643b184c9734158"
+    },
+    {
+      "id": "issue-2148-live-child-material-08",
+      "summary": "Refresh README.md for broker liveness fixture",
+      "input_digest": "sha256:9b9cdab6e8924cc61ea2fd40340ea9c59d5de83545ba0be3dc979f90e08a1644"
+    },
+    {
+      "id": "issue-2148-live-child-material-09",
+      "summary": "Refresh SECURITY.md for broker liveness fixture",
+      "input_digest": "sha256:c4c6dea4bfcf4f751bc98edc6efed1cf05fc6c5b8e1cb12f190eab26c71501b6"
+    },
+    {
+      "id": "issue-2148-live-child-material-10",
+      "summary": "Refresh SEMANTICS.md for broker liveness fixture",
+      "input_digest": "sha256:2f6eec2ce3795932dcbdce9ee407b967f4fee47ac9d039ef15410fd8b30140f7"
+    },
+    {
+      "id": "issue-2148-live-child-material-11",
+      "summary": "Refresh .manifest.json for broker liveness fixture",
+      "input_digest": "sha256:ebc84a1f88a63acc2498f5137c98c3814da8c00af71226792d23b82e6e697d15"
+    },
+    {
+      "id": "2148-accepted-2093-merge",
+      "summary": "Integrate the accepted no-default build fix and reconcile the reviewed specs",
+      "input_digest": "sha256:aafff83d316c493aacfccde2a5cc9699bcc6d93c5c934d738ed1dc811ef6f3c1"
+    },
+    {
+      "id": "2148-accepted-2093-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.2",
+      "input_digest": "sha256:98bb8a405c30d034375cc2c9936a165b514eba202e825c602ec85051f142a167"
+    },
+    {
+      "id": "2148-accepted-2093-projection-02",
+      "summary": "Refresh INTENT.md for v0.172.2",
+      "input_digest": "sha256:825693614106dcd55e5f83e63e7490ab36d7e7f132e7beb0f5c2c2a27e90c9ee"
+    },
+    {
+      "id": "2148-accepted-2093-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.172.2",
+      "input_digest": "sha256:f897941f707e2fba4590c784ceb615b42d06e6b8fc434901d5fdc9dc34e4b4a3"
+    },
+    {
+      "id": "2148-accepted-2093-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.172.2",
+      "input_digest": "sha256:b94943331123084512ae3fd5fdaa98fc44d634097c8b093a5fa710f228a0725f"
+    },
+    {
+      "id": "2148-accepted-2093-projection-05",
+      "summary": "Refresh README.md for v0.172.2",
+      "input_digest": "sha256:c721e03e1876633ffd241f7be556a588c0275d2a2a099216fc047f03ede951e4"
+    },
+    {
+      "id": "2148-accepted-2093-projection-06",
+      "summary": "Refresh SECURITY.md for v0.172.2",
+      "input_digest": "sha256:20fa8000f8504bec6bea2ad179068092bf1b64b0d5041c80963111a7dfef4bca"
+    },
+    {
+      "id": "2148-accepted-2093-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.172.2",
+      "input_digest": "sha256:f82bd1c298c4f916c1b734d04d762468c2578023bd4ffc47acf2501ce567106b"
+    },
+    {
+      "id": "2148-accepted-2093-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.172.2",
+      "input_digest": "sha256:a1bc172391a57b9cba365562a52e575d8abcb63d8565144e4d99591e55d733a9"
+    },
+    {
+      "id": "2148-accepted-2093-projection-09",
+      "summary": "Refresh .manifest.json for v0.172.2",
+      "input_digest": "sha256:6258620372002927ae9875a820e2a6ac65f9a65a95a48ba5db34fae790383dc6"
+    },
+    {
+      "id": "2148-accepted-2149-merge",
+      "summary": "Integrate the signed metadata-only v0.172.3 release",
+      "input_digest": "sha256:2e9fa23c2852fe1765f811556f08cc3e7ef432c05cf2043154438f90a528b114"
+    },
+    {
+      "id": "2148-accepted-2149-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.3",
+      "input_digest": "sha256:ade83e1558732281e8c25d955d90409b0ba75b8c0a0b864ce12638c2cc2d0142"
+    },
+    {
+      "id": "2148-accepted-2149-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.3",
+      "input_digest": "sha256:ff573d03d8c65356a6a8e21545e2ddc8d80f932f1a07eb69cfffd5a944deb575"
+    },
+    {
+      "id": "2148-accepted-2149-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.3",
+      "input_digest": "sha256:c1172dbb081ba48707268c0adb90161bb89c8d86f9f42907f1c8dd0b4b735478"
+    },
+    {
+      "id": "2148-accepted-2149-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.3",
+      "input_digest": "sha256:a9dbe348521407347dca566432fb01da17e805e2dd9134290ef901868f92c86b"
+    },
+    {
+      "id": "2148-accepted-2149-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.172.3",
+      "input_digest": "sha256:0fc7e41e255d057dbf6d2e320a7b3466556709691ec4869ffaed79ed799e83ac"
+    },
+    {
+      "id": "2148-accepted-2149-projection-06",
+      "summary": "Refresh README.md for v0.172.3",
+      "input_digest": "sha256:2218f9a5b0263167453d4a5c07bcd66c62d05f75ec12c77a147a76cbd18f17dc"
+    },
+    {
+      "id": "2148-accepted-2149-projection-07",
+      "summary": "Refresh SECURITY.md for v0.172.3",
+      "input_digest": "sha256:82080844fc42d46bd6058fbf2bafd8dbc8551d9e16b3020ac9a9cdd644b73278"
+    },
+    {
+      "id": "2148-accepted-2149-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.172.3",
+      "input_digest": "sha256:61741879c835faacfff52a765fd473968a4c618d2200e3f46c6c52c343ac0e68"
+    },
+    {
+      "id": "2148-accepted-2149-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.172.3",
+      "input_digest": "sha256:4cc2839f4cbb4fa27518d7d7093cd7da13464da59362838c7d2a26117b5e9236"
+    },
+    {
+      "id": "2148-accepted-2149-projection-10",
+      "summary": "Refresh .manifest.json for v0.172.3",
+      "input_digest": "sha256:02761f323bc0ed96d21a7b94d6e5cbac689b94a7786b6fd7956bbbd900222425"
+    },
+    {
+      "id": "2148-accepted-2102-merge",
+      "summary": "Integrate current signed master and reconcile the fixture and projection specs",
+      "input_digest": "sha256:b6192d599b5c7f26cd808c4d39ae2efa5d93f0b0a26898b41b74f6cc9a00ceb8"
+    },
+    {
+      "id": "2148-accepted-2102-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.3",
+      "input_digest": "sha256:ebc84df5d4b9650bb762b3dfb2d0f2c05bd276d691fcf0a5c250a3dc96d0d334"
+    },
+    {
+      "id": "2148-accepted-2102-projection-02",
+      "summary": "Refresh INTENT.md for v0.172.3",
+      "input_digest": "sha256:b265dcfab2f1f25c83eb0ad1eb9e53d19946ac57dfeb1e770a1ad67b7af9edc5"
+    },
+    {
+      "id": "2148-accepted-2102-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.172.3",
+      "input_digest": "sha256:659d6958789ab1e6c81d8126beb32c45f84986ba797079f123c7e3c60eb719ef"
+    },
+    {
+      "id": "2148-accepted-2102-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.172.3",
+      "input_digest": "sha256:201102281594301e596a8cb4f128a2512b20d7e6c678b144131d65438ec9b91d"
+    },
+    {
+      "id": "2148-accepted-2102-projection-05",
+      "summary": "Refresh README.md for v0.172.3",
+      "input_digest": "sha256:abe7f9598ec236013c7df9324c454f7386856a5722207b73eecaa9b7726095f8"
+    },
+    {
+      "id": "2148-accepted-2102-projection-06",
+      "summary": "Refresh SECURITY.md for v0.172.3",
+      "input_digest": "sha256:11b89e5eec486e9f18e612cb47e79a833f32c47ad4e162f9fb429672c6b4780c"
+    },
+    {
+      "id": "2148-accepted-2102-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.172.3",
+      "input_digest": "sha256:b84c68cd6b1dfb08e6f6cccfa41a25cc1d0288d3793b2ae64abfd87595f18619"
+    },
+    {
+      "id": "2148-accepted-2102-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.172.3",
+      "input_digest": "sha256:141c378dfb8f28a078d5266c41cc763413a1723c795fdfde720133a84d93e406"
+    },
+    {
+      "id": "2148-accepted-2102-projection-09",
+      "summary": "Refresh .manifest.json for v0.172.3",
+      "input_digest": "sha256:0a0d3efbd0e0c5c29d89b690e3452d98bd5f2fcfcf7f814c9ddf7786bc0ef3f3"
+    },
+    {
+      "id": "2148-accepted-2150-merge",
+      "summary": "Integrate the signed metadata-only v0.172.4 release",
+      "input_digest": "sha256:575c1ce2854682bfc7699efe2f995d2588ccdf48820077bfe5f64134a165ac14"
+    },
+    {
+      "id": "2148-accepted-2150-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.4",
+      "input_digest": "sha256:ae1994f690440c0cf6e6e1309155d846795f4482233e20624cd3c4fd227771d3"
+    },
+    {
+      "id": "2148-accepted-2150-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.4",
+      "input_digest": "sha256:67840e43846bb8a89c544821c2f11715eb0a01e61e48a4da4a7683cc04761e0a"
+    },
+    {
+      "id": "2148-accepted-2150-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.4",
+      "input_digest": "sha256:d9d825486d9a1eb81826e7a7146ba9104e42f66353627d5b8bff6af10b7e50e2"
+    },
+    {
+      "id": "2148-accepted-2150-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.4",
+      "input_digest": "sha256:f3732d6f9e631e8f458f8ea8a3d26ffdb7df4afe5a559ff91de594125ca9c5aa"
+    },
+    {
+      "id": "2148-accepted-2150-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.172.4",
+      "input_digest": "sha256:90497e56c8d6c5e0306dbe33934c7f4ce6f073487d0fd17faaffafc80eea19ea"
+    },
+    {
+      "id": "2148-accepted-2150-projection-06",
+      "summary": "Refresh README.md for v0.172.4",
+      "input_digest": "sha256:47432ffbea9c72a19520815e82d0d4e96ba0dd839b539f88b50d38fccf995928"
+    },
+    {
+      "id": "2148-accepted-2150-projection-07",
+      "summary": "Refresh SECURITY.md for v0.172.4",
+      "input_digest": "sha256:5c4f0974df15351fafc6e1c6595626ca6c0f5bfbcc2791ed4dbb7943c6110b9f"
+    },
+    {
+      "id": "2148-accepted-2150-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.172.4",
+      "input_digest": "sha256:c1f7c002d2e26d5b30042fb941c6d9f765bd3e8ad5e55e13e3d1e85971a4e274"
+    },
+    {
+      "id": "2148-accepted-2150-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.172.4",
+      "input_digest": "sha256:3fb10f60de7fb74d2e2135da70afdcbee02adefc73199e08bcc95001e68bbf84"
+    },
+    {
+      "id": "2148-accepted-2150-projection-10",
+      "summary": "Refresh .manifest.json for v0.172.4",
+      "input_digest": "sha256:26b45dfb02b57f0cb802022153ac6af877fe7e890ed9f1d4140b2545d3a5d1cb"
+    },
+    {
+      "id": "2148-accepted-2154-merge",
+      "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
+      "input_digest": "sha256:72d10a395a622b42f0daca46922912d629068e15c63e483ac4055a0c4c5354b3"
+    },
+    {
+      "id": "2148-accepted-2154-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.0",
+      "input_digest": "sha256:bd5fa7938b1ef4b2062158b7b8b59e76defe7c4058e02d77f4a3b41006a297ca"
+    },
+    {
+      "id": "2148-accepted-2154-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
+      "input_digest": "sha256:5dd207fab5120ad22876e5917fa36f53eeb2b98102de945876b72b956901d5bb"
+    },
+    {
+      "id": "2148-accepted-2154-projection-03",
+      "summary": "Refresh INTENT.md for v0.173.0",
+      "input_digest": "sha256:e02fdff6e5324c9ebc13259510288173237dfa10695db7d7d5dd1d753f2fa3b5"
+    },
+    {
+      "id": "2148-accepted-2154-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.173.0",
+      "input_digest": "sha256:17fbda199337caafedd879b5e8cabdf0e85ed503c9340bf4ef9ebcf60650ab91"
+    },
+    {
+      "id": "2148-accepted-2154-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.173.0",
+      "input_digest": "sha256:47cdd6fe156a51caadc38e7eedd53aed306bc1b9fc7622e0a27ee47372319f2b"
+    },
+    {
+      "id": "2148-accepted-2154-projection-06",
+      "summary": "Refresh README.md for v0.173.0",
+      "input_digest": "sha256:6aa0357f50cb528cf9859997a69ef626c5c595874e259273f703676a84b0cdf9"
+    },
+    {
+      "id": "2148-accepted-2154-projection-07",
+      "summary": "Refresh SECURITY.md for v0.173.0",
+      "input_digest": "sha256:b0a4dc022fa8894c89d3703af670900598e64e4888977c000b394bf9074ddaf7"
+    },
+    {
+      "id": "2148-accepted-2154-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.173.0",
+      "input_digest": "sha256:fdde61e9ce52e4a10b39deb2601120d79c17748326fbf01d8331074b3aa13cbd"
+    },
+    {
+      "id": "2148-accepted-2154-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.173.0",
+      "input_digest": "sha256:c47cfdaf080533f914b01829af2574bbb503c052ba476a2787cda1e55d04c5c8"
+    },
+    {
+      "id": "2148-accepted-2154-projection-10",
+      "summary": "Refresh .manifest.json for v0.173.0",
+      "input_digest": "sha256:dc1a1433fbda99859f54aad6b49597ed1d65c9fd1061f626aebd50a66e381027"
     }
   ],
   "intents": {
-    "intent:change_01M8XWN5ZK1G494215DTDKM3W9": {
+    "intent:change_01M8XBJBAFYWVG148N3PV9F7HA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[tests/unit/core/broker_tests.rs",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+      "id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
-      "refined_intent": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
+      "raw_intent": "Keep the broker liveness test child alive through the test\n\nGitHub #2148. Replace the fixture child timer with a test-controlled input pipe and reap it during failures.",
+      "refined_intent": "Keep the broker liveness test child alive through the test\n\nGitHub #2148. Replace the fixture child timer with a test-controlled input pipe and reap it during failures.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1153,112 +1408,239 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
+        },
+        {
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
+        },
+        {
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
+        },
+        {
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
+        }
+      ],
       "human_questions": [],
-      "intent": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
+      "intent": "Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
+      "original_request": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "cargo test --locked --offline --lib real_os_probe_distinguishes_live_child_pid_reuse_and_dead_child"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture for #2145/#2031/#2032 causal execution witness, [security] policy anti-downgrade, cross-agent taint, and dactyl-db 0.23.0 receipt mirror.",
-          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
-          "spec_material_hash": "158e89d7651e6ec963db8a88bc47ed7bbadaa4171c0141a8bedf7521d431bb10"
+          "reason": "The broker runtime uses its existing process-liveness probes.",
+          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
+          "spec_material_hash": "d7690ace0f99943d2779e4dc9750630e67955097035e79b505b44c3f6f9214f7"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated CLI/RPC interfaces for action status/audit/write/exec/execute_confined, init --security-profile, [security] config schema, and orientation/context security summaries.",
-          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
-          "spec_material_hash": "177824ef70f97b8fe4c78a75bcda3b054790f11e03e65ab272725ccc4cd820e1"
+          "reason": "The test fixture owns the child process lifecycle and retains all probe assertions.",
+          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
+          "spec_material_hash": "3e2223f7cbf6f66211926f6d2409c0588bcc8009e169d70aa03313b53cc127f7"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated security boundary model for causal witnesses, enforcement profiles, accepted-base anti-downgrade, durable flow taint, and dactyl-db 0.23.0 receipt chaining.",
-          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
-          "spec_material_hash": "eb9e3392deae0ab38c89b863f190e6df59624f60460bda33679ac139a6e2ce10"
+          "reason": "The fixture preserves live, mismatched, and stopped process classification.",
+          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
+          "spec_material_hash": "c91aee0cb8b542c601ce56669d236cc2c1fde1180a6f8b35619ca70e730479cd"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
+      "title": "Control broker probe child lifetime from the fixture",
       "todo_ids": [
-        "secu_01m8xwj53kw9jncn"
+        "cicd_01m8xbfbx178qyjx"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796299589Z"
+      "updated_at": "1796317083Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:19e0d2e571963cb0cfe68574d58c788140e276f408b32d21ffe4997c071c5c4e",
+      "artifact_hash": "sha256:3ecdfdc8ea160c39313ee560ba1d217a2999925f62d4625100d88a388e97c5d9",
       "checks": [
         {
-          "name": "action_admission_2031",
-          "status": "passed"
-        },
-        {
-          "name": "agent_interop_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "capability_contract_drift",
-          "status": "passed"
-        },
-        {
-          "name": "clippy_and_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "consumer_readiness",
-          "status": "passed"
-        },
-        {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "security_guarantee_assurance_1964",
-          "status": "passed"
-        },
-        {
-          "name": "trust_egress_gate",
-          "status": "passed"
-        },
-        {
-          "name": "validation_contract_tests",
+          "name": "broker-liveness-fixture",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8XWN634866R6HDY73BP6T38",
+            "detail": "trajectory:branch_01M8XBJBF9GTARTGBMQ9DH7FC9",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1267,53 +1649,25 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8XWN634866R6HDY73BP6T38": {
+          "branch_01M8XBJBF9GTARTGBMQ9DH7FC9": {
             "evidence_only": true,
-            "id": "branch_01M8XWN634866R6HDY73BP6T38",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "id": "branch_01M8XBJBF9GTARTGBMQ9DH7FC9",
+            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/lib.rs",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/action_admission_2031.rs",
-                  "tests/security_guarantee_assurance_1964.rs",
-                  "tests/release_dependency_policy.rs",
-                  "docs/security-assurance-matrix.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
+                  "tests/unit/core/broker_tests.rs",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "Verified identical source/test/doc/spec tree across 38/39 CI shards (all code, clippy, fmt, unit, CLI, core, integration, musl, Docker, golden vectors, conformance, and decapod-validate passed); isolated into clean single-checkpoint commit on origin/master 0410eb030."
+                  "The broker fixture retained all live-writer, reused process and stopped-writer assertions. The focused local test passed."
                 ],
                 "proof_refs": [
-                  "action_admission_2031",
-                  "security_guarantee_assurance_1964",
-                  "consumer_readiness",
-                  "trust_egress_gate",
-                  "release_dependency_policy",
-                  "doc_alignment",
-                  "agent_interop_conformance",
-                  "capability_contract_drift",
-                  "validation_contract_tests",
-                  "clippy_and_fmt"
+                  "broker-liveness-fixture"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/VALIDATION.md]",
+                  "allow:[tests/unit/core/broker_tests.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1325,44 +1679,25 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Verified identical source/test/doc/spec tree across 38/39 CI shards (all code, clippy, fmt, unit, CLI, core, integration, musl, Docker, golden vectors, conformance, and decapod-validate passed); isolated into clean single-checkpoint commit on origin/master 0410eb030."
+        "The broker fixture retained all live-writer, reused process and stopped-writer assertions. The focused local test passed."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+      "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "docs/security-assurance-matrix.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/action_admission_2031.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "tests/unit/core/broker_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[tests/unit/core/broker_tests.rs"
       ],
-      "run_id": "branch_01M8XWN634866R6HDY73BP6T38",
+      "run_id": "branch_01M8XBJBF9GTARTGBMQ9DH7FC9",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01m8xwj53kw9jncn",
+      "task_id": "cicd_01m8xbfbx178qyjx",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
