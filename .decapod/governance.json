@@ -1426,6 +1426,11 @@
       "id": "2101-accepted-2157-reconciled-0",
       "summary": "Preserve the consumer proof admission alongside the Release transition",
       "input_digest": "sha256:88ccba9e624b726059086b23533e9ac6aa124b13b5f7faf1268fbc194ef075f1"
+    },
+    {
+      "id": "2101-accepted-2157-reconciled-1",
+      "summary": "Preserve the exact consumer proof regression alongside Release coverage",
+      "input_digest": "sha256:5068bf7c4fb90f7b0b7b153406c1a35d4ca7ae24b9ef3e8c690e69d23fb5aeee"
     }
   ],
   "intents": {
