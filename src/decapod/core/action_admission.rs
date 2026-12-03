@@ -5258,7 +5258,6 @@ pub fn verify_security_readiness_for_candidate(
 
     // 3. Load persisted admissions, execution claims, witnesses, receipts, and durable flow taint.
     let db_path = store_root.join(schemas::LOCAL_DB_NAME);
-    let broker = DbBroker::new(store_root);
 
     let mut persisted_admissions: BTreeMap<String, PersistedAdmissionRecord> = BTreeMap::new();
     let mut persisted_claims: BTreeSet<String> = BTreeSet::new();
@@ -5278,27 +5277,31 @@ pub fn verify_security_readiness_for_candidate(
             )
         });
 
-        let rows: Vec<(String, String)> = broker.with_conn(
-            &db_path,
-            "kernel-security-validate",
-            None,
-            "action.readiness.scan",
-            |conn| {
-                ensure_request_dedupe_table(conn)?;
-                let mut stmt = conn.prepare(
-                    "SELECT request_id, result_envelope FROM request_dedupe
-                     WHERE request_id LIKE 'action_%'",
-                )?;
-                let iter = stmt.query_map([], |row| {
-                    Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-                })?;
-                let mut out = Vec::new();
-                for item in iter {
-                    out.push(item?);
-                }
-                Ok(out)
-            },
-        )?;
+        let conn = crate::core::db::db_connect(&db_path.to_string_lossy())?;
+        let has_dedupe_table: bool = conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_dedupe')",
+                [],
+                |row| row.get::<_, i64>(0),
+            )
+            .map(|v| v != 0)
+            .unwrap_or(false);
+        let rows: Vec<(String, String)> = if has_dedupe_table {
+            let mut stmt = conn.prepare(
+                "SELECT request_id, result_envelope FROM request_dedupe
+                 WHERE request_id LIKE 'action_%'",
+            )?;
+            let iter = stmt.query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })?;
+            let mut out = Vec::new();
+            for item in iter {
+                out.push(item?);
+            }
+            out
+        } else {
+            Vec::new()
+        };
 
         for (req_id, envelope) in rows {
             if let Some(admitted_digest) = req_id.strip_prefix(ACTION_DECISION_DEDUPE_PREFIX) {

@@ -1199,6 +1199,16 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-11",
+      "summary": "Use read-only sqlite_master + db_connect scan in verify_security_readiness_for_candidate so minimal decapod.db fixtures without agents table validate cleanly (fixes consumer_readiness)",
+      "input_digest": "sha256:876627314ac4905466bc7c46ae718d265a5f328b79f5927063ac649e6ce66e03",
+      "proof_refs": [
+        "src/decapod/core/action_admission.rs",
+        "tests/action_admission_2031.rs",
+        "tests/consumer_readiness.rs"
+      ]
     }
   ],
   "intents": {
@@ -1242,22 +1252,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2145 architecture specs after merging v0.172.4.",
-          "reviewed_code_fingerprint": "ef824bb8d5d3e762f5cb20de2434c5a3668cb8604064a957378eaa9154d0c01b",
+          "reason": "Verified #2145 architecture specs after read-only request_dedupe scan fix.",
+          "reviewed_code_fingerprint": "3424b732d44973c5cf1658055277d3caff320b0f81801736c0fe68161d66abcc",
           "spec_material_hash": "49dfcad54b265543b90e2b125a2f9b24c8dc1d1cff3dec3c5db41b4a29d56379"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2145 interface specs after merging v0.172.4.",
-          "reviewed_code_fingerprint": "ef824bb8d5d3e762f5cb20de2434c5a3668cb8604064a957378eaa9154d0c01b",
+          "reason": "Verified #2145 interface specs after read-only request_dedupe scan fix.",
+          "reviewed_code_fingerprint": "3424b732d44973c5cf1658055277d3caff320b0f81801736c0fe68161d66abcc",
           "spec_material_hash": "81633904b7f4a896d2e9bc9e8d65f8359db8ccf1dbca6d407c52f8d1380c4966"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2145 security specs after merging v0.172.4.",
-          "reviewed_code_fingerprint": "ef824bb8d5d3e762f5cb20de2434c5a3668cb8604064a957378eaa9154d0c01b",
+          "reason": "Verified #2145 security specs after read-only request_dedupe scan fix.",
+          "reviewed_code_fingerprint": "3424b732d44973c5cf1658055277d3caff320b0f81801736c0fe68161d66abcc",
           "spec_material_hash": "9be58b601485b75a7559e57577522e5c4bd8c838a38d273bee2e09153dfbc924"
         }
       ],
@@ -1269,7 +1279,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796292277Z"
+      "updated_at": "1796295703Z"
     },
     "trajectory": {
       "active_boundaries": [
