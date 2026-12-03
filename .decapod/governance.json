@@ -1060,6 +1060,11 @@
       "id": "issue-2142-historical-guidance-material-01",
       "summary": "Check historical task custody before recommending a receipt",
       "input_digest": "sha256:498814e2f2d4b1382072532006e08aae3f3d5a3d7d124bdf852068571766181c"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-02",
+      "summary": "Offer fresh verification when historical proof is unavailable",
+      "input_digest": "sha256:b2fd41b0fc3b5ea1f3121fe5266cc288a7ef3d88a20d7ef8ffa83f76529547e6"
     }
   ],
   "intents": {
