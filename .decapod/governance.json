@@ -1151,6 +1151,11 @@
       "id": "2128-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
       "input_digest": "sha256:ac4f40f6c5435f052d03df8c3820326d85fdd1f35141883b32da20b69fb97c83"
+    },
+    {
+      "id": "2128-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:870902ced51d83a162d8c7396d755803054c6db25aa8f36ebb4469f0fca8558a"
     }
   ],
   "intents": {
@@ -1355,25 +1360,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing native validation and scoped verification paths deliver a fixed failure prerequisite alongside their established readiness report.",
-          "reviewed_code_fingerprint": "409910286fda6b8286c781b620da40529a4f214f149c9ccb7618da9d20ca3cb5",
-          "spec_material_hash": "ef323824e7a235ed3003d880bea0abffb2da44846f1d56445ebb418f0a2fe982"
+          "reason": "The existing readiness report carries a fixed gate label for scoped proof recovery.",
+          "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
+          "spec_material_hash": "3ff8ceb75c6242d51fe1508f74dce995628cef674d283f54c8962be7096102fd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Scoped recovery can return a fixed gate label from the same validation child when its specific blocker label is unavailable.",
-          "reviewed_code_fingerprint": "409910286fda6b8286c781b620da40529a4f214f149c9ccb7618da9d20ca3cb5",
-          "spec_material_hash": "f140b2bfb5822fb071ce7daed5e9b20ea0828bb65705a595b61a760bb922051b"
+          "reason": "Scoped proof recovery reports its actual prerequisite or typed failure.",
+          "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
+          "spec_material_hash": "c90661cb402bee068fa3c8afadc7abf8d8b127996eea59ba497093ae242ecf82"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The redacted diagnostics accept the fallback label through the typed readiness blocker and a fixed allowlist. Child text stays within the existing redaction boundary.",
-          "reviewed_code_fingerprint": "409910286fda6b8286c781b620da40529a4f214f149c9ccb7618da9d20ca3cb5",
-          "spec_material_hash": "06f3e1d2b6c3ddd37fdb40d5b75f4ded46ed4911e06068f3a399d50317161660"
+          "reason": "The report carries fixed labels through the existing secret redaction and full readiness checks.",
+          "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
+          "spec_material_hash": "85e52350c31fecc06cccc39fda37793d070a58732c265538c350bc28b6cac3ef"
         }
       ],
       "state": "APPROVED",
@@ -1384,7 +1389,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796236840Z"
+      "updated_at": "1796267993Z"
     },
     "trajectory": {
       "active_boundaries": [
