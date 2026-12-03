@@ -1460,6 +1460,11 @@
       "id": "2106-accepted-2156-merge",
       "summary": "Integrate current signed master and reconcile the reviewed mdBook workflow specs",
       "input_digest": "sha256:27ced7b63069d059feebedd0d7e17edb764041099203f519e92736668654b3fd"
+    },
+    {
+      "id": "2106-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:8607ffffbe33e85fd9f20ef8b943b99c5dde36833e388c00ec0cccab48310991"
     }
   ],
   "intents": {
@@ -1506,23 +1511,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing controller catalog admits the verified mdBook installer bytes.",
-          "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
-          "spec_material_hash": "1f00a4faf02a2ebc2c547f796aa1607d0035c266b66fdaef45a265c7dfcf7c95"
+          "reason": "The reviewed release workflow digest catalog admits the exact host job.",
+          "reviewed_code_fingerprint": "21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788",
+          "spec_material_hash": "9442c1567685f1ef7c96b7aefe3ad17f2f91e0ee84e517f298eed39daf355981"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The digest is bound to the Deploy Docs workflow.",
-          "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
-          "spec_material_hash": "7e29c27e74a278228186c53b2c7657c7b971daefd2240fcb1fb3cb49f5542501"
+          "reason": "The digest is path-bound to the Release workflow.",
+          "reviewed_code_fingerprint": "21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788",
+          "spec_material_hash": "21f721d0039713bbcd45562c91dec6fb6d797f4b2871a09618d445ddd991fc19"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing verifier enforces the reviewed digest and exact path.",
-          "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
-          "spec_material_hash": "be9f07f3f515dbc715c41699900889388a884719c1422cbc6d443ec817a4cbe6"
+          "reason": "The verifier continues comparing reviewed workflow bytes at their exact path.",
+          "reviewed_code_fingerprint": "21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788",
+          "spec_material_hash": "2180f6d048130f39c1f6a96bc0ec8291a7be8e01d96bb8e6e3e68d17dc68b3c0"
         }
       ],
       "state": "APPROVED",
@@ -1533,7 +1538,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796269977Z"
+      "updated_at": "1796323649Z"
     },
     "trajectory": {
       "active_boundaries": [
