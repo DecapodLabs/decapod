@@ -326,6 +326,10 @@ pub(crate) enum TaskJournalSelection {
     Ids(Vec<String>),
     NewTasks,
     OwnedBy(Vec<String>),
+    CheckoutOwnedBy {
+        actors: Vec<String>,
+        checkout: crate::core::workspace::CheckoutIdentity,
+    },
 }
 
 pub(crate) fn with_task_journal<F, R>(
@@ -359,6 +363,12 @@ where
                     if ids.len() > 10_000 { return Err(error::DecapodError::ValidationError("TASK_JOURNAL_LIMIT: cleanup task selection exceeds bounded limit".into())); }
                 }
                 ids
+            }
+            TaskJournalSelection::CheckoutOwnedBy { actors, checkout } => {
+                checkout_session_task(conn, checkout)?
+                    .filter(|(_, owner)| actors.contains(owner))
+                    .map(|(id, _)| vec![id])
+                    .unwrap_or_default()
             }
         };
         ids.sort(); ids.dedup();
@@ -2393,6 +2403,45 @@ pub fn cleanup_stale_agent_assignments(
     stale_agents: &[String],
     reason: &str,
 ) -> Result<usize, error::DecapodError> {
+    cleanup_session_assignments(root, stale_agents, reason, None)
+}
+
+pub(crate) fn cleanup_expired_checkout_assignments(
+    root: &Path,
+    stale_agents: &[String],
+    checkout: &crate::core::workspace::CheckoutIdentity,
+) -> Result<usize, error::DecapodError> {
+    cleanup_session_assignments(root, stale_agents, "session.expired", Some(checkout))
+}
+
+fn checkout_session_task(
+    conn: &Connection,
+    checkout: &crate::core::workspace::CheckoutIdentity,
+) -> Result<Option<(String, String)>, error::DecapodError> {
+    Ok(conn
+        .query_row(
+            "SELECT t.id, t.assigned_to FROM tasks t
+             JOIN authoring_bindings b ON b.task_id = t.id
+             WHERE b.worktree_id = ?1
+               AND b.repository_id = ?2
+               AND b.agent_id = t.assigned_to
+               AND b.lease_generation = t.lease_generation
+               AND t.status NOT IN ('done', 'archived')",
+            crate::core::db::params![
+                checkout.worktree_id.as_str(),
+                checkout.repository_id.as_str()
+            ],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?)
+}
+
+fn cleanup_session_assignments(
+    root: &Path,
+    stale_agents: &[String],
+    reason: &str,
+    checkout: Option<&crate::core::workspace::CheckoutIdentity>,
+) -> Result<usize, error::DecapodError> {
     if stale_agents.is_empty() {
         return Ok(0);
     }
@@ -2400,6 +2449,13 @@ pub fn cleanup_stale_agent_assignments(
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
     let ts = now_iso();
+    let selection = match checkout {
+        Some(checkout) => TaskJournalSelection::CheckoutOwnedBy {
+            actors: stale_agents.to_vec(),
+            checkout: checkout.clone(),
+        },
+        None => TaskJournalSelection::OwnedBy(stale_agents.to_vec()),
+    };
 
     with_task_journal(
         &broker,
@@ -2407,14 +2463,24 @@ pub fn cleanup_stale_agent_assignments(
         "decapod",
         None,
         "todo.session.cleanup",
-        TaskJournalSelection::OwnedBy(stale_agents.to_vec()),
+        selection,
         |conn| {
             ensure_schema(conn)?;
             let mut released_count = 0usize;
+            let bound_task = checkout
+                .map(|identity| checkout_session_task(conn, identity))
+                .transpose()?
+                .flatten();
 
             for agent_id in stale_agents {
                 let mut task_ids = Vec::new();
-                {
+                if checkout.is_some() {
+                    if let Some((id, owner)) = &bound_task
+                        && owner == agent_id
+                    {
+                        task_ids.push(id.clone());
+                    }
+                } else {
                     let mut stmt = conn
                         .prepare(
                             "SELECT id FROM tasks
@@ -2471,19 +2537,29 @@ pub fn cleanup_stale_agent_assignments(
                     }
                 }
 
-                conn.execute(
-                    "DELETE FROM task_owners WHERE agent_id = ?1",
-                    crate::core::db::params![agent_id],
-                )
-                .map_err(error::DecapodError::StorageError)?;
-                clear_agent_category_claims(conn, agent_id, &ts)?;
-                conn.execute(
-                    "UPDATE agents
-                     SET status = 'expired', updated_at = ?1
-                     WHERE agent_id = ?2",
-                    crate::core::db::params![ts, agent_id],
-                )
-                .map_err(error::DecapodError::StorageError)?;
+                if checkout.is_none() {
+                    conn.execute(
+                        "DELETE FROM task_owners WHERE agent_id = ?1",
+                        crate::core::db::params![agent_id],
+                    )
+                    .map_err(error::DecapodError::StorageError)?;
+                    clear_agent_category_claims(conn, agent_id, &ts)?;
+                    conn.execute(
+                        "UPDATE agents
+                         SET status = 'expired', updated_at = ?1
+                         WHERE agent_id = ?2",
+                        crate::core::db::params![ts, agent_id],
+                    )
+                    .map_err(error::DecapodError::StorageError)?;
+                }
+
+                let mut payload = serde_json::json!({
+                    "agent_id": agent_id,
+                    "reason": reason,
+                });
+                if checkout.is_some() {
+                    payload["scope"] = serde_json::json!("checkout");
+                }
 
                 let ev = TodoEvent {
                     ts: ts.clone(),
@@ -2491,10 +2567,7 @@ pub fn cleanup_stale_agent_assignments(
                     event_type: "agent.session.cleanup".to_string(),
                     status: "success".to_string(),
                     task_id: None,
-                    payload: serde_json::json!({
-                        "agent_id": agent_id,
-                        "reason": reason,
-                    }),
+                    payload,
                     actor: "decapod".to_string(),
                 };
                 append_event(conn, &ev)?;
@@ -9222,7 +9295,7 @@ async fn run_cloud_todo_command_with_store_async(
                     "id": id,
                 }));
             };
-            let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
+            let (_project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
             let custody_store = crate::core::cloud_workspace::CloudCustodyStore::machine()?;
             let bound = custody_store.find_custody_for_task(
                 &main_repo,
@@ -9232,12 +9305,15 @@ async fn run_cloud_todo_command_with_store_async(
                 None,
             )?;
             let meta = custody_store.load_lease_metadata(repo_id, id)?;
+            #[cfg(feature = "supabase-cloud")]
             let mut live_custody = None;
+            #[cfg(not(feature = "supabase-cloud"))]
+            let live_custody = None::<crate::core::cloud_proof::CustodyBindReceipt>;
             #[cfg(feature = "supabase-cloud")]
             if let Some(rec) = &bound
                 && let (Some(rev), Some(fence_gen)) = (rec.task_revision, rec.fencing_generation)
                 && let Ok(identity) =
-                    crate::core::repo_identity::resolve_repository_identity(&project_root)
+                    crate::core::repo_identity::resolve_repository_identity(&_project_root)
                 && let Ok((transport, routed)) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_context(
                         &main_repo, &identity,
