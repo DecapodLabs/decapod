@@ -1105,6 +1105,11 @@
       "id": "managed-cli-projection-7",
       "summary": "Refresh managed CLI projection for .decapod/managed/specs/INTENT.md",
       "input_digest": "sha256:d54c95111db8a9eeb0bfca8e335ea9d3e16b435cecfd17f2ba465e8af0a21301"
+    },
+    {
+      "id": "managed-cli-projection-8",
+      "summary": "Refresh managed CLI projection for .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:1508a5c7dcba5874bff1d004cf49086d98504b463ba83caaff1f307452f443b9"
     }
   ],
   "intents": {
