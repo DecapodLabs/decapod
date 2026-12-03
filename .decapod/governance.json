@@ -1320,6 +1320,11 @@
       "id": "post-2102-managed-projection-6",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/ARCHITECTURE.md",
       "input_digest": "sha256:6ead478ded90e1a79a92be3bfe2f1d9792803583bd910024f8c53ed18484f90a"
+    },
+    {
+      "id": "post-2102-managed-projection-7",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:05684da1d444df8f4a510f2145152662b4c9c87c0e0093eb4a84243fd50cfbcb"
     }
   ],
   "intents": {
