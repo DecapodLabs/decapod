@@ -1146,6 +1146,11 @@
       "id": "issue-2128-material-18",
       "summary": "Refresh .manifest.json for scoped recovery diagnostics",
       "input_digest": "sha256:bcfd230e2ca1b70f4a36093d7db66e3b15a098fb095db6dba852e4470e8caa63"
+    },
+    {
+      "id": "2128-accepted-2141-merge",
+      "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:ac4f40f6c5435f052d03df8c3820326d85fdd1f35141883b32da20b69fb97c83"
     }
   ],
   "intents": {

@@ -569,6 +569,24 @@ rpc_catalog![
         description: "Evaluate a bounded executable counterexample artifact against exact candidate/base/policy bindings without self-authorizing completion (#2010)",
     },
     OpMeta {
+        op: "action.admit",
+        read_only: false,
+        session_required: false,
+        description: "Evaluate a versioned harness-independent pre-action admission request against kernel-derived policy/custody with durable daemonless replay protection in decapod.db (#2031)",
+    },
+    OpMeta {
+        op: "action.reconcile",
+        read_only: false,
+        session_required: false,
+        description: "Reconcile a persisted kernel admission decision against live custody, independent kernel filesystem/Git readback, and verified isolation boundary evidence (#2031)",
+    },
+    OpMeta {
+        op: "action.matrix",
+        read_only: true,
+        session_required: false,
+        description: "Return the versioned host enforcement conformance matrix separating observed isolation, host-mediated wrappers, cooperative hooks, simulated profiles, and unsupported boundaries (#2031, #1964)",
+    },
+    OpMeta {
         op: "cloud.orgs",
         read_only: true,
         session_required: false,
