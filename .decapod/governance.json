@@ -1406,6 +1406,11 @@
       "id": "2101-accepted-2095-projection-09",
       "summary": "Refresh .manifest.json for v0.172.1",
       "input_digest": "sha256:7741d86897fb9cc9ded28e894def1ea5bf2d7d9cfbc6f0b7fff74e7d6fd191a2"
+    },
+    {
+      "id": "2101-accepted-2095-reviewed-current-inventory",
+      "summary": "Bind the complete consumer and library source inventory at the accepted release version",
+      "input_digest": "sha256:e726cec0402b8a49ccc078367c2c734bbf18b81ba5adcc662c3e61023da5fcf5"
     }
   ],
   "intents": {
