@@ -1097,6 +1097,11 @@
       "id": "issue-2116-material-08",
       "summary": "Refresh OPERATIONS.md for the bounded project check",
       "input_digest": "sha256:75604c0a39f8f417d7fe4c4bae8933865025d635ea9df06ea5f69233ec5b2eab"
+    },
+    {
+      "id": "issue-2116-material-09",
+      "summary": "Refresh README.md for the bounded project check",
+      "input_digest": "sha256:62559a944322001cdc4d15773cd43b9fe467ff80564e5167c70b7d70389728ea"
     }
   ],
   "intents": {
