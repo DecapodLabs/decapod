@@ -1150,6 +1150,11 @@
       "id": "decapod-exact-device-projection-12",
       "summary": "Refresh exact device signing in .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:1a0efb7625182e793e2bd44bd0cd2f4d653a330ab536262143a476baaf00dbba"
+    },
+    {
+      "id": "decapod-exact-device-projection-13",
+      "summary": "Refresh exact device signing in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:723a224d75828e9b84d576a2b3433f274cb46f0844727b6839e631eaefa8fe01"
     }
   ],
   "intents": {
