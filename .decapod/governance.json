@@ -1110,6 +1110,11 @@
       "id": "issue-2142-historical-guidance-material-11",
       "summary": "Refresh SECURITY.md for historical recovery guidance",
       "input_digest": "sha256:af9a30e77dbed732405928d0ad46d9ead2fe0493b8c86844b824a5c639c876b6"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-12",
+      "summary": "Refresh SEMANTICS.md for historical recovery guidance",
+      "input_digest": "sha256:a14b8e402b4fe8f51fd10a1896073af77a3a2751825ad3907df32b1e849cdacf"
     }
   ],
   "intents": {
