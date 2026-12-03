@@ -1080,6 +1080,11 @@
       "id": "decapod-exact-device-author-4",
       "summary": "Verify the locally and remotely signed request bytes",
       "input_digest": "sha256:9289addc0809efb9a12a7942a59226e248bac5e1fae81dcd5b4ee20a60f9992f"
+    },
+    {
+      "id": "decapod-exact-device-author-5",
+      "summary": "Exercise broker binding and active session validation",
+      "input_digest": "sha256:56225a79c693485ce94d092af48975cd4b99d5c980edfe4fe6f3e9151d1c6ada"
     }
   ],
   "intents": {

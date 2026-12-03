@@ -54,6 +54,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: Some("nonce-1".to_string()),
             aud: Some("https://cloud.example.invalid".to_string()),
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -72,6 +73,51 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
     .expect("valid DPoP proof");
     assert_eq!(verified.jkt, key.jkt);
 
+    let mut exact_request = ContainerSignRequest {
+        capability: SignerCapabilityKind::PropodusCloud,
+        repository: policy.allowed_repository.clone(),
+        agent_id: policy.allowed_agent_id.clone(),
+        method: "POST".to_owned(),
+        url: verified.htu,
+        nonce: Some("exact-nonce".to_owned()),
+        aud: None,
+        access_token_sha256: None,
+        request_integrity: Some(DpopRequestIntegrity {
+            version: 1,
+            target_sha256: dpop_access_token_hash("https://cloud.example.invalid/query?x=a%20b")
+                .unwrap(),
+            body_sha256: dpop_access_token_hash("{\"version\":1}").unwrap(),
+        }),
+    };
+    let exact = policy.sign_request(&exact_request, now, Some(&key));
+    let jwt = exact.dpop_proof.expect("exact binding was signed");
+    let claims: serde_json::Value = serde_json::from_slice(
+        &crate::core::cloud_dpop::base64url_decode(jwt.split('.').nth(1).unwrap()).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(
+        claims["decapod_req"],
+        serde_json::json!(exact_request.request_integrity)
+    );
+
+    exact_request.access_token_sha256 =
+        Some(dpop_access_token_hash("dpc_at_another_test_session").unwrap());
+    let wrong_session = policy.sign_request(&exact_request, now, Some(&key));
+    assert_eq!(
+        wrong_session.code.as_deref(),
+        Some("CONTAINER_SIGNER_SESSION_DENIED")
+    );
+    assert!(wrong_session.dpop_proof.is_none());
+
+    exact_request.access_token_sha256 = None;
+    exact_request.request_integrity.as_mut().unwrap().version = 2;
+    let invalid = policy.sign_request(&exact_request, now, Some(&key));
+    assert_eq!(
+        invalid.code.as_deref(),
+        Some("CONTAINER_SIGNER_SIGN_FAILED")
+    );
+    assert!(invalid.dpop_proof.is_none());
+
     // 1. Wrong repository refused.
     let wrong_repo = policy.sign_request(
         &ContainerSignRequest {
@@ -84,6 +130,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -106,6 +153,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -128,6 +176,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -150,6 +199,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -174,6 +224,7 @@ fn container_signer_enforces_scope_capability_separation_and_revocation() {
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
     )
     .expect("socket IPC");
@@ -237,6 +288,7 @@ fn container_signer_allows_cloud_control_gateway_path_and_denies_019_admin_ops()
             nonce: Some("nonce-1".to_string()),
             aud: Some("https://cloud.example.invalid".to_string()),
             access_token_sha256: Some("ath_test".to_string()),
+            request_integrity: None,
         },
         now,
         Some(&key),
@@ -265,6 +317,7 @@ fn container_signer_allows_cloud_control_gateway_path_and_denies_019_admin_ops()
                 nonce: None,
                 aud: Some("https://cloud.example.invalid".to_string()),
                 access_token_sha256: Some("ath_test".to_string()),
+                request_integrity: None,
             },
             now,
             Some(&key),
@@ -341,6 +394,7 @@ fn container_signer_rejects_origin_suffix_port_userinfo_fragment_and_path_smuggl
                 nonce: None,
                 aud: Some("https://cloud.example.invalid".to_string()),
                 access_token_sha256: Some("ath_test".to_string()),
+                request_integrity: None,
             },
             now,
             Some(&key),
