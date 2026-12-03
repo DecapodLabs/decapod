@@ -2367,9 +2367,9 @@ cloud-denial assertions remain. The source suite's accepted provider graph,
 profile and original cases are preserved. No local tests ran; current hosted
 execution, case outcomes and full exact-candidate publication proof are pending.
 
-## Current published SDK 0.16.1 adoption (#1667)
+## Published SDK 0.16.1 adoption (#1667)
 
-The current exact registry pin/checksum is `dactyl-db =0.16.1` /
+That adoption pinned `dactyl-db =0.16.1` with checksum
 `1b41dde2e8be3fc986f7f5a7eb4e5bfb9af49d4c39dabe98fd74a0ccb4ad7ac6`.
 Official sparse-index discovery and downloaded crate bytes agree. The Rust
 library sources match 0.16.0 byte for byte; its additive 0.15 resource accounting
@@ -2378,6 +2378,10 @@ remains below Decapod's unchanged 1.96.1 requirement. Cargo resolution updated
 only this requested SDK; Bazel crate-universe regeneration changed twelve lock
 lines after preserving the accepted one-space JSON representation. Nix derives
 its package graph from Cargo.lock and needs no separate SDK input update.
+
+The published consumer guide points to the manifest and
+`tests/release_dependency_policy.rs` for the current registry pin and lock
+verification.
 
 `tests/release_dependency_policy.rs` pins the registry source, exact release and
 checksum while retaining storage-feature and patched Quinn-floor checks. The
@@ -2942,7 +2946,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f`
+- Repository signal fingerprint: `544f2d775dc3c2f23f2bc1c3a0c60a96e3111d8245c9d9f5e07ee2982c03ede7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

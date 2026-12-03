@@ -1135,6 +1135,11 @@
       "id": "managed-cli-projection-13",
       "summary": "Refresh managed CLI projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:aa292d5d54acdcb1a8fedc0f8256b280fc51563c78b2851a967f41112d42ad93"
+    },
+    {
+      "id": "managed-cli-consumer-guide-merge",
+      "summary": "Merge the accepted consumer guides and preserve the managed CLI auth boundary",
+      "input_digest": "sha256:d7a94dc1d514fb5b3d22ba7a266be10744d1cae8e752071347eb086a091a19fb"
     }
   ],
   "intents": {
