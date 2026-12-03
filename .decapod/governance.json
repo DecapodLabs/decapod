@@ -1442,6 +1442,11 @@
       "id": "2123-accepted-2141-projection-10",
       "summary": "Refresh .manifest.json for v0.172.1",
       "input_digest": "sha256:169ebc79eeeca20104c3f7e2a8400e32ef92c11ec669d56aedb6acd8f33defd3"
+    },
+    {
+      "id": "2123-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:06f4d1f7286bdb39699c0a2464b7d9e64ad04cfe60e180fed379f1810b402eef"
     }
   ],
   "intents": {
