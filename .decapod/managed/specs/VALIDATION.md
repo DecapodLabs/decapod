@@ -6,6 +6,8 @@ the writable descriptor out of parallel test forks on Linux. The GitHub
 fixtures retain their request-count, denial, and conditional-revalidation
 checks. Buildkite fixtures check the expected HTTP, TLS, or malformed
 response error and require exactly one launch for each case.
+The expected error is checked before reading the launch count so a failed
+spawn reports its transport diagnostic directly.
 
 # Validation
 

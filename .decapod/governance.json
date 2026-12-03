@@ -1050,6 +1050,11 @@
       "id": "2129-fixture-material",
       "summary": "Share isolated curl fixture creation and assert exact Buildkite denial outcomes",
       "input_digest": "sha256:9229fbcdeddfaa87291e90742963f2dd607df772ae671e6af564b9d72c807776"
+    },
+    {
+      "id": "2129-contract-reviews",
+      "summary": "Record current interface, architecture, and security review and clarify living spec",
+      "input_digest": "sha256:2fe388b4192bb400c50505f053da0cd46929004c625834ba1bd7de6eba2e0c75"
     }
   ],
   "intents": {
@@ -1089,6 +1094,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The fixture writer moves to the snapshot provider test support. Runtime provider selection, bounded capture, and retry ownership remain in their existing components.",
+          "reviewed_code_fingerprint": "14402341edf5f0bd4031374d1a27de87ae0caa5e835c21d26f0ccc86a23c8613",
+          "spec_material_hash": "22e5d0c97d1f125c1e38630b12f8774a2affa55e877e43eadb76c472db6dce26"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The shared writer exists only in Unix test builds. The GitHub and Buildkite reader APIs and transport failure semantics stay as documented.",
+          "reviewed_code_fingerprint": "14402341edf5f0bd4031374d1a27de87ae0caa5e835c21d26f0ccc86a23c8613",
+          "spec_material_hash": "d1b3704d0f66536157549677d3f9d7a1f7d145b6bad011e8cdd31f960b7c13ef"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The separate writer only creates synthetic scripts under a fixture temp directory. Production request authorization, credential handling, and outbound transport stay untouched.",
+          "reviewed_code_fingerprint": "14402341edf5f0bd4031374d1a27de87ae0caa5e835c21d26f0ccc86a23c8613",
+          "spec_material_hash": "7bda79002932329eae12dc1133aeefb1c60b16a4fa1d4a685c678265a9025963"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Make Buildkite denial fixture launch deterministic (#2129)",
@@ -1097,7 +1125,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796288179Z"
+      "updated_at": "1796288932Z"
     },
     "trajectory": {
       "active_boundaries": [
