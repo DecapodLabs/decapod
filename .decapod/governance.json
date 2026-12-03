@@ -1470,6 +1470,11 @@
       "id": "post-2102-signer-projection-11",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:219243459307f2cb80591c3c20b11a652b7db4eb006f8955ce3267155421bd6d"
+    },
+    {
+      "id": "post-2102-signer-projection-12",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:1d49f99c7fe7edc6d7bee0e2873b9b1d0035f454858b9b0e7bd922fbd9458c7f"
     }
   ],
   "intents": {
