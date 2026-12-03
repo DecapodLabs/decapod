@@ -1078,6 +1078,11 @@
       "id": "cp:merge-origin-master",
       "summary": "Reconcile latest origin/master (19c2b6efc) and refresh specs",
       "input_digest": "sha256:4d079f0c61141962057dce46deb05b6963786bfa47684e57b7a7ae798ba0efd3"
+    },
+    {
+      "id": "cp:v9-doc-alignment-3way",
+      "summary": "Refine V9 single-plan 80% Supabase free-tier-equivalent individual entitlement and horizontal infrastructure scaling copy in docs/book",
+      "input_digest": "sha256:271bd38bb21adfca58acec50070e0f422893840b93b13bc3652ef287497daa19"
     }
   ],
   "intents": {
