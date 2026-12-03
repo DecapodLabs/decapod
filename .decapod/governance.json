@@ -1153,6 +1153,15 @@
         "tests/security_guarantee_assurance_1964.rs",
         "tests/trust_egress_gate.rs"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-06",
+      "summary": "Align root AGENTS/CLAUDE/GEMINI/CODEX entrypoints and specs manifest with candidate v0.172.3 #2145 templates",
+      "input_digest": "sha256:4ffcb63096e2cdfbbead8bcac29cb88f101aa4c8bd607c1d0622fdb7610dbd82",
+      "proof_refs": [
+        "src/decapod/core/assets.rs",
+        "tests/action_admission_2031.rs"
+      ]
     }
   ],
   "intents": {
