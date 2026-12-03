@@ -109,6 +109,39 @@ fn seed_custom_pending(
 }
 
 #[test]
+fn canonical_broker_snapshot_matches_lifecycle_replay() {
+    let root = tempfile::tempdir().unwrap();
+    let broker = DbBroker::new(root.path());
+    seed_custom_pending(root.path(), "completed", "1Z", WriterIncarnation::default());
+    broker
+        .log_event(
+            "operator",
+            Some("intent:completed"),
+            "todo.init",
+            "decapod.db",
+            "success",
+        )
+        .unwrap();
+    seed_custom_pending(root.path(), "pending", "2Z", WriterIncarnation::default());
+
+    let audit = events::query_serialized_lines(root.path(), events::BROKER).unwrap();
+    let snapshot_report = DbBroker::verify_replay_from_audit_lines(&audit).unwrap();
+    let direct_report = broker.verify_replay().unwrap();
+
+    assert_eq!(snapshot_report.total_events, direct_report.total_events);
+    assert_eq!(
+        serde_json::to_value(&snapshot_report.divergences).unwrap(),
+        serde_json::to_value(&direct_report.divergences).unwrap()
+    );
+    assert_eq!(snapshot_report.divergences.len(), 1);
+    assert_eq!(snapshot_report.divergences[0].event_id, "pending");
+    assert!(matches!(
+        DbBroker::verify_replay_from_audit_lines("{}"),
+        Err(error::DecapodError::ValidationError(message)) if message.starts_with("Invalid broker event:")
+    ));
+}
+
+#[test]
 fn build_event_captures_writer_incarnation_on_pending_only() {
     let tmp = tempfile::tempdir().unwrap();
     crate::core::todo::initialize_todo_db(tmp.path()).unwrap();

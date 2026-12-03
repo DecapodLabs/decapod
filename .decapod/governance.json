@@ -1065,6 +1065,11 @@
       "id": "issue-2116-broker-material-02",
       "summary": "Share one broker journal read across local validation gates",
       "input_digest": "sha256:fbbb2062383eaca0bd498c689a76cf2e1edfff3e3f2537bc3883a8cb688b6ac7"
+    },
+    {
+      "id": "issue-2116-broker-material-03",
+      "summary": "Verify replay parity on canonical broker audit lines",
+      "input_digest": "sha256:a28c0f35040e80d1efeb250b9d9ef5555d9f0e96c386ff9b1d5f05487f36726d"
     }
   ],
   "intents": {
