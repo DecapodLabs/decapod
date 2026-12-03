@@ -1110,6 +1110,11 @@
       "id": "decapod-exact-device-projection-4",
       "summary": "Refresh exact device signing in .decapod/managed/Dockerfile.decapod",
       "input_digest": "sha256:28ccc488335bef11e2b48fffe6fe06fb8e1dd7724bc7fb7afe6182bfebd33bb9"
+    },
+    {
+      "id": "decapod-exact-device-projection-5",
+      "summary": "Refresh exact device signing in .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:84fb7b2fcc018ec06393b8ceb7a638e834fe1451a2cb031ea3603dc60774e3a4"
     }
   ],
   "intents": {
