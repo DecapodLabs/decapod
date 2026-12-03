@@ -1339,6 +1339,11 @@
       "id": "2100-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:8e43cf74565bc242b3df2d57ea72ce70ecb7b8cfb61e3e4fa0de70fea7d5a385"
+    },
+    {
+      "id": "2100-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:67fec7d3e603cb67346a41bf7bc64dc84bb760f6a60f340ac17fce918879bcd9"
     }
   ],
   "intents": {
@@ -1545,23 +1550,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Exact source validation records separate durations for provider waiting and custody collection.",
+          "reason": "Readiness measures the provider wait separately from collecting custody evidence.",
           "reviewed_code_fingerprint": "17900c3c46da26afb64c02b2d8f9a7e376a0613e031b8d87e74266137e377990",
-          "spec_material_hash": "92365c9a249a6b6d045e1595a1e65bd4d56b28d3f0e60415548f42fd29dc5179"
+          "spec_material_hash": "6443f29c68fa0f8b3f4325ec639f93ef889686eeeca1644202c50086295573e0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Readiness reports both elapsed stages even when custody collection fails.",
+          "reason": "The report retains each duration when the proof collector refuses custody.",
           "reviewed_code_fingerprint": "17900c3c46da26afb64c02b2d8f9a7e376a0613e031b8d87e74266137e377990",
-          "spec_material_hash": "626553eedb7f4dc069b91c325b86561540e69805398fb42c889af100a259798f"
+          "spec_material_hash": "b3f9a9cccee108def137bbb2e3cbabb2831b4294a63856cd958d79007686db35"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Timing remains observational and preserves the existing exact-proof requirements.",
+          "reason": "The timings are observations and the existing proof contract governs publication.",
           "reviewed_code_fingerprint": "17900c3c46da26afb64c02b2d8f9a7e376a0613e031b8d87e74266137e377990",
-          "spec_material_hash": "566fc48274196c10351b8fbf3e1fbd4872e185497619b645c2423d226fc6ae8a"
+          "spec_material_hash": "8370f446a39cc8593c01ab905de3f1d878c5c06e2c802f2c05b18751a7d0ccdc"
         }
       ],
       "state": "APPROVED",
@@ -1572,7 +1577,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796267011Z"
+      "updated_at": "1796272309Z"
     },
     "trajectory": {
       "active_boundaries": [
