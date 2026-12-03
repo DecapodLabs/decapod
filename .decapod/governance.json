@@ -1395,6 +1395,11 @@
       "id": "2106-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 and reconcile the reviewed mdBook spec projections",
       "input_digest": "sha256:fa187d49b337decaab3e3ff61a94e0217e5289f572a351f7619900fbeef7536f"
+    },
+    {
+      "id": "2106-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:80a0fb014f507cc6241baac44d5281da24de3daa1f4c6c8ea6fd6d9e237911d5"
     }
   ],
   "intents": {
@@ -1441,23 +1446,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted readiness controller retains a path-scoped admission for the reviewed docs installer workflow.",
-          "reviewed_code_fingerprint": "b1f80b62d7d33caa91ca90b7ab34da948f649a697ab5fccb6b87114e4f5fc1aa",
-          "spec_material_hash": "c21339955a30199a7c89fa3cfd9f11c308ddf7db5fbcba5e06f68229a8aae559"
+          "reason": "The existing documentation workflow digest catalog admits the reviewed mdBook installer.",
+          "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
+          "spec_material_hash": "3422375787a9ab97eb800bc0664ddc26db0f12a54efa416756df1c4b91e4c22b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The readiness catalog admits the reviewed workflow bytes at the Deploy Docs workflow path.",
-          "reviewed_code_fingerprint": "b1f80b62d7d33caa91ca90b7ab34da948f649a697ab5fccb6b87114e4f5fc1aa",
-          "spec_material_hash": "f183aceb8c1001d0a58f595cf5fc696d3c9f410436f015c0bf7aa09b0f17a777"
+          "reason": "The installer workflow digest is admitted only at the reviewed Deploy Docs workflow path.",
+          "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
+          "spec_material_hash": "2eeb25b9e1c37272db486ac6d35d4eeedfe3ea7f7f34c334a98357e4506e9254"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The admitted digest is exact and limited to its reviewed workflow path.",
-          "reviewed_code_fingerprint": "b1f80b62d7d33caa91ca90b7ab34da948f649a697ab5fccb6b87114e4f5fc1aa",
-          "spec_material_hash": "6ed35ac1d093de8b50843a4c7ad962d963231b1b756a5dd24cec45f4663861b1"
+          "reason": "The verifier still checks the exact workflow bytes and path.",
+          "reviewed_code_fingerprint": "2f591c50e5465b146ed7b31bfa67509989dfec6aeea62a9d9f8851e6e51af6f7",
+          "spec_material_hash": "399b72c8ad942a461dddcd7e51963074d38a013c23f060e8ca30cb20d5db04ba"
         }
       ],
       "state": "APPROVED",
@@ -1468,7 +1473,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796233241Z"
+      "updated_at": "1796262448Z"
     },
     "trajectory": {
       "active_boundaries": [
