@@ -1162,6 +1162,16 @@
         "src/decapod/core/assets.rs",
         "tests/action_admission_2031.rs"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-07",
+      "summary": "Record reviewed proof source inventory digest after dactyl-db 0.23.0 lockfile update and v0.172.3 merge",
+      "input_digest": "sha256:0e83a045e3ded1b6aa9536514b131ae6bda18fa30dd97842278e645fc5b0e9a9",
+      "proof_refs": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock"
+      ]
     }
   ],
   "intents": {
