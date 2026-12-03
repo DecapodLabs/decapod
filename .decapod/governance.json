@@ -1306,6 +1306,11 @@
       "id": "2095-accepted-2138-merge",
       "summary": "Integrate current v0.172.0 and reconcile the consumer guide spec projections",
       "input_digest": "sha256:5f59f8b012362b4c7fc711903dd16fb524e437d59bdf142f1eabb87ac567fa2d"
+    },
+    {
+      "id": "2095-accepted-2138-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.0",
+      "input_digest": "sha256:4ae4e5246826dd26dfd39cedf03fab9a562c0b8a2719ffb9e27e3dd4bda8f709"
     }
   ],
   "intents": {
@@ -1351,22 +1356,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The consumer guide describes the published dependency boundary and links the source policy for the current release.",
-          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
-          "spec_material_hash": "e8852f89fe3299ab97aabf052a858967689d603d9008bd87c749f1cb240658a7"
+          "reviewed_code_fingerprint": "34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7",
+          "spec_material_hash": "e6944b6a9497350965e74e8e6158062bcdb32a8fd6053d5d549925ec4c13214c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The guide links the executable dependency policy, and the accepted package and fixture retain the same connector version.",
-          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
-          "spec_material_hash": "8383e4919e64686cd8068f1db2ce0b682cf9182af69518d3115584bcc3ff5cf4"
+          "reviewed_code_fingerprint": "34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7",
+          "spec_material_hash": "77c0afd8c82f6bbd2ce788e59c7580f453250a3ff60052caa47d33ce5e2d3234"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The documentation distinguishes the historical adoption from the current pinned registry dependencies and preserves the existing security policy.",
-          "reviewed_code_fingerprint": "ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b",
-          "spec_material_hash": "f903ec8f8b6f03d693eca0f347884955476b4d1af1b8f4866e9523c41cead7ac"
+          "reviewed_code_fingerprint": "34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7",
+          "spec_material_hash": "7f501056c4c617e18a38400b46320cde25c3b0b1a41229987e88c21d3bb2948f"
         }
       ],
       "state": "APPROVED",
@@ -1377,7 +1382,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796240383Z"
+      "updated_at": "1796257432Z"
     },
     "trajectory": {
       "active_boundaries": [
