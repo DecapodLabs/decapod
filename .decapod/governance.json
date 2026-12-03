@@ -1073,6 +1073,11 @@
       "id": "cp:billing-parity-pricing-docs",
       "summary": "Fix Cloud CLI billing limits, repository-enroll, orgs billing probe, billing error diagnostics, and restore V9 /pricing docs",
       "input_digest": "sha256:67e73356830c3a302a992f2b4e0c3d66034e96cedf8210cce8cf806ad62a666f"
+    },
+    {
+      "id": "cp:merge-origin-master",
+      "summary": "Reconcile latest origin/master (19c2b6efc) and refresh specs",
+      "input_digest": "sha256:4d079f0c61141962057dce46deb05b6963786bfa47684e57b7a7ae798ba0efd3"
     }
   ],
   "intents": {
