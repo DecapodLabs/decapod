@@ -6195,6 +6195,23 @@ fn mark_core_constitution_ingested_for_agent(
     write_awareness_record(project_root, &rec)
 }
 
+fn cleanup_expired_session_assignments(
+    project_root: &Path,
+    store_root: &Path,
+    expired_agents: &[String],
+) -> Result<(), error::DecapodError> {
+    if fs::canonicalize(project_root)? == fs::canonicalize(find_governance_root(project_root))? {
+        todo::cleanup_stale_agent_assignments(store_root, expired_agents, "session.expired")?;
+        return Ok(());
+    }
+
+    let checkout = core::workspace::observe_checkout(project_root);
+    if checkout.registered && core::workspace::is_canonical_decapod_workspace_path(project_root) {
+        todo::cleanup_expired_checkout_assignments(store_root, expired_agents, &checkout)?;
+    }
+    Ok(())
+}
+
 fn cleanup_expired_sessions(
     project_root: &Path,
     store_root: Option<&Path>,
@@ -6237,8 +6254,20 @@ fn cleanup_expired_sessions(
     }
 
     if !expired_agents.is_empty() {
-        if let Some(store_root) = store_root {
-            todo::cleanup_stale_agent_assignments(store_root, &expired_agents, "session.expired")?;
+        let backend = configured_session_backend(project_root);
+        expired_agents.retain(|agent_id| {
+            !read_agent_session(project_root, agent_id).is_ok_and(|session| {
+                session.is_some_and(|record| {
+                    record.agent_id == *agent_id
+                        && record.expires_at_epoch_secs > now
+                        && session_token_matches_backend(&record.token, backend)
+                })
+            })
+        });
+        if let Some(store_root) = store_root
+            && !expired_agents.is_empty()
+        {
+            cleanup_expired_session_assignments(project_root, store_root, &expired_agents)?;
         }
         for agent_id in &expired_agents {
             let _ = clear_agent_awareness(project_root, agent_id);
@@ -6304,10 +6333,10 @@ fn ensure_session_valid_in_dir(
     if session.expires_at_epoch_secs <= now_epoch_secs() {
         let _ = remove_agent_session_files(project_root, agent_id);
         if !is_cloud {
-            let _ = todo::cleanup_stale_agent_assignments(
+            let _ = cleanup_expired_session_assignments(
+                project_root,
                 &store_root,
                 &[agent_id.to_string()],
-                "session.expired",
             );
         }
         if !allow_process_cache && agent_id != "unknown" {
