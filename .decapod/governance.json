@@ -1295,6 +1295,11 @@
       "id": "2087-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:5a200d49db5b715d7dad8e77382f5eae7a4386884f4879ad3e09b832da9f2baf"
+    },
+    {
+      "id": "2087-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:e785fcb823dd5fc49ec7c8f985c7cc3e2195344983be9265ad8549c6e2f13291"
     }
   ],
   "intents": {
@@ -1339,22 +1344,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "An explicit query without eligible lexical terms selects no Local advisory records.",
-          "reviewed_code_fingerprint": "fa70de155a65384960a1ac31b8233f19d0ca550bff6e2e94d87e1f33b0347451",
-          "spec_material_hash": "75825994a77454471b86c4a8fd6d698cad126a20462a72ef8a93fe079fc048b6"
+          "reviewed_code_fingerprint": "0a70f1790ba7ad9125771a287665f3aa191f74f9f2d83c214a6561e388f6dbf5",
+          "spec_material_hash": "b9911a2242f3c4cb7a20c3971e8b008b7e44591d4c1c931bfc8119d0d9d3e815"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The Local query preserves scope-based retrieval when omitted and includes mandatory context for explicit queries.",
-          "reviewed_code_fingerprint": "fa70de155a65384960a1ac31b8233f19d0ca550bff6e2e94d87e1f33b0347451",
-          "spec_material_hash": "63805d0222a8124971460ae8e5736831441875bfe42e6e16c40a2cc3742b84d3"
+          "reviewed_code_fingerprint": "0a70f1790ba7ad9125771a287665f3aa191f74f9f2d83c214a6561e388f6dbf5",
+          "spec_material_hash": "eee376d5e5b05789a6512ae60fdf8e5de64ee8d562f9f4e8b4b4844ce55b6e16"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The retrieval rule preserves mandatory context and the existing scope restrictions.",
-          "reviewed_code_fingerprint": "fa70de155a65384960a1ac31b8233f19d0ca550bff6e2e94d87e1f33b0347451",
-          "spec_material_hash": "93be7721ae40d83a2ae0c1f486f56d150e80f12b23e0dd65a8ceff6a3dc8035f"
+          "reviewed_code_fingerprint": "0a70f1790ba7ad9125771a287665f3aa191f74f9f2d83c214a6561e388f6dbf5",
+          "spec_material_hash": "e3efad25df25774b8b9667070e0cfca19dd0618918fed222c815b7df7f1f0681"
         }
       ],
       "state": "APPROVED",
@@ -1365,7 +1370,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796230912Z"
+      "updated_at": "1796275856Z"
     },
     "trajectory": {
       "active_boundaries": [
