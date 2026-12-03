@@ -7,6 +7,15 @@ transactional verification remain required.
 
 # Security
 
+## Exact Cloud device request proof
+
+A bound proof requires a canonical digest for the current session token,
+request target and body. The scoped signer broker validates the binding
+under its existing repository, actor, origin and operation policy.
+The container client checks that a broker reply includes the requested
+claim before sending the proof. The service independently authorizes the
+device, current session and operation.
+
 # Security
 
 ## Section 12 Host Integration, Caller Isolation, and Privacy Boundaries (#875, #1277, #1095, #880, #1888)
@@ -1648,7 +1657,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4b19513b1b7b7b33492ab1459b0f7b5b6541540a7872aed866d3bf15852c8a67`
+- Repository signal fingerprint: `34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
