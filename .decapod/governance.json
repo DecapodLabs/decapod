@@ -1127,6 +1127,11 @@
       "id": "2116-accepted-2124-merge",
       "summary": "Integrate the accepted GitHub quota fixture and reconcile the reviewed spec projections",
       "input_digest": "sha256:5e9556eb360c4fb9d55b44bc045955f2f6e827f96bf297f02ad943abb317ef3c"
+    },
+    {
+      "id": "2116-accepted-2124-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.0",
+      "input_digest": "sha256:3c0f06027e2b602dd1eeccae6d3eccdea7faf539e82ea0b0197d01937a69cfb9"
     }
   ],
   "intents": {
@@ -1336,23 +1341,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The bounded worker still uses the same project and workspace rules and the same deadline.",
-          "reviewed_code_fingerprint": "c265b94c95880df4ad885e73fcef8108750619ef666e47f5899e2918e50197a7",
-          "spec_material_hash": "5ee8222d211890c34b4f9db27a79578bf75d23737ffe170203f81c05a37ad72b"
+          "reason": "The same bounded worker applies the established prerequisite and workspace rules.",
+          "reviewed_code_fingerprint": "81399bde949d50b6ba45047b3fe08f2ac12fef8fbef0785f976c5ec6f2227f7e",
+          "spec_material_hash": "5e2ac253fbd56c236eb0d494f53282bd37e0abb6ca4ee33f41859aae3e9212b6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The JSON deadline result preserves the completed refresh actions and last observed gate.",
-          "reviewed_code_fingerprint": "c265b94c95880df4ad885e73fcef8108750619ef666e47f5899e2918e50197a7",
-          "spec_material_hash": "e13fc8bb83df9717ff4dcced564063b73fd698cdcdb3ec89382c1f409299205c"
+          "reviewed_code_fingerprint": "81399bde949d50b6ba45047b3fe08f2ac12fef8fbef0785f976c5ec6f2227f7e",
+          "spec_material_hash": "6325eae573a4366567c4e14a9164c1e7238dd239b229962708e54b3d5e49fe90"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same task-ID expression and custody checks continue to apply. Bounded failure evidence grants no publication authorization.",
-          "reviewed_code_fingerprint": "c265b94c95880df4ad885e73fcef8108750619ef666e47f5899e2918e50197a7",
-          "spec_material_hash": "f9addc0c30c32cd9d588e549358bd28f3d147da426074c4d7f648d1dc7cadcb6"
+          "reason": "The existing task ID expression and custody rules remain enforced.",
+          "reviewed_code_fingerprint": "81399bde949d50b6ba45047b3fe08f2ac12fef8fbef0785f976c5ec6f2227f7e",
+          "spec_material_hash": "5d6234675108b83a826d2f83eee64bbdf67d7cab04918ddffb798479fe977ac3"
         }
       ],
       "state": "APPROVED",
@@ -1363,7 +1368,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796258663Z"
+      "updated_at": "1796259123Z"
     },
     "trajectory": {
       "active_boundaries": [
