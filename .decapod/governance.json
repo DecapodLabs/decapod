@@ -1070,6 +1070,11 @@
       "id": "issue-2160-workflow-fixture-material-02",
       "summary": "Stage the final release manifest from verified local outputs",
       "input_digest": "sha256:61327bee95d5e0907581c050ce1874b583c2261965059df9657d30706450f376"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-03",
+      "summary": "Record the reviewed release workflow inventory",
+      "input_digest": "sha256:877a9aa98955f4920944ada1625f3827f5b11ba55058118e445e416bb298513f"
     }
   ],
   "intents": {
