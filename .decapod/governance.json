@@ -1486,6 +1486,11 @@
       "id": "2077-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:9c0c28ec2cba75047f9719aa5c017666e9a096c3ada16a3e6769eb57ba988ea9"
+    },
+    {
+      "id": "2077-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:f2bfef8f2166a3d0e407e3fa4a480e7c1855a223663b0a5a1e306cb9e3a161d8"
     }
   ],
   "intents": {
@@ -1592,23 +1597,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted master contribution adds a separate Local CLI and RPC knowledge witness. Preserve the branch architecture and exact reviewed implementation.",
-          "reviewed_code_fingerprint": "b1143b5e517c00f78752926b68deb41b9921b1c13151194b3e6cb6a171caf143",
-          "spec_material_hash": "a7bc11c0d4611878e356a816670281eaa2f60cc36be6560a41a4359d235f4f79"
+          "reason": "Workspace diagnosis uses a bounded GitHub readback to identify the review dependency for the exact open PR.",
+          "reviewed_code_fingerprint": "9846b8e60d353ee2546c69c3dce7d19d7aec95bb99617134a2a328f0193d363b",
+          "spec_material_hash": "eb7787b0dfae99cedd23009f25d0988e73ef4b66d5415d6ad9b67856b998aa97"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integrated implementation and test files match the prior reviewed candidate. Managed specs retain the branch and accepted contract descriptions.",
-          "reviewed_code_fingerprint": "b1143b5e517c00f78752926b68deb41b9921b1c13151194b3e6cb6a171caf143",
-          "spec_material_hash": "d7e94b5f8508f09266a7131eb15ab70f4622ab86192945c32fb79c420ecd0fc5"
+          "reason": "The diagnostic binds review evidence to the current candidate, accepted base and requested open PR.",
+          "reviewed_code_fingerprint": "9846b8e60d353ee2546c69c3dce7d19d7aec95bb99617134a2a328f0193d363b",
+          "spec_material_hash": "5415d1a9f4c3ae2259eddca8ce48a013a4a017e8df58b139dde861825ccbf043"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted Local knowledge witness leaves branch security and enforcement paths byte-identical.",
-          "reviewed_code_fingerprint": "b1143b5e517c00f78752926b68deb41b9921b1c13151194b3e6cb6a171caf143",
-          "spec_material_hash": "817c7664699ee8a829fd44b07fe578eeaee4257d924cc34fc027ac8e9cf9e665"
+          "reason": "Stale checkout or local policy changes invalidate the observation and prevent a mismatched review claim.",
+          "reviewed_code_fingerprint": "9846b8e60d353ee2546c69c3dce7d19d7aec95bb99617134a2a328f0193d363b",
+          "spec_material_hash": "89a910a08e6af0358f18df726b5c9efd19b1053be778364b0abd0917a9c09586"
         }
       ],
       "state": "APPROVED",
@@ -1619,7 +1624,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796191376Z"
+      "updated_at": "1796275425Z"
     },
     "trajectory": {
       "active_boundaries": [
