@@ -1105,6 +1105,11 @@
       "id": "decapod-exact-device-author-9",
       "summary": "Document the extended device proof boundary",
       "input_digest": "sha256:8099ba6ffeb82b855e01eae44933e6ae6fbdcfb48f65b6b0e78cdbfb7b75013b"
+    },
+    {
+      "id": "decapod-exact-device-projection-4",
+      "summary": "Refresh exact device signing in .decapod/managed/Dockerfile.decapod",
+      "input_digest": "sha256:28ccc488335bef11e2b48fffe6fe06fb8e1dd7724bc7fb7afe6182bfebd33bb9"
     }
   ],
   "intents": {
