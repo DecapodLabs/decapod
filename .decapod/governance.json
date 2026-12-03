@@ -1320,6 +1320,11 @@
       "id": "post-2102-resource-projection-13",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:f0a70ffe6599e3155d1a40fce2dce66b44fddd96cdcc6f07ad3bc31ab0861262"
+    },
+    {
+      "id": "resource-refusal-v01730-merge",
+      "summary": "Reconcile the exact resource refusal candidate with signed accepted Decapod 0.173.0",
+      "input_digest": "sha256:4192c3308afa68aedf5ef2766e54a29417c2289d8a5dece7ee6293902ceab685"
     }
   ],
   "intents": {
