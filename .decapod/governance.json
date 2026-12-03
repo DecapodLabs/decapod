@@ -1100,6 +1100,11 @@
       "id": "issue-2119-publication-grant-material-09",
       "summary": "Refresh SECURITY.md for publication grant readiness",
       "input_digest": "sha256:5fdadd188481d81c7dbb6d6b66f62086506d998ba5aa5cf314d49b7fcea9fad8"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-10",
+      "summary": "Refresh SEMANTICS.md for publication grant readiness",
+      "input_digest": "sha256:af5489f4b10ecc303a300c3041061bd63afd87ef8069efd27a77d2880728d793"
     }
   ],
   "intents": {
