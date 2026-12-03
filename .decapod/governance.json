@@ -1065,6 +1065,11 @@
       "id": "issue-2119-publication-grant-material-02",
       "summary": "Test readiness after a committed publication grant refusal",
       "input_digest": "sha256:23b73da7e3f1099fe86cb170bb994212a822a41acfb6edfa4a5e0db84ae90d11"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-03",
+      "summary": "Document publication grant blockers in full readiness",
+      "input_digest": "sha256:c4fb6007271a4cb635e5f0d41f3d8afa5a8ae571e70dab8f927563d1a36f2d0f"
     }
   ],
   "intents": {
