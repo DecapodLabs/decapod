@@ -1,3 +1,7 @@
+## Managed CLI sign-in in first-party Cloud mode
+
+In first-party Cloud mode, the CLI discovers the versioned profile on the managed project. It uses the verified publishable key and schema to construct the first-party datastore connector. Dactyl sends managed OAuth traffic through a separate connector. Repository and device custody remain bound to the selected datastore origin.
+
 ## Historical task completion grants (#2065)
 
 The historical preparation path in `src/decapod/plugins/verify.rs` supplies a

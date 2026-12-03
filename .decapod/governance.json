@@ -1065,6 +1065,11 @@
       "id": "managed-cli-author-1",
       "summary": "Describe managed first-party CLI sign-in intent",
       "input_digest": "sha256:e3a79a1ff2d78fc58253104ea2b38c3456f2fbf9111c099cb55d3bf70d947d03"
+    },
+    {
+      "id": "managed-cli-author-2",
+      "summary": "Explain separated first-party Cloud connector custody",
+      "input_digest": "sha256:fc23595abfde5b0c69a6d3f9d545ed6c0a53d13e3053e76183da280a9942c7db"
     }
   ],
   "intents": {
