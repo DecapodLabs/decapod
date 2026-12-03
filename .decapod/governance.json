@@ -1135,6 +1135,11 @@
       "id": "2114-accepted-2157-source-inventory",
       "summary": "Record the exact independently admitted release workflow inventory",
       "input_digest": "sha256:2cc847761a82eb6db761c57906a40d5ae117da39f8d0213eb18d719be13f4095"
+    },
+    {
+      "id": "2114-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:7cca6f265230f65a20914c3680dbc7b47ef7df96e17d6bf61941f335c9279441"
     }
   ],
   "intents": {
@@ -1177,25 +1182,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing release host job retains ownership of the same published assets; the new step stages the files that job already has.",
-          "reviewed_code_fingerprint": "484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410",
-          "spec_material_hash": "58a2ac894f70254338dc977dc6992856a35a79db79f8be666ea3f9b417e3653c"
+          "reason": "The Release host stages the archives and final manifest from its verified local outputs.",
+          "reviewed_code_fingerprint": "7bd3c08fa5399fc79e1be4135ff5853beecb8679314f199a807a860468a60850",
+          "spec_material_hash": "98abfd334c76d6c1becf4c6a50ccf9159a8d56c180fc6f03778f05129fedfb54"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Fresh and retry dry runs verified the exact 11 public file names and contents, including the final distribution manifest.",
-          "reviewed_code_fingerprint": "484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410",
-          "spec_material_hash": "1f8691f9762c1a14708c97a64d6e6ac048c2efe737147ae9a31c8bdcfabeb9f4"
+          "reason": "Publish the complete archive and checksum contract with the final manifest.",
+          "reviewed_code_fingerprint": "7bd3c08fa5399fc79e1be4135ff5853beecb8679314f199a807a860468a60850",
+          "spec_material_hash": "408b0a75e6054297323d524c9ca1e4de1b328b938d0ad4dbaaf492a83eeb59d5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The host stages the same previously fetched archives and locally generated manifest under the existing GitHub Actions ownership and release permissions.",
-          "reviewed_code_fingerprint": "484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "The authorized host publishes the same locally verified artifacts and retains the GitHub Actions evidence upload.",
+          "reviewed_code_fingerprint": "7bd3c08fa5399fc79e1be4135ff5853beecb8679314f199a807a860468a60850",
+          "spec_material_hash": "8a7602cd5446b8b524f8f53ff05d988548710669feb86b561fd46094e974f62c"
         }
       ],
       "state": "APPROVED",
@@ -1206,7 +1211,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796215470Z"
+      "updated_at": "1796335076Z"
     },
     "trajectory": {
       "active_boundaries": [
