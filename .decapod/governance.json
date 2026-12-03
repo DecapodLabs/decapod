@@ -1110,6 +1110,11 @@
       "id": "issue-2148-live-child-material-11",
       "summary": "Refresh .manifest.json for broker liveness fixture",
       "input_digest": "sha256:ebc84a1f88a63acc2498f5137c98c3814da8c00af71226792d23b82e6e697d15"
+    },
+    {
+      "id": "2148-accepted-2093-merge",
+      "summary": "Integrate the accepted no-default build fix and reconcile the reviewed specs",
+      "input_digest": "sha256:aafff83d316c493aacfccde2a5cc9699bcc6d93c5c934d738ed1dc811ef6f3c1"
     }
   ],
   "intents": {
