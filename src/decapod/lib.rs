@@ -4293,6 +4293,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut config = config_from_init_with(&init_with, repo_ctx);
             if let Some(existing) = existing_config.as_ref() {
                 config.laya = existing.laya.clone();
+                config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
             }
             if let Some(enabled) = init_with.laya_decisions {
                 config.laya.mode = if enabled {

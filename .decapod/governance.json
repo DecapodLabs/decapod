@@ -1070,6 +1070,11 @@
       "id": "issue-2070-disk-floor-material-03",
       "summary": "Check committed disk headroom before allocating a worktree",
       "input_digest": "sha256:e8f53da02b998ce81bb40b0fac8ffd1569d9c9a21872114e019d1cc40ab677b2"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-04",
+      "summary": "Preserve the configured free-space floor during init",
+      "input_digest": "sha256:ac45876eb3788b442e0f99aef740358629212325c47128db101cc92a4743c8f1"
     }
   ],
   "intents": {
