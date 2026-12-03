@@ -508,6 +508,18 @@ impl DbBroker {
         ))
     }
 
+    /// Verify the canonical audit lines already captured for this validation.
+    pub(crate) fn verify_replay_from_audit_lines(
+        audit_lines: &str,
+    ) -> Result<ReplayReport, error::DecapodError> {
+        let events = audit_lines
+            .lines()
+            .map(serde_json::from_str)
+            .collect::<serde_json::Result<Vec<BrokerEvent>>>()
+            .map_err(invalid_broker_event)?;
+        Ok(replay_report_with_probe(&events, &RealIncarnationProbe))
+    }
+
     /// Acknowledge one interrupted audit operation without asserting its data
     /// mutation failed or undoing it. Applying requires proven writer
     /// termination; unknown/legacy writers fail closed unless explicitly
@@ -630,12 +642,12 @@ fn decode_events(
     events
         .into_iter()
         .rev()
-        .map(|event| {
-            serde_json::from_value(event.payload).map_err(|error| {
-                error::DecapodError::ValidationError(format!("Invalid broker event: {error}"))
-            })
-        })
+        .map(|event| serde_json::from_value(event.payload).map_err(invalid_broker_event))
         .collect()
+}
+
+fn invalid_broker_event(error: serde_json::Error) -> error::DecapodError {
+    error::DecapodError::ValidationError(format!("Invalid broker event: {error}"))
 }
 
 fn non_empty_opt(value: Option<&str>) -> Option<&str> {
