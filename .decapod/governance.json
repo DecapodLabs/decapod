@@ -1345,6 +1345,11 @@
       "id": "2096-accepted-2105-projection-09",
       "summary": "Refresh .manifest.json for v0.171.7",
       "input_digest": "sha256:b6346ddb7b2a66b3069fb97f3a75533b0b89a4e5b32ce3701a3d321fb1dc3e92"
+    },
+    {
+      "id": "2096-accepted-2141-merge",
+      "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:f22e38b4819f4c5c5e32f5fb5df21d027eaa7bb1fa76030821233356fd37b924"
     }
   ],
   "intents": {
