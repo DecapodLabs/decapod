@@ -1811,6 +1811,41 @@ fn run(
             decision.reason.clone(),
         ));
     }
+    let gov_store_root = super::store::find_governance_root(&options.root)
+        .join(".decapod")
+        .join("data");
+    let active_task_id = crate::plan_governance::load_plan(&options.root)
+        .ok()
+        .flatten()
+        .and_then(|p| p.todo_ids.first().cloned());
+    match super::action_admission::verify_security_readiness_for_candidate(
+        &options.root,
+        &gov_store_root,
+        active_task_id.as_deref(),
+    ) {
+        Ok(sec_report) if !sec_report.ready => {
+            report.proof_ready = false;
+            report.ready = false;
+            for sec_blocker in sec_report.blockers {
+                report.blockers.push(Blocker::new(
+                    &sec_blocker.code,
+                    format!(
+                        "{} (recovery: {})",
+                        sec_blocker.detail, sec_blocker.recovery
+                    ),
+                ));
+            }
+        }
+        Err(err) => {
+            report.proof_ready = false;
+            report.ready = false;
+            report.blockers.push(Blocker::new(
+                "SECURITY_READINESS_EVALUATION_FAILED",
+                err.to_string(),
+            ));
+        }
+        Ok(_) => {}
+    }
     report.agent_guidance = ValidationGuidance::for_readiness_outcome(
         report.proof_ready,
         decision.mode,

@@ -349,6 +349,49 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
+fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
+    let release_path = ".github/workflows/release.yml";
+    let other_path = ".github/workflows/docs.yml";
+    let staging_digest = "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let baseline = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+
+    sources
+        .files
+        .insert(release_path.into(), staging_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let transition = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&transition), catalog_shape(&baseline));
+
+    sources
+        .files
+        .insert(other_path.into(), staging_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == other_path
+    ));
+}
+
+#[test]
 fn accepted_executor_never_authorizes_unknown_candidate_execution_surfaces() {
     let executor = accepted_executor();
     for path in [
