@@ -1337,6 +1337,11 @@
       "id": "2123-accepted-2138-projection-10",
       "summary": "Refresh .manifest.json for v0.172.0",
       "input_digest": "sha256:cc36d09caf2fb933fe710a5a9d0984ef701d1875d5a880dbd60aeb7c5fcb31a7"
+    },
+    {
+      "id": "2123-accepted-2124-merge",
+      "summary": "Integrate the accepted GitHub quota fixture and reconcile the reviewed spec projections",
+      "input_digest": "sha256:fe6a960962c5510eb665c4db115634fe62805213ba6cf149da8132d1cd50652d"
     }
   ],
   "intents": {

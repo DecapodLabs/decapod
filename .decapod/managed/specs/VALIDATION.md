@@ -1,3 +1,11 @@
+## Linux synthetic GitHub quota fixtures
+
+The GitHub quota transport tests write their executable fixtures in a child
+process and wait for that writer before attempting transport. This keeps the
+writable file descriptor out of parallel test forks on Linux. The tests still
+assert exact request counts, denial behavior, and conditional revalidation
+through the real anonymous transport path.
+
 # Validation
 
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
