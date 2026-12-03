@@ -5024,6 +5024,7 @@ fn is_cloud_file_only_command(
                     | "recovery.plan"
                     | "counterexample.evaluate"
                     | "action.admit"
+                    | "action.execute_confined"
                     | "action.reconcile"
                     | "action.matrix"
                     | "standards.resolve"
@@ -5312,6 +5313,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "recovery.plan"
             | "counterexample.evaluate"
             | "action.admit"
+            | "action.execute_confined"
             | "action.reconcile"
             | "action.matrix"
             | "interop.capability_contracts"
@@ -5421,6 +5423,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "recovery.plan"
             | "counterexample.evaluate"
             | "action.admit"
+            | "action.execute_confined"
             | "action.reconcile"
             | "action.matrix"
             | "interop.capability_contracts"
@@ -10486,6 +10489,7 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "recovery.plan"
             | "counterexample.evaluate"
             | "action.admit"
+            | "action.execute_confined"
             | "action.reconcile"
             | "action.matrix"
             | "interop.capability_contracts"
@@ -16811,14 +16815,71 @@ mod rpc_handlers {
         let next_ops = if payload["decision"]["verdict"] == serde_json::json!("allow")
             && authoritative
         {
-            vec![AllowedOp {
-                op: "action.reconcile".to_string(),
-                reason: "Reconcile actual executed parameters and independent kernel/host-observed effect against the persisted admission decision".to_string(),
-                required_params: vec!["request".to_string(), "observation".to_string(), "task_id".to_string()],
-            }]
+            vec![
+                AllowedOp {
+                    op: "action.execute_confined".to_string(),
+                    reason: "Execute the admitted action strictly through a kernel-controlled isolation boundary and persist a causal KernelExecutionWitness in decapod.db".to_string(),
+                    required_params: vec!["request".to_string(), "execution_spec".to_string(), "task_id".to_string()],
+                },
+                AllowedOp {
+                    op: "action.reconcile".to_string(),
+                    reason: "Reconcile actual executed parameters, kernel execution witness, and independent kernel readback against the persisted admission decision".to_string(),
+                    required_params: vec!["request".to_string(), "observation".to_string(), "task_id".to_string()],
+                },
+            ]
         } else {
             vec![]
         };
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(payload),
+            vec![],
+            None,
+            next_ops,
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_action_execute_confined(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let params: crate::core::rpc::ActionExecuteConfinedParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|e| {
+                error::DecapodError::ValidationError(format!(
+                    "Invalid action.execute_confined params: {e}"
+                ))
+            })?;
+        let now_epoch = now_epoch_secs();
+        let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
+            .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
+            .map(|rec| rec.token);
+        let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
+            project_root: ctx.project_root.to_path_buf(),
+            store_root: ctx.store.root.clone(),
+            agent_id: ctx.agent_id.to_string(),
+            active_session_token,
+            task_id: params.task_id.clone(),
+            now_epoch,
+        };
+        let witness = crate::core::action_admission::execute_admitted_action_confined(
+            &kernel_ctx,
+            &params.request,
+            &params.execution_spec,
+            params.oci_image.as_deref(),
+        )?;
+        let boundary_qualification = witness.boundary_qualification;
+        let payload = serde_json::json!({
+            "witness": witness,
+            "authoritative": true,
+            "boundary_qualification": boundary_qualification,
+        });
+        let next_ops = vec![AllowedOp {
+            op: "action.reconcile".to_string(),
+            reason: "Reconcile the kernel-witnessed confined execution against independent live workspace readback".to_string(),
+            required_params: vec!["request".to_string(), "observation".to_string(), "task_id".to_string()],
+        }];
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -18657,6 +18718,7 @@ fn dispatch_rpc_request_internal(
         "recovery.plan" => rpc_handlers::handle_recovery_plan(&rpc_ctx),
         "counterexample.evaluate" => rpc_handlers::handle_counterexample_evaluate(&rpc_ctx),
         "action.admit" => rpc_handlers::handle_action_admit(&rpc_ctx),
+        "action.execute_confined" => rpc_handlers::handle_action_execute_confined(&rpc_ctx),
         "action.reconcile" => rpc_handlers::handle_action_reconcile(&rpc_ctx),
         "action.matrix" => rpc_handlers::handle_action_matrix(&rpc_ctx),
         "cloud.orgs" | "cloud.members" | "cloud.invites" | "cloud.identity" | "cloud.billing" => {

@@ -575,10 +575,16 @@ rpc_catalog![
         description: "Evaluate a versioned harness-independent pre-action admission request against kernel-derived policy/custody with durable daemonless replay protection in decapod.db (#2031)",
     },
     OpMeta {
+        op: "action.execute_confined",
+        read_only: false,
+        session_required: false,
+        description: "Execute a previously admitted action strictly through a kernel-controlled isolation boundary (rootless OCI container or atomic host-mediated workspace wrapper), verify live runtime flags, and persist a non-forgeable KernelExecutionWitness in decapod.db (#2031)",
+    },
+    OpMeta {
         op: "action.reconcile",
         read_only: false,
         session_required: false,
-        description: "Reconcile a persisted kernel admission decision against live custody, independent kernel filesystem/Git readback, and verified isolation boundary evidence (#2031)",
+        description: "Reconcile a persisted kernel admission decision against live custody, mandatory kernel-persisted execution witness, independent kernel filesystem/Git readback, and atomic single-winner concurrency control (#2031)",
     },
     OpMeta {
         op: "action.matrix",

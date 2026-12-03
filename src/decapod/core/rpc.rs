@@ -397,6 +397,20 @@ pub struct ActionAdmitParams {
     pub require_authoritative: bool,
 }
 
+/// Parameters for kernel-witnessed confined execution (`action.execute_confined`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionExecuteConfinedParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    pub execution_spec: crate::core::action_admission::ConfinedExecutionSpec,
+    /// Claimed task ID used by the kernel to re-verify live custody before launching execution.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// OCI image reference required when executing a WorkspaceWriteFile under oci_container_mediated_wrapper.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_image: Option<String>,
+}
+
 /// Parameters for post-action effect reconciliation (`action.reconcile`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
