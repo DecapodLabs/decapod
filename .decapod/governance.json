@@ -1405,6 +1405,11 @@
       "id": "2096-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed specs",
       "input_digest": "sha256:f453d17cbf27f983d3f470311e34b02b66ed79fc7f583ec3181ba6f729acb095"
+    },
+    {
+      "id": "2096-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:f8171ca6908d93c2be58c2faa0b48ae091b276b17959ebe0b3f1b33db6bb5e93"
     }
   ],
   "intents": {
@@ -1452,21 +1457,21 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Local task-bound validation observes the authenticated checkout session horizon.",
           "reviewed_code_fingerprint": "7db1d44674d1a852af10d59c7a83b0ed6cec1289445c2e75bce7815e94a32df0",
-          "spec_material_hash": "034655ef18c6741a6b968c7889241bbbb5052590b816f39ceec8b4205ac7758a"
+          "spec_material_hash": "75e6df445668a805786b0f7ad753b38136bf4a092baa26a54cd35253f8ccab7c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "A bounded stderr diagnostic describes the usable session horizon before proof execution.",
           "reviewed_code_fingerprint": "7db1d44674d1a852af10d59c7a83b0ed6cec1289445c2e75bce7815e94a32df0",
-          "spec_material_hash": "91f495c2f1fe713977f700dade0aafd59d2b9752c5b52c6adf67c992fa1b31a9"
+          "spec_material_hash": "130df0b654755819204adc750ad21b9997a98c80373b2e1f698111b1af2af6ad"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The session horizon diagnostic follows custody verification and confers no additional authority.",
           "reviewed_code_fingerprint": "7db1d44674d1a852af10d59c7a83b0ed6cec1289445c2e75bce7815e94a32df0",
-          "spec_material_hash": "4043331a6320273b4d6b2f11363c964649b3100e7d526b930c27867309188cb0"
+          "spec_material_hash": "19857fb3e426a4c1575857ac00ede3263b73790e193cdc5bf33e2c9d810558c8"
         }
       ],
       "state": "APPROVED",
@@ -1477,7 +1482,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796267704Z"
+      "updated_at": "1796273405Z"
     },
     "trajectory": {
       "active_boundaries": [
