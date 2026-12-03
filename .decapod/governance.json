@@ -1090,6 +1090,11 @@
       "id": "issue-2142-historical-guidance-material-07",
       "summary": "Refresh ARCHITECTURE.md for historical recovery guidance",
       "input_digest": "sha256:aeaa52aa45964761f96b1f7efd2f89c45e85f9d12ba1d9f4c2d417bf75d582c0"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-08",
+      "summary": "Refresh INTENT.md for historical recovery guidance",
+      "input_digest": "sha256:4384dcf9d5efbcb63ed96a5b0939f29fb9603fee9f90d472132fe7f01fd1a50c"
     }
   ],
   "intents": {
