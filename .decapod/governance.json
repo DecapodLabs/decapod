@@ -1075,6 +1075,11 @@
       "id": "issue-2142-historical-guidance-material-04",
       "summary": "Test recovery guidance after same-generation task reassignment",
       "input_digest": "sha256:f2346a1b48957bc29d42498a9725135f659e05f07c9cbe30f51829e43a56f5ed"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-05",
+      "summary": "Document eligible historical recovery hints",
+      "input_digest": "sha256:85dce655bd0410e85c18f7e4596941daf4735af1bdd7b4e0812e2150794487a1"
     }
   ],
   "intents": {

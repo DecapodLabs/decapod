@@ -1670,9 +1670,10 @@ is global and applies to every `qa verify` subcommand, including
 `last_verified_at` and `verification_policy_days`) and returns without
 running any child validation (#1527). Closing a task via `todo done` without
 `--validated` records `verification_status: "CLAIMED"` and actionable `remediation`
-pointing to `todo done <id> --validated --commit <sha>` (when a recorded candidate
-exists via `validation_history::latest_candidate_for_task`), `qa verify regen <id>`,
-or `qa verify recover --artifact <id>=<file>`. `PROOF_HOOK_FAILED` and
+pointing to `todo done <id> --validated --commit <sha>` when a full recorded
+candidate passes local custody replay, or to `qa verify regen <id>` and
+`qa verify recover --artifact <id>=<file>` for fresh evidence. The historical
+completion command still verifies the integrated candidate and actor. `PROOF_HOOK_FAILED` and
 `verify_target` surface the same self-service recovery paths, and `qa verify regen <id>`
 enters `VerifyingTodosGuard` around its baseline capture so regenerating proof for
 an unverified `done` task cannot self-deadlock on its own `CLAIMED` entry. Explicit
@@ -2887,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3`
+- Repository signal fingerprint: `de937230055b24bcfbe20ae0e706d5d93244b40aac8a8c02667e6f3fd0e5b4be`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
