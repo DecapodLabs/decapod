@@ -1305,6 +1305,11 @@
       "id": "exact-device-bazel-projection-5",
       "summary": "Refresh the reviewed signing build contract in .decapod/managed/.manifest.json",
       "input_digest": "sha256:c9ec7e717c87dca3b98e41974137bc44765b30a554c0f56e2b562bc436cfe305"
+    },
+    {
+      "id": "v01722-signer-baseline-merge",
+      "summary": "Integrate the independently verified published Decapod 0.172.2 source",
+      "input_digest": "sha256:165f66a6b50b2cbefc7d7f36c6ed65c796f529b4824e41a72f107cdd8dfd72c4"
     }
   ],
   "intents": {
