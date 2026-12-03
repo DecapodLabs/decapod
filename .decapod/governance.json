@@ -1390,6 +1390,11 @@
       "id": "2072-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 release metadata",
       "input_digest": "sha256:3d18389a362187ed426fbc4c95ecf07f4b3638ac913dbb5639fad7d261fbdf57"
+    },
+    {
+      "id": "2072-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:f77200807270af4c271daed50c4a357b7a112ba4ce41f0e4182dbb3fec209804"
     }
   ],
   "intents": {
@@ -1597,21 +1602,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Index the existing Git worktree snapshot once for the local prune scan.",
-          "reviewed_code_fingerprint": "920571727668ed9200d9be7e8c447259b21455e5e9b2d0b93256019ff7894f1e",
+          "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
           "spec_material_hash": "e8b8d579171e29b2cb0ccb2da3ad009b5ac91e5318e55ee5dafab624e02492e3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing prune report and reasons continue to identify current, unpublished, and unregistered paths.",
-          "reviewed_code_fingerprint": "920571727668ed9200d9be7e8c447259b21455e5e9b2d0b93256019ff7894f1e",
+          "reason": "The prune report continues to identify current, unpublished, and unregistered paths.",
+          "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
           "spec_material_hash": "d458c5fc10c6a17a75bb3cc32a1f2db826083a34c2ffffc5e4a6e745b259887e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The established ownership, active claim, git ancestry, and cleanup checks apply to every prune candidate.",
-          "reviewed_code_fingerprint": "920571727668ed9200d9be7e8c447259b21455e5e9b2d0b93256019ff7894f1e",
+          "reason": "The established ownership, active claim, Git ancestry, and cleanup checks apply to every prune candidate.",
+          "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
           "spec_material_hash": "21d492b035ad0de5749bdcc7599e9c7f31e8d3c171191be2c853d9be536ec338"
         }
       ],
@@ -1623,7 +1628,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796259834Z"
+      "updated_at": "1796261664Z"
     },
     "trajectory": {
       "active_boundaries": [
