@@ -1130,6 +1130,11 @@
       "id": "2142-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:361c4b8822215206647206d631ed90dfb3fd985fff99748bd2d4bc629e18474d"
+    },
+    {
+      "id": "2142-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:d5c51ba975655ec7dbd22dc0d43f9b6b03db350dbf4837f4a7d314bcf906be7a"
     }
   ],
   "intents": {
@@ -1335,25 +1340,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Local broker and canonical replay remain the owner of historical custody.",
+          "reason": "Historical recovery uses the same canonical task custody replay.",
           "reviewed_code_fingerprint": "de937230055b24bcfbe20ae0e706d5d93244b40aac8a8c02667e6f3fd0e5b4be",
-          "spec_material_hash": "c5077c8f5058f0a97772e6d635674b6ca00719789d927562d888cabc253ab4b3"
+          "spec_material_hash": "8c6e5839bd597e643771aec2d32a04a2229707688c91468be7d43f435c62bb51"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Historical recovery guidance requires a full candidate with a passing recorded custody replay.",
+          "reason": "Historical suggestions identify records that pass current custody replay.",
           "reviewed_code_fingerprint": "de937230055b24bcfbe20ae0e706d5d93244b40aac8a8c02667e6f3fd0e5b4be",
-          "spec_material_hash": "f848e01c7df51583c6ae85b43552155511652bddcf9e99a61d6a339d62b9d209"
+          "spec_material_hash": "dd3866c0290ed8f764a6d30a0a625adf37dafc5742cdffe9c1bbef58065527d6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Historical repair still checks integration, actor, exact source and unbroken custody.",
+          "reason": "Proof identity, source integration and actor checks remain required for historical repair.",
           "reviewed_code_fingerprint": "de937230055b24bcfbe20ae0e706d5d93244b40aac8a8c02667e6f3fd0e5b4be",
-          "spec_material_hash": "003894fd39f9bf17f919f4ddb39c964197fc2614ab2d410b2d2fd594f31dabc0"
+          "spec_material_hash": "3e1809bff87883d4356a07db3eb522a11e7ece0c06d46d98c41b06dca69ed9f6"
         }
       ],
       "state": "APPROVED",
@@ -1364,7 +1369,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796267501Z"
+      "updated_at": "1796270104Z"
     },
     "trajectory": {
       "active_boundaries": [
