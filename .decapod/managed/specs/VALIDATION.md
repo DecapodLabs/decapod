@@ -1,3 +1,15 @@
+## Cloud billing wire parity & `/pricing` docs restoration verification (`bugs_01m8yey6pk38d3v9`)
+
+- **Unit coverage (`src/decapod/core/cloud_admin.rs`, `src/decapod/core/cloud_client.rs`)**:
+  - `core::cloud_admin::tests::resource_limits_parser_handles_direct_and_wrapped_propodus_envelopes` verifies direct `{ paid_overages: { spend_cap_status } }` and wrapped `{ resource_limits: { paid_overages: { status } } }` parsing plus fail-closed rejection on malformed responses.
+  - `core::cloud_admin::tests::repository_enroll_payload_enforces_propodus_allowlist_and_browser_fallback` verifies exact 6-key Propodus allowlist emission (zero `project_id`/`plan_tier`) with a verified SCM token and clean `ActionRequired` browser fallback to `https://decapodlabs.ai/signup/?repo=<encoded-slug>` when no token is provided.
+  - `core::cloud_admin::tests::benign_billing_probe_errors_include_mfa_binding_and_live_sale_disabled` verifies `mfa_step_up_required`, `billing_binding_required`, and `live_sale_disabled` degrade cleanly while `tenant_suspended` remains fatal.
+  - `core::cloud_client::cloud_admin_client_tests::billing_error_codes_map_to_explicit_diagnostics_instead_of_repository_denied` verifies `overage_not_enabled`, `paid_overages_disabled`, `payment_pending`, `billing_binding_required`, and `live_sale_disabled` diagnostics and `signup_enrollment_url`.
+- **Loopback HTTP boundary & docs alignment coverage (`tests/cloud_admin_boundary.rs`, `tests/doc_alignment.rs`)**:
+  - `cloud_billing_portal_enforces_https_zero_credentials_and_limits_overage_cap_exhausted`, `dactyl_019_six_account_operations_and_problem_codes_route_cleanly_without_sqlite`, and `cloud_orgs_tolerates_mfa_and_billing_binding_probe_errors_and_enroll_without_token_directs_browser` exercise the compiled `decapod` binary over loopback HTTP against exact Propodus wire shapes without creating local SQLite stores.
+  - `tests/doc_alignment.rs::test_docs_landing_page_links_local_and_cloud_offerings` verifies restored `/pricing` links and V9 pricing copy alongside preserved post-PR-#2008 `Proof`, `Research`, `METACOGNITION FOR`, and zero em-dash invariants.
+- **Evidence boundary**: Loopback HTTP boundary tests establish CLI/RPC client wire parity and diagnostics; live hosted Propodus/Supabase/Stripe environments remain outside offline tests, and authoritative PR readiness requires exact-candidate `decapod validate` (including GitHub Actions preflight).
+
 ## Integrated security lifecycle, Dactyl `0.23.0` transport, and assurance verification (#2145, #2031, #2032, #1964, #2047)
 
 - `tests/action_admission_2031.rs` (`lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cross_agent_continuation`, `lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real_container`, plus all 7 existing admission/replay/OCI/race/taint tests): verifies orientation surfacing (`infer orientation`, `agent.init`, `action status`), unmediated direct-edit refusal at `decapod validate`, candidate `[security]` policy downgrade refusal (`SECURITY_POLICY_DOWNGRADE`), post-witness disk tamper refusal, kernel-mediated `decapod action write` & real rootless Podman `decapod action exec` (`--network=none`, `--cap-drop=ALL`, `--read-only`), cross-agent continuation from durable state, and `oci_confined` host-downgrade refusal.
@@ -2953,7 +2965,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e`
+- Repository signal fingerprint: `f9797af2f14a2c61fb7892cf71cac0ebe72f0f82ec9f2aa2a658c2c13eea2f57`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

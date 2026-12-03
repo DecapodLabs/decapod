@@ -1,3 +1,10 @@
+## Cloud enrollment token custody, Propodus allowlist enforcement, and fail-closed billing probes (`bugs_01m8yey6pk38d3v9`)
+
+- **Stdin-only SCM token custody (`src/decapod/cli.rs`, `src/decapod/lib.rs::reject_argv_cloud_admin_secrets`, `src/decapod/core/cloud_admin.rs::RedactedSecret`)**: `decapod cloud project enroll` reads `provider_token` strictly via `--provider-token-stdin` (`RedactedSecret`, zeroized on drop, never echoed in errors or `Debug`/`Display`), and `reject_argv_cloud_admin_secrets` blocks `provider_token` inside `decapod rpc --op cloud.enroll --params` argv, requiring `decapod rpc --stdin` just like `cloud.invites` and `cloud.identity`.
+- **Strict Propodus `/repository-enroll` allowlist & safe signup fallback**: `build_repository_enroll_payload` validates `<owner>/<repo>` segments (rejecting `.`/`..` traversal and lengths `> 100`), restricts `provider` to `github` | `gitlab`, validates `provider_token` characters without printing the secret, strips/never emits forbidden `project_id` or `plan_tier` keys, and RFC-3986 encodes `?repo=` on `signup_enrollment_url` without embedding credentials.
+- **Scoped billing probe tolerance (`is_benign_billing_probe_error`)**: Limits graceful degradation in read-only `decapod cloud orgs` strictly to non-fatal billing-probe statuses (`billing_not_configured`, `billing_unavailable`, `billing_binding_required`, `live_sale_disabled`, `mfa_step_up_required`, `admin_required`, `not_found`) while preserving hard failure on account/tenant denials such as `tenant_suspended` and keeping zero local SQLite fallback.
+- **Registry pin preservation**: Retains `dactyl-db = "=0.23.0"` from crates.io with zero path overrides.
+
 ## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
 
 - **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
@@ -1654,7 +1661,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e`
+- Repository signal fingerprint: `f9797af2f14a2c61fb7892cf71cac0ebe72f0f82ec9f2aa2a658c2c13eea2f57`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

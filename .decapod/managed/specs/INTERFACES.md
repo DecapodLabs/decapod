@@ -1,3 +1,10 @@
+## Cloud billing limits, repository enrollment, and `/pricing` documentation contracts (`bugs_01m8yey6pk38d3v9`)
+
+- **CLI & RPC billing limits (`src/decapod/cli.rs::CloudBillingCommand::Limits`, `src/decapod/core/cloud_admin.rs::CloudBillingOp::Limits`, `src/decapod/core/rpc.rs::CloudBillingParams`)**: Accepts optional `--organization-id` (`--org`) alongside `--project-id`. Project-only queries send `{ version: 1, project_id, operation: "resource_limits" }` to `AccountOperation::Status`; org-scoped or default queries resolve `organization_id` and send `{ version: 1, action: "status", organization_id }` to `AccountOperation::ResourceLimits`.
+- **CLI & RPC repository enrollment (`src/decapod/cli.rs::CloudProjectCommand::Enroll`, `src/decapod/core/rpc.rs::CloudEnrollParams`, `src/decapod/lib.rs`)**: Accepts `--repository` (aliased `--project-id`), `--organization-id` (`--org`), `--provider <github|gitlab>`, `--provider-token-stdin` (aliased `--secret-stdin`), and `--request-id <uuid>` while keeping hidden/ignored `--plan-tier` compatibility. Sends only `{ version: 1, request_id, organization_id?, repository, provider, provider_token }` to `/repository-enroll`, or returns `ActionRequired` with `enrollment_url: "https://decapodlabs.ai/signup/?repo=<encoded-slug>"` when no token is provided.
+- **Typed billing error codes (`src/decapod/core/error.rs::CloudAuthErrorCode`, `src/decapod/core/cloud_client.rs::diagnostic_for_status_code`)**: Adds `overage_not_enabled` (`QuotaExceeded`), `paid_overages_disabled` (`ProviderUnavailable`), `payment_pending` (`PendingFulfillment`), `billing_binding_required` (`ActionRequired` with `pricing_enrollment_url`), and `live_sale_disabled` (`ProviderUnavailable`), plus helper `cloud_client::signup_enrollment_url`.
+- **Public book navigation & pricing copy (`docs/book/theme/index.hbs`, `docs/book/src/*.md`, `tests/doc_alignment.rs`)**: Restores `https://decapodlabs.ai/pricing` across top nav, footer, Quick routes, and Cloud offering chapters alongside V9 single-plan copy (`$50/contributor/repo/mo`, `$552/yr`, `$0 surprise overages`, and `multi-repo reservations`, clarifying that 80% Supabase ceilings are aggregate infrastructure guardrails across all tenants), while keeping `Proof`, `Research`, `METACOGNITION FOR`, and zero `—` invariants enforced in `tests/doc_alignment.rs`.
+
 ## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
@@ -2895,7 +2902,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e`
+- Repository signal fingerprint: `f9797af2f14a2c61fb7892cf71cac0ebe72f0f82ec9f2aa2a658c2c13eea2f57`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

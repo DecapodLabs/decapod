@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0410eb030a9f8321bc9a0d7ad88899f0118b37ff",
+    "accepted_commit": "d4ff956c8a12ff3b7ccf9375606b5ba454743794",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,90 +1041,42 @@
     }
   },
   "change": {
-    "id": "change_01M8XWN5ZK1G494215DTDKM3W9",
-    "base_commit": "0410eb030a9f8321bc9a0d7ad88899f0118b37ff",
+    "id": "change_01M8YF8YG7S01ZA72CFWGKH4T3",
+    "base_commit": "d4ff956c8a12ff3b7ccf9375606b5ba454743794",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:atomic-concurrent-reconcile-2031": {
-      "statement": "Concurrent daemonless action.reconcile invocations against the same admitted digest serialize inside one atomic DbBroker::with_transaction so exactly one caller receives governed_verified and all concurrent duplicates receive structured stale_or_expired_custody refusals.",
-      "falsifier": "Parallel OS processes reconciling the same admitted digest either produce more than one governed_ready=true receipt or fail with raw SQLite UNIQUE constraint errors.",
-      "status": "supported",
+    "claim:cloud-billing-propodus-parity": {
+      "statement": "Decapod CLI billing limits, repository-enroll, and orgs billing probe conform to Propodus origin/main wire contracts and map billing errors (overage_not_enabled, paid_overages_disabled, payment_pending, billing_binding_required, live_sale_disabled) to explicit diagnostics.",
+      "falsifier": "billing limits sends invalid {project_id} to /resource-limits, enroll_repository sends forbidden project_id/plan_tier keys, orgs fails hard on mfa_step_up_required/billing_binding_required/live_sale_disabled, or billing error codes fall through to generic RepositoryDenied.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/action_admission.rs",
-        "tests/action_admission_2031.rs"
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/error.rs",
+        "tests/cloud_admin_boundary.rs"
       ]
     },
-    "claim:causal-execution-witness-2031": {
-      "statement": "Authoritative action.reconcile refuses governed_ready=true unless a kernel-persisted KernelExecutionWitness recorded by action.execute_confined matches the persisted admission, active session/lease custody, live OCI runtime inspect verification (for oci_container_mediated_wrapper), and live kernel filesystem readback.",
-      "falsifier": "Fabricated OCI metadata, a real external decoy container, an unmediated host write, TOCTOU pre-launch drift, or post-execution disk tampering produces governed_ready=true, or bypassing require_causal_execution_witness escapes RULE-ADMISSION-WITNESS-017.",
-      "status": "supported",
+    "claim:pricing-docs-v9-restoration": {
+      "statement": "Public book documentation and index.hbs restore https://decapodlabs.ai/pricing links and V9 pricing copy (/contributor/repo/mo, /yr annual 8% discount, zsh surprise overages default-OFF, 80% Supabase resource ceilings) while preserving all post-PR-#2008 improvements.",
+      "falsifier": "Any of the 8 book files omits /pricing or V9 pricing copy, regresses post-PR-#2008 metacognition/Proof/Research/grant-activation/MCP/Grok content, or fails tests/doc_alignment.rs.",
+      "status": "open",
       "proof_refs": [
-        "src/decapod/core/action_admission.rs",
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    "claim:dactyl-action-receipt-mirror-163": {
-      "statement": "Authoritative action.reconcile mirrors reconciled ActionEffectReceipts onto dactyl-db 0.23.0 append-only hash-chained dactyl_action_receipts without breaking local daemonless custody or release dependency policy.",
-      "falsifier": "Cargo.toml/Cargo.lock/MODULE.bazel.lock drift from crates.io dactyl-db =0.23.0 checksum or receipt mirroring breaks authoritative reconciliation.",
-      "status": "supported",
-      "proof_refs": [
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "src/decapod/core/action_admission.rs",
-        "tests/release_dependency_policy.rs"
-      ]
-    },
-    "claim:durable-flow-taint-2032": {
-      "statement": "Sensitive and untrusted provenance labels persist as bounded worktree and task metadata (DurableFlowTaintRecord) in decapod.db::request_dedupe across daemonless restarts, cross-agent handoff, and tool renames without storing raw secrets, blocking unapproved egress while admitting narrow expiring target-fingerprinted decapod.db::approvals exports and keeping offline local writes unaffected.",
-      "falsifier": "Restarting a daemonless process with empty taint_labels or widening a live DB approval to a different URL bypasses TaintedEgressDenied, or taint blocks offline local writes or unrelated worktrees.",
-      "status": "supported",
-      "proof_refs": [
-        "docs/security-assurance-matrix.md",
-        "src/decapod/core/action_admission.rs",
-        "tests/action_admission_2031.rs"
-      ]
-    },
-    "claim:lifecycle-security-integration-2145": {
-      "statement": "Configured [security] enforcement profiles (cooperative, host_mediated, oci_confined) participate end-to-end across orientation, context resolution, mediated execution (action write/exec), cross-agent continuation, decapod validate, and workspace publish; candidates cannot weaken accepted [security]/[custody]/[governance] policy or obtain governed readiness from unmediated writes, missing causal witnesses, unreconciled claims, or downgraded enforcement profiles.",
-      "falsifier": "A candidate passes decapod validate or workspace publish while weakening accepted [security] config, leaving unmediated edits unwitnessed, skipping causal witness verification, or silently downgrading oci_confined to host_mediated; or a second agent loses durable flow taint on handoff.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/workspace.rs",
-        "tests/action_admission_2031.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "docs/book/src/index.md",
+        "docs/book/theme/index.hbs",
+        "tests/doc_alignment.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-security-lifecycle-2145-01",
-      "summary": "Integrate causal execution witnesses, lifecycle security enforcement profiles, policy anti-downgrade, durable cross-agent flow taint, and dactyl-db 0.23.0 action receipt mirror (#2145, #2031, #2032, #1964)",
-      "input_digest": "sha256:f8effd33a03cb54de7009ae38b5ad1e5c13a7213119c1adeb58a06db03f60169",
-      "proof_refs": [
-        "docs/security-assurance-matrix.md",
-        "tests/action_admission_2031.rs",
-        "tests/consumer_readiness.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/security_guarantee_assurance_1964.rs"
-      ]
-    },
-    {
-      "id": "cp-security-lifecycle-2145-02",
-      "summary": "Restore v0.172.4 managed Dockerfile.decapod pin from accepted base after workspace ensure",
-      "input_digest": "sha256:185cf21ef3616bfb60f4c6a50865e037f953313c90d2208d92ff5eca0cb7a315",
-      "proof_refs": [
-        ".decapod/managed/Dockerfile.decapod"
-      ]
+      "id": "cp:billing-parity-pricing-docs",
+      "summary": "Fix Cloud CLI billing limits, repository-enroll, orgs billing probe, billing error diagnostics, and restore V9 /pricing docs",
+      "input_digest": "sha256:67e73356830c3a302a992f2b4e0c3d66034e96cedf8210cce8cf806ad62a666f"
     }
   ],
   "intents": {
-    "intent:change_01M8XWN5ZK1G494215DTDKM3W9": {
+    "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1134,14 +1086,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+      "id": "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
-      "refined_intent": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
+      "raw_intent": "Fix CLI billing/enroll/orgs flows and restore /pricing links and docs",
+      "refined_intent": "Fix CLI billing/enroll/orgs flows and restore /pricing links and docs",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1154,89 +1106,46 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
+      "intent": "Fix CLI billing/enroll/orgs flows and restore /pricing links and docs",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture for #2145/#2031/#2032 causal execution witness, [security] policy anti-downgrade, cross-agent taint, and dactyl-db 0.23.0 receipt mirror.",
-          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
-          "spec_material_hash": "158e89d7651e6ec963db8a88bc47ed7bbadaa4171c0141a8bedf7521d431bb10"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated CLI/RPC interfaces for action status/audit/write/exec/execute_confined, init --security-profile, [security] config schema, and orientation/context security summaries.",
-          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
-          "spec_material_hash": "177824ef70f97b8fe4c78a75bcda3b054790f11e03e65ab272725ccc4cd820e1"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated security boundary model for causal witnesses, enforcement profiles, accepted-base anti-downgrade, durable flow taint, and dactyl-db 0.23.0 receipt chaining.",
-          "reviewed_code_fingerprint": "f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e",
-          "spec_material_hash": "eb9e3392deae0ab38c89b863f190e6df59624f60460bda33679ac139a6e2ce10"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Integrate causal execution security across lifecycle and adopt dactyl-db 0.23.0 (#2145)",
+      "title": "Fix CLI billing/enroll/orgs flows and restore /pricing links and docs",
       "todo_ids": [
-        "secu_01m8xwj53kw9jncn"
+        "bugs_01m8yey6pk38d3v9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796299589Z"
+      "updated_at": "1796319804Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:19e0d2e571963cb0cfe68574d58c788140e276f408b32d21ffe4997c071c5c4e",
+      "artifact_hash": "sha256:8f6f660b304cb74fc4fe4db88f920b863542e2a8186c0610f227677cb0b9ffe3",
       "checks": [
         {
-          "name": "action_admission_2031",
+          "name": "cargo_check_no_default_features",
           "status": "passed"
         },
         {
-          "name": "agent_interop_conformance",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "capability_contract_drift",
+          "name": "cargo_test_cloud_admin_boundary_8",
           "status": "passed"
         },
         {
-          "name": "clippy_and_fmt",
+          "name": "cargo_test_cloud_unit_107",
           "status": "passed"
         },
         {
-          "name": "consumer_readiness",
-          "status": "passed"
-        },
-        {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "release_dependency_policy",
-          "status": "passed"
-        },
-        {
-          "name": "security_guarantee_assurance_1964",
-          "status": "passed"
-        },
-        {
-          "name": "trust_egress_gate",
-          "status": "passed"
-        },
-        {
-          "name": "validation_contract_tests",
+          "name": "cargo_test_doc_alignment_5",
           "status": "passed"
         }
       ],
@@ -1245,77 +1154,92 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "intent_id": "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "intent_id": "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8XWN634866R6HDY73BP6T38",
+            "detail": "trajectory:branch_01M8YF8YMBPV3DYR1K4QYB57V5",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "intent_id": "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8YF8YMBPV3DYR1K4QYB57V5",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8XWN634866R6HDY73BP6T38": {
+          "branch_01M8YF8YMBPV3DYR1K4QYB57V5": {
             "evidence_only": true,
-            "id": "branch_01M8XWN634866R6HDY73BP6T38",
-            "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
+            "id": "branch_01M8YF8YMBPV3DYR1K4QYB57V5",
+            "intent_id": "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/error.rs",
                   "src/decapod/cli.rs",
-                  "src/decapod/core/action_admission.rs",
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/validation_runtime.rs",
-                  "src/decapod/core/workspace.rs",
                   "src/decapod/lib.rs",
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "MODULE.bazel.lock",
-                  "tests/action_admission_2031.rs",
-                  "tests/security_guarantee_assurance_1964.rs",
-                  "tests/release_dependency_policy.rs",
-                  "docs/security-assurance-matrix.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Verified identical source/test/doc/spec tree across 38/39 CI shards (all code, clippy, fmt, unit, CLI, core, integration, musl, Docker, golden vectors, conformance, and decapod-validate passed); isolated into clean single-checkpoint commit on origin/master 0410eb030."
+                  "src/decapod/core/rpc.rs",
+                  "tests/cloud_admin_boundary.rs",
+                  "tests/doc_alignment.rs"
                 ],
-                "proof_refs": [
-                  "action_admission_2031",
-                  "security_guarantee_assurance_1964",
-                  "consumer_readiness",
-                  "trust_egress_gate",
-                  "release_dependency_policy",
-                  "doc_alignment",
-                  "agent_interop_conformance",
-                  "capability_contract_drift",
-                  "validation_contract_tests",
-                  "clippy_and_fmt"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/error.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/cloud_admin_boundary.rs",
+                  "tests/doc_alignment.rs",
+                  "docs/book/theme/index.hbs",
+                  "docs/book/src/index.md",
+                  "docs/book/src/concepts/faq.md",
+                  "docs/book/src/introduction.md",
+                  "docs/book/src/quickstart.md",
+                  "docs/book/src/reference/cloud-projects.md",
+                  "docs/book/src/reference/propodus.md",
+                  "docs/book/src/workflows/multi-agent.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_test_cloud_unit_107",
+                  "cargo_test_doc_alignment_5",
+                  "cargo_test_cloud_admin_boundary_8",
+                  "cargo_check_no_default_features"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1324,34 +1248,35 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Verified identical source/test/doc/spec tree across 38/39 CI shards (all code, clippy, fmt, unit, CLI, core, integration, musl, Docker, golden vectors, conformance, and decapod-validate passed); isolated into clean single-checkpoint commit on origin/master 0410eb030."
-      ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8XWN5ZK1G494215DTDKM3W9",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "Cargo.lock",
-        "Cargo.toml",
-        "MODULE.bazel.lock",
-        "docs/security-assurance-matrix.md",
+      "evidence": [],
+      "inspected_files": [
         "src/decapod/cli.rs",
-        "src/decapod/core/action_admission.rs",
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/interop.rs",
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/error.rs",
         "src/decapod/core/rpc.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_runtime.rs",
-        "src/decapod/core/workspace.rs",
         "src/decapod/lib.rs",
-        "tests/action_admission_2031.rs",
-        "tests/release_dependency_policy.rs",
-        "tests/security_guarantee_assurance_1964.rs"
+        "tests/cloud_admin_boundary.rs",
+        "tests/doc_alignment.rs"
+      ],
+      "intent_id": "intent:change_01M8YF8YG7S01ZA72CFWGKH4T3",
+      "modified_files": [
+        "docs/book/src/concepts/faq.md",
+        "docs/book/src/index.md",
+        "docs/book/src/introduction.md",
+        "docs/book/src/quickstart.md",
+        "docs/book/src/reference/cloud-projects.md",
+        "docs/book/src/reference/propodus.md",
+        "docs/book/src/workflows/multi-agent.md",
+        "docs/book/theme/index.hbs",
+        "src/decapod/cli.rs",
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/error.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/cloud_admin_boundary.rs",
+        "tests/doc_alignment.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1359,10 +1284,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8XWN634866R6HDY73BP6T38",
+      "run_id": "branch_01M8YF8YMBPV3DYR1K4QYB57V5",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01m8xwj53kw9jncn",
+      "task_id": "bugs_01m8yey6pk38d3v9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

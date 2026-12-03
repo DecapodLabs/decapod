@@ -74,9 +74,9 @@ The agent preserves accepted intent, stays within explicit boundaries, maintains
 
 It establishes that required checks ran against identified repository state, produced the required evidence, and permitted the governed completion or publication transition.
 
-## How do Decapod Local and Decapod Cloud differ?
+## Is Decapod free, or what does Decapod Cloud cost?
 
-**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Decapod Cloud** (`repo.backend = "cloud"`) provides hosted repository-bound task custody and team coordination for organizations and repositories enrolled through [Cloud Signup](https://decapodlabs.ai/signup) and [Organization Admin](https://decapodlabs.ai/admin). See [Cloud project routing](../reference/cloud-projects.md) and [Decapod Cloud sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
+**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Decapod Cloud** (`repo.backend = "cloud"`) uses a single base subscription (**$50/contributor/repo/mo** or **$552/yr** prepaid annual with an 8% discount), **$0 surprise overages** (paid overages default OFF), **multi-repo reservations**, and expandable resource entitlements backed by verified payment (never unpaid overrides). Included resource entitlements are funded by subscription revenue under a conservative resource cost model (accounting for infrastructure costs, payment fees, margin, and safety reserve), while platform infrastructure independently enforces an aggregate 80% capacity ceiling across tenants for operational safety. Compare plans at [Decapod Cloud Pricing](https://decapodlabs.ai/pricing), create a workspace at [Cloud Signup](https://decapodlabs.ai/signup), or review [Cloud project routing](../reference/cloud-projects.md) and [Decapod Cloud sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
 
 ## How do teams manage Decapod Cloud subscriptions and repository access?
 

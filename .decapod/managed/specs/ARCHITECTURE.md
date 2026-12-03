@@ -1,3 +1,10 @@
+## Cloud billing wire parity, enrollment contract enforcement, and `/pricing` docs restoration (`bugs_01m8yey6pk38d3v9`)
+
+- **Dual-route resource limits resolution (`src/decapod/core/cloud_admin.rs::billing`, `parse_resource_limits_response`)**: Splits `CloudBillingOp::Limits` so explicit `--project-id` (without `--organization-id`) routes directly to `AccountOperation::Status` (`{ version: 1, project_id, operation: "resource_limits" }`), while explicit `--organization-id` or unspecified scope resolves `organization_id` via `resolve_org_id` from `account-status` and calls `AccountOperation::ResourceLimits` (`{ version: 1, action: "status", organization_id }`) with legacy `not_found` fallback to `AccountOperation::Status`. `parse_resource_limits_response` normalizes both direct `{ paid_overages: { spend_cap_status } }` and wrapped `{ resource_limits: { paid_overages: { status } } }` envelopes.
+- **Strict `/repository-enroll` payload builder (`src/decapod/core/cloud_admin.rs::build_repository_enroll_payload`, `enroll_repository`)**: Validates `<owner>/<repo>` slugs (1–100 chars per segment, rejecting `.` and `..`), SCM provider (`github` | `gitlab`, inferred from remote URL when omitted), RFC 4122/9562 UUID v4 `request_id` (`cloud_proof::new_uuid_v4()`), and `[A-Za-z0-9_.~-]{1,4096}` `provider_token`, emitting only Propodus's 6 allowlisted keys (`version`, `request_id`, optional `organization_id`, `repository`, `provider`, `provider_token`) and short-circuiting missing tokens to `signup_enrollment_url` before any network call.
+- **Typed billing diagnostics & graceful `orgs` probe (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_admin.rs`)**: Extends `CloudAuthErrorCode` with `OverageNotEnabled`, `PaidOveragesDisabled`, `PaymentPending`, `BillingBindingRequired`, and `LiveSaleDisabled`, wires explicit `diagnostic_for_status_code` mappings (preventing `RepositoryDenied` fallthrough), and adds `mfa_step_up_required`, `billing_binding_required`, and `live_sale_disabled` to `is_benign_billing_probe_error`.
+- **Selective `/pricing` & V9 pricing doc restoration (`docs/book/`, `tests/doc_alignment.rs`)**: Re-introduces `https://decapodlabs.ai/pricing` links and V9 pricing terms across `docs/book/theme/index.hbs` and 7 book chapters without reverting post-PR-#2008 metacognition framing, `Proof`/`Research` navigation, or `dactyl-db 0.23.0` references.
+
 ## Security lifecycle integration and Dactyl `0.23.0` receipt transport (#2145, #2031, #2032, #2047)
 
 - **Accepted policy derivation (`src/decapod/cli.rs`, `src/decapod/core/action_admission.rs`)**: `DecapodProjectConfig.security` (`SecurityConfig` / `SecurityEnforcementProfile`: `cooperative`, `host_mediated`, `oci_confined`) is loaded from accepted base `.decapod/config.toml` via `resolve_effective_security_project_config` rather than untrusted candidate edits. `derive_kernel_boundary_policy` binds accepted `protected_paths`, `allowed_write_subpaths`, `allowed_egress_hosts`, `require_forge_protection`, and `minimum_boundary_qualification`, refusing silent profile downgrade from `oci_confined` to `host_mediated` or `cooperative`.
@@ -2328,7 +2335,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6a0963618abf25e425d7c15261fe9259ff0b39a1a785549639a6e2ff3dc801e`
+- Repository signal fingerprint: `f9797af2f14a2c61fb7892cf71cac0ebe72f0f82ec9f2aa2a658c2c13eea2f57`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
