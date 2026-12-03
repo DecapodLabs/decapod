@@ -1658,7 +1658,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0`
+- Repository signal fingerprint: `a13846cf312b957bce0e1884f91975c90bac3aea32b08f32b750fd78f625ad09`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

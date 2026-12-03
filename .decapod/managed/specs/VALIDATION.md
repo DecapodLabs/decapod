@@ -1,3 +1,11 @@
+## Linux synthetic GitHub quota fixtures
+
+The GitHub quota transport tests write their executable fixtures in a child
+process and wait for that writer before attempting transport. This keeps the
+writable file descriptor out of parallel test forks on Linux. The tests still
+assert exact request counts, denial behavior, and conditional revalidation
+through the real anonymous transport path.
+
 # Validation
 
 ## Managed resource claim diagnostics
@@ -2366,9 +2374,9 @@ cloud-denial assertions remain. The source suite's accepted provider graph,
 profile and original cases are preserved. No local tests ran; current hosted
 execution, case outcomes and full exact-candidate publication proof are pending.
 
-## Current published SDK 0.16.1 adoption (#1667)
+## Published SDK 0.16.1 adoption (#1667)
 
-The current exact registry pin/checksum is `dactyl-db =0.16.1` /
+That adoption pinned `dactyl-db =0.16.1` with checksum
 `1b41dde2e8be3fc986f7f5a7eb4e5bfb9af49d4c39dabe98fd74a0ccb4ad7ac6`.
 Official sparse-index discovery and downloaded crate bytes agree. The Rust
 library sources match 0.16.0 byte for byte; its additive 0.15 resource accounting
@@ -2377,6 +2385,10 @@ remains below Decapod's unchanged 1.96.1 requirement. Cargo resolution updated
 only this requested SDK; Bazel crate-universe regeneration changed twelve lock
 lines after preserving the accepted one-space JSON representation. Nix derives
 its package graph from Cargo.lock and needs no separate SDK input update.
+
+The published consumer guide points to the manifest and
+`tests/release_dependency_policy.rs` for the current registry pin and lock
+verification.
 
 `tests/release_dependency_policy.rs` pins the registry source, exact release and
 checksum while retaining storage-feature and patched Quinn-floor checks. The
@@ -2961,7 +2973,7 @@ identity resolves a separate Local repository's own positive-control record
 when it supplies the same path and query. The test exercises Local custody and
 default repository isolation through ordinary CLI subprocesses.
 
-## Action admission conformance and assurance mutation coverage (#2031, #1964)
+## Action admission conformance, real-boundary proofs, and assurance mutation coverage (#2031, #1964)
 
-- `tests/action_admission_2031.rs` exercises a disposable Git repository fixture across two harness execution paths (`oci_container_mediated_wrapper`, `host_cli_hook_adapter`), a direct unmediated command path (`direct_unmediated_host_tool`), and compiled `decapod rpc --op action.admit|action.reconcile|action.matrix` round-trips, covering `GHSA-w5fx-fh39-j5rw` cwd escape, symlink escape, agent-editable policy refusal, shell alias smuggling, unapproved network egress, remote publication without forge protection, scoped vs untrusted/wildcard operator overrides, delegation widening, downgrade env flags, timeouts, secret metadata refusal, nonce replay, TOCTOU digest drift, custody rotation/revocation, unexecuted claims, and disabled-hook bypass.
-- `tests/security_guarantee_assurance_1964.rs` verifies `docs/security-assurance-matrix.md` coverage and drift guards (zero unqualified absolutes and zero em-dashes), executes negative and positive `#2047` four-question cross-epoch audits, and adds isolated single-fault mutation checks `RULE-ADMISSION-CWD-012`, `RULE-ADMISSION-TOCTOU-013`, and `RULE-ADMISSION-ENFORCEMENT-014` against `src/decapod/core/action_admission.rs`.
+- `tests/action_admission_2031.rs` verifies: (1) core Invariants 1, 2, and 3 including `GHSA-w5fx-fh39-j5rw` cwd/symlink confinement, `#2032` tainted egress denial, remote publication forge-protection gating, and single-variable custody-generation rotation; (2) compiled `decapod rpc` provenance qualification proving caller-supplied `policy`, forged `operator_override`, forged `decision`, fabricated `host_observation`, and unverified OCI claims can never produce authoritative admission or `governed_ready = true`; (3) durable daemonless nonce replay across separate OS processes via `decapod.db::request_dedupe` and live `decapod todo release` + `claim` lease-generation rotation; and (4) real OS-level execution across an executable host-mediated wrapper script, a real rootless OCI container (`--network=none --cap-drop=ALL` mounting only the canonical workspace when `podman`/`docker` and a cached base image are available), a cooperative hook + `sh -c` bypass, and a direct raw `git commit` bypass.
+- `tests/security_guarantee_assurance_1964.rs` verifies `docs/security-assurance-matrix.md` coverage (`#2031`, `#2032`, `#2130`, `#2047`) and drift guards across `README.md`, `SECURITY.md`, `docs/security-assurance-matrix.md`, `docs/publication-admission-acceptance.md`, and `bindings/typescript/README.md` (zero unqualified absolutes and zero em-dashes), executes `#2047` four-question cross-epoch negative/positive controls, and enforces isolated single-fault mutation checks `RULE-ADMISSION-CWD-012`, `RULE-ADMISSION-TOCTOU-013`, `RULE-ADMISSION-ENFORCEMENT-014`, `RULE-FOUR-QUESTION-EPOCH-015`, and `RULE-ADMISSION-PROVENANCE-016` against `src/decapod/core/action_admission.rs`.

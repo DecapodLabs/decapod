@@ -16763,22 +16763,58 @@ mod rpc_handlers {
                 error::DecapodError::ValidationError(format!("Invalid action.admit params: {e}"))
             })?;
         let ambient_env: std::collections::BTreeMap<String, String> = std::env::vars().collect();
-        let decision = crate::core::action_admission::admit_action(
-            &params.request,
-            &params.policy,
-            &mut params.nonce_ledger,
-            &ambient_env,
-        );
+        let now_epoch = now_epoch_secs();
+        let decision = match params.policy {
+            Some(caller_policy) => {
+                if params.require_authoritative {
+                    crate::core::action_admission::reject_untrusted_policy_admission(
+                        &params.request,
+                    )
+                } else {
+                    let raw = crate::core::action_admission::admit_action(
+                        &params.request,
+                        &caller_policy,
+                        &mut params.nonce_ledger,
+                        &ambient_env,
+                    );
+                    crate::core::action_admission::qualify_simulated_decision(raw)
+                }
+            }
+            None => {
+                let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
+                    .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
+                    .map(|rec| rec.token);
+                let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
+                    project_root: ctx.project_root.to_path_buf(),
+                    store_root: ctx.store.root.clone(),
+                    agent_id: ctx.agent_id.to_string(),
+                    active_session_token,
+                    task_id: params.task_id.clone(),
+                    now_epoch,
+                };
+                crate::core::action_admission::admit_action_authoritative(
+                    &kernel_ctx,
+                    &params.request,
+                    &ambient_env,
+                )?
+            }
+        };
+        let authoritative = decision.provenance.authoritative;
+        let simulated_profile = decision.provenance.simulated_profile;
         let payload = serde_json::json!({
             "decision": decision,
             "nonce_ledger": params.nonce_ledger,
             "is_completion_proof": false,
+            "authoritative": authoritative,
+            "simulated_profile": simulated_profile,
         });
-        let next_ops = if payload["decision"]["verdict"] == serde_json::json!("allow") {
+        let next_ops = if payload["decision"]["verdict"] == serde_json::json!("allow")
+            && authoritative
+        {
             vec![AllowedOp {
                 op: "action.reconcile".to_string(),
-                reason: "Reconcile actual executed parameters and independent host-observed effect against the admitted digest".to_string(),
-                required_params: vec!["request".to_string(), "policy".to_string(), "observation".to_string()],
+                reason: "Reconcile actual executed parameters and independent kernel/host-observed effect against the persisted admission decision".to_string(),
+                required_params: vec!["request".to_string(), "observation".to_string(), "task_id".to_string()],
             }]
         } else {
             vec![]
@@ -16804,13 +16840,42 @@ mod rpc_handlers {
                     "Invalid action.reconcile params: {e}"
                 ))
             })?;
-        let receipt = crate::core::action_admission::reconcile_action_effect(
-            &params.request,
-            &params.policy,
-            &params.observation,
-        );
+        let now_epoch = now_epoch_secs();
+        let receipt = match params.policy {
+            Some(caller_policy) => {
+                let raw = crate::core::action_admission::reconcile_action_effect(
+                    &params.request,
+                    &caller_policy,
+                    &params.observation,
+                );
+                crate::core::action_admission::qualify_simulated_receipt(raw)
+            }
+            None => {
+                let active_session_token = read_agent_session(ctx.project_root, ctx.agent_id)?
+                    .filter(|rec| rec.expires_at_epoch_secs > now_epoch)
+                    .map(|rec| rec.token);
+                let kernel_ctx = crate::core::action_admission::KernelCustodyContext {
+                    project_root: ctx.project_root.to_path_buf(),
+                    store_root: ctx.store.root.clone(),
+                    agent_id: ctx.agent_id.to_string(),
+                    active_session_token,
+                    task_id: params.task_id.clone(),
+                    now_epoch,
+                };
+                crate::core::action_admission::reconcile_action_effect_authoritative(
+                    &kernel_ctx,
+                    &params.request,
+                    &params.observation,
+                    params.oci_boundary_evidence.as_ref(),
+                )?
+            }
+        };
+        let authoritative = receipt.provenance.authoritative;
+        let simulated_profile = receipt.provenance.simulated_profile;
         let payload = serde_json::json!({
             "receipt": receipt,
+            "authoritative": authoritative,
+            "simulated_profile": simulated_profile,
         });
         Ok(success_response(
             ctx.request.id.clone(),

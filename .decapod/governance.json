@@ -1165,6 +1165,11 @@
       "id": "typed-resource-claim-spec-reviews",
       "summary": "Record current Cloud claim refusal spec reviews",
       "input_digest": "sha256:ffea5cba4e588d6b5be60bbadfda813387dd5c281a40f9caabde392327694f41"
+    },
+    {
+      "id": "2135-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:5ca0ce4995dffe064287c568dd16274d0e73624d65964aaa08edaa150108c10e"
     }
   ],
   "intents": {
