@@ -1095,6 +1095,11 @@
       "id": "decapod-exact-device-author-7",
       "summary": "Describe exact requests in the managed transport architecture",
       "input_digest": "sha256:2a743ffb6203b28c051754a609a9623f28290fe0f8a23324d560b4bb4b13d986"
+    },
+    {
+      "id": "decapod-exact-device-author-8",
+      "summary": "Define the signed request binding interface",
+      "input_digest": "sha256:3f40581f0c6fdf7a54c5fcc147f5aa752946a7932a2a686283da7721569b3d59"
     }
   ],
   "intents": {

@@ -181,6 +181,13 @@ Advisory overlaps and shared resource conflicts retain their existing behavior.
 
 # Interfaces
 
+## Exact Cloud device request proof
+
+The device proof's `decapod_req` claim carries version 1 and base64url SHA-256
+digests for the serialized request target and exact body bytes. The
+standard `htu` claim identifies the query-free target. The next nonce
+attempt signs values supplied by the transport for that attempt.
+
 ## Batch custody transport, unbundled CI test targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
 - **`snapshot_provider::Runner::execute_batch` & `GithubWorkflowInventory::download_artifacts_batch`**:
@@ -2887,7 +2894,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4b19513b1b7b7b33492ab1459b0f7b5b6541540a7872aed866d3bf15852c8a67`
+- Repository signal fingerprint: `34e53a8284b91f8d73279397480e6a357ae58e7a1bd8d741aac533de920691b7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
