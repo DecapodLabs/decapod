@@ -1125,6 +1125,11 @@
       "id": "2116-maintenance-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:b1c7ae35563e67e740f0c1a1e081510b7b559766f119baf9dd1b8430b03c4e7d"
+    },
+    {
+      "id": "2116-maintenance-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:20d591527b4163fc8a8f12987dc492e12995145064d5e999b1eb2465d4d26373"
     }
   ],
   "intents": {
@@ -1332,23 +1337,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The same worker continues all authoritative validator gates. The explicit workspace prune command retains the existing lifecycle architecture.",
+          "reason": "The original worker runs its prerequisite gates with optional workspace maintenance deferred.",
           "reviewed_code_fingerprint": "2531d2373593adc3be0faed71fef00aec5d434c423f1cacbf17efe83d02ccc89",
-          "spec_material_hash": "c5077c8f5058f0a97772e6d635674b6ca00719789d927562d888cabc253ab4b3"
+          "spec_material_hash": "9bfb848d92ef0dbd6e1b9543892c0de1829e43e533c9ac42a2a2bbfa3f5a8494"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Project prerequisites report the deferred optional workspace maintenance while retaining full failure findings.",
+          "reason": "The project prerequisite report records the optional maintenance deferral.",
           "reviewed_code_fingerprint": "2531d2373593adc3be0faed71fef00aec5d434c423f1cacbf17efe83d02ccc89",
-          "spec_material_hash": "203ced1ce633206f21d975eb85470288d76b645ba4c7d25bde41c272d2d2a532"
+          "spec_material_hash": "a7cce9c5e964461ff60c1bec7f04c4581b3a325283fe1839a70f7eabb5adf07d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The exact proof gates and the authoritative publication and workspace ownership rules continue to apply.",
+          "reason": "The existing authoritative proof gates and explicit workspace cleanup continue to apply.",
           "reviewed_code_fingerprint": "2531d2373593adc3be0faed71fef00aec5d434c423f1cacbf17efe83d02ccc89",
-          "spec_material_hash": "003894fd39f9bf17f919f4ddb39c964197fc2614ab2d410b2d2fd594f31dabc0"
+          "spec_material_hash": "c5f2364e8009b5b66b4dd3d279723d632a0d448fb1619b5ce4b2366cdb44f12e"
         }
       ],
       "state": "APPROVED",
@@ -1359,7 +1364,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796266227Z"
+      "updated_at": "1796271588Z"
     },
     "trajectory": {
       "active_boundaries": [
