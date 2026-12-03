@@ -1191,6 +1191,14 @@
         "Cargo.toml",
         "tests/action_admission_2031.rs"
       ]
+    },
+    {
+      "id": "cp-security-lifecycle-2145-10",
+      "summary": "Align managed Dockerfile.decapod pin to v0.172.4 and refresh specs manifest",
+      "input_digest": "sha256:de1e32a1f92d21dac95da88a33fb20d9e8697a47542bc67413cf0aa56014e5bf",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     }
   ],
   "intents": {
