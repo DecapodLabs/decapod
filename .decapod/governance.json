@@ -1080,6 +1080,11 @@
       "id": "issue-2160-workflow-fixture-material-04",
       "summary": "Document reviewed release workflow transition proof",
       "input_digest": "sha256:b12fd99f266744eee1b6dfc1987af069201773ebd8dda157a428562d8c4257eb"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-05",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:8735bca84e373e88ec9391356ebf3b114fc82117827c07a9af2696646f291265"
     }
   ],
   "intents": {
