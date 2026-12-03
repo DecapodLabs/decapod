@@ -1215,6 +1215,11 @@
       "id": "exact-device-1721-projection-11",
       "summary": "Refresh the exact device signing projection for .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:f24903ea5b9991c4694449092aea14002190935ccb7f0b361a0c9ac0713321d4"
+    },
+    {
+      "id": "exact-device-1721-projection-12",
+      "summary": "Refresh the exact device signing projection for .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:a9cd9877a8c1878093b13d6680a780c833c67f78f64349e2eea9066b5318954b"
     }
   ],
   "intents": {
