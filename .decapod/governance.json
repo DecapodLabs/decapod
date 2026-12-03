@@ -1527,6 +1527,11 @@
       "id": "2068-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:0c083d2dd8e2e054f104d128ce69571b7127677a8e759d6ab57ee7f060b4e189"
+    },
+    {
+      "id": "2068-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:da945f0318949813e57accb6c02d82c134e0541aeaf6bbd0c17b0b00153746e0"
     }
   ],
   "intents": {
@@ -1740,22 +1745,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The verifier admits exact signed trailer evidence through the existing checkpoint history contract.",
-          "reviewed_code_fingerprint": "78d9a21a1b253d832adfd4bcb761af56e9f133096fb9d2b544b7003854495cd3",
-          "spec_material_hash": "a704acee89e5e611c230dba33e484952926a6aa8fd488110d6870ab399e56693"
+          "reviewed_code_fingerprint": "75f6d73f02cce731188e4c1393f749466f730764a3a57e1f127175205450b5ec",
+          "spec_material_hash": "d149f120fe7c32914056775b38b72c53431a4791f21dccf3ad211dbc273619ce"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The checkpoint command prepares proof for one staged material file from the actual candidate and its parent.",
-          "reviewed_code_fingerprint": "78d9a21a1b253d832adfd4bcb761af56e9f133096fb9d2b544b7003854495cd3",
-          "spec_material_hash": "c096bd56cf46ac460b0eef1d9e8fd9282e1ca18514a17a33948187fb8041ceb7"
+          "reviewed_code_fingerprint": "75f6d73f02cce731188e4c1393f749466f730764a3a57e1f127175205450b5ec",
+          "spec_material_hash": "1ff70812b6e0cb0cbfbd1c26e94197ad6ab2c489cafdccb216c228ded8b44493"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Publication still verifies the same commit parent, exact tree, material path and existing proof obligations.",
-          "reviewed_code_fingerprint": "78d9a21a1b253d832adfd4bcb761af56e9f133096fb9d2b544b7003854495cd3",
-          "spec_material_hash": "f203764aa742930d93bc055e599a9c097ed35dfcfb3024be1e43074b52db42bf"
+          "reviewed_code_fingerprint": "75f6d73f02cce731188e4c1393f749466f730764a3a57e1f127175205450b5ec",
+          "spec_material_hash": "660ef0463b217611fd6efca9df4243a95b3c3cca6fc10ad1f7d121680f9dec89"
         }
       ],
       "state": "APPROVED",
@@ -1766,7 +1771,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796323965Z"
+      "updated_at": "1796336122Z"
     },
     "trajectory": {
       "active_boundaries": [
