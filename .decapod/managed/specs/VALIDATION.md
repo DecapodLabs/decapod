@@ -1,10 +1,11 @@
-## Linux synthetic GitHub quota fixtures
+## Linux synthetic provider transport fixtures
 
-The GitHub quota transport tests write their executable fixtures in a child
-process and wait for that writer before attempting transport. This keeps the
-writable file descriptor out of parallel test forks on Linux. The tests still
-assert exact request counts, denial behavior, and conditional revalidation
-through the real anonymous transport path.
+The GitHub quota and Buildkite public transport tests write synthetic curl
+executables in a child process and wait for the writer to exit. This keeps
+the writable descriptor out of parallel test forks on Linux. The GitHub
+fixtures retain their request-count, denial, and conditional-revalidation
+checks. Buildkite fixtures check the expected HTTP, TLS, or malformed
+response error and require exactly one launch for each case.
 
 # Validation
 
@@ -2946,7 +2947,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615`
+- Repository signal fingerprint: `14402341edf5f0bd4031374d1a27de87ae0caa5e835c21d26f0ccc86a23c8613`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
