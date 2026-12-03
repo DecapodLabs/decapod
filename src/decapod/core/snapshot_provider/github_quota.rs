@@ -285,6 +285,25 @@ mod tests {
             }
         }
 
+        fn write_curl_fixture(path: &std::path::Path, script: &str) {
+            // A parallel fork can inherit a writable descriptor from the test
+            // process. Write in a separate child so Linux can execute the
+            // fixture as soon as the writer exits.
+            let written = std::process::Command::new("/bin/sh")
+                .args(["-c", "printf '%s' \"$1\" > \"$2\"", "write-curl-fixture"])
+                .arg(script)
+                .arg(path)
+                .output()
+                .expect("write synthetic curl fixture in child process");
+            assert!(
+                written.status.success(),
+                "write curl fixture {}: {}",
+                path.display(),
+                String::from_utf8_lossy(&written.stderr)
+            );
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+        }
+
         fn fixture(
             status: u16,
             exit: i32,
@@ -292,14 +311,12 @@ mod tests {
         ) -> (tempfile::TempDir, PublicGithubReads<NoFallback>) {
             let temp = tempfile::tempdir().unwrap();
             let curl = temp.path().join("synthetic-curl");
-            std::fs::write(
+            write_curl_fixture(
                 &curl,
-                format!(
+                &format!(
                     "#!/bin/sh\nprintf x >> requests\nprintf 'HTTP/2 {status}\\r\\nX-RateLimit-Remaining: 0\\r\\nX-RateLimit-Reset: {reset}\\r\\n\\r\\n{{}}'\nexit {exit}\n"
                 ),
-            )
-            .unwrap();
-            std::fs::set_permissions(&curl, std::fs::Permissions::from_mode(0o700)).unwrap();
+            );
             let reader = PublicGithubReads::new(
                 curl,
                 Repository::new("org", "repo").unwrap(),
@@ -357,7 +374,7 @@ mod tests {
             // First call returns 200 + ETag + body; second call with matching If-None-Match
             // returns 304 Not Modified without consuming rate limit; third call simulates
             // updated resource returning 200 with a new ETag and body.
-            std::fs::write(
+            write_curl_fixture(
                 &curl,
                 r#"#!/bin/sh
 printf '%s\n' "$*" >> argv.log
@@ -378,9 +395,7 @@ else
   printf 'HTTP/2 200\r\nETag: W/"etag-v2"\r\nX-RateLimit-Remaining: 58\r\nX-RateLimit-Reset: 1899999999\r\n\r\n{"state":"completed"}'
 fi
 "#,
-            )
-            .unwrap();
-            std::fs::set_permissions(&curl, std::fs::Permissions::from_mode(0o700)).unwrap();
+            );
             let mut reader = PublicGithubReads::new(
                 curl,
                 Repository::new("org", "repo").unwrap(),

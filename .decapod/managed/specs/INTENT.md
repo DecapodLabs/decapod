@@ -1623,7 +1623,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987`
+- Repository signal fingerprint: `8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1658,7 +1658,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `191d98486007d1e7a1ec62f8ee3a0e50bb8b8c1f9ba918c61fa33e92069b71e0`
+- Repository signal fingerprint: `d2b4edc5fbbcd5677330fcfbe40e0edf8e6ac57e08580f4440ca9df35918aa4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

@@ -1170,6 +1170,11 @@
       "id": "reviewed-config-managed-manifest",
       "summary": "Bind managed projections to the reviewed proof source inventory",
       "input_digest": "sha256:1c053cbd6b70f6f0a1ebacb17474dbc6ec186b784bcda49c67ac0f80d0ca0196"
+    },
+    {
+      "id": "exact-requests-1721-merge",
+      "summary": "Integrate the accepted GitHub quota fixture and 0.172.1 source without changing proof signing",
+      "input_digest": "sha256:19d8bb77c6df3a66cf532efa1e56281839d662f7c685eb37810d80ec2fd98418"
     }
   ],
   "intents": {

@@ -1,3 +1,11 @@
+## Linux synthetic GitHub quota fixtures
+
+The GitHub quota transport tests write their executable fixtures in a child
+process and wait for that writer before attempting transport. This keeps the
+writable file descriptor out of parallel test forks on Linux. The tests still
+assert exact request counts, denial behavior, and conditional revalidation
+through the real anonymous transport path.
+
 # Validation
 
 ## `#1672` Hop 1 shard unbundling, `#1400` batch custody download & next-hop workflow digest verification
@@ -2934,7 +2942,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987`
+- Repository signal fingerprint: `8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
