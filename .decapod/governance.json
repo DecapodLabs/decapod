@@ -1140,6 +1140,11 @@
       "id": "managed-cli-consumer-guide-merge",
       "summary": "Merge the accepted consumer guides and preserve the managed CLI auth boundary",
       "input_digest": "sha256:d7a94dc1d514fb5b3d22ba7a266be10744d1cae8e752071347eb086a091a19fb"
+    },
+    {
+      "id": "managed-cli-current-projection-4",
+      "summary": "Refresh managed sign-in proof for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:009c47e36a2117c0d8eab130e88372a34d7a7be1696b6920f27e65e8d1c1da30"
     }
   ],
   "intents": {
@@ -1183,23 +1188,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documents the managed discovery and OAuth path with the same deployed repository and proof custody.",
+          "reason": "Preserves prior managed sign-in behavior alongside the current accepted consumer guides.",
           "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
-          "spec_material_hash": "82a63af5ce8f837496d7bfdb694bc526ef9ca1c0882e2ac4e0899d6a7134bbd3"
+          "spec_material_hash": "ad1c6e2e52ba7aeb639b9a20e9fe61585b31146e19642fa2a89d8190e56c688c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documents the managed discovery and OAuth path with the same deployed repository and proof custody.",
+          "reason": "Preserves prior managed sign-in behavior alongside the current accepted consumer guides.",
           "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
-          "spec_material_hash": "c7c303379c03fa170851496ed514804e4740861f2a6711cf0eb603fd4b965022"
+          "spec_material_hash": "c17f558a7dbb2c54dc6c816d7f656d18214df2abb4783639e82694098f859022"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documents the managed discovery and OAuth path with the same deployed repository and proof custody.",
+          "reason": "Preserves prior managed sign-in behavior alongside the current accepted consumer guides.",
           "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
-          "spec_material_hash": "bd7b45afbd8e9c0545c42269495a2b5dab6f0ab44248658920f4826cd1797632"
+          "spec_material_hash": "a24816977a0bc4502152e2edc556f60bc025ba084432d8f2a94b8ade0f1bf74e"
         }
       ],
       "state": "APPROVED",
@@ -1210,7 +1215,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796262870Z"
+      "updated_at": "1796274818Z"
     },
     "trajectory": {
       "active_boundaries": [
