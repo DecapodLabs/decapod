@@ -1295,6 +1295,11 @@
       "id": "2070-accepted-2156-merge",
       "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
       "input_digest": "sha256:8b03a1b72ef3561f4374ea62f68eddb587b887e7b6aa56d9c89a3179c28baea7"
+    },
+    {
+      "id": "2070-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:72586d9f2dd6744efd1383ab18cb4c234696bb08edb8b23f57437d39ed92bb09"
     }
   ],
   "intents": {
@@ -1492,21 +1497,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Workspace creation reads the configured disk floor from the accepted tree before provisioning.",
-          "reviewed_code_fingerprint": "e9689903282090aa52c127099759d962fbd425d61157d64bb27f32660472805b",
+          "reviewed_code_fingerprint": "29529f5cd52f589e2763a3072a37c6280afc4b61308c811a4341fadd5aa1eeec",
           "spec_material_hash": "b893e5e22f70bfc41bbb4ad9a4b2f255914280768aeedfdfb963fb7f6b6c51bb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The configured floor applies before new worktree creation and preserves access to registered worktrees.",
-          "reviewed_code_fingerprint": "e9689903282090aa52c127099759d962fbd425d61157d64bb27f32660472805b",
+          "reviewed_code_fingerprint": "29529f5cd52f589e2763a3072a37c6280afc4b61308c811a4341fadd5aa1eeec",
           "spec_material_hash": "e051f5323c916370f21195c4b38a69146fd337ba09d06bdf36d64328f22f9c5d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The check preserves established worktree and accepted-base authorization.",
-          "reviewed_code_fingerprint": "e9689903282090aa52c127099759d962fbd425d61157d64bb27f32660472805b",
+          "reviewed_code_fingerprint": "29529f5cd52f589e2763a3072a37c6280afc4b61308c811a4341fadd5aa1eeec",
           "spec_material_hash": "38d79d4ec9554de85175beacbdb3737697bce65145b87cc5b6e61f94813a25ab"
         }
       ],
@@ -1518,7 +1523,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796319653Z"
+      "updated_at": "1796323597Z"
     },
     "trajectory": {
       "active_boundaries": [
