@@ -1075,6 +1075,11 @@
       "id": "issue-2119-publication-grant-material-04",
       "summary": "Refresh Dockerfile.decapod for publication grant readiness",
       "input_digest": "sha256:3f48ab9a2697d3aa812fadc0ff64400b0f57cf76d6464191b5fb348a32e07d0f"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-05",
+      "summary": "Refresh ARCHITECTURE.md for publication grant readiness",
+      "input_digest": "sha256:43b6f8d35b3ec5be6c7dcab85aaaadd3ab4562e3e9329e4aba7bdcbd9d3f7d75"
     }
   ],
   "intents": {
