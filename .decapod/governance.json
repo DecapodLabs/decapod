@@ -1485,6 +1485,11 @@
       "id": "2103-accepted-2149-projection-10",
       "summary": "Refresh .manifest.json for v0.172.3",
       "input_digest": "sha256:34ff26c21b7ad41f46b9cfe3472649dea022b7439daf22ecb2878de844c5b39a"
+    },
+    {
+      "id": "2103-accepted-2102-merge",
+      "summary": "Integrate current signed master and reconcile the checkout session and projection specs",
+      "input_digest": "sha256:25ba1d1b9803e9b3e0f60defcd44f12820fedb8d5218bb22ca268e760c4f00e7"
     }
   ],
   "intents": {
