@@ -1693,7 +1693,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `409910286fda6b8286c781b620da40529a4f214f149c9ccb7618da9d20ca3cb5`
+- Repository signal fingerprint: `9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
