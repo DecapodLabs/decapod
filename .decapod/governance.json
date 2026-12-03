@@ -1431,6 +1431,11 @@
       "id": "2101-accepted-2157-reconciled-1",
       "summary": "Preserve the exact consumer proof regression alongside Release coverage",
       "input_digest": "sha256:5068bf7c4fb90f7b0b7b153406c1a35d4ca7ae24b9ef3e8c690e69d23fb5aeee"
+    },
+    {
+      "id": "2101-accepted-2157-reconciled-2",
+      "summary": "Bind the reviewed consumer proof source inventory to v0.173.2",
+      "input_digest": "sha256:4cc766f54cd5b920f149c26c796ee8df70e6e29c230bd6ba5491139826701ded"
     }
   ],
   "intents": {
