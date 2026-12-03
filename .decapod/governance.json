@@ -1155,6 +1155,11 @@
       "id": "decapod-exact-device-projection-13",
       "summary": "Refresh exact device signing in .decapod/managed/.manifest.json",
       "input_digest": "sha256:723a224d75828e9b84d576a2b3433f274cb46f0844727b6839e631eaefa8fe01"
+    },
+    {
+      "id": "decapod-exact-device-reviews",
+      "summary": "Record exact Cloud signing specification reviews",
+      "input_digest": "sha256:8ce7a4b049de04d3a0818e7d9c448d9e79c3f5b907df7e37b23ac158787521ea"
     }
   ],
   "intents": {
@@ -1194,6 +1199,29 @@
         "Real signed loopback transport and host socket fixtures verify both signers, finalized query/body binding, nonce retry, current scope and invalid binding refusal."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the signed target/body binding and the same managed device and scoped broker authority.",
+          "reviewed_code_fingerprint": "8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987",
+          "spec_material_hash": "e955f5b1cb1060164c1fbcea48ccb8f9e4c7e4f39dd1346c54d7a0f0b9bd1556"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the signed target/body binding and the same managed device and scoped broker authority.",
+          "reviewed_code_fingerprint": "8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987",
+          "spec_material_hash": "2bc630f15ee75010fc17a008772c67b4a811ce6af82dd95535768a3a2e8a3848"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the signed target/body binding and the same managed device and scoped broker authority.",
+          "reviewed_code_fingerprint": "8bdc345a6cafdb8b5c2a9ef8522e323e39594f796d1afab4654cbf584dfb3987",
+          "spec_material_hash": "9d1f0881ce29d22ae8671ca16120a848986db1525f1341e9e93bcca4c716b26c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Carry exact managed request proof through both Decapod signers",
@@ -1202,7 +1230,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796255653Z"
+      "updated_at": "1796256614Z"
     },
     "trajectory": {
       "active_boundaries": [
