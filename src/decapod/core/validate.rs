@@ -45,6 +45,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
+pub(crate) const LOCAL_VALIDATION_SCOPE_ENV: &str = "DECAPOD_VALIDATE_SCOPE";
+
 fn is_inside_git_work_tree(repo_root: &Path) -> bool {
     std::process::Command::new("git")
         .args(["rev-parse", "--is-inside-work-tree"])
@@ -9140,6 +9142,17 @@ fn validate_stale_workspaces(
     working_root: &Path,
 ) -> Result<(), error::DecapodError> {
     info("Stale Workspaces Cleanup Gate", ctx);
+
+    if std::env::var_os("DECAPOD_VALIDATE_WORKER").is_some()
+        && std::env::var(LOCAL_VALIDATION_SCOPE_ENV).ok().as_deref()
+            == Some(crate::validation_scope::ValidationScope::ProjectPrerequisites.label())
+    {
+        note(
+            "Workspace prune deferred for project prerequisites. Run `decapod workspace prune` to perform maintenance.",
+            ctx,
+        );
+        return Ok(());
+    }
 
     if std::env::var("DECAPOD_VALIDATE_SKIP_GIT_GATES").is_ok() {
         skip(

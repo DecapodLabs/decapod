@@ -1060,6 +1060,11 @@
       "id": "issue-2116-partial-maintenance-material-01",
       "summary": "Carry validation scope into the bounded worker",
       "input_digest": "sha256:1a92521a80e0d267d9003404d9b4825f804a4d52c3f1f7d9283cee9fc11cfd5d"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-02",
+      "summary": "Defer automatic workspace cleanup during project checks",
+      "input_digest": "sha256:2dddd7fd80b99781a7e9d114c6772e1338de3af8bf539b9e3c506fd637cf3158"
     }
   ],
   "intents": {
