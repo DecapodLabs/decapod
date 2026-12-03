@@ -1372,6 +1372,11 @@
       "id": "2068-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:d952dcbd7d0e792c1d8f98655f5a7219d73373551f2bfb565ebb4b6cc0bfc48e"
+    },
+    {
+      "id": "2068-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:c5106b50026a79947c26bce38cc8c1724898c068e6acf8d5f60bb420e2d7c2b5"
     }
   ],
   "intents": {
@@ -1584,23 +1589,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "A compact signed-commit trailer carries evidence for one staged material path alongside journal-based checkpoints.",
-          "reviewed_code_fingerprint": "fde6f91407d1cca8275d38aab47c5e3d7e8a817d8d2d9142823a4a2d27b3efdf",
-          "spec_material_hash": "1deb628585ca563eb2b682fa933ad2b0327a0c4507faed89a2bc695d0faf794b"
+          "reason": "The verifier admits exact signed trailer evidence through the existing checkpoint history contract.",
+          "reviewed_code_fingerprint": "f0945cc63439a2b377532dd713a702a229497b7be946e4629267b72c230f2602",
+          "spec_material_hash": "1593396bbf963753b7d1005489bfeac31491ee124c3c32770cb0c57f580e6767"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The checkpoint command emits exact immutable commit material, and history validation verifies parent and scope bindings.",
-          "reviewed_code_fingerprint": "fde6f91407d1cca8275d38aab47c5e3d7e8a817d8d2d9142823a4a2d27b3efdf",
-          "spec_material_hash": "20239c61f4ba9fe8a51989badfb2f72ec044c3cdd3b4f44fdf441270ca105950"
+          "reason": "The checkpoint command prepares proof for one staged material file from the actual candidate and its parent.",
+          "reviewed_code_fingerprint": "f0945cc63439a2b377532dd713a702a229497b7be946e4629267b72c230f2602",
+          "spec_material_hash": "09b6525ee9a383d205b2a8e1a8ac97fcb6688f9fd17b93577f2127af369ca0ac"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "History verification rejects duplicates, stale parent bindings, and trailers that accompany multiple material paths.",
-          "reviewed_code_fingerprint": "fde6f91407d1cca8275d38aab47c5e3d7e8a817d8d2d9142823a4a2d27b3efdf",
-          "spec_material_hash": "34edf8578abc77836ae7adb6a2a997edfaf7bca53af0919888dcae8f39629bbd"
+          "reason": "Publication still verifies the same commit parent, exact tree, material path and existing proof obligations.",
+          "reviewed_code_fingerprint": "f0945cc63439a2b377532dd713a702a229497b7be946e4629267b72c230f2602",
+          "spec_material_hash": "5a02478aadfc7bdc2c567fc16b977daa806907202fba32f097b5cfc0ec2f225b"
         }
       ],
       "state": "APPROVED",
@@ -1611,7 +1616,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796232472Z"
+      "updated_at": "1796274446Z"
     },
     "trajectory": {
       "active_boundaries": [
