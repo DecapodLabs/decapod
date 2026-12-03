@@ -1457,6 +1457,11 @@
       "id": "2123-accepted-2149-merge",
       "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
       "input_digest": "sha256:7f4e8f4644503bc768a2dbd5ad830b9a49aafcadca3e5d31e86d96b5f124da16"
+    },
+    {
+      "id": "2123-accepted-2149-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.3",
+      "input_digest": "sha256:a9e47c1a881069abf52eb3da3a1b0b19240ce6c33af2348652fdb27985b820b3"
     }
   ],
   "intents": {
@@ -1503,21 +1508,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The reviewed release workflow digest catalog admits the exact host job.",
-          "reviewed_code_fingerprint": "33cfcb55528d47080a66987edfe56314fe0f558a1fba84304dc06e5a7433d3ae",
+          "reviewed_code_fingerprint": "09ba35844c05276693dcdcdb4288a6914fb9ec7be38602c817e84e5ed122d0b5",
           "spec_material_hash": "c9a12b88c20d0d0091a309287846483d4108aec598913c90d51afc3906d71d7f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The digest is path-bound to the Release workflow.",
-          "reviewed_code_fingerprint": "33cfcb55528d47080a66987edfe56314fe0f558a1fba84304dc06e5a7433d3ae",
-          "spec_material_hash": "cb080b5bff0d17c7b99adac053018f14c7d24ac45ce5346985f8db2f6373d677"
+          "reviewed_code_fingerprint": "09ba35844c05276693dcdcdb4288a6914fb9ec7be38602c817e84e5ed122d0b5",
+          "spec_material_hash": "55c9a98181235bda1464cb977628c249e5db3c04075c33c94bc29baf52d54ca2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing verifier compares reviewed bytes at their exact workflow path.",
-          "reviewed_code_fingerprint": "33cfcb55528d47080a66987edfe56314fe0f558a1fba84304dc06e5a7433d3ae",
+          "reason": "The verifier continues comparing reviewed workflow bytes at their exact path.",
+          "reviewed_code_fingerprint": "09ba35844c05276693dcdcdb4288a6914fb9ec7be38602c817e84e5ed122d0b5",
           "spec_material_hash": "2a78cfcd68e0249837fa2dabb1dc397d4879aa5b0192ec25f5b9599e68f4a84d"
         }
       ],
@@ -1529,7 +1534,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796269655Z"
+      "updated_at": "1796285602Z"
     },
     "trajectory": {
       "active_boundaries": [
