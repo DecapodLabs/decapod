@@ -1080,6 +1080,11 @@
       "id": "issue-2070-disk-floor-material-05",
       "summary": "Test the committed floor and reuse of established worktrees",
       "input_digest": "sha256:07d384d79996f6dcea6fd8aab1ac7a48a4f16ab8398de25c506098b2a7aa1f4a"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-06",
+      "summary": "Document linked worktree free-space policy",
+      "input_digest": "sha256:4a79ca73e3431eaea0254d1351adc7bd3d831cdbf55d40329601cfc83579084a"
     }
   ],
   "intents": {
