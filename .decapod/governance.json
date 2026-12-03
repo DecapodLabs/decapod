@@ -1370,6 +1370,11 @@
       "id": "2103-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
       "input_digest": "sha256:bff204fd928e650f2478ecf4ddc435291ad8e042ce92c7a24933c0ec5afc04f0"
+    },
+    {
+      "id": "2103-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:2b0552702a508e3b927b738c4153fef77a36c6fcccde8f56dcd2724750ec3298"
     }
   ],
   "intents": {
@@ -1416,23 +1421,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The architecture identifies the exact checkout as the boundary for linked-session expiry and describes the governance-root cleanup path.",
-          "reviewed_code_fingerprint": "962e699c8cd19ea0af7f94e25bc19e454634167bae993a406b3215703ca3d1db",
-          "spec_material_hash": "ac2be03873ca207e446df4de7f3fb44c3d858e5bc003307d2064e04f7b45d8b9"
+          "reason": "Expired linked sessions release assignments for their canonical worktree only.",
+          "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
+          "spec_material_hash": "ecc1fe6f0d49febe2bc94a71ed47de4415a38f9edc4ff982711d5a58890512a0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The interface documents expiry cleanup for the linked checkout and the separate root-session behavior.",
-          "reviewed_code_fingerprint": "962e699c8cd19ea0af7f94e25bc19e454634167bae993a406b3215703ca3d1db",
-          "spec_material_hash": "002891d6693668baf71465326659f57d67113d2d4d4b25ca3ab4e93453903cd9"
+          "reason": "The existing session cleanup API respects the session checkout scope.",
+          "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
+          "spec_material_hash": "90e840aa3b0444859fcaa692562af54d82b2acd9386b011bd0f5a47ff53a0a4e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The documented authorization boundary continues to require a live session and exact claim ownership. The branch tests preserve root cleanup and bound linked-checkout effects.",
-          "reviewed_code_fingerprint": "962e699c8cd19ea0af7f94e25bc19e454634167bae993a406b3215703ca3d1db",
-          "spec_material_hash": "b0a733bbea24f9757dbf03d00153b211aa277ded724b7c67cf3ac220bd964c4b"
+          "reason": "A live replacement still prevents cleanup and other checkouts retain their custody.",
+          "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
+          "spec_material_hash": "98499c524dbf7ff74eb643f3a9174f2c0a4809489a953bc86a8dcd01e9bf3b91"
         }
       ],
       "state": "APPROVED",
@@ -1443,7 +1448,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796237491Z"
+      "updated_at": "1796266630Z"
     },
     "trajectory": {
       "active_boundaries": [
