@@ -2888,7 +2888,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 ## Codebase Attestation
 
 - Repository signal fingerprint: `bd3c502d2fb436ce8bbed83efe2637f6a076fa269576ee5717f1f75240a2093e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2949,7 +2949,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `125cc1639a00c6668d45d899b06a72185c4305ae2bb954d6cae5a50b46900a7b`
+- Repository signal fingerprint: `bd3c502d2fb436ce8bbed83efe2637f6a076fa269576ee5717f1f75240a2093e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -2984,3 +2984,10 @@ still participates in the existing task-binding checks.
 ## Local task creation recovery
 
 `decapod todo add` returns a local task receipt after the task, canonical task creation event, and generated commitment commit together. An uncertain command acknowledgement uses the original broker request identity. Older incomplete commitments are repaired by the supported versioned datastore activation path from their exact successful creation events.
+
+## Harness-independent action admission and effect reconciliation RPCs (#2031, #1964)
+
+`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, and `src/decapod/lib.rs` expose three schema-versioned governance RPC operations reusable across agent harnesses (`action.matrix` is `read_only = true`; `action.admit` and `action.reconcile` are `read_only = false` so read-only HTTP credentials cannot consume durable nonces or mutate admission state in `decapod.db::request_dedupe`):
+- `action.admit` (`ActionAdmitParams`: `request`, optional `task_id`, optional `require_authoritative`, and optional `policy` / `nonce_ledger` for non-authoritative simulated dry-runs only): when `policy` is omitted, derives boundary policy, canonical root, active session, live `todo` lease generation, and live `decapod.db::approvals` overrides from kernel state and atomically consumes the single-use nonce and persists `PersistedAdmissionRecord` in `decapod.db::request_dedupe` via `DbBroker`. Any caller-supplied `policy` is tagged `provenance.policy_provenance = "caller_supplied_untrusted"`, `authoritative = false`, `simulated_profile = true` (and denied with `UNTRUSTED_POLICY_PROVENANCE` when `require_authoritative = true`).
+- `action.reconcile` (`ActionReconcileParams`: `request`, `observation`, optional `task_id`, optional `oci_boundary_evidence`, and optional simulated `policy`): authoritative mode (`policy` omitted) re-verifies live custody in `decapod.db::tasks`, requires a matching non-reconciled persisted admission record in `decapod.db::request_dedupe`, performs independent kernel filesystem/Git SHA-256 readback compared against pre-action baselines, verifies `OciBoundaryEvidence` when `oci_container_mediated_wrapper` is claimed, and atomically records a single-use reconciliation marker. Caller-supplied `policy` over RPC always downgrades `governed_ready = false` (`unverified_provenance`).
+- `action.matrix`: returns `decapod.host-enforcement-matrix.v1` separating `enforced`, `cooperative`, `unsupported`, and `not_run` across `oci_container_mediated_wrapper`, `host_mediated_workspace_wrapper`, `host_cli_hook_adapter`, `direct_unmediated_host_tool`, and `simulated_fixture_profile`.
