@@ -1300,6 +1300,11 @@
       "id": "exact-device-bazel-source-inventory",
       "summary": "Review the exact Cargo and Bazel dependency proof inputs",
       "input_digest": "sha256:494c84d692b09c5671cdc8a3e16e08c9b0d61ae897cf6e5f1f83f9d014c7e934"
+    },
+    {
+      "id": "exact-device-bazel-projection-5",
+      "summary": "Refresh the reviewed signing build contract in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:c9ec7e717c87dca3b98e41974137bc44765b30a554c0f56e2b562bc436cfe305"
     }
   ],
   "intents": {
