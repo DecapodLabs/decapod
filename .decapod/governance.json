@@ -1280,6 +1280,11 @@
       "id": "post-2102-resource-projection-4",
       "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
       "input_digest": "sha256:fd995f072b05050c4a17849e505ab1150084298a8465ff3b10506115bf5de897"
+    },
+    {
+      "id": "post-2102-resource-projection-6",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:b397544a30330790f893dd57761d274edc635a68b508155cbea9566c424c368f"
     }
   ],
   "intents": {
