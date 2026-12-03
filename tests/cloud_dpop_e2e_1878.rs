@@ -5,7 +5,9 @@ use decapod::core::backend::{BackendRoute, StorageContext};
 use decapod::core::cloud_client::{
     connect, connect_control, devices, record_rejected_credential, revoke, status_live,
 };
-use decapod::core::cloud_dpop::{DeviceKeyStore, verify_dpop_proof};
+use decapod::core::cloud_dpop::{
+    DeviceKeyStore, base64url_decode, base64url_encode, verify_dpop_proof,
+};
 use decapod::core::cloud_session::{Phase, Session, SessionState, SessionStore};
 use decapod::core::container_signer::{
     ContainerSignRequest, ContainerSignerPolicy, HostContainerSignerServer, SignerCapabilityKind,
@@ -16,6 +18,7 @@ use decapod::core::dactyl_todo::DactylTodoStore;
 use decapod::core::error::{CloudAuthStatus, DecapodError};
 use decapod::core::repo_identity::resolve_repository_identity;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::{Read, Write};
@@ -34,6 +37,19 @@ const CHALLENGE_ID: &str = "11111111-1111-4111-8111-111111111111";
 const DEVICE_KEY_ID: &str = "22222222-2222-4222-8222-222222222222";
 
 static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+fn assert_exact_request_binding(jwt: &str, url: &str, body: &[u8]) {
+    let encoded = jwt.split('.').nth(1).expect("signed claims");
+    let claims: Value = serde_json::from_slice(&base64url_decode(encoded).unwrap()).unwrap();
+    assert_eq!(
+        claims["decapod_req"],
+        json!({
+            "version": 1,
+            "target_sha256": base64url_encode(&Sha256::digest(url.as_bytes())),
+            "body_sha256": base64url_encode(&Sha256::digest(body)),
+        })
+    );
+}
 
 struct EnvRestoreGuard {
     saved: Vec<(&'static str, Option<std::ffi::OsString>)>,
@@ -210,10 +226,11 @@ impl PropodusGatewayServer {
             .next()
             .unwrap_or("POST")
             .to_string();
+        let body_bytes = &bytes[body_start..body_start + len];
         let body: Value = if len == 0 {
             Value::Null
         } else {
-            serde_json::from_slice(&bytes[body_start..body_start + len]).unwrap_or(Value::Null)
+            serde_json::from_slice(body_bytes).unwrap_or(Value::Null)
         };
 
         let auth = headers.get("authorization").cloned();
@@ -239,6 +256,25 @@ impl PropodusGatewayServer {
                     "schema": "dactyl_api",
                 }),
             ),
+            "/functions/v1/decapod-onboarding/account-register" => {
+                assert_eq!(auth.as_deref(), Some(&*format!("Bearer {HUMAN_JWT}")));
+                assert!(dpop.is_none());
+                assert_eq!(
+                    body,
+                    json!({"version":1,"operation":"contributor_access","project_id":PROJECT})
+                );
+                (
+                    200,
+                    json!({
+                        "version": 1,
+                        "account_id": "00000000-0000-4000-8000-000000000404",
+                        "project_id": st.resolved_uuid_project_id.unwrap_or(PROJECT),
+                        "repository": PROJECT,
+                        "status": "active",
+                        "backend_authorized": true,
+                    }),
+                )
+            }
             "/functions/v1/decapod-onboarding/account-status" => {
                 // Mirror Propodus accounts.js: reject DPoP / device tokens and DPoP proofs.
                 let is_device = auth
@@ -445,6 +481,7 @@ impl PropodusGatewayServer {
                         now_secs,
                     )
                     .expect("valid cloud-query DPoP proof");
+                    assert_exact_request_binding(jwt, &full_url, body_bytes);
                     assert_eq!(st.enrolled_jkt.as_deref(), Some(verified.jkt.as_str()));
                     (
                         200,
@@ -479,6 +516,7 @@ impl PropodusGatewayServer {
                     now_secs,
                 )
                 .expect("valid cloud-batch DPoP proof");
+                assert_exact_request_binding(jwt, &full_url, body_bytes);
                 assert_eq!(st.enrolled_jkt.as_deref(), Some(verified.jkt.as_str()));
                 (
                     200,
@@ -510,6 +548,7 @@ impl PropodusGatewayServer {
                     now_secs,
                 )
                 .expect("valid cloud-control DPoP proof");
+                assert_exact_request_binding(jwt, &full_url, body_bytes);
                 assert_eq!(st.enrolled_jkt.as_deref(), Some(verified.jkt.as_str()));
                 st.control_body = Some(body.clone());
                 (
@@ -655,7 +694,15 @@ fn dpop_device_lifecycle_routes_query_batch_control_container_refresh_and_logout
     // 1. connect() auto-enrolls Ed25519 device key (with aud=origin + challenge_id),
     // retries 401 use_dpop_nonce on /device-session, caches dpc_at_/dpc_rt_ sidecar,
     // and checks readiness via /cloud-query with Authorization: DPoP + DPoP header.
-    let ctx = connect(&repo, &identity, false, true).expect("connect upgrades to DPoP");
+    let ctx = connect(&repo, &identity, false, true).unwrap_or_else(|error| {
+        let fixture = server.state.lock().unwrap();
+        let paths = fixture
+            .calls
+            .iter()
+            .map(|call| call.path.as_str())
+            .collect::<Vec<_>>();
+        panic!("connect upgrades to DPoP: {error:?}, fixture routes: {paths:?}")
+    });
     assert_eq!(ctx.bearer(), Some("dpc_at_initial_tok_1"));
 
     // 2. Write batch goes through /cloud-batch with DPoP proof.
@@ -726,6 +773,7 @@ fn dpop_device_lifecycle_routes_query_batch_control_container_refresh_and_logout
             nonce: None,
             aud: None,
             access_token_sha256: None,
+            request_integrity: None,
         },
         now_secs,
         None,
