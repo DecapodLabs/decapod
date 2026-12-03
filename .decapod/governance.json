@@ -1454,6 +1454,11 @@
       "id": "2104-accepted-2153-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:f3945b64adf77c19177672fef20d20b7465f1c0e9f8d642d6c168b6e3dc8c27a"
+    },
+    {
+      "id": "2104-accepted-2153-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
+      "input_digest": "sha256:028f8f870594cb41f50a08539e214f32190ccbb0da0ae58373c10f79309ae8d0"
     }
   ],
   "intents": {
@@ -1497,23 +1502,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Provider collection preserves a private handoff if its deadline intervenes.",
-          "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
-          "spec_material_hash": "5d305ef0707dea30dd8688a47f063aede6ba4f4f411d542621e1795c68a86c73"
+          "reason": "Exact provider validation retains a private handoff when a collection deadline intervenes.",
+          "reviewed_code_fingerprint": "becc9af36a69673454a5dbc3d74ad5225fa977d4e4d4d54ffa153f22d9f7ecc0",
+          "spec_material_hash": "5e371191c1d2227b6597c4c4d45a8471c406b4f75cb6ff46dbc221d08bc879f6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The structured result offers the exact resume action when a handoff survives.",
-          "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
-          "spec_material_hash": "7090e37e470d92dbf27a2f8a0b6cc72a271a3554423d38204b6b5f1362403fb9"
+          "reason": "A retained private handoff supplies the typed resume action after a collection deadline.",
+          "reviewed_code_fingerprint": "becc9af36a69673454a5dbc3d74ad5225fa977d4e4d4d54ffa153f22d9f7ecc0",
+          "spec_material_hash": "1802a5cb4c6513369d0259d8a0ada2522d5f5d8e016c33df09ca9455a9a19e5c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Resume remains bound to the original source and required provider proof.",
-          "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
-          "spec_material_hash": "17ffc001f1999bddba0fd09c58c04e83f58dfc6613bc7013feffc45043fa7d66"
+          "reason": "Resume remains bound to exact source, provider and mandatory proof.",
+          "reviewed_code_fingerprint": "becc9af36a69673454a5dbc3d74ad5225fa977d4e4d4d54ffa153f22d9f7ecc0",
+          "spec_material_hash": "3dcc2fcee5c60cf35cf02eb0f8db3c41b5ac9696b77a65568eaa43add6023159"
         }
       ],
       "state": "APPROVED",
@@ -1524,7 +1529,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796270183Z"
+      "updated_at": "1796320598Z"
     },
     "trajectory": {
       "active_boundaries": [
