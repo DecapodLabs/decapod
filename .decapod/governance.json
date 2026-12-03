@@ -1080,6 +1080,11 @@
       "id": "managed-cli-author-4",
       "summary": "Record the trusted CLI control plane and signed datastore boundary",
       "input_digest": "sha256:0f825791d922ca045b4d037f1408953a28ccb8d5a0251d2ea46bb047b3131651"
+    },
+    {
+      "id": "managed-cli-author-5",
+      "summary": "Reconcile the reviewed release source inventory for managed CLI proof",
+      "input_digest": "sha256:a3fd6c4ebf3d9422ff0af8e2efa60392becb46c36a8b458cda2ba3a9516f8916"
     }
   ],
   "intents": {
