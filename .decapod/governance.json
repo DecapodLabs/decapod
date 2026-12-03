@@ -1120,6 +1120,11 @@
       "id": "issue-2160-workflow-fixture-material-12",
       "summary": "Refresh SEMANTICS.md for v0.173.2",
       "input_digest": "sha256:10d2770dd8761f771abec462f13ec31b6b24611754b0219e0c517274375c5d0e"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-13",
+      "summary": "Refresh .manifest.json for v0.173.2",
+      "input_digest": "sha256:0f0d9e5d6c98285214c1a7bb26d0dfa177a377707b7f841dca500ce54d08d38f"
     }
   ],
   "intents": {
