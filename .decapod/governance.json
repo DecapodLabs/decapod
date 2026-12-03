@@ -1380,6 +1380,11 @@
       "id": "2135-accepted-2153-merge",
       "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
       "input_digest": "sha256:b43a89106ab1cf7c598f000861bc151350e4dd8bbe73daebf2b5741dc80434ce"
+    },
+    {
+      "id": "2135-accepted-2153-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
+      "input_digest": "sha256:3d654f36771a70b8bbb675ec8ba95e28bf1f519f9c8aafce89fc6681dc0990eb"
     }
   ],
   "intents": {
@@ -1423,23 +1428,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves the scoped Cloud refusal contract and independently checked contention alongside the accepted release.",
-          "reviewed_code_fingerprint": "6227e81732f50891b7333d36072d73fa6532c3c8dfc55e4198f95df2bbabf2f0",
-          "spec_material_hash": "703936da800dd72b91089bbe7b72909a7181d9bc49ab64dffb8f7b905ba84cc4"
+          "reason": "The existing Cloud authority remains the source of resource occupancy decisions.",
+          "reviewed_code_fingerprint": "0b807fbcaf46d0dff97582a1df2afbfe1119838e638bfb24f701f4dc01e8ceee",
+          "spec_material_hash": "d4641bb89f57780a8979d14f64c99313ffbbf9c178dfd2479d538b7d18145a00"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves the scoped Cloud refusal contract and independently checked contention alongside the accepted release.",
-          "reviewed_code_fingerprint": "6227e81732f50891b7333d36072d73fa6532c3c8dfc55e4198f95df2bbabf2f0",
-          "spec_material_hash": "8780405eb572d48396256f425398237f2cab017586e80f5faba9214fd0afecda"
+          "reason": "The claim path preserves the published typed refusal when authoritative occupancy is known.",
+          "reviewed_code_fingerprint": "0b807fbcaf46d0dff97582a1df2afbfe1119838e638bfb24f701f4dc01e8ceee",
+          "spec_material_hash": "aaafd8a3638b2d6a4104018f58d6fcdfdebd5e3f93d02652544b5c009e71002a"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves the scoped Cloud refusal contract and independently checked contention alongside the accepted release.",
-          "reviewed_code_fingerprint": "6227e81732f50891b7333d36072d73fa6532c3c8dfc55e4198f95df2bbabf2f0",
-          "spec_material_hash": "9d6caf8356045a5952fc89f72ce2d62a8a44536f499bb7544ca79f99b180d0c1"
+          "reason": "The typed refusal preserves contributor authorization and atomic acquisition enforcement.",
+          "reviewed_code_fingerprint": "0b807fbcaf46d0dff97582a1df2afbfe1119838e638bfb24f701f4dc01e8ceee",
+          "spec_material_hash": "013b41ac7d251352048c357232a5cb1dbc9cbc1592f497843c6a7e7ca2713f7a"
         }
       ],
       "state": "APPROVED",
@@ -1450,7 +1455,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796318426Z"
+      "updated_at": "1796320482Z"
     },
     "trajectory": {
       "active_boundaries": [
