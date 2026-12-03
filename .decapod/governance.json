@@ -1493,6 +1493,11 @@
       "id": "2078-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:a6103d84fc0fad3e0dee7f0b28befe91160a0489d95b0fc2b754e8d811c1a155"
+    },
+    {
+      "id": "2078-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:4d956563222d8132c774173889d215d9f6da6391e684cb4f8fc4b1ed9cc0c65c"
     }
   ],
   "intents": {
@@ -1699,23 +1704,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing exact forge readback supplies the published PR draft status.",
-          "reviewed_code_fingerprint": "cc8ef6884bf1cf2f2552d1642212db521a34f25fb9ec74831db27f52f72274a0",
-          "spec_material_hash": "940b83f2ec0ddb6b91618af7936cf011902add9bb91e2f951062669dcfbd8877"
+          "reason": "Workspace publication carries draft state from the verified final GitHub readback.",
+          "reviewed_code_fingerprint": "2d724652f65a4aab7d9618c38bfe450c92b98be343050e957c2480c3782d371e",
+          "spec_material_hash": "39462056395ab691016acc528591ccddb2e924e9a996a4854697d688692b654c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "CLI and RPC place verified draft feedback in the existing publishing result.",
-          "reviewed_code_fingerprint": "cc8ef6884bf1cf2f2552d1642212db521a34f25fb9ec74831db27f52f72274a0",
-          "spec_material_hash": "3941926aba891fe5e13c6d243f8d6760a8364305a5abdaca422b968777488756"
+          "reason": "The existing CLI and RPC warnings report when the verified pull request is a draft.",
+          "reviewed_code_fingerprint": "2d724652f65a4aab7d9618c38bfe450c92b98be343050e957c2480c3782d371e",
+          "spec_material_hash": "02d8250fc1118362c624b796834876397d71beac291376f1800f7ad5898a5ca6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The exact PR and publication authority checks continue to apply to draft readback.",
-          "reviewed_code_fingerprint": "cc8ef6884bf1cf2f2552d1642212db521a34f25fb9ec74831db27f52f72274a0",
-          "spec_material_hash": "d92c6c57642d9f060cc0c13e5029bb3c62414f0e266652510ce843c78df0a0cc"
+          "reason": "The publication result preserves exact candidate and pull request identity checks.",
+          "reviewed_code_fingerprint": "2d724652f65a4aab7d9618c38bfe450c92b98be343050e957c2480c3782d371e",
+          "spec_material_hash": "f227d399aa59d454b72646da5b38899fb9435d6f6e1a59c83168e162dfac3654"
         }
       ],
       "state": "APPROVED",
@@ -1726,7 +1731,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796273313Z"
+      "updated_at": "1796339950Z"
     },
     "trajectory": {
       "active_boundaries": [
