@@ -1270,6 +1270,11 @@
       "id": "exact-device-consumer-docs-projection-9",
       "summary": "Refresh the exact device signing projection for .decapod/managed/specs/OPERATIONS.md",
       "input_digest": "sha256:852313f9afbe93e4076c397b3e3800a74ae5ae3c8d0e94a7690ff37a92e50f98"
+    },
+    {
+      "id": "exact-device-consumer-docs-projection-10",
+      "summary": "Refresh the exact device signing projection for .decapod/managed/specs/README.md",
+      "input_digest": "sha256:ae7ebfc74b3a0024b7acc723aacd315849d9d4b61db92984b5ee11c19b2bf1a4"
     }
   ],
   "intents": {
