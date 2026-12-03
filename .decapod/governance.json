@@ -1190,6 +1190,11 @@
       "id": "2070-accepted-2154-merge",
       "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
       "input_digest": "sha256:f02c92eafb9727d3570724d34ce9e53ef1729fe756326859377ba245d35ff75a"
+    },
+    {
+      "id": "2070-accepted-2154-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.0",
+      "input_digest": "sha256:e8e43409ebd9a061e7b950e551b78b563667c303afdc84e90ad3d82ae6887921"
     }
   ],
   "intents": {
@@ -1387,22 +1392,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Workspace creation reads the configured disk floor from the accepted tree before provisioning.",
-          "reviewed_code_fingerprint": "783976ec6a4b69aa8d7686b9bb04c6b6c13d985e6ed022e1b38f4b1383802c24",
-          "spec_material_hash": "1285a845c4e6dd1a93cb8295897bb6f01bc493364d99307357c5c561095792f6"
+          "reviewed_code_fingerprint": "6aa1e953d4834d91558718a9865a0f78302b6586978cd108db73349ef300c290",
+          "spec_material_hash": "a2c44f76075e3150350e05ddde31c924dc9401227c19b8975b232f764a537872"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The configured floor applies before new worktree creation and preserves access to registered worktrees.",
-          "reviewed_code_fingerprint": "783976ec6a4b69aa8d7686b9bb04c6b6c13d985e6ed022e1b38f4b1383802c24",
-          "spec_material_hash": "4e59d08e7ef41261291e3c547c356fdc1cc3ce0982fd0de9517598cbbd3fdae4"
+          "reviewed_code_fingerprint": "6aa1e953d4834d91558718a9865a0f78302b6586978cd108db73349ef300c290",
+          "spec_material_hash": "72a2b5854851c4af5d3e45de269de9c85b4e23ac20cd93035725f856c54ee954"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The check preserves established worktree and accepted-base authorization.",
-          "reviewed_code_fingerprint": "783976ec6a4b69aa8d7686b9bb04c6b6c13d985e6ed022e1b38f4b1383802c24",
-          "spec_material_hash": "56b17339e33d94388408e9d4a313067e4c5b8530fd98ef4bf28b7aa17aac7eda"
+          "reviewed_code_fingerprint": "6aa1e953d4834d91558718a9865a0f78302b6586978cd108db73349ef300c290",
+          "spec_material_hash": "e6f4c34cc1346b48a7ce57c5c2ec61c7b0b6ddf6bf5015587fe4d281e6af66ae"
         }
       ],
       "state": "APPROVED",
@@ -1413,7 +1418,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796295561Z"
+      "updated_at": "1796317291Z"
     },
     "trajectory": {
       "active_boundaries": [
