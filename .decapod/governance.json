@@ -1520,6 +1520,11 @@
       "id": "2096-accepted-2156-merge",
       "summary": "Integrate current signed master and preserve both current session contract entries",
       "input_digest": "sha256:a27e25048dd03326970261c6bdbdb765d2fe20258872bc82df8b73c79525aea2"
+    },
+    {
+      "id": "2096-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:ced0f0d8cefb9024fbc57150b258201610a88e3206824c71ae15389f6c28f065"
     }
   ],
   "intents": {
@@ -1566,21 +1571,21 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The diagnostic uses the existing Local session and task authority.",
-          "reviewed_code_fingerprint": "22d02975b6d0dd18eea73e032f1d6a19e1cd99495adf1554c789df736d04090a",
+          "reviewed_code_fingerprint": "6a18ae01d542a809498a4ae63568a8303a0d3ce970e64f90e37a507a852cf2d3",
           "spec_material_hash": "5a05c32a9f9bbb87340656e411113efb4760a267216597346ebfb807c0630321"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Validation reports the usable Local session horizon separately from the task lease.",
-          "reviewed_code_fingerprint": "22d02975b6d0dd18eea73e032f1d6a19e1cd99495adf1554c789df736d04090a",
+          "reviewed_code_fingerprint": "6a18ae01d542a809498a4ae63568a8303a0d3ce970e64f90e37a507a852cf2d3",
           "spec_material_hash": "2f2c6e7d3486f04bba21593c0c24eef1f7d727a40d15170fc6eec5c423706d54"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The advisory preserves the current custody and validation requirements.",
-          "reviewed_code_fingerprint": "22d02975b6d0dd18eea73e032f1d6a19e1cd99495adf1554c789df736d04090a",
+          "reviewed_code_fingerprint": "6a18ae01d542a809498a4ae63568a8303a0d3ce970e64f90e37a507a852cf2d3",
           "spec_material_hash": "a43c5a1c2ae53326b7582da633b2a0a46836f824e99aeeb13b695c9095994ef1"
         }
       ],
@@ -1592,7 +1597,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796319949Z"
+      "updated_at": "1796323591Z"
     },
     "trajectory": {
       "active_boundaries": [
