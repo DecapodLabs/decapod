@@ -1370,6 +1370,11 @@
       "id": "exact-device-dactyl-policy-pin",
       "summary": "Bind release policy to the verified Dactyl registry archive",
       "input_digest": "sha256:9156c6ca5daa7783996f804a89ceddb44fd1ca4444ae1a8c928e13a1011ec071"
+    },
+    {
+      "id": "v01723-signer-baseline-merge",
+      "summary": "Integrate accepted no-default build changes and published Decapod 0.172.3",
+      "input_digest": "sha256:b095b98a46e258ca0533640f1f8c18a32cf27367be5a775c42b05b60b1bb7995"
     }
   ],
   "intents": {
