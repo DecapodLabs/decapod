@@ -1445,6 +1445,11 @@
       "id": "2072-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:7c5d5723a3526094226f92a8585f0d6e8c612cd3afc3725c535b3e49d3b7e257"
+    },
+    {
+      "id": "2072-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:92f7513959bd9dd065ee1e908ae3ddecab5faef71c45383b8af31380fb07a98e"
     }
   ],
   "intents": {
@@ -1651,23 +1656,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Index the existing Git worktree snapshot once for the local prune scan.",
+          "reason": "Pruning indexes the existing Git worktree snapshot once.",
           "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
-          "spec_material_hash": "e8b8d579171e29b2cb0ccb2da3ad009b5ac91e5318e55ee5dafab624e02492e3"
+          "spec_material_hash": "974f7585555af5b647db5e7ed95ec301c645b5de3dfd35caa4312f98e919a88a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The prune report continues to identify current, unpublished, and unregistered paths.",
+          "reason": "The existing workspace prune report retains the same eligibility rules.",
           "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
-          "spec_material_hash": "d458c5fc10c6a17a75bb3cc32a1f2db826083a34c2ffffc5e4a6e745b259887e"
+          "spec_material_hash": "87dd90e12d336721b2dc2a6d72e5836298723fafed77f991bd9367c8977248da"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The established ownership, active claim, Git ancestry, and cleanup checks apply to every prune candidate.",
+          "reason": "Ownership, current claims, Git ancestry and cleanup checks continue to govern prune.",
           "reviewed_code_fingerprint": "ca04fb16f4bb358f1d73347ae2b130b8f126637f459fe803c2787b9f49e15993",
-          "spec_material_hash": "21d492b035ad0de5749bdcc7599e9c7f31e8d3c171191be2c853d9be536ec338"
+          "spec_material_hash": "bef27f4ffc99af08710de6aaf3b965fa99605416d40f3e1208e1ddf9b6693186"
         }
       ],
       "state": "APPROVED",
@@ -1678,7 +1683,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796261664Z"
+      "updated_at": "1796269522Z"
     },
     "trajectory": {
       "active_boundaries": [
