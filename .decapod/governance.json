@@ -1085,6 +1085,11 @@
       "id": "issue-2070-disk-floor-material-06",
       "summary": "Document linked worktree free-space policy",
       "input_digest": "sha256:4a79ca73e3431eaea0254d1351adc7bd3d831cdbf55d40329601cfc83579084a"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-07",
+      "summary": "Document disk policy in workspace allocation",
+      "input_digest": "sha256:9cc14106145c32ab6a4c15db17516fc7402df970f8bd9c01db577a1562b0c14a"
     }
   ],
   "intents": {
