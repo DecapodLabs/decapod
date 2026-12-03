@@ -1390,6 +1390,11 @@
       "id": "v01723-signer-projection-4",
       "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
       "input_digest": "sha256:71380141b7a0ca28e5dcd86806eecd3c005f4e213a90bef9cf83efa4dfde558b"
+    },
+    {
+      "id": "v01723-signer-projection-6",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:101dea05680938df67266b16dac0bb235ba9863c65efa14e101dd8b321d68b2f"
     }
   ],
   "intents": {
