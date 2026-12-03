@@ -1725,6 +1725,12 @@ therefore skips those jobs before their ordinary secret retrieval. These skips
 are not release or publication evidence. Provider resolver capability checks can
 still run before the condition is evaluated.
 
+The independent controller admits the reviewed release host staging digest
+only for `.github/workflows/release.yml`. Verify that the accepted transition
+preserves the required check catalog and that the same digest is rejected at
+another workflow path. The release-host workflow stages its own assets after
+the controller that recognizes the exact digest ships.
+
 Native pushes retain the release-plz action's release-PR creation followed by
 release behavior. A manual dispatch may explicitly select `release_pr_only` to
 create or update the release PR without invoking package publication; the default
@@ -2960,7 +2966,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c`
+- Repository signal fingerprint: `759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

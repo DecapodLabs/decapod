@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3b699fd686a84840fad558f0ccb851812556233b",
+    "accepted_commit": "d0fc99b47c0ecadc2bc14b4262dc9f8fa8ba3f99",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,362 +1041,710 @@
     }
   },
   "change": {
-    "id": "change_01M8XBJBAFYWVG148N3PV9F7HA",
-    "base_commit": "3b699fd686a84840fad558f0ccb851812556233b",
+    "id": "change_01M8VHC7F058BVB1ZESBT808WA",
+    "base_commit": "d0fc99b47c0ecadc2bc14b4262dc9f8fa8ba3f99",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2148-live-child": {
-      "statement": "The broker liveness fixture keeps its child alive under a test-owned input pipe and reaps it when the test releases it.",
-      "falsifier": "The child expires without the test closing its input, or any live, reused or stopped identity assertion is removed.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/broker_tests.rs::real_os_probe_distinguishes_live_child_pid_reuse_and_dead_child"
-      ]
+    "release-host-transition": {
+      "statement": "The controller adds the exact reviewed release host staging digest for the release workflow and retains the required check catalog and path boundary.",
+      "falsifier": "The reviewed release workflow is rejected, its check catalog changes, or the same digest is admitted at another workflow path.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2148-live-child-material-01",
-      "summary": "Control the broker probe child lifetime with its input pipe",
-      "input_digest": "sha256:a071be2cec03186267a9ccd1c354651d7eef31a1ae56e3faed4963e6ae4d8055"
+      "id": "2114-host-controller-entry",
+      "summary": "Admit the reviewed release host workflow digest",
+      "input_digest": "sha256:e8acabad21df106c7771a865921d03cc685f61e31f005893af68930cc7ca78a7"
     },
     {
-      "id": "issue-2148-live-child-material-02",
-      "summary": "Document the controlled broker liveness fixture",
-      "input_digest": "sha256:c990f0149af943a83b38a19a5a52b566413bfb094597990ad8787195fceca507"
+      "id": "2114-host-controller-tests",
+      "summary": "Verify path-bound release host workflow admission",
+      "input_digest": "sha256:9da5de5094877e27fdc9fa5edff6f26b76a45812a3874b4984744f1fa3648820"
     },
     {
-      "id": "issue-2148-live-child-material-03",
-      "summary": "Refresh Dockerfile.decapod for broker liveness fixture",
-      "input_digest": "sha256:29a68d8fa340390cad1ba00286523058fbb3219fe1886ca0e7b38cbd5e626465"
+      "id": "2114-host-controller-spec",
+      "summary": "Document release host workflow admission proof",
+      "input_digest": "sha256:f4eafba4d73113af8107949f2c10d1b8d16c2306fa07fc9ae613f815ae557215"
     },
     {
-      "id": "issue-2148-live-child-material-04",
-      "summary": "Refresh ARCHITECTURE.md for broker liveness fixture",
-      "input_digest": "sha256:6f3fcc11d4f9377b3865e5f281ebec7383190d70db63569e583868281898bde4"
+      "id": "2114-host-controller-inventory",
+      "summary": "Review exact v0.171.6 source proof inputs",
+      "input_digest": "sha256:d3a264b844a880ae1348e823e749514d2724a306625dda7477ae14fcf03d78aa"
     },
     {
-      "id": "issue-2148-live-child-material-05",
-      "summary": "Refresh INTENT.md for broker liveness fixture",
-      "input_digest": "sha256:7aca8cddcfefdf6e6ccdc02a2560404e25d3b08a659e1f8975d4796efc688a71"
+      "id": "2114-host-controller-v01716-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.6",
+      "input_digest": "sha256:0afdbaab6216ff2f0506072928e528d416f38a4a8045f1fc866e726f1e3ca4aa"
     },
     {
-      "id": "issue-2148-live-child-material-06",
-      "summary": "Refresh INTERFACES.md for broker liveness fixture",
-      "input_digest": "sha256:6aca10b81b76d15fd9d74385be81c7b556d906928816c899a8ef488ec6ea60ac"
+      "id": "2114-host-controller-v01716-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.6",
+      "input_digest": "sha256:475bc9b5eef9638513a6083a394d1178624e919a13d6175aa916d807f40937ad"
     },
     {
-      "id": "issue-2148-live-child-material-07",
-      "summary": "Refresh OPERATIONS.md for broker liveness fixture",
-      "input_digest": "sha256:1550cfd617e77dd5553856fbe96f8fa08e60af4e09abaefea643b184c9734158"
+      "id": "2114-host-controller-v01716-projection-03",
+      "summary": "Refresh INTENT.md for v0.171.6",
+      "input_digest": "sha256:e03fcd4b0bc5e23234465e8263bc1d20ab03c031896a2fa248e820f991275d96"
     },
     {
-      "id": "issue-2148-live-child-material-08",
-      "summary": "Refresh README.md for broker liveness fixture",
-      "input_digest": "sha256:9b9cdab6e8924cc61ea2fd40340ea9c59d5de83545ba0be3dc979f90e08a1644"
+      "id": "2114-host-controller-v01716-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.171.6",
+      "input_digest": "sha256:2b000e456911db14ac962d4b519236fb56dc8da432a5b5f85d0ed8c3c8be1a2e"
     },
     {
-      "id": "issue-2148-live-child-material-09",
-      "summary": "Refresh SECURITY.md for broker liveness fixture",
-      "input_digest": "sha256:c4c6dea4bfcf4f751bc98edc6efed1cf05fc6c5b8e1cb12f190eab26c71501b6"
+      "id": "2114-host-controller-v01716-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.171.6",
+      "input_digest": "sha256:bf688cac222bdc0174c7ff8b657eaee0139a663d8ef487313bfdaa5690edbb32"
     },
     {
-      "id": "issue-2148-live-child-material-10",
-      "summary": "Refresh SEMANTICS.md for broker liveness fixture",
-      "input_digest": "sha256:2f6eec2ce3795932dcbdce9ee407b967f4fee47ac9d039ef15410fd8b30140f7"
+      "id": "2114-host-controller-v01716-projection-06",
+      "summary": "Refresh README.md for v0.171.6",
+      "input_digest": "sha256:5dd290dad83649561b5d95900c78262d4519d77d9f7b43c1251db6d427e16b0e"
     },
     {
-      "id": "issue-2148-live-child-material-11",
-      "summary": "Refresh .manifest.json for broker liveness fixture",
-      "input_digest": "sha256:ebc84a1f88a63acc2498f5137c98c3814da8c00af71226792d23b82e6e697d15"
+      "id": "2114-host-controller-v01716-projection-07",
+      "summary": "Refresh SECURITY.md for v0.171.6",
+      "input_digest": "sha256:7005e9b861c8767b2237c8a715893c9192b5b8087fdb9254f129cfced96666e7"
     },
     {
-      "id": "2148-accepted-2093-merge",
-      "summary": "Integrate the accepted no-default build fix and reconcile the reviewed specs",
-      "input_digest": "sha256:aafff83d316c493aacfccde2a5cc9699bcc6d93c5c934d738ed1dc811ef6f3c1"
+      "id": "2114-host-controller-v01716-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.171.6",
+      "input_digest": "sha256:760dec12f0a1d330bbe7173cae804fb6e90e51295018ca9e210ac757c1c01479"
     },
     {
-      "id": "2148-accepted-2093-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.2",
-      "input_digest": "sha256:98bb8a405c30d034375cc2c9936a165b514eba202e825c602ec85051f142a167"
+      "id": "2114-host-controller-v01716-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.171.6",
+      "input_digest": "sha256:5330385f0eab35671fc3e9e3d670b164c1fff315610cb5c4c07631115ad90bfa"
     },
     {
-      "id": "2148-accepted-2093-projection-02",
-      "summary": "Refresh INTENT.md for v0.172.2",
-      "input_digest": "sha256:825693614106dcd55e5f83e63e7490ab36d7e7f132e7beb0f5c2c2a27e90c9ee"
+      "id": "2114-host-controller-v01716-projection-10",
+      "summary": "Refresh .manifest.json for v0.171.6",
+      "input_digest": "sha256:f911a554d057d9367b222fbd16a2638688720c8da52cc4dc3cecc658b7a9cc3b"
     },
     {
-      "id": "2148-accepted-2093-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.172.2",
-      "input_digest": "sha256:f897941f707e2fba4590c784ceb615b42d06e6b8fc434901d5fdc9dc34e4b4a3"
+      "id": "2114-controller-accepted-2107-merge",
+      "summary": "Integrate accepted strict workbranch review and inherited release projections",
+      "input_digest": "sha256:1a356daa9478e8fc084e18362b71ef1283f7649fcbb1ed05408e0d17e174b9e9"
     },
     {
-      "id": "2148-accepted-2093-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.172.2",
-      "input_digest": "sha256:b94943331123084512ae3fd5fdaa98fc44d634097c8b093a5fa710f228a0725f"
+      "id": "2114-controller-accepted-2107-projection-01",
+      "summary": "Refresh ARCHITECTURE.md after strict workbranch review",
+      "input_digest": "sha256:2df8c9f9c6aacd05d65b6ca739db8c68d937dd4c3a91c2d28009a3adce3f5c64"
     },
     {
-      "id": "2148-accepted-2093-projection-05",
-      "summary": "Refresh README.md for v0.172.2",
-      "input_digest": "sha256:c721e03e1876633ffd241f7be556a588c0275d2a2a099216fc047f03ede951e4"
+      "id": "2114-controller-accepted-2107-projection-02",
+      "summary": "Refresh INTENT.md after strict workbranch review",
+      "input_digest": "sha256:73ae0cdcfe73ccb3b684f0ccc3e66ef8386e9a82fe702c00908a27fdc2886e68"
     },
     {
-      "id": "2148-accepted-2093-projection-06",
-      "summary": "Refresh SECURITY.md for v0.172.2",
-      "input_digest": "sha256:20fa8000f8504bec6bea2ad179068092bf1b64b0d5041c80963111a7dfef4bca"
+      "id": "2114-controller-accepted-2107-projection-03",
+      "summary": "Refresh INTERFACES.md after strict workbranch review",
+      "input_digest": "sha256:c32e43a4c8a8327412504f08e1eea912cb9c749fa3f9806aa0ffc2556f7364ee"
     },
     {
-      "id": "2148-accepted-2093-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.172.2",
-      "input_digest": "sha256:f82bd1c298c4f916c1b734d04d762468c2578023bd4ffc47acf2501ce567106b"
+      "id": "2114-controller-accepted-2107-projection-04",
+      "summary": "Refresh OPERATIONS.md after strict workbranch review",
+      "input_digest": "sha256:ec6edd1c8017bae6ef6f2cf7465323f8befc78bc82993158e141015b76591f5e"
     },
     {
-      "id": "2148-accepted-2093-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.172.2",
-      "input_digest": "sha256:a1bc172391a57b9cba365562a52e575d8abcb63d8565144e4d99591e55d733a9"
+      "id": "2114-controller-accepted-2107-projection-05",
+      "summary": "Refresh README.md after strict workbranch review",
+      "input_digest": "sha256:e335a206e3d62ae0303b22cf5bf6e94aa42bb2368cbb5a67e753d6c9b3572ec7"
     },
     {
-      "id": "2148-accepted-2093-projection-09",
-      "summary": "Refresh .manifest.json for v0.172.2",
-      "input_digest": "sha256:6258620372002927ae9875a820e2a6ac65f9a65a95a48ba5db34fae790383dc6"
+      "id": "2114-controller-accepted-2107-projection-06",
+      "summary": "Refresh SECURITY.md after strict workbranch review",
+      "input_digest": "sha256:a6ffaeae1065cb807770893445114ede676d883b1e0ac247e26a6421dd9b1f73"
     },
     {
-      "id": "2148-accepted-2149-merge",
-      "summary": "Integrate the signed metadata-only v0.172.3 release",
-      "input_digest": "sha256:2e9fa23c2852fe1765f811556f08cc3e7ef432c05cf2043154438f90a528b114"
+      "id": "2114-controller-accepted-2107-projection-07",
+      "summary": "Refresh SEMANTICS.md after strict workbranch review",
+      "input_digest": "sha256:6be7a530491176a2484e40e35c663ca89ae0c7b05d034fc803d33315f07ddab4"
     },
     {
-      "id": "2148-accepted-2149-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.172.3",
-      "input_digest": "sha256:ade83e1558732281e8c25d955d90409b0ba75b8c0a0b864ce12638c2cc2d0142"
+      "id": "2114-controller-accepted-2107-projection-08",
+      "summary": "Refresh VALIDATION.md after strict workbranch review",
+      "input_digest": "sha256:b003df2377aaaeeb3d1dc1155ed7da82d4bb5d14fb3a7d75f6986a85125f33ec"
     },
     {
-      "id": "2148-accepted-2149-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.3",
-      "input_digest": "sha256:ff573d03d8c65356a6a8e21545e2ddc8d80f932f1a07eb69cfffd5a944deb575"
+      "id": "2114-controller-accepted-2107-projection-09",
+      "summary": "Refresh .manifest.json after strict workbranch review",
+      "input_digest": "sha256:64dfa4696d433797f5b60a0f090f76efc07f8212c37127534d280bfb561df125"
     },
     {
-      "id": "2148-accepted-2149-projection-03",
-      "summary": "Refresh INTENT.md for v0.172.3",
-      "input_digest": "sha256:c1172dbb081ba48707268c0adb90161bb89c8d86f9f42907f1c8dd0b4b735478"
+      "id": "2114-controller-accepted-2107-review",
+      "summary": "Re-review exact specs after accepting strict workbranch code",
+      "input_digest": "sha256:714757c24874b2ca7dc61c8fed620688577e6646bee9a115b76c608f66389ce6"
     },
     {
-      "id": "2148-accepted-2149-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.172.3",
-      "input_digest": "sha256:a9dbe348521407347dca566432fb01da17e805e2dd9134290ef901868f92c86b"
+      "id": "2114-controller-accepted-2120-merge",
+      "summary": "Integrate the accepted v0.171.7 release metadata",
+      "input_digest": "sha256:3082b6e41cf0d999587f16880a1b7b49f5e182e9df77e2410975ed297a2ab74a"
     },
     {
-      "id": "2148-accepted-2149-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.172.3",
-      "input_digest": "sha256:0fc7e41e255d057dbf6d2e320a7b3466556709691ec4869ffaed79ed799e83ac"
+      "id": "2114-controller-accepted-2120-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:20ea3b965d5085772c168c022c282f6e8613cd04e96c582d02ddf282d660e48e"
     },
     {
-      "id": "2148-accepted-2149-projection-06",
-      "summary": "Refresh README.md for v0.172.3",
-      "input_digest": "sha256:2218f9a5b0263167453d4a5c07bcd66c62d05f75ec12c77a147a76cbd18f17dc"
+      "id": "2114-controller-accepted-2120-projection-02",
+      "summary": "Refresh INTENT.md for v0.171.7",
+      "input_digest": "sha256:3b846f68de3ffd1b58849f47e19d937048189ce70032488b118bb84821078f0e"
     },
     {
-      "id": "2148-accepted-2149-projection-07",
-      "summary": "Refresh SECURITY.md for v0.172.3",
-      "input_digest": "sha256:82080844fc42d46bd6058fbf2bafd8dbc8551d9e16b3020ac9a9cdd644b73278"
+      "id": "2114-controller-accepted-2120-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.171.7",
+      "input_digest": "sha256:22e92d508631e3057936944fed2666be11988c2ca1b45bab683bd4f18a76e87c"
     },
     {
-      "id": "2148-accepted-2149-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.172.3",
-      "input_digest": "sha256:61741879c835faacfff52a765fd473968a4c618d2200e3f46c6c52c343ac0e68"
+      "id": "2114-controller-accepted-2120-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.171.7",
+      "input_digest": "sha256:7c83433a679de95f7248c3a02d8052b6f6e02c34fa25be26b6cd7cf5af5d93c8"
     },
     {
-      "id": "2148-accepted-2149-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.172.3",
-      "input_digest": "sha256:4cc2839f4cbb4fa27518d7d7093cd7da13464da59362838c7d2a26117b5e9236"
+      "id": "2114-controller-accepted-2120-projection-05",
+      "summary": "Refresh README.md for v0.171.7",
+      "input_digest": "sha256:ac52e5ab20a7a7083e97f492b59767988b0c003e701b2eb09198669f1c3f1b2e"
     },
     {
-      "id": "2148-accepted-2149-projection-10",
-      "summary": "Refresh .manifest.json for v0.172.3",
-      "input_digest": "sha256:02761f323bc0ed96d21a7b94d6e5cbac689b94a7786b6fd7956bbbd900222425"
+      "id": "2114-controller-accepted-2120-projection-06",
+      "summary": "Refresh SECURITY.md for v0.171.7",
+      "input_digest": "sha256:6f4b0dae5ad5a7710be23da6d4e1de7d1e022d9e9b648eb124da2e091bf2ea20"
     },
     {
-      "id": "2148-accepted-2102-merge",
-      "summary": "Integrate current signed master and reconcile the fixture and projection specs",
-      "input_digest": "sha256:b6192d599b5c7f26cd808c4d39ae2efa5d93f0b0a26898b41b74f6cc9a00ceb8"
+      "id": "2114-controller-accepted-2120-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.171.7",
+      "input_digest": "sha256:1491fc9e7777ac3b909787c8678d75365bf5f0768e301403a261be4ed7f59ae3"
     },
     {
-      "id": "2148-accepted-2102-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.3",
-      "input_digest": "sha256:ebc84df5d4b9650bb762b3dfb2d0f2c05bd276d691fcf0a5c250a3dc96d0d334"
+      "id": "2114-controller-accepted-2120-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.171.7",
+      "input_digest": "sha256:e7a623cbdbb6748a4b4ceca871c79ab911ff47edebc0ac014d38fa3dfa878c15"
     },
     {
-      "id": "2148-accepted-2102-projection-02",
-      "summary": "Refresh INTENT.md for v0.172.3",
-      "input_digest": "sha256:b265dcfab2f1f25c83eb0ad1eb9e53d19946ac57dfeb1e770a1ad67b7af9edc5"
+      "id": "2114-controller-accepted-2120-projection-09",
+      "summary": "Refresh .manifest.json for v0.171.7",
+      "input_digest": "sha256:3168ec327e42ce01e0695661b727b8a1135a73dda162fe14ba78f66aea9fed56"
     },
     {
-      "id": "2148-accepted-2102-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.172.3",
-      "input_digest": "sha256:659d6958789ab1e6c81d8126beb32c45f84986ba797079f123c7e3c60eb719ef"
+      "id": "2114-controller-v01717-dockerfile",
+      "summary": "Regenerate the managed Dockerfile image and version with the v0.171.7 controller",
+      "input_digest": "sha256:bc78631f0b7ef72d82a65e4125e814713d05f919e25435e8c623f2a8cbabb0f5"
     },
     {
-      "id": "2148-accepted-2102-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.172.3",
-      "input_digest": "sha256:201102281594301e596a8cb4f128a2512b20d7e6c678b144131d65438ec9b91d"
+      "id": "2123-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the release host workflow admission spec projections",
+      "input_digest": "sha256:ecf59b16fe98acfe2e3f1a9f6cb9460a7b4460e680d0411e502865067472ad43"
     },
     {
-      "id": "2148-accepted-2102-projection-05",
-      "summary": "Refresh README.md for v0.172.3",
-      "input_digest": "sha256:abe7f9598ec236013c7df9324c454f7386856a5722207b73eecaa9b7726095f8"
+      "id": "2123-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:bc259367cf15683a75340989ef2b9273b86969f1813feb3ba420890fca376940"
     },
     {
-      "id": "2148-accepted-2102-projection-06",
-      "summary": "Refresh SECURITY.md for v0.172.3",
-      "input_digest": "sha256:11b89e5eec486e9f18e612cb47e79a833f32c47ad4e162f9fb429672c6b4780c"
+      "id": "2123-accepted-2105-projection-02",
+      "summary": "Refresh INTENT.md for v0.171.7",
+      "input_digest": "sha256:1effb145ed9920fb1745842893e6b30e43fa34d6d8804d575d8d1157745b91bf"
     },
     {
-      "id": "2148-accepted-2102-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.172.3",
-      "input_digest": "sha256:b84c68cd6b1dfb08e6f6cccfa41a25cc1d0288d3793b2ae64abfd87595f18619"
+      "id": "2123-accepted-2105-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.171.7",
+      "input_digest": "sha256:c4c8f26fcb03b74e8becfe00ef147df16691732384657ae71b3057a4ed271043"
     },
     {
-      "id": "2148-accepted-2102-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.172.3",
-      "input_digest": "sha256:141c378dfb8f28a078d5266c41cc763413a1723c795fdfde720133a84d93e406"
+      "id": "2123-accepted-2105-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.171.7",
+      "input_digest": "sha256:1725d9c3411d56a3c0ffd380d57e3cc2d5418e6f4392f9991cd864438cc1d294"
     },
     {
-      "id": "2148-accepted-2102-projection-09",
-      "summary": "Refresh .manifest.json for v0.172.3",
-      "input_digest": "sha256:0a0d3efbd0e0c5c29d89b690e3452d98bd5f2fcfcf7f814c9ddf7786bc0ef3f3"
+      "id": "2123-accepted-2105-projection-05",
+      "summary": "Refresh README.md for v0.171.7",
+      "input_digest": "sha256:0416273abb31f6de21f5971b2a92a2506b05b5db8b86ed1a99735c8f12a38137"
     },
     {
-      "id": "2148-accepted-2150-merge",
-      "summary": "Integrate the signed metadata-only v0.172.4 release",
-      "input_digest": "sha256:575c1ce2854682bfc7699efe2f995d2588ccdf48820077bfe5f64134a165ac14"
+      "id": "2123-accepted-2105-projection-06",
+      "summary": "Refresh SECURITY.md for v0.171.7",
+      "input_digest": "sha256:6cb3a17696fdea17c7f7fd95e23d2c308be3ec3c71b3ab17c33d7e00d0206878"
     },
     {
-      "id": "2148-accepted-2150-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.172.4",
-      "input_digest": "sha256:ae1994f690440c0cf6e6e1309155d846795f4482233e20624cd3c4fd227771d3"
+      "id": "2123-accepted-2105-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.171.7",
+      "input_digest": "sha256:d6b519a4cbadde2eb9e6ad297c06ede276f53422e28e0dec11f3b2ad4ef0b3e7"
     },
     {
-      "id": "2148-accepted-2150-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.4",
-      "input_digest": "sha256:67840e43846bb8a89c544821c2f11715eb0a01e61e48a4da4a7683cc04761e0a"
+      "id": "2123-accepted-2105-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.171.7",
+      "input_digest": "sha256:854d62dcd672cf4f19e2b36577df7308228e5d9c1a734f2fd7cc8bd09bfb4e92"
     },
     {
-      "id": "2148-accepted-2150-projection-03",
-      "summary": "Refresh INTENT.md for v0.172.4",
-      "input_digest": "sha256:d9d825486d9a1eb81826e7a7146ba9104e42f66353627d5b8bff6af10b7e50e2"
+      "id": "2123-accepted-2105-projection-09",
+      "summary": "Refresh .manifest.json for v0.171.7",
+      "input_digest": "sha256:16bf3c77a15c1b590f604e9e2aad725171098087187753c4879597ca3fad3ab3"
     },
     {
-      "id": "2148-accepted-2150-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.172.4",
-      "input_digest": "sha256:f3732d6f9e631e8f458f8ea8a3d26ffdb7df4afe5a559ff91de594125ca9c5aa"
+      "id": "2123-accepted-2138-merge",
+      "summary": "Integrate current v0.172.0 and reconcile the release host workflow admission spec projections",
+      "input_digest": "sha256:81a65dd37ce1d3de89f1a8ddb9c1cbe2fdd136ca1b06e4748c1a4b653c25140d"
     },
     {
-      "id": "2148-accepted-2150-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.172.4",
-      "input_digest": "sha256:90497e56c8d6c5e0306dbe33934c7f4ce6f073487d0fd17faaffafc80eea19ea"
+      "id": "2123-accepted-2138-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.0",
+      "input_digest": "sha256:a1592a5625a53d38296e9b04e05e6ab041649f6cab23207fe0039af93167ce2c"
     },
     {
-      "id": "2148-accepted-2150-projection-06",
-      "summary": "Refresh README.md for v0.172.4",
-      "input_digest": "sha256:47432ffbea9c72a19520815e82d0d4e96ba0dd839b539f88b50d38fccf995928"
+      "id": "2123-accepted-2138-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.0",
+      "input_digest": "sha256:9efc664932a5172993c9909db855895ac25ac0bfe18c471ebbe21319de8fe83c"
     },
     {
-      "id": "2148-accepted-2150-projection-07",
-      "summary": "Refresh SECURITY.md for v0.172.4",
-      "input_digest": "sha256:5c4f0974df15351fafc6e1c6595626ca6c0f5bfbcc2791ed4dbb7943c6110b9f"
+      "id": "2123-accepted-2138-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.0",
+      "input_digest": "sha256:b8e121f3e72d715c497b8c905f2323d50e1d1ae931942c1921fd43c946d74d25"
     },
     {
-      "id": "2148-accepted-2150-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.172.4",
-      "input_digest": "sha256:c1f7c002d2e26d5b30042fb941c6d9f765bd3e8ad5e55e13e3d1e85971a4e274"
+      "id": "2123-accepted-2138-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.0",
+      "input_digest": "sha256:2f5c1c5cacb0dd96e49604d4295843e51be262abe183633b97690135beb98d2b"
     },
     {
-      "id": "2148-accepted-2150-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.172.4",
-      "input_digest": "sha256:3fb10f60de7fb74d2e2135da70afdcbee02adefc73199e08bcc95001e68bbf84"
+      "id": "2123-accepted-2138-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.172.0",
+      "input_digest": "sha256:e09cf9d4faa8a7af2820b48012adeeb898655a241c33b6dc771621e71b6bf0fb"
     },
     {
-      "id": "2148-accepted-2150-projection-10",
-      "summary": "Refresh .manifest.json for v0.172.4",
-      "input_digest": "sha256:26b45dfb02b57f0cb802022153ac6af877fe7e890ed9f1d4140b2545d3a5d1cb"
+      "id": "2123-accepted-2138-projection-06",
+      "summary": "Refresh README.md for v0.172.0",
+      "input_digest": "sha256:cf9ac546d30f5283e89da7dea43f6032edbbd6a4a35456b7bef83be61e114a25"
     },
     {
-      "id": "2148-accepted-2154-merge",
+      "id": "2123-accepted-2138-projection-07",
+      "summary": "Refresh SECURITY.md for v0.172.0",
+      "input_digest": "sha256:cda17708001380bbbaa58fe0001bfff44258a0bdc02bc45481f9d55e069aeddb"
+    },
+    {
+      "id": "2123-accepted-2138-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.172.0",
+      "input_digest": "sha256:ccf7712a8f43de1dade8be45cb081adb16d3d6afb1d90870af3682848ec15783"
+    },
+    {
+      "id": "2123-accepted-2138-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.172.0",
+      "input_digest": "sha256:c13ce320689e64616ec4ed8c8948acf36c0fa7b13487bb1824c00a824cb2c77c"
+    },
+    {
+      "id": "2123-accepted-2138-projection-10",
+      "summary": "Refresh .manifest.json for v0.172.0",
+      "input_digest": "sha256:cc36d09caf2fb933fe710a5a9d0984ef701d1875d5a880dbd60aeb7c5fcb31a7"
+    },
+    {
+      "id": "2123-accepted-2124-merge",
+      "summary": "Integrate the accepted GitHub quota fixture and reconcile the reviewed spec projections",
+      "input_digest": "sha256:fe6a960962c5510eb665c4db115634fe62805213ba6cf149da8132d1cd50652d"
+    },
+    {
+      "id": "2123-accepted-2124-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.0",
+      "input_digest": "sha256:447cd7a7822764f51a77f054102445394e0afbd652c2d77f114e80e4abb70383"
+    },
+    {
+      "id": "2123-accepted-2124-projection-02",
+      "summary": "Refresh INTENT.md for v0.172.0",
+      "input_digest": "sha256:cc8fbeb92e5e9d23940180561b9ac71afe47c9ae5cf4744a77a7e75c986d124a"
+    },
+    {
+      "id": "2123-accepted-2124-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.172.0",
+      "input_digest": "sha256:afd83d87304493ebb0249e917850c7e552c98025fd49451ec1139bf5e1412574"
+    },
+    {
+      "id": "2123-accepted-2124-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.172.0",
+      "input_digest": "sha256:40a8c0b5f5432735e916a93304f7b7d210b442cc9e45cbbf0baa7304b0168ed0"
+    },
+    {
+      "id": "2123-accepted-2124-projection-05",
+      "summary": "Refresh README.md for v0.172.0",
+      "input_digest": "sha256:add3ac282e4bb88c562b4097cd97606eea309dd77249c6255a115161c109bb10"
+    },
+    {
+      "id": "2123-accepted-2124-projection-06",
+      "summary": "Refresh SECURITY.md for v0.172.0",
+      "input_digest": "sha256:0351d3d0b36eb98c65d6551317a5698c6991c9f0fe2992517181327efd5ddcd2"
+    },
+    {
+      "id": "2123-accepted-2124-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.172.0",
+      "input_digest": "sha256:9b14b0035f8379207e775610943234096b63e32aedeae35549625d996b71f82c"
+    },
+    {
+      "id": "2123-accepted-2124-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.172.0",
+      "input_digest": "sha256:7a7471b180845659cd2258b3eb9273ecf5a7ef85e94f5228e717420d8ef580df"
+    },
+    {
+      "id": "2123-accepted-2124-projection-09",
+      "summary": "Refresh .manifest.json for v0.172.0",
+      "input_digest": "sha256:8d86aab681d03371db2b02d4faeac9d0f0f834bea900cf0cacd6b6280667b1e3"
+    },
+    {
+      "id": "2123-accepted-2141-merge",
+      "summary": "Integrate signed v0.172.1 release metadata",
+      "input_digest": "sha256:1c6b8f7f40103b7b00d1e6a94991a10c7b009d16d683c6db56ede3ded510431a"
+    },
+    {
+      "id": "2123-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:9f01d6994acc7ece4e7ae344657c0ef2934ef8b6935c64a56dbacc44742741bf"
+    },
+    {
+      "id": "2123-accepted-2141-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:696789784b92d2c9f2577fe95ec41f41f0d9ffd56d845f5b81870c268cd271f6"
+    },
+    {
+      "id": "2123-accepted-2141-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.1",
+      "input_digest": "sha256:30326be127e29e36dda1469c4a948f4fc30fc7482d1a9d43695dcaf105d950be"
+    },
+    {
+      "id": "2123-accepted-2141-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.1",
+      "input_digest": "sha256:d537dc8e57266aaaa56a0e3afad4989e1eb2feaca03abf857e16734a6a5cc704"
+    },
+    {
+      "id": "2123-accepted-2141-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.172.1",
+      "input_digest": "sha256:320373fd09b23e57b280b7f0573d2927ae481319edad126afce3e56c62eba694"
+    },
+    {
+      "id": "2123-accepted-2141-projection-06",
+      "summary": "Refresh README.md for v0.172.1",
+      "input_digest": "sha256:713ad14ab986eef30dd0e66f3cd96ac54a78db6f09a4ef60c5cacfce973e973b"
+    },
+    {
+      "id": "2123-accepted-2141-projection-07",
+      "summary": "Refresh SECURITY.md for v0.172.1",
+      "input_digest": "sha256:27b7821a218fe430edc28dc3aa71b213a53cfcde862355c03ca67d5a4598ac58"
+    },
+    {
+      "id": "2123-accepted-2141-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.172.1",
+      "input_digest": "sha256:2f6282116f6e514c1b44d795c3d0b0b83bc142d3be1b80ded07859d157a2514e"
+    },
+    {
+      "id": "2123-accepted-2141-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.172.1",
+      "input_digest": "sha256:5138664c6fc7d382f71027e4b6420949ab12502ee694d514a9e443e376ebb0ae"
+    },
+    {
+      "id": "2123-accepted-2141-projection-10",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:169ebc79eeeca20104c3f7e2a8400e32ef92c11ec669d56aedb6acd8f33defd3"
+    },
+    {
+      "id": "2123-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:06f4d1f7286bdb39699c0a2464b7d9e64ad04cfe60e180fed379f1810b402eef"
+    },
+    {
+      "id": "2123-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:231ce8008ee53ef09c4db11cfd20be6292bf56d6e84e5e5fba46d98dcd472501"
+    },
+    {
+      "id": "2123-accepted-2149-merge",
       "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
-      "input_digest": "sha256:72d10a395a622b42f0daca46922912d629068e15c63e483ac4055a0c4c5354b3"
+      "input_digest": "sha256:7f4e8f4644503bc768a2dbd5ad830b9a49aafcadca3e5d31e86d96b5f124da16"
     },
     {
-      "id": "2148-accepted-2154-projection-01",
+      "id": "2123-accepted-2149-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.3",
+      "input_digest": "sha256:a9e47c1a881069abf52eb3da3a1b0b19240ce6c33af2348652fdb27985b820b3"
+    },
+    {
+      "id": "2123-accepted-2149-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.3",
+      "input_digest": "sha256:9d20d783a150c414d90d35274f7f5bcfd914b4155aa230784da68fd4cb5adb98"
+    },
+    {
+      "id": "2123-accepted-2149-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.3",
+      "input_digest": "sha256:bc589a97dee940a24c6ed6d1f853653a5cce6680b24bce9df6ca24bd5d812c75"
+    },
+    {
+      "id": "2123-accepted-2149-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.3",
+      "input_digest": "sha256:78c8770d19c3c8fd42e52f51965090488b1a4ac7bc6ba4860a40f4c2eccf36c5"
+    },
+    {
+      "id": "2123-accepted-2149-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.172.3",
+      "input_digest": "sha256:2bf1c934843a5d5625885fe7fc0fd4ab15fd0deb8327f2312fee0c8f27281e4d"
+    },
+    {
+      "id": "2123-accepted-2149-projection-06",
+      "summary": "Refresh README.md for v0.172.3",
+      "input_digest": "sha256:39a631797ddd1ce49238d722fb1d195d6362a3d1b165c2626b28fb5d229468f4"
+    },
+    {
+      "id": "2123-accepted-2149-projection-07",
+      "summary": "Refresh SECURITY.md for v0.172.3",
+      "input_digest": "sha256:07fb0b77e8ff16cad5d2dab049e6412ea745ad0978c15de592baebc75ca467f0"
+    },
+    {
+      "id": "2123-accepted-2149-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.172.3",
+      "input_digest": "sha256:b2222d47b7aac0b43659841d6ad7688701f230a46ce3329307d66a6cc91e817c"
+    },
+    {
+      "id": "2123-accepted-2149-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.172.3",
+      "input_digest": "sha256:b73eb48670e7d35f94f79181674e426b678178227129159f9b7c65160ab7ce8b"
+    },
+    {
+      "id": "2123-accepted-2149-projection-10",
+      "summary": "Refresh .manifest.json for v0.172.3",
+      "input_digest": "sha256:ed695d1cc6d5d63d9907a01c410603db9ee00c6e706982da936733765a711903"
+    },
+    {
+      "id": "2123-accepted-2150-merge",
+      "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
+      "input_digest": "sha256:191581b70bf68f36c78ae155cdedb03e3eb4c50856756e5eda3499071ffaa037"
+    },
+    {
+      "id": "2123-accepted-2150-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.4",
+      "input_digest": "sha256:7dbd12a9a419cd2f63fe9aeb0c59ad76863052ccfc25ee87a0b9052f4c66cb48"
+    },
+    {
+      "id": "2123-accepted-2150-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.4",
+      "input_digest": "sha256:9b3141d37f9d00b536bff239d7cd278b608970c0c566cbd2d97ccf640865e2f0"
+    },
+    {
+      "id": "2123-accepted-2150-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.4",
+      "input_digest": "sha256:64eeecc93b832628deca9e639eacdab135fe24623a808e2e68dbbc404eaf2111"
+    },
+    {
+      "id": "2123-accepted-2150-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.4",
+      "input_digest": "sha256:6a9e08ed83111c14713b923b96f238cd88b2dd78c58d34ca32d43fe736169c6c"
+    },
+    {
+      "id": "2123-accepted-2150-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.172.4",
+      "input_digest": "sha256:6842b30e32c093e6a958d113c09cc83158082d130b4ded61bf8a6f4d4e2bd55b"
+    },
+    {
+      "id": "2123-accepted-2150-projection-06",
+      "summary": "Refresh README.md for v0.172.4",
+      "input_digest": "sha256:ba82ebf8a77cf2fbeb4482969f872b74f79c0221117d16ce43e317e50ce316b3"
+    },
+    {
+      "id": "2123-accepted-2150-projection-07",
+      "summary": "Refresh SECURITY.md for v0.172.4",
+      "input_digest": "sha256:1e87b8ea84e1b1bb00b8755c85808a09330957e49e6f5061102c780d733f6cde"
+    },
+    {
+      "id": "2123-accepted-2150-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.172.4",
+      "input_digest": "sha256:2448722b01c018e829f416082cc425d4cfbd504093d2beb37adbb2f3fa3ce550"
+    },
+    {
+      "id": "2123-accepted-2150-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.172.4",
+      "input_digest": "sha256:40a52012f8651378ed2a3ce1b37d820b9232ea62d76308811dea62d8d4f5aa4f"
+    },
+    {
+      "id": "2123-accepted-2150-projection-10",
+      "summary": "Refresh .manifest.json for v0.172.4",
+      "input_digest": "sha256:23a0d70a0f4cd29ea764bbf1930f8207dad30f52de7ef9a864d3032c18fa8960"
+    },
+    {
+      "id": "2123-accepted-2154-merge",
+      "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
+      "input_digest": "sha256:0a495431af2cd0c4db182776dc5c3567f2d074cf24ec74b0522be7f26031a048"
+    },
+    {
+      "id": "2123-accepted-2154-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.173.0",
-      "input_digest": "sha256:bd5fa7938b1ef4b2062158b7b8b59e76defe7c4058e02d77f4a3b41006a297ca"
+      "input_digest": "sha256:2d3d390747925fa5187fd2be5109bf49fcc0ba8a8db7a69d226792009a6b6961"
     },
     {
-      "id": "2148-accepted-2154-projection-02",
+      "id": "2123-accepted-2154-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:5dd207fab5120ad22876e5917fa36f53eeb2b98102de945876b72b956901d5bb"
+      "input_digest": "sha256:d14b22522705757da1fe26736798fbcd397b15928851661e7b91b96b8f8393a1"
     },
     {
-      "id": "2148-accepted-2154-projection-03",
+      "id": "2123-accepted-2154-projection-03",
       "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:e02fdff6e5324c9ebc13259510288173237dfa10695db7d7d5dd1d753f2fa3b5"
+      "input_digest": "sha256:78a70fe1bdcc38ce44a70de942c77398e5b05fb989d60dfa8a9cdc3e9dfef526"
     },
     {
-      "id": "2148-accepted-2154-projection-04",
+      "id": "2123-accepted-2154-projection-04",
       "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:17fbda199337caafedd879b5e8cabdf0e85ed503c9340bf4ef9ebcf60650ab91"
+      "input_digest": "sha256:8de5932e23ce73e4db4dc4bcefb0842c466e0fe008f3f29417dd9207495d3fb5"
     },
     {
-      "id": "2148-accepted-2154-projection-05",
+      "id": "2123-accepted-2154-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:47cdd6fe156a51caadc38e7eedd53aed306bc1b9fc7622e0a27ee47372319f2b"
+      "input_digest": "sha256:1c1d808f850a414f831959ddf4acbee08a4dd03fadcbdf0caa9cab83457bd32c"
     },
     {
-      "id": "2148-accepted-2154-projection-06",
+      "id": "2123-accepted-2154-projection-06",
       "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:6aa0357f50cb528cf9859997a69ef626c5c595874e259273f703676a84b0cdf9"
+      "input_digest": "sha256:8bc242bd7c6897ec7d18be37d5a13ea189128872c40fb3f08c3271b40bd3ed06"
     },
     {
-      "id": "2148-accepted-2154-projection-07",
+      "id": "2123-accepted-2154-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:b0a4dc022fa8894c89d3703af670900598e64e4888977c000b394bf9074ddaf7"
+      "input_digest": "sha256:480cc8fcb6caa6a02f12014fdff73d4d959eb2634bf1b8cd6ef408ea32d624df"
     },
     {
-      "id": "2148-accepted-2154-projection-08",
+      "id": "2123-accepted-2154-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:fdde61e9ce52e4a10b39deb2601120d79c17748326fbf01d8331074b3aa13cbd"
+      "input_digest": "sha256:91fedf2bcba3511d371b0dfb27b1318f101fcd8ff30ecffd1fab9803b9cd439a"
     },
     {
-      "id": "2148-accepted-2154-projection-09",
+      "id": "2123-accepted-2154-projection-09",
       "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:c47cfdaf080533f914b01829af2574bbb503c052ba476a2787cda1e55d04c5c8"
+      "input_digest": "sha256:f5f837f45b2b7e4ee40307b71f19fc0e88d0b1d8f562555c0e7e336b581d7de7"
     },
     {
-      "id": "2148-accepted-2154-projection-10",
+      "id": "2123-accepted-2154-projection-10",
       "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:dc1a1433fbda99859f54aad6b49597ed1d65c9fd1061f626aebd50a66e381027"
+      "input_digest": "sha256:ebc4d6b879eb89e0b15f89adef22de84ee2e86a3057648196c4656eb562d7b33"
+    },
+    {
+      "id": "2123-accepted-2153-merge",
+      "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
+      "input_digest": "sha256:5f01119d6ec5c02978cc6fe3e7737bf51e623d3c3f42a4d839ab5390dba999f8"
+    },
+    {
+      "id": "2123-accepted-2153-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
+      "input_digest": "sha256:e3de4d182d352d669808b0dcfb5172c28771929a963b7c9aaa78e4edacecb1d9"
+    },
+    {
+      "id": "2123-accepted-2153-projection-02",
+      "summary": "Refresh INTENT.md for v0.173.0",
+      "input_digest": "sha256:bd6a42f6867e31c473caf70917c90929e4c1c53e57ca974df789e583dcfcd200"
+    },
+    {
+      "id": "2123-accepted-2153-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.173.0",
+      "input_digest": "sha256:b9ab5b13ecfb4ed2a8438802582607a8226914a8a57af7287a020efb36135e12"
+    },
+    {
+      "id": "2123-accepted-2153-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.173.0",
+      "input_digest": "sha256:f5df1f8705619c9741f59c34c6484e3ec0eba09d7b1e86e60e397756bbfb2123"
+    },
+    {
+      "id": "2123-accepted-2153-projection-05",
+      "summary": "Refresh README.md for v0.173.0",
+      "input_digest": "sha256:fd5d8b9247db9e9d4bf2a3de42be307204ea30219d6a7ef9eb4747a9bdfa6a24"
+    },
+    {
+      "id": "2123-accepted-2153-projection-06",
+      "summary": "Refresh SECURITY.md for v0.173.0",
+      "input_digest": "sha256:eed224fc4bea7b82caa12e3543626d393fbe4a2f761bb8969df01f97c8b73c62"
+    },
+    {
+      "id": "2123-accepted-2153-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.173.0",
+      "input_digest": "sha256:d9de26b407b0960e9149ca2e9837a8eac31dce53a4d6a546e1959e6a4dcca4c9"
+    },
+    {
+      "id": "2123-accepted-2153-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.173.0",
+      "input_digest": "sha256:1f2c0224922dc115130a882bbab5d4202e9fb15e5953db9b0e18e5a3131aff64"
+    },
+    {
+      "id": "2123-accepted-2153-projection-09",
+      "summary": "Refresh .manifest.json for v0.173.0",
+      "input_digest": "sha256:0c5a952244012ccdee2b527c82ba326e279b837d45a9774983d339475af16d47"
+    },
+    {
+      "id": "2123-accepted-2156-merge",
+      "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
+      "input_digest": "sha256:940962b4c8e510862a24785625583441a762a3ced311854e9411d1e89e151858"
+    },
+    {
+      "id": "2123-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:135cf59bee93dcb6013b90d4ff9cbbae2a48f1c09c9942ce54fe6024cddc5be2"
+    },
+    {
+      "id": "2123-accepted-2156-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.1",
+      "input_digest": "sha256:b6e2fa1d170bb62fdcc4203051d828aa809ac419b06afbd38b7908a198b3118d"
+    },
+    {
+      "id": "2123-accepted-2156-projection-03",
+      "summary": "Refresh INTENT.md for v0.173.1",
+      "input_digest": "sha256:25c39235fd559f78b5a97752b99e42daf707ef0751148fcf84bb511eebd7ed36"
+    },
+    {
+      "id": "2123-accepted-2156-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.173.1",
+      "input_digest": "sha256:80ba07c2d0a588215d9146244c4768a90e9de0ec0ab959823c0b5d56e708fcbb"
+    },
+    {
+      "id": "2123-accepted-2156-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.173.1",
+      "input_digest": "sha256:135a9d6be6e31e449bacf8f84b566bcdc93068ac0de7c94a9aeddd344bdc6eef"
+    },
+    {
+      "id": "2123-accepted-2156-projection-06",
+      "summary": "Refresh README.md for v0.173.1",
+      "input_digest": "sha256:0fe9077660b93e837ed414592d56f2ec7b532a3c374cf49f62808622f6aa21fa"
+    },
+    {
+      "id": "2123-accepted-2156-projection-07",
+      "summary": "Refresh SECURITY.md for v0.173.1",
+      "input_digest": "sha256:de64db0d6d8eece72469899cc731e961332d2455f1d2cfe58e89087ec2056c52"
+    },
+    {
+      "id": "2123-accepted-2156-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.173.1",
+      "input_digest": "sha256:bf6016d2ad6ff1176f686c40c4e4250946e1ca75bd7ec32eae5b6147347f8e02"
+    },
+    {
+      "id": "2123-accepted-2156-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.173.1",
+      "input_digest": "sha256:56740786ca1a4d7dd8740509d66a888763e69cabfb470ac0b860dec4d469046d"
+    },
+    {
+      "id": "2123-accepted-2156-projection-10",
+      "summary": "Refresh .manifest.json for v0.173.1",
+      "input_digest": "sha256:b40400fff39dc1b836dbbe655a82998fe6a8218710e954241b7796949db7b0f3"
     }
   ],
   "intents": {
-    "intent:change_01M8XBJBAFYWVG148N3PV9F7HA": {
+    "intent:change_01M8VHC7F058BVB1ZESBT808WA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[tests/unit/core/broker_tests.rs",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        ".decapod/managed/specs/VALIDATION.md"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
+      "id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep the broker liveness test child alive through the test\n\nGitHub #2148. Replace the fixture child timer with a test-controlled input pipe and reap it during failures.",
-      "refined_intent": "Keep the broker liveness test child alive through the test\n\nGitHub #2148. Replace the fixture child timer with a test-controlled input pipe and reap it during failures.",
+      "raw_intent": "Admit the exact reviewed release host staging workflow in the independent controller\n\nPrepare the independently releasable controller prerequisite for GitHub #2114. Admit exactly the reviewed SHA-256 for .github/workflows/release.yml through the path-bound next-hop list and verify acceptance and wrong-path rejection while retaining the current workflow.",
+      "refined_intent": "Admit the exact reviewed release host staging workflow in the independent controller\n\nPrepare the independently releasable controller prerequisite for GitHub #2114. Admit exactly the reviewed SHA-256 for .github/workflows/release.yml through the path-bound next-hop list and verify acceptance and wrong-path rejection while retaining the current workflow.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1408,217 +1756,58 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148. | Control broker probe child lifetime from the fixture | Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b699fd686a84840fad558f0ccb851812556233b"
-        }
-      ],
       "human_questions": [],
-      "intent": "Keep the existing test child alive until the test closes its input and ensure cleanup on assertion failure. Preserve all liveness and repair assertions.",
-      "original_request": "Fix the observed flaky Linux GitHub Actions broker liveness fixture from issue #2148.",
+      "intent": "Prepare the independent controller prerequisite for #2114. Add the verified host-staging digest for .github/workflows/release.yml and keep the exact required check catalog and path admission boundary.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --offline --lib real_os_probe_distinguishes_live_child_pid_reuse_and_dead_child"
+        "Confirm the activation workflow digest from its signed branch. Run the required GitHub Actions tests covering exact release workflow admission, required catalog preservation, and rejection at another path."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The broker runtime uses its existing process-liveness probes.",
-          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
-          "spec_material_hash": "d7690ace0f99943d2779e4dc9750630e67955097035e79b505b44c3f6f9214f7"
+          "reason": "The reviewed release workflow digest catalog admits the exact host job.",
+          "reviewed_code_fingerprint": "759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847",
+          "spec_material_hash": "34f78044e6d23e97b4aac036b7b076d195003dbd5c32b675a18f76b3ad0ce2dc"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The test fixture owns the child process lifecycle and retains all probe assertions.",
-          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
-          "spec_material_hash": "3e2223f7cbf6f66211926f6d2409c0588bcc8009e169d70aa03313b53cc127f7"
+          "reason": "The digest is path-bound to the Release workflow.",
+          "reviewed_code_fingerprint": "759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847",
+          "spec_material_hash": "1bb09720f7743633e7d58fc42b2960df5073de5909ff796d7555d8457e3a777d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture preserves live, mismatched, and stopped process classification.",
-          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
-          "spec_material_hash": "c91aee0cb8b542c601ce56669d236cc2c1fde1180a6f8b35619ca70e730479cd"
+          "reason": "The verifier continues comparing reviewed workflow bytes at their exact path.",
+          "reviewed_code_fingerprint": "759fd64391091339ec56f04e8f01713abfc71ec7d42692e9e49fd370b95c4847",
+          "spec_material_hash": "8f016e06b0dfa190f72cb3f569df0c1a52c43eb0e2a3fe1608e9386ed3d35a0d"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Control broker probe child lifetime from the fixture",
+      "title": "Admit the reviewed release host workflow digest",
       "todo_ids": [
-        "cicd_01m8xbfbx178qyjx"
+        "bugs_01m8vh910v584jcg"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796317083Z"
+      "updated_at": "1796323597Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3ecdfdc8ea160c39313ee560ba1d217a2999925f62d4625100d88a388e97c5d9",
+      "artifact_hash": "sha256:9d9867b6aa13818d966ea23d608b695b52a6b820f2b38e36c53c3142dc0ae152",
       "checks": [
         {
-          "name": "broker-liveness-fixture",
+          "name": "exact_signed_workflow_digest",
+          "status": "passed"
+        },
+        {
+          "name": "rust_format",
           "status": "passed"
         }
       ],
@@ -1627,20 +1816,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8XBJBF9GTARTGBMQ9DH7FC9",
+            "detail": "trajectory:branch_01M8VHC7N8RW0BXB60EHTG9BJN",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1649,25 +1838,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8XBJBF9GTARTGBMQ9DH7FC9": {
+          "branch_01M8VHC7N8RW0BXB60EHTG9BJN": {
             "evidence_only": true,
-            "id": "branch_01M8XBJBF9GTARTGBMQ9DH7FC9",
-            "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
+            "id": "branch_01M8VHC7N8RW0BXB60EHTG9BJN",
+            "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/unit/core/broker_tests.rs",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "The broker fixture retained all live-writer, reused process and stopped-writer assertions. The focused local test passed."
+                  "src/decapod/core/readiness_profile.rs",
+                  "The new allowlist entry equals the SHA-256 of release.yml at signed commit c0c3ee59b768b1ce314585af72fb057840cc4e37. The actual release workflow in this independent controller branch is unchanged. Hosted proof will exercise catalog preservation and wrong-path rejection."
                 ],
                 "proof_refs": [
-                  "broker-liveness-fixture"
+                  "exact_signed_workflow_digest",
+                  "rust_format"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[tests/unit/core/broker_tests.rs"
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1679,25 +1869,25 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The broker fixture retained all live-writer, reused process and stopped-writer assertions. The focused local test passed."
+        "The new allowlist entry equals the SHA-256 of release.yml at signed commit c0c3ee59b768b1ce314585af72fb057840cc4e37. The actual release workflow in this independent controller branch is unchanged. Hosted proof will exercise catalog preservation and wrong-path rejection."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8XBJBAFYWVG148N3PV9F7HA",
-      "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "tests/unit/core/broker_tests.rs"
+      "inspected_files": [
+        "src/decapod/core/readiness_profile.rs"
       ],
+      "intent_id": "intent:change_01M8VHC7F058BVB1ZESBT808WA",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[tests/unit/core/broker_tests.rs"
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
-      "run_id": "branch_01M8XBJBF9GTARTGBMQ9DH7FC9",
+      "run_id": "branch_01M8VHC7N8RW0BXB60EHTG9BJN",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8xbfbx178qyjx",
+      "task_id": "bugs_01m8vh910v584jcg",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
