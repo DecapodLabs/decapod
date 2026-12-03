@@ -188,7 +188,6 @@ digests for the serialized request target and exact body bytes. The
 standard `htu` claim identifies the query-free target. The next nonce
 attempt signs values supplied by the transport for that attempt.
 
-
 ## Batch custody transport, unbundled CI test targets & next-hop workflow admission (`#1400`, `#1573`, `#1672` Hop 1)
 
 - **`snapshot_provider::Runner::execute_batch` & `GithubWorkflowInventory::download_artifacts_batch`**:
@@ -2897,7 +2896,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615`
+- Repository signal fingerprint: `2dbf0d23834f88db54da1481f1b704f83e9c128241ccf7e84db666999b237960`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

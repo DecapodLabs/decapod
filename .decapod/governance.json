@@ -1400,6 +1400,11 @@
       "id": "v01723-signer-projection-7",
       "summary": "Refresh the current-release projection for .decapod/managed/specs/INTENT.md",
       "input_digest": "sha256:597605c2903eba16ac7dac7325cd2edd3f48d2f643c8a0f4a8486923ae917962"
+    },
+    {
+      "id": "v01723-signer-projection-8",
+      "summary": "Refresh the current-release projection for .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:75ed438edffe5d7423f9d54e7b8cf83fa277940ab1f89773860ae6b71f8e6ad9"
     }
   ],
   "intents": {
