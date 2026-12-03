@@ -1090,6 +1090,11 @@
       "id": "issue-2160-workflow-fixture-material-06",
       "summary": "Refresh ARCHITECTURE.md for v0.173.2",
       "input_digest": "sha256:c6e571aba668933acc6150d27a2ff9d3d09315418c5f2ff859db2b4c76f41b67"
+    },
+    {
+      "id": "issue-2160-workflow-fixture-material-07",
+      "summary": "Refresh INTENT.md for v0.173.2",
+      "input_digest": "sha256:a1a9696ea8bad27d78a3f86b03573b5d96bfe8f3c97f6abf5e97de553f3bd1fe"
     }
   ],
   "intents": {
