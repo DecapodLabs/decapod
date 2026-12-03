@@ -1065,6 +1065,11 @@
       "id": "issue-2116-prune-custody-material-02",
       "summary": "Use the custody projection during workspace prune",
       "input_digest": "sha256:64b8675a41fc4566e4fecf912efc2118c62eebf23cf87ed69da37f6a40e4dea8"
+    },
+    {
+      "id": "issue-2116-prune-custody-material-03",
+      "summary": "Verify task custody projection parity",
+      "input_digest": "sha256:c295b51e6a3a766dd6ad47a67d02fa2f121009af280e6a662a6e5882e9983d57"
     }
   ],
   "intents": {

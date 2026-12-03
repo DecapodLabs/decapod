@@ -25,6 +25,43 @@ fn read_task_listing_does_not_attempt_schema_writes() {
 }
 
 #[test]
+fn workspace_task_custody_matches_task_list() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    super::initialize_todo_db(root).unwrap();
+    {
+        // Include a legacy unassigned row and an actively assigned row.
+        let conn = crate::core::db::Connection::open(super::todo_db_path(root)).unwrap();
+        for (id, hash, status, assigned_to, updated_at) in [
+            ("task_complete", "complete-hash", "done", None, "1Z"),
+            ("task_active", "active-hash", "open", Some("worker"), "2Z"),
+        ] {
+            conn.execute(
+                "INSERT INTO tasks(id,hash,title,status,created_at,updated_at,dir_path,scope,assigned_to,revision)
+                 VALUES(?1,?2,?1,?3,'1Z',?5,?6,'',?4,0)",
+                crate::core::db::params![id, hash, status, assigned_to, updated_at, root.to_string_lossy()],
+            )
+            .unwrap();
+        }
+    }
+    let expected: Vec<_> = super::list_tasks(root, None, None, None, None, None)
+        .unwrap()
+        .into_iter()
+        .map(|task| (task.id, task.hash, task.status, task.assigned_to))
+        .collect();
+    let actual: Vec<_> = super::list_workspace_task_custody(root)
+        .unwrap()
+        .into_iter()
+        .map(|task| (task.id, task.hash, task.status, task.assigned_to))
+        .collect();
+
+    assert_eq!(actual, expected);
+    assert_eq!(actual.len(), 2);
+    assert_eq!(actual[0].3, "worker");
+    assert!(actual[1].3.is_empty());
+}
+
+#[test]
 fn completion_dependency_gate_rechecks_proof_readiness() {
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().to_path_buf();
