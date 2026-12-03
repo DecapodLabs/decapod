@@ -1085,6 +1085,11 @@
       "id": "managed-cli-author-5",
       "summary": "Reconcile the reviewed release source inventory for managed CLI proof",
       "input_digest": "sha256:a3fd6c4ebf3d9422ff0af8e2efa60392becb46c36a8b458cda2ba3a9516f8916"
+    },
+    {
+      "id": "managed-cli-projection-4",
+      "summary": "Refresh managed CLI projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:4c748b1b3cb4e87572d03f60e7bb34cd2abd251c4aa810ff9ab6c437932bb170"
     }
   ],
   "intents": {
@@ -1124,6 +1129,29 @@
         "Reproduce first-party CLI discovery and OAuth coupling, verify disjoint origin family and profile provenance with the actual Dactyl HTTP connector, retain same-origin alias and custom deployment behavior, reject origin substitution and verify current production callback handoff without using account credentials."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documents the managed discovery and OAuth path with the same deployed repository and proof custody.",
+          "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
+          "spec_material_hash": "82a63af5ce8f837496d7bfdb694bc526ef9ca1c0882e2ac4e0899d6a7134bbd3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents the managed discovery and OAuth path with the same deployed repository and proof custody.",
+          "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
+          "spec_material_hash": "c7c303379c03fa170851496ed514804e4740861f2a6711cf0eb603fd4b965022"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documents the managed discovery and OAuth path with the same deployed repository and proof custody.",
+          "reviewed_code_fingerprint": "76aa4e05652274d9c1ceceb33410a6046635904b910e70afd0674cf00f1c181f",
+          "spec_material_hash": "bd7b45afbd8e9c0545c42269495a2b5dab6f0ab44248658920f4826cd1797632"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Route first-party Cloud client bootstrap to its managed Auth project",
@@ -1132,7 +1160,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796262039Z"
+      "updated_at": "1796262870Z"
     },
     "trajectory": {
       "active_boundaries": [
