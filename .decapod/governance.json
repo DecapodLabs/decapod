@@ -1050,6 +1050,11 @@
       "id": "2136-prerequisite-timeout-timing",
       "summary": "Report interrupted validation gate duration with the original deadline",
       "input_digest": "sha256:cc899828982edf621fe1afde60564b06d806a1f67328ecabb61eb1554f360fd2"
+    },
+    {
+      "id": "2136-contract-reviews",
+      "summary": "Record current interface, architecture, and security review and clarify living spec",
+      "input_digest": "sha256:0e4c2e9f227e08c52f996c404cad7b78b080e28396b409c41606b75589f79329"
     }
   ],
   "intents": {
@@ -1089,6 +1094,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The parent still supervises and reaps the same worker. It reads timing from the existing private progress file at timeout; gate orchestration and deadline ownership stay with the same components.",
+          "reviewed_code_fingerprint": "081a808b09fabc1a89e7b54eb4987a1a6d51f0a142595b3ce139ce6ecc295731",
+          "spec_material_hash": "22e5d0c97d1f125c1e38630b12f8774a2affa55e877e43eadb76c472db6dce26"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The prerequisite timeout text now reports the elapsed active-gate interval when the recorded samples are usable.",
+          "reviewed_code_fingerprint": "081a808b09fabc1a89e7b54eb4987a1a6d51f0a142595b3ce139ce6ecc295731",
+          "spec_material_hash": "db2d1081c230c6abd3d7ea960ff281a002a71ba905acd4781c129676f0d29506"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The progress file remains private and scoped to diagnostics. Only elapsed milliseconds leave the worker, and the new value cannot authorize validation or alter the monotonic deadline.",
+          "reviewed_code_fingerprint": "081a808b09fabc1a89e7b54eb4987a1a6d51f0a142595b3ce139ce6ecc295731",
+          "spec_material_hash": "7bda79002932329eae12dc1133aeefb1c60b16a4fa1d4a685c678265a9025963"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Measure the active prerequisite gate on timeout (#2136)",
@@ -1097,7 +1125,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796288574Z"
+      "updated_at": "1796288932Z"
     },
     "trajectory": {
       "active_boundaries": [

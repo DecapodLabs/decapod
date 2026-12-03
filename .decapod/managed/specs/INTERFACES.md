@@ -5,6 +5,13 @@ provider, GitHub Actions or Buildkite. A passing proof message identifies the
 provider only after the accepted readiness policy and execution evidence pass.
 An early refusal still reports its blocker and exits unsuccessfully.
 
+## Interrupted validation gate timing (#2136)
+
+When `govern project-check` exceeds its worker deadline, the timeout
+diagnostic names the last reported gate. If that gate was running and the
+clock samples are usable, the diagnostic includes elapsed milliseconds at
+the deadline. This estimate excludes worker termination and pipe cleanup.
+
 ## Exact-commit TODO completion after lease expiry (#2065)
 
 Use `decapod todo done --id <task> --validated --commit <candidate>` for
