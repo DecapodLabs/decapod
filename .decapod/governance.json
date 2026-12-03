@@ -1060,6 +1060,11 @@
       "id": "issue-2119-publication-grant-material-01",
       "summary": "Check the candidate publication grant before reporting readiness",
       "input_digest": "sha256:acbaf7fefc3211f18cbae66062293a545801d61023c475039541417aa8262843"
+    },
+    {
+      "id": "issue-2119-publication-grant-material-02",
+      "summary": "Test readiness after a committed publication grant refusal",
+      "input_digest": "sha256:23b73da7e3f1099fe86cb170bb994212a822a41acfb6edfa4a5e0db84ae90d11"
     }
   ],
   "intents": {
