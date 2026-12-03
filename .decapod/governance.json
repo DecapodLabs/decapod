@@ -1155,6 +1155,11 @@
       "id": "2110-journal-accepted-2095-projection-08",
       "summary": "Refresh VALIDATION.md for v0.172.1",
       "input_digest": "sha256:fea0750207ff9150a7abb89afbeb0b4fa4544df65bbf8895e50a35e0b15bb821"
+    },
+    {
+      "id": "2110-journal-accepted-2095-projection-09",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:9d88a17b228cfff4abfe7d53220265835db11626742c58794da00c06965629aa"
     }
   ],
   "intents": {
