@@ -1135,6 +1135,11 @@
       "id": "2070-accepted-2150-merge",
       "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
       "input_digest": "sha256:513a014f21935d4ba65ecf4c30e00036d3ff9177de72f3858f42e87b60dfb524"
+    },
+    {
+      "id": "2070-accepted-2150-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.4",
+      "input_digest": "sha256:cfcc30aca97d78ed5279a8d4b5df7fb107fd6407e2f10a523f850b38322d13e7"
     }
   ],
   "intents": {
@@ -1331,23 +1336,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Worktree allocation checks the committed free-space floor before reserving ownership.",
-          "reviewed_code_fingerprint": "b78f2b9ef048f981a82066e4e562db750eda7f9a365de82c215cc91af70bc9e6",
-          "spec_material_hash": "77525cb2326a34f6a7689538cee9c021201ec12f2a67e0843d94c7e020a6470f"
+          "reason": "Workspace creation reads the configured disk floor from the accepted tree before provisioning.",
+          "reviewed_code_fingerprint": "783976ec6a4b69aa8d7686b9bb04c6b6c13d985e6ed022e1b38f4b1383802c24",
+          "spec_material_hash": "1285a845c4e6dd1a93cb8295897bb6f01bc493364d99307357c5c561095792f6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The workspace configuration exposes an optional floor alongside typed allocation errors.",
-          "reviewed_code_fingerprint": "b78f2b9ef048f981a82066e4e562db750eda7f9a365de82c215cc91af70bc9e6",
-          "spec_material_hash": "8c978efd5fff8a8ac08d87a4875af2d752fa885fd6bd8c1f242fb26643dc26f7"
+          "reason": "The configured floor applies before new worktree creation and preserves access to registered worktrees.",
+          "reviewed_code_fingerprint": "783976ec6a4b69aa8d7686b9bb04c6b6c13d985e6ed022e1b38f4b1383802c24",
+          "spec_material_hash": "4e59d08e7ef41261291e3c547c356fdc1cc3ce0982fd0de9517598cbbd3fdae4"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted commit owns the floor governing new workspace allocation.",
-          "reviewed_code_fingerprint": "b78f2b9ef048f981a82066e4e562db750eda7f9a365de82c215cc91af70bc9e6",
-          "spec_material_hash": "77c0c96239e25fb1bd8e892164fe951620f4ed501fde2d4ff6bf1004dc4d1d35"
+          "reason": "The check preserves established worktree and accepted-base authorization.",
+          "reviewed_code_fingerprint": "783976ec6a4b69aa8d7686b9bb04c6b6c13d985e6ed022e1b38f4b1383802c24",
+          "spec_material_hash": "56b17339e33d94388408e9d4a313067e4c5b8530fd98ef4bf28b7aa17aac7eda"
         }
       ],
       "state": "APPROVED",
@@ -1358,7 +1363,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796273095Z"
+      "updated_at": "1796295561Z"
     },
     "trajectory": {
       "active_boundaries": [
