@@ -43,7 +43,7 @@ use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 fn is_inside_git_work_tree(repo_root: &Path) -> bool {
     std::process::Command::new("git")
@@ -255,12 +255,48 @@ fn record_validation_gate_progress(name: &str, state: &str, elapsed_ms: Option<u
         "gate": name,
         "state": state,
         "elapsed_ms": elapsed_ms,
+        "started_unix_ms": if state == "running" {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .ok()
+                .and_then(|duration| u64::try_from(duration.as_millis()).ok())
+        } else {
+            None
+        },
     });
     // This is best-effort observability for the parent timeout supervisor. A
     // failed diagnostic write must never change the validation result.
     if let Ok(bytes) = serde_json::to_vec(&payload) {
         let _ = crate::core::fs_permissions::write_private(path, bytes);
     }
+}
+
+pub(crate) fn validation_gate_timeout_hint(
+    progress: &serde_json::Value,
+    stopped_at: SystemTime,
+    worker_budget: Duration,
+) -> Option<String> {
+    let gate = progress.get("gate")?.as_str()?;
+    let state = progress.get("state")?.as_str()?;
+    let elapsed_ms = if state == "running" {
+        // The two processes share a wall clock. Drop implausible samples if
+        // it moved during validation. The watchdog still uses a monotonic clock.
+        progress
+            .get("started_unix_ms")
+            .and_then(serde_json::Value::as_u64)
+            .and_then(|ms| UNIX_EPOCH.checked_add(Duration::from_millis(ms)))
+            .and_then(|start| stopped_at.duration_since(start).ok())
+            .filter(|elapsed| *elapsed <= worker_budget)
+            .map(|elapsed| elapsed.as_millis() as u64)
+    } else {
+        progress
+            .get("elapsed_ms")
+            .and_then(serde_json::Value::as_u64)
+    };
+    let elapsed = elapsed_ms
+        .map(|ms| format!(", elapsed {ms}ms"))
+        .unwrap_or_default();
+    Some(format!(" Active gate: {gate} ({state}{elapsed})."))
 }
 
 macro_rules! gate {

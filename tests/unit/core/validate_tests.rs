@@ -18,6 +18,42 @@ use std::sync::atomic::Ordering;
 use tempfile::tempdir;
 
 #[test]
+fn timeout_hint_measures_an_interrupted_gate_from_the_deadline() {
+    use std::time::{Duration, UNIX_EPOCH};
+
+    let budget = Duration::from_secs(10);
+    let progress = serde_json::json!({
+        "gate": "validate_obligations",
+        "state": "running",
+        "started_unix_ms": 20_000,
+    });
+    for (stopped_ms, expected) in [
+        (
+            20_730,
+            " Active gate: validate_obligations (running, elapsed 730ms).",
+        ),
+        (19_999, " Active gate: validate_obligations (running)."),
+        (30_001, " Active gate: validate_obligations (running)."),
+    ] {
+        let stopped_at = UNIX_EPOCH + Duration::from_millis(stopped_ms);
+        assert_eq!(
+            super::validation_gate_timeout_hint(&progress, stopped_at, budget).as_deref(),
+            Some(expected)
+        );
+    }
+
+    let completed = serde_json::json!({
+        "gate": "validate_obligations",
+        "state": "completed",
+        "elapsed_ms": 243,
+    });
+    assert_eq!(
+        super::validation_gate_timeout_hint(&completed, UNIX_EPOCH, budget).as_deref(),
+        Some(" Active gate: validate_obligations (completed, elapsed 243ms).")
+    );
+}
+
+#[test]
 fn validation_reports_current_recorded_instruction_for_legacy_approval() {
     let dir = tempdir().unwrap();
     let root = dir.path();

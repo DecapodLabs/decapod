@@ -10065,19 +10065,12 @@ fn run_validation_in_child_process(
             let _ = fs::remove_file(&progress_path);
             result
         }
-        PipedChildOutput::TimedOut => {
+        PipedChildOutput::TimedOut { stopped_at } => {
             let progress_hint = fs::read_to_string(&progress_path)
                 .ok()
                 .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
                 .and_then(|value| {
-                    let gate = value.get("gate")?.as_str()?;
-                    let state = value.get("state")?.as_str()?;
-                    let elapsed = value
-                        .get("elapsed_ms")
-                        .and_then(serde_json::Value::as_u64)
-                        .map(|ms| format!(", elapsed {ms}ms"))
-                        .unwrap_or_default();
-                    Some(format!(" Active gate: {gate} ({state}{elapsed})."))
+                    core::validate::validation_gate_timeout_hint(&value, stopped_at, timeout)
                 })
                 .unwrap_or_default();
             let _ = fs::remove_file(&progress_path);
@@ -10095,7 +10088,7 @@ enum PipedChildOutput {
     /// Child exited on its own; complete stdout/stderr captured.
     Exited { stdout: Vec<u8>, stderr: Vec<u8> },
     /// Timeout hit; the child was killed and reaped and readers joined.
-    TimedOut,
+    TimedOut { stopped_at: SystemTime },
 }
 
 /// Supervise a piped child: drain stdout/stderr on dedicated threads while
@@ -10163,13 +10156,14 @@ fn supervise_piped_child(
             });
         }
         if std::time::Instant::now() >= deadline {
+            let stopped_at = SystemTime::now();
             let _ = child.kill();
             let _ = child.wait();
             // Join reader threads so no reader is left running after the
             // child's pipes are closed by kill/reap.
             let _ = stdout_handle.join();
             let _ = stderr_handle.join();
-            return Ok(PipedChildOutput::TimedOut);
+            return Ok(PipedChildOutput::TimedOut { stopped_at });
         }
         thread::sleep(std::time::Duration::from_millis(25));
     }

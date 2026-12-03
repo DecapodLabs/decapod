@@ -1119,7 +1119,10 @@ system pipe capacity (#1526), the parent drains stdout and stderr on
 dedicated threads while polling for child exit, so the worker never blocks
 on a full pipe while the parent waits for termination. Reader threads are
 joined after child exit for complete output, and joined on timeout so no
-reader is left running.
+reader is left running. When the parent interrupts an active gate, its timeout
+diagnostic includes the gate's elapsed wall time where the captured start and
+deadline samples fit within the worker budget. Completed gates retain their
+measured duration. The watchdog uses a monotonic clock for termination.
 
 `TODO_PROJECTION_MISSING` is a coordination blocker with
 `execution_ready: false`, not lost request meaning. Its recovery must prove the
@@ -2946,7 +2949,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615`
+- Repository signal fingerprint: `081a808b09fabc1a89e7b54eb4987a1a6d51f0a142595b3ce139ce6ecc295731`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
