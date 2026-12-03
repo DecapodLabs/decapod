@@ -1403,6 +1403,11 @@
       "id": "2102-accepted-2093-merge",
       "summary": "Integrate the accepted no-default build fix and reconcile the reviewed specs",
       "input_digest": "sha256:40accacbcc24a206c2abdcb3d71f656e034a793225ac55db11c8d6aa95bb3ac1"
+    },
+    {
+      "id": "2102-accepted-2093-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.2",
+      "input_digest": "sha256:540ea172ca1fe7c52f86389bf81469353790ef1390d21cd3697603dda0f16d53"
     }
   ],
   "intents": {
@@ -1449,22 +1454,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Snapshot preparation inspects the committed release projections.",
-          "reviewed_code_fingerprint": "caa9032f7da7193f090a464d1285a6e52a2f34e385a9d72e36caf70f7121d1f1",
-          "spec_material_hash": "8cbbe1dcc68a9ec8836cb172feda0a18d2d737cec77c8983bc711eeae11767aa"
+          "reviewed_code_fingerprint": "337c436450591722df9ac77592b1bad6cb7562443bf7adc202fb6282c588bbdc",
+          "spec_material_hash": "7e9d5c558688ea6fe911e386c0118dbe142cafdc43c72ae8f1ac40b1165ca756"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The existing typed blocker identifies stale paths and their supported recovery.",
-          "reviewed_code_fingerprint": "caa9032f7da7193f090a464d1285a6e52a2f34e385a9d72e36caf70f7121d1f1",
-          "spec_material_hash": "30e5e16b5ccff6094b921c10e26844b0e2e5f5f68af38c46aa33d29cd156ad49"
+          "reviewed_code_fingerprint": "337c436450591722df9ac77592b1bad6cb7562443bf7adc202fb6282c588bbdc",
+          "spec_material_hash": "03a1b40f8bca00a089c7bf50bf40ed15287e0f914c102683a4bf1a1bf767b200"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Accepted scope and exact provider proof remain required.",
-          "reviewed_code_fingerprint": "caa9032f7da7193f090a464d1285a6e52a2f34e385a9d72e36caf70f7121d1f1",
-          "spec_material_hash": "95fcfd1963aae62f122dd860438e7131a7e8f4855bc61fe996d94c982d6ae89a"
+          "reviewed_code_fingerprint": "337c436450591722df9ac77592b1bad6cb7562443bf7adc202fb6282c588bbdc",
+          "spec_material_hash": "13dc1cf501d8be1affe95f65e3f136f5fa78dd7491d504f773f86e39747ab1ce"
         }
       ],
       "state": "APPROVED",
@@ -1477,7 +1482,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796280125Z"
+      "updated_at": "1796283285Z"
     },
     "trajectory": {
       "active_boundaries": [
