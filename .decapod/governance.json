@@ -1130,6 +1130,11 @@
       "id": "2119-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:c2ec742c141cc82fe3f286751ca4902f6132f7c3de6eeec5e43d6a70887743fd"
+    },
+    {
+      "id": "2119-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:0a2d6833708a7d280ae3e9dac3772696dc9f52aa7ef322fcdd5e02b4ea06d283"
     }
   ],
   "intents": {
@@ -1317,23 +1322,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Full validation shares the accepted workspace grant evaluator.",
-          "reviewed_code_fingerprint": "2b8d8c93422d8e6f5f5cf1a0ea3c0c42612f5f6c6aae1c164926567271b1e92e",
-          "spec_material_hash": "b6c681c2407d6cf78509fe7702ed0480bc3e43de1ba29b0eb3e86edc1bd60b5b"
+          "reason": "Full validation uses the workspace publication grant before declaring publication readiness.",
+          "reviewed_code_fingerprint": "fe843aa31552275f40a23f3988a0b621fe18fd4a8b8c280ac421cd34aac2cbb6",
+          "spec_material_hash": "4f0ce50ce2916c6a5d19c2c1c90a7b508484a06188cc3c0da356ed9f863028e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Full push and publication readiness surfaces include the existing grant refusal.",
-          "reviewed_code_fingerprint": "2b8d8c93422d8e6f5f5cf1a0ea3c0c42612f5f6c6aae1c164926567271b1e92e",
-          "spec_material_hash": "36f45caf99f4a5118b4c401149bf4e2c6d5752837ec6923940d17012c2ec92e4"
+          "reason": "Readiness surfaces the existing typed grant denial while retaining independently verified execution.",
+          "reviewed_code_fingerprint": "fe843aa31552275f40a23f3988a0b621fe18fd4a8b8c280ac421cd34aac2cbb6",
+          "spec_material_hash": "9175c5c286978adb3e4dd15c5453ec25a5dff0966822a64e11dc9546a438f12b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing publication-time recheck and grant rules continue to govern delivery.",
-          "reviewed_code_fingerprint": "2b8d8c93422d8e6f5f5cf1a0ea3c0c42612f5f6c6aae1c164926567271b1e92e",
-          "spec_material_hash": "bb42ee4dd529013c7e595674a522976010a577990b5b135611a535c3f0c7f508"
+          "reason": "The same candidate path grant applies at readiness and is rechecked when publishing.",
+          "reviewed_code_fingerprint": "fe843aa31552275f40a23f3988a0b621fe18fd4a8b8c280ac421cd34aac2cbb6",
+          "spec_material_hash": "3c2bf7e57f9aa590ed4b8c0f1ff3266db5cce80565dda4e69956ba4e089e0f0b"
         }
       ],
       "state": "APPROVED",
@@ -1344,7 +1349,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796269761Z"
+      "updated_at": "1796340126Z"
     },
     "trajectory": {
       "active_boundaries": [
