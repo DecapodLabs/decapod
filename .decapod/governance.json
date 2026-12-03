@@ -1325,6 +1325,11 @@
       "id": "2148-accepted-2154-merge",
       "summary": "Integrate current signed master and reconcile the reviewed release profile specs",
       "input_digest": "sha256:72d10a395a622b42f0daca46922912d629068e15c63e483ac4055a0c4c5354b3"
+    },
+    {
+      "id": "2148-accepted-2154-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.0",
+      "input_digest": "sha256:bd5fa7938b1ef4b2062158b7b8b59e76defe7c4058e02d77f4a3b41006a297ca"
     }
   ],
   "intents": {
@@ -1533,22 +1538,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The broker runtime uses its existing process-liveness probes.",
-          "reviewed_code_fingerprint": "7d5b047f6729550826622a3ff5769b0a2f8a72f93ff9a21385224688e08d11a5",
-          "spec_material_hash": "c229f989ee650e39ce303a94c6a2f1e9c49d510e534e8ba590d13ba263ab48b0"
+          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
+          "spec_material_hash": "d7690ace0f99943d2779e4dc9750630e67955097035e79b505b44c3f6f9214f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The test fixture owns the child process lifecycle and retains all probe assertions.",
-          "reviewed_code_fingerprint": "7d5b047f6729550826622a3ff5769b0a2f8a72f93ff9a21385224688e08d11a5",
-          "spec_material_hash": "d63297f9169cd5e9cc69e17a720371b4f1b19c0f335ae6cd76addd2430004e9f"
+          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
+          "spec_material_hash": "3e2223f7cbf6f66211926f6d2409c0588bcc8009e169d70aa03313b53cc127f7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The fixture preserves live, mismatched, and stopped process classification.",
-          "reviewed_code_fingerprint": "7d5b047f6729550826622a3ff5769b0a2f8a72f93ff9a21385224688e08d11a5",
-          "spec_material_hash": "f4ea1efba2b3d6e603daca21b26fcbef0ae0361f8ff8871c150c7570ef11d249"
+          "reviewed_code_fingerprint": "15e0be7ce487b1f639923be54186a045b1de91a8382d22edbdf0f6b5aa921f5c",
+          "spec_material_hash": "c91aee0cb8b542c601ce56669d236cc2c1fde1180a6f8b35619ca70e730479cd"
         }
       ],
       "state": "APPROVED",
@@ -1559,7 +1564,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796292835Z"
+      "updated_at": "1796317083Z"
     },
     "trajectory": {
       "active_boundaries": [
