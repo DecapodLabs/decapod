@@ -1540,6 +1540,11 @@
       "id": "2103-accepted-2150-merge",
       "summary": "Integrate the signed metadata-only v0.172.4 release",
       "input_digest": "sha256:01c162da520b0369495d752a596e0e27565caf932e6827e6c03b391511f2e81d"
+    },
+    {
+      "id": "2103-accepted-2150-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.4",
+      "input_digest": "sha256:272b53c8b93998075b84383db1594a82f0f86cdd11bf6aea5c66f23885798dc9"
     }
   ],
   "intents": {
@@ -1587,21 +1592,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Linked checkout cleanup selects only the bound task generation.",
-          "reviewed_code_fingerprint": "922f66f40087e2d1ed3a35141214f6a6136e136bd34b02c16bc21a38b4cba011",
+          "reviewed_code_fingerprint": "dd477acec5e84e0897c0183bf540502b7128ce09901e23f626720c880ef71490",
           "spec_material_hash": "d87e364e470d8aa52024ee0c4aa6537492f18e8419e4572f41b0c00b3e072a2a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Session expiry continues to report the typed cause and the affected checkout scope.",
-          "reviewed_code_fingerprint": "922f66f40087e2d1ed3a35141214f6a6136e136bd34b02c16bc21a38b4cba011",
+          "reviewed_code_fingerprint": "dd477acec5e84e0897c0183bf540502b7128ce09901e23f626720c880ef71490",
           "spec_material_hash": "653f41743e448e26506ed455cb84282bea8507269d5b0e222fa92f98e1c87679"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Current actor identity, checkout binding and lease generation remain required.",
-          "reviewed_code_fingerprint": "922f66f40087e2d1ed3a35141214f6a6136e136bd34b02c16bc21a38b4cba011",
+          "reviewed_code_fingerprint": "dd477acec5e84e0897c0183bf540502b7128ce09901e23f626720c880ef71490",
           "spec_material_hash": "f9f86c995b56b99dd1071eabb6e7d4cdbae12fac20d4f5c061eb9a9341df7c78"
         }
       ],
@@ -1613,7 +1618,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796290446Z"
+      "updated_at": "1796292830Z"
     },
     "trajectory": {
       "active_boundaries": [
