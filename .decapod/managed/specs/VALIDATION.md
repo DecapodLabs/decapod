@@ -1732,6 +1732,12 @@ therefore skips those jobs before their ordinary secret retrieval. These skips
 are not release or publication evidence. Provider resolver capability checks can
 still run before the condition is evaluated.
 
+The independent controller admits the reviewed release host staging digest
+only for `.github/workflows/release.yml`. Verify that the accepted transition
+preserves the required check catalog and that the same digest is rejected at
+another workflow path. The release-host workflow stages its own assets after
+the controller that recognizes the exact digest ships.
+
 Native pushes retain the release-plz action's release-PR creation followed by
 release behavior. A manual dispatch may explicitly select `release_pr_only` to
 create or update the release PR without invoking package publication; the default

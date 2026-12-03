@@ -1505,6 +1505,11 @@
       "id": "2134-accepted-2156-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:dd8300ac552062a916d367a84476661d8397b7b8546bf3b4339e49d89f97c3d2"
+    },
+    {
+      "id": "2134-accepted-2157-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:a1b8d65286258bf3316fbc5c4eec5c5e4eae2598c0fc192689210c2b086dab81"
     }
   ],
   "intents": {
