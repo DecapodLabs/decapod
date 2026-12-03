@@ -1120,6 +1120,11 @@
       "id": "2119-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:e9854c3ae82b20fc725ec9d1419631f94e3cfa7cb461efa1625bbf03a392c762"
+    },
+    {
+      "id": "2119-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:67ae38546e60ba7a6acca2b8bbcf82063672e916793b6d19ed6984c05c999fa7"
     }
   ],
   "intents": {
@@ -1305,25 +1310,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing grant evaluator owns the same candidate scope and authority checks.",
+          "reason": "Full validation shares the accepted workspace grant evaluator.",
           "reviewed_code_fingerprint": "2b8d8c93422d8e6f5f5cf1a0ea3c0c42612f5f6c6aae1c164926567271b1e92e",
-          "spec_material_hash": "c5077c8f5058f0a97772e6d635674b6ca00719789d927562d888cabc253ab4b3"
+          "spec_material_hash": "b6c681c2407d6cf78509fe7702ed0480bc3e43de1ba29b0eb3e86edc1bd60b5b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The full readiness report includes the grant refusal and preserves execution proof.",
+          "reason": "Full push and publication readiness surfaces include the existing grant refusal.",
           "reviewed_code_fingerprint": "2b8d8c93422d8e6f5f5cf1a0ea3c0c42612f5f6c6aae1c164926567271b1e92e",
-          "spec_material_hash": "716b99cdc5e9fee9c5169f0d027fe64023f2a6aa42782e4b4f0445b8e0bd1223"
+          "spec_material_hash": "36f45caf99f4a5118b4c401149bf4e2c6d5752837ec6923940d17012c2ec92e4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing grant policy and publication-time authority recheck continue to apply.",
+          "reason": "The existing publication-time recheck and grant rules continue to govern delivery.",
           "reviewed_code_fingerprint": "2b8d8c93422d8e6f5f5cf1a0ea3c0c42612f5f6c6aae1c164926567271b1e92e",
-          "spec_material_hash": "003894fd39f9bf17f919f4ddb39c964197fc2614ab2d410b2d2fd594f31dabc0"
+          "spec_material_hash": "bb42ee4dd529013c7e595674a522976010a577990b5b135611a535c3f0c7f508"
         }
       ],
       "state": "APPROVED",
@@ -1334,7 +1339,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796269286Z"
+      "updated_at": "1796269761Z"
     },
     "trajectory": {
       "active_boundaries": [
