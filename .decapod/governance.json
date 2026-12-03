@@ -1310,6 +1310,11 @@
       "id": "post-2102-managed-merge",
       "summary": "Integrate accepted snapshot projection preflight without changing the reviewed Cloud behavior",
       "input_digest": "sha256:f722953ea4c22e90d2e9ec4e103792e3ceb19ebb7c66110239834a9b8d3dbbe1"
+    },
+    {
+      "id": "post-2102-managed-projection-4",
+      "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:99497c6899f014b79980e5c511f526c8582803d4c11ad6e87884d407b3a79a83"
     }
   ],
   "intents": {
@@ -1353,23 +1358,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Records the scoped Cloud behavior alongside the accepted build compatibility and release source.",
-          "reviewed_code_fingerprint": "1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828",
-          "spec_material_hash": "4f6504ad0403c68dbaa28b86413eff10578111bc3ce08eb3684d315f8c26ff22"
+          "reason": "Preserves the scoped Cloud behavior alongside accepted snapshot preflight.",
+          "reviewed_code_fingerprint": "60fa7382da517d0ab82fef00abbdb9415fb80b302a00da72e132646ce25b91c0",
+          "spec_material_hash": "e91ab4c41e2db2a5ab3d08a3688c82c05023e1a0a3e3a6005e11677b8bb5603c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the scoped Cloud behavior alongside the accepted build compatibility and release source.",
-          "reviewed_code_fingerprint": "1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828",
-          "spec_material_hash": "d99094b5750827707d2e384af5f897a3e8496d2c3b79688b0037483cabd65d0b"
+          "reason": "Preserves the scoped Cloud behavior alongside accepted snapshot preflight.",
+          "reviewed_code_fingerprint": "60fa7382da517d0ab82fef00abbdb9415fb80b302a00da72e132646ce25b91c0",
+          "spec_material_hash": "2884bf9653afd63ca7236a266cbda4db0d2b8db411cd2d112da2aeb19ba9ccf4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Records the scoped Cloud behavior alongside the accepted build compatibility and release source.",
-          "reviewed_code_fingerprint": "1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828",
-          "spec_material_hash": "e0cfb206bdf3beb74624a152624dc456521f963e9e88936c266664f43743ec6f"
+          "reason": "Preserves the scoped Cloud behavior alongside accepted snapshot preflight.",
+          "reviewed_code_fingerprint": "60fa7382da517d0ab82fef00abbdb9415fb80b302a00da72e132646ce25b91c0",
+          "spec_material_hash": "7571fb9c2f9a3d79020c5c3756dae9194533d3d45b30cfd2d9217afeca731364"
         }
       ],
       "state": "APPROVED",
@@ -1380,7 +1385,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796286337Z"
+      "updated_at": "1796290049Z"
     },
     "trajectory": {
       "active_boundaries": [
