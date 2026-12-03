@@ -1270,6 +1270,11 @@
       "id": "resource-refusal-v01723-projection-12",
       "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:3f6cd0b8f7d5c7f94555f60ea1d5289ee5cf06ced4f2b0f126f785868bd0fe6c"
+    },
+    {
+      "id": "post-2102-resource-merge",
+      "summary": "Integrate accepted snapshot projection preflight without changing the reviewed Cloud behavior",
+      "input_digest": "sha256:cdc403474727322ee4e1e5fc0384cc4a0d5c4adc7e6f64b50bbeda3892216052"
     }
   ],
   "intents": {
