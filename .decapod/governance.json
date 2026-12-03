@@ -1342,6 +1342,11 @@
       "id": "2123-accepted-2124-merge",
       "summary": "Integrate the accepted GitHub quota fixture and reconcile the reviewed spec projections",
       "input_digest": "sha256:fe6a960962c5510eb665c4db115634fe62805213ba6cf149da8132d1cd50652d"
+    },
+    {
+      "id": "2123-accepted-2124-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.0",
+      "input_digest": "sha256:447cd7a7822764f51a77f054102445394e0afbd652c2d77f114e80e4abb70383"
     }
   ],
   "intents": {
@@ -1387,23 +1392,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The readiness controller admits the reviewed Release workflow through the existing workflow digest catalog.",
-          "reviewed_code_fingerprint": "ffe67b399e68ba1d9e6528f318a3367fe101ce11bc414a99a0811f1d8b282cf6",
-          "spec_material_hash": "c2506d6101a0a40413b91d1f28361a2be17c5ad5fdc84064bb4e402777aedb3b"
+          "reason": "The existing release workflow digest catalog admits the reviewed host job.",
+          "reviewed_code_fingerprint": "81e449785be9f428f896d47a4c63264f1ca3721577b013e7bef40e3df5b7d02a",
+          "spec_material_hash": "e165fa4aeb140c312ca6098e66d3de9eb5b789b852de0e17fbcf4aa8be787b14"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The candidate Release digest is admitted only at the configured Release workflow path.",
-          "reviewed_code_fingerprint": "ffe67b399e68ba1d9e6528f318a3367fe101ce11bc414a99a0811f1d8b282cf6",
-          "spec_material_hash": "65c85c235bb68e91455092dd2c05176d147d8b4e86e1dda9a1eff76a094b6bb1"
+          "reason": "The digest is admitted only at its reviewed Release workflow path.",
+          "reviewed_code_fingerprint": "81e449785be9f428f896d47a4c63264f1ca3721577b013e7bef40e3df5b7d02a",
+          "spec_material_hash": "17bdb934f636466dfbb702a07071b2a66421d35f74fda04619e0d8f4d57564f8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The profile verifies exact workflow bytes and restricts the digest to its reviewed path.",
-          "reviewed_code_fingerprint": "ffe67b399e68ba1d9e6528f318a3367fe101ce11bc414a99a0811f1d8b282cf6",
-          "spec_material_hash": "de8dfac92a9dc61ea0e045b6ee25b551df48d310ef871d3e86ebe05b3eaf3459"
+          "reason": "The verifier compares the reviewed workflow bytes at their exact path.",
+          "reviewed_code_fingerprint": "81e449785be9f428f896d47a4c63264f1ca3721577b013e7bef40e3df5b7d02a",
+          "spec_material_hash": "64c7f3d8045535a293a5c9de6396f38d069649d3788db8e5bbf4b0c9392caffc"
         }
       ],
       "state": "APPROVED",
@@ -1414,7 +1419,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796256666Z"
+      "updated_at": "1796259169Z"
     },
     "trajectory": {
       "active_boundaries": [
