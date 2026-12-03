@@ -1206,6 +1206,11 @@
       "id": "2128-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:392f2d8e29f807281f0265cc6c50f3ab38f03ebecb60fa731c4098d6a55ef03a"
+    },
+    {
+      "id": "2128-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:e16203ac4730bdbbfa75eea012f13c07b8c336320ba5f29d3da8bca0a9e1991b"
     }
   ],
   "intents": {
@@ -1412,23 +1417,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing readiness report carries a fixed gate label for scoped proof recovery.",
+          "reason": "The existing readiness report carries a fixed scoped gate.",
           "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
-          "spec_material_hash": "3ff8ceb75c6242d51fe1508f74dce995628cef674d283f54c8962be7096102fd"
+          "spec_material_hash": "4d71468a27622d6d0a10618a95174cdb8a3949325c266f3ae704533b499df6df"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Scoped proof recovery reports its actual prerequisite or typed failure.",
+          "reason": "Scoped proof recovery returns the actual prerequisite or typed failure.",
           "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
-          "spec_material_hash": "c90661cb402bee068fa3c8afadc7abf8d8b127996eea59ba497093ae242ecf82"
+          "spec_material_hash": "d6e7be4e97adeed646f367ca849519dbf825e81b9998337a0f4d2c9f3b82c2cc"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The report carries fixed labels through the existing secret redaction and full readiness checks.",
+          "reason": "The same child-output redaction and full readiness checks continue to apply.",
           "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
-          "spec_material_hash": "85e52350c31fecc06cccc39fda37793d070a58732c265538c350bc28b6cac3ef"
+          "spec_material_hash": "31ebe5eabbbdcc953023766bd484bb8ac0d92891747ec92e6addd3b64ccac103"
         }
       ],
       "state": "APPROVED",
@@ -1439,7 +1444,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796267993Z"
+      "updated_at": "1796271617Z"
     },
     "trajectory": {
       "active_boundaries": [
