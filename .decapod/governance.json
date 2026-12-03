@@ -1080,6 +1080,11 @@
       "id": "issue-2116-prune-custody-material-05",
       "summary": "Refresh Dockerfile.decapod for workspace prune custody",
       "input_digest": "sha256:bc8637aed3e9fd7c854a9512bb8a753654c09d364b22a21030cdc9bdc49e3243"
+    },
+    {
+      "id": "issue-2116-prune-custody-material-06",
+      "summary": "Refresh INTENT.md for workspace prune custody",
+      "input_digest": "sha256:5b978721846eeab517a8e234c4febef2c506b66e93d7da2cc5ffc69d110e12ca"
     }
   ],
   "intents": {
