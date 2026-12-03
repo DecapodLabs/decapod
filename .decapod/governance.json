@@ -1351,6 +1351,11 @@
       "id": "2093-accepted-2124-merge",
       "summary": "Integrate the accepted GitHub quota fixture and reconcile the reviewed spec projections",
       "input_digest": "sha256:e9bd9a6b8501dda6a38efddcb92593875483102cb0f29c3840b458c29a3e66b7"
+    },
+    {
+      "id": "2093-accepted-2124-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.0",
+      "input_digest": "sha256:41477f95c0bb8cd9ce4300c3bf5749b60e7a66573b05ae49482eec853b56a2a7"
     }
   ],
   "intents": {
@@ -1396,23 +1401,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The architecture records the compile-time Supabase and Dactyl boundary for both feature profiles.",
-          "reviewed_code_fingerprint": "e2639cd1f79d292c3da23bc06cc5386be6b399ab608450bc53dad59cdcb0e658",
-          "spec_material_hash": "9f8847d7a7526d90e59faf7f4bd2609b52e396f4960b1b2123259efd0c66ea40"
+          "reason": "The cloud transport remains optional in the Rust feature graph.",
+          "reviewed_code_fingerprint": "c13ec9a44578c1f3f4d0bb03b32ee17fce4f257d6381817c6e8260704aac5de7",
+          "spec_material_hash": "02e56fb7ce72c11ec28575159251826598e5aa60fc328b163fc96b4295ac207d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Both profiles retain the documented library and CLI entry points. The no-default profile uses the existing stored task custody fallback.",
-          "reviewed_code_fingerprint": "e2639cd1f79d292c3da23bc06cc5386be6b399ab608450bc53dad59cdcb0e658",
-          "spec_material_hash": "ea353f59081cbff198088d80e69831279f4d00f041a3279334646bd134bcb10b"
+          "reason": "The existing egress inventory works with the Supabase feature enabled or disabled.",
+          "reviewed_code_fingerprint": "c13ec9a44578c1f3f4d0bb03b32ee17fce4f257d6381817c6e8260704aac5de7",
+          "spec_material_hash": "0077de00727a74a2dd2860d44387dd16e8e7a9b3e1692ab7e2ea7293dfccc922"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The default profile contributes the existing Dactyl connector origin. Both profiles preserve the existing egress inventory and claim checks.",
-          "reviewed_code_fingerprint": "e2639cd1f79d292c3da23bc06cc5386be6b399ab608450bc53dad59cdcb0e658",
-          "spec_material_hash": "dc8b31637ad7cc8dec4e89ea80dd3e771be9210455e4f94f2fc6209e5422be15"
+          "reason": "Default-feature transport keeps the vendor connector origin. Feature-disabled builds keep the existing policy rules.",
+          "reviewed_code_fingerprint": "c13ec9a44578c1f3f4d0bb03b32ee17fce4f257d6381817c6e8260704aac5de7",
+          "spec_material_hash": "80230f8378613ad7c7ad85c7ff43f12959263ac2a4549f50b96b9c5723e9fb2a"
         }
       ],
       "state": "APPROVED",
@@ -1423,7 +1428,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796236319Z"
+      "updated_at": "1796259288Z"
     },
     "trajectory": {
       "active_boundaries": [
