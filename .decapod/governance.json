@@ -1435,6 +1435,11 @@
       "id": "2135-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
       "input_digest": "sha256:ee9fabff5fdd916dcb69a5d462879d2e12a8e6b30631ec254e1a8711e4e5000b"
+    },
+    {
+      "id": "2135-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:0bfa0bce57a2a6055e19411736971421086f1313e8737854f81162acd9d79af9"
     }
   ],
   "intents": {
@@ -1479,22 +1484,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing Cloud authority remains the source of resource occupancy decisions.",
-          "reviewed_code_fingerprint": "0b807fbcaf46d0dff97582a1df2afbfe1119838e638bfb24f701f4dc01e8ceee",
-          "spec_material_hash": "d4641bb89f57780a8979d14f64c99313ffbbf9c178dfd2479d538b7d18145a00"
+          "reviewed_code_fingerprint": "464532360fe23f82139b078e57cff968d38fabdd09039aa0e3bb7652f70a1727",
+          "spec_material_hash": "05eaf0937997b0263a2e6227789858d8e83701e2e4685b677fba1a98fd271289"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The claim path preserves the published typed refusal when authoritative occupancy is known.",
-          "reviewed_code_fingerprint": "0b807fbcaf46d0dff97582a1df2afbfe1119838e638bfb24f701f4dc01e8ceee",
-          "spec_material_hash": "aaafd8a3638b2d6a4104018f58d6fcdfdebd5e3f93d02652544b5c009e71002a"
+          "reviewed_code_fingerprint": "464532360fe23f82139b078e57cff968d38fabdd09039aa0e3bb7652f70a1727",
+          "spec_material_hash": "5b886d65a2c9c028dabaa1d54ee9762c4ccee2faad493bfdbdfb970ab414d7a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The typed refusal preserves contributor authorization and atomic acquisition enforcement.",
-          "reviewed_code_fingerprint": "0b807fbcaf46d0dff97582a1df2afbfe1119838e638bfb24f701f4dc01e8ceee",
-          "spec_material_hash": "013b41ac7d251352048c357232a5cb1dbc9cbc1592f497843c6a7e7ca2713f7a"
+          "reviewed_code_fingerprint": "464532360fe23f82139b078e57cff968d38fabdd09039aa0e3bb7652f70a1727",
+          "spec_material_hash": "790ea5a07a343d2dd9522553817bc68fc5a2bcf4e545e322bf1f825ca2bbc6ba"
         }
       ],
       "state": "APPROVED",
@@ -1505,7 +1510,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796320482Z"
+      "updated_at": "1796336322Z"
     },
     "trajectory": {
       "active_boundaries": [
