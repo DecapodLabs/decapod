@@ -1315,6 +1315,11 @@
       "id": "v01722-signer-inventory",
       "summary": "Verify each reviewed proof input against the published and accepted source",
       "input_digest": "sha256:62ca34a61f8c8505de0b7fa31b8bc0af428e53452af8ef789309ce01a1e3470f"
+    },
+    {
+      "id": "v01722-signer-projection-5",
+      "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:73739af5fcf1b3f29688ab55eb69019c00cb96af836747ea68fe06e391c614a5"
     }
   ],
   "intents": {
@@ -1358,22 +1363,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Records the same signed target/body contract alongside the accepted release.",
-          "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
+          "reason": "Preserve the authored Cloud contract against the current verified release.",
+          "reviewed_code_fingerprint": "b5bd0e4b614189209d4426921ea3f49e4c775009a55a1ad4ceb6db1beacdcf75",
           "spec_material_hash": "b335230bb766bcb1b0c99d812f6bfd55725e1569a0fad95cf6aa69bea2554843"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the same signed target/body contract alongside the accepted release.",
-          "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
+          "reason": "Preserve the authored Cloud contract against the current verified release.",
+          "reviewed_code_fingerprint": "b5bd0e4b614189209d4426921ea3f49e4c775009a55a1ad4ceb6db1beacdcf75",
           "spec_material_hash": "0c4b0931ca6c6e7a1d1d3b271a288cfc96d94e586a077d32b097befbdba33911"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Records the same signed target/body contract alongside the accepted release.",
-          "reviewed_code_fingerprint": "ba80e711ae804014e65fe56139e7fbbf03da75fb45919b67ba77d18f095c2566",
+          "reason": "Preserve the authored Cloud contract against the current verified release.",
+          "reviewed_code_fingerprint": "b5bd0e4b614189209d4426921ea3f49e4c775009a55a1ad4ceb6db1beacdcf75",
           "spec_material_hash": "bac1d97aafd74af08097bc45200d4a376370fbbf9e0ca9c91d37a47600d4b18b"
         }
       ],
@@ -1385,7 +1390,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796274935Z"
+      "updated_at": "1796279589Z"
     },
     "trajectory": {
       "active_boundaries": [
