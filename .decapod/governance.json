@@ -1077,6 +1077,11 @@
       "id": "issue-2116-material-04",
       "summary": "Document machine-readable project check deadlines",
       "input_digest": "sha256:e9487f38e6d4134f2967d762ddc1cb6ed4c40684826016d4f19715f199881894"
+    },
+    {
+      "id": "issue-2116-material-05",
+      "summary": "Refresh Dockerfile.decapod for the bounded project check",
+      "input_digest": "sha256:bf30c11d6d92e1223425e83249c842cd868ef74b2dc4af3bdc185f3651409a60"
     }
   ],
   "intents": {
