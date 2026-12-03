@@ -1435,6 +1435,11 @@
       "id": "2103-accepted-2149-merge",
       "summary": "Integrate current signed master and reconcile the reviewed checkout session specs",
       "input_digest": "sha256:fbb08ae3c7d13331681bc595ad15a820026a76918b785a0a173bdb76bc950ab4"
+    },
+    {
+      "id": "2103-accepted-2149-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.3",
+      "input_digest": "sha256:485532d5941ecbfa638e300fda1c71a42f95b16d93169c6fb6f1213cbd3bcbf2"
     }
   ],
   "intents": {
@@ -1481,22 +1486,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Expired linked sessions release assignments only in their canonical checkout.",
-          "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
+          "reason": "Linked checkout cleanup selects only the bound task generation.",
+          "reviewed_code_fingerprint": "6340d41a003787ff9907000a2f3fa9fda9a836565ae22b2cff5dbaf0ee05e2d7",
           "spec_material_hash": "688522c2dd7a544e08bf78dd89d61cf5676cd4ca95045c6665922f5800b32504"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing cleanup API applies the exact checkout scope.",
-          "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
-          "spec_material_hash": "229ababc950d9a2470cfdec449d65dcf351bd6875558c5686a9531e28c800208"
+          "reason": "Session expiry continues to report the typed cause and the affected checkout scope.",
+          "reviewed_code_fingerprint": "6340d41a003787ff9907000a2f3fa9fda9a836565ae22b2cff5dbaf0ee05e2d7",
+          "spec_material_hash": "df108b97551734328c575fb8eba5aa35bfaa8f51a3375816e6ea9602fab2d01a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Current sessions and the custody of other checkouts remain protected.",
-          "reviewed_code_fingerprint": "342b4e2b0d23009c6cfee84bcabd9bba4811841adc83b7bfb1ffb6bc74f9a43a",
+          "reason": "Current actor identity, checkout binding and lease generation remain required.",
+          "reviewed_code_fingerprint": "6340d41a003787ff9907000a2f3fa9fda9a836565ae22b2cff5dbaf0ee05e2d7",
           "spec_material_hash": "087253728b6b6ab8a50be265d2db7a61db778e86a187c60d177e6c9039be77cf"
         }
       ],
@@ -1508,7 +1513,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796270178Z"
+      "updated_at": "1796286471Z"
     },
     "trajectory": {
       "active_boundaries": [
