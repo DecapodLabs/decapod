@@ -1182,6 +1182,11 @@
       "id": "2116-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 release metadata",
       "input_digest": "sha256:204a747b0c80f41b1a5de999511c19fad15755d5c462ff37b11e7db81fd3f070"
+    },
+    {
+      "id": "2116-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:532258e1b3f29e9e18bdb8178e459c2d9fc8545c4e4672bb7d6d12ab9dbc3dd5"
     }
   ],
   "intents": {
@@ -1392,21 +1397,21 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The same bounded worker applies the established prerequisite and workspace rules.",
-          "reviewed_code_fingerprint": "81399bde949d50b6ba45047b3fe08f2ac12fef8fbef0785f976c5ec6f2227f7e",
+          "reviewed_code_fingerprint": "359c9d68de878dc8fe1febcfcdc22cdf2c9e413c9721fbeeb713cc3a3add4aa3",
           "spec_material_hash": "5e2ac253fbd56c236eb0d494f53282bd37e0abb6ca4ee33f41859aae3e9212b6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The JSON deadline result preserves the completed refresh actions and last observed gate.",
-          "reviewed_code_fingerprint": "81399bde949d50b6ba45047b3fe08f2ac12fef8fbef0785f976c5ec6f2227f7e",
+          "reviewed_code_fingerprint": "359c9d68de878dc8fe1febcfcdc22cdf2c9e413c9721fbeeb713cc3a3add4aa3",
           "spec_material_hash": "6325eae573a4366567c4e14a9164c1e7238dd239b229962708e54b3d5e49fe90"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The existing task ID expression and custody rules remain enforced.",
-          "reviewed_code_fingerprint": "81399bde949d50b6ba45047b3fe08f2ac12fef8fbef0785f976c5ec6f2227f7e",
+          "reviewed_code_fingerprint": "359c9d68de878dc8fe1febcfcdc22cdf2c9e413c9721fbeeb713cc3a3add4aa3",
           "spec_material_hash": "5d6234675108b83a826d2f83eee64bbdf67d7cab04918ddffb798479fe977ac3"
         }
       ],
@@ -1418,7 +1423,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796259702Z"
+      "updated_at": "1796261550Z"
     },
     "trajectory": {
       "active_boundaries": [
