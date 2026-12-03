@@ -1115,6 +1115,11 @@
       "id": "issue-2119-publication-grant-material-12",
       "summary": "Refresh .manifest.json for publication grant readiness",
       "input_digest": "sha256:3c2ec341b791372ae5df43e43a9a1a6a9c2dabfd03fec92d1e93f175db68f840"
+    },
+    {
+      "id": "2119-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:e9854c3ae82b20fc725ec9d1419631f94e3cfa7cb461efa1625bbf03a392c762"
     }
   ],
   "intents": {
