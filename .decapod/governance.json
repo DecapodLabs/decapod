@@ -1075,6 +1075,11 @@
       "id": "issue-2116-broker-material-04",
       "summary": "Document the shared local broker audit snapshot",
       "input_digest": "sha256:f40e1a44223f0d1068126620ad8bd5069b75471a7a8bfc05734d2116e5f144c4"
+    },
+    {
+      "id": "issue-2116-broker-material-05",
+      "summary": "Refresh Dockerfile.decapod for local broker validation",
+      "input_digest": "sha256:6aee7f7c3b9a55bd045b257018ee6ac54a02eed36267a600df0d516915574a5c"
     }
   ],
   "intents": {
