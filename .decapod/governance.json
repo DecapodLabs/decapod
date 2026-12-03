@@ -1416,6 +1416,11 @@
       "id": "2101-release-inventory-2095-projection-01",
       "summary": "Refresh .manifest.json for v0.172.1",
       "input_digest": "sha256:0100c98375292c30de5d11db1d67508ff77e7fbcc330847415d4d58ba50f83e3"
+    },
+    {
+      "id": "2101-accepted-2157-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:bafc3b6d6117807b98a21b2bc3fb84f87f4125b7eb773820d2ed430e64aa3c5b"
     }
   ],
   "intents": {

@@ -349,62 +349,46 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
-fn exact_consumer_split_workflow_admits_two_independently_required_recipes() {
+fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
+    let release_path = ".github/workflows/release.yml";
+    let other_path = ".github/workflows/docs.yml";
+    let staging_digest = "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439";
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
-    let obligation = |catalog: &RequiredCatalog, job: &str, check: &str| {
-        catalog.obligations().iter().any(|row| {
-            row.key.job == job
-                && row.key.profile == format!("{REQUIRED_PROFILE}/{check}")
-                && row.kind == CheckKind::SourceCi
-        })
-    };
-    let combined = required_source_catalog_with_executor(
+    let baseline = required_source_catalog_with_executor(
         Some(&declaration),
         &sources,
         &facts,
         Some(&executor),
     )
     .unwrap();
-    assert!(obligation(
-        &combined,
-        "supabase-consumer",
-        "supabase-consumer"
-    ));
-    assert!(!obligation(&combined, "test-core-library", "core-library"));
 
-    sources.files.insert(
-        ".github/workflows/ci.yml".into(),
-        source::SEPARATE_CONSUMER_WORKFLOW_DIGEST.into(),
-    );
+    sources
+        .files
+        .insert(release_path.into(), staging_digest.into());
     declaration.reviewed_sources_digest = sources.digest().unwrap();
-    let separate = required_source_catalog_with_executor(
+    let transition = required_source_catalog_with_executor(
         Some(&declaration),
         &sources,
         &facts,
         Some(&executor),
     )
     .unwrap();
-    assert!(obligation(
-        &separate,
-        "supabase-consumer",
-        "supabase-consumer-fixtures"
+    assert_eq!(catalog_shape(&transition), catalog_shape(&baseline));
+
+    sources
+        .files
+        .insert(other_path.into(), staging_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == other_path
     ));
-    assert!(obligation(&separate, "test-core-library", "core-library"));
-    assert!(obligation(
-        &separate,
-        "test-core-status",
-        "selective-core-status"
-    ));
-    assert!(!obligation(
-        &separate,
-        "supabase-consumer",
-        "supabase-consumer"
-    ));
-    assert_eq!(
-        separate.obligations().len(),
-        combined.obligations().len() + 1
-    );
 }
 
 #[test]
