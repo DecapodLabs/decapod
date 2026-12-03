@@ -1115,6 +1115,11 @@
       "id": "issue-2116-broker-material-12",
       "summary": "Refresh VALIDATION.md for local broker validation",
       "input_digest": "sha256:b41c8ef1e4209d038ee4d2375a49b79e6d95cae5931b7b82af5971523c5bc5c8"
+    },
+    {
+      "id": "issue-2116-broker-material-13",
+      "summary": "Refresh .manifest.json for local broker validation",
+      "input_digest": "sha256:8df2c25184a6286b5f923ff38a253091ffd9bc0e41739bbafe885b7f88b2af18"
     }
   ],
   "intents": {
