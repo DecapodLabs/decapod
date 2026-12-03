@@ -1536,6 +1536,11 @@
       "id": "2077-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:a7ce4cd876867617efcde47d3b88568ee92186a3ededa6677bf97813a66aaaf1"
+    },
+    {
+      "id": "2077-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:95d3700eca69b05050e8b5a5e8afaa74f925ade55012e5153afe3de05da6eb3a"
     }
   ],
   "intents": {
@@ -1642,23 +1647,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Workspace diagnosis uses a bounded GitHub readback to identify the review dependency for the exact open PR.",
-          "reviewed_code_fingerprint": "9846b8e60d353ee2546c69c3dce7d19d7aec95bb99617134a2a328f0193d363b",
-          "spec_material_hash": "eb7787b0dfae99cedd23009f25d0988e73ef4b66d5415d6ad9b67856b998aa97"
+          "reason": "The read-only workspace diagnostic binds dependency observations to the exact accepted base and candidate.",
+          "reviewed_code_fingerprint": "c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135",
+          "spec_material_hash": "504b6880037521f27b6ea87134afef31aea279d93fbfe64fbb54bc19edf1f958"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The diagnostic binds review evidence to the current candidate, accepted base and requested open PR.",
-          "reviewed_code_fingerprint": "9846b8e60d353ee2546c69c3dce7d19d7aec95bb99617134a2a328f0193d363b",
-          "spec_material_hash": "5415d1a9f4c3ae2259eddca8ce48a013a4a017e8df58b139dde861825ccbf043"
+          "reason": "The exact PR diagnostic reports the observed independent review requirement after GitHub checks pass.",
+          "reviewed_code_fingerprint": "c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135",
+          "spec_material_hash": "621ae28bbe51335a135782e1bdb0fbca7322d55e771b392bf20c5e9160aab8e9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Stale checkout or local policy changes invalidate the observation and prevent a mismatched review claim.",
-          "reviewed_code_fingerprint": "9846b8e60d353ee2546c69c3dce7d19d7aec95bb99617134a2a328f0193d363b",
-          "spec_material_hash": "89a910a08e6af0358f18df726b5c9efd19b1053be778364b0abd0917a9c09586"
+          "reason": "The diagnostic rejects stale and mismatched checkout identities and leaves publication authority unchanged.",
+          "reviewed_code_fingerprint": "c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135",
+          "spec_material_hash": "01ad2422b01b4800efeceb34cae15ded79b517422956226c8a9dc58436d85ece"
         }
       ],
       "state": "APPROVED",
@@ -1669,7 +1674,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796275425Z"
+      "updated_at": "1796339529Z"
     },
     "trajectory": {
       "active_boundaries": [
