@@ -1365,6 +1365,11 @@
       "id": "v01722-signer-dockerfile",
       "summary": "Record the generated Dockerfile profile for the exact evaluating release",
       "input_digest": "sha256:32ca349d8923bd3560bd55b890f4db1d224340cc391dd6c26fd483a17de6d2f8"
+    },
+    {
+      "id": "exact-device-dactyl-policy-pin",
+      "summary": "Bind release policy to the verified Dactyl registry archive",
+      "input_digest": "sha256:9156c6ca5daa7783996f804a89ceddb44fd1ca4444ae1a8c928e13a1011ec071"
     }
   ],
   "intents": {
@@ -1441,10 +1446,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5045d770a0edc7d527381fa7a374ca09bd4911bf52130d7b0fce2ee5a574a868",
+      "artifact_hash": "sha256:ae358e9b2e29a03f9f586f89be974aff6794fa03fbd97d895e38e89f6e74763a",
       "checks": [
         {
           "name": "complete_source_inventory",
+          "status": "passed"
+        },
+        {
+          "name": "dactyl_release_policy_pin",
           "status": "passed"
         },
         {
@@ -1514,10 +1523,17 @@
             "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8WJNTB5XQ101VFEKPT5CM6A",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WJNTB5XQ101VFEKPT5CM6A": {
@@ -1594,6 +1610,22 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "tests/release_dependency_policy.rs",
+                  "GitHub source CI exercised the strict dependency fixture and rejected its obsolete expected version. The official registry and published tag identify 0.22.1. The fixture asserts its exact registry checksum, and the focused policy test passed."
+                ],
+                "proof_refs": [
+                  "dactyl_release_policy_pin"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -1603,6 +1635,7 @@
       "destination": "pull request",
       "evidence": [
         "All 114 source fingerprints match the exact candidate. Cargo.toml, Cargo.lock and the generated MODULE.bazel.lock are the only reviewed source changes. Bazel lock-only error mode accepted the regenerated dependency source. Accepted workflow and tool executor bytes are unchanged.",
+        "GitHub source CI exercised the strict dependency fixture and rejected its obsolete expected version. The official registry and published tag identify 0.22.1. The fixture asserts its exact registry checksum, and the focused policy test passed.",
         "The official controller found no workflow adapter changes. Every source fingerprint matches candidate bytes, including the reviewed toolchain symlink. Only Cargo manifests differ inside the source inventory, relative to both the accepted release and the prior inventory checkpoint. The existing GitHub exact source proof graph remains in force.",
         "Verified the published Dactyl crate against its registry SHA and exact source tag. The loopback fixture was missing the accepted repository contributor admission route. After restoring that fixture, three tests passed for actual scoped device proofs including exact received bytes, host socket signing and device lifecycle. Production strict admission remains governed by Propodus."
       ],
@@ -1611,7 +1644,8 @@
       "modified_files": [
         ".decapod/config.toml",
         "src/decapod/core/cloud_dpop.rs",
-        "src/decapod/core/container_signer.rs"
+        "src/decapod/core/container_signer.rs",
+        "tests/release_dependency_policy.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
