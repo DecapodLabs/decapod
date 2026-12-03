@@ -1389,6 +1389,11 @@
       "id": "2104-accepted-2141-merge",
       "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
       "input_digest": "sha256:f0afa1f2d81c9d88f9b1611d5af037fabbcc9ac4064012f1e8896b3c0304a6f1"
+    },
+    {
+      "id": "2104-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:f8e548dfbde4e4a5ea54edf06fdd8105a8eee34080bcb5c13b44c6fee454794f"
     }
   ],
   "intents": {
@@ -1432,23 +1437,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Exact provider validation retains a private handoff when a deadline stops collection.",
-          "reviewed_code_fingerprint": "b335f99d8f1ce52bc12f35b0bb5572499b847585250bc418eec49f530f65a79d",
-          "spec_material_hash": "2fa052bfe3d19f2da338cb1452080415bf206ae1e39373698bc03a812af2529f"
+          "reason": "Exact provider validation retains a private handoff when a collection deadline intervenes.",
+          "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
+          "spec_material_hash": "7543f9c86073bf1b18a9e47a498e63ded15c7d5ca963fc4a7b8fc40ae6a16995"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "A retained private handoff supplies the typed snapshot resume action after the validation deadline.",
-          "reviewed_code_fingerprint": "b335f99d8f1ce52bc12f35b0bb5572499b847585250bc418eec49f530f65a79d",
-          "spec_material_hash": "9d09dd64ac4999d70c3015268f3866dab05a6abebf0c99e31d00b357f1e98332"
+          "reason": "A retained private handoff supplies the typed resume action after a collection deadline.",
+          "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
+          "spec_material_hash": "73708108ade5bf350e59c2381bc6217c8e6796908ddc473a120cd2cad0fa1234"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Resume remains bound to the original exact source, provider identity, and mandatory proof.",
-          "reviewed_code_fingerprint": "b335f99d8f1ce52bc12f35b0bb5572499b847585250bc418eec49f530f65a79d",
-          "spec_material_hash": "50176566c33c6ca7706953c132776efd1ef54c314080821f537107dee2f63e4a"
+          "reason": "Resume remains bound to exact source, provider and mandatory proof.",
+          "reviewed_code_fingerprint": "1a877f8cbb40d6af4030a978bdf40df3cb7ca063077d9a8c26ff6ffaaa2938ab",
+          "spec_material_hash": "6b8afb306584877d4214dd490fb3e69a411d2a5e7c03301bf2a4bb3e64cd918e"
         }
       ],
       "state": "APPROVED",
@@ -1459,7 +1464,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796234607Z"
+      "updated_at": "1796266565Z"
     },
     "trajectory": {
       "active_boundaries": [
