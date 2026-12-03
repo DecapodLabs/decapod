@@ -1385,6 +1385,11 @@
       "id": "2103-accepted-2141-projection-03",
       "summary": "Refresh INTENT.md for v0.172.1",
       "input_digest": "sha256:37e9a9f6a56576c910a055556a957f9c5eb91ac9bc4fb4f3d682775bbcd8fd47"
+    },
+    {
+      "id": "2103-accepted-2141-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.1",
+      "input_digest": "sha256:ea55879f43115a36e15e8918ebf043f0ec305b49c8abdaa8924e7baa933fe545"
     }
   ],
   "intents": {
