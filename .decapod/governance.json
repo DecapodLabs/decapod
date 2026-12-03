@@ -1175,6 +1175,11 @@
       "id": "exact-requests-1721-merge",
       "summary": "Integrate the accepted GitHub quota fixture and 0.172.1 source without changing proof signing",
       "input_digest": "sha256:19d8bb77c6df3a66cf532efa1e56281839d662f7c685eb37810d80ec2fd98418"
+    },
+    {
+      "id": "exact-device-signing-1721-inventory",
+      "summary": "Reconcile the reviewed source inventory for the exact signing dependency",
+      "input_digest": "sha256:311cc6167b0a70a13754690c5798367a5c23f931d29bbdfdc7432e3c58d0227e"
     }
   ],
   "intents": {
@@ -1251,7 +1256,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4ec0c0b05e881eee6dfd200c61e0b4dc693e2fc3bfacf10ab42a77b892b110c0",
+      "artifact_hash": "sha256:06cc08e26f88d4e29115d674a9a0f6796420a49d54b02de0650e4d8a76eda26f",
       "checks": [
         {
           "name": "exact_source_inventory",
@@ -1302,10 +1307,17 @@
             "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8WJNTB5XQ101VFEKPT5CM6A",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WJNTB5XQ101VFEKPT5CM6A": {
@@ -1347,6 +1359,23 @@
                   "root"
                 ],
                 "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml",
+                  "The official controller found no workflow adapter changes. Every source fingerprint matches candidate bytes, including the reviewed toolchain symlink. Only Cargo manifests differ inside the source inventory, relative to both the accepted release and the prior inventory checkpoint. The existing GitHub exact source proof graph remains in force."
+                ],
+                "proof_refs": [
+                  "exact_source_inventory",
+                  "previous_source_inventory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
                 "validation_findings": []
               }
             ]
