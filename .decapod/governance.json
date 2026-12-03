@@ -1472,6 +1472,11 @@
       "id": "2068-accepted-2156-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:2232035afb0d8cd5e635298a82e1676274f8a50e089e1aaa5c07727beb2a65fd"
+    },
+    {
+      "id": "2068-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:eb0950d2518e004d482f7496d804ede1b8da195e41be4e4e51bb232f17f72714"
     }
   ],
   "intents": {
@@ -1685,21 +1690,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The verifier admits exact signed trailer evidence through the existing checkpoint history contract.",
-          "reviewed_code_fingerprint": "f3c5e3ffeb0063911f49c147f7fe23d80348bdfbc7d9ca8808cfe2b7924e79da",
+          "reviewed_code_fingerprint": "78d9a21a1b253d832adfd4bcb761af56e9f133096fb9d2b544b7003854495cd3",
           "spec_material_hash": "a704acee89e5e611c230dba33e484952926a6aa8fd488110d6870ab399e56693"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The checkpoint command prepares proof for one staged material file from the actual candidate and its parent.",
-          "reviewed_code_fingerprint": "f3c5e3ffeb0063911f49c147f7fe23d80348bdfbc7d9ca8808cfe2b7924e79da",
+          "reviewed_code_fingerprint": "78d9a21a1b253d832adfd4bcb761af56e9f133096fb9d2b544b7003854495cd3",
           "spec_material_hash": "c096bd56cf46ac460b0eef1d9e8fd9282e1ca18514a17a33948187fb8041ceb7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Publication still verifies the same commit parent, exact tree, material path and existing proof obligations.",
-          "reviewed_code_fingerprint": "f3c5e3ffeb0063911f49c147f7fe23d80348bdfbc7d9ca8808cfe2b7924e79da",
+          "reviewed_code_fingerprint": "78d9a21a1b253d832adfd4bcb761af56e9f133096fb9d2b544b7003854495cd3",
           "spec_material_hash": "f203764aa742930d93bc055e599a9c097ed35dfcfb3024be1e43074b52db42bf"
         }
       ],
@@ -1711,7 +1716,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796320472Z"
+      "updated_at": "1796323965Z"
     },
     "trajectory": {
       "active_boundaries": [
