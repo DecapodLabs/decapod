@@ -1455,6 +1455,11 @@
       "id": "2134-accepted-2153-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:4c7fcdef6b6ec68039b522c8815dc76a6c7061119af3e76613d53c8e80c1007f"
+    },
+    {
+      "id": "2134-accepted-2153-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
+      "input_digest": "sha256:644ddea6374689b1c51fde382564b56c2ca248e3f0bcc40c92b501c3efa84013"
     }
   ],
   "intents": {
@@ -1503,22 +1508,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Workspace admission resolves the enclosing checkout identity before observing custody.",
-          "reviewed_code_fingerprint": "6c69e38a1e79b82938a3fd70ac34a5e82caffbd544bf0f64e9f57c065dea8516",
-          "spec_material_hash": "98e0e18aab4e985ab49b95f50864deed8ed919fe92c5ee73f615385bf6c6c4a3"
+          "reviewed_code_fingerprint": "883bde470369ad229786ecce2cc2c5c41b058feec0504cbc6bb6cbc23cf98d3c",
+          "spec_material_hash": "ac0277152980c6a28ef4432f387fda337d71bdf26370f1be8a87e17544b56fd8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "CLI and RPC apply the same custody check to registered workspace roots and their tracked children.",
-          "reviewed_code_fingerprint": "6c69e38a1e79b82938a3fd70ac34a5e82caffbd544bf0f64e9f57c065dea8516",
-          "spec_material_hash": "d147303c9d7a1c69ad9706a18eab6ae87dcd293a0ac5edb045f494952c9b746c"
+          "reason": "CLI and RPC use the same custody check from registered worktree roots and their tracked child directories.",
+          "reviewed_code_fingerprint": "883bde470369ad229786ecce2cc2c5c41b058feec0504cbc6bb6cbc23cf98d3c",
+          "spec_material_hash": "5c550b47f13ea2ba7ea1e1fc6ed438d6390748474e97f3a1bd442359e56bbce1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing actor, nested repository and protected checkout refusals continue to use canonical custody.",
-          "reviewed_code_fingerprint": "6c69e38a1e79b82938a3fd70ac34a5e82caffbd544bf0f64e9f57c065dea8516",
-          "spec_material_hash": "a135bb1d4ada6f49a6530f03576ad27cbff30ed28d1877ed7081a352bb6f7211"
+          "reason": "The existing actor, nested repository and protected checkout refusals use canonical custody.",
+          "reviewed_code_fingerprint": "883bde470369ad229786ecce2cc2c5c41b058feec0504cbc6bb6cbc23cf98d3c",
+          "spec_material_hash": "6a113ec90d7907774854d8ca2e351dc0eca3a446781e427cf8c2db92aff49d23"
         }
       ],
       "state": "APPROVED",
@@ -1531,7 +1536,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796274183Z"
+      "updated_at": "1796321576Z"
     },
     "trajectory": {
       "active_boundaries": [
