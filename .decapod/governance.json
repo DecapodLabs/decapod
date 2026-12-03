@@ -1415,6 +1415,11 @@
       "id": "2092-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:5410595b3b91d4d07b04d9c9be586566b81449ae62b723c53e2ec62bccb62651"
+    },
+    {
+      "id": "2092-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:ff5f09f1d92963effa1e6c0f3edc3cbda31f990561068f94513637851a813ef6"
     }
   ],
   "intents": {
@@ -1623,23 +1628,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Local advisory context incorporates relevant typed decision boundaries when computing cache expiration.",
-          "reviewed_code_fingerprint": "e91df28573a281c8f3f3c501310a6240622a1e9e02efdaa445922d4889bd8363",
-          "spec_material_hash": "ab60732c931662055a0c21b1f995f2d34b6f9ab4c55a6fd990447e584f3c7e36"
+          "reason": "Local advisory context uses the earliest relevant typed decision boundary or record expiry.",
+          "reviewed_code_fingerprint": "c05b93560250e263c1568e267b65fe345572a2a1098163351f7c93d17912dd1a",
+          "spec_material_hash": "5e7d9205a1e32fc896f0031a61a036899ef0932e8ad0d8aff950d5fcccde542c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The advisory packet expires at the earliest applicable record expiry or in-scope effective decision boundary.",
-          "reviewed_code_fingerprint": "e91df28573a281c8f3f3c501310a6240622a1e9e02efdaa445922d4889bd8363",
-          "spec_material_hash": "ada71034c2140e941e8c2528667fbd2ae8d8a63373809aa2ccf51a7837214d20"
+          "reason": "The packet expiry reflects the relevant decision effective time while preserving the advisory label.",
+          "reviewed_code_fingerprint": "c05b93560250e263c1568e267b65fe345572a2a1098163351f7c93d17912dd1a",
+          "spec_material_hash": "a386939691f429c359dfed457e4dac329fb2bcc35981975519dad6900b69c9ae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Temporal expiry preserves the existing advisory authority classification and scoped decision matching.",
-          "reviewed_code_fingerprint": "e91df28573a281c8f3f3c501310a6240622a1e9e02efdaa445922d4889bd8363",
-          "spec_material_hash": "5aac4c8adf08ae416f032eb6171e190a8d44b42aa703b61865cb8d4c0c06de13"
+          "reason": "The cache deadline preserves the existing scope and visibility constraints on advisory context.",
+          "reviewed_code_fingerprint": "c05b93560250e263c1568e267b65fe345572a2a1098163351f7c93d17912dd1a",
+          "spec_material_hash": "fc4fc3773557cd8261e7abcfbca0e9f5aa43e226067505e247623b4367cee334"
         }
       ],
       "state": "APPROVED",
@@ -1650,7 +1655,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796275862Z"
+      "updated_at": "1796339340Z"
     },
     "trajectory": {
       "active_boundaries": [
