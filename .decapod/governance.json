@@ -1510,6 +1510,11 @@
       "id": "2106-accepted-2156-projection-10",
       "summary": "Refresh .manifest.json for v0.173.1",
       "input_digest": "sha256:6836a5c2137fc7daba5353868519e1991faded39cadb5c03ecd1dc30e10a1984"
+    },
+    {
+      "id": "2106-accepted-2157-merge",
+      "summary": "Integrate current signed master and retain the accepted Release admission before applying the reviewed mdBook addition",
+      "input_digest": "sha256:7cca138d490a12e6383dec517504b14bc0f133b428b07455c8858299fa818ad7"
     }
   ],
   "intents": {

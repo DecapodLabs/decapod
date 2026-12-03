@@ -349,43 +349,36 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
-fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound() {
+fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
+    let release_path = ".github/workflows/release.yml";
+    let other_path = ".github/workflows/docs.yml";
+    let staging_digest = "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439";
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
-    let original = required_source_catalog_with_executor(
+    let baseline = required_source_catalog_with_executor(
         Some(&declaration),
         &sources,
         &facts,
         Some(&executor),
     )
     .unwrap();
-    let installer_digest =
-        "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2";
-    sources
-        .files
-        .insert(".github/workflows/docs.yml".into(), installer_digest.into());
-    declaration.reviewed_sources_digest = sources.digest().unwrap();
-    let updated = required_source_catalog_with_executor(
-        Some(&declaration),
-        &sources,
-        &facts,
-        Some(&executor),
-    )
-    .unwrap();
-    assert_eq!(original.obligations().len(), updated.obligations().len());
-    assert!(
-        original
-            .obligations()
-            .iter()
-            .zip(updated.obligations())
-            .all(|(before, after)| before.key == after.key
-                && before.kind == after.kind
-                && before.role == after.role)
-    );
 
     sources
         .files
-        .insert(".github/workflows/ci.yml".into(), installer_digest.into());
+        .insert(release_path.into(), staging_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let transition = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&transition), catalog_shape(&baseline));
+
+    sources
+        .files
+        .insert(other_path.into(), staging_digest.into());
     declaration.reviewed_sources_digest = sources.digest().unwrap();
     assert!(matches!(
         required_source_catalog_with_executor(
@@ -394,8 +387,7 @@ fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound(
             &facts,
             Some(&executor),
         ),
-        Err(PlanningFailure::ControllerContractUnsupported(rejected))
-            if rejected == ".github/workflows/ci.yml"
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == other_path
     ));
 }
 
