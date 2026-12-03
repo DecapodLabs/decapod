@@ -1072,6 +1072,11 @@
       "id": "issue-2116-material-03",
       "summary": "Verify refresh evidence survives bounded project check failure",
       "input_digest": "sha256:afa5f40f55b6ff07b519d9b2158ad860bc76df4c409a36d3c9d7568c50e6e1f5"
+    },
+    {
+      "id": "issue-2116-material-04",
+      "summary": "Document machine-readable project check deadlines",
+      "input_digest": "sha256:e9487f38e6d4134f2967d762ddc1cb6ed4c40684826016d4f19715f199881894"
     }
   ],
   "intents": {

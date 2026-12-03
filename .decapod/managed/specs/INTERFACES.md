@@ -1889,6 +1889,11 @@ readiness. Under `GITHUB_ACTIONS=true` or `BUILDKITE=true`, public validation ru
 bounded local gates, reports `scope=ci_local` and `publication_ready=false`, and
 never submits or waits for its own preflight.
 
+A bounded `govern project-check --format json` failure reports
+`VALIDATE_TIMEOUT_OR_LOCK`, completed `self_heal` actions, and the last observed
+`gate` when the worker recorded one. The command exits unsuccessfully and
+reports `publication_ready=false`.
+
 Readiness reports expose `agent_guidance` for the validation phase: agent
 ownership, the plain validation entry command, the next action, and the
 conditions that require human input. Reconciliation repair tasks expose `owner`
@@ -2887,7 +2892,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4b19513b1b7b7b33492ab1459b0f7b5b6541540a7872aed866d3bf15852c8a67`
+- Repository signal fingerprint: `c265b94c95880df4ad885e73fcef8108750619ef666e47f5899e2918e50197a7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
