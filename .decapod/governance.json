@@ -1447,6 +1447,11 @@
       "id": "2123-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:06f4d1f7286bdb39699c0a2464b7d9e64ad04cfe60e180fed379f1810b402eef"
+    },
+    {
+      "id": "2123-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:231ce8008ee53ef09c4db11cfd20be6292bf56d6e84e5e5fba46d98dcd472501"
     }
   ],
   "intents": {
@@ -1492,23 +1497,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing release workflow digest catalog admits the reviewed host job.",
+          "reason": "The reviewed release workflow digest catalog admits the exact host job.",
           "reviewed_code_fingerprint": "33cfcb55528d47080a66987edfe56314fe0f558a1fba84304dc06e5a7433d3ae",
-          "spec_material_hash": "e165fa4aeb140c312ca6098e66d3de9eb5b789b852de0e17fbcf4aa8be787b14"
+          "spec_material_hash": "c9a12b88c20d0d0091a309287846483d4108aec598913c90d51afc3906d71d7f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The digest is admitted only at its reviewed Release workflow path.",
+          "reason": "The digest is path-bound to the Release workflow.",
           "reviewed_code_fingerprint": "33cfcb55528d47080a66987edfe56314fe0f558a1fba84304dc06e5a7433d3ae",
-          "spec_material_hash": "17bdb934f636466dfbb702a07071b2a66421d35f74fda04619e0d8f4d57564f8"
+          "spec_material_hash": "cb080b5bff0d17c7b99adac053018f14c7d24ac45ce5346985f8db2f6373d677"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The verifier compares the reviewed workflow bytes at their exact path.",
+          "reason": "The existing verifier compares reviewed bytes at their exact workflow path.",
           "reviewed_code_fingerprint": "33cfcb55528d47080a66987edfe56314fe0f558a1fba84304dc06e5a7433d3ae",
-          "spec_material_hash": "64c7f3d8045535a293a5c9de6396f38d069649d3788db8e5bbf4b0c9392caffc"
+          "spec_material_hash": "2a78cfcd68e0249837fa2dabb1dc397d4879aa5b0192ec25f5b9599e68f4a84d"
         }
       ],
       "state": "APPROVED",
@@ -1519,7 +1524,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796261590Z"
+      "updated_at": "1796269655Z"
     },
     "trajectory": {
       "active_boundaries": [
