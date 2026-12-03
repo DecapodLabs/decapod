@@ -1325,6 +1325,11 @@
       "id": "2086-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:4b5b4e197a8c7085d3b1750aaef7ff0b99ba471604275707de6a1fd84621aaaf"
+    },
+    {
+      "id": "2086-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:e1304333c638351f2fde9c192e139d5c4c2911a36c46d42bdde18abf87aaa902"
     }
   ],
   "intents": {
@@ -1373,22 +1378,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Authenticated RPC clients use the same exclusive task custody transition as CLI clients.",
-          "reviewed_code_fingerprint": "01de35b2dac4935c91c6d00b4f8b7854a0cc5474c4ebb3f471eafdd36d050aab",
-          "spec_material_hash": "dab5f30c47ff8f750d01840f129699c504dc718c0b5a65e4d990791da2b67e0c"
+          "reviewed_code_fingerprint": "c7e6924d96a1014d2f08a5e7a433008efcf5c91225a606fb55c99d5a305ff396",
+          "spec_material_hash": "226576e41f156ebe8b0f59a29d13424fe1d846cce6b0a890b7702c9561d0b642"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The task claim RPC reports a scoped conflict and supports claiming complementary work.",
-          "reviewed_code_fingerprint": "01de35b2dac4935c91c6d00b4f8b7854a0cc5474c4ebb3f471eafdd36d050aab",
-          "spec_material_hash": "c2f954b640b92024cf3148771374c331d57e2c992735897378d9bda5bcac627c"
+          "reviewed_code_fingerprint": "c7e6924d96a1014d2f08a5e7a433008efcf5c91225a606fb55c99d5a305ff396",
+          "spec_material_hash": "f0fa921e918b305d2b89add094eac45e50fe51eeb5b8491e8e491bb000d8bcc9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The shared transition preserves the incumbent task and requires authenticated actor custody.",
-          "reviewed_code_fingerprint": "01de35b2dac4935c91c6d00b4f8b7854a0cc5474c4ebb3f471eafdd36d050aab",
-          "spec_material_hash": "52f71321fac80c7a96633625c9e4e98a14e7a5251377f8f586f37595b3ca3dc8"
+          "reviewed_code_fingerprint": "c7e6924d96a1014d2f08a5e7a433008efcf5c91225a606fb55c99d5a305ff396",
+          "spec_material_hash": "56a2ac53121d93d4e3f690f26c1c255077596a801b1f7452476103a8be0b3e5a"
         }
       ],
       "state": "APPROVED",
@@ -1399,7 +1404,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796231926Z"
+      "updated_at": "1796275398Z"
     },
     "trajectory": {
       "active_boundaries": [
