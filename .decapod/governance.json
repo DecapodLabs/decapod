@@ -1455,6 +1455,11 @@
       "id": "2106-accepted-2095-projection-01",
       "summary": "Refresh .manifest.json for v0.172.1",
       "input_digest": "sha256:8c47e20262d0adfe14dcc9586b52a3e8b619cca1cad56ae26faeba089ba3e14f"
+    },
+    {
+      "id": "2106-accepted-2156-merge",
+      "summary": "Integrate current signed master and reconcile the reviewed mdBook workflow specs",
+      "input_digest": "sha256:27ced7b63069d059feebedd0d7e17edb764041099203f519e92736668654b3fd"
     }
   ],
   "intents": {

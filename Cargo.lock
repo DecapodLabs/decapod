@@ -379,9 +379,9 @@ dependencies = [
 
 [[package]]
 name = "dactyl-db"
-version = "0.22.0"
+version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "881ac006c96be79ec75ddc2379b0aabd6ee2a71cd9e3e8aee95d0146992f731b"
+checksum = "0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628"
 dependencies = [
  "base64",
  "getrandom 0.2.17",
@@ -407,7 +407,7 @@ dependencies = [
 
 [[package]]
 name = "decapod"
-version = "0.172.1"
+version = "0.173.1"
 dependencies = [
  "anyhow",
  "async-trait",
