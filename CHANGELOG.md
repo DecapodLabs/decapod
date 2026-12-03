@@ -7,6 +7,198 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.172.1](https://github.com/DecapodLabs/decapod/compare/v0.172.0...v0.172.1) - 2026-12-03
+
+### Other
+
+- Refresh .manifest.json for v0.172.0
+- Refresh VALIDATION.md for v0.172.0
+- Refresh SEMANTICS.md for v0.172.0
+- Refresh SECURITY.md for v0.172.0
+- Refresh README.md for v0.172.0
+- Refresh OPERATIONS.md for v0.172.0
+- Refresh INTERFACES.md for v0.172.0
+- Refresh INTENT.md for v0.172.0
+- Refresh ARCHITECTURE.md for v0.172.0
+- Refresh Dockerfile.decapod for v0.172.0
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.8
+- Refresh VALIDATION.md for v0.171.8
+- Refresh SEMANTICS.md for v0.171.8
+- Refresh SECURITY.md for v0.171.8
+- Refresh README.md for v0.171.8
+- Refresh OPERATIONS.md for v0.171.8
+- Refresh INTERFACES.md for v0.171.8
+- Refresh INTENT.md for v0.171.8
+- Refresh ARCHITECTURE.md for v0.171.8
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Integrate the accepted artifact download fix
+- Refresh managed Dockerfile for v0.171.7
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Integrate accepted v0.171.7 release metadata
+- Record spec reviews on the current accepted base
+- Refresh .manifest.json after strict workbranch review
+- Refresh VALIDATION.md after strict workbranch review
+- Refresh SEMANTICS.md after strict workbranch review
+- Refresh SECURITY.md after strict workbranch review
+- Refresh README.md after strict workbranch review
+- Refresh OPERATIONS.md after strict workbranch review
+- Refresh INTERFACES.md after strict workbranch review
+- Refresh INTENT.md after strict workbranch review
+- Refresh ARCHITECTURE.md after strict workbranch review
+- Integrate accepted strict workbranch review
+- Refresh .manifest.json for v0.171.6
+- Refresh VALIDATION.md for v0.171.6
+- Refresh SEMANTICS.md for v0.171.6
+- Refresh SECURITY.md for v0.171.6
+- Refresh README.md for v0.171.6
+- Refresh OPERATIONS.md for v0.171.6
+- Refresh INTERFACES.md for v0.171.6
+- Refresh INTENT.md for v0.171.6
+- Refresh ARCHITECTURE.md for v0.171.6
+- Refresh Dockerfile.decapod for v0.171.6
+- Record the reviewed v0.171.6 proof source inventory
+- Integrate signed v0.171.6 release metadata
+- Refresh .manifest.json after accepted MCP negotiation
+- Refresh VALIDATION.md after accepted MCP negotiation
+- Refresh SEMANTICS.md after accepted MCP negotiation
+- Refresh SECURITY.md after accepted MCP negotiation
+- Refresh README.md after accepted MCP negotiation
+- Refresh OPERATIONS.md after accepted MCP negotiation
+- Refresh INTERFACES.md after accepted MCP negotiation
+- Refresh INTENT.md after accepted MCP negotiation
+- Refresh ARCHITECTURE.md after accepted MCP negotiation
+- Integrate accepted MCP negotiation into the quota fixture repair
+- Refresh .manifest.json for v0.171.5
+- Refresh VALIDATION.md for v0.171.5
+- Refresh SEMANTICS.md for v0.171.5
+- Refresh SECURITY.md for v0.171.5
+- Refresh README.md for v0.171.5
+- Refresh OPERATIONS.md for v0.171.5
+- Refresh INTERFACES.md for v0.171.5
+- Refresh INTENT.md for v0.171.5
+- Refresh ARCHITECTURE.md for v0.171.5
+- Refresh Dockerfile.decapod for v0.171.5
+- Record the reviewed v0.171.5 proof source inventory
+- Integrate signed v0.171.5 release metadata
+- Refresh the quota fixture manifest on current master
+- Integrate accepted Actions documentation into the quota fixture repair
+- Refresh .manifest.json for v0.171.4
+- Refresh VALIDATION.md for v0.171.4
+- Refresh SEMANTICS.md for v0.171.4
+- Refresh SECURITY.md for v0.171.4
+- Refresh README.md for v0.171.4
+- Refresh OPERATIONS.md for v0.171.4
+- Refresh INTERFACES.md for v0.171.4
+- Refresh INTENT.md for v0.171.4
+- Refresh ARCHITECTURE.md for v0.171.4
+- Refresh Dockerfile.decapod for v0.171.4
+- Review the v0.171.4 proof inventory for the quota fixture repair
+- Record Linux executable fixture isolation in validation
+- Keep GitHub quota fixture writes out of the parallel test process
+
+## [0.172.0](https://github.com/DecapodLabs/decapod/compare/v0.171.9...v0.172.0) - 2026-12-02
+
+### Added
+
+- *(security)* harden #2031/#1964 provenance qualification, durable replay, and real-boundary enforcement
+
+### Other
+
+- *(governance)* refresh managed Dockerfile.decapod pin for v0.171.9
+
+## [0.171.9](https://github.com/DecapodLabs/decapod/compare/v0.171.8...v0.171.9) - 2026-12-02
+
+### Added
+
+- *(security)* add harness-independent action admission, effect reconciliation, and assurance boundary binding (#2031, #1964)
+
+### Other
+
+- *(merge)* integrate origin/master v0.171.8 and refresh release pins
+- *(governance)* record explicit spec reviews for #2031 and #1964
+
+## [0.171.8](https://github.com/DecapodLabs/decapod/compare/v0.171.7...v0.171.8) - 2026-12-02
+
+### Other
+
+- Refresh managed Dockerfile for v0.171.7
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Integrate accepted v0.171.7 release metadata
+- Refresh .manifest.json after strict workbranch review
+- Refresh VALIDATION.md after strict workbranch review
+- Refresh SEMANTICS.md after strict workbranch review
+- Refresh SECURITY.md after strict workbranch review
+- Refresh README.md after strict workbranch review
+- Refresh OPERATIONS.md after strict workbranch review
+- Refresh INTERFACES.md after strict workbranch review
+- Refresh INTENT.md after strict workbranch review
+- Refresh ARCHITECTURE.md after strict workbranch review
+- Integrate accepted strict workbranch review
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile PR #2105 with accepted Local knowledge custody
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Refresh the security contract snapshot
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Refresh the validation contract snapshot for v0.171.3
+- Review v0.171.3 proof sources for GitHub artifact recovery
+- Reconcile artifact recovery with the accepted v0.171.3 release
+- Record bounded GitHub artifact recovery verification
+- Attest .manifest.json for bounded GitHub artifact recovery
+- Attest VALIDATION.md for bounded GitHub artifact recovery
+- Attest SEMANTICS.md for bounded GitHub artifact recovery
+- Attest SECURITY.md for bounded GitHub artifact recovery
+- Attest README.md for bounded GitHub artifact recovery
+- Attest OPERATIONS.md for bounded GitHub artifact recovery
+- Attest INTERFACES.md for bounded GitHub artifact recovery
+- Attest INTENT.md for bounded GitHub artifact recovery
+- Attest ARCHITECTURE.md for bounded GitHub artifact recovery
+- Record independent archive authority across retries
+- Specify GitHub artifact error and handoff output
+- Describe bounded exact archive retry
+- Record bounded GitHub artifact recovery intent
+- Point unresolved artifact transport errors to the verified handoff
+- Retry typed temporary GitHub artifact reads within the original budget
+
 ## [0.171.7](https://github.com/DecapodLabs/decapod/compare/v0.171.6...v0.171.7) - 2026-12-02
 
 ### Other
