@@ -324,6 +324,7 @@ publication readiness; the configured exact-candidate checks still govern releas
   - `HistoricalTaskBinding::same_custody_authority(&self, other: &Self) -> bool` compares durable custody identity (`task_id`, `revision`, `status`, `contract_digest`, `assignee`, `lease_generation`) independently of `checkpoint_digest` so active same-generation `todo.heartbeat` updates do not falsify pre-captured validation bindings.
   - `todo::{capture_validation_binding_at, check_validation_binding_at_on_conn, heartbeat_claim_lease_at}` accept explicit injected RFC3339 timestamps for deterministic lease expiry and heartbeat boundary testing without mutating wall clocks.
   - `validation_history::ValidationBinding::matches_custody_authority(&self, current: &Self, include_workunit: bool) -> bool` and `verify_task_binding_current` align `finish_archive`, `PublicationReadiness::verify_current`, `lookup_current_workunit`, and `current_workunit_proof` with active same-generation renewals while continuing to reject custody rotation, expiry, release, or contract drift.
+  - Expired Local session files are removed. A current session for the same checkout, actor, and backend preserves task custody. When the last session expires in a registered managed linked checkout, cleanup releases only task custody bound to that checkout, actor, repository, and lease generation. Main-checkout expiry and explicit session release apply repository-wide custody cleanup.
 - **Durability & fencing reference and integration modules (`docs/durability-and-fencing.md`, `tests/lease_fencing_consistency_1935.rs`, `tests/crash_durability_1934.rs`)**:
   - Exposed in `tests/core/core.rs` (`core_tests`) and standalone integration test targets in `.config/build/decapod.BUILD.bzl`.
 
@@ -2894,7 +2895,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3424b732d44973c5cf1658055277d3caff320b0f81801736c0fe68161d66abcc`
+- Repository signal fingerprint: `dd477acec5e84e0897c0183bf540502b7128ce09901e23f626720c880ef71490`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2955,7 +2956,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `caa9032f7da7193f090a464d1285a6e52a2f34e385a9d72e36caf70f7121d1f1`
+- Repository signal fingerprint: `6340d41a003787ff9907000a2f3fa9fda9a836565ae22b2cff5dbaf0ee05e2d7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
