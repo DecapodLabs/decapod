@@ -1365,6 +1365,11 @@
       "id": "2092-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:f0eba30bafa7315ced64ced75920fd13a794c3d2b7136677d8054df8a6c865a2"
+    },
+    {
+      "id": "2092-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:39901934ea9547b0fcfba7acf5dac7dae31c1c1539b35337f466bf54c67f605b"
     }
   ],
   "intents": {
@@ -1574,22 +1579,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Local advisory context incorporates relevant typed decision boundaries when computing cache expiration.",
-          "reviewed_code_fingerprint": "a97665d35b9fb0bb991db682a676481e9d0428305e54cdf5cffc40f511c2c71b",
-          "spec_material_hash": "6c042156d98fdc030d1eaf98ae43e0642793bb7138a3c798c4bc2426778a6161"
+          "reviewed_code_fingerprint": "e91df28573a281c8f3f3c501310a6240622a1e9e02efdaa445922d4889bd8363",
+          "spec_material_hash": "ab60732c931662055a0c21b1f995f2d34b6f9ab4c55a6fd990447e584f3c7e36"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The advisory packet expires at the earliest applicable record expiry or in-scope effective decision boundary.",
-          "reviewed_code_fingerprint": "a97665d35b9fb0bb991db682a676481e9d0428305e54cdf5cffc40f511c2c71b",
-          "spec_material_hash": "48c32b6c4b9a8b17323a4af94be4bd5e905396d445b488fceaf8ca8cc5af1594"
+          "reviewed_code_fingerprint": "e91df28573a281c8f3f3c501310a6240622a1e9e02efdaa445922d4889bd8363",
+          "spec_material_hash": "ada71034c2140e941e8c2528667fbd2ae8d8a63373809aa2ccf51a7837214d20"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Temporal expiry preserves the existing advisory authority classification and scoped decision matching.",
-          "reviewed_code_fingerprint": "a97665d35b9fb0bb991db682a676481e9d0428305e54cdf5cffc40f511c2c71b",
-          "spec_material_hash": "beea4f138d5414f7cf0235cceea45f71107731e1a7c16243d0bd8099e4622dc9"
+          "reviewed_code_fingerprint": "e91df28573a281c8f3f3c501310a6240622a1e9e02efdaa445922d4889bd8363",
+          "spec_material_hash": "5aac4c8adf08ae416f032eb6171e190a8d44b42aa703b61865cb8d4c0c06de13"
         }
       ],
       "state": "APPROVED",
@@ -1600,7 +1605,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796230812Z"
+      "updated_at": "1796275862Z"
     },
     "trajectory": {
       "active_boundaries": [
