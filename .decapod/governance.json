@@ -1177,6 +1177,11 @@
       "id": "issue-2116-observed-bounded-report",
       "summary": "Record the observed project check deadline report",
       "input_digest": "sha256:cf18ec1b577bb3eaecd73d77ae59b4916179fe9377808c4c4639bf3c9e49fd34"
+    },
+    {
+      "id": "2116-accepted-2141-merge",
+      "summary": "Integrate signed v0.172.1 release metadata",
+      "input_digest": "sha256:204a747b0c80f41b1a5de999511c19fad15755d5c462ff37b11e7db81fd3f070"
     }
   ],
   "intents": {
