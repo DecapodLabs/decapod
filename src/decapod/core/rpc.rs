@@ -378,6 +378,43 @@ pub struct CounterexampleEvaluateParams {
     pub include_sarif: bool,
 }
 
+/// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionAdmitParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    /// Optional caller-supplied policy for explicit simulated/dry-run evaluation only.
+    /// Omit to run authoritative kernel-derived policy, custody, and durable replay.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy: Option<crate::core::action_admission::BoundaryPolicy>,
+    #[serde(default)]
+    pub nonce_ledger: crate::core::action_admission::NonceReplayLedger,
+    /// Claimed task ID used by the kernel to derive live lease custody from `decapod.db::tasks`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// When true, supplying an untrusted caller `policy` fails closed immediately.
+    #[serde(default)]
+    pub require_authoritative: bool,
+}
+
+/// Parameters for post-action effect reconciliation (`action.reconcile`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionReconcileParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    /// Optional caller-supplied policy for explicit simulated evaluation only.
+    /// Caller-supplied policy/observation can never produce `governed_ready = true` over RPC.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy: Option<crate::core::action_admission::BoundaryPolicy>,
+    pub observation: crate::core::action_admission::ActionEffectObservation,
+    /// Claimed task ID used by the kernel to re-verify live custody at reconciliation time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// Optional independently verified OCI container boundary evidence.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_boundary_evidence: Option<crate::core::action_admission::OciBoundaryEvidence>,
+}
+
 fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
     crate::core::counterexample::PolicyEnforcementMode::Informational
 }
@@ -2341,6 +2378,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "policy.grant.explain"
                 | "recovery.plan"
                 | "counterexample.evaluate"
+                | "action.matrix"
                 | "cloud.orgs"
         )
 }
