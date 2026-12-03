@@ -1080,6 +1080,11 @@
       "id": "issue-2148-live-child-material-05",
       "summary": "Refresh INTENT.md for broker liveness fixture",
       "input_digest": "sha256:7aca8cddcfefdf6e6ccdc02a2560404e25d3b08a659e1f8975d4796efc688a71"
+    },
+    {
+      "id": "issue-2148-live-child-material-06",
+      "summary": "Refresh INTERFACES.md for broker liveness fixture",
+      "input_digest": "sha256:6aca10b81b76d15fd9d74385be81c7b556d906928816c899a8ef488ec6ea60ac"
     }
   ],
   "intents": {
