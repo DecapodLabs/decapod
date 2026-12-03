@@ -1125,6 +1125,11 @@
       "id": "2114-release-asset-claim",
       "summary": "Record the verified fresh and retry release staging claim",
       "input_digest": "sha256:19a56547c1f7c3177911ebea037496cc00f22d75a3edc1db6e5355209e9d106d"
+    },
+    {
+      "id": "2114-accepted-2157-activation-merge",
+      "summary": "Integrate signed master with the independently admitted release workflow",
+      "input_digest": "sha256:5ce66b581da905e9c04df295da26abfdfd256ff54fedc324de8086dea1091ebd"
     }
   ],
   "intents": {

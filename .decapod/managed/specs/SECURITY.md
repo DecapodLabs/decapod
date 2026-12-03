@@ -1,3 +1,9 @@
+## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
+
+- **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
+- **Mandatory causal witness verification (`verify_security_readiness_for_candidate`)**: Under accepted `host_mediated` or `oci_confined`, every authored candidate file outside kernel-generated control-plane projections must match a verified, reconciled authoritative `ActionEffectReceipt` + `KernelExecutionWitness` (`recompute_witness_digest` verified) meeting minimum qualification (`observed_host_mediated` or `observed_oci_isolation`) at exact current SHA-256; unmediated edits, post-witness disk tampering, unreconciled execution claims, and unremediated adverse receipts fail `decapod validate` and `workspace publish` even when downstream source checks pass.
+- **Dactyl `0.23.0` compatibility (`tests/release_dependency_policy.rs`)**: Pins official registry `dactyl-db = "=0.23.0"` (checksum `0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628`) while preserving `quinn-proto >= 0.11.19`, `quinn-udp >= 0.5.16`, and `rustix >= 1.1.6` floors.
+
 ## Recorded custody for historical completion (#2065)
 
 The historical completion grant admits the original task's time-only lease
@@ -1596,6 +1602,12 @@ forge checks alone cannot establish Decapod admission.
 
 ## Source development release boundary
 
+Strict workbranch readiness can recover an existing source review from
+version-only transitions in the accepted first-parent history. The candidate
+must inherit both accepted Cargo files and the accepted review declaration.
+Any change to dependencies or the measured workflow and check inventory still
+requires independent reconciliation.
+
 Preserving canonical source entrypoint metadata is conditional on the existing repository/origin/ancestry/template proof, not a configuration flag or caller-computed digest alone. The release verifier additionally compares the current entrypoint to the immutable classified head. This prevents a valid-looking replacement version from gaining authority during refresh. Existing exact current manifest, Dockerfile, source/configuration inventory and staged-edit checks remain enforced. The regression uses the existing published-root source fixture and includes header replacement, payload tampering and foreign-origin refusals; successful CI execution remains distinct from test registration.
 
 The full Supabase-enabled library execution caught a test-fixture identity omission: the release-version helper must retain the canonical Cargo package repository field when it reuses the existing published-root source fixture. The correction changes fixture construction only; origin, ungrafted ancestry, committed template and immutable entrypoint checks remain strict. Prior failed candidate eee794ba and actual job136182283538 remain preserved.
@@ -1643,7 +1655,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 ## Codebase Attestation
 
 - Repository signal fingerprint: `484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1687,7 +1699,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `2f4fd9055eab91ad4a474269c6a1a1cb1e12e5d54d99a4f743c282e090b1771e`
+- Repository signal fingerprint: `484bcc75189b874cfe47c9a9357283e88f2bcd760e1433a008591d43f6e23410`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1705,6 +1717,13 @@ instruction revisions continue through existing composition and
 reconciliation. This read carries the authority limits of the underlying
 plan and lineage.
 
+## GitHub retry and raw archive authority (#2076)
+
+Each retry reuses the sealed artifact request and inherits the original
+deadline and cancellation check. Authentication denial and byte-integrity
+failures still block proof. A raw archive handoff must reauthenticate
+provider metadata and match the expected archive digest.
+
 ## Task scope during an upstream merge
 
 Scope checks require exactly one accepted merge source and no unresolved index entries. The branch history check still counts candidate edits even if the staged merge restores the accepted contents.
@@ -1712,3 +1731,12 @@ Scope checks require exactly one accepted merge source and no unresolved index e
 ## Authority for generated task commitments
 
 The local task transaction creates only the fixed commitment derived from the creation event. The standalone federation write retains its existing trust policy. Recovery accepts a bounded set of successful canonical task creation events and refers existing federation-event projection gaps to the federation rebuild path.
+
+## Action admission boundary, causal execution witness, and guarantee-to-enforcement discipline (#2031, #1964, #2032, #2130)
+
+Five security boundaries bind published guarantees in `docs/security-assurance-matrix.md` to actual enforcement mechanisms:
+1. **Authority and provenance cannot be self-generated**: `admit_action_authoritative` derives workspace confinement, repo identity, active session, live `todo` lease generation, and live expiring target-fingerprinted `decapod.db::approvals` overrides (`plugins::policy::derive_fingerprint`) exclusively from kernel state, never from caller JSON. Caller-supplied `policy` payloads are strictly qualified `caller_supplied_untrusted` / `simulated_profile` (`authoritative = false`), refused under `require_authoritative = true` (`UNTRUSTED_POLICY_PROVENANCE`), and can never produce `governed_ready = true` in `action.reconcile` (`qualify_simulated_receipt`). Canonical `trusted_workspace_root` confinement rejects external or symlink-escaping `requested_cwd` (`GHSA-w5fx-fh39-j5rw`), protected-branch mutations, shell aliases claimed as `read_only`, delegation widening, widened/untrusted overrides, and `#2032` tainted egress (`TaintedEgressDenied`).
+2. **Causal execution-boundary attribution (`KernelExecutionWitness`)**: runtime availability, caller-supplied isolation JSON, and observed workspace file changes cannot collectively substitute for proof that the admitted operation actually executed through the claimed isolation boundary. `execute_admitted_action_confined` launches the admitted action inside a kernel-controlled rootless OCI container (`--network=none`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--read-only`, canonical workspace bind, and CSPRNG-tagged admission labels verified via live `podman inspect` / `docker inspect`) or an atomic canonical workspace write (`host_mediated_workspace_wrapper`) and persists a digest-bound `KernelExecutionWitness` in `decapod.db::request_dedupe`. `require_causal_execution_witness` refuses `governed_ready = true` on missing witnesses, fabricated OCI metadata, external decoy container IDs, pre-launch drift, or post-execution unmediated tampering.
+3. **Durable daemonless replay, atomic concurrency, and custody freshness across invocations**: single-use nonces, persisted admission records, single-use execution claims, witnesses, and reconciliation receipts are stored atomically in `decapod.db::request_dedupe` via `DbBroker::with_transaction` without any daemon or separate policy database. `reconcile_action_effect_authoritative` runs lookup, witness verification, readback, and commit inside one atomic transaction so concurrent reconciliation processes serialize to exactly one winner and refuse forged decisions, replayed receipts, live custody rotation/revocation, TOCTOU digest drift, and TTL expiry.
+4. **Durable provenance-aware `#2032` flow taint without raw secret storage**: `admit_action_authoritative` persists bounded worktree-scoped sensitive/untrusted taint labels (`DurableFlowTaintRecord`) in `decapod.db::request_dedupe` and merges them prior to egress admission so process restarts, tool renames, and delayed handoffs cannot strip taint, while narrow expiring target-fingerprinted DB approvals admit exact authorized exports and offline local writes remain unaffected. Unmediated OS network sockets remain explicitly classified `unsupported` outside OCI `--network=none` or external OS confinement.
+5. **Four-question epoch coherence and provider-independent daemonless scope (`#2047`, `#2130`)**: `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects. `docs/security-assurance-matrix.md` separates agent-owned model-provider OAuth from Decapod local custody, hosted Cloud identity, and approved SCM/CI credentials without blanket no-network or no-process claims.
