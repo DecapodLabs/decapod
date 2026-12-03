@@ -1170,6 +1170,11 @@
       "id": "2135-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:5ca0ce4995dffe064287c568dd16274d0e73624d65964aaa08edaa150108c10e"
+    },
+    {
+      "id": "2135-accepted-2095-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:d6d2b89470db3572a5986871b9d5a3261923b4952951eb4c37942e4726afacd2"
     }
   ],
   "intents": {
@@ -1213,23 +1218,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Records the existing scoped resource diagnosis through the ordinary kernel entrypoint.",
-          "reviewed_code_fingerprint": "a13846cf312b957bce0e1884f91975c90bac3aea32b08f32b750fd78f625ad09",
-          "spec_material_hash": "8b6572db33a70afd0233d18d8b4d121223b8999c1337a44d152d9419bbcffe97"
+          "reason": "The Cloud task claim adapter preserves the authoritative resource refusal from preflight.",
+          "reviewed_code_fingerprint": "205fbb9abfc72a9c49d78d08a61408d0fe8699c36497ce9048d35bf4f04e1b95",
+          "spec_material_hash": "cf9c3555e82f83769b80b0a5b06369b6389ac1655020d4650f3579520650b957"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Records the existing scoped resource diagnosis through the ordinary kernel entrypoint.",
-          "reviewed_code_fingerprint": "a13846cf312b957bce0e1884f91975c90bac3aea32b08f32b750fd78f625ad09",
-          "spec_material_hash": "f9274c1587c28efd17baa31bf879afb7f8184a442f10f675a4ba65a047071bd1"
+          "reason": "The CLI returns the existing typed occupied-resource refusal and retains generic storage errors for other failures.",
+          "reviewed_code_fingerprint": "205fbb9abfc72a9c49d78d08a61408d0fe8699c36497ce9048d35bf4f04e1b95",
+          "spec_material_hash": "22dcc97f13069392eb7daca068ee10cc691c73f12a13d2b2a224f28839b8af00"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Records the existing scoped resource diagnosis through the ordinary kernel entrypoint.",
-          "reviewed_code_fingerprint": "a13846cf312b957bce0e1884f91975c90bac3aea32b08f32b750fd78f625ad09",
-          "spec_material_hash": "d6f3d94692899b40740a569cd84a015827c4e5f4b7b1da2ae5d59da985874c0b"
+          "reason": "The authoritative backend keeps the existing atomic custody and tenant boundaries.",
+          "reviewed_code_fingerprint": "205fbb9abfc72a9c49d78d08a61408d0fe8699c36497ce9048d35bf4f04e1b95",
+          "spec_material_hash": "6d0d5c06205f1d71339ca01043a218b2b8786de234d905965fa63f51ba249b24"
         }
       ],
       "state": "APPROVED",
@@ -1240,7 +1245,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796248096Z"
+      "updated_at": "1796274820Z"
     },
     "trajectory": {
       "active_boundaries": [
