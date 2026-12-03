@@ -1295,6 +1295,11 @@
       "id": "exact-device-consumer-docs-spec-review",
       "summary": "Record current Cloud signature specification reviews",
       "input_digest": "sha256:9989ee1299cb2931dd07d1e059218d1c9404ed53038e563b9d4ba26d811a26b5"
+    },
+    {
+      "id": "exact-device-bazel-source-inventory",
+      "summary": "Review the exact Cargo and Bazel dependency proof inputs",
+      "input_digest": "sha256:494c84d692b09c5671cdc8a3e16e08c9b0d61ae897cf6e5f1f83f9d014c7e934"
     }
   ],
   "intents": {
@@ -1371,10 +1376,18 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:06cc08e26f88d4e29115d674a9a0f6796420a49d54b02de0650e4d8a76eda26f",
+      "artifact_hash": "sha256:5045d770a0edc7d527381fa7a374ca09bd4911bf52130d7b0fce2ee5a574a868",
       "checks": [
         {
+          "name": "complete_source_inventory",
+          "status": "passed"
+        },
+        {
           "name": "exact_source_inventory",
+          "status": "passed"
+        },
+        {
+          "name": "generated_bazel_lock",
           "status": "passed"
         },
         {
@@ -1429,10 +1442,17 @@
             "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8WJNTB5XQ101VFEKPT5CM6A",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8WJNT4DSBKYNR1BC5N3H51N",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WJNTB5XQ101VFEKPT5CM6A": {
@@ -1492,6 +1512,23 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/config.toml",
+                  "All 114 source fingerprints match the exact candidate. Cargo.toml, Cargo.lock and the generated MODULE.bazel.lock are the only reviewed source changes. Bazel lock-only error mode accepted the regenerated dependency source. Accepted workflow and tool executor bytes are unchanged."
+                ],
+                "proof_refs": [
+                  "complete_source_inventory",
+                  "generated_bazel_lock"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -1500,6 +1537,7 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "All 114 source fingerprints match the exact candidate. Cargo.toml, Cargo.lock and the generated MODULE.bazel.lock are the only reviewed source changes. Bazel lock-only error mode accepted the regenerated dependency source. Accepted workflow and tool executor bytes are unchanged.",
         "The official controller found no workflow adapter changes. Every source fingerprint matches candidate bytes, including the reviewed toolchain symlink. Only Cargo manifests differ inside the source inventory, relative to both the accepted release and the prior inventory checkpoint. The existing GitHub exact source proof graph remains in force.",
         "Verified the published Dactyl crate against its registry SHA and exact source tag. The loopback fixture was missing the accepted repository contributor admission route. After restoring that fixture, three tests passed for actual scoped device proofs including exact received bytes, host socket signing and device lifecycle. Production strict admission remains governed by Propodus."
       ],
