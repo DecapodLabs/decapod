@@ -1220,6 +1220,11 @@
       "id": "2148-accepted-2102-merge",
       "summary": "Integrate current signed master and reconcile the fixture and projection specs",
       "input_digest": "sha256:b6192d599b5c7f26cd808c4d39ae2efa5d93f0b0a26898b41b74f6cc9a00ceb8"
+    },
+    {
+      "id": "2148-accepted-2102-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.3",
+      "input_digest": "sha256:ebc84df5d4b9650bb762b3dfb2d0f2c05bd276d691fcf0a5c250a3dc96d0d334"
     }
   ],
   "intents": {
@@ -1427,23 +1432,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The test retains the existing operating-system broker probe.",
-          "reviewed_code_fingerprint": "c84ebcc3f4dcf5460ef39bb3ba15bd113f5ef0de6a5c7e1940cdd14077747064",
-          "spec_material_hash": "00c6aa4bd1864d560a91ca1f2a440513b625a2c4c6f5d7d47b26cb1145c01d99"
+          "reason": "The broker runtime uses its existing process-liveness probes.",
+          "reviewed_code_fingerprint": "61efe4370c00751ae3dff044eadab789987606364c5fd1200d951b5ca253f9f3",
+          "spec_material_hash": "c229f989ee650e39ce303a94c6a2f1e9c49d510e534e8ba590d13ba263ab48b0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Only the fixture controls the test child lifetime.",
-          "reviewed_code_fingerprint": "c84ebcc3f4dcf5460ef39bb3ba15bd113f5ef0de6a5c7e1940cdd14077747064",
-          "spec_material_hash": "ce3da2f8b9ba7381ea1dda652a54c08ed9541401e7fd53f46ff0b3a5cda98eec"
+          "reason": "The test fixture owns the child process lifecycle and retains all probe assertions.",
+          "reviewed_code_fingerprint": "61efe4370c00751ae3dff044eadab789987606364c5fd1200d951b5ca253f9f3",
+          "spec_material_hash": "d63297f9169cd5e9cc69e17a720371b4f1b19c0f335ae6cd76addd2430004e9f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture still exercises existing live and stopped custody assertions.",
-          "reviewed_code_fingerprint": "c84ebcc3f4dcf5460ef39bb3ba15bd113f5ef0de6a5c7e1940cdd14077747064",
-          "spec_material_hash": "21b5b9cbdeef8dda4bd67b8edaadd8dd33b86972f04d7c057ef3456804b4df59"
+          "reason": "The fixture preserves live, mismatched, and stopped process classification.",
+          "reviewed_code_fingerprint": "61efe4370c00751ae3dff044eadab789987606364c5fd1200d951b5ca253f9f3",
+          "spec_material_hash": "f4ea1efba2b3d6e603daca21b26fcbef0ae0361f8ff8871c150c7570ef11d249"
         }
       ],
       "state": "APPROVED",
@@ -1454,7 +1459,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796285318Z"
+      "updated_at": "1796289861Z"
     },
     "trajectory": {
       "active_boundaries": [
