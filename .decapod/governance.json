@@ -1235,6 +1235,11 @@
       "id": "exact-device-1721-managed-dockerfile",
       "summary": "Adopt the generated 0.172.1 Dockerfile from the evaluating source controller",
       "input_digest": "sha256:da1aca7a6f56334719f8cd04c6ea90b7d2920500511da82c71413faebde0fbee"
+    },
+    {
+      "id": "exact-device-dactyl-bazel-lock",
+      "summary": "Regenerate and verify Bazel metadata for the pinned Dactyl 0.22.1 source",
+      "input_digest": "sha256:6ab06159193db11c756147e038ca08252020500524264040ba4fd8d2ef88b8e6"
     }
   ],
   "intents": {
