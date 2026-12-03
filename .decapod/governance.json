@@ -1260,6 +1260,11 @@
       "id": "v01723-managed-inventory",
       "summary": "Review the complete source proof inventory against the accepted release",
       "input_digest": "sha256:bbf26779402c66f83447395e2e9b7039ab9a4d303c20706dc6baee7d955fdf1f"
+    },
+    {
+      "id": "v01723-managed-projection-4",
+      "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
+      "input_digest": "sha256:63f0e3a26397f0b8e88cccdc432ad3cc9a5d4924cbe59e96838a76b96d61097a"
     }
   ],
   "intents": {
@@ -1303,23 +1308,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserve the authored Cloud contract against the current verified release.",
-          "reviewed_code_fingerprint": "2239e1bfdc9d7ebb98eb2d08b19d5c22f42ca7c94ac7306b11544c83ecf7f898",
-          "spec_material_hash": "23ea2e51dc4256c2da7d4c666e313bf113955b5409a0bc20e8d9d23c1b9e0e9e"
+          "reason": "Records the scoped Cloud behavior alongside the accepted build compatibility and release source.",
+          "reviewed_code_fingerprint": "1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828",
+          "spec_material_hash": "4f6504ad0403c68dbaa28b86413eff10578111bc3ce08eb3684d315f8c26ff22"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserve the authored Cloud contract against the current verified release.",
-          "reviewed_code_fingerprint": "2239e1bfdc9d7ebb98eb2d08b19d5c22f42ca7c94ac7306b11544c83ecf7f898",
-          "spec_material_hash": "3e4f915d260611152fabd3dcd76661a50bd6a3fdbe2fffde45b0bd8d1436bf63"
+          "reason": "Records the scoped Cloud behavior alongside the accepted build compatibility and release source.",
+          "reviewed_code_fingerprint": "1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828",
+          "spec_material_hash": "d99094b5750827707d2e384af5f897a3e8496d2c3b79688b0037483cabd65d0b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserve the authored Cloud contract against the current verified release.",
-          "reviewed_code_fingerprint": "2239e1bfdc9d7ebb98eb2d08b19d5c22f42ca7c94ac7306b11544c83ecf7f898",
-          "spec_material_hash": "901f65afb32dc6172c3ee341037e0d896981ac1e04cd9894e90281106dbc5d41"
+          "reason": "Records the scoped Cloud behavior alongside the accepted build compatibility and release source.",
+          "reviewed_code_fingerprint": "1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828",
+          "spec_material_hash": "e0cfb206bdf3beb74624a152624dc456521f963e9e88936c266664f43743ec6f"
         }
       ],
       "state": "APPROVED",
@@ -1330,7 +1335,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796279595Z"
+      "updated_at": "1796286337Z"
     },
     "trajectory": {
       "active_boundaries": [
