@@ -1075,6 +1075,11 @@
       "id": "issue-2070-disk-floor-material-04",
       "summary": "Preserve the configured free-space floor during init",
       "input_digest": "sha256:ac45876eb3788b442e0f99aef740358629212325c47128db101cc92a4743c8f1"
+    },
+    {
+      "id": "issue-2070-disk-floor-material-05",
+      "summary": "Test the committed floor and reuse of established worktrees",
+      "input_digest": "sha256:07d384d79996f6dcea6fd8aab1ac7a48a4f16ab8398de25c506098b2a7aa1f4a"
     }
   ],
   "intents": {
