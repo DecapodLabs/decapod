@@ -1065,6 +1065,11 @@
       "id": "issue-2116-partial-maintenance-material-02",
       "summary": "Defer automatic workspace cleanup during project checks",
       "input_digest": "sha256:2dddd7fd80b99781a7e9d114c6772e1338de3af8bf539b9e3c506fd637cf3158"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-03",
+      "summary": "Verify project-check workspace maintenance reporting",
+      "input_digest": "sha256:9f5238a2f6d95f695f2aa2e4b1441a0265f52126945d80935a3a5e1fa844ee82"
     }
   ],
   "intents": {

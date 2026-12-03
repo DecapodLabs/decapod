@@ -286,6 +286,16 @@ fn successful_validation_cleans_only_its_temporary_artifacts() {
     assert!(payload["readiness"].is_null());
     assert_eq!(payload["report"]["status"], "ok");
     assert!(
+        payload["report"]["notes"]
+            .as_array()
+            .expect("validation notes")
+            .iter()
+            .any(|note| note
+                .as_str()
+                .is_some_and(|message| message
+                    .contains("Workspace prune deferred for project prerequisites")))
+    );
+    assert!(
         payload["report"]["temporary_artifacts_cleaned"]
             .as_u64()
             .unwrap_or_default()
