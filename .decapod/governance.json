@@ -1070,6 +1070,11 @@
       "id": "issue-2116-broker-material-03",
       "summary": "Verify replay parity on canonical broker audit lines",
       "input_digest": "sha256:a28c0f35040e80d1efeb250b9d9ef5555d9f0e96c386ff9b1d5f05487f36726d"
+    },
+    {
+      "id": "issue-2116-broker-material-04",
+      "summary": "Document the shared local broker audit snapshot",
+      "input_digest": "sha256:f40e1a44223f0d1068126620ad8bd5069b75471a7a8bfc05734d2116e5f144c4"
     }
   ],
   "intents": {
