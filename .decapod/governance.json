@@ -1310,6 +1310,11 @@
       "id": "v01722-signer-baseline-merge",
       "summary": "Integrate the independently verified published Decapod 0.172.2 source",
       "input_digest": "sha256:165f66a6b50b2cbefc7d7f36c6ed65c796f529b4824e41a72f107cdd8dfd72c4"
+    },
+    {
+      "id": "v01722-signer-inventory",
+      "summary": "Verify each reviewed proof input against the published and accepted source",
+      "input_digest": "sha256:62ca34a61f8c8505de0b7fa31b8bc0af428e53452af8ef789309ce01a1e3470f"
     }
   ],
   "intents": {
