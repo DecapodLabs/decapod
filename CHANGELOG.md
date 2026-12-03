@@ -7,6 +7,100 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.172.4](https://github.com/DecapodLabs/decapod/compare/v0.172.3...v0.172.4) - 2026-12-03
+
+### Other
+
+- Refresh .manifest.json for v0.172.3
+- Refresh VALIDATION.md for v0.172.3
+- Refresh SEMANTICS.md for v0.172.3
+- Refresh SECURITY.md for v0.172.3
+- Refresh README.md for v0.172.3
+- Refresh OPERATIONS.md for v0.172.3
+- Refresh INTERFACES.md for v0.172.3
+- Refresh INTENT.md for v0.172.3
+- Refresh ARCHITECTURE.md for v0.172.3
+- Refresh Dockerfile.decapod for v0.172.3
+- Integrate signed v0.172.3 metadata
+- Refresh .manifest.json for v0.172.2
+- Refresh VALIDATION.md for v0.172.2
+- Refresh SEMANTICS.md for v0.172.2
+- Refresh SECURITY.md for v0.172.2
+- Refresh README.md for v0.172.2
+- Refresh OPERATIONS.md for v0.172.2
+- Refresh INTERFACES.md for v0.172.2
+- Refresh INTENT.md for v0.172.2
+- Refresh ARCHITECTURE.md for v0.172.2
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.2
+- Refresh VALIDATION.md for v0.172.2
+- Refresh SEMANTICS.md for v0.172.2
+- Refresh SECURITY.md for v0.172.2
+- Refresh README.md for v0.172.2
+- Refresh OPERATIONS.md for v0.172.2
+- Refresh INTERFACES.md for v0.172.2
+- Refresh INTENT.md for v0.172.2
+- Refresh ARCHITECTURE.md for v0.172.2
+- Refresh Dockerfile.decapod for v0.172.2
+- Integrate signed v0.172.2 metadata
+- Refresh .manifest.json for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Refresh Dockerfile.decapod for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Integrate the accepted artifact download fix
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Refresh Dockerfile.decapod for v0.171.7
+- Integrate the accepted v0.171.7 baseline
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile PR #2102 with accepted Local knowledge custody
+- Record the passing release projection regression
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Refresh the security contract snapshot
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Review the v0.171.3 proof source inventory
+- Document the release projection preflight and regression
+- Detect stale release projections before GitHub snapshot handoff
+
 ## [0.172.3](https://github.com/DecapodLabs/decapod/compare/v0.172.2...v0.172.3) - 2026-12-03
 
 ### Other
