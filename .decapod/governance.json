@@ -1180,6 +1180,11 @@
       "id": "managed-cli-current-projection-12",
       "summary": "Refresh managed sign-in proof for .decapod/managed/specs/SEMANTICS.md",
       "input_digest": "sha256:6f634b46192f53a5ce39de83ac147a68840901388dd5a4336378fc6c25b073ce"
+    },
+    {
+      "id": "managed-cli-current-projection-13",
+      "summary": "Refresh managed sign-in proof for .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:d2d3b9d8d77dff0c5d4cb553e32d92e5587b883121c89dafc706257494d5d590"
     }
   ],
   "intents": {
