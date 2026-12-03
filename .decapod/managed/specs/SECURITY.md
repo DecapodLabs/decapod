@@ -2,7 +2,6 @@
 
 The client selects the managed Auth origin from the built-in relationship with the first-party datastore host. Dactyl rejects mismatched deployment profiles. The client constructs the datastore connector from the verified profile and keeps the repository custody identity and request signer on that datastore origin.
 
-
 ## Recorded custody for historical completion (#2065)
 
 The historical completion grant admits the original task's time-only lease
@@ -1653,7 +1652,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed7ed20c8ae92154f795bb11988f301e7c8e249db7ef59537d23905c8b11e615`
+- Repository signal fingerprint: `1ee69ce7a4d9ad1739e58cdcbfc740903b3f785f11e24dc1d10e0c3d52682828`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
