@@ -1237,6 +1237,11 @@
       "id": "2116-accepted-2095-merge",
       "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
       "input_digest": "sha256:f26beab84e0dd7172cccf2626ebe9ca6ad95a02a5272ed01a0f329d8ab9d8d03"
+    },
+    {
+      "id": "2116-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:555e3e7e87754fe825e67c7ce74b9999ee1ebeb9ee9ee625eaaaf2319a41eded"
     }
   ],
   "intents": {
@@ -1446,23 +1451,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The same bounded worker applies the established prerequisite and workspace rules.",
+          "reason": "The existing bounded worker retains the same prerequisite and workspace rules.",
           "reviewed_code_fingerprint": "359c9d68de878dc8fe1febcfcdc22cdf2c9e413c9721fbeeb713cc3a3add4aa3",
-          "spec_material_hash": "5e2ac253fbd56c236eb0d494f53282bd37e0abb6ca4ee33f41859aae3e9212b6"
+          "spec_material_hash": "d01dbed9e40b934c107f8f4e2fab731f2125e4b948f5abb82e3ff0f4cda7f53b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The JSON deadline result preserves the completed refresh actions and last observed gate.",
+          "reason": "The JSON deadline reports completed projection actions and the last observed gate.",
           "reviewed_code_fingerprint": "359c9d68de878dc8fe1febcfcdc22cdf2c9e413c9721fbeeb713cc3a3add4aa3",
-          "spec_material_hash": "6325eae573a4366567c4e14a9164c1e7238dd239b229962708e54b3d5e49fe90"
+          "spec_material_hash": "a2800e14d6a181bd5129c0767b16df330acf39ce512897ee497e625c188ae0e5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing task ID expression and custody rules remain enforced.",
+          "reason": "The existing task ID expression and custody checks continue to apply.",
           "reviewed_code_fingerprint": "359c9d68de878dc8fe1febcfcdc22cdf2c9e413c9721fbeeb713cc3a3add4aa3",
-          "spec_material_hash": "5d6234675108b83a826d2f83eee64bbdf67d7cab04918ddffb798479fe977ac3"
+          "spec_material_hash": "e67d8c1255227435dd536c9afa12008db547faf192704b609b5135bdef7394d3"
         }
       ],
       "state": "APPROVED",
@@ -1473,7 +1478,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796261550Z"
+      "updated_at": "1796270069Z"
     },
     "trajectory": {
       "active_boundaries": [
