@@ -1115,6 +1115,11 @@
       "id": "2148-accepted-2093-merge",
       "summary": "Integrate the accepted no-default build fix and reconcile the reviewed specs",
       "input_digest": "sha256:aafff83d316c493aacfccde2a5cc9699bcc6d93c5c934d738ed1dc811ef6f3c1"
+    },
+    {
+      "id": "2148-accepted-2093-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.2",
+      "input_digest": "sha256:98bb8a405c30d034375cc2c9936a165b514eba202e825c602ec85051f142a167"
     }
   ],
   "intents": {
@@ -1322,23 +1327,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The change is confined to ownership of the subprocess in the test fixture.",
-          "reviewed_code_fingerprint": "190587de8b117832e9401b38ecce35ea7211067849e6361e0451a412e9b2170a",
-          "spec_material_hash": "0c07c7e9a5c0633dfd34a660d88f1e42f421a162fdadae7841b9930d8ec33064"
+          "reason": "The test retains the existing operating-system broker probe.",
+          "reviewed_code_fingerprint": "b9e8a381e107c89369cb85becfbc4425879a9c3b4ca78349b27071da460a55b5",
+          "spec_material_hash": "00c6aa4bd1864d560a91ca1f2a440513b625a2c4c6f5d7d47b26cb1145c01d99"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture checks the same broker liveness and repair behavior.",
-          "reviewed_code_fingerprint": "190587de8b117832e9401b38ecce35ea7211067849e6361e0451a412e9b2170a",
-          "spec_material_hash": "571836cb9b4d7e301b0d9caeece6dadbc213550053851e8c956793cb7abbaa3d"
+          "reason": "Only the fixture controls the test child lifetime.",
+          "reviewed_code_fingerprint": "b9e8a381e107c89369cb85becfbc4425879a9c3b4ca78349b27071da460a55b5",
+          "spec_material_hash": "ce3da2f8b9ba7381ea1dda652a54c08ed9541401e7fd53f46ff0b3a5cda98eec"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing custody and repair authorization assertions continue to apply.",
-          "reviewed_code_fingerprint": "190587de8b117832e9401b38ecce35ea7211067849e6361e0451a412e9b2170a",
-          "spec_material_hash": "f89ee768bd58dcae3047662bfe92c8870871fe06430c92415da0e5e42d1fb308"
+          "reason": "The fixture still exercises existing live and stopped custody assertions.",
+          "reviewed_code_fingerprint": "b9e8a381e107c89369cb85becfbc4425879a9c3b4ca78349b27071da460a55b5",
+          "spec_material_hash": "21b5b9cbdeef8dda4bd67b8edaadd8dd33b86972f04d7c057ef3456804b4df59"
         }
       ],
       "state": "APPROVED",
@@ -1349,7 +1354,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796282382Z"
+      "updated_at": "1796283286Z"
     },
     "trajectory": {
       "active_boundaries": [
