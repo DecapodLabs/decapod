@@ -1065,6 +1065,11 @@
       "id": "issue-2148-live-child-material-02",
       "summary": "Document the controlled broker liveness fixture",
       "input_digest": "sha256:c990f0149af943a83b38a19a5a52b566413bfb094597990ad8787195fceca507"
+    },
+    {
+      "id": "issue-2148-live-child-material-03",
+      "summary": "Refresh Dockerfile.decapod for broker liveness fixture",
+      "input_digest": "sha256:29a68d8fa340390cad1ba00286523058fbb3219fe1886ca0e7b38cbd5e626465"
     }
   ],
   "intents": {
