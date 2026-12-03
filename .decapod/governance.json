@@ -1490,6 +1490,11 @@
       "id": "2103-accepted-2102-merge",
       "summary": "Integrate current signed master and reconcile the checkout session and projection specs",
       "input_digest": "sha256:25ba1d1b9803e9b3e0f60defcd44f12820fedb8d5218bb22ca268e760c4f00e7"
+    },
+    {
+      "id": "2103-accepted-2102-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.3",
+      "input_digest": "sha256:4fce4a67b9375ac91ff56593913743bd18c7a7f40697f8787207d94cb8bdbde3"
     }
   ],
   "intents": {
@@ -1537,22 +1542,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Linked checkout cleanup selects only the bound task generation.",
-          "reviewed_code_fingerprint": "6340d41a003787ff9907000a2f3fa9fda9a836565ae22b2cff5dbaf0ee05e2d7",
-          "spec_material_hash": "688522c2dd7a544e08bf78dd89d61cf5676cd4ca95045c6665922f5800b32504"
+          "reviewed_code_fingerprint": "922f66f40087e2d1ed3a35141214f6a6136e136bd34b02c16bc21a38b4cba011",
+          "spec_material_hash": "d87e364e470d8aa52024ee0c4aa6537492f18e8419e4572f41b0c00b3e072a2a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Session expiry continues to report the typed cause and the affected checkout scope.",
-          "reviewed_code_fingerprint": "6340d41a003787ff9907000a2f3fa9fda9a836565ae22b2cff5dbaf0ee05e2d7",
-          "spec_material_hash": "df108b97551734328c575fb8eba5aa35bfaa8f51a3375816e6ea9602fab2d01a"
+          "reviewed_code_fingerprint": "922f66f40087e2d1ed3a35141214f6a6136e136bd34b02c16bc21a38b4cba011",
+          "spec_material_hash": "653f41743e448e26506ed455cb84282bea8507269d5b0e222fa92f98e1c87679"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Current actor identity, checkout binding and lease generation remain required.",
-          "reviewed_code_fingerprint": "6340d41a003787ff9907000a2f3fa9fda9a836565ae22b2cff5dbaf0ee05e2d7",
-          "spec_material_hash": "087253728b6b6ab8a50be265d2db7a61db778e86a187c60d177e6c9039be77cf"
+          "reviewed_code_fingerprint": "922f66f40087e2d1ed3a35141214f6a6136e136bd34b02c16bc21a38b4cba011",
+          "spec_material_hash": "f9f86c995b56b99dd1071eabb6e7d4cdbae12fac20d4f5c061eb9a9341df7c78"
         }
       ],
       "state": "APPROVED",
@@ -1563,7 +1568,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796286471Z"
+      "updated_at": "1796290446Z"
     },
     "trajectory": {
       "active_boundaries": [
