@@ -2313,7 +2313,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (159): `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, `capsule_policy`, (+143 more)
+- Core modules (160): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+144 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2322,8 +2322,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ba50745460bd7de10a24085a9c6627ec81208490354281354e395ab5be6e599b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (296 files), `tests/` (306 files)
+- Repository signal fingerprint: `4b19513b1b7b7b33492ab1459b0f7b5b6541540a7872aed866d3bf15852c8a67`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2418,3 +2418,9 @@ uses the existing extraction rules.
 ## Atomic local task commitment
 
 `core/todo.rs` writes the task creation event and its federation commitment through the same datastore connection and transaction. It refreshes the derived federation files after the canonical commit. The versioned recovery in `core/migration.rs` uses the original successful task creation event to materialize a missing commitment on older stores.
+
+## Harness-independent action admission, provenance qualification & effect reconciliation (#2031, #1964)
+
+`src/decapod/core/action_admission.rs` implements Decapod's harness-independent pre-action admission decision point (`admit_action`, `admit_action_authoritative`), post-action effect reconciliation (`reconcile_action_effect`, `reconcile_action_effect_authoritative`), independent kernel workspace/Git readback (`compute_kernel_workspace_effect_digest`), OCI boundary verification (`verify_oci_boundary_evidence`), bounded host enforcement conformance matrix (`default_host_enforcement_matrix`), and four-question composite epoch audit (`evaluate_four_question_audit`) without introducing a new crate, daemon, extra policy database, or generic tool runtime.
+
+Authoritative admission derives `BoundaryPolicy` and live custody independently from existing Decapod primitives: canonical `project_root` via `workspace::get_workspace_status`, active local session tokens via `read_agent_session`, live exclusive task leases via `todo::capture_execution_custody` (`decapod.db::tasks`), and live trusted operator approvals via `plugins::policy::list_approvals` (`decapod.db::approvals`). Durable single-use nonce replay protection, pre-action baseline target SHA-256 snapshots, persisted kernel admission records (`PersistedAdmissionRecord`), and single-use reconciliation markers are stored atomically in the existing `decapod.db::request_dedupe` table through `DbBroker::with_transaction`, surviving across separate daemonless CLI/RPC invocations. Explicit `AdmissionProvenance` (`ProvenanceSource` + `BoundaryQualification`) strictly separates `observed_oci_isolation`, `observed_host_mediated`, `cooperative_adapter_only`, `simulated_profile`, and `unmediated_bypass`, preventing caller-supplied RPC policy, forged decisions, or self-asserted host observations from manufacturing authoritative admission or `governed_ready = true`. Pre-action authorization also enforces canonical `GHSA-w5fx-fh39-j5rw` / `CVE-2025-59532` path confinement, `#2032` tainted egress denial (`TaintedEgressDenied`), shell alias refusal, forbidden downgrade environment flag rejection, secret-metadata refusal, and delegation ceilings.
