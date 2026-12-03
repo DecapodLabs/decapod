@@ -1070,6 +1070,11 @@
       "id": "issue-2116-partial-maintenance-material-03",
       "summary": "Verify project-check workspace maintenance reporting",
       "input_digest": "sha256:9f5238a2f6d95f695f2aa2e4b1441a0265f52126945d80935a3a5e1fa844ee82"
+    },
+    {
+      "id": "issue-2116-partial-maintenance-material-04",
+      "summary": "Document deferred workspace pruning in project checks",
+      "input_digest": "sha256:65f3aec7874e44b82c29460305c7b364695bf17c4c8d3a2027d5743295c8474b"
     }
   ],
   "intents": {

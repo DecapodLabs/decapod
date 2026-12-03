@@ -1885,7 +1885,9 @@ the database healthy.
 It binds the exact candidate, accepted target, source and governance material,
 reviewed workflow definitions, toolchain, and complete applicable check matrix.
 `govern project-check` is a bounded prerequisite check and cannot establish PR
-readiness. Under `GITHUB_ACTIONS=true` or `BUILDKITE=true`, public validation runs
+readiness. It defers automatic workspace cleanup to `decapod workspace prune`
+and reports the deferral in `report.notes`. Under `GITHUB_ACTIONS=true` or
+`BUILDKITE=true`, public validation runs
 bounded local gates, reports `scope=ci_local` and `publication_ready=false`, and
 never submits or waits for its own preflight.
 
@@ -2887,7 +2889,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8b17ec80e2517e6c66ece0662242132326131a8a74ad6d6613788dc4d5f768e3`
+- Repository signal fingerprint: `2531d2373593adc3be0faed71fef00aec5d434c423f1cacbf17efe83d02ccc89`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
