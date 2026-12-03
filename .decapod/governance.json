@@ -1080,6 +1080,11 @@
       "id": "issue-2142-historical-guidance-material-05",
       "summary": "Document eligible historical recovery hints",
       "input_digest": "sha256:85dce655bd0410e85c18f7e4596941daf4735af1bdd7b4e0812e2150794487a1"
+    },
+    {
+      "id": "issue-2142-historical-guidance-material-06",
+      "summary": "Refresh Dockerfile.decapod for historical recovery guidance",
+      "input_digest": "sha256:0ec7240b50bc77cec8fa2e8bb026166d9af1e95365b2110bab3e21f6c4fdeec9"
     }
   ],
   "intents": {
