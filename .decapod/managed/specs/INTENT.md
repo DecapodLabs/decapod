@@ -1639,7 +1639,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 2166 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/` (1483), `bazel-bin/` (3), `bazel-out/` (3), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (308)
+- Tracked significant codebase files: 677 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (308)
 - Core modules: 160 | Workflows: 9 | Integration targets: 191
 <!-- decapod:codebase-contract:end -->
 
@@ -1647,8 +1647,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/` (1483 files), `bazel-bin/` (3 files), `bazel-out/` (3 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `47f0e97bfc07da363c67622cd310137bf2224a72f227320b38460d736f5fee20`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
