@@ -1090,6 +1090,11 @@
       "id": "dactyl-0240-consumer-spec-INTERFACES.md",
       "summary": "Document the Dactyl database connector in INTERFACES.md",
       "input_digest": "sha256:67a5862c494446e621eee324c73c25d81f4db4ba265ed5c128982baf7c5267ab"
+    },
+    {
+      "id": "dactyl-0240-consumer-spec-VALIDATION.md",
+      "summary": "Document the Dactyl database connector in VALIDATION.md",
+      "input_digest": "sha256:aec932b4cbe87cc4df2f1f217288c3e7f241ed0642f4bb68172a417a32bc5e91"
     }
   ],
   "intents": {
