@@ -1245,6 +1245,11 @@
       "id": "dactyl-current-b3dc52a09-docs-VALIDATION",
       "summary": "Retain published Dactyl connector guidance in VALIDATION",
       "input_digest": "sha256:a8df14338ef00b48c9aa5abaa749b370616a072c19101bdfc754a7f4ff705cf0"
+    },
+    {
+      "id": "dactyl-current-b3dc52a09-projection-.manifest.json",
+      "summary": "Refresh reviewed Dactyl connector projections in .manifest.json",
+      "input_digest": "sha256:d9b95a16bd2f103b5cc45116e5e468cada1fcbe587c44575ee4a047b46e6ea4c"
     }
   ],
   "intents": {
