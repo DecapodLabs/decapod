@@ -1107,6 +1107,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-cloud-resilience-2163-clean",
+      "summary": "Clean v0.173.8 attestation without bazel symlinks for #2163",
+      "input_digest": "sha256:0858fc46ea78f4e7b8fbbefa53c699fcb6d8e019addcd496e1ed3c898ae355dc",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1150,22 +1158,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified v0.173.8 ARCHITECTURE.md resilience contract, dactyl-db 0.25.0 boundaries, and zero SQLite fallback",
-          "reviewed_code_fingerprint": "6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8",
+          "reason": "Verified clean v0.173.8 ARCHITECTURE.md attestation (47f0e97b)",
+          "reviewed_code_fingerprint": "47f0e97bfc07da363c67622cd310137bf2224a72f227320b38460d736f5fee20",
           "spec_material_hash": "4464af69fee91af833f6d886e828cad01de79b20667f3fa9fe4a7a2f60fe123c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified v0.173.8 INTERFACES.md CLI/RPC CloudFailureClass diagnostics, Retry-After bounds, and readback guidance",
-          "reviewed_code_fingerprint": "6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8",
+          "reason": "Verified clean v0.173.8 INTERFACES.md attestation (47f0e97b)",
+          "reviewed_code_fingerprint": "47f0e97bfc07da363c67622cd310137bf2224a72f227320b38460d736f5fee20",
           "spec_material_hash": "e1e553bf8df8888824e503b22446df96e62eeabde2d468455019faba3ee8e2b6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified v0.173.8 SECURITY.md fail-closed authority revocation, zero auto-renewal, and commercial confidentiality",
-          "reviewed_code_fingerprint": "6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8",
+          "reason": "Verified clean v0.173.8 SECURITY.md attestation (47f0e97b)",
+          "reviewed_code_fingerprint": "47f0e97bfc07da363c67622cd310137bf2224a72f227320b38460d736f5fee20",
           "spec_material_hash": "d3dd2b53df27a7a6ecf0b018db2484b51f8af5a677619457873ca3daea329428"
         }
       ],
@@ -1177,7 +1185,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796382220Z"
+      "updated_at": "1796382958Z"
     },
     "trajectory": {
       "active_boundaries": [
