@@ -1620,6 +1620,11 @@
       "id": "2134-accepted-2165-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:c5eda3b4c298053e94c3ceab13809014b5f9725396b1195cb68dcdaa723d5eb6"
+    },
+    {
+      "id": "2134-accepted-2165-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.4",
+      "input_digest": "sha256:f2df69594ee44a872ec677811afde56664ee7d1b56afcd7f0c25bae23a4afad0"
     }
   ],
   "intents": {
@@ -1668,22 +1673,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Workspace admission resolves the enclosing checkout identity before observing custody.",
-          "reviewed_code_fingerprint": "cd6d5f8fe8dedb3a2e9722f82a13fea79c03e90def0cb65403d76f10a7baba0e",
-          "spec_material_hash": "907d919d941f584631afc472b170e7b94e6fd64a20ab966bc189b27aeb69898f"
+          "reviewed_code_fingerprint": "69be29582c2a2fefff53f13699a88fca66a3de3a5a5d2ba70d8219c27cb94b2c",
+          "spec_material_hash": "6ba78b72b693a1b53b5f0da4875e4a6d6a36305fcbba5ac64da1ca14abaf72d5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "CLI and RPC use the same custody check from registered worktree roots and their tracked child directories.",
-          "reviewed_code_fingerprint": "cd6d5f8fe8dedb3a2e9722f82a13fea79c03e90def0cb65403d76f10a7baba0e",
-          "spec_material_hash": "48a60a534bce1d8e10eaf8bddfe4572cd11b347db3cd3cc5be20a12c4d10fddf"
+          "reviewed_code_fingerprint": "69be29582c2a2fefff53f13699a88fca66a3de3a5a5d2ba70d8219c27cb94b2c",
+          "spec_material_hash": "7f48f6024fa9b8fe83adacfca01b611657996e9c664c28994a94eaf586c796bf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The existing actor, nested repository and protected checkout refusals use canonical custody.",
-          "reviewed_code_fingerprint": "cd6d5f8fe8dedb3a2e9722f82a13fea79c03e90def0cb65403d76f10a7baba0e",
-          "spec_material_hash": "5769aec7a08bb8bb5afa010fb038e9408a76caa5368ee2c35d9277c52047ff6a"
+          "reviewed_code_fingerprint": "69be29582c2a2fefff53f13699a88fca66a3de3a5a5d2ba70d8219c27cb94b2c",
+          "spec_material_hash": "5ed3a89090cec0649672a6d0b7d398ee96e89ca09fab81278797a8337e1a65e2"
         }
       ],
       "state": "APPROVED",
@@ -1696,7 +1701,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796351614Z"
+      "updated_at": "1796360253Z"
     },
     "trajectory": {
       "active_boundaries": [
