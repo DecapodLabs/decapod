@@ -1141,6 +1141,11 @@
       "id": "cp-2176-13-todo-cloud-config-root",
       "summary": "Resolve checkout Cloud config root in hosted todo claim-status, lease renew/heartbeat, release, and handoff control transport calls (#2176)",
       "input_digest": "sha256:dfb723f24784e56e144aac393b170351cf9064ed02ed770ccac630a2f1722eb5"
+    },
+    {
+      "id": "cp-2176-14-cloud-workspace-resource-check",
+      "summary": "Resolve checkout Cloud config root in hosted resource-conflict check control transport (#2176)",
+      "input_digest": "sha256:36804567933e73c37e160f9dc8d4f13f70851b790ce6d6c6dd4028023aa2f1d7"
     }
   ],
   "intents": {

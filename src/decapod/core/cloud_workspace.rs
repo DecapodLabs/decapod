@@ -1063,9 +1063,12 @@ pub fn enforce_cloud_shared_resources(
         root.to_path_buf()
     };
     let main_repo = workspace::get_main_repo_root(&project_root).unwrap_or(project_root.clone());
+    let config_root = resolve_cloud_config_root(&main_repo, &project_root);
     let identity = resolve_repository_identity(&main_repo)?;
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let store = CloudCustodyStore::machine().ok();
     let exclude_task_id = store
         .as_ref()
