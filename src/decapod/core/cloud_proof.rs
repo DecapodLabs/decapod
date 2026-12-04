@@ -412,7 +412,10 @@ fn map_dactyl_control_error(
     if let Some(retry_after) = disposition.retry_after_seconds() {
         detail.push_str(&format!(" [retry_after_seconds={retry_after}]"));
     }
-    if let Some(req_id) = disposition.request_id().or_else(|| disposition.attempt_id()) {
+    if let Some(req_id) = disposition
+        .request_id()
+        .or_else(|| disposition.attempt_id())
+    {
         detail.push_str(&format!(" [request_id={req_id}]"));
     }
     if code == "outcome_unknown"
