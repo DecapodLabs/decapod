@@ -1185,6 +1185,11 @@
       "id": "2160-accepted-2162-projection-10",
       "summary": "Refresh .manifest.json for v0.173.3",
       "input_digest": "sha256:49af47fa8efa04151bb81153b30996343f96612eada586bef0e2efc7994e8393"
+    },
+    {
+      "id": "2160-research-fixture",
+      "summary": "Keep the research fixture aligned with the reviewed Release artifacts",
+      "input_digest": "sha256:fda6a2acb7cc6f65637f667135c968660347547bd0f1c73757241884ab586492"
     }
   ],
   "intents": {
@@ -1253,13 +1258,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage the archives and final manifest directly from validated release outputs and let the test fixture reuse existing exact path-and-digest admission for current and next-hop workflows.",
+          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
+          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
         },
         {
           "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
@@ -1273,13 +1278,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage the archives and final manifest directly from validated release outputs and let the test fixture reuse existing exact path-and-digest admission for current and next-hop workflows.",
+          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
+          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
         },
         {
           "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
@@ -1293,13 +1298,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage the archives and final manifest directly from validated release outputs and let the test fixture reuse existing exact path-and-digest admission for current and next-hop workflows.",
+          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
+          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
         },
         {
           "acceptance_condition": "Trust/custody invariants remain verified.",
@@ -1313,13 +1318,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage the archives and final manifest directly from validated release outputs and let the test fixture reuse existing exact path-and-digest admission for current and next-hop workflows.",
+          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
+          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
         },
         {
           "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
@@ -1333,13 +1338,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage the archives and final manifest directly from validated release outputs and let the test fixture reuse existing exact path-and-digest admission for current and next-hop workflows.",
+          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
+          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1353,17 +1358,17 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage the archives and final manifest directly from validated release outputs and let the test fixture reuse existing exact path-and-digest admission for current and next-hop workflows.",
+          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
+          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
         }
       ],
       "human_questions": [],
-      "intent": "Stage the archives and final manifest directly from validated release outputs and let the test fixture reuse existing exact path-and-digest admission for current and next-hop workflows.",
+      "intent": "Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
       "original_request": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
@@ -1371,38 +1376,15 @@
         "The affected Local runtime fixture exercises the independently approved next-hop workflow and the exact GitHub Actions suite is green."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Release host stages the same verified files directly from its local outputs.",
-          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
-          "spec_material_hash": "7b374e45c223d38c31edcd46e6c9663033715702d5bee99f31f1c0ad9142565f"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The Release host exposes the same archives, checksums, manifest, and artifact evidence.",
-          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
-          "spec_material_hash": "d4aacaf6a4aa3731d51ac49d663be27b119b7370ac2a8f76764061545c0febeb"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The workflows and fixtures still require the exact approved path and digest.",
-          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
-          "spec_material_hash": "1562802c2ac9b74af06cdfde5ccd4beac8676de88e44eb005eed51f0b0b67da7"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Activate release staging with compatible proof fixtures",
       "todo_ids": [
-        "bugs_01m8z0n6xh30jdcp"
+        "bugs_01m8zeyt8m3d9kps"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796349937Z"
+      "updated_at": "1796352626Z"
     },
     "trajectory": {
       "active_boundaries": [
