@@ -1075,6 +1075,11 @@
       "id": "2083-accepted-v017315-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:50ffbf002c50a2683cd91c6d80984e20f691e332a7cd3ff62fbc7416c8fbd1bf"
+    },
+    {
+      "id": "2083-accepted-v017315-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:ad58ba799b06cb9844296749c970fc9c045a9ae6d6443cbe8d90f5f10db1962f"
     }
   ],
   "intents": {
@@ -1289,23 +1294,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Local cleanup transaction reconciles the owner, deadline, and lease lifecycle together.",
-          "reviewed_code_fingerprint": "9e2decbc5bd56c8b2ef9b6af04a7821992d366e2fffac511eda959ab9aceb8d2",
-          "spec_material_hash": "d6775f5adbd74fdd315a8363d24cb7e40056e795835b522cf8c0d47dff2a9ff2"
+          "reason": "Local cleanup clears the lease deadline in the same ownership mutation.",
+          "reviewed_code_fingerprint": "0af2ac64639341117a69010bfd9dd56b64c50736c7e54e0014c85a42ab23f428",
+          "spec_material_hash": "83002808e0b16be750768c3881d7a32dee26074cfb33da92c7fdc7e30a1633db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The typed work-claim readback represents unassigned legacy tasks without an orphaned deadline.",
-          "reviewed_code_fingerprint": "9e2decbc5bd56c8b2ef9b6af04a7821992d366e2fffac511eda959ab9aceb8d2",
-          "spec_material_hash": "faa91c7040b827a876af2f522b36c5f923738c3cb3bed6b137604a1aac88abf9"
+          "reason": "Local claim readback omits the stale lease deadline for ownerless rows.",
+          "reviewed_code_fingerprint": "0af2ac64639341117a69010bfd9dd56b64c50736c7e54e0014c85a42ab23f428",
+          "spec_material_hash": "2fd4f8cea70680d5c86228fb517af4e7ddda08f41f6a7c1562d9445d1d0a9960"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The cleanup retains the current checkout, actor, and lease-generation checks.",
-          "reviewed_code_fingerprint": "9e2decbc5bd56c8b2ef9b6af04a7821992d366e2fffac511eda959ab9aceb8d2",
-          "spec_material_hash": "147cb67f5e2a49665a9b32defd5f52f6d9915b3f647d99db159c722dd49cb1dc"
+          "reason": "Cleanup preserves scoped expiry, actor-wide revocation, peer claims and existing proof authority.",
+          "reviewed_code_fingerprint": "0af2ac64639341117a69010bfd9dd56b64c50736c7e54e0014c85a42ab23f428",
+          "spec_material_hash": "bc2095005ac17bb481339708f451f0d83d2d357fe762cdedfc7b24e2a4a2d5a3"
         }
       ],
       "state": "APPROVED",
@@ -1316,7 +1321,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796413358Z"
+      "updated_at": "1796417093Z"
     },
     "trajectory": {
       "active_boundaries": [
