@@ -1135,6 +1135,11 @@
       "id": "cutover-checkout-final",
       "summary": "Bind the candidate checkout custody review",
       "input_digest": "sha256:d12709bf819a7a48789302370b4855fd256bc5007343ff2c3f5d6856518a6676"
+    },
+    {
+      "id": "cutover-real-cli-fixture",
+      "summary": "Verify Cloud cutover with the existing CLI and RPC custody fixture",
+      "input_digest": "sha256:d8e1f588525747aba210dabea0555c50f0b5e886c797353dde4c31dc8aeac67a"
     }
   ],
   "intents": {
@@ -1173,10 +1178,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use the authorized candidate checkout for transport selection while resolving the same Git repository and applying existing hosted authorization, task, lease and fence checks. Preserve refusal for ordinary Local routes.",
+      "intent": "Qualify an authorized Cloud checkout against protected Local main. Preserve same-repository routing, hosted task authorization, and custody fencing.",
       "phases": [],
       "proof_hooks": [
-        "Use a real local Git worktree fixture pairing a Local main checkout and a Cloud candidate, exercise the exact checkout route, preserve missing-route and Local negative cases, and retain existing hosted custody checks."
+        "Use the existing isolated Cloud transport fixture with both accepted Cloud and Local-to-Cloud checkout modes. Assert no SQLite fallback and keep existing custody refusal cases."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1206,11 +1211,12 @@
       "stop_conditions": [],
       "title": "Qualify the Cloud candidate checkout for authorized local-to-cloud cutover",
       "todo_ids": [
-        "secu_01m90krqgaspjgk9"
+        "secu_01m90krqgaspjgk9",
+        "test_01m90mhh4kq2kndf"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796391585Z"
+      "updated_at": "1796391676Z"
     },
     "trajectory": {
       "active_boundaries": [

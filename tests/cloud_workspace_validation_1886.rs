@@ -580,7 +580,7 @@ fn apply_cloud_env<'a>(
 
 #[test]
 fn accepted_cloud_workspace_ensure_and_validate_work_without_sqlite_under_conflicting_datastore() {
-    for existing_sqlite in [false, true] {
+    for (existing_sqlite, local_cutover) in [(false, false), (true, false), (true, true)] {
         let srv = CloudControlServer::start(CloudFixtureState::active());
         let tmp = TempDir::new().unwrap();
         let repo = tmp.path().join("repo");
@@ -601,6 +601,32 @@ fn accepted_cloud_workspace_ensure_and_validate_work_without_sqlite_under_confli
         );
 
         let branch = format!("agent/w2-agent/{TASK_ID}-cloud-work");
+        let ensure_directory = if local_cutover {
+            let config_path = repo.join(".decapod/config.toml");
+            let cloud_config = fs::read_to_string(&config_path).unwrap();
+            let local_config = cloud_config.replace(r#"backend = "cloud""#, r#"backend = "local""#);
+            assert_ne!(local_config, cloud_config);
+            fs::write(&config_path, local_config).unwrap();
+            run_git(&repo, &["add", ".decapod/config.toml"]);
+            run_git(&repo, &["commit", "-m", "Accept Local backend"]);
+            run_git(&repo, &["update-ref", "refs/remotes/origin/master", "HEAD"]);
+
+            let candidate = repo.join(".decapod/workspaces/cloud-cutover");
+            run_git(
+                &repo,
+                &[
+                    "worktree",
+                    "add",
+                    "-b",
+                    &branch,
+                    candidate.to_str().unwrap(),
+                ],
+            );
+            fs::write(candidate.join(".decapod/config.toml"), cloud_config).unwrap();
+            candidate
+        } else {
+            repo.clone()
+        };
         // Set contradictory ambient DATASTORE=sqlite to confirm [repo].backend="cloud" wins.
         let ensure_out = apply_cloud_env(
             &mut Command::new(decapod_bin()),
@@ -610,12 +636,12 @@ fn accepted_cloud_workspace_ensure_and_validate_work_without_sqlite_under_confli
         )
         .env("DATASTORE", "sqlite")
         .args(["workspace", "ensure", "--branch", &branch])
-        .current_dir(&repo)
+        .current_dir(&ensure_directory)
         .output()
         .expect("workspace ensure");
         assert!(
             ensure_out.status.success(),
-            "workspace ensure failed (existing_sqlite={existing_sqlite}): stderr={}\nstdout={}",
+            "workspace ensure failed (existing_sqlite={existing_sqlite}, local_cutover={local_cutover}): stderr={}\nstdout={}",
             String::from_utf8_lossy(&ensure_out.stderr),
             String::from_utf8_lossy(&ensure_out.stdout),
         );
@@ -627,6 +653,11 @@ fn accepted_cloud_workspace_ensure_and_validate_work_without_sqlite_under_confli
                 .expect("worktree path"),
         );
         assert!(wt_path.exists());
+
+        if local_cutover {
+            assert_eq!(wt_path, ensure_directory.canonicalize().unwrap());
+            assert!(!wt_path.join(".decapod/data/decapod.db").exists());
+        }
 
         // Approve the governed plan + make a material specs change on the branch before `decapod validate`.
         let approve = apply_cloud_env(
@@ -740,7 +771,7 @@ fn accepted_cloud_workspace_ensure_and_validate_work_without_sqlite_under_confli
         .expect("decapod validate");
         assert!(
             validate_out.status.success(),
-            "validate failed (existing_sqlite={existing_sqlite}): stdout={}\nstderr={}",
+            "validate failed (existing_sqlite={existing_sqlite}, local_cutover={local_cutover}): stdout={}\nstderr={}",
             String::from_utf8_lossy(&validate_out.stdout),
             String::from_utf8_lossy(&validate_out.stderr),
         );
