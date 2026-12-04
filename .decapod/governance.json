@@ -1075,6 +1075,11 @@
       "id": "issue-2129-offline-fixture-material-03",
       "summary": "Stabilize synthetic curl launches in the GitHub offline suite",
       "input_digest": "sha256:a467e6645f9d0173f34ef512ff1a6486a1635367030431d4c3d394f38a3cc188"
+    },
+    {
+      "id": "issue-2129-offline-fixture-material-04",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:d88dc5147b0315dbef683eab8e84457378695839d610f5c4457c579e12097046"
     }
   ],
   "intents": {
