@@ -1065,6 +1065,11 @@
       "id": "dactyl-0250-bazel-lock",
       "summary": "Regenerate the Bazel lock for Dactyl 0.25.0",
       "input_digest": "sha256:708b155715a0c8e524e2658ae683a3220a035fc1532e156640239f6adc3932a2"
+    },
+    {
+      "id": "dactyl-0250-release-policy",
+      "summary": "Verify the published Dactyl version and registry digest",
+      "input_digest": "sha256:733004f18f66c014534651e4cd48265c59c6b299f87283e2d00efb1071043cf4"
     }
   ],
   "intents": {
