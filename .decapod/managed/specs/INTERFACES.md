@@ -2931,6 +2931,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Canonical manifest path**: `.decapod/managed/.manifest.json` (`LOCAL_PROJECT_SPECS_MANIFEST`); legacy `.decapod/managed/specs/.manifest.json` remains readable via `project_specs::resolve_specs_manifest_path` until refreshed (`#1079`).
 - **Pre-build validation surface (`decapod validate --pre-build` & CI `pre-build-validate`)**: Validates `.decapod/config.toml`, `.decapod/governance.json` (`claims`, `sections.plan`, `sections.trajectory`), `.decapod/managed/.manifest.json` JSON + 64-hex SHA-256 `repo_signal_fingerprint`/`config_input_hash`/`spec_input_hash`/file `content_hash`, and configured agent entrypoint `decapod-release` + 64-hex `decapod-fingerprint` markers (`#1047`, `#1134`).
 - **Source-CI check IDs**: `pre-build-validate`, `selective-core-1`, `selective-core-2`, `selective-core-3`, `selective-core-status` (`Tests (core)`), `selective-cli-1`, `selective-cli-2`, `selective-cli-3`, `selective-cli-status` (`Tests (cli)`), and `selective-plugins` (`Tests (plugins)`).
+- **Offline consumer and Rust library receipt scopes** (#2084). The reviewed next-hop carrier uses `supabase-consumer-fixtures` in the existing `Supabase consumer (offline fixtures)` job and `core-library` in `Tests (Rust library)`. Both use locked Cargo with the Supabase feature, isolated Git settings, and a private umask. The exact workflow digest selects these two receipt keys. The currently accepted carrier uses its combined `supabase-consumer` receipt.
 - **Configured strict preflight carrier (`.decapod/config.toml`)**: `[proof].validation_buildkite_preflights = false` and `[proof].validation_github_actions_preflights = true` with `[proof.required_profile].id = "decapod.pr-readiness.v1"` and reconciled `reviewed_sources_digest` (`#1890`).
 
 ## Hardening & Security Boundary Interface Updates (#1936, #1964)
@@ -2957,7 +2958,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432`
+- Repository signal fingerprint: `59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3018,7 +3019,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd`
+- Repository signal fingerprint: `fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
