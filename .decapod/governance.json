@@ -1120,6 +1120,11 @@
       "id": "2073-controller-accepted-2162-source-0",
       "summary": "Admit the reviewed scheduled docs recovery workflow",
       "input_digest": "sha256:5445c5d1e3c3c06959208ad96e1f04680d5f99f13cd69b94fddd706c47870149"
+    },
+    {
+      "id": "2073-controller-accepted-2162-source-1",
+      "summary": "Verify the scheduled docs admission is exact and path scoped",
+      "input_digest": "sha256:39b5ecca5ff49e96e0e0c1ad626014772a5b5f01cc78dbb66fba9fab92ab3fc3"
     }
   ],
   "intents": {
