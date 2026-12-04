@@ -1,3 +1,9 @@
+## Nested checkout admission (#2122)
+
+A task owner can work from a tracked child directory of an admitted
+checkout and retain the same task identity and governance authority.
+Nested invocations remain subject to the same workspace custody.
+
 ## Exact one-file commits with governance proof (#2057)
 
 An author can keep a source or spec edit in an exact one-file commit and carry
@@ -1647,7 +1653,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f624ab4c057444b8a122dcd82cba0a1d63315ad9e7aee31fa286f94e03d3c3a9`
+- Repository signal fingerprint: `9019c15ac4cd07d71d4fc1f8e6e5930c81555fe1558cba40a0b6a8be399bb028`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1682,7 +1688,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `88df92d8c99f5baba39dbbd55ae74a8951c58f2a5fdeacc1eaea232edb1c4303`
+- Repository signal fingerprint: `7cc0fcfce79995004f285499ce363d0822eef7190e71d5d4891895b84b624665`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

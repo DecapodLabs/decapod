@@ -1155,6 +1155,11 @@
       "id": "dactyl-0240-released-01739-reviews",
       "summary": "Bind the Dactyl release reviews to the current code",
       "input_digest": "sha256:c9e591fc743541d6fc06d4a99e9e73db186c7b50e62cff49ea2f4ef033276d91"
+    },
+    {
+      "id": "dactyl-current-merge-74011cad4",
+      "summary": "Bind the Dactyl connector to the current accepted workspace code",
+      "input_digest": "sha256:8c448e4f9fff8eb233d9b1203959f07a3f03653a25cdf0981b05339c38b626ff"
     }
   ],
   "intents": {
