@@ -1140,6 +1140,11 @@
       "id": "2129-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:af37f0df9bdcc78885c6bc6461932a593a1e30b6026298e4290ccf9cc4037506"
+    },
+    {
+      "id": "2129-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:5c598e72f80ad6c481dbee33c5d772f1b4ad301e41aa1778944fe65d34d48871"
     }
   ],
   "intents": {
@@ -1344,25 +1349,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The shared function is compiled only in Unix tests and does not change provider architecture.",
-          "reviewed_code_fingerprint": "f2c36c49419f98d0a738d32c8be3ca37f456dcb7d0e630e4db8588a103862203",
-          "spec_material_hash": "34f78044e6d23e97b4aac036b7b076d195003dbd5c32b675a18f76b3ad0ce2dc"
+          "reason": "The child-process writer is shared by the Unix synthetic curl fixtures.",
+          "reviewed_code_fingerprint": "eb78250bda08cc26c106d58fdb661a54774e7734ac5b67490de7afe5e9de801d",
+          "spec_material_hash": "63b17f8b610fc69e6a0d4a3fba5580213ff3bb4ce9adf63488f490d6a2379c4b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture retains both existing call sites, typed errors, and checks for exactly one denial attempt.",
-          "reviewed_code_fingerprint": "f2c36c49419f98d0a738d32c8be3ca37f456dcb7d0e630e4db8588a103862203",
-          "spec_material_hash": "1bb09720f7743633e7d58fc42b2960df5073de5909ff796d7555d8457e3a777d"
+          "reason": "The offline check verifies a single launch and the exact typed deny, with scoped URL checks for redirects.",
+          "reviewed_code_fingerprint": "eb78250bda08cc26c106d58fdb661a54774e7734ac5b67490de7afe5e9de801d",
+          "spec_material_hash": "58fc7207b6aa49d45762c8f3fb736bfaea411a618fe58ced18e8c89da9552777"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The synthetic writer is scoped to the owned fixture directory and does not change URL, redirect, authorization, or runtime checks.",
-          "reviewed_code_fingerprint": "f2c36c49419f98d0a738d32c8be3ca37f456dcb7d0e630e4db8588a103862203",
-          "spec_material_hash": "8f016e06b0dfa190f72cb3f569df0c1a52c43eb0e2a3fe1608e9386ed3d35a0d"
+          "reason": "Only the test writer changes and the fixture continues to verify the existing redirect and transport rules.",
+          "reviewed_code_fingerprint": "eb78250bda08cc26c106d58fdb661a54774e7734ac5b67490de7afe5e9de801d",
+          "spec_material_hash": "cb0aa18a8c0a73ec6e8b519a27583cec1c745d8eb24951e0d83c249ca85631da"
         }
       ],
       "state": "APPROVED",
@@ -1373,7 +1378,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796343140Z"
+      "updated_at": "1796349770Z"
     },
     "trajectory": {
       "active_boundaries": [
