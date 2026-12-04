@@ -1190,6 +1190,11 @@
       "id": "2160-research-fixture",
       "summary": "Keep the research fixture aligned with the reviewed Release artifacts",
       "input_digest": "sha256:fda6a2acb7cc6f65637f667135c968660347547bd0f1c73757241884ab586492"
+    },
+    {
+      "id": "2160-research-validation",
+      "summary": "Record the preparation fixture’s non-authorizing release contract",
+      "input_digest": "sha256:d8e44619ff5691df61a76ceb81daa3dd7c25b9d96e7ad960b80b0d8c7679ed2d"
     }
   ],
   "intents": {
