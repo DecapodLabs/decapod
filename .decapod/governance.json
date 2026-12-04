@@ -1105,6 +1105,11 @@
       "id": "issue-2129-offline-fixture-material-09",
       "summary": "Refresh README.md for v0.173.2",
       "input_digest": "sha256:9b52c39c83e949d3e1473f81ef1aa4b9b0010bdaeae53610fa0420bc2c09c087"
+    },
+    {
+      "id": "issue-2129-offline-fixture-material-10",
+      "summary": "Refresh SECURITY.md for v0.173.2",
+      "input_digest": "sha256:9a34b40265de7c6f4e9fdc64d083504571d4ee78f9eeb059785a1b46bf61c45c"
     }
   ],
   "intents": {
