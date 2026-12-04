@@ -1190,6 +1190,11 @@
       "id": "dactyl-current-74011cad4-projection-INTENT.md",
       "summary": "Refresh reviewed Dactyl connector projections in INTENT.md",
       "input_digest": "sha256:f21d83e9317f8db1731430146757bc039f06332ae4fa7b08b24b46a51fa50c73"
+    },
+    {
+      "id": "dactyl-current-74011cad4-projection-INTERFACES.md",
+      "summary": "Refresh reviewed Dactyl connector projections in INTERFACES.md",
+      "input_digest": "sha256:eb05e1408eec9e9ac5c4fa38505166140557ba8a754c2d2272289f3a2b033365"
     }
   ],
   "intents": {
