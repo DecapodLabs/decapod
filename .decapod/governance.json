@@ -1130,6 +1130,11 @@
       "id": "cutover-checkout-projection-VALIDATION.md",
       "summary": "Refresh candidate checkout governance in VALIDATION.md",
       "input_digest": "sha256:417cf3860b7ada7b265686c9173a3f0a6f02266abeb96b50106035d4bae7ac5f"
+    },
+    {
+      "id": "cutover-checkout-final",
+      "summary": "Bind the candidate checkout custody review",
+      "input_digest": "sha256:d12709bf819a7a48789302370b4855fd256bc5007343ff2c3f5d6856518a6676"
     }
   ],
   "intents": {
@@ -1174,6 +1179,29 @@
         "Use a real local Git worktree fixture pairing a Local main checkout and a Cloud candidate, exercise the exact checkout route, preserve missing-route and Local negative cases, and retain existing hosted custody checks."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Resolve the same repository through the active Cloud checkout. Retain accepted custody proof, actor, task and fence checks. Local route refusal remains unchanged.",
+          "reviewed_code_fingerprint": "25481626eacd2668119b5316354beddfbf606888e8592fa1110e12300960f8c5",
+          "spec_material_hash": "66f6a03b8a77c04f1bd6aa984faf1f80dff495904b2454cfdbe4dc9f6c28a94c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Resolve the same repository through the active Cloud checkout. Retain accepted custody proof, actor, task and fence checks. Local route refusal remains unchanged.",
+          "reviewed_code_fingerprint": "25481626eacd2668119b5316354beddfbf606888e8592fa1110e12300960f8c5",
+          "spec_material_hash": "0445e4cad09e4f9087cee429135d2ed9851cd1f60526752c7ef4c53ba26c268f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Resolve the same repository through the active Cloud checkout. Retain accepted custody proof, actor, task and fence checks. Local route refusal remains unchanged.",
+          "reviewed_code_fingerprint": "25481626eacd2668119b5316354beddfbf606888e8592fa1110e12300960f8c5",
+          "spec_material_hash": "eb9ab488544b607683e5b370f3a1ee27b639182ec2c37750e72bfe27563738c1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify the Cloud candidate checkout for authorized local-to-cloud cutover",
@@ -1182,7 +1210,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796391027Z"
+      "updated_at": "1796391585Z"
     },
     "trajectory": {
       "active_boundaries": [
