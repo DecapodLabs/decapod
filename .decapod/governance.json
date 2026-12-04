@@ -1160,6 +1160,11 @@
       "id": "connector-accepted-merge-e62f860a9f90",
       "summary": "Bind the accepted source merge to the connector validation candidate",
       "input_digest": "sha256:13d62f58156359f8a62ed412b4a46f1b2073b9eebc8a70dd16862691dc215a99"
+    },
+    {
+      "id": "connector-merge-e62f860a-spec-ARCHITECTURE",
+      "summary": "Preserve Dactyl connector guidance in ARCHITECTURE",
+      "input_digest": "sha256:0a961fc21688bb6c981f1a80b0cd8e3c1f3120c855abbaaf150996b815d05dcf"
     }
   ],
   "intents": {
