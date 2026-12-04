@@ -1,3 +1,9 @@
+## Exact one-file commits with governance proof (#2057)
+
+An author can keep a source or spec edit in an exact one-file commit and carry
+its material checkpoint in Git commit metadata. The workstream first commits
+its canonical journal and continues to record governance changes separately.
+
 ## Protect local workspace creation under disk pressure (#2035)
 
 A repository can set a minimum amount of available space for a new linked
@@ -1633,7 +1639,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `18e39e1d5866f7259edf2abd11977dc5f9b26033bd9d3e8d60ec8e7c06fabc4e`
+- Repository signal fingerprint: `388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1668,7 +1674,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `1a90cc67af0b19e86affa88dcc86b1322d53fb353023fde5454e37d9727af192`
+- Repository signal fingerprint: `12e8af62f98b989e414bb228a1b33985960cf3d99d6ea96c6628351b722fa0c6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
