@@ -3,7 +3,7 @@
 #[path = "../assets/tools/source_ci_profile.rs"]
 mod profile;
 
-use profile::{CHECKS, Platform, commands, find_check, inventory, selected};
+use profile::{CHECKS, ConsumerProof, Platform, commands, find_check, inventory, selected};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -516,9 +516,14 @@ fn any_new_workflow_requires_explicit_inventory_review() {
 
 #[test]
 fn finite_inventory_exactly_covers_pr_jobs_and_explicitly_excludes_other_jobs() {
-    let full = inventory(&full_paths(), false);
-    assert_eq!(full.len(), 44);
-    assert_eq!(full.iter().filter(|j| j.workflow == "ci.yml").count(), 40);
+    let proof = workflow_consumer_proof();
+    let full = profile::inventory_with_consumer_proof(&full_paths(), false, proof);
+    let additional_jobs = usize::from(proof == ConsumerProof::Separate);
+    assert_eq!(full.len(), 44 + additional_jobs);
+    assert_eq!(
+        full.iter().filter(|j| j.workflow == "ci.yml").count(),
+        40 + additional_jobs
+    );
     assert!(full.iter().all(|j| j.applicable));
     let excluded: BTreeMap<&str, &[&str]> = BTreeMap::from([
         (
@@ -620,11 +625,17 @@ fn each_matrix_member_is_present_exactly_once() {
     assert_eq!(actual, expected);
 }
 
+fn workflow_consumer_proof() -> ConsumerProof {
+    let hash = profile::custody::integration_custody::sha256(CI.as_bytes()).unwrap();
+    ConsumerProof::for_workflow(Some(&format!("sha256:{hash}")))
+}
+
 #[test]
 fn every_shared_check_is_called_by_the_actual_workflow_job() {
     let ids: BTreeSet<_> = CHECKS.iter().map(|c| c.id).collect();
     assert_eq!(ids.len(), CHECKS.len());
-    for check in CHECKS {
+    let proof = workflow_consumer_proof();
+    for check in CHECKS.iter().filter(|check| proof.includes(check)) {
         let body = job(workflow(check.workflow), check.job);
         let reference = if check.job == "test" {
             "run-ci --check \"selective-${{ matrix.target }}\"".to_string()
@@ -675,7 +686,8 @@ fn every_shared_check_is_called_by_the_actual_workflow_job() {
 #[test]
 fn grouped_runtime_checks_keep_each_recipe_receipt_and_applicability() {
     let ids = ["rpc-suite", "chaos-replay", "daemonless-lifecycle"];
-    let full = inventory(&full_paths(), false);
+    let proof = workflow_consumer_proof();
+    let full = profile::inventory_with_consumer_proof(&full_paths(), false, proof);
     let grouped: Vec<_> = full.iter().filter(|j| j.job == "test-rpc-suite").collect();
     assert_eq!(grouped.len(), 1);
     assert_eq!(grouped[0].checks, ids);
@@ -688,7 +700,14 @@ fn grouped_runtime_checks_keep_each_recipe_receipt_and_applicability() {
             .applicable
     );
     let scheduled: BTreeSet<_> = full.iter().flat_map(|j| j.checks.iter().copied()).collect();
-    assert_eq!(scheduled, CHECKS.iter().map(|c| c.id).collect());
+    assert_eq!(
+        scheduled,
+        CHECKS
+            .iter()
+            .filter(|check| proof.includes(check))
+            .map(|c| c.id)
+            .collect()
+    );
     for (id, target) in ids.into_iter().zip([
         "//:agent_rpc_suite",
         "//:chaos_replay",
@@ -997,6 +1016,84 @@ fn platform_and_actual_docker_requirements_cannot_disappear_from_the_plan() {
     assert_eq!(arm[0].program, "cross");
     assert!(arm[0].args.contains(&"test"));
     assert!(!arm[0].args.contains(&"--no-run"));
+}
+
+#[test]
+fn separate_consumer_and_library_recipes_preserve_the_reviewed_test_scope() {
+    let combined = find_check("supabase-consumer").unwrap();
+    let consumer = find_check("supabase-consumer-fixtures").unwrap();
+    let library = find_check("core-library").unwrap();
+    let legacy = commands(combined, &[]).unwrap();
+    let fixture = commands(consumer, &[]).unwrap();
+    let full_library = commands(library, &[]).unwrap();
+
+    assert_eq!(fixture[0].args, legacy[0].args);
+    assert_eq!(
+        fixture[0].args[5],
+        "core::fs_permissions::tests::recovery_fixture_selection_rejects_incompatible_candidates"
+    );
+    assert_eq!(fixture[0].args[6..], ["--", "--exact", "--nocapture"]);
+    assert_eq!(
+        fixture[1].args,
+        legacy[1]
+            .args
+            .iter()
+            .copied()
+            .filter(|arg| *arg != "--lib")
+            .collect::<Vec<_>>()
+    );
+    assert_eq!(
+        fixture[1].args[4..]
+            .chunks_exact(2)
+            .map(|pair| pair[1])
+            .collect::<Vec<_>>(),
+        [
+            "cloud_supabase_boundary",
+            "cloud_dactyl_boundary",
+            "release_dependency_policy",
+            "cloud_cli_boundary",
+            "cloud_command_path",
+            "cloud_todo_resume_wire",
+            "propodus_contract",
+            "supabase_service"
+        ]
+    );
+    assert_eq!(full_library.len(), 1);
+    assert_eq!(full_library[0].args, legacy[1].args[..5]);
+    assert_eq!(
+        full_library[0].args,
+        ["test", "--locked", "--features", "supabase-cloud", "--lib"]
+    );
+    for check in [consumer, library] {
+        assert!(profile::requires_private_umask(check));
+        assert!(selected(check, &[], true));
+        for command in commands(check, &[]).unwrap() {
+            assert_eq!(command.env, legacy[0].env);
+        }
+    }
+
+    for release_only in [false, true] {
+        let split = profile::inventory_with_consumer_proof(
+            &full_paths(),
+            release_only,
+            ConsumerProof::Separate,
+        );
+        for (job, id) in [
+            ("supabase-consumer", consumer.id),
+            ("test-core-library", library.id),
+        ] {
+            let row = split.iter().find(|row| row.job == job).unwrap();
+            assert!(row.applicable);
+            assert_eq!(row.checks, [id]);
+        }
+        assert!(!split.iter().any(|row| row.checks.contains(&combined.id)));
+    }
+    if workflow_consumer_proof() == ConsumerProof::Separate {
+        assert!(job(CI, "supabase-consumer").contains("run-ci --check supabase-consumer-fixtures"));
+        assert!(job(CI, "test-core-library").contains("run-ci --check core-library"));
+        assert!(job(CI, "test-core-status").contains("needs.test-core-library.result"));
+        assert!(job(CI, "test-core-status").contains("test \"$CORE_LIBRARY_RESULT\" = success"));
+    }
 }
 
 #[test]
