@@ -1170,6 +1170,11 @@
       "id": "connector-merge-e62f860a-spec-INTERFACES",
       "summary": "Preserve Dactyl connector guidance in INTERFACES",
       "input_digest": "sha256:b40807206f53ec07b0377e8cfd31b226ecc25e54d7182bab84c056e7b40736c9"
+    },
+    {
+      "id": "connector-merge-e62f860a-spec-VALIDATION",
+      "summary": "Preserve Dactyl connector guidance in VALIDATION",
+      "input_digest": "sha256:26420507f5b4c3b83004ecc6fcfd808bf3367afa40ee798c7953dda96099a533"
     }
   ],
   "intents": {
