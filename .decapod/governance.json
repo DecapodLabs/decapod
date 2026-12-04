@@ -1091,6 +1091,14 @@
       "proof_refs": [
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "cp-merge-v01734",
+      "summary": "Reconcile origin/master v0.173.4 (281ca76b4), update reviewed proof inventory digest, refresh v0.173.4 Dockerfile/specs/manifest, and record canonical spec reviews",
+      "input_digest": "sha256:cfea28b32485abdeed36e56c464d1cbe5a4c2f84e98b62e3afdbe21d37e9accd",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
@@ -1138,22 +1146,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled ARCHITECTURE.md with origin/master #2161 and dual-route resource limits/enroll payload architecture.",
-          "reviewed_code_fingerprint": "f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79",
+          "reason": "Reconciled ARCHITECTURE.md for v0.173.4 release base and dual-route resource limits/enroll payload architecture.",
+          "reviewed_code_fingerprint": "c160ef5f2feba39232c3b9df3a0e75ab7a59840d6ccfcbcc1daa037c3e9eabad",
           "spec_material_hash": "609ece747c0cb795c7383796b18c67f9cabd1515be861c63b8504a846855e931"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled INTERFACES.md with origin/master #2161 and Cloud CLI billing/enroll/docs contracts.",
-          "reviewed_code_fingerprint": "f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79",
+          "reason": "Reconciled INTERFACES.md for v0.173.4 release base and Cloud CLI billing/enroll/docs contracts.",
+          "reviewed_code_fingerprint": "c160ef5f2feba39232c3b9df3a0e75ab7a59840d6ccfcbcc1daa037c3e9eabad",
           "spec_material_hash": "ade714e4c84fd27168b328a61cb8538033554b4ad047d06a8243f0d3396ca100"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled SECURITY.md with origin/master #2161 and stdin-only SCM token custody and confidentiality checks.",
-          "reviewed_code_fingerprint": "f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79",
+          "reason": "Reconciled SECURITY.md for v0.173.4 release base and stdin-only SCM token custody and confidentiality checks.",
+          "reviewed_code_fingerprint": "c160ef5f2feba39232c3b9df3a0e75ab7a59840d6ccfcbcc1daa037c3e9eabad",
           "spec_material_hash": "c1121870e161dc90d295bcb85248a3b19b162bcfe888661423c72920445cfadd"
         }
       ],
@@ -1165,7 +1173,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796356808Z"
+      "updated_at": "1796358785Z"
     },
     "trajectory": {
       "active_boundaries": [
