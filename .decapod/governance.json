@@ -1100,6 +1100,11 @@
       "id": "cp-2176-06-plan-governance",
       "summary": "Use checkout-scoped Cloud config root for hosted task verification in plan_governance.rs (#2176)",
       "input_digest": "sha256:fc25554e8d436efbb962cc53ba657c2b0044283717d952e42224d2374306892a"
+    },
+    {
+      "id": "cp-2176-07-cloud-admin",
+      "summary": "Honor server-enriched authorized_project_count and owner-prefixed project IDs in decapod cloud orgs seat attribution (#2176)",
+      "input_digest": "sha256:1279be672810b26a52bdc4bdd367fe738952f6d77b4d1d43bbf2bfb9bb424a43"
     }
   ],
   "intents": {
