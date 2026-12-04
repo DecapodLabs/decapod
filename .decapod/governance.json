@@ -1150,6 +1150,11 @@
       "id": "dactyl-0240-released-01739-projection",
       "summary": "Refresh the released Decapod validation projection",
       "input_digest": "sha256:2f86a93e0971fc6a818ddb6952486006b1a87f8c4333b03e276d36fe7b3d71cd"
+    },
+    {
+      "id": "dactyl-0240-released-01739-reviews",
+      "summary": "Bind the Dactyl release reviews to the current code",
+      "input_digest": "sha256:c9e591fc743541d6fc06d4a99e9e73db186c7b50e62cff49ea2f4ef033276d91"
     }
   ],
   "intents": {
@@ -1198,21 +1203,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reason": "Review the current package pin and generated official controller projection with the same supported backend boundaries.",
           "reviewed_code_fingerprint": "f624ab4c057444b8a122dcd82cba0a1d63315ad9e7aee31fa286f94e03d3c3a9",
           "spec_material_hash": "4fa052cd46a6ea4beaf092d392ef12997f2b5aa65722f9c180278368ac5b90ac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reason": "Review the current package pin and generated official controller projection with the same supported backend boundaries.",
           "reviewed_code_fingerprint": "f624ab4c057444b8a122dcd82cba0a1d63315ad9e7aee31fa286f94e03d3c3a9",
           "spec_material_hash": "9102ceec6dc67151f75d7092b18b86319647ed3bcb722e666d2992c4b15055fe"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The package update keeps current backend selection, scoped credentials, sender binding and governed authorization.",
+          "reason": "Review the current package pin and generated official controller projection with the same supported backend boundaries.",
           "reviewed_code_fingerprint": "f624ab4c057444b8a122dcd82cba0a1d63315ad9e7aee31fa286f94e03d3c3a9",
           "spec_material_hash": "e0dadbf8a17a10e21963a57926c81730a46d86595024cebaebb46b84765858ab"
         }
@@ -1225,7 +1230,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796387002Z"
+      "updated_at": "1796387458Z"
     },
     "trajectory": {
       "active_boundaries": [
