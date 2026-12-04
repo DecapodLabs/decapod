@@ -1141,6 +1141,11 @@
       "id": "cp-2034-2035-11",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.173.6",
       "input_digest": "sha256:01a6761191d2fbebf29c603142af5e1ee11cc0ff212457399b05c60b6c695da3"
+    },
+    {
+      "id": "cp-2034-2035-12",
+      "summary": "Refresh 0.173.6 Dockerfile pin, living specs attestations, and spec reviews",
+      "input_digest": "sha256:504a26741ec3446dd22ae0309e61c29bde7593746936570ebfa7f7cfa469af9b"
     }
   ],
   "intents": {
@@ -1327,22 +1332,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified architecture spec remains current after merging origin/master (v0.173.5).",
-          "reviewed_code_fingerprint": "ddf252227382854ae5bfb642b727f0de1aa829a98142654088b755fd00345a3a",
+          "reason": "Verified architecture spec remains current after rust_worker zero-source-writes fix and v0.173.6 merge.",
+          "reviewed_code_fingerprint": "85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245",
           "spec_material_hash": "5f759c772770c2335ed53c98c46dad6746649a181d37b82b59ad466335448fac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified interfaces spec remains current after merging origin/master (v0.173.5).",
-          "reviewed_code_fingerprint": "ddf252227382854ae5bfb642b727f0de1aa829a98142654088b755fd00345a3a",
+          "reason": "Verified interfaces spec remains current after rust_worker zero-source-writes fix and v0.173.6 merge.",
+          "reviewed_code_fingerprint": "85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245",
           "spec_material_hash": "2579b311a20648c907246001e2abbb8cc9bd69c10ead44874d52ff8e0640bf10"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security spec remains current after merging origin/master (v0.173.5).",
-          "reviewed_code_fingerprint": "ddf252227382854ae5bfb642b727f0de1aa829a98142654088b755fd00345a3a",
+          "reason": "Verified security spec remains current after rust_worker zero-source-writes fix and v0.173.6 merge.",
+          "reviewed_code_fingerprint": "85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245",
           "spec_material_hash": "48f6db42399164138f445d73d8a4ec04439791f11bf6988f1872fe23af26ded7"
         }
       ],
@@ -1354,7 +1359,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796366725Z"
+      "updated_at": "1796370750Z"
     },
     "trajectory": {
       "active_boundaries": [
