@@ -1065,6 +1065,11 @@
       "id": "cutover-checkout-route",
       "summary": "Use the verified checkout for hosted task and custody operations",
       "input_digest": "sha256:b281ecc0093ea39806afbb313b90933c92c2264499d8392e4866a409bafa3880"
+    },
+    {
+      "id": "cutover-checkout-ensure",
+      "summary": "Use candidate configuration during Cloud workspace provisioning",
+      "input_digest": "sha256:b9f74776aa9b3285bd2e42c822c283c4e2b2c0b73d6950444ef39d2dd41d0ab4"
     }
   ],
   "intents": {

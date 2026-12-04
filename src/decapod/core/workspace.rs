@@ -1068,7 +1068,7 @@ fn ensure_cloud_workspace(
     }
 
     let hosted_tasks =
-        crate::core::cloud_workspace::list_hosted_open_tasks_blocking(&main_repo, &identity)?;
+        crate::core::cloud_workspace::list_hosted_open_tasks_blocking(repo_root, &identity)?;
     let claimed_for_actor: Vec<_> = hosted_tasks
         .iter()
         .filter(|t| t.status == "in_progress" && t.assignee.as_deref() == Some(agent_id))
