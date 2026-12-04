@@ -1433,11 +1433,8 @@ impl<T: PropodusTransport> PropodusClient<T> {
                     if (200..300).contains(&response.status) {
                         return Ok((response, headers));
                     }
-                    let err = map_http_error_with_headers_and_read(
-                        response,
-                        &headers,
-                        is_safe_read,
-                    );
+                    let err =
+                        map_http_error_with_headers_and_read(response, &headers, is_safe_read);
                     let retryable = is_safe_read
                         && matches!(
                             &err,
