@@ -1175,6 +1175,11 @@
       "id": "connector-merge-e62f860a-spec-VALIDATION",
       "summary": "Preserve Dactyl connector guidance in VALIDATION",
       "input_digest": "sha256:26420507f5b4c3b83004ecc6fcfd808bf3367afa40ee798c7953dda96099a533"
+    },
+    {
+      "id": "connector-merge-e62f860a-proj-.manifest.json",
+      "summary": "Refresh Dactyl connector records in .manifest.json",
+      "input_digest": "sha256:4919b86dd9fd7334abded47f8b820748e61d25707e249d72e5c917b7a61bf676"
     }
   ],
   "intents": {
