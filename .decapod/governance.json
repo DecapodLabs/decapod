@@ -1156,6 +1156,11 @@
       "id": "cp-2176-16-merge-master",
       "summary": "Integrate current signed master cc8659cca",
       "input_digest": "sha256:b33949c790f82c376178bd658d2384deb0eebab07fbed63348f895180f6710d4"
+    },
+    {
+      "id": "cp-2176-17-spec-intent",
+      "summary": "Specify governed Local-to-Cloud cutover intent, historical SQLite preservation, and cloud orgs seat attribution in INTENT.md (#2176)",
+      "input_digest": "sha256:8babe0189aff38c4490cd30744b0882c291ef31b79bdc05bae3060a9ed9880cd"
     }
   ],
   "intents": {

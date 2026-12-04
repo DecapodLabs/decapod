@@ -1,3 +1,7 @@
+## Governed Local-to-Cloud Cutover Custody and Historical SQLite Preservation (#2176)
+
+An existing Local repository can transition `.decapod/config.toml` from `backend = "local"` to `backend = "cloud"` on a governed PR worktree branch while the protected main root checkout still remains on `backend = "local"`. Decapod resolves the checkout-scoped Cloud backend and binds hosted custody without `CLOUD_CUSTODY_UNBOUND` or local-route refusal, inherits Cloud backend and custody for newly created worktrees off a committed Cloud branch, preserves any pre-existing historical `.decapod/data/decapod.db` untouched without silent SQLite fallback, keeps non-cutover Local repositories fail-closed on remote datastore routes, and accurately attributes `decapod cloud orgs` paid seats from enriched server payloads and owner-prefixed project IDs.
+
 ## Nested checkout admission (#2122)
 
 A task owner can work from a tracked child directory of an admitted
