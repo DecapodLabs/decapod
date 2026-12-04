@@ -1050,6 +1050,16 @@
     "base_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
     "target_base": "origin/master"
   },
+  "claims": {
+    "published-dactyl-0240-connector": {
+      "statement": "The optional Supabase build compiles with the published Dactyl database connector selected by the same verified package checksum recorded in the lockfile.",
+      "falsifier": "The locked package selects an unexpected version or checksum, or the optional Supabase consumer build cannot compile with it.",
+      "status": "supported",
+      "proof_refs": [
+        "Cargo.lock"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "dactyl-0240-consumer-author-0",
@@ -1070,6 +1080,11 @@
       "id": "dactyl-0240-consumer-author-3",
       "summary": "Verify the released Dactyl dependency and registry digest",
       "input_digest": "sha256:905e31e06069dd0911b2de8a65d42f2791ae6a535c17de73be0b2b6572cd8511"
+    },
+    {
+      "id": "dactyl-0240-private-review-candidate",
+      "summary": "Propose reviewed dependency inventory for Dactyl 0.24.0",
+      "input_digest": "sha256:58c37f93d7821f2d3b985c22b33d050ea929317111b87ff095b591b0110285df"
     }
   ],
   "intents": {
@@ -1128,9 +1143,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:3b2de87f55be1801ef6dbe39b8ec38f137d137f026c6da78ec58ff152399181f",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:9cb0d7fc6da923d42663f782369c6b8586d8997c53e5afb3e96122595743ec08",
+      "checks": [
+        {
+          "name": "locked_cloud_connector_compile",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
@@ -1144,19 +1164,59 @@
             "intent_id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M90FEC2J93KG87N4M5N93Q9V",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M90FEC2J93KG87N4M5N93Q9V": {
+            "evidence_only": true,
+            "id": "branch_01M90FEC2J93KG87N4M5N93Q9V",
+            "intent_id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
+            "steps": [
+              {
+                "action": "implementation",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "Cargo.toml",
+                  "The locked optional Supabase consumer check compiled against the registry-published connector. Cargo and Bazel select the published connector. The release-policy tests verify the registry checksum and the existing backend features."
+                ],
+                "proof_refs": [
+                  "locked_cloud_connector_compile"
+                ],
+                "scope": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs",
+                  "Cargo.lock",
+                  "Cargo.toml",
+                  "MODULE.bazel.lock",
+                  "tests/release_dependency_policy.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The locked optional Supabase consumer check compiled against the registry-published connector. Cargo and Bazel select the published connector. The release-policy tests verify the registry checksum and the existing backend features."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
-      "modified_files": [],
+      "modified_files": [
+        "Cargo.toml"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
