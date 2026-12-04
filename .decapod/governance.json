@@ -1216,6 +1216,11 @@
       "id": "cp-2176-28-refresh-SEMANTICS",
       "summary": "Refresh SEMANTICS.md attestation for v0.173.10 (#2176)",
       "input_digest": "sha256:0b0a57a1c6ae987004975484c26f4bee7984cc2fea271ccd41817d4cb7abf4c6"
+    },
+    {
+      "id": "cp-2176-29-refresh-VALIDATION",
+      "summary": "Refresh VALIDATION.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:31a09df46f89cc370b7eff1f7f72600bc96647473561debb60fb687bee87cdd1"
     }
   ],
   "intents": {
