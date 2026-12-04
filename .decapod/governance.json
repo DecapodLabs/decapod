@@ -1570,6 +1570,11 @@
       "id": "2072-accepted-v01737-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:4dab5f2728dac22dbcb26c3494bf10256a406a1980dc9bf00c7cb3c74f07eeb3"
+    },
+    {
+      "id": "2072-accepted-v01737-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:46580012c4135f6133c7294f8df2257f6940a0eb4596a78932fc0f6440b453aa"
     }
   ],
   "intents": {
@@ -1777,22 +1782,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Local prune indexes the registered worktree snapshot and active task claims once per inventory scan.",
-          "reviewed_code_fingerprint": "622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11",
-          "spec_material_hash": "7ee5bf7571dad14cccb7c627f6d50fbbc8777cd0f1a00bbbde3a5db5a1b7fab3"
+          "reviewed_code_fingerprint": "5d1b0c9b5824715c5b147e5786a79a44a58ff0d4b99470f58b8061156e18d680",
+          "spec_material_hash": "a6284311867d1fa9de63cbb4a915ea787f870647c344ecd647e9154453eb5945"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Prune retains the existing classifications for current, unpublished, and unregistered workspaces.",
-          "reviewed_code_fingerprint": "622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11",
-          "spec_material_hash": "99061f918b181f98b944c3134bd1abeaee2d0cf2ee3258be9a548a3047c3b86e"
+          "reviewed_code_fingerprint": "5d1b0c9b5824715c5b147e5786a79a44a58ff0d4b99470f58b8061156e18d680",
+          "spec_material_hash": "3b1fd4e986a0e878d0be7cefc609a6de9bd351c37dc6cf92cd8fc26748cdaee9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The inventory index preserves the ownership checks and active claim protection during forced prune.",
-          "reviewed_code_fingerprint": "622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11",
-          "spec_material_hash": "2014cfee4ad12e660928abf86876bdfa996291c7638c79a8f12daae875d7f399"
+          "reviewed_code_fingerprint": "5d1b0c9b5824715c5b147e5786a79a44a58ff0d4b99470f58b8061156e18d680",
+          "spec_material_hash": "8009f468f318cfe6bb15d1b6bbbe0600edf554823af5ef37eddfdb1b1a3f0d9f"
         }
       ],
       "state": "APPROVED",
@@ -1803,7 +1808,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796353593Z"
+      "updated_at": "1796376140Z"
     },
     "trajectory": {
       "active_boundaries": [
