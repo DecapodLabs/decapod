@@ -1054,7 +1054,7 @@
     "claim-concurrency-state-machine-2174": {
       "statement": "A pure-Rust bounded executable state-machine and adversarial schedule explorer independently checks NoAcknowledgedLoss, NoDuplicateEffect, FencedCustody, SafeReclamation, and ConditionalLiveness across all 18 modeled composed transitions, catches 4 intentionally broken negative-control models with replayable minimal traces, and translates those races into deterministic Rust/SQLite production regressions.",
       "falsifier": "Any clean explored schedule violates one of the 5 invariants, any of the 4 broken negative controls goes undetected, any modeled transition has zero coverage, or a production Rust/SQLite regression fails to enforce dedupe, lease fencing, or safe reclamation.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/concurrency_state_machine_2174.rs"
       ]
@@ -1070,6 +1070,14 @@
       "id": "cp-2174-07",
       "summary": "Merge origin/master (v0.173.9)",
       "input_digest": "sha256:e7cfb42ca89b37b48c1b5aed3a05089563b766bebba95a764eb8e800c02cb290"
+    },
+    {
+      "id": "cp-2174-18",
+      "summary": "Record #2174 spec reviews, supported claim, and verification trajectory",
+      "input_digest": "sha256:e6128b086a10526325f8ebf8bfd254b07282901151cb568df4c41d75fd4a48cb",
+      "proof_refs": [
+        "tests/concurrency_state_machine_2174.rs"
+      ]
     }
   ],
   "intents": {
@@ -1276,6 +1284,29 @@
         "cargo test --test concurrency_state_machine_2174 -- --nocapture"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified #2174 bounded concurrency model and 18-transition source mapping in ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "b9f555dec5236bb59d862e53ec6798722847dd4c9ff953cb1c9bfdf3afbc5eaa",
+          "spec_material_hash": "3337ad0832c007f1a30201ad77887d04112c1b183add2c8e3e13cc0903f68070"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified #2174 test-only verification interface and zero runtime expansion in INTERFACES.md.",
+          "reviewed_code_fingerprint": "b9f555dec5236bb59d862e53ec6798722847dd4c9ff953cb1c9bfdf3afbc5eaa",
+          "spec_material_hash": "dfbc650f48e871f2cc5e36e4981881e87b74049784da725fd029c040fd531356"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified #2174 five concurrency safety invariants and four negative controls in SECURITY.md.",
+          "reviewed_code_fingerprint": "b9f555dec5236bb59d862e53ec6798722847dd4c9ff953cb1c9bfdf3afbc5eaa",
+          "spec_material_hash": "7dfd68249547d84fa5b0924b39e11bed22db8b44532cd5df6c2925d8f211db75"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify composed governance transitions with bounded executable state-machine checks (#2174)",
@@ -1284,15 +1315,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796384372Z"
+      "updated_at": "1796386371Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1fc71eb64db3f35d238886d0898f90122883f3b7cdcee4bdcc9ddec1360e51dd",
-      "checks": [],
-      "current_phase": "planning",
+      "artifact_hash": "sha256:65fd0fef221ceafd7c50cb9463edf2a4a8b9b37dc4b03445ad550bb5f2b732a1",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "concurrency_state_machine_2174",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1313,10 +1357,17 @@
             "intent_id": "intent:change_01M90DBM6A5MZVYXKXZ2N3ARX2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M90DBMBS72FN57VZ91BECADZ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M90DBM6A5MZVYXKXZ2N3ARX2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M90DBMBS72FN57VZ91BECADZ": {
@@ -1346,6 +1397,32 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/concurrency_state_machine_2174.rs",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "5/5 concurrency_state_machine_2174 tests passed (BFS 8000 states / 117738 transitions in 51ms; seeded fuzz 2000 schedules x 28 steps / 19126 distinct states / 56000 transitions in 40ms; 18/18 transitions covered; all 4 negative controls caught with replayable minimal traces; all 3 real Rust/SQLite production regressions passed)."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "concurrency_state_machine_2174"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "tests/concurrency_state_machine_2174.rs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1353,7 +1430,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "5/5 concurrency_state_machine_2174 tests passed (BFS 8000 states / 117738 transitions in 51ms; seeded fuzz 2000 schedules x 28 steps / 19126 distinct states / 56000 transitions in 40ms; 18/18 transitions covered; all 4 negative controls caught with replayable minimal traces; all 3 real Rust/SQLite production regressions passed)."
+      ],
       "inspected_files": [
         "src/decapod/core/fleet_coord.rs",
         "src/decapod/core/group_broker.rs",
@@ -1364,7 +1443,13 @@
         "tests/workspace_prune_regression.rs"
       ],
       "intent_id": "intent:change_01M90DBM6A5MZVYXKXZ2N3ARX2",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "tests/concurrency_state_machine_2174.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
