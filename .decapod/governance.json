@@ -1075,6 +1075,11 @@
       "id": "cutover-checkout-validate",
       "summary": "Use candidate Cloud task authority during validation",
       "input_digest": "sha256:ee1e331067a253be1b59ebc5a15b0aef4d2160dcdacfbbf151a6b3e4fe72034d"
+    },
+    {
+      "id": "cutover-checkout-fixture",
+      "summary": "Exercise Cloud candidate checkout routing with real Git worktrees",
+      "input_digest": "sha256:370f196f6218bba16fbec98797d09dbe6c9ccad13aff612be307325abe429f7f"
     }
   ],
   "intents": {

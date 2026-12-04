@@ -399,3 +399,71 @@ fn cloud_container_launch_command_contains_only_non_secret_handoff_and_no_sqlite
     assert!(!cmd.contains("decapod.db"));
     assert!(!cmd.contains("database backup"));
 }
+
+#[cfg(feature = "supabase-cloud")]
+#[test]
+fn cloud_cutover_routes_the_candidate_checkout_and_rejects_local_or_foreign_routes() {
+    let tmp = tempdir().expect("isolated Git fixture");
+    let main = tmp.path().join("main");
+    fs::create_dir_all(main.join(".decapod")).expect("create project configuration directory");
+    let git = |args: &[&str]| {
+        let output = std::process::Command::new("git")
+            .current_dir(&main)
+            .args(args)
+            .output()
+            .expect("run fixture Git command");
+        assert!(
+            output.status.success(),
+            "fixture Git command failed: {args:?}"
+        );
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["config", "user.name", "Fixture"]);
+    git(&["config", "user.email", "fixture@example.test"]);
+    git(&[
+        "remote",
+        "add",
+        "origin",
+        "https://github.com/example/cutover.git",
+    ]);
+    fs::write(
+        main.join(".decapod/config.toml"),
+        "[repo]\nbackend = \"local\"\n",
+    )
+    .expect("write Local configuration");
+    git(&["add", ".decapod/config.toml"]);
+    git(&["commit", "-qm", "Local baseline"]);
+
+    let candidate = main.join(".decapod/workspaces/candidate");
+    git(&[
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "candidate",
+        candidate.to_str().expect("fixture path"),
+    ]);
+    fs::write(
+        candidate.join(".decapod/config.toml"),
+        "[repo]\nbackend = \"cloud\"\n",
+    )
+    .expect("write Cloud candidate configuration");
+
+    let identity = resolve_repository_identity(&main).expect("resolve canonical Git identity");
+    let origin = "https://service.example.test";
+    let route = hosted_task_route(&candidate, &identity, origin).expect("Cloud candidate route");
+    assert_eq!(route.repository_identity(), Some(&identity));
+    assert_eq!(route.cloud_uri(), Some(origin));
+    assert!(route.local_path().is_none());
+    assert!(matches!(
+        hosted_task_route(&main, &identity, origin),
+        Err(DecapodError::Config(_))
+    ));
+
+    let mut foreign = identity.clone();
+    foreign.canonical_name = "example/other".into();
+    assert!(matches!(
+        hosted_task_route(&candidate, &foreign, origin),
+        Err(DecapodError::ValidationError(message)) if message.starts_with("CLOUD_CUSTODY_PROJECT_MISMATCH")
+    ));
+}
