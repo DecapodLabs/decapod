@@ -1155,6 +1155,11 @@
       "id": "2073-controller-accepted-2162-projection-06",
       "summary": "Refresh README.md for v0.173.3",
       "input_digest": "sha256:18b50f04a37b7ac8dbe12397569f344d3b1bfd77d2efb59e9756a2a3ccf75e3e"
+    },
+    {
+      "id": "2073-controller-accepted-2162-projection-07",
+      "summary": "Refresh SECURITY.md for v0.173.3",
+      "input_digest": "sha256:9b9a4c2b88e3aed8257d93e11fad05c1375aed68459632bbcc403c19d9e11269"
     }
   ],
   "intents": {
