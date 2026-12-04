@@ -1,3 +1,7 @@
+## Automatic daemonless post-merge workspace reclamation, Dactyl 0.24.0 cleanup drivers, Propodus #299 retirement, and N-agent capacity budgets (#2034, #2035, #2072, #2161)
+
+Decapod bounds disk amplification across concurrent multi-agent workspaces without introducing a background daemon, wildcard `/tmp` sweeps, or hard SQLite datastore caps. Every managed execution resource (`LinkedWorktree`, `StandaloneClone`, `BuildScratch(ToolKind)`, `Container`, `ContainerImage`, `ContainerVolume`, `VmDisk`) is tracked in a durable generation-fenced ownership ledger (`src/decapod/core/workspace_ledger.rs`) backed by `events::WORKSPACE_LIFECYCLE` in Local mode and private machine-local JSON files under `<machine_config_dir>/cloud-workspaces/<repo_hash>/ledger/` in Cloud mode (zero shadow `.decapod/data/decapod.db`). A unified GC controller (`src/decapod/core/workspace_gc.rs`, integrating PR #2072's normalized worktree path index) integrates `dactyl-db = "=0.24.0"` (`forge_observation`, `cleanup_receipt`, and `runner_cleanup` drivers: `LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, `AppleContainerDriver`) plus Propodus `#299` Cloud custody retirement reconciliation (`propodus_workspace_retirement_v1` / `propodus_workspace_retirement_get_v1`). Physical byte accounting (`src/decapod/core/workspace_storage.rs`) deduplicates hardlinks by `(st_dev, st_ino)` via `blocks * 512`, cross-references `git ls-files -z` so tracked files (`dist/`, etc.) are never misclassified as reproducible cache, protects signing keys/models/evidence/`.decapod/data/`, and feeds committed-base disk floors (`workspace.min_free_bytes`, preserving PR #2161 across both worktrees and container clones) and N-agent admission budgets (`src/decapod/core/workspace_capacity.rs`).
+
 ## Protect local workspace creation under disk pressure (#2035)
 
 A repository can set a minimum amount of available space for a new linked
@@ -1625,16 +1629,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 676 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (307)
-- Core modules: 160 | Workflows: 9 | Integration targets: 190
+- Tracked significant codebase files: 681 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (301), `tests/` (308)
+- Core modules: 164 | Workflows: 9 | Integration targets: 191
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (301 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

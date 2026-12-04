@@ -1,3 +1,10 @@
+## Workspace GC, physical storage accounting, Dactyl 0.24.0 drivers, Propodus #299 retirement, and capacity policy contracts (#2034, #2035, #2072, #2161)
+
+- **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]` (defaulting to dry-run unless `--apply` is set, unified with `decapod workspace prune`) and `decapod workspace storage [--json]`.
+- **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Adds `workspace.gc` (`rpc_handlers::handle_workspace_gc`) and `workspace.storage` (`rpc_handlers::handle_workspace_storage`) to `RPC_OPS`, RPC dispatch, worktree/mandate/Cloud allowlists, and `static_capabilities()`.
+- **Dactyl `0.24.0` & Propodus `#299` interfaces (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_ledger.rs`)**: Exposes `ForgeMergeObservation`, `DactylForgeMergeProvider`, `validate_forge_observation`, `verify_merge_with_forge_observation`, `retire_scratch_via_dactyl_driver`, `retire_container_via_dactyl_driver`, `build_sanitized_cleanup_receipt`, `sanitized_reclaim_summary`, `PropodusWorkspaceRetirementResolver`, and `submit_cloud_reclaim_receipt` targeting `propodus_workspace_retirement_get_v1` and `propodus_workspace_retirement_v1`.
+- **Committed-base `[workspace]` config schema (`src/decapod/cli.rs::WorkspaceConfigSection`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**: Exposes `min_free_bytes`, `soft_free_bytes`, `repo_budget_bytes`, `workstream_budget_bytes`, `max_concurrent_workspaces`, `isolation_mode` (`auto|linked_worktree|standalone_clone|reflink_clone|trusted_alternates|sparse_worktree`), `gc_debounce_seconds`, and `override_authority`, preserved across `decapod init` and enforced from `{base_commit}:.decapod/config.toml` with structured `WORKSPACE_DISK_POLICY_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_LOW`, and `WORKSPACE_CAPACITY_EXCEEDED` diagnostics (`reclaimable_bytes`, `live_bytes`, `uncertain_bytes`).
+
 ## Workspace filesystem floor (#2035)
 
 The optional `workspace.min_free_bytes` sets a floor for newly created linked
@@ -2902,8 +2909,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (301 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

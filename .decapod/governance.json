@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "eedb506b7d7711c98491730674ba23af4bb6e1a2",
+    "accepted_commit": "281ca76b47d32fbe7bb586fc0123d6e397b9b806",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,450 +1041,63 @@
     }
   },
   "change": {
-    "id": "change_01M8X2SN4EREYS8WETNKX9875P",
-    "base_commit": "eedb506b7d7711c98491730674ba23af4bb6e1a2",
+    "id": "pr-workspace-gc-storage-2034-2035",
+    "base_commit": "281ca76b47d32fbe7bb586fc0123d6e397b9b806",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2070-committed-worktree-floor": {
-      "statement": "Linked worktree allocation enforces the optional free space floor in the committed accepted base before reserving a workspace.",
-      "falsifier": "Local configuration can replace the floor, creation can reserve a workspace below the floor, or an existing worktree becomes unusable.",
+    "claim-workspace-gc-2034": {
+      "statement": "Daemonless workspace GC reclaims verified merged checkouts and finished build scratch using dactyl-db 0.24.0 forge observations, runner drivers, sanitized cleanup receipts, and fail-closed Propodus #299 Cloud custody reconciliation while preserving unique unpublished work and zero shadow SQLite in Cloud mode.",
+      "falsifier": "Any unmerged, dirty, hidden-index, stashed, reflog-unique, submodule-dirty, ignored-asset, symlink-swapped, or unresolved Cloud checkout is reclaimed, or a shadow .decapod/data/decapod.db is created in Cloud mode.",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/workspace_tests.rs::worktree_disk_floor_uses_the_committed_base_and_preserves_existing_worktrees"
+        "tests/workspace_gc_storage_2034_2035.rs",
+        "tests/workspace_prune_regression.rs"
+      ]
+    },
+    "claim-workspace-storage-2035": {
+      "statement": "Physical byte accounting deduplicates hardlinks by (st_dev, st_ino) via blocks()*512 across all nine storage categories, preserves tracked build directories, enforces committed-base disk floor and N-agent capacity budgets with bounded auto-GC before denial, and converges workspace physical bytes to zero across 1/10/25/40 agent waves.",
+      "falsifier": "Tracked dist/ is classified as reproducible cache, disk floor regresses #2161, or post-quiescence workspace physical bytes fail to converge after N-agent waves.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2070-disk-floor-material-01",
-      "summary": "Deserialize the configured workspace free-space floor",
-      "input_digest": "sha256:ed7ab975ae7960f2940fd334b4b3eb17b2ee8dc4f90054670fc90559ab956a35"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-02",
-      "summary": "Describe the optional disk floor in config schema output",
-      "input_digest": "sha256:5336a7aae06bd4996e59b83eb2d6931c0264fc92278f169046a3c52bbee988ea"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-03",
-      "summary": "Check committed disk headroom before allocating a worktree",
-      "input_digest": "sha256:e8f53da02b998ce81bb40b0fac8ffd1569d9c9a21872114e019d1cc40ab677b2"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-04",
-      "summary": "Preserve the configured free-space floor during init",
-      "input_digest": "sha256:ac45876eb3788b442e0f99aef740358629212325c47128db101cc92a4743c8f1"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-05",
-      "summary": "Test the committed floor and reuse of established worktrees",
-      "input_digest": "sha256:07d384d79996f6dcea6fd8aab1ac7a48a4f16ab8398de25c506098b2a7aa1f4a"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-06",
-      "summary": "Document linked worktree free-space policy",
-      "input_digest": "sha256:4a79ca73e3431eaea0254d1351adc7bd3d831cdbf55d40329601cfc83579084a"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-07",
-      "summary": "Document disk policy in workspace allocation",
-      "input_digest": "sha256:9cc14106145c32ab6a4c15db17516fc7402df970f8bd9c01db577a1562b0c14a"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-08",
-      "summary": "Record workspace disk capacity intent",
-      "input_digest": "sha256:38c732136054df419ee868a4bd68ceeb2206859df217fa8e7e32c41b764b515d"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-09",
-      "summary": "Document the workspace disk setting and errors",
-      "input_digest": "sha256:3e2f7adeb6dc1bd1d72e9afc3d6704663ccca406537df18570ab53f33779ae5f"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-10",
-      "summary": "Document the accepted disk policy authority",
-      "input_digest": "sha256:66a3d0c1f9adfbd8940bc17319ea93251f9f68f47eaa16012a211fd5bcff929a"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-11",
-      "summary": "Refresh OPERATIONS.md for worktree disk floor",
-      "input_digest": "sha256:480841acd8efd02672038a69a828ffc7eb23a7e68665d97f28f68738c6910696"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-12",
-      "summary": "Refresh README.md for worktree disk floor",
-      "input_digest": "sha256:10715e01a30df69ca7c3147851ac4703299775fd140156cdff8905534fdbee2d"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-13",
-      "summary": "Refresh SEMANTICS.md for worktree disk floor",
-      "input_digest": "sha256:10aa8fc6258de965b0e910f664e50b0ba3aaf2fc931d568ad0d2395edf864e25"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-14",
-      "summary": "Refresh VALIDATION.md for worktree disk floor",
-      "input_digest": "sha256:7ed7cbd8f7f8b15570675f0a79c9506eb5f2bbed8184707689a1891517678d99"
-    },
-    {
-      "id": "issue-2070-disk-floor-material-15",
-      "summary": "Refresh .manifest.json for worktree disk floor",
-      "input_digest": "sha256:e24e9ec10fbe5e723e62c9deaa062d8cdbefe3de6984105a7f81aabae8bb6aea"
-    },
-    {
-      "id": "2070-accepted-2150-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:513a014f21935d4ba65ecf4c30e00036d3ff9177de72f3858f42e87b60dfb524"
-    },
-    {
-      "id": "2070-accepted-2150-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.172.4",
-      "input_digest": "sha256:cfcc30aca97d78ed5279a8d4b5df7fb107fd6407e2f10a523f850b38322d13e7"
-    },
-    {
-      "id": "2070-accepted-2150-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.4",
-      "input_digest": "sha256:6324534d88b5dc7d658cde02e899f1c5786a4eb0c000c76c62bb49ec425e3d55"
-    },
-    {
-      "id": "2070-accepted-2150-projection-03",
-      "summary": "Refresh INTENT.md for v0.172.4",
-      "input_digest": "sha256:8b9fcd644560099e40c7146aee369553acc89ffd40e1f13eab0ca63d650fc549"
-    },
-    {
-      "id": "2070-accepted-2150-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.172.4",
-      "input_digest": "sha256:7590a097ca724389467430f63eaf30884c840c453c514f2fcc91ac5aedd9c6d2"
-    },
-    {
-      "id": "2070-accepted-2150-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.172.4",
-      "input_digest": "sha256:02da3cf4f332307bc96d2061458395ad39c9f97b57cb9294e8d963e91a85473d"
-    },
-    {
-      "id": "2070-accepted-2150-projection-06",
-      "summary": "Refresh README.md for v0.172.4",
-      "input_digest": "sha256:e0410b2fc85bb78ab607ccf07a1b32371962938ecd4a80dc162bba14e1235b04"
-    },
-    {
-      "id": "2070-accepted-2150-projection-07",
-      "summary": "Refresh SECURITY.md for v0.172.4",
-      "input_digest": "sha256:7639a457f9948769294308327e1c08a64ea8a52c2cc80f6911e59125b14ce562"
-    },
-    {
-      "id": "2070-accepted-2150-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.172.4",
-      "input_digest": "sha256:2e77868f2cee23e551d21975150623720fd9a989d5882a4aaf5c4a5c8dd9f44e"
-    },
-    {
-      "id": "2070-accepted-2150-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.172.4",
-      "input_digest": "sha256:707ec65e00dc76e77765451765a51377f1994faf6e33b121919605970e471757"
-    },
-    {
-      "id": "2070-accepted-2150-projection-10",
-      "summary": "Refresh .manifest.json for v0.172.4",
-      "input_digest": "sha256:52ef2607f0ee3e66e5fc72251a2e04809b3ed77166f1c441d67761477fb03eec"
-    },
-    {
-      "id": "2070-accepted-2154-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:f02c92eafb9727d3570724d34ce9e53ef1729fe756326859377ba245d35ff75a"
-    },
-    {
-      "id": "2070-accepted-2154-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.0",
-      "input_digest": "sha256:e8e43409ebd9a061e7b950e551b78b563667c303afdc84e90ad3d82ae6887921"
-    },
-    {
-      "id": "2070-accepted-2154-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:f57d1a4ffe307eeb563a9f65c6062f8940f2699b88a7e3255a4900c2513c8c45"
-    },
-    {
-      "id": "2070-accepted-2154-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:f5fb73b08d6b9608eae2b4c23ee4db967bc6ea3edafa2a35d6bd28fbec577b2b"
-    },
-    {
-      "id": "2070-accepted-2154-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:00669dca27dc2edcf3d61937f978d7b2eafe680a85ee60423bfc6131880edc44"
-    },
-    {
-      "id": "2070-accepted-2154-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:92670cf4b51984275ab10a0a97f4cd2ff60ed244eb72c180a16535d88bd64b0f"
-    },
-    {
-      "id": "2070-accepted-2154-projection-06",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:34d60dada18a092bcf63b97811b7a932f1e605d1ca6e2595ce4cb0b1e194f8d2"
-    },
-    {
-      "id": "2070-accepted-2154-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:7087a99f35cb258fedabbcdcfed7c0c3ddbf99ce8ee9c5c379975382e928c7d3"
-    },
-    {
-      "id": "2070-accepted-2154-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:cfb2fcd752df36ffe1ef464f3f5bc62a2ae979c0878252b52061a67dbb69d3f5"
-    },
-    {
-      "id": "2070-accepted-2154-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:a361c5e14d9988a52a103dab111fc2ae2bbe621d15f461cbea8620d42b894fe0"
-    },
-    {
-      "id": "2070-accepted-2154-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:bbf4cd171b615b2655f956caa6acfa01b1f1626bd144afc63347d84882346010"
-    },
-    {
-      "id": "2070-accepted-2153-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:a2be02521562564aace5216bbe7bfb0840612f17d2385ac5eadb27dbcc8cd30e"
-    },
-    {
-      "id": "2070-accepted-2153-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:76cd671e7b32bbbb250504d2e2678f90d5668c9d7e1ab802f170fff245543c92"
-    },
-    {
-      "id": "2070-accepted-2153-projection-02",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:d345d00c42d40ffd36a6bf4e188b8423ecac1445adbb041e1df55a3db2e3946f"
-    },
-    {
-      "id": "2070-accepted-2153-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:89ad7f25d6e3945e7405cbc44fa0595db229876e7a2ddd8d4fb92f67013b0678"
-    },
-    {
-      "id": "2070-accepted-2153-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:eb4514de9b48ed7631029085b59870d5a1127fbce6a19347d3766f770118f01a"
-    },
-    {
-      "id": "2070-accepted-2153-projection-05",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:00b9ec85979680d7bf15995d6522ae0d0119756003deb2d437ff9362265d1463"
-    },
-    {
-      "id": "2070-accepted-2153-projection-06",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:9ec67e8a8b8538056b6e167f9658e2a9051622211b39461fba8dbb9193d26eed"
-    },
-    {
-      "id": "2070-accepted-2153-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:c1de21b4dd9e161a5032defaeafa9f35e572a8e710d7b13735f8e448c57d46cd"
-    },
-    {
-      "id": "2070-accepted-2153-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:1ac0ac63901754911f8f51081bf873dec68960d6281e03cf9eb70237815f4727"
-    },
-    {
-      "id": "2070-accepted-2153-projection-09",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:664652907f36a29a1614298edf65f3b6d97f2426ea247eb6f2530c68d14500e0"
-    },
-    {
-      "id": "2070-accepted-2156-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:8b03a1b72ef3561f4374ea62f68eddb587b887e7b6aa56d9c89a3179c28baea7"
-    },
-    {
-      "id": "2070-accepted-2156-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.1",
-      "input_digest": "sha256:72586d9f2dd6744efd1383ab18cb4c234696bb08edb8b23f57437d39ed92bb09"
-    },
-    {
-      "id": "2070-accepted-2156-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.1",
-      "input_digest": "sha256:02aeb7ae0193adfcf9187e767a933e8cbf3b63abe68ceb7a4199a9ac1e67d9f3"
-    },
-    {
-      "id": "2070-accepted-2156-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.1",
-      "input_digest": "sha256:d47d683c80898620ff2df4177edfe475aebd7d178261c0022a759e5f1e015b8c"
-    },
-    {
-      "id": "2070-accepted-2156-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.1",
-      "input_digest": "sha256:f2c45dd32f7f92c05590b08593f00192bbc62855360e45b70938bd8b399871b8"
-    },
-    {
-      "id": "2070-accepted-2156-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.1",
-      "input_digest": "sha256:9b2565954f10fe70156a8ccbeee9a4b41f7566b43b3f338090c2c8407fcdc922"
-    },
-    {
-      "id": "2070-accepted-2156-projection-06",
-      "summary": "Refresh README.md for v0.173.1",
-      "input_digest": "sha256:25e8dcf0811bd4eb30f8fcba1a62ff0cf9e79f570e273e5f1e2db5061697d0ef"
-    },
-    {
-      "id": "2070-accepted-2156-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.1",
-      "input_digest": "sha256:e30b5eca31cc1253eb90cc0b13668e59975894b48f5e5e5fc813909320747ba6"
-    },
-    {
-      "id": "2070-accepted-2156-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.1",
-      "input_digest": "sha256:3f27497ab34e88fa83edbb33c7f897a7a990bc01e387102fcad40fcb1cb4023c"
-    },
-    {
-      "id": "2070-accepted-2156-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.1",
-      "input_digest": "sha256:1385ad0bdee5682aa8f340f6cd22bcae4de51aadae7244f68bc80069ee6b01cd"
-    },
-    {
-      "id": "2070-accepted-2156-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.1",
-      "input_digest": "sha256:9603e849204175f8ad3b2ed0401f652322b4cfd667398eee4f9e14e9733e634a"
-    },
-    {
-      "id": "2070-accepted-2157-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:a7566f749e048434291f53ce32090cb421b1509922737baf14dc82f41ac8ccf4"
-    },
-    {
-      "id": "2070-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:df496678acd010a0196654958600753a4f50db391ded40e0201e5a0bb55718f3"
-    },
-    {
-      "id": "2070-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:5563995aa61f13829dcf89c63a6afe8dbaa0c3a23cb440b8f45bc9e745e2c939"
-    },
-    {
-      "id": "2070-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:e20bce1abb0c49c45c2eb397c6a1c8922e861cd4b81c54351d60a2f59626e132"
-    },
-    {
-      "id": "2070-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:b4795a53799f147507efef0155e3c78dac2ca5b5ad446c032d72b8f64beb2685"
-    },
-    {
-      "id": "2070-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:27ccf4ff10fdfaf9abe6f1ab7c70d9fd97af227ecad1666ca7b33b458d5307dc"
-    },
-    {
-      "id": "2070-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:77fdce1a232a3f586142879521af2b5eb0aeda2f5a1546f9765b8cd37b7a2b58"
-    },
-    {
-      "id": "2070-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:941ab5936eedb1acf3768601feb0d1f0112355d2a16a2cb78a164516b0fcce19"
-    },
-    {
-      "id": "2070-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:ca5a0c66049ef244279c043deea87ea2d2353d36c9864dee99277b6a4353a9b0"
-    },
-    {
-      "id": "2070-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:334d074d000974c0f49311e85163762551d3450d7e85717fb26af12a53c40de5"
-    },
-    {
-      "id": "2070-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:a079d00a6bd7ca0380d9e3e99386a7b0c9a6c0dca123fbfaa4d730cd4e4a2589"
-    },
-    {
-      "id": "2161-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:aea2689510e5a804e7fa98efa90a7396037be1cf29fd3a02c1f0e10f0b526a64"
-    },
-    {
-      "id": "2161-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:0c03953dd88a0cda34dde3d2d9c7eaa7398b8f0773b1b7b3c3596cae3c21296a"
-    },
-    {
-      "id": "2161-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:b9d75c0d920e4d2eddaa678ce2dbe1549e88478b7df1b628b00eeec982ad989c"
-    },
-    {
-      "id": "2161-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:b1b329f11d5d010674328811ff778be067b23605ed7883795035cdd75b5b7905"
-    },
-    {
-      "id": "2161-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:9c713def509455aafae6f668976809507a463e003ebe8bbca5afe0ff81c8f9b7"
-    },
-    {
-      "id": "2161-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:677825615f20387822f2d48dfcfb89517f8f02eccef9b99f91fc58c24f5d7fda"
-    },
-    {
-      "id": "2161-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:9c9978c51c05cbe80545b77171c8004122df15bcf0c60975e6fbf4823c349b43"
-    },
-    {
-      "id": "2161-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:24d03d78297a6f80aae32235783d2b45e5432c6b9c2cf0446b2330fc78eca847"
-    },
-    {
-      "id": "2161-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:29d5621634aad52f4f78a5318604cbe8a4ebb0a85b3bafda3f60dddccdc31e93"
-    },
-    {
-      "id": "2161-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:197207e567d0d4e766e1cc96854a41aca33ef901394346d7b171a3deeddfc308"
-    },
-    {
-      "id": "2161-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:c9b4ea4d09cd2594ec88a99661918d9a686a8a420bb2c64378598e19251749bc"
+      "id": "cp-2034-2035-01",
+      "summary": "Implement #2034 workspace GC and #2035 physical storage accounting and capacity admission with dactyl-db 0.24.0 (#164) and Propodus #299",
+      "input_digest": "sha256:13ed665d90a2dd8b799fb7533a0576a464a8267179fa1f2680924c29f7d965a5",
+      "proof_refs": [
+        "tests/doc_alignment.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        "tests/workspace_prune_regression.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M8X2SN4EREYS8WETNKX9875P": {
+    "intent:run-2034-2035-01": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
       "constraints": [
-        "allow:[docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/workspace_tests.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md]"
+        "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+      "id": "intent:run-2034-2035-01",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the worktree disk-floor check with its regression\n\nGitHub #2035 and PR #2070. Preserve the reviewed linked-worktree disk-floor patch and its existing unit regression on their actual paths.",
-      "refined_intent": "Publish the worktree disk-floor check with its regression\n\nGitHub #2035 and PR #2070. Preserve the reviewed linked-worktree disk-floor patch and its existing unit regression on their actual paths.",
+      "raw_intent": "Implement #2034 post-merge workspace GC and #2035 storage accounting and capacity budgets with dactyl-db 0.24.0 and Propodus #299.",
+      "refined_intent": "Reconciled on origin/master 281ca76b4 (v0.173.4), wired dactyl-db 0.24.0 (#164) and Propodus #299 retirement reconciliation, preserved #2072 and #2161, and verified all regressions and physical wave convergence.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1529,13 +1142,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
           "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
@@ -1549,13 +1162,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
           "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
@@ -1569,13 +1182,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
           "acceptance_condition": "Trust/custody invariants remain verified.",
@@ -1589,13 +1202,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
           "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
@@ -1609,13 +1222,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1629,69 +1242,84 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         }
       ],
       "human_questions": [],
-      "intent": "Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-      "original_request": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions.",
+      "intent": "Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+      "original_request": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --lib worktree_disk_floor_uses_the_committed_base_and_preserves_existing_worktrees",
-        "Verify the source matches the reviewed prior patch. The regression proves the committed floor, insufficient and unavailable space, authorized reuse, and supported allocation."
+        "cargo test --test workspace_gc_storage_2034_2035 --test release_dependency_policy --test doc_alignment --test workspace_prune_regression"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Managed worktree creation checks the disk headroom declared by the accepted source configuration.",
-          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
-          "spec_material_hash": "57978c2db632e1b2ab5e431c85a956306bee1aa04bef2949d2b3853e2435f285"
+          "reason": "Documented unified workspace ledger, physical storage accounting, daemonless GC with dactyl-db 0.24.0 (#164), Propodus #299 Cloud custody retirement reconciliation, and N-agent capacity admission.",
+          "reviewed_code_fingerprint": "66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6",
+          "spec_material_hash": "5f759c772770c2335ed53c98c46dad6746649a181d37b82b59ad466335448fac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The disk floor applies before creating a worktree and the regression preserves existing registered worktrees.",
-          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
-          "spec_material_hash": "c31f5e56970b6a0f58e743b5ca05d8f8757ec6ed30dfdb22934b15fdf31e262f"
+          "reason": "Documented workspace gc/storage CLI flags, workspace.gc and workspace.storage RPC ops, WorkspaceConfigSection budgets, and Propodus #299 / dactyl-db 0.24.0 wire interfaces.",
+          "reviewed_code_fingerprint": "66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6",
+          "spec_material_hash": "6b275925e9828209fa13816aaebf7e7ff8374a801d5f420bd17b2635d9ce045f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The disk floor is read from the accepted source commit and preserves current workspace authority.",
-          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
-          "spec_material_hash": "81bf4d9e362853f8c35f113878a6f531d7e396791f6ec2bc028993ea4ccc2dc8"
+          "reason": "Documented directory identity verification, sanitized CleanupEffectReceipt privacy invariants, fail-closed Cloud retirement reconciliation, and zero shadow SQLite isolation.",
+          "reviewed_code_fingerprint": "66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6",
+          "spec_material_hash": "48f6db42399164138f445d73d8a4ec04439791f11bf6988f1872fe23af26ded7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reconcile the reviewed worktree disk floor and its regression",
+      "title": "Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission",
       "todo_ids": [
-        "cicd_01m8x2pkz2zkgczb"
+        "feat_01m8zb68wkk3ysds"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796349816Z"
+      "updated_at": "1796360233Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
-      "artifact_hash": "sha256:16ebecd2d9b3d5591bf84d78c21a8756785090dcdba4d1f0148dfab2893c3845",
+      "artifact_hash": "sha256:7d00d0dbe0c45391a1b8eb7a18b5ef119eeef718135148a510c75b576f014582",
       "checks": [
         {
-          "name": "committed-worktree-disk-floor",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "reviewed-source-equivalence",
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_gc_storage_2034_2035",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_prune_regression",
           "status": "passed"
         }
       ],
@@ -1700,20 +1328,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8X2SN91XHT6SBJS15CC8N5X",
+            "detail": "trajectory:run-2034-2035-01",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1722,38 +1350,32 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8X2SN91XHT6SBJS15CC8N5X": {
+          "run-2034-2035-01": {
             "evidence_only": true,
-            "id": "branch_01M8X2SN91XHT6SBJS15CC8N5X",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "id": "run-2034-2035-01",
+            "intent_id": "intent:run-2034-2035-01",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/agent/config-schema.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/workspace_tests.rs",
-                  "The targeted locked regression passed and the six source files match the reviewed integration of the previous PR. Native grant allowed the actual regression path."
+                  "src/decapod/core/workspace_ledger.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed."
                 ],
                 "proof_refs": [
-                  "committed-worktree-disk-floor",
-                  "reviewed-source-equivalence"
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "workspace_gc_storage_2034_2035",
+                  "doc_alignment",
+                  "release_dependency_policy",
+                  "workspace_prune_regression"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md]",
-                  "allow:[docs/agent/config-schema.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/workspace_tests.rs"
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1763,39 +1385,25 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "The targeted locked regression passed and the six source files match the reviewed integration of the previous PR. Native grant allowed the actual regression path."
+        "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+      "intent_id": "intent:run-2034-2035-01",
       "modified_files": [
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/workspace_tests.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md]",
-        "allow:[docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/workspace_tests.rs"
+        "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
       ],
-      "run_id": "branch_01M8X2SN91XHT6SBJS15CC8N5X",
+      "run_id": "run-2034-2035-01",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8x2pkz2zkgczb",
+      "task_id": "feat_01m8zb68wkk3ysds",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

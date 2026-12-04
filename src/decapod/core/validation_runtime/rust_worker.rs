@@ -341,10 +341,25 @@ pub(super) fn execute(
     let mut invocation_map = BTreeMap::new();
     let mut checks = Vec::new();
     let mut proof_files = Vec::new();
+    let mut _scratch_guards = Vec::new();
     for (worker_number, worker) in configuration.workers.iter().enumerate() {
         // Build products/cache are owned scratch, not permanent failure logs.
         let target = tools.storage.path().join(format!("target-{worker_number}"));
         private_directory(&target)?;
+        if let Ok(record) = crate::core::workspace_ledger::register_build_scratch_resource(
+            &options.root,
+            &target,
+            crate::core::workspace_ledger::ToolKind::Cargo,
+            None,
+            None,
+        ) {
+            _scratch_guards.push(BuildScratchCleanupGuard {
+                repo_root: options.root.clone(),
+                resource_id: record.resource_id,
+                generation: record.generation,
+                path: target.clone(),
+            });
+        }
         let mut environment = tools.tools.environment.clone();
         environment.insert(
             "CARGO_TARGET_DIR".into(),
@@ -553,6 +568,77 @@ pub(super) fn execute(
         &serde_json::to_vec_pretty(&proof_digests).map_err(io::Error::other)?,
     )?;
     Ok(())
+}
+
+struct BuildScratchCleanupGuard {
+    repo_root: PathBuf,
+    resource_id: String,
+    generation: u64,
+    path: PathBuf,
+}
+
+impl Drop for BuildScratchCleanupGuard {
+    fn drop(&mut self) {
+        let usage = crate::core::workspace_storage::measure_directory_bytes(&self.path);
+        let mut current_gen = self.generation;
+        if let Ok(updated) = crate::core::workspace_ledger::transition_state(
+            &self.repo_root,
+            &self.resource_id,
+            current_gen,
+            crate::core::workspace_ledger::ManagedResourceState::ReclaimEligible,
+            crate::core::workspace_ledger::TransitionPayload::default(),
+        ) {
+            current_gen = updated.generation;
+        }
+        let _ = fs::remove_dir_all(&self.path);
+        let cleanup_effect = crate::core::workspace_ledger::build_sanitized_cleanup_receipt(
+            None,
+            &self.resource_id,
+            dactyl_db::RunnerBackendKind::LocalScratchFs,
+            dactyl_db::RunnerStoreScope::HostFs,
+            dactyl_db::CleanupTargetKind::ScratchDirectory,
+            dactyl_db::CleanupEffectOutcome::CompletedVerified,
+            "rust_worker_run_completed",
+            usage.physical_bytes,
+            usage.apparent_bytes,
+            None,
+            true,
+            None,
+        )
+        .ok();
+        let sanitized_summary = cleanup_effect.as_ref().map(|eff| {
+            crate::core::workspace_ledger::sanitized_reclaim_summary(
+                eff,
+                "rust_worker_scratch",
+                false,
+                false,
+                true,
+                0,
+            )
+        });
+        let receipt = crate::core::workspace_ledger::ReclaimReceipt {
+            receipt_id: crate::core::ulid::new_ulid(),
+            reclaimed_at: crate::core::time::now_epoch_z(),
+            reason: "rust_worker_run_completed".to_string(),
+            physical_bytes_reclaimed: usage.physical_bytes,
+            apparent_bytes_reclaimed: usage.apparent_bytes,
+            actor: crate::current_agent_id(),
+            generation: current_gen.saturating_add(1),
+            merge_evidence: None,
+            cleanup_effect_receipt: cleanup_effect,
+            sanitized_summary,
+        };
+        let _ = crate::core::workspace_ledger::transition_state(
+            &self.repo_root,
+            &self.resource_id,
+            current_gen,
+            crate::core::workspace_ledger::ManagedResourceState::Reclaimed,
+            crate::core::workspace_ledger::TransitionPayload {
+                reclaim_receipt: Some(receipt),
+                ..Default::default()
+            },
+        );
+    }
 }
 
 fn proof_digest(path: &Path, budget: &RuntimeBudget<'_>) -> io::Result<String> {

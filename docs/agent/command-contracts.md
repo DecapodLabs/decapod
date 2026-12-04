@@ -620,6 +620,27 @@ rejects ambiguous task or scope matches (`SCOPE_RECONCILIATION_AMBIGUOUS`), pres
 original intent, custody events, checks, and checkpoints, resets plan approval to `DRAFT`,
 and is idempotent once canonical.
 
+## `decapod workspace gc`
+
+Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034):
+`decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`
+(and RPC `workspace.gc`). Defaults to dry-run unless `--apply` is set. Enforces durable
+generation-fenced ledger transitions (`Active -> MergedObserved -> CustodyReconciled -> ReclaimEligible -> Reclaimed`),
+authenticated PR merge verification, fail-closed Cloud custody checks, directory identity
+verification under `WorkspaceLease` flock, and full uniqueness preservation on both linked
+worktrees and standalone clones. `--force` never bypasses identity, ownership, custody,
+Cloud unresolved state, or unique unpublished work.
+
+## `decapod workspace storage`
+
+Physical byte accounting and #2035 storage attribution:
+`decapod workspace storage [--json]` (and RPC `workspace.storage`). Measures actual
+allocated bytes (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, without
+following symlinks), separates apparent vs physical vs shared/COW bytes, cross-references
+`git ls-files -z` so tracked files (`dist/`, etc.) are never classified as reproducible
+build outputs, and protects signing keys, offline models, `.decapod/data/`, and durable
+proof/evidence.
+
 ## `decapod todo journal reconcile-legacy`
 
 Review the canonical main repository's quiesced local legacy TODO input before
