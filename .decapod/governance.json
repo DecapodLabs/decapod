@@ -1183,6 +1183,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-consolidate-post2092-gov",
+      "summary": "chore(governance): record post-f99afa25c spec reviews for consolidated PR #2187",
+      "input_digest": "sha256:f1013556fdcd309cfd996e1aead38268203c2ef9e6144767549b37fba93aae74",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1371,23 +1379,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented both bounded streaming Git blob preparation and the #2174 bounded executable concurrency qualification model for Decapod 0.173.16.",
-          "reviewed_code_fingerprint": "0a170e5404bfd44330ba839cd990c2012532348928490c382d5153cef5fd019d",
-          "spec_material_hash": "65fc0d0e18c0f054a6b2e7e7ac76637240cd8960ccd9c5bde59ec00b9d981859"
+          "reason": "Verified ARCHITECTURE.md after origin/master merge (f99afa25c).",
+          "reviewed_code_fingerprint": "b19e7914eb5ebfeb9087af11723bef7447edb8b21bd0a9e4a2ab12abf85e68bb",
+          "spec_material_hash": "3609bfc0b88d52fcf23b3cd8989efdde0e61ec29596c2ce6616468b51d45cdad"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented both bounded process streaming interfaces and the #2174 test-only concurrency qualification entrypoint for Decapod 0.173.16.",
-          "reviewed_code_fingerprint": "0a170e5404bfd44330ba839cd990c2012532348928490c382d5153cef5fd019d",
-          "spec_material_hash": "00137240904e827a23db3876fd32e4cd26bf197ead43473106a0dc235d0b7f8d"
+          "reason": "Verified INTERFACES.md after origin/master merge (f99afa25c).",
+          "reviewed_code_fingerprint": "b19e7914eb5ebfeb9087af11723bef7447edb8b21bd0a9e4a2ab12abf85e68bb",
+          "spec_material_hash": "726ba1f94f8a569c6e8ec0c68294a516e950fe7da6e1d862f2e16a7cc00355db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented both fail-closed blob streaming guarantees and the #2174 composed concurrency safety invariants and negative controls for Decapod 0.173.16.",
-          "reviewed_code_fingerprint": "0a170e5404bfd44330ba839cd990c2012532348928490c382d5153cef5fd019d",
-          "spec_material_hash": "2c27e58fca3399525c8e01640124dbe3e34846bd5c97b9fb4db00e0046694c8f"
+          "reason": "Verified SECURITY.md after origin/master merge (f99afa25c).",
+          "reviewed_code_fingerprint": "b19e7914eb5ebfeb9087af11723bef7447edb8b21bd0a9e4a2ab12abf85e68bb",
+          "spec_material_hash": "456d4a642a8bf0d5d3271b5acc06999790e243e50debb2dc9dcea5b141196c29"
         }
       ],
       "state": "APPROVED",
@@ -1398,7 +1406,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796422703Z"
+      "updated_at": "1796425090Z"
     },
     "trajectory": {
       "active_boundaries": [
