@@ -7,6 +7,132 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.7](https://github.com/DecapodLabs/decapod/compare/v0.173.6...v0.173.7) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.6
+- Refresh VALIDATION.md for v0.173.6
+- Refresh SEMANTICS.md for v0.173.6
+- Refresh SECURITY.md for v0.173.6
+- Refresh README.md for v0.173.6
+- Refresh OPERATIONS.md for v0.173.6
+- Refresh INTERFACES.md for v0.173.6
+- Refresh INTENT.md for v0.173.6
+- Refresh ARCHITECTURE.md for v0.173.6
+- Refresh Dockerfile.decapod for v0.173.6
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.1
+- Refresh VALIDATION.md for v0.173.1
+- Refresh SEMANTICS.md for v0.173.1
+- Refresh SECURITY.md for v0.173.1
+- Refresh README.md for v0.173.1
+- Refresh OPERATIONS.md for v0.173.1
+- Refresh INTERFACES.md for v0.173.1
+- Refresh INTENT.md for v0.173.1
+- Refresh ARCHITECTURE.md for v0.173.1
+- Refresh Dockerfile.decapod for v0.173.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.0
+- Refresh VALIDATION.md for v0.173.0
+- Refresh SEMANTICS.md for v0.173.0
+- Refresh SECURITY.md for v0.173.0
+- Refresh README.md for v0.173.0
+- Refresh OPERATIONS.md for v0.173.0
+- Refresh INTERFACES.md for v0.173.0
+- Refresh INTENT.md for v0.173.0
+- Refresh ARCHITECTURE.md for v0.173.0
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Refresh Dockerfile.decapod for v0.171.7
+- Integrate the accepted v0.171.7 baseline
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile PR #2068 with accepted Local knowledge custody
+- Record the one-file checkpoint spec review
+- Merge accepted task lineage into one-file checkpoint proof
+- Record the candidate spec review against current master
+- Reconcile the candidate with the accepted task-branch fix
+- Record the hosted macOS capacity failure before retry
+- Review one-file checkpoint specs against the updated base
+- Merge the accepted validation provider diagnostics into one-file proof
+- Reconcile the accepted shard and historical completion fixes
+- Refresh .manifest.json after the checkpoint fixture repair
+- Refresh VALIDATION.md after the checkpoint fixture repair
+- Refresh SEMANTICS.md after the checkpoint fixture repair
+- Refresh README.md after the checkpoint fixture repair
+- Refresh OPERATIONS.md after the checkpoint fixture repair
+- Refresh SECURITY.md after the checkpoint fixture repair
+- Refresh INTERFACES.md after the checkpoint fixture repair
+- Refresh ARCHITECTURE.md after the checkpoint fixture repair
+- Refresh INTENT.md after the checkpoint fixture repair
+- Use a claimed worktree for the checkpoint trailer integration test
+- Generate the checkpoint trailer documentation from the CLI source
+- Refresh .manifest.json for exact one-file checkpoints
+- Refresh VALIDATION.md for exact one-file checkpoints
+- Refresh SEMANTICS.md for exact one-file checkpoints
+- Refresh README.md for exact one-file checkpoints
+- Refresh OPERATIONS.md for exact one-file checkpoints
+- Refresh SECURITY.md for exact one-file checkpoints
+- Refresh INTERFACES.md for exact one-file checkpoints
+- Refresh ARCHITECTURE.md for exact one-file checkpoints
+- Refresh INTENT.md for exact one-file checkpoints
+- Pin Git output used to verify checkpoint trailers
+- Document checkpoint trailers for one-file commits
+- Exercise exact one-file checkpoints through the CLI
+- Cover one-file checkpoints and reject stale or forged metadata
+- Route checkpoint trailer requests through the governed CLI
+- Add a checkpoint trailer CLI option
+- Expose the one-file checkpoint producer
+- Verify immutable checkpoints for exact one-file commits
+
 ## [0.173.6](https://github.com/DecapodLabs/decapod/compare/v0.173.5...v0.173.6) - 2026-12-04
 
 ### Other
