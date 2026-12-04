@@ -7,6 +7,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.9](https://github.com/DecapodLabs/decapod/compare/v0.173.8...v0.173.9) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.8
+- Refresh VALIDATION.md for v0.173.8
+- Refresh SEMANTICS.md for v0.173.8
+- Refresh SECURITY.md for v0.173.8
+- Refresh README.md for v0.173.8
+- Refresh OPERATIONS.md for v0.173.8
+- Refresh INTERFACES.md for v0.173.8
+- Refresh INTENT.md for v0.173.8
+- Refresh ARCHITECTURE.md for v0.173.8
+- Refresh Dockerfile.decapod for v0.173.8
+- Record governance after accepted strict workbranch review
+- Bind the reviewed release workflow to v0.173.8
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.7
+- Refresh VALIDATION.md for v0.173.7
+- Refresh SEMANTICS.md for v0.173.7
+- Refresh SECURITY.md for v0.173.7
+- Refresh README.md for v0.173.7
+- Refresh OPERATIONS.md for v0.173.7
+- Refresh INTERFACES.md for v0.173.7
+- Refresh INTENT.md for v0.173.7
+- Refresh ARCHITECTURE.md for v0.173.7
+- Refresh Dockerfile.decapod for v0.173.7
+- Record governance after accepted strict workbranch review
+- Bind the reviewed release workflow to v0.173.7
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.6
+- Refresh VALIDATION.md for v0.173.6
+- Refresh SEMANTICS.md for v0.173.6
+- Refresh SECURITY.md for v0.173.6
+- Refresh README.md for v0.173.6
+- Refresh OPERATIONS.md for v0.173.6
+- Refresh INTERFACES.md for v0.173.6
+- Refresh INTENT.md for v0.173.6
+- Refresh ARCHITECTURE.md for v0.173.6
+- Refresh Dockerfile.decapod for v0.173.6
+- Bind the reviewed release workflow to v0.173.6
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.5
+- Refresh VALIDATION.md for v0.173.5
+- Refresh SEMANTICS.md for v0.173.5
+- Refresh SECURITY.md for v0.173.5
+- Refresh README.md for v0.173.5
+- Refresh OPERATIONS.md for v0.173.5
+- Refresh INTERFACES.md for v0.173.5
+- Refresh INTENT.md for v0.173.5
+- Refresh ARCHITECTURE.md for v0.173.5
+- Refresh Dockerfile.decapod for v0.173.5
+- Bind the reviewed release workflow to v0.173.5
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.4
+- Refresh VALIDATION.md for v0.173.4
+- Refresh SEMANTICS.md for v0.173.4
+- Refresh SECURITY.md for v0.173.4
+- Refresh README.md for v0.173.4
+- Refresh OPERATIONS.md for v0.173.4
+- Refresh INTERFACES.md for v0.173.4
+- Refresh INTENT.md for v0.173.4
+- Refresh ARCHITECTURE.md for v0.173.4
+- Refresh Dockerfile.decapod for v0.173.4
+- Bind the reviewed release workflow to v0.173.4
+- Integrate current signed master
+- Bind release research verification to the replacement task
+- Refresh .manifest.json for v0.173.3
+- Record the release research fixture boundary
+- Keep the research fixture aligned with the reviewed Release artifacts
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Bind the reviewed release workflow to v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Document reviewed release workflow transition proof
+- Record the reviewed release workflow inventory
+- Stage the final release manifest from verified local outputs
+- Use reviewed path-bound workflow admission in the runtime fixture
+
 ## [0.173.8](https://github.com/DecapodLabs/decapod/compare/v0.173.7...v0.173.8) - 2026-12-04
 
 ### Other
