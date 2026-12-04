@@ -1305,6 +1305,11 @@
       "id": "dactyl-017310-projection-.manifest.json",
       "summary": "Refresh Dactyl source review in .manifest.json",
       "input_digest": "sha256:1946f1d221b3125d8e08729235eddb1234648851de71c196c77ee84ccf877b1b"
+    },
+    {
+      "id": "dactyl-017310-final",
+      "summary": "Bind the exact Dactyl inventory proposal",
+      "input_digest": "sha256:4719471ce74e420c3a3e0eb91307485d89ccfafca06f1e0f94ae34ef7aefbba1"
     }
   ],
   "intents": {
@@ -1353,21 +1358,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "The reviewed registry update changes only the three dependency inputs. Current package and build policy remain governed by the signed release.",
           "reviewed_code_fingerprint": "194ddb6b870b63799236fa26a309f9fe12f60b8ba14feeaffced0859b28328b1",
           "spec_material_hash": "0f566ac49ceb09d80cf227a4921b9b3c333e69077691c845769d277ac6e2050c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "The reviewed registry update changes only the three dependency inputs. Current package and build policy remain governed by the signed release.",
           "reviewed_code_fingerprint": "194ddb6b870b63799236fa26a309f9fe12f60b8ba14feeaffced0859b28328b1",
           "spec_material_hash": "aae9c946396e25b930267404b8dcae04f2ed5f0166efaeb3a44189ce1815d921"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "The reviewed registry update changes only the three dependency inputs. Current package and build policy remain governed by the signed release.",
           "reviewed_code_fingerprint": "194ddb6b870b63799236fa26a309f9fe12f60b8ba14feeaffced0859b28328b1",
           "spec_material_hash": "eb9ab488544b607683e5b370f3a1ee27b639182ec2c37750e72bfe27563738c1"
         }
@@ -1380,7 +1385,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796390524Z"
+      "updated_at": "1796391188Z"
     },
     "trajectory": {
       "active_boundaries": [
