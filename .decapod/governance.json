@@ -1125,6 +1125,11 @@
       "id": "issue-2160-workflow-fixture-material-13",
       "summary": "Refresh .manifest.json for v0.173.2",
       "input_digest": "sha256:0f0d9e5d6c98285214c1a7bb26d0dfa177a377707b7f841dca500ce54d08d38f"
+    },
+    {
+      "id": "2160-accepted-2162-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:a6bc2444d2be9697b5292e442b56a4e0da81005a8bf2ff102e6c2ddadbd2d399"
     }
   ],
   "intents": {
