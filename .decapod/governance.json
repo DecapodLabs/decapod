@@ -1256,6 +1256,11 @@
       "id": "cp-2176-36-fmt-cloud_admin_boundary",
       "summary": "Apply rustfmt formatting to tests/cloud_admin_boundary.rs (#2176)",
       "input_digest": "sha256:0c7d1b90fcd82a011973facf54b116ea7ffa61f5edf0cead475e9bb2803d6ad3"
+    },
+    {
+      "id": "cp-2176-37-fmt-cloud_cutover_2176",
+      "summary": "Apply rustfmt formatting to tests/cloud_cutover_2176.rs (#2176)",
+      "input_digest": "sha256:60f2480234be5684f73a90e82a2afb6a2e14f3626d9f02a7fb5e524081315c42"
     }
   ],
   "intents": {

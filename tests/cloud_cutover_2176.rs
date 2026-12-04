@@ -21,9 +21,7 @@ mod managed;
 
 use decapod::core::backend::BackendSelection;
 use decapod::core::cloud_session::Session;
-use decapod::core::cloud_workspace::{
-    check_cloud_authoring, list_hosted_open_tasks_blocking,
-};
+use decapod::core::cloud_workspace::{check_cloud_authoring, list_hosted_open_tasks_blocking};
 use decapod::core::repo_identity::resolve_repository_identity;
 use decapod::core::store::{Store, StoreKind};
 use serde_json::{Value, json};
@@ -148,12 +146,7 @@ impl CutoverMockGateway {
         let req_line = lines.next().unwrap_or_default();
         let mut parts = req_line.split_whitespace();
         let method = parts.next().unwrap_or("GET");
-        let path = parts
-            .next()
-            .unwrap_or("/")
-            .split('?')
-            .next()
-            .unwrap_or("/");
+        let path = parts.next().unwrap_or("/").split('?').next().unwrap_or("/");
         let mut headers = BTreeMap::new();
         for line in lines {
             if let Some((k, v)) = line.split_once(':') {
@@ -428,12 +421,7 @@ fn sha256_file(path: &Path) -> String {
     format!("{:x}", Sha256::digest(&bytes))
 }
 
-fn run_decapod(
-    cwd: &Path,
-    machine: &Path,
-    origin: &str,
-    args: &[&str],
-) -> Output {
+fn run_decapod(cwd: &Path, machine: &Path, origin: &str, args: &[&str]) -> Output {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_decapod"));
     cmd.args(args)
         .current_dir(cwd)
