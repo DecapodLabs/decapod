@@ -1272,8 +1272,14 @@ fn create_worktree(
         .trim()
         .to_string();
     require_worktree_disk_headroom(&main_repo, &workspaces_dir, &base_commit)?;
-    let mut ownership =
-        crate::core::workspace_lifecycle::reserve(&main_repo, &worktree_path, false)?;
+    let is_cloud_base = crate::core::cloud_workspace::is_cloud_project(&main_repo)
+        || crate::core::cloud_workspace::committed_ref_is_cloud_project(&main_repo, &base_commit);
+    let mut ownership = crate::core::workspace_lifecycle::reserve_with_backend(
+        &main_repo,
+        &worktree_path,
+        false,
+        is_cloud_base,
+    )?;
 
     // git worktree add <path> -b <branch> <base-ref>
     let mut args = vec![
