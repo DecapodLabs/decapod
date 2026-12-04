@@ -1191,6 +1191,11 @@
       "id": "cp-2176-23-refresh-INTENT",
       "summary": "Refresh INTENT.md attestation for v0.173.10 (#2176)",
       "input_digest": "sha256:495f3fe7f4a3c47950b85f3e300f1c7760080bf9a223a596b742d5930e399dfd"
+    },
+    {
+      "id": "cp-2176-24-refresh-INTERFACES",
+      "summary": "Refresh INTERFACES.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:caf5f80653090c56e297316be73dad810fb43d59d5f766a1ad063db37bdf424e"
     }
   ],
   "intents": {
