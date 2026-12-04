@@ -1085,6 +1085,11 @@
       "id": "cutover-checkout-interface",
       "summary": "Document the Cloud cutover checkout contract",
       "input_digest": "sha256:85e2363af2bd551b56ab17a124dd06c0591c75190ffec71afd021337e5596f3f"
+    },
+    {
+      "id": "cutover-checkout-projection-.manifest.json",
+      "summary": "Refresh candidate checkout governance in .manifest.json",
+      "input_digest": "sha256:21c8ea3439b24a6cf04acf814baacb24111b404d657f188950ce488daeb8ea9d"
     }
   ],
   "intents": {
