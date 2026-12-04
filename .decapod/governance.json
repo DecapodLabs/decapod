@@ -1065,6 +1065,11 @@
       "id": "dactyl-0240-consumer-author-2",
       "summary": "Regenerate the Bazel lock for Dactyl 0.24.0",
       "input_digest": "sha256:e2f7fd53a6c819a90651540b82f6f12a8eb6d133df3a63f5dabeb98c1cd2d1d3"
+    },
+    {
+      "id": "dactyl-0240-consumer-author-3",
+      "summary": "Verify the released Dactyl dependency and registry digest",
+      "input_digest": "sha256:651ecbb18f1d0bc55e39a4486975e5ec185226a6561e82c0fad7d6d2365e1290"
     }
   ],
   "intents": {
