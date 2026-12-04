@@ -365,11 +365,19 @@ impl DactylProofControlTransport {
             )
         })?;
         let mut connector = dactyl_db::CloudConnector::discover(uri).map_err(|error| {
-            crate::core::cloud_client::transport_error_for_repository(
+            crate::core::cloud_client::transport_error_for_read(
                 error,
                 Some(&repository.canonical_name),
             )
         })?;
+        connector = connector
+            .with_http_budget(crate::core::cloud_client::cloud_read_retry_budget())
+            .map_err(|error| {
+                crate::core::cloud_client::transport_error_for_read(
+                    error,
+                    Some(&repository.canonical_name),
+                )
+            })?;
         if crate::core::cloud_dpop::is_dpop_access_token(bearer) {
             connector = connector.with_device_gateway();
         }
@@ -388,15 +396,35 @@ impl DactylProofControlTransport {
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn map_dactyl_control_error(err: dactyl_db::DactylError) -> CloudControlError {
-    use dactyl_db::AdapterErrorKind;
-    let code = err.adapter_code().unwrap_or("control_error").to_string();
-    let detail = err.to_string();
-    if code == "outcome_unknown" {
+fn map_dactyl_control_error(
+    err: dactyl_db::DactylError,
+    op_kind: dactyl_db::OperationKind,
+) -> CloudControlError {
+    use dactyl_db::{AdapterErrorKind, ServiceOutcomeClass};
+    let disposition = err.operational_disposition(op_kind);
+    let code = disposition
+        .code()
+        .or_else(|| err.adapter_code())
+        .unwrap_or("control_error")
+        .to_string();
+    let mut detail = err.to_string();
+    if let Some(retry_after) = disposition.retry_after_seconds() {
+        detail.push_str(&format!(" [retry_after_seconds={retry_after}]"));
+    }
+    if let Some(req_id) = disposition.request_id().or_else(|| disposition.attempt_id()) {
+        detail.push_str(&format!(" [request_id={req_id}]"));
+    }
+    if code == "outcome_unknown"
+        || disposition.outcome_class() == ServiceOutcomeClass::UncertainOutcome
+    {
         return CloudControlError {
             kind: CloudControlDenialKind::OutcomeUnknown,
             http_status: None,
-            code,
+            code: if code == "control_error" {
+                "outcome_unknown".to_string()
+            } else {
+                code
+            },
             detail,
         };
     }
@@ -476,7 +504,7 @@ impl ProofControlTransport for DactylProofControlTransport {
                 dactyl_db::OperationKind::Write,
                 dactyl_db::ResourceBudget::default(),
             )
-            .map_err(map_dactyl_control_error)
+            .map_err(|err| map_dactyl_control_error(err, dactyl_db::OperationKind::Write))
     }
 
     fn read_control(
@@ -490,9 +518,9 @@ impl ProofControlTransport for DactylProofControlTransport {
                 payload,
                 Some(&self.bearer),
                 dactyl_db::OperationKind::Read,
-                dactyl_db::ResourceBudget::default(),
+                crate::core::cloud_client::cloud_read_retry_budget(),
             )
-            .map_err(map_dactyl_control_error)
+            .map_err(|err| map_dactyl_control_error(err, dactyl_db::OperationKind::Read))
     }
 }
 
