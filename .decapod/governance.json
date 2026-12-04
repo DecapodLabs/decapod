@@ -1135,6 +1135,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-blob-v17313-gov",
+      "summary": "chore(governance): record v0.173.13 spec reviews for snapshot blob streaming",
+      "input_digest": "sha256:6cd9d0e93cef0ae84ce7528fc1f913c3a59c10a27f2618e1ce3629233b53b050",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1323,22 +1331,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after origin/master merge (13c58d261).",
-          "reviewed_code_fingerprint": "f4b6f66d9ed9e1f0c46796de9444fbca29c119f8e8e13f9dcaa7ca012ce2a4a6",
+          "reason": "Verified ARCHITECTURE.md for Decapod 0.173.13 after origin/master merge (681c64476).",
+          "reviewed_code_fingerprint": "6d3251053a07ea17021652cb5fc669ff57b00a9c8950e66f5628633d82178955",
           "spec_material_hash": "861fdd818008fe407129c60d054561741149b364f7b556dafd1767f0ffc5e516"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after origin/master merge (13c58d261).",
-          "reviewed_code_fingerprint": "f4b6f66d9ed9e1f0c46796de9444fbca29c119f8e8e13f9dcaa7ca012ce2a4a6",
+          "reason": "Verified INTERFACES.md for Decapod 0.173.13 after origin/master merge (681c64476).",
+          "reviewed_code_fingerprint": "6d3251053a07ea17021652cb5fc669ff57b00a9c8950e66f5628633d82178955",
           "spec_material_hash": "65bd105a64795f061e888dbe6a4dc8bcefd283597ee32cd849f2443221ff4294"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after origin/master merge (13c58d261).",
-          "reviewed_code_fingerprint": "f4b6f66d9ed9e1f0c46796de9444fbca29c119f8e8e13f9dcaa7ca012ce2a4a6",
+          "reason": "Verified SECURITY.md for Decapod 0.173.13 after origin/master merge (681c64476).",
+          "reviewed_code_fingerprint": "6d3251053a07ea17021652cb5fc669ff57b00a9c8950e66f5628633d82178955",
           "spec_material_hash": "a3dd04d48e5d397a64312b404c97b8238d8715bfd130a2ae8fd72ccf9c458ded"
         }
       ],
@@ -1350,7 +1358,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796406615Z"
+      "updated_at": "1796407660Z"
     },
     "trajectory": {
       "active_boundaries": [
