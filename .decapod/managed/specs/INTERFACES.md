@@ -5,6 +5,17 @@
 - **Dactyl `0.24.0` & Propodus `#299` interfaces (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_ledger.rs`)**: Exposes `ForgeMergeObservation`, `DactylForgeMergeProvider`, `validate_forge_observation`, `verify_merge_with_forge_observation`, `retire_scratch_via_dactyl_driver`, `retire_container_via_dactyl_driver`, `build_sanitized_cleanup_receipt`, `sanitized_reclaim_summary`, `PropodusWorkspaceRetirementResolver`, and `submit_cloud_reclaim_receipt` targeting `propodus_workspace_retirement_get_v1` and `propodus_workspace_retirement_v1`.
 - **Committed-base `[workspace]` config schema (`src/decapod/cli.rs::WorkspaceConfigSection`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**: Exposes `min_free_bytes`, `soft_free_bytes`, `repo_budget_bytes`, `workstream_budget_bytes`, `max_concurrent_workspaces`, `isolation_mode` (`auto|linked_worktree|standalone_clone|reflink_clone|trusted_alternates|sparse_worktree`), `gc_debounce_seconds`, and `override_authority`, preserved across `decapod init` and enforced from `{base_commit}:.decapod/config.toml` with structured `WORKSPACE_DISK_POLICY_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_LOW`, and `WORKSPACE_CAPACITY_EXCEEDED` diagnostics (`reclaimable_bytes`, `live_bytes`, `uncertain_bytes`).
 
+## GitHub snapshot deadline recovery (#2091)
+
+A GitHub Actions wait or artifact collection deadline can return
+`SNAPSHOT_NOT_READY` with `agent_guidance.next_action = "resume_snapshot"`.
+The CLI points to `snapshot-handoff.json` under `readiness.evidence_path`
+when the saved private handoff still matches the snapshot. After confirming
+the exact source and accepted target, resume with
+`decapod validate --snapshot-resume <handoff>`. When the matching raw GitHub
+archives are available, pass their directory with `--provider-artifacts`.
+Resumed validation still authenticates the complete required provider evidence.
+
 ## Workspace filesystem floor (#2035)
 
 The optional `workspace.min_free_bytes` sets a floor for newly created linked
@@ -2909,7 +2920,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `707431a0045d18be059309ad42266cd202f6efb2a1998fc4b27456e88febcad2`
+- Repository signal fingerprint: `1ef2f8070e9563fa6aaaf627bc3d5b0cf7b337aab692136a131e6688c39b4827`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (301 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -218,6 +218,7 @@ pub struct SnapshotHost<'a, R: Runner> {
     artifact_directory: Option<PathBuf>,
     buildkite_contract: Option<ReviewedBuildkiteImporter>,
     evidence_directory: Option<PathBuf>,
+    github_resume_available: bool,
     rust_worker_authorizer: Option<NativeAuthorizer<'a>>,
 }
 impl<'a, R: Runner> SnapshotHost<'a, R> {
@@ -263,6 +264,7 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             buildkite_contract: None,
             project_check: Box::new(project_check),
             evidence_directory: None,
+            github_resume_available: false,
             rust_worker_authorizer: None,
         })
     }
@@ -435,6 +437,19 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     "BUILDKITE_PUBLIC_READER_REQUIRED: configure the reviewed typed public reader before collecting source proof",
                 ));
             }
+            let mut note_github_timeout = |error: &io::Error| {
+                if github
+                    && error.kind() == io::ErrorKind::TimedOut
+                    && !budget.cancellation().is_cancelled()
+                {
+                    self.github_resume_available = read_handoff(
+                        &directory.join("snapshot-handoff.json"),
+                    )
+                    .is_ok_and(|record| {
+                        serde_json::to_value(&snapshot).is_ok_and(|expected| expected == record)
+                    });
+                }
+            };
             let reader = &mut self.public_buildkite;
             if !github {
                 eprintln!("Buildkite validation: stage=provider_terminal_wait");
@@ -447,7 +462,8 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                 &plan,
                 Duration::from_secs(5),
                 &provider_budget,
-            )?;
+            )
+            .inspect_err(&mut note_github_timeout)?;
             let provider_terminal_wait_ms = provider_started.elapsed().as_millis();
             if !github {
                 eprintln!(
@@ -490,7 +506,8 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     &directory,
                     &provider_budget,
                 )
-            }?;
+            }
+            .inspect_err(note_github_timeout)?;
             let custody_collection_ms = collection_started.elapsed().as_millis();
             if !github {
                 eprintln!(
@@ -591,6 +608,7 @@ impl<R: Runner> Host for SnapshotHost<'_, R> {
         project: &CurrentProject,
         budget: &RuntimeBudget<'_>,
     ) -> Result<ExecutionSelection, Vec<Blocker>> {
+        self.github_resume_available = false;
         match self.stage(project, budget) {
             Ok(blockers) if blockers.is_empty() => {
                 if self.verified_checks.len() != project.catalog.obligations().len() {
@@ -622,6 +640,10 @@ impl<R: Runner> Host for SnapshotHost<'_, R> {
             Ok(blockers) => Err(blockers),
             Err(error) => Err(vec![Blocker::new("SNAPSHOT_NOT_READY", error.to_string())]),
         }
+    }
+    fn selection_failure_guidance(&self) -> Option<ValidationGuidance> {
+        self.github_resume_available
+            .then(ValidationGuidance::for_github_snapshot_resume)
     }
     fn execute(
         &mut self,

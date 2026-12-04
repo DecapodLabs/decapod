@@ -1098,6 +1098,11 @@
       "proof_refs": [
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "cp-2034-2035-05",
+      "summary": "Merge origin/master (PR #2104), reconcile governance journal and living specs, and refresh spec reviews",
+      "input_digest": "sha256:fac2b684044c5898d8bdcc3ef4cd4cb6cfd002edc06dfa0fa66052aa6d1ed47b"
     }
   ],
   "intents": {
@@ -1284,22 +1289,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified architecture spec remains current after regenerating docs/agent/command-contracts.md from docs_cli.rs.",
-          "reviewed_code_fingerprint": "707431a0045d18be059309ad42266cd202f6efb2a1998fc4b27456e88febcad2",
+          "reason": "Verified architecture spec remains current after merging origin/master (PR #2104).",
+          "reviewed_code_fingerprint": "1ef2f8070e9563fa6aaaf627bc3d5b0cf7b337aab692136a131e6688c39b4827",
           "spec_material_hash": "5f759c772770c2335ed53c98c46dad6746649a181d37b82b59ad466335448fac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified interfaces spec matches regenerated command-contracts.md and workspace gc/storage CLI and RPC interfaces.",
-          "reviewed_code_fingerprint": "707431a0045d18be059309ad42266cd202f6efb2a1998fc4b27456e88febcad2",
-          "spec_material_hash": "6b275925e9828209fa13816aaebf7e7ff8374a801d5f420bd17b2635d9ce045f"
+          "reason": "Preserved PR #2104 GitHub snapshot deadline recovery (#2091) alongside #2034/#2035 workspace GC, storage, Dactyl 0.24.0, and Propodus #299 contracts.",
+          "reviewed_code_fingerprint": "1ef2f8070e9563fa6aaaf627bc3d5b0cf7b337aab692136a131e6688c39b4827",
+          "spec_material_hash": "2579b311a20648c907246001e2abbb8cc9bd69c10ead44874d52ff8e0640bf10"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security spec remains current after docs_cli.rs synchronization.",
-          "reviewed_code_fingerprint": "707431a0045d18be059309ad42266cd202f6efb2a1998fc4b27456e88febcad2",
+          "reason": "Verified security spec remains current after merging origin/master (PR #2104).",
+          "reviewed_code_fingerprint": "1ef2f8070e9563fa6aaaf627bc3d5b0cf7b337aab692136a131e6688c39b4827",
           "spec_material_hash": "48f6db42399164138f445d73d8a4ec04439791f11bf6988f1872fe23af26ded7"
         }
       ],
@@ -1311,7 +1316,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796362910Z"
+      "updated_at": "1796364849Z"
     },
     "trajectory": {
       "active_boundaries": [
