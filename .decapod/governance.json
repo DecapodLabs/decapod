@@ -1225,6 +1225,11 @@
       "id": "dactyl-current-74011cad4-final-review",
       "summary": "Bind the Dactyl connector review to current accepted source",
       "input_digest": "sha256:389f895f47312137cbee763e9c95b34b77d8e5a6bf71d5c5729c63b772f2e8be"
+    },
+    {
+      "id": "dactyl-current-merge-b3dc52a09",
+      "summary": "Bind the Dactyl connector to the current accepted workspace code",
+      "input_digest": "sha256:07a46b344815b3aa4003ae849edb3fadf827d5efce88a15670fdf9f39d959732"
     }
   ],
   "intents": {

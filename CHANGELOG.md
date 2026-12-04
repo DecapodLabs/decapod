@@ -7,6 +7,158 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.10](https://github.com/DecapodLabs/decapod/compare/v0.173.9...v0.173.10) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.9
+- Refresh VALIDATION.md for v0.173.9
+- Refresh SEMANTICS.md for v0.173.9
+- Refresh SECURITY.md for v0.173.9
+- Refresh README.md for v0.173.9
+- Refresh OPERATIONS.md for v0.173.9
+- Refresh INTERFACES.md for v0.173.9
+- Refresh INTENT.md for v0.173.9
+- Refresh ARCHITECTURE.md for v0.173.9
+- Refresh Dockerfile.decapod for v0.173.9
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.8
+- Refresh VALIDATION.md for v0.173.8
+- Refresh SEMANTICS.md for v0.173.8
+- Refresh SECURITY.md for v0.173.8
+- Refresh README.md for v0.173.8
+- Refresh OPERATIONS.md for v0.173.8
+- Refresh INTERFACES.md for v0.173.8
+- Refresh INTENT.md for v0.173.8
+- Refresh ARCHITECTURE.md for v0.173.8
+- Refresh Dockerfile.decapod for v0.173.8
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.4
+- Refresh VALIDATION.md for v0.173.4
+- Refresh SEMANTICS.md for v0.173.4
+- Refresh SECURITY.md for v0.173.4
+- Refresh README.md for v0.173.4
+- Refresh OPERATIONS.md for v0.173.4
+- Refresh INTERFACES.md for v0.173.4
+- Refresh INTENT.md for v0.173.4
+- Refresh ARCHITECTURE.md for v0.173.4
+- Refresh Dockerfile.decapod for v0.173.4
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.0
+- Refresh VALIDATION.md for v0.173.0
+- Refresh SEMANTICS.md for v0.173.0
+- Refresh SECURITY.md for v0.173.0
+- Refresh README.md for v0.173.0
+- Refresh OPERATIONS.md for v0.173.0
+- Refresh INTERFACES.md for v0.173.0
+- Refresh INTENT.md for v0.173.0
+- Refresh ARCHITECTURE.md for v0.173.0
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Integrate current signed master
+- Record current nested workspace custody reviews
+- Refresh accepted release projection in .manifest.json
+- Refresh accepted release projection in VALIDATION.md
+- Refresh accepted release projection in SEMANTICS.md
+- Refresh accepted release projection in SECURITY.md
+- Refresh accepted release projection in README.md
+- Refresh accepted release projection in OPERATIONS.md
+- Refresh accepted release projection in INTERFACES.md
+- Refresh accepted release projection in INTENT.md
+- Refresh accepted release projection in ARCHITECTURE.md
+- Refresh accepted release projection in Dockerfile.decapod
+- Isolate worktree test fixtures from ambient Podman
+- Integrate accepted action admission and release source
+- Record release-aligned custody specification reviews
+- Refresh accepted-version projection in .manifest.json
+- Refresh managed workspace image to Decapod 0.171.8
+- Record source-bound nested custody reviews
+- Refresh release-bound custody proof in .manifest.json
+- Refresh release-bound custody proof in VALIDATION.md
+- Refresh release-bound custody proof in SEMANTICS.md
+- Refresh release-bound custody proof in SECURITY.md
+- Refresh release-bound custody proof in README.md
+- Refresh release-bound custody proof in OPERATIONS.md
+- Refresh release-bound custody proof in INTERFACES.md
+- Refresh release-bound custody proof in INTENT.md
+- Refresh release-bound custody proof in ARCHITECTURE.md
+- Integrate the accepted v0.171.8 release source
+- Refresh isolated worktree fixture proof in .manifest.json
+- Refresh isolated worktree fixture proof in VALIDATION.md
+- Refresh isolated worktree fixture proof in SEMANTICS.md
+- Refresh isolated worktree fixture proof in SECURITY.md
+- Refresh isolated worktree fixture proof in README.md
+- Refresh isolated worktree fixture proof in OPERATIONS.md
+- Refresh isolated worktree fixture proof in INTERFACES.md
+- Refresh isolated worktree fixture proof in INTENT.md
+- Refresh isolated worktree fixture proof in ARCHITECTURE.md
+- Keep workspace interlock fixture out of container storage
+- Refresh nested checkout proof in VALIDATION.md
+- Refresh nested checkout proof in SEMANTICS.md
+- Refresh nested checkout proof in SECURITY.md
+- Refresh nested checkout proof in README.md
+- Refresh nested checkout proof in OPERATIONS.md
+- Refresh nested checkout proof in INTERFACES.md
+- Refresh nested checkout proof in INTENT.md
+- Refresh nested checkout proof in ARCHITECTURE.md
+- Refresh nested checkout proof in .manifest.json
+- Integrate current master into nested checkout custody
+- Refresh nested checkout proof in .manifest.json
+- Refresh nested checkout proof in VALIDATION.md
+- Refresh nested checkout proof in SEMANTICS.md
+- Refresh nested checkout proof in SECURITY.md
+- Refresh nested checkout proof in README.md
+- Refresh nested checkout proof in OPERATIONS.md
+- Refresh nested checkout proof in INTERFACES.md
+- Refresh nested checkout proof in INTENT.md
+- Refresh nested checkout proof in ARCHITECTURE.md
+- Refresh the managed workspace manifest
+- Refresh the governed workspace image pin
+- Record the nested checkout regression
+- Refresh custody semantics evidence
+- Preserve fail-closed nested Git custody
+- Refresh the workspace specification index
+- Refresh operational proof projection
+- Document CLI and RPC behavior from child directories
+- Define nested authoring intent
+- Describe nested checkout resolution
+- Prove nested invocation preserves task ownership
+- Use the observed checkout for CLI and RPC custody
+- Discover the nearest Git checkout for workspace status
+
 ## [0.173.9](https://github.com/DecapodLabs/decapod/compare/v0.173.8...v0.173.9) - 2026-12-04
 
 ### Other
