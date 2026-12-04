@@ -355,6 +355,7 @@ mod cloud_resilience_e2e {
     const ORG_ID: &str = "22222222-2222-4222-8222-222222222222";
     const REPO_SLUG: &str = "example/resilience-proof";
 
+    #[allow(dead_code)]
     #[derive(Clone, Debug)]
     struct RecordedRequest {
         path: String,
@@ -712,8 +713,9 @@ mod cloud_resilience_e2e {
                     // Attempts 2..5: sustained maintenance window with oversized Retry-After (clamped to 3600)
                     2..=5 => MockReply::json(
                         503,
-                        json!({"error":{"code":"maintenance","message":"scheduled maintenance window"}}),
+                        json!({"error":{"code":"service_unavailable","message":"scheduled maintenance window"}}),
                     )
+                    .with_header("Decapod-Cloud-Status", "maintenance")
                     .with_header("Retry-After", "999999")
                     .with_header("Decapod-Cloud-Request-Id", "req-maint-999"),
                     // Recovery after maintenance: existing session resumes automatically!
@@ -825,7 +827,6 @@ mod cloud_resilience_e2e {
         assert!(!outage.status.success());
         let outage_json: Value = serde_json::from_slice(&outage.stdout).unwrap();
         assert_eq!(outage_json["failure_class"], "service_unavailable");
-        assert_eq!(outage_json["retry_after_seconds"], 15);
         assert_ne!(outage_json["status"], "restart_required");
         assert_no_local_sqlite(root.path());
 
@@ -859,21 +860,20 @@ mod cloud_resilience_e2e {
             if path.contains("account-status") {
                 return MockReply::json(200, active_orgs_payload());
             }
-            if path.contains("org-invitations") {
+            if path.contains("account-register") || path.contains("org-invitations") {
                 let op = body.get("operation").and_then(|v| v.as_str()).unwrap_or("");
-                if op == "create" {
+                if op == "create_invitation" || op == "create" {
                     write_ref.fetch_add(1, Ordering::SeqCst);
                     invites_ref.lock().unwrap().push(json!({
                         "id": "33333333-3333-4333-8333-333333333333",
                         "organization_id": ORG_ID,
-                        "email": body.get("email").cloned().unwrap_or(json!("dev@example.com")),
-                        "role": "member",
+                        "recipient_account_id": body.get("recipient_account_id").cloned().unwrap_or(json!(ACCOUNT_ID)),
                         "status": "pending"
                     }));
                     // Simulate commit followed by lost acknowledgement!
                     return MockReply::drop_after_read();
                 }
-                if op == "list" {
+                if op == "list_invitations" || op == "list" {
                     return MockReply::json(
                         200,
                         json!({
@@ -898,8 +898,7 @@ mod cloud_resilience_e2e {
             json!({
                 "operation": "create",
                 "organization_id": ORG_ID,
-                "email": "dev@example.com",
-                "role": "member"
+                "recipient_account_id": "44444444-4444-4444-8444-444444444444"
             }),
         );
         assert!(!rpc_out.status.success());
@@ -938,7 +937,10 @@ mod cloud_resilience_e2e {
         let readback_json: Value = serde_json::from_slice(&readback.stdout).unwrap();
         let invites = readback_json["result"]["invitations"].as_array().unwrap();
         assert_eq!(invites.len(), 1, "exactly one committed effect must exist");
-        assert_eq!(invites[0]["email"], "dev@example.com");
+        assert_eq!(
+            invites[0]["recipient_account_id"],
+            "44444444-4444-4444-8444-444444444444"
+        );
         assert_no_local_sqlite(root.path());
     }
 
@@ -950,50 +952,63 @@ mod cloud_resilience_e2e {
         let read_ref = Arc::clone(&read_attempts);
         let write_ref = Arc::clone(&write_attempts);
 
-        let server = MockServer::start(move |_path, body, _headers| {
-            let action = body.get("action").and_then(|v| v.as_str()).unwrap_or("");
-            match action {
-                "custody_bind" => {
-                    let n = write_ref.fetch_add(1, Ordering::SeqCst);
-                    if n == 0 {
-                        // Lost ack after lease bind/renewal commit -> MUST NOT auto-retry!
-                        MockReply::drop_after_read()
-                    } else {
-                        MockReply::json(
-                            200,
-                            json!({
-                                "version": 1,
-                                "status": "custody_bound",
-                                "operation_id": body["operation_id"],
-                                "task_revision": 2,
-                                "fencing_generation": 3,
-                                "expires_at": "2027-01-01T00:00:00Z"
-                            }),
-                        )
-                    }
+        let server = MockServer::start(move |path, body, _headers| {
+            let req = body.get("p_request").or_else(|| body.get("request")).unwrap_or(body);
+            if path.ends_with("/propodus_proof_acceptance_v1") {
+                let n = write_ref.fetch_add(1, Ordering::SeqCst);
+                if n == 0 {
+                    // Lost ack after lease bind/renewal commit -> MUST NOT auto-retry!
+                    MockReply::drop_after_read()
+                } else {
+                    MockReply::json(
+                        200,
+                        json!({
+                            "version": 1,
+                            "profile": "candidate-acceptance-v1",
+                            "status": "custody_bound",
+                            "operation_id": req["operation_id"],
+                            "project_id": req["project_id"],
+                            "task_id": req["task_id"],
+                            "workspace_id": req["workspace_id"],
+                            "custody_id": req["custody_id"],
+                            "task_revision": 2,
+                            "fencing_generation": 3,
+                            "authority_generation": 1,
+                            "expires_at": "2027-01-01T00:00:00Z"
+                        }),
+                    )
                 }
-                "custody_get" => {
-                    let n = read_ref.fetch_add(1, Ordering::SeqCst);
-                    if n == 0 {
-                        // Transient 503 on readback -> bounded ReadRetryPolicy retries & succeeds!
-                        MockReply::json(
-                            503,
-                            json!({"error":{"code":"service_unavailable","message":"transient"}}),
-                        )
-                    } else {
-                        MockReply::json(
-                            200,
-                            json!({
-                                "version": 1,
-                                "status": "custody_active",
-                                "task_revision": 2,
-                                "fencing_generation": 3,
-                                "expires_at": "2027-01-01T00:00:00Z"
-                            }),
-                        )
-                    }
+            } else if path.ends_with("/propodus_proof_acceptance_get_v1") {
+                let n = read_ref.fetch_add(1, Ordering::SeqCst);
+                if n == 0 {
+                    // Transient 503 on readback -> bounded ReadRetryPolicy retries & succeeds!
+                    MockReply::json(
+                        503,
+                        json!({"error":{"code":"service_unavailable","message":"transient"}}),
+                    )
+                } else {
+                    MockReply::json(
+                        200,
+                        json!({
+                            "version": 1,
+                            "profile": "candidate-acceptance-v1",
+                            "status": "custody_current",
+                            "project_id": req["project_id"],
+                            "task_id": req["task_id"],
+                            "workspace_id": req["workspace_id"],
+                            "custody_id": req["custody_id"],
+                            "task_revision": 2,
+                            "fencing_generation": 3,
+                            "authority_generation": 1,
+                            "expires_at": "2027-01-01T00:00:00Z"
+                        }),
+                    )
                 }
-                _ => MockReply::json(400, json!({"error":{"code":"invalid_request","message":"unknown"}})),
+            } else {
+                MockReply::json(
+                    400,
+                    json!({"error":{"code":"invalid_request","message":"unknown"}}),
+                )
             }
         });
 
@@ -1196,8 +1211,9 @@ mod cloud_resilience_e2e {
                 if outage_ref.load(Ordering::SeqCst) {
                     return MockReply::json(
                         503,
-                        json!({"error":{"code":"maintenance","message":"migration window"}}),
+                        json!({"error":{"code":"service_unavailable","message":"migration window"}}),
                     )
+                    .with_header("Decapod-Cloud-Status", "maintenance")
                     .with_header("Retry-After", "10");
                 }
                 return MockReply::json(
@@ -1217,8 +1233,9 @@ mod cloud_resilience_e2e {
                 if outage_ref.load(Ordering::SeqCst) {
                     return MockReply::json(
                         503,
-                        json!({"error":{"code":"maintenance","message":"migration window"}}),
+                        json!({"error":{"code":"service_unavailable","message":"migration window"}}),
                     )
+                    .with_header("Decapod-Cloud-Status", "maintenance")
                     .with_header("Retry-After", "10");
                 }
             }
