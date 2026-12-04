@@ -1180,6 +1180,11 @@
       "id": "cutover-real-cli-projection-SECURITY.md",
       "summary": "Refresh Cloud cutover proof in SECURITY.md",
       "input_digest": "sha256:e592f66e1aadaeb45411e13989e64b73800aa494188336fe82f64220926b3767"
+    },
+    {
+      "id": "cutover-real-cli-projection-SEMANTICS.md",
+      "summary": "Refresh Cloud cutover proof in SEMANTICS.md",
+      "input_digest": "sha256:1a1e479a6bc24c35aaad3c6d90fca7016a7baa5aeabad8e30c1f3c6433e1514e"
     }
   ],
   "intents": {
