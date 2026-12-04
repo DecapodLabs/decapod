@@ -1135,6 +1135,11 @@
       "id": "2160-accepted-2162-release-inventory",
       "summary": "Bind the exact reviewed Release workflow to the v0.173.3 source inventory",
       "input_digest": "sha256:0c8b1b9dd82410bae2f362f3b2a0304315b1c878ba1860f10fc01cd200bad379"
+    },
+    {
+      "id": "2160-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:877ffd69857bddea1219bf300e78d64632e47ca07bc54271eb981ca1c8c333c5"
     }
   ],
   "intents": {
@@ -1325,23 +1330,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The release host stages the same verified files locally and the fixture calls the existing controller predicate.",
-          "reviewed_code_fingerprint": "5a2075a57911b40744cd3ae3ec41e26512c17bfe90f0c349fae98b216d3a1bfb",
-          "spec_material_hash": "34f78044e6d23e97b4aac036b7b076d195003dbd5c32b675a18f76b3ad0ce2dc"
+          "reason": "The existing Release host stages the same verified files directly from its local outputs.",
+          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
+          "spec_material_hash": "7b374e45c223d38c31edcd46e6c9663033715702d5bee99f31f1c0ad9142565f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The required release assets and proof obligations use the same interfaces.",
-          "reviewed_code_fingerprint": "5a2075a57911b40744cd3ae3ec41e26512c17bfe90f0c349fae98b216d3a1bfb",
-          "spec_material_hash": "1bb09720f7743633e7d58fc42b2960df5073de5909ff796d7555d8457e3a777d"
+          "reason": "The Release host exposes the same archives, checksums, manifest, and artifact evidence.",
+          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
+          "spec_material_hash": "d4aacaf6a4aa3731d51ac49d663be27b119b7370ac2a8f76764061545c0febeb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture and accepted executor use exact workflow path and digest identity.",
-          "reviewed_code_fingerprint": "5a2075a57911b40744cd3ae3ec41e26512c17bfe90f0c349fae98b216d3a1bfb",
-          "spec_material_hash": "8f016e06b0dfa190f72cb3f569df0c1a52c43eb0e2a3fe1608e9386ed3d35a0d"
+          "reason": "The workflows and fixtures still require the exact approved path and digest.",
+          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
+          "spec_material_hash": "1562802c2ac9b74af06cdfde5ccd4beac8676de88e44eb005eed51f0b0b67da7"
         }
       ],
       "state": "APPROVED",
@@ -1352,7 +1357,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796337861Z"
+      "updated_at": "1796349937Z"
     },
     "trajectory": {
       "active_boundaries": [
