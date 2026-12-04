@@ -651,16 +651,69 @@ pub fn transport_error_ref_for_operation(
     repo_slug: Option<&str>,
     operation_kind: dactyl_db::OperationKind,
 ) -> DecapodError {
+    transport_error_for_operation_with_metadata(error, repo_slug, operation_kind, None)
+}
+
+pub fn transport_error_for_operation_with_metadata(
+    error: &dactyl_db::DactylError,
+    repo_slug: Option<&str>,
+    operation_kind: dactyl_db::OperationKind,
+    metadata: Option<&dactyl_db::CloudResponseMetadata>,
+) -> DecapodError {
     use dactyl_db::{AdapterErrorKind, OperationKind, ServiceOutcomeClass};
 
-    let disposition = error.operational_disposition(operation_kind);
+    let disposition = error.operational_disposition_with_context(operation_kind, None, metadata);
     let outcome_class = disposition.outcome_class();
+    let status_header = metadata
+        .and_then(|m| m.cloud_header("decapod-cloud-status"))
+        .map(|s| s.trim().to_ascii_lowercase());
+    let is_maintenance = matches!(
+        disposition.code(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    ) || matches!(
+        status_header.as_deref(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    );
+    let is_explicit_transient_gateway_refusal = (is_maintenance
+        || matches!(
+            disposition.code().or_else(|| error.adapter_code()),
+            Some("service_unavailable" | "temporarily_unavailable" | "rate_limited")
+        ))
+        && matches!(
+            disposition.error_kind().or_else(|| error.adapter_kind()),
+            Some(AdapterErrorKind::Unavailable | AdapterErrorKind::RateLimited)
+        );
+
+    // Explicit maintenance/service_unavailable/rate_limited gateway refusals
+    // preserve committed Cloud state and saved sessions without false
+    // unknown-mutation escalation.
+    if is_maintenance && disposition.code() != Some("outcome_unknown") {
+        let retry_hint = disposition
+            .retry_after_seconds()
+            .map(|s| format!(" Wait at least {s}s before retrying."))
+            .unwrap_or_default();
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+            format!(
+                "Retry after maintenance completes.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+            ),
+        )
+        .with_error_code(CloudAuthErrorCode::Maintenance)
+        .with_failure_class(CloudFailureClass::Maintenance);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            operation_kind,
+        ));
+    }
 
     // Post-dispatch uncertain mutations must never be downgraded into a generic
     // auth restart or blindly replayed. Surface stable request identity and
     // require authoritative readback reconciliation.
     if outcome_class == ServiceOutcomeClass::UncertainOutcome
         && operation_kind == OperationKind::Write
+        && !is_explicit_transient_gateway_refusal
     {
         let mut msg = "The Cloud mutation failed after dispatch or returned an uncertain outcome; Decapod did not retry it automatically and did not claim completion.".to_string();
         if let Some(req_id) = disposition
@@ -694,7 +747,13 @@ pub fn transport_error_ref_for_operation(
         ));
     }
 
-    match outcome_class {
+    let effective_outcome = if is_explicit_transient_gateway_refusal {
+        ServiceOutcomeClass::TransientUnavailable
+    } else {
+        outcome_class
+    };
+
+    match effective_outcome {
         ServiceOutcomeClass::UncertainOutcome => {
             let mut msg = "The Cloud operation failed after dispatch or returned an uncertain outcome; Decapod did not retry it automatically.".to_string();
             if let Some(req_id) = disposition
@@ -905,6 +964,18 @@ pub(crate) fn admin_transport_error(
     aal2_gated: bool,
     bearer: Option<&str>,
 ) -> DecapodError {
+    admin_transport_error_with_metadata(error, repo_slug, mutating, aal2_gated, bearer, None)
+}
+
+#[cfg(feature = "supabase-cloud")]
+pub(crate) fn admin_transport_error_with_metadata(
+    error: dactyl_db::DactylError,
+    repo_slug: Option<&str>,
+    mutating: bool,
+    aal2_gated: bool,
+    bearer: Option<&str>,
+    metadata: Option<&dactyl_db::CloudResponseMetadata>,
+) -> DecapodError {
     use dactyl_db::{AdapterErrorKind, MutationOutcome, OperationKind, ServiceOutcomeClass};
 
     let op_kind = if mutating {
@@ -912,7 +983,20 @@ pub(crate) fn admin_transport_error(
     } else {
         OperationKind::Read
     };
-    let disposition = error.operational_disposition(op_kind);
+    let disposition = error.operational_disposition_with_context(op_kind, None, metadata);
+    let status_header = metadata
+        .and_then(|m| m.cloud_header("decapod-cloud-status"))
+        .map(|s| s.trim().to_ascii_lowercase());
+    let is_maintenance = matches!(
+        disposition.code(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    ) || matches!(
+        status_header.as_deref(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    );
+    if is_maintenance && disposition.code() != Some("outcome_unknown") {
+        return transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, metadata);
+    }
 
     if mutating
         && (disposition.outcome_class() == ServiceOutcomeClass::UncertainOutcome
@@ -1025,7 +1109,7 @@ pub(crate) fn admin_transport_error(
         ));
     }
 
-    transport_error_for_operation(error, repo_slug, op_kind)
+    transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, metadata)
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -1044,21 +1128,36 @@ fn secrets(bootstrap: &Bootstrap) -> Result<dactyl_db::AuthenticationSecrets, De
 /// explicit temporary service unavailability / maintenance / rate limit).
 #[cfg(feature = "supabase-cloud")]
 fn is_transient_unconsumed_auth_error(error: &dactyl_db::DactylError) -> bool {
-    let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
-    if disposition.outcome_class() != dactyl_db::ServiceOutcomeClass::TransientUnavailable {
+    if error.adapter_code() == Some("outcome_unknown") {
         return false;
     }
-    disposition.mutation_outcome() == Some(dactyl_db::MutationOutcome::NotAttempted)
-        || matches!(
-            disposition.error_kind(),
-            Some(dactyl_db::AdapterErrorKind::Unavailable | dactyl_db::AdapterErrorKind::RateLimited)
-        )
+    if matches!(
+        error.adapter_kind(),
+        Some(dactyl_db::AdapterErrorKind::Unavailable | dactyl_db::AdapterErrorKind::RateLimited)
+    ) {
+        return true;
+    }
+    let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
+    disposition.outcome_class() == dactyl_db::ServiceOutcomeClass::TransientUnavailable
+        && disposition.mutation_outcome() == Some(dactyl_db::MutationOutcome::NotAttempted)
 }
 
 #[cfg(feature = "supabase-cloud")]
 fn one_time_error(error: dactyl_db::DactylError, repo_slug: Option<&str>) -> DecapodError {
     if is_transient_unconsumed_auth_error(&error) {
-        return transport_error_for_operation(error, repo_slug, dactyl_db::OperationKind::Write);
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "The Cloud service is temporarily unavailable before session refresh completed. Your repository binding and saved session were preserved.",
+            "Retry once the Cloud service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
+        )
+        .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+        .with_failure_class(CloudFailureClass::ServiceUnavailable);
+        let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            dactyl_db::OperationKind::Write,
+        ));
     }
     if matches!(
         error.adapter_kind(),
@@ -1867,7 +1966,14 @@ pub fn status_live(
             None,
             &mut req_meta,
         )
-        .map_err(|error| transport_error_for_read(error, Some(&selected.canonical_name)))?;
+        .map_err(|error| {
+            transport_error_for_operation_with_metadata(
+                &error,
+                Some(&selected.canonical_name),
+                dactyl_db::OperationKind::Read,
+                Some(&req_meta),
+            )
+        })?;
     warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
         &req_meta,
     ));
@@ -1970,7 +2076,14 @@ pub fn devices(
                 None,
                 &mut req_meta,
             )
-            .map_err(|error| transport_error_for_read(error, Some(&selected.canonical_name)))?;
+            .map_err(|error| {
+            transport_error_for_operation_with_metadata(
+                &error,
+                Some(&selected.canonical_name),
+                dactyl_db::OperationKind::Read,
+                Some(&req_meta),
+            )
+        })?;
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &req_meta,
         ));
