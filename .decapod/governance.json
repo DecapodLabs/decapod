@@ -1095,6 +1095,11 @@
       "id": "cutover-checkout-projection-ARCHITECTURE.md",
       "summary": "Refresh candidate checkout governance in ARCHITECTURE.md",
       "input_digest": "sha256:2febc02ef8ffa965c55cbfe6921d6536b0024bdf4396d1492d975f89054318bf"
+    },
+    {
+      "id": "cutover-checkout-projection-INTENT.md",
+      "summary": "Refresh candidate checkout governance in INTENT.md",
+      "input_digest": "sha256:2909d2305f839d9b7ee780e6ea1cbacf76a8c88fd5acc041601e43cd419c49f4"
     }
   ],
   "intents": {
