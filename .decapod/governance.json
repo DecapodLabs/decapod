@@ -1399,6 +1399,11 @@
       "id": "2100-accepted-2157-projection-10",
       "summary": "Refresh .manifest.json for v0.173.2",
       "input_digest": "sha256:576a6ed5c318b083a9d3a5cd4227c19d5eaad3ce7228b0a7c09673720a63f654"
+    },
+    {
+      "id": "2100-accepted-2162-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:a1f3a65c8f25ed41266f89383b4a856c51e265f83872c036b3e95bce145ef03b"
     }
   ],
   "intents": {
