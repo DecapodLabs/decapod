@@ -7,6 +7,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.13](https://github.com/DecapodLabs/decapod/compare/v0.173.12...v0.173.13) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.12
+- Refresh VALIDATION.md for v0.173.12
+- Refresh SEMANTICS.md for v0.173.12
+- Refresh SECURITY.md for v0.173.12
+- Refresh README.md for v0.173.12
+- Refresh OPERATIONS.md for v0.173.12
+- Refresh INTERFACES.md for v0.173.12
+- Refresh INTENT.md for v0.173.12
+- Refresh ARCHITECTURE.md for v0.173.12
+- Refresh Dockerfile.decapod for v0.173.12
+- Record governance after accepted strict workbranch review
+- Preserve GitHub timing alongside reviewed proof timeout handling
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Refresh Dockerfile.decapod for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Refresh Dockerfile.decapod for v0.171.7
+- Integrate the accepted v0.171.7 baseline
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile PR #2100 with accepted Local knowledge custody
+- Refresh the generated manifest for v0.171.3
+- Refresh the managed Dockerfile for v0.171.3
+- Record the GitHub timing specification review
+- Refresh the reviewed source inventory for the release
+- Merge accepted release source into GitHub stage timing
+- Record the candidate spec review against current master
+- Reconcile the candidate with the accepted task-branch fix
+- Record GitHub stage timing spec review for the accepted target
+- Reconcile GitHub stage timings against the accepted target
+- Reconcile the accepted shard and historical completion fixes
+- Refresh .manifest.json for GitHub timing diagnostics
+- Refresh VALIDATION.md for GitHub timing diagnostics
+- Refresh SEMANTICS.md for GitHub timing diagnostics
+- Refresh README.md for GitHub timing diagnostics
+- Refresh OPERATIONS.md for GitHub timing diagnostics
+- Refresh SECURITY.md for GitHub timing diagnostics
+- Refresh INTERFACES.md for GitHub timing diagnostics
+- Refresh ARCHITECTURE.md for GitHub timing diagnostics
+- Refresh INTENT.md for GitHub timing diagnostics
+- Verify GitHub timing alongside rejected custody
+- Retain GitHub timing in readiness evidence
+- Measure GitHub provider wait and custody stages
+
 ## [0.173.12](https://github.com/DecapodLabs/decapod/compare/v0.173.11...v0.173.12) - 2026-12-04
 
 ### Other
