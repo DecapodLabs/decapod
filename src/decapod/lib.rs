@@ -4314,6 +4314,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut config = config_from_init_with(&init_with, repo_ctx);
             if let Some(existing) = existing_config.as_ref() {
                 config.laya = existing.laya.clone();
+                config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
             }
             if let Some(enabled) = init_with.laya_decisions {
                 config.laya.mode = if enabled {
@@ -5275,13 +5276,9 @@ fn enforce_worktree_requirement(
     let current_dir = std::env::current_dir()?;
     let status = crate::core::workspace::get_workspace_status(&current_dir)?;
     if status.git.in_worktree {
-        let worktree_path = status
-            .git
-            .worktree_path
-            .clone()
-            .unwrap_or_else(|| current_dir.to_path_buf());
+        let worktree_path = status.git.worktree_path.as_deref().unwrap_or(&current_dir);
         if command_requires_canonical_worktree_path(command)
-            && !is_canonical_decapod_worktree_path(&worktree_path)
+            && !is_canonical_decapod_worktree_path(worktree_path)
         {
             return Err(error::DecapodError::ValidationError(format!(
                 "SCOPE_VIOLATION: non-canonical worktree path '{}'. Decapod-managed work must run from '.decapod/workspaces/*'. Run `decapod workspace ensure --branch agent/<id>/<topic>` and execute from the returned path.",
@@ -5297,10 +5294,10 @@ fn enforce_worktree_requirement(
                 status.git.current_branch
             )));
         }
-        let main = crate::core::workspace::get_main_repo_root(&current_dir)?;
+        let main = crate::core::workspace::get_main_repo_root(worktree_path)?;
         crate::core::todo::check_authoring(
             &main.join(".decapod/data"),
-            &current_dir,
+            worktree_path,
             &current_agent_id(),
             false,
         )?;
@@ -5391,11 +5388,7 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
 
     let status = crate::core::workspace::get_workspace_status(current_dir)?;
     if status.git.in_worktree {
-        let worktree_path = status
-            .git
-            .worktree_path
-            .clone()
-            .unwrap_or_else(|| current_dir.to_path_buf());
+        let worktree_path = status.git.worktree_path.as_deref().unwrap_or(current_dir);
         if !matches!(
             op,
             "validate.run"
@@ -5404,7 +5397,7 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
                 | "context.capsule.query"
                 | "context.bindings"
                 | "schema.get"
-        ) && !is_canonical_decapod_worktree_path(&worktree_path)
+        ) && !is_canonical_decapod_worktree_path(worktree_path)
         {
             return Err(error::DecapodError::ValidationError(format!(
                 "SCOPE_VIOLATION: RPC op '{}' must execute from a Decapod-managed worktree under '.decapod/workspaces/*' (current '{}'). Run `decapod workspace ensure` and retry.",
@@ -5412,10 +5405,10 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
                 worktree_path.display()
             )));
         }
-        let main = crate::core::workspace::get_main_repo_root(current_dir)?;
+        let main = crate::core::workspace::get_main_repo_root(worktree_path)?;
         crate::core::todo::check_authoring(
             &main.join(".decapod/data"),
-            current_dir,
+            worktree_path,
             agent_id,
             false,
         )?;
@@ -9403,6 +9396,31 @@ fn readiness_snapshot_runner(
     )?))
 }
 
+fn validation_session_budget_advisory(
+    expires_at_epoch_secs: u64,
+    now_epoch_secs: u64,
+    budget_secs: u64,
+) -> Option<String> {
+    let remaining_secs = expires_at_epoch_secs.saturating_sub(now_epoch_secs);
+    (remaining_secs < budget_secs).then(|| {
+        format!(
+            "VALIDATION_SESSION_TTL_LOW: the Local session for this checkout has {remaining_secs}s remaining against a {budget_secs}s validation budget. Session cleanup can release task custody before proof archival."
+        )
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn validation_session_budget_advisory_uses_the_remaining_session_lifetime() {
+    let short = validation_session_budget_advisory(101, 100, 7200).unwrap();
+    assert!(short.starts_with("VALIDATION_SESSION_TTL_LOW:"));
+    assert!(short.contains("has 1s remaining against a 7200s validation budget"));
+    let expired = validation_session_budget_advisory(99, 100, 7200).unwrap();
+    assert!(expired.contains("has 0s remaining"));
+    assert!(validation_session_budget_advisory(7300, 100, 7200).is_none());
+    assert!(validation_session_budget_advisory(7301, 100, 7200).is_none());
+}
+
 /// One binary readiness boundary shared by CLI, RPC and the last PR-creation gate.
 /// Project-only receipts and cached timestamps never enter this decision.
 fn run_current_workbranch_readiness_with(
@@ -9490,6 +9508,16 @@ fn run_current_workbranch_readiness_with(
             workspace_root,
             options.timeout,
         )?;
+        if history_binding.is_some()
+            && let Ok(Some(session)) = read_agent_session(workspace_root, &current_agent_id())
+            && let Some(advisory) = validation_session_budget_advisory(
+                session.expires_at_epoch_secs,
+                now_epoch_secs(),
+                options.timeout.as_secs(),
+            )
+        {
+            eprintln!("{advisory}");
+        }
         let authorize = |action: runtime::NativeAction<'_>| -> std::io::Result<()> {
             use core::external_action::{self, ExternalCapability};
             let result = match action {
@@ -10906,18 +10934,31 @@ fn run_govern_command(
                 id,
                 summary,
                 proof_refs,
+                trailer,
             } => {
-                let document = core::governance_document::checkpoint(
-                    workspace_root,
-                    &id,
-                    &summary,
-                    proof_refs,
-                )?;
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&document)
-                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
+                if trailer {
+                    println!(
+                        "{}",
+                        core::governance_document::checkpoint_trailer(
+                            workspace_root,
+                            &id,
+                            &summary,
+                            proof_refs,
+                        )?
+                    );
+                } else {
+                    let document = core::governance_document::checkpoint(
+                        workspace_root,
+                        &id,
+                        &summary,
+                        proof_refs,
+                    )?;
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&document)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                }
             }
             ArtifactsCommand::Claim {
                 id,
