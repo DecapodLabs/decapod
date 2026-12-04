@@ -1083,6 +1083,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-cloud-resilience-2163-digest",
+      "summary": "Reconciled reviewed_sources_digest for dactyl-db 0.25.0 dependency update.",
+      "input_digest": "sha256:17a82895df6dfebc733b11bb38f18c2d4f4e60652b0d107893e5614a50bf5d3e",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
