@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c335f39152e889c313cd870726fc51c286745697",
+    "accepted_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,733 +1046,53 @@
     }
   },
   "change": {
-    "id": "change_01M8SFT6RS45FTGPMH76MWQ8T7",
-    "base_commit": "c335f39152e889c313cd870726fc51c286745697",
+    "id": "change_01M918WFHXWS1XP3WK1QH4KFD1",
+    "base_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
     "target_base": "origin/master"
   },
   "claims": {
-    "local-publication-session-horizon": {
-      "statement": "The Local task-bound proof path reports when the checkout session can expire before the proof budget.",
-      "falsifier": "A deterministic short or expired session horizon suppresses the advisory, or an equal or longer horizon produces one.",
+    "issue-2083-lease-readback": {
+      "statement": "Ending a Local session clears the persisted lease and leaves peer checkout custody intact.",
+      "falsifier": "A released task keeps a deadline or reports an active lease, or the peer loses its active lease during scoped expiry.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/lib.rs"
+        "tests/entrypoint_correctness.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "code_01m8sfq261nk6ee4-horizon-authored-1",
-      "summary": "Report the Local publication session budget",
-      "input_digest": "sha256:9f2992f2ffafbe33421447eb56c9b7277c3b56404bc602b15076728517b682a6"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-authored-2",
-      "summary": "Document the Local publication session advisory",
-      "input_digest": "sha256:895faeb61209e015833413ddbefa32c4378626211a5f5d9b8afcc7f00400635e"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-1",
-      "summary": "Attest ARCHITECTURE.md for the publication session horizon",
-      "input_digest": "sha256:b4a06e7d13428301c4c660a290fcd9ec0a6d511935aad5be24a0f8b226576f6a"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-2",
-      "summary": "Attest INTENT.md for the publication session horizon",
-      "input_digest": "sha256:f5274bb7866a961fa8f85d5c24f16943c356630669c91fa222890e436e6e0836"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-3",
-      "summary": "Attest INTERFACES.md for the publication session horizon",
-      "input_digest": "sha256:0f697633d6d095b12cbf9339b3e8a0141a0a784a1ad051ab3c77ba0e17d88423"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-4",
-      "summary": "Attest OPERATIONS.md for the publication session horizon",
-      "input_digest": "sha256:fee519c44f73f48ae4ee405b1c328847350358b879d2bd0b6cc3144001a07d59"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-5",
-      "summary": "Attest README.md for the publication session horizon",
-      "input_digest": "sha256:a9e9602c3e40525d8375e83159db3efe1604a286374ee12fdb06fcc78948d11a"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-6",
-      "summary": "Attest SECURITY.md for the publication session horizon",
-      "input_digest": "sha256:1ca36e06b7e30da96069954550df06832cd5d9825e11385c9b9374983dc537e3"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-7",
-      "summary": "Attest SEMANTICS.md for the publication session horizon",
-      "input_digest": "sha256:e50c17b909aa86294c958c31edab4d924652fa6399a22ee287eed38029e5feb9"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-8",
-      "summary": "Attest VALIDATION.md for the publication session horizon",
-      "input_digest": "sha256:289ee8ecb2364c3a52686a1cfda376f6067f93e110d4d99d7cbd4f28ab51f40d"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-projection-9",
-      "summary": "Attest .manifest.json for the publication session horizon",
-      "input_digest": "sha256:15a9fad2ed73aa6adb2c199138d0ed93bc4f299fad41e7c0b48d4e0a9807d468"
-    },
-    {
-      "id": "code_01m8sfq261nk6ee4-horizon-review",
-      "summary": "Record publication session horizon spec and evidence review",
-      "input_digest": "sha256:89a4f260fe92980e399669914505c790da9c2a6cc1ff429f9c8c5345ae283843"
-    },
-    {
-      "id": "issue-2083-warning-macos-capacity",
-      "summary": "Record canceled macOS acquisition and prepare a fresh exact attempt",
-      "input_digest": "sha256:871aad7e13458c34c93265be681128cabf2d0d6ce3317b0dd9e6e649c1dcb803"
-    },
-    {
-      "id": "issue-2083-warning-accepted-master-2082",
-      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
-      "input_digest": "sha256:1e1f41aebc6f43311538c38ff575138eee9d15329109fef2e0754f13368a6d88"
-    },
-    {
-      "id": "issue-2083-warning-review-after-2082",
-      "summary": "Review the candidate against the approved current master",
-      "input_digest": "sha256:939862f3796bbc7b57fadb9455d82127a9f47e6ac4b62beead48dd0c1459eefb"
-    },
-    {
-      "id": "2096-v01713-accepted-merge",
-      "summary": "Reconcile Local verification session horizon with accepted v0.171.3",
-      "input_digest": "sha256:96558ec60d3c263c8ba3cc626ae3836fd0a088bd74d24dcafa08bd4a07892e9f"
-    },
-    {
-      "id": "2096-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for Local verification session horizon",
-      "input_digest": "sha256:b094375865d7ca581af487ed08e99fe6d92075278cb7ad36f453dceafa7e4a26"
-    },
-    {
-      "id": "2096-v01713-material-02",
-      "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:a6601a8fb38dc903014133d3dfcccc3a17ce763ababaee32e108cbb7ad070a67"
-    },
-    {
-      "id": "2096-v01713-material-03",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:1acfbb4cd71f937ceb116aa790c2ffe6d4007e9801a3f96e08d71073c3aa34f1"
-    },
-    {
-      "id": "2096-v01713-material-04",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:bd9e5a86bce470fe9699ce9060519eeb851ede9a8a6bdf3671a9d56187ac4abe"
-    },
-    {
-      "id": "2096-v01713-material-05",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:066c99233358dead3d766c23a05789e199ad70459ae47b0520f33856a1db4fdd"
-    },
-    {
-      "id": "2096-v01713-material-06",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:fb4b0b8e148af6aa8e076ed11aff4cb6779cee375e2bc9b10319d7f7902d4e26"
-    },
-    {
-      "id": "2096-v01713-material-07",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:8b477125656ecfd24674c8584bc1e2a2d151695afbe6b6a402f68cbfc7befaa8"
-    },
-    {
-      "id": "2096-v01713-material-08",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:b5a9ba0e9d3bc27fb13aeb05533933efda692ce0614145e716102f7432e5d3b6"
-    },
-    {
-      "id": "2096-v01713-material-09",
-      "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:ff17666a54c6894a30b1cffe3bcc68e6c9069d73673b0919dca2531783828b3a"
-    },
-    {
-      "id": "2096-v01713-material-10",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:a17f678295904b0396539ac0a8df2c1b1e65323186048814e45fc759af525398"
-    },
-    {
-      "id": "2096-v01713-material-11",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:07394d822eae0c7662663c053b4a4d7978665c328a7e454562cd2157b31dc890"
-    },
-    {
-      "id": "2096-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into PR #2096",
-      "input_digest": "sha256:13a369704933755964bb5d25ed48934060b0cc578fa371c798b4310821c83013"
-    },
-    {
-      "id": "2096-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:8213b389e56a177628fcfd95b7960607aedb38c9a5b5008cccd3f6522a343467"
-    },
-    {
-      "id": "2096-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:fa641a687a1e0c9dcf5971366596894f2a52e39083fca3557fefd6ba14d307f9"
-    },
-    {
-      "id": "2096-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:05f070bd47b27957c1f2e18042a3bcc28882986ebe72e19b2c3ea286c30aa0f7"
-    },
-    {
-      "id": "2096-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:13e9c7469040b8f1b27dd895b455782dd72efffbee8fc407d8b6252076005652"
-    },
-    {
-      "id": "2096-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:bf26c3bccbda98db5abeb378866001c8346636110f19645c7dee40a42cb2f24e"
-    },
-    {
-      "id": "2096-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:4c54b795644fd3d10d97c5997f3d5ebfd031e7db01571a6cd32524c9136f0e7c"
-    },
-    {
-      "id": "2096-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:a740098987e6a77d1382a833579c49d7d8c9dc34777d8c8fa74547bbab196793"
-    },
-    {
-      "id": "2096-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:2d49e8c779b8e2efbe2719722c2665114467910c399f3df2debec76b326e51f7"
-    },
-    {
-      "id": "2096-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:7106bf1b5d89dabfbf4ba453ddaec464377e9f9207202a0f9441af7584627723"
-    },
-    {
-      "id": "2096-accepted-2120-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the Local session horizon spec projections",
-      "input_digest": "sha256:8dc088953dfc6f470c28f2a00ffb8d6dbe1818f959a6b4ab90d0b78752598ebc"
-    },
-    {
-      "id": "2096-accepted-2120-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.7",
-      "input_digest": "sha256:0da9950923af8107da8622af43704a3f3b89c7fa680d0f717e5290463f0d1baf"
-    },
-    {
-      "id": "2096-accepted-2120-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:0ebbcf3b2a8e8180f4c2a228a1313e52e19e21adb26d7c04099e6a17948ec188"
-    },
-    {
-      "id": "2096-accepted-2120-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:27bfb4d6338dcb0808553c0579f5e0f0aa33b971fa21b8ee0b3403973aa0fa4c"
-    },
-    {
-      "id": "2096-accepted-2120-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:8837fde1a6c7b3e62d597b51e4c357493f0cb31ba5e8970c378fa236fee81ea8"
-    },
-    {
-      "id": "2096-accepted-2120-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:0f9f95f76835e125e7df90141b52de079e19dcbc6d818e220da7b3550063cf64"
-    },
-    {
-      "id": "2096-accepted-2120-projection-06",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:a53a4ebcf3e82420d6e4d0d47d18b4c1901b26ce0df1212151423e9194a825dc"
-    },
-    {
-      "id": "2096-accepted-2120-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:b90796d9870a319225ad3abc71f061c2bafeef9f9aaa9324124afe7a12558a4f"
-    },
-    {
-      "id": "2096-accepted-2120-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:82ffecb15b88b661f2b9b16173961844460d5e7e05fc3ac94eff56d3d705ca97"
-    },
-    {
-      "id": "2096-accepted-2120-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:f6c115fc58576ba91a10d3ca708577cd98ab223d379c4497968aa4d0f0e4a5e1"
-    },
-    {
-      "id": "2096-accepted-2120-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:7cfff1a8a7603ac93f57b99bf3f4f2042020542b0b29bd98fd7611bf31338627"
-    },
-    {
-      "id": "2096-accepted-2105-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the spec projections",
-      "input_digest": "sha256:1f0aafbec40a950ef94e42ba929cbcc8a8db87abe868983e55cdbb2a6900ada9"
-    },
-    {
-      "id": "2096-accepted-2105-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:2736b607456c396dc65c873dd37137986859da7ab0efedb8ed28babf45542760"
-    },
-    {
-      "id": "2096-accepted-2105-projection-02",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:bf5850a7ca9f3782f5c98b790fd78539f5fa1313b4aee44ef5fb60b7c0da4332"
-    },
-    {
-      "id": "2096-accepted-2105-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:17094717fd99464598f1979e2a96cf41d9c494981bd21ba1cce4a5480b2e61be"
-    },
-    {
-      "id": "2096-accepted-2105-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:35b3b36116305391a5171ce40428f8a28dac3c513ccd300847a759223f061085"
-    },
-    {
-      "id": "2096-accepted-2105-projection-05",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:150cfa8fae51c1467ea150cd087d4168545bd6bc15c1140d891281cee204c9ed"
-    },
-    {
-      "id": "2096-accepted-2105-projection-06",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:e35ab5166d872daa3c895dae4b310e8ce5f35b3c359919b5cc9d6413473ba8d7"
-    },
-    {
-      "id": "2096-accepted-2105-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:0f15d25c6b3b2450091aad39f433bdd9e4e1112ba78f3326465b726d39790af5"
-    },
-    {
-      "id": "2096-accepted-2105-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:9d12ee318d59809d654e4fca6b52342f5bb9d7fbe19b8b4f039d0fefb99684fd"
-    },
-    {
-      "id": "2096-accepted-2105-projection-09",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:b6346ddb7b2a66b3069fb97f3a75533b0b89a4e5b32ce3701a3d321fb1dc3e92"
-    },
-    {
-      "id": "2096-accepted-2141-merge",
-      "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:f22e38b4819f4c5c5e32f5fb5df21d027eaa7bb1fa76030821233356fd37b924"
-    },
-    {
-      "id": "2096-accepted-2141-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.172.1",
-      "input_digest": "sha256:7c6cb109aecccd6a9ad59ad20449696f531226a18c9cddf2e4f62746b23ddffa"
-    },
-    {
-      "id": "2096-accepted-2141-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:e8de27ce9e17dd0bb8ce5c0a49f65283b0d63e50236e0ab12c03c3a756c0dfdf"
-    },
-    {
-      "id": "2096-accepted-2141-projection-03",
-      "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:e63b535d03c422e40e9bde31c9510f1ffe4015dfd4642002c3929e48b0e2b928"
-    },
-    {
-      "id": "2096-accepted-2141-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:237e5748745ec39b2815c395df7a984f773c962fb2399a84667191c08eb160e1"
-    },
-    {
-      "id": "2096-accepted-2141-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:0b264be13f31fcd769049b8855fe8bfbe0275c9225734ce8e31a5332d88343e8"
-    },
-    {
-      "id": "2096-accepted-2141-projection-06",
-      "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:8e17e28e3f596e3d76190de16c3ffe084c3024904a0b97691a228464c1a475fe"
-    },
-    {
-      "id": "2096-accepted-2141-projection-07",
-      "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:6b0b0f9bb709f23d56bcdda9fb961f53ff116d55edeb5e2c80476c5d705ccee1"
-    },
-    {
-      "id": "2096-accepted-2141-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:a6bc5e29c489d6abba70903604167f35be91f177168c926bdce4899ac1b7bf8e"
-    },
-    {
-      "id": "2096-accepted-2141-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:de63fb27ecc734252ef1d6ca0c68e0c0361b199da074e86f924403d9655ee06e"
-    },
-    {
-      "id": "2096-accepted-2141-projection-10",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:439ca783a3c3dbfa8c44a0df1b3dcd1f11de34bd264f9395eff18a8a4f82e63c"
-    },
-    {
-      "id": "2096-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed specs",
-      "input_digest": "sha256:f453d17cbf27f983d3f470311e34b02b66ed79fc7f583ec3181ba6f729acb095"
-    },
-    {
-      "id": "2096-accepted-2095-projection-01",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:f8171ca6908d93c2be58c2faa0b48ae091b276b17959ebe0b3f1b33db6bb5e93"
-    },
-    {
-      "id": "2096-accepted-2154-merge",
-      "summary": "Integrate current signed master and preserve both current session contract entries",
-      "input_digest": "sha256:3727151ea59cac592f2ebd2dfcca3454809362cb78abcef84edad5b3f50a4891"
-    },
-    {
-      "id": "2096-accepted-2154-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.0",
-      "input_digest": "sha256:cd3e5b7b127b20510044b28682cbe6c0eca6dbfcfb78d49ce78b83e57891a37c"
-    },
-    {
-      "id": "2096-accepted-2154-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:7eca311231ff0a732898b561fe229699f565125532919eb21432118e00e6cb60"
-    },
-    {
-      "id": "2096-accepted-2154-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:e5c0a9b862ca5b0b1f33378944a2a221608a919bb261bad3d510f7a8df26596c"
-    },
-    {
-      "id": "2096-accepted-2154-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:66a2d522b78f21c8373b61fa02be35659c24b0899da2661dcdb5af7600cd125c"
-    },
-    {
-      "id": "2096-accepted-2154-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:013b80028c0a1172c41871274918815e3c4cb667636f17f35bd788b5ff54a812"
-    },
-    {
-      "id": "2096-accepted-2154-projection-06",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:7e4f96e8b2e1a89bf6946f0cf797abd5d40ec334196ca09b9d3e33554b901737"
-    },
-    {
-      "id": "2096-accepted-2154-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:1018234606ec0d6c94edc95703bfde5606d5abe52ec08f31400a7dfd6587ab33"
-    },
-    {
-      "id": "2096-accepted-2154-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:1fec8653cc6203a568e9647f17b9d3eb616d84bb15c6c6fbedcf7a43ff8331e0"
-    },
-    {
-      "id": "2096-accepted-2154-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:b56c314caa6dd47fb8000e386ad33d415a321392883d89913231806330620f25"
-    },
-    {
-      "id": "2096-accepted-2154-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:5fb7e0605d7f0e45a4c2cda0da886bf135549a2f91a2c53f99b4623140cea7d3"
-    },
-    {
-      "id": "2096-accepted-2153-merge",
-      "summary": "Integrate current signed master and preserve both current session contract entries",
-      "input_digest": "sha256:611763167495106420027a340db9a68652396251a736c500c0d9db2c3b5617d5"
-    },
-    {
-      "id": "2096-accepted-2153-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:6b47d4e5356fbf894dc1f3b5b39e87386b2f5c255892fad7c06d2d2c79b5d0be"
-    },
-    {
-      "id": "2096-accepted-2153-projection-02",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:279ac5583d32c70ffa6877fc245a49b1a950d8b2e5eba991bcdd759880af932d"
-    },
-    {
-      "id": "2096-accepted-2153-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:1275340f88f4bc46880fdfefc1a8003af0c7feb08e525480713115b41ae88ca9"
-    },
-    {
-      "id": "2096-accepted-2153-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:401860c59c8d6d91eedfde5b99cc746a490a274cf2fa5167e9b0b0bb55c02bd0"
-    },
-    {
-      "id": "2096-accepted-2153-projection-05",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:52f11a6f561dc6889d91b96634d39597f38ba5b57cc3cf5134c232f19731d28b"
-    },
-    {
-      "id": "2096-accepted-2153-projection-06",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:12611b1318b7b182a65f24fd4952a8707cf5ffd3ce3cd4626cf1f4f31ee3bf8d"
-    },
-    {
-      "id": "2096-accepted-2153-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:7d0c2aedb9e570502103a73ad156e8dcebbe3fd2095738c0ba53e24936199097"
-    },
-    {
-      "id": "2096-accepted-2153-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:3518f43d63ec65835dcda63e40182bfde743f2b8bb252e03a5507ad7f39e7d68"
-    },
-    {
-      "id": "2096-accepted-2153-projection-09",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:4b8e3fd42cdbd7f049c311dde0aac873728a48017fd532e6fb59bbadd9101ed9"
-    },
-    {
-      "id": "2096-accepted-2156-merge",
-      "summary": "Integrate current signed master and preserve both current session contract entries",
-      "input_digest": "sha256:a27e25048dd03326970261c6bdbdb765d2fe20258872bc82df8b73c79525aea2"
-    },
-    {
-      "id": "2096-accepted-2156-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.1",
-      "input_digest": "sha256:ced0f0d8cefb9024fbc57150b258201610a88e3206824c71ae15389f6c28f065"
-    },
-    {
-      "id": "2096-accepted-2156-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.1",
-      "input_digest": "sha256:32ded0e2cf7d09684baff50b943a8e101d3eb48827b8036cbef0d2a1715e9899"
-    },
-    {
-      "id": "2096-accepted-2156-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.1",
-      "input_digest": "sha256:3670e86da6022c8ab7eb960abad61d2916e867d87e7771e4d080e6da484c267c"
-    },
-    {
-      "id": "2096-accepted-2156-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.1",
-      "input_digest": "sha256:d4cc9726ee084805860d923e11c51181e1b1e3eb09d7f5ac569e97e9be196ddb"
-    },
-    {
-      "id": "2096-accepted-2156-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.1",
-      "input_digest": "sha256:92c6fe143e7718c67b94d103de5f78fb6590960999bf2e8868aa2b206ba1d28c"
-    },
-    {
-      "id": "2096-accepted-2156-projection-06",
-      "summary": "Refresh README.md for v0.173.1",
-      "input_digest": "sha256:9c3fbb82492bd166de08a113ff3ccb2cbb552593436c5993512b787b20917657"
-    },
-    {
-      "id": "2096-accepted-2156-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.1",
-      "input_digest": "sha256:15c82978fa3207893b8d87e9db65a84bceb56e7755dd74434589b6e330cda3d1"
-    },
-    {
-      "id": "2096-accepted-2156-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.1",
-      "input_digest": "sha256:ea16bec56f3ebb88325cc1cd50eef79a743817c8198ad6cfba5990a512989916"
-    },
-    {
-      "id": "2096-accepted-2156-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.1",
-      "input_digest": "sha256:c2ef15adc3fbfea96440161a010cd045bdd8647d317b2136cba03838c501ba8f"
-    },
-    {
-      "id": "2096-accepted-2156-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.1",
-      "input_digest": "sha256:d7e222ffeff4f75fa804dee079e6a8ee401ce76a3ac4a338fad15b61fc69cd57"
-    },
-    {
-      "id": "2096-accepted-2157-merge",
-      "summary": "Integrate current signed master and preserve both current session contract entries",
-      "input_digest": "sha256:1d9ce9ca08ae694a026b6f05f1bf52c5091e75895f165eee98f79f84545523c4"
-    },
-    {
-      "id": "2096-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:d443f9dc984f7a03688816f4341407b10b79560b2eef81b1c4f357bb7a3a2fbb"
-    },
-    {
-      "id": "2096-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:4cf33f5c6803b040a8d3bf81a9c1687e8b6190dc3f23dd1fdf0b7bb38fbfbfe5"
-    },
-    {
-      "id": "2096-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:9b4c5f4a5e04f7267af61786f2e93cc453bfd483cf89a82d79d079b14509250b"
-    },
-    {
-      "id": "2096-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:416d8d2834e942923b0581c772f9d74a10142e4b0813f8f945a8ccc0c710e069"
-    },
-    {
-      "id": "2096-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:93260d123f5ff7e2508b9d782dbf7a88bb5b707e10c7c947464b40076d31dee7"
-    },
-    {
-      "id": "2096-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:eb4d920fdcf4586dac66636f46270e5572c1486360bfd7343a49ee77ec1e6626"
-    },
-    {
-      "id": "2096-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:e3622f98c5ea8429929dd7c1c7ac8c385cbff225c413e5ecfa18627a906521cd"
-    },
-    {
-      "id": "2096-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:ea71970404c159a782dc09a0d9f3509cfb59d16856a2501fbc2ab413fcd89668"
-    },
-    {
-      "id": "2096-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:d3384759bde2e1712a5280802a5cd26c9a8daf5a569eb30ff76de5d6be10a682"
-    },
-    {
-      "id": "2096-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:314da8a159511f1b0c46102f0e6407158e1c925ccb7dfea8508bb402128524c2"
-    },
-    {
-      "id": "2096-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:13fe8713132ea540701663a7592598457dea1fa7ed2f5bf7a580e5e8573ee26f"
-    },
-    {
-      "id": "2096-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:541e460803c830297e6e75e331b6b367de23f5230d3b215f65cd2873365e6aad"
-    },
-    {
-      "id": "2096-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:5025880425b5d9c075493b742f150f8751b4aa71264db8d97615c2a48dc053e2"
-    },
-    {
-      "id": "2096-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:7155604b7ab857f901d9c12a1355e4529255f381bd2d138b5c3a53ee0f907782"
-    },
-    {
-      "id": "2096-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:bc4f0a50a271c322d5f511e6aff9ed41165996c72f532add0e843bed705ea563"
-    },
-    {
-      "id": "2096-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:cd1af1c2a687826ba18aa6a2d0aac753ad073c21ef6fb16cf841a5f687ee2364"
-    },
-    {
-      "id": "2096-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:ec8275a188842fe6a979af2edad7936c9516728bd58237389456f6f07f6aaa22"
-    },
-    {
-      "id": "2096-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:d2ddfd535ec4770d44df1660aed2ac436fba87f77e61c9b83ca9a9dfb71bfe80"
-    },
-    {
-      "id": "2096-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:4d9d6d713c1a53e333b21987d1302fad1ca7b4b4c55934d96f7b752bbefbe8cc"
-    },
-    {
-      "id": "2096-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:477299d7d6639f1d2c1e5ff84397e90c8b9b556d435c62045518ba75e05d314d"
-    },
-    {
-      "id": "2096-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:bee5fc24f5a78e5bf580cbde9be0fe50f7a43b809136e06bde88174014c9b264"
-    },
-    {
-      "id": "2096-accepted-2165-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:fffbf429a2454789f810920be69ebb4995e5eabfe921605c05cffdb6ca6f48f0"
-    },
-    {
-      "id": "2096-accepted-2165-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.4",
-      "input_digest": "sha256:20f6ae01925e3b86bcc5bbf2c89730446604fa695b5b7a0b8fbae02a85991e44"
-    },
-    {
-      "id": "2096-accepted-2165-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.4",
-      "input_digest": "sha256:201bc40f6e2a4e803f66481e0822bbd634864524d1bb5791bd4851d6648ee5be"
-    },
-    {
-      "id": "2096-accepted-2165-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.4",
-      "input_digest": "sha256:d4bc1da632fce8fd821b25af1c67a71b465aaf5b0e6644ce0e9131d0ca65a26f"
-    },
-    {
-      "id": "2096-accepted-2165-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.4",
-      "input_digest": "sha256:4e791d7a689a08503765389648406e5c62e67d1953b5faf3546a572c00521fa4"
-    },
-    {
-      "id": "2096-accepted-2165-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.4",
-      "input_digest": "sha256:b2946704d4e873dd7b13ec68d402a199cf6fdb7356305fd5d40dd907f8c82197"
-    },
-    {
-      "id": "2096-accepted-2165-projection-06",
-      "summary": "Refresh README.md for v0.173.4",
-      "input_digest": "sha256:9fbc5ce5ea8a4878f13903f2c32298808982acc5e9f10b0176acf3cd4a49a3fa"
-    },
-    {
-      "id": "2096-accepted-2165-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.4",
-      "input_digest": "sha256:b69126bffb392ac1374c85d5fb6addb57efc50bb84efc854ff2408eab609a5b1"
-    },
-    {
-      "id": "2096-accepted-2165-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.4",
-      "input_digest": "sha256:6bba4a8834b52af23cc2aa47b285261470bea510f9f4bb4b6dcccacd8c732d62"
-    },
-    {
-      "id": "2096-accepted-2165-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.4",
-      "input_digest": "sha256:42c8b71f27c25b3887898508232f2f5c785adbd24690d42b96ecdf92ecd28257"
-    },
-    {
-      "id": "2096-accepted-2165-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.4",
-      "input_digest": "sha256:969471208e86a7b07bdbe5e6d16659aed0667b23a188e3d01c906730fe9bc344"
-    },
-    {
-      "id": "2096-accepted-v017313-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:f5159db95a9be5e74051ac2592fe338269548839e35a631b7a73efcca26a98b1"
-    },
-    {
-      "id": "2096-accepted-v017313-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:f2bca10c4d85642dc46a0f9745aa965f10a2e461cf562df31a1388acc7317fef"
+      "id": "issue-2083-scope",
+      "summary": "Record the scoped Local session lease repair",
+      "input_digest": "sha256:8766fb462754559fa622fd915056f18ffa03d63429c82c72791c26f3bcfd5d98"
     }
   ],
   "intents": {
-    "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7": {
+    "intent:change_01M918WFHXWS1XP3WK1QH4KFD1": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/managed/specs",
-        "src/decapod/lib.rs",
-        "tests/validate_termination.rs"
+        "allow:[src/decapod/core/todo.rs",
+        "src/decapod/core/work_claim.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/unit/core/work_claim_tests.rs",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
+      "id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Report the session horizon during task-bound publication preflight (#2083)",
-      "refined_intent": "Report the session horizon during task-bound publication preflight (#2083)",
+      "raw_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
+      "refined_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1784,66 +1104,203 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "On Local task-bound publication validation, report when the session for this checkout can expire before the actual proof budget. Keep current custody verification and refusal behavior. Use deterministic boundary controls and the normal readiness entry point.",
-      "phases": [],
-      "proof_hooks": [
-        "Short, expired, equal-horizon and sufficient Local session advisories under the existing task-bound validation entry point"
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The readiness gate compares the remaining Local session lifetime with its configured validation budget.",
-          "reviewed_code_fingerprint": "df3b88a002149b0dfed9fe8077235c08c11dedcfd76ad24e13057cf3daa7f986",
-          "spec_material_hash": "d8d3d1c84a0dd6eac26321acf5dadea338c6e944c676ebf7653c9c0313c53e1c"
+          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
+          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:customer_flow_constraints",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Readiness advises when session cleanup may release custody before proof archival.",
-          "reviewed_code_fingerprint": "df3b88a002149b0dfed9fe8077235c08c11dedcfd76ad24e13057cf3daa7f986",
-          "spec_material_hash": "e9225b9ee1c6a02abfe132d632475c7d39889281fa65c16c7daa4ade07ecc636"
+          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
+          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:accessible_onboarding_flow",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The session horizon retains existing identity, custody and publication checks.",
-          "reviewed_code_fingerprint": "df3b88a002149b0dfed9fe8077235c08c11dedcfd76ad24e13057cf3daa7f986",
-          "spec_material_hash": "147cb67f5e2a49665a9b32defd5f52f6d9915b3f647d99db159c722dd49cb1dc"
+          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
+          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:commercial:pricing_entitlement_consistency",
+          "evidence_kind": "failing_baseline_control",
+          "function": "commercial_org",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+        },
+        {
+          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
+          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
+          "evidence_kind": "failing_baseline_control",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+        },
+        {
+          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
+          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+        },
+        {
+          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
+          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:signup_supportability_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         }
       ],
+      "human_questions": [],
+      "intent": "Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+      "original_request": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083.",
+      "phases": [],
+      "proof_hooks": [
+        "A disposable Local two-worktree fixture confirms persisted expiry, peer custody, and actor-wide explicit revocation.",
+        "The typed WorkClaim projection never reports a stale active lease on an older unassigned task. Exact GitHub Actions pass before PR publication."
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Report the current session horizon during publication proof",
+      "title": "Reconcile Local session cleanup with work-claim lease state",
       "todo_ids": [
-        "code_01m8sfq261nk6ee4"
+        "bugs_01m918sd5jj4d6nn"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796407536Z"
+      "updated_at": "1796413033Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b15596df9d6349c54935119aeafa3d3dbc15fc66227144c8f59ed133b2f9ddda",
+      "artifact_hash": "sha256:2e6e352fbbb6f309fe92063106168addac26fe61dccdad125007cb020757d267",
       "checks": [
         {
-          "name": "cargo-fmt",
+          "name": "explicit-session-release",
           "status": "passed"
         },
         {
-          "name": "disposable-live-session-transition",
-          "status": "unavailable"
+          "name": "legacy-lease-projection",
+          "status": "passed"
         },
         {
-          "name": "github_macos_runner_acquisition",
-          "status": "failed"
-        },
-        {
-          "name": "session-budget-boundaries",
+          "name": "scoped-session-expiry",
           "status": "passed"
         }
       ],
@@ -1852,119 +1309,57 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
+            "detail": "trajectory:branch_01M918WFPHFGFBJE671QSHNHAK",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8SFT6WDB8YMK07Z8DZ5J2BN": {
+          "branch_01M918WFPHFGFBJE671QSHNHAK": {
             "evidence_only": true,
-            "id": "branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
-            "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
+            "id": "branch_01M918WFPHFGFBJE671QSHNHAK",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "steps": [
               {
-                "action": "verify",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/lib.rs",
-                  "The targeted unit test passed for one second, expired, exact budget, and above-budget session horizons. The advisory runs after authenticated Local task binding and keeps existing revocation and validation checks."
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
                 ],
                 "proof_refs": [
-                  "session-budget-boundaries",
-                  "cargo-fmt",
-                  "disposable-live-session-transition"
+                  "legacy-lease-projection",
+                  "scoped-session-expiry",
+                  "explicit-session-release"
                 ],
                 "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/lib.rs",
-                  "tests/validate_termination.rs"
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md]",
+                  "allow:[src/decapod/core/todo.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "tests/unit/core/work_claim_tests.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "https://github.com/DecapodLabs/decapod/actions/runs/46724887249/job/142930353416"
-                ],
-                "proof_refs": [
-                  "github_macos_runner_acquisition"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/lib.rs",
-                  "tests/validate_termination.rs"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "The Local session lifetime unit regression passed on unchanged authored code before the v0.171.3 reconciliation. Fresh exact provider proof is required."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/lib.rs",
-                  "tests/validate_termination.rs"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/decapod/lib.rs",
-                  "tests/validate_termination.rs"
-                ],
-                "sequence": 7,
                 "validation_findings": []
               }
             ]
@@ -1974,29 +1369,31 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
-        "The Local session lifetime unit regression passed on unchanged authored code before the v0.171.3 reconciliation. Fresh exact provider proof is required.",
-        "The targeted unit test passed for one second, expired, exact budget, and above-budget session horizons. The advisory runs after authenticated Local task binding and keeps existing revocation and validation checks.",
-        "https://github.com/DecapodLabs/decapod/actions/runs/46724887249/job/142930353416"
+        "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8SFT6RS45FTGPMH76MWQ8T7",
-      "modified_files": [
-        "src/decapod/lib.rs"
+      "inspected_files": [
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/work_claim.rs"
       ],
+      "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+      "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Run a fresh exact GitHub attempt after the previous runner-acquisition failure"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs",
-        "src/decapod/lib.rs",
-        "tests/validate_termination.rs"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/todo.rs",
+        "src/decapod/core/work_claim.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/unit/core/work_claim_tests.rs"
       ],
-      "run_id": "branch_01M8SFT6WDB8YMK07Z8DZ5J2BN",
+      "run_id": "branch_01M918WFPHFGFBJE671QSHNHAK",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8sfq261nk6ee4",
+      "task_id": "bugs_01m918sd5jj4d6nn",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
