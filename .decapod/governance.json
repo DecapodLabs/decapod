@@ -1120,6 +1120,11 @@
       "id": "cutover-checkout-projection-SECURITY.md",
       "summary": "Refresh candidate checkout governance in SECURITY.md",
       "input_digest": "sha256:3a8569ee890a3a6ebbb48c3db3f6cfd0c89a2ef6118ad91d0e13870ec8b110f1"
+    },
+    {
+      "id": "cutover-checkout-projection-SEMANTICS.md",
+      "summary": "Refresh candidate checkout governance in SEMANTICS.md",
+      "input_digest": "sha256:37c0452b6f105900460351b9fceb53a74e61e4c2741f5beb415382dcceff7870"
     }
   ],
   "intents": {
