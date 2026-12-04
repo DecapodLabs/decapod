@@ -1115,6 +1115,11 @@
       "id": "dactyl-0240-consumer-projection-INTERFACES.md",
       "summary": "Refresh database connector guidance in INTERFACES.md",
       "input_digest": "sha256:cf3ed860cbddc40fdd50371be5c8f09b094cfbddbb342e266b383a033c9a2d96"
+    },
+    {
+      "id": "dactyl-0240-consumer-projection-OPERATIONS.md",
+      "summary": "Refresh database connector guidance in OPERATIONS.md",
+      "input_digest": "sha256:19601e0bff839a94e05f518839e858f511d80b5f6c75471b6717a211a0cebadc"
     }
   ],
   "intents": {
