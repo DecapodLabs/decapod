@@ -1171,6 +1171,11 @@
       "id": "cp-2176-19-spec-architecture",
       "summary": "Document checkout-scoped Cloud cutover resolution, lifecycle isolation, and validation routing in ARCHITECTURE.md (#2176)",
       "input_digest": "sha256:74557488fff27c5619459ca1b73e93790410520908da16c53daa2bb804ed401a"
+    },
+    {
+      "id": "cp-2176-20-spec-security",
+      "summary": "Document fail-closed Local backend refusal and non-destructive SQLite preservation during Cloud cutover in SECURITY.md (#2176)",
+      "input_digest": "sha256:a05aefda999f56393dd659ab55e4d34a318be45d59e76359c08f620382932f5d"
     }
   ],
   "intents": {
