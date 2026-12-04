@@ -1710,3 +1710,14 @@ Decapod commits a local task and its original commitment together. Recovery esta
 
 A task can keep its canonical branch subject while using an ordinary
 hyphenated topic. Readiness still verifies the actual task and custody.
+
+## Preserve governed work through temporary Cloud unavailability and recovery (#2163)
+
+An already authorized Cloud repository preserves its committed Cloud backend,
+repository identity, and valid session state across temporary service
+unavailability, maintenance windows, and recovery. Temporary Cloud failure
+never forces new enrollment, repeat purchase, project re-selection, silent
+local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
+distinguish resource limits, authorization/authentication denials, temporary
+service unavailability and maintenance, retryable reads, state conflicts, and
+unknown mutation outcomes requiring authoritative readback.
