@@ -1176,6 +1176,11 @@
       "id": "cp-2176-20-spec-security",
       "summary": "Document fail-closed Local backend refusal and non-destructive SQLite preservation during Cloud cutover in SECURITY.md (#2176)",
       "input_digest": "sha256:a05aefda999f56393dd659ab55e4d34a318be45d59e76359c08f620382932f5d"
+    },
+    {
+      "id": "cp-2176-21-spec-validation",
+      "summary": "Document Local-to-Cloud cutover, SQLite preservation, and cloud orgs verification coverage in VALIDATION.md (#2176)",
+      "input_digest": "sha256:acc9be04af995a9331d551a1479ad3bbcd543829c005421729d582395c205470"
     }
   ],
   "intents": {
