@@ -1405,6 +1405,11 @@
       "id": "2161-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:aea2689510e5a804e7fa98efa90a7396037be1cf29fd3a02c1f0e10f0b526a64"
+    },
+    {
+      "id": "2161-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:0c03953dd88a0cda34dde3d2d9c7eaa7398b8f0773b1b7b3c3596cae3c21296a"
     }
   ],
   "intents": {
@@ -1601,23 +1606,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Workspace creation reads the configured disk floor from the accepted tree before provisioning.",
-          "reviewed_code_fingerprint": "2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6",
-          "spec_material_hash": "f12fdc26114c5f1602680f77ddb48d89554a0ca9b7e281698dd1cdf87d14bedc"
+          "reason": "Managed worktree creation checks the disk headroom declared by the accepted source configuration.",
+          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
+          "spec_material_hash": "57978c2db632e1b2ab5e431c85a956306bee1aa04bef2949d2b3853e2435f285"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The configured floor applies before new worktree creation and preserves access to registered worktrees.",
-          "reviewed_code_fingerprint": "2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6",
-          "spec_material_hash": "069f748ea7fd6d681fd3730e7fbae8fa632c1aba253b2f27e9c2d86742edbdad"
+          "reason": "The disk floor applies before creating a worktree and the regression preserves existing registered worktrees.",
+          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
+          "spec_material_hash": "c31f5e56970b6a0f58e743b5ca05d8f8757ec6ed30dfdb22934b15fdf31e262f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The check preserves established worktree and accepted-base authorization.",
-          "reviewed_code_fingerprint": "2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6",
-          "spec_material_hash": "e79dfba46c4b89167fb46633feaf2f8df13a5b0a1c6fc9145879a3e20c39901d"
+          "reason": "The disk floor is read from the accepted source commit and preserves current workspace authority.",
+          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
+          "spec_material_hash": "81bf4d9e362853f8c35f113878a6f531d7e396791f6ec2bc028993ea4ccc2dc8"
         }
       ],
       "state": "APPROVED",
@@ -1628,7 +1633,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796335666Z"
+      "updated_at": "1796349816Z"
     },
     "trajectory": {
       "active_boundaries": [
