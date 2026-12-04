@@ -1110,6 +1110,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-2163-final-supabase-green",
+      "summary": "Verified propodus_contract, release_dependency_policy, cloud_supabase_boundary, and cloud_resilience_2163 with supabase-cloud feature",
+      "input_digest": "sha256:2e52219457b169c00c8e7b6493f503b042af6fb6fe08eafe22a22ee1a027df12",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1154,22 +1162,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified v0.173.10 ARCHITECTURE.md",
-          "reviewed_code_fingerprint": "bb8d7f6d9df5c1794df20f55a96b50456565fa35ba911f9ed95d17c70838bf5a",
+          "reason": "Re-verified ARCHITECTURE.md after propodus/dep-policy fixes",
+          "reviewed_code_fingerprint": "ee7a84d4ff5783d09843b1b20c141a0c6396b746600380d7b47c3d51a8670dee",
           "spec_material_hash": "22a99d0b222035ece0fe890111e9edc1f4462571b98c248b791dcc4e5b872d48"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified v0.173.10 INTERFACES.md",
-          "reviewed_code_fingerprint": "bb8d7f6d9df5c1794df20f55a96b50456565fa35ba911f9ed95d17c70838bf5a",
+          "reason": "Re-verified INTERFACES.md after propodus/dep-policy fixes",
+          "reviewed_code_fingerprint": "ee7a84d4ff5783d09843b1b20c141a0c6396b746600380d7b47c3d51a8670dee",
           "spec_material_hash": "e76e187d0e216cfa06457b487b8c714ac1c0b5294a37287ae2128c8d26609f4e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified v0.173.10 SECURITY.md",
-          "reviewed_code_fingerprint": "bb8d7f6d9df5c1794df20f55a96b50456565fa35ba911f9ed95d17c70838bf5a",
+          "reason": "Re-verified SECURITY.md after propodus/dep-policy fixes",
+          "reviewed_code_fingerprint": "ee7a84d4ff5783d09843b1b20c141a0c6396b746600380d7b47c3d51a8670dee",
           "spec_material_hash": "80bc0d84623d1df382a5e539d15517577d8d2d19bff9416b3a2da90ba647c6d3"
         }
       ],
@@ -1181,7 +1189,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796390437Z"
+      "updated_at": "1796393814Z"
     },
     "trajectory": {
       "active_boundaries": [
