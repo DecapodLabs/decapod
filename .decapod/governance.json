@@ -1400,6 +1400,11 @@
       "id": "2087-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:bec49998bf9329f93e9e997348900bcf1829adaa80eac0314731bb8dc00b355b"
+    },
+    {
+      "id": "2087-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:a04fdb01fe3ded710a3334a019f5cf4d8a16c2ac7551d666e813ac6fd77075ec"
     }
   ],
   "intents": {
@@ -1444,22 +1449,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "An explicit Local query with no eligible terms selects no advisory records.",
-          "reviewed_code_fingerprint": "4c60574ef629e8f3a7d484db3bf5163350c1b18fc7ce41ee9f27c6dade2f3b7c",
-          "spec_material_hash": "cc50de00d0a7863ebb042a807abdad36f39442e5a3026e58f37d0c1ce9829326"
+          "reviewed_code_fingerprint": "0d6a6f8690575eaee89c47f83887886c28051911c9fca512a826074fc777c4a2",
+          "spec_material_hash": "48e6a02f0b23ea7baf802d5bce2ad12be42232d880348a0b43613055b080612d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Local context still includes mandatory records and preserves scope retrieval for omitted searches.",
-          "reviewed_code_fingerprint": "4c60574ef629e8f3a7d484db3bf5163350c1b18fc7ce41ee9f27c6dade2f3b7c",
-          "spec_material_hash": "c40e06810538b0c452ba29aa3c6fb218b543900cb4ebf446be3a44e7535153b2"
+          "reviewed_code_fingerprint": "0d6a6f8690575eaee89c47f83887886c28051911c9fca512a826074fc777c4a2",
+          "spec_material_hash": "8ca163416c096330cc9210cb8bd88742c6323b3b95c14e948ca9d8fc3a340fdf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The Local query behavior preserves mandate visibility and scope constraints.",
-          "reviewed_code_fingerprint": "4c60574ef629e8f3a7d484db3bf5163350c1b18fc7ce41ee9f27c6dade2f3b7c",
-          "spec_material_hash": "3dd93f52ad5775b2f42da2298f3200f45c53031663e66fdd566353b906d9346c"
+          "reviewed_code_fingerprint": "0d6a6f8690575eaee89c47f83887886c28051911c9fca512a826074fc777c4a2",
+          "spec_material_hash": "9ffe303cb85c1145575c724eb629a18100a9c952f2d0f808249dc951a025cb3c"
         }
       ],
       "state": "APPROVED",
@@ -1470,7 +1475,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796339720Z"
+      "updated_at": "1796354631Z"
     },
     "trajectory": {
       "active_boundaries": [
