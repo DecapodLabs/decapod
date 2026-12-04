@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4a9aac69fcbbe04777d69cada7d79507f6f232d2",
+    "accepted_commit": "4a4e5a4e464ce1e265b3428f7fec063d08f1a513",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,281 +1046,51 @@
     }
   },
   "change": {
-    "id": "change_01M8Z66HGM5NWWWN5VYY0DH6TY",
-    "base_commit": "4a9aac69fcbbe04777d69cada7d79507f6f232d2",
+    "id": "change_01M901RCZ3311NSAD657HWJFQJ",
+    "base_commit": "4a4e5a4e464ce1e265b3428f7fec063d08f1a513",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2129-offline-curl-fixture-writer": {
-      "statement": "The exact tracked test repair creates its synthetic curl executable in a short-lived child process and asserts the existing typed refusal outcomes.",
-      "falsifier": "A parallel fork retains a writable fixture descriptor, or a synthetic failure case does not verify its reason and single launch.",
+    "published-dactyl-0240-connector": {
+      "statement": "The optional Supabase build compiles with the published Dactyl database connector selected by the same verified package checksum recorded in the lockfile.",
+      "falsifier": "The locked package selects an unexpected version or checksum, or the optional Supabase consumer build cannot compile with it.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/snapshot_provider/public_buildkite/tests.rs"
+        "Cargo.lock"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2129-offline-fixture-material-01",
-      "summary": "Share the child-process synthetic curl fixture writer",
-      "input_digest": "sha256:3ea9e9a8d3b352cab05693bf3f533aca052bda04a6c3abe56bb48f4b2288c9e3"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-02",
-      "summary": "Reuse the shared writer in GitHub quota fixtures",
-      "input_digest": "sha256:16a7f245cdd01b84807e60695aebe7b8aa827d51de16aa7c83e5c48160323242"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-03",
-      "summary": "Stabilize synthetic curl launches in the GitHub offline suite",
-      "input_digest": "sha256:a467e6645f9d0173f34ef512ff1a6486a1635367030431d4c3d394f38a3cc188"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-04",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:d88dc5147b0315dbef683eab8e84457378695839d610f5c4457c579e12097046"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-05",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:bb99ef81971158eb587af74e0fd6462189890bab77ba5e9a2b9240872efe0248"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-06",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:e86da2d883116c8057904056248bb78afeb56a3251f0bef959a3da0a63945a9b"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-07",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:0c498090d1acb836af5a8c72c9614387eaaa5d2a227439770a684b768f772bba"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-08",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:3ad36391447b5bb8c68e1e54045e4f926009b554bc15fef091c8bc18dd71ab3c"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-09",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:9b52c39c83e949d3e1473f81ef1aa4b9b0010bdaeae53610fa0420bc2c09c087"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-10",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:9a34b40265de7c6f4e9fdc64d083504571d4ee78f9eeb059785a1b46bf61c45c"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-11",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:d31fd9702613e1d39bf90cf99a4b28437b50217703862d2715f918b20cb875d5"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-12",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:cc618a30f4fdb657e5bff19d5d36cd9bd5c5b54f5036a23ea44c5abb45deb907"
-    },
-    {
-      "id": "issue-2129-offline-fixture-material-13",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:dc710c371fcecccbdfb0e6852448b6821dfa1762adb5de9c5d6d6fb22a3cdce2"
-    },
-    {
-      "id": "issue-2129-offline-fixture-validation-spec",
-      "summary": "Document the shared fixture writer and exact failure assertions",
-      "input_digest": "sha256:57cbc5a251aa84a839781c27b16a13d73ed0681e9b32e812e58fe412db2eb9e2"
-    },
-    {
-      "id": "issue-2129-fixture-spec-refresh-01",
-      "summary": "Refresh .manifest.json after fixture spec review",
-      "input_digest": "sha256:50d7e8c80e4ea6efa82031783bfee4dfba3c01d56ba0033657a631afe2b4e05c"
-    },
-    {
-      "id": "2129-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:af37f0df9bdcc78885c6bc6461932a593a1e30b6026298e4290ccf9cc4037506"
-    },
-    {
-      "id": "2129-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:5c598e72f80ad6c481dbee33c5d772f1b4ad301e41aa1778944fe65d34d48871"
-    },
-    {
-      "id": "2129-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:de75e00c53eb9bb13e8152982fbe0e90216ed1c9dedc41fd74b18601f3052c2b"
-    },
-    {
-      "id": "2129-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:e3eba5301a664a68576dbebb029f4c8064dfdf7407398d778c176d8e51242874"
-    },
-    {
-      "id": "2129-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:717c18b3a7a3d657d3246c620aa90405f529fd9b5b13d311ef06dbc97799b0d9"
-    },
-    {
-      "id": "2129-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:9ac1b5b5d9f13cd190751ae0af250753c21e72a7f620a97b1b0958fbd7cfb7e6"
-    },
-    {
-      "id": "2129-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:814d153af2b8cee608b8401a4835dc7f324984ad29fae1afcecb44039a2dd8aa"
-    },
-    {
-      "id": "2129-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:aef64cd2d0e2afbc725d143115b1ed0eeffc284c4994301d672ce64c9d8a2c3b"
-    },
-    {
-      "id": "2129-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:3e7e1981aac2ed94046af8e25dbab2082f84ec2b1dabc6f06e522b16398ecff4"
-    },
-    {
-      "id": "2129-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:06e07b7235eb0a642e2ff9da5c1d359c5c445b246309b8ef63028ea78b9082c5"
-    },
-    {
-      "id": "2129-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:43821d5403afea172a073a2753f9c8ecdaa7853dd4872279b517381f1fa86390"
-    },
-    {
-      "id": "2129-accepted-2165-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:62ea61b678ce93f12136c75d1450d220fe7d45353cc7df92a4a18a8dc04c1f72"
-    },
-    {
-      "id": "2129-accepted-2165-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.4",
-      "input_digest": "sha256:9ad783b207ad0bbeaba5d4a1a774b02d7c4193d40acd0c81c3d7463fae4b162d"
-    },
-    {
-      "id": "2129-accepted-2165-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.4",
-      "input_digest": "sha256:5062b6c5c59b944593d5d95caad414680a65e3f4ad6076024a5a1d9c6e4e5b49"
-    },
-    {
-      "id": "2129-accepted-2165-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.4",
-      "input_digest": "sha256:e077e22d19e758a2963713a93968cef4c91758faa04fe1e17962a8f00eaf6d31"
-    },
-    {
-      "id": "2129-accepted-2165-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.4",
-      "input_digest": "sha256:54a5c5de72a4b516a1bfc64f3df441102d624b8fad1d0a2efb8b84c2d2e6d95e"
-    },
-    {
-      "id": "2129-accepted-2165-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.4",
-      "input_digest": "sha256:e94d9ff7affbb9c527ae6ac644eabe769e79c10209d07c970913558647a5b38d"
-    },
-    {
-      "id": "2129-accepted-2165-projection-06",
-      "summary": "Refresh README.md for v0.173.4",
-      "input_digest": "sha256:1316d5b9a77ee9f6a76c29765e401ce97dd4e1fe735fc639743a9b0200fa06ac"
-    },
-    {
-      "id": "2129-accepted-2165-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.4",
-      "input_digest": "sha256:a8549acdab318665c1d73163901d8d97dbadf4e392f3f8831cd6503b767dd1ec"
-    },
-    {
-      "id": "2129-accepted-2165-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.4",
-      "input_digest": "sha256:5d75294c198c74948aedddd899035b4110dc1f6c0a46156115737bb5f515a754"
-    },
-    {
-      "id": "2129-accepted-2165-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.4",
-      "input_digest": "sha256:711f844e0044486e9978a2742c76475955245e8e7ab4da51a83db63e15f59cba"
-    },
-    {
-      "id": "2129-accepted-2165-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.4",
-      "input_digest": "sha256:01a1d135008902d06998d8c41774fac6e2ce5a0b21fdce3d5f0fdce6e27bc2fd"
-    },
-    {
-      "id": "2129-accepted-v01735-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:c0c3f6457d61f4f0576360d1a02daad5db57bdf3d5a0d9089244d95dfd918637"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.5",
-      "input_digest": "sha256:bc49dc715cbcf606e3d35a20406058e54e68ccee09c17f815ce2078d9e1f56f6"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.5",
-      "input_digest": "sha256:2d8a2fc8a1cdce9e583e29a0ec9baf1f11c36b34c7a5ce69f96399cb8c593d53"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.5",
-      "input_digest": "sha256:65826e2f3d423017ebcd053dfb1a6fb6fff2c0026dcee6f6693c1bd4b3e2fac9"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.5",
-      "input_digest": "sha256:c98b7f42456b3b4caa28b1b6df1f1de23dd74c9c35caed33909eb8e6dd1fbe4a"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.5",
-      "input_digest": "sha256:705a14059c205bcd68106b08d5a5382d2ba3caa8d09e1fd02bf82ec0486bdf3f"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-06",
-      "summary": "Refresh README.md for v0.173.5",
-      "input_digest": "sha256:327438c724b7419f8458a1bfe58750ceaa8c80287459014a7eb93c3b1ca3ebf8"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.5",
-      "input_digest": "sha256:dde3550ac3dd15a40d0a4d80cf9b4bd4d973b32ef2d4c16bcc2544fed4edeb4f"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.5",
-      "input_digest": "sha256:a26fcca5b07363b6d0682bf56841372e43263856be626bb338a772da3dd6b914"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.5",
-      "input_digest": "sha256:b8fd379f9ca97396813486c7fdade12974db3a9794bc0f169cb5351885e1508e"
-    },
-    {
-      "id": "2129-accepted-v01735-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.5",
-      "input_digest": "sha256:922ced05a3d894980d169b117c5173bba1abdb6ce2b5f0d62efebe009f8ee551"
+      "id": "dactyl-0240-consumer-author-0",
+      "summary": "Pin the published Dactyl database connector",
+      "input_digest": "sha256:b64cbbc22d5ed71072d99ffec4ea6373f7a2cbe84e5c067d562c40d6ca594d41"
     }
   ],
   "intents": {
-    "intent:change_01M8Z66HGM5NWWWN5VYY0DH6TY": {
+    "intent:change_01M901RCZ3311NSAD657HWJFQJ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/release_dependency_policy.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8Z66HGM5NWWWN5VYY0DH6TY",
+      "id": "intent:change_01M901RCZ3311NSAD657HWJFQJ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Make Buildkite denial fixture launch deterministic (#2129)\n\nKeep the denial, TLS and malformed-response no-retry checks; make fixture execution deterministic under hosted test concurrency.",
-      "refined_intent": "Make Buildkite denial fixture launch deterministic (#2129)\n\nKeep the denial, TLS and malformed-response no-retry checks; make fixture execution deterministic under hosted test concurrency.",
+      "raw_intent": "Use the published Dactyl 0.24 database connector\n\nAdopt the released database connector through the existing crate pin. Verify compatibility for Local and optional Cloud integrations without changing authority.",
+      "refined_intent": "Use the published Dactyl 0.24 database connector\n\nAdopt the released database connector through the existing crate pin. Verify compatibility for Local and optional Cloud integrations without changing authority.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1332,243 +1102,53 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129. | Restore deterministic launches in the required GitHub offline fixture job | Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129. | Restore deterministic launches in the required GitHub offline fixture job | Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129. | Restore deterministic launches in the required GitHub offline fixture job | Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129. | Restore deterministic launches in the required GitHub offline fixture job | Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129. | Restore deterministic launches in the required GitHub offline fixture job | Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129. | Restore deterministic launches in the required GitHub offline fixture job | Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129. | Restore deterministic launches in the required GitHub offline fixture job | Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "4a9aac69fcbbe04777d69cada7d79507f6f232d2"
-        }
-      ],
       "human_questions": [],
-      "intent": "Reuse the existing child-process fixture writer and preserve the typed no-retry assertions in the exact tracked #2129 patch, including the redirect fixture exposed by #2068.",
-      "original_request": "Keep GitHub Actions green for Decapod PRs and resolve the known offline fixture fault in #2129.",
+      "intent": "Use dactyl-db 0.24.0 with the existing consumer surfaces and keep all current backend selections and access boundaries.",
       "phases": [],
       "proof_hooks": [
-        "The required GitHub offline fixture job exercises the synthetic launch and typed denial cases; the workflow does not use Buildkite as a provider."
+        "Validate the pinned registry artifact and compile existing default and optional Supabase consumer surfaces without changing unrelated dependency selections. Regenerate the matching Bazel dependency lock and test the registry dependency policy. Review only the protected dependency inputs and submit the exact protected source transition."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The child-process writer is shared by the Unix synthetic curl fixtures.",
-          "reviewed_code_fingerprint": "18e39e1d5866f7259edf2abd11977dc5f9b26033bd9d3e8d60ec8e7c06fabc4e",
-          "spec_material_hash": "82d71a31d5c7f267a758c3a6603bb3329a34f43e51ec6d371190d5c47097f0fe"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The offline check verifies a single launch and the exact typed deny, with scoped URL checks for redirects.",
-          "reviewed_code_fingerprint": "18e39e1d5866f7259edf2abd11977dc5f9b26033bd9d3e8d60ec8e7c06fabc4e",
-          "spec_material_hash": "f70c06f0bf581187cf2728e6083efa0ba76511cd5834b948f3c53b1c9279613e"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only the test writer changes and the fixture continues to verify the existing redirect and transport rules.",
-          "reviewed_code_fingerprint": "18e39e1d5866f7259edf2abd11977dc5f9b26033bd9d3e8d60ec8e7c06fabc4e",
-          "spec_material_hash": "b7c1dc08a137f9a2b3fe1fd53773ca003d2ef2917e3555759a7e3b3bd002ab0b"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Restore deterministic launches in the required GitHub offline fixture job",
+      "title": "Pin the published Dactyl database connector",
       "todo_ids": [
-        "bugs_01m8xfqjhe7ybyf5"
+        "bend_01m901nzntgeqh5q"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796366535Z"
+      "updated_at": "1796371945Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:222744b08a82d829172bf090754104d7b16fb8fe3d8fdf9c82f4303f1591d309",
+      "artifact_hash": "sha256:4c52dae06379d28866e8d9216075f3263dab802490f60181a5470fe420c0516d",
       "checks": [
         {
-          "name": "format",
-          "status": "passed"
-        },
-        {
-          "name": "prior-fixture-patch-preserved",
+          "name": "locked_cloud_connector_compile",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8Z66HGM5NWWWN5VYY0DH6TY",
+            "intent_id": "intent:change_01M901RCZ3311NSAD657HWJFQJ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8Z66HGM5NWWWN5VYY0DH6TY",
+            "intent_id": "intent:change_01M901RCZ3311NSAD657HWJFQJ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8Z66HMJBSFKV88E3ZB7G9RR",
+            "detail": "trajectory:branch_01M901RD31HC3AHDX0186HESKX",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8Z66HGM5NWWWN5VYY0DH6TY",
+            "intent_id": "intent:change_01M901RCZ3311NSAD657HWJFQJ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1577,26 +1157,28 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8Z66HMJBSFKV88E3ZB7G9RR": {
+          "branch_01M901RD31HC3AHDX0186HESKX": {
             "evidence_only": true,
-            "id": "branch_01M8Z66HMJBSFKV88E3ZB7G9RR",
-            "intent_id": "intent:change_01M8Z66HGM5NWWWN5VYY0DH6TY",
+            "id": "branch_01M901RD31HC3AHDX0186HESKX",
+            "intent_id": "intent:change_01M901RCZ3311NSAD657HWJFQJ",
             "steps": [
               {
-                "action": "verification",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/snapshot_provider/mod.rs",
-                  "src/decapod/core/snapshot_provider/github_quota.rs",
-                  "src/decapod/core/snapshot_provider/public_buildkite/tests.rs",
-                  "The three source edits match the signed #2129 candidate. GitHub job 144654621995 observed ETXTBSY in the unchanged shared fixture on accepted master. Exact GitHub Actions remain required before publication."
+                  "Cargo.toml",
+                  "The locked optional Supabase consumer check compiled against the registry-published connector. Cargo and Bazel select the published connector. The release-policy tests verify the registry checksum and the existing backend features."
                 ],
                 "proof_refs": [
-                  "prior-fixture-patch-preserved",
-                  "format"
+                  "locked_cloud_connector_compile"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs",
+                  "Cargo.lock",
+                  "Cargo.toml",
+                  "MODULE.bazel.lock",
+                  "tests/release_dependency_policy.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1608,25 +1190,28 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The three source edits match the signed #2129 candidate. GitHub job 144654621995 observed ETXTBSY in the unchanged shared fixture on accepted master. Exact GitHub Actions remain required before publication."
+        "The locked optional Supabase consumer check compiled against the registry-published connector. Cargo and Bazel select the published connector. The release-policy tests verify the registry checksum and the existing backend features."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8Z66HGM5NWWWN5VYY0DH6TY",
+      "intent_id": "intent:change_01M901RCZ3311NSAD657HWJFQJ",
       "modified_files": [
-        "src/decapod/core/snapshot_provider/github_quota.rs",
-        "src/decapod/core/snapshot_provider/mod.rs",
-        "src/decapod/core/snapshot_provider/public_buildkite/tests.rs"
+        "Cargo.toml"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/release_dependency_policy.rs"
       ],
-      "run_id": "branch_01M8Z66HMJBSFKV88E3ZB7G9RR",
+      "run_id": "branch_01M901RD31HC3AHDX0186HESKX",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8xfqjhe7ybyf5",
+      "task_id": "bend_01m901nzntgeqh5q",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
