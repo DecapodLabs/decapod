@@ -1146,6 +1146,11 @@
       "id": "cp-2176-14-cloud-workspace-resource-check",
       "summary": "Resolve checkout Cloud config root in hosted resource-conflict check control transport (#2176)",
       "input_digest": "sha256:36804567933e73c37e160f9dc8d4f13f70851b790ce6d6c6dd4028023aa2f1d7"
+    },
+    {
+      "id": "cp-2176-15-validate-unit-tests",
+      "summary": "Pass explicit local backend flag in validate_tests unit calls to SQLite validation helpers (#2176)",
+      "input_digest": "sha256:d19558e2f0a6f08315a8fd1664ca067b88e40e6665d37c980b8621796f41124d"
     }
   ],
   "intents": {
