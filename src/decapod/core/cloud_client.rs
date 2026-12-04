@@ -643,6 +643,14 @@ pub fn transport_error_for_operation(
     repo_slug: Option<&str>,
     operation_kind: dactyl_db::OperationKind,
 ) -> DecapodError {
+    transport_error_ref_for_operation(&error, repo_slug, operation_kind)
+}
+
+pub fn transport_error_ref_for_operation(
+    error: &dactyl_db::DactylError,
+    repo_slug: Option<&str>,
+    operation_kind: dactyl_db::OperationKind,
+) -> DecapodError {
     use dactyl_db::{AdapterErrorKind, OperationKind, ServiceOutcomeClass};
 
     let disposition = error.operational_disposition(operation_kind);
