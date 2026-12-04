@@ -1065,6 +1065,11 @@
       "id": "issue-2083-scope",
       "summary": "Record the scoped Local session lease repair",
       "input_digest": "sha256:8766fb462754559fa622fd915056f18ffa03d63429c82c72791c26f3bcfd5d98"
+    },
+    {
+      "id": "issue-2083-spec-reviews",
+      "summary": "Record the Local lease reconciliation spec reviews",
+      "input_digest": "sha256:7a8f0088371785231da5720cb335990b2de278146a2f5423c18c0253c3d2380b"
     }
   ],
   "intents": {
@@ -1275,6 +1280,29 @@
         "The typed WorkClaim projection never reports a stale active lease on an older unassigned task. Exact GitHub Actions pass before PR publication."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Local cleanup transaction reconciles the owner, deadline, and lease lifecycle together.",
+          "reviewed_code_fingerprint": "9e2decbc5bd56c8b2ef9b6af04a7821992d366e2fffac511eda959ab9aceb8d2",
+          "spec_material_hash": "d6775f5adbd74fdd315a8363d24cb7e40056e795835b522cf8c0d47dff2a9ff2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The typed work-claim readback represents unassigned legacy tasks without an orphaned deadline.",
+          "reviewed_code_fingerprint": "9e2decbc5bd56c8b2ef9b6af04a7821992d366e2fffac511eda959ab9aceb8d2",
+          "spec_material_hash": "faa91c7040b827a876af2f522b36c5f923738c3cb3bed6b137604a1aac88abf9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The cleanup retains the current checkout, actor, and lease-generation checks.",
+          "reviewed_code_fingerprint": "9e2decbc5bd56c8b2ef9b6af04a7821992d366e2fffac511eda959ab9aceb8d2",
+          "spec_material_hash": "147cb67f5e2a49665a9b32defd5f52f6d9915b3f647d99db159c722dd49cb1dc"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Reconcile Local session cleanup with work-claim lease state",
@@ -1283,7 +1311,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796413033Z"
+      "updated_at": "1796413358Z"
     },
     "trajectory": {
       "active_boundaries": [
