@@ -1125,6 +1125,11 @@
       "id": "cutover-checkout-projection-SEMANTICS.md",
       "summary": "Refresh candidate checkout governance in SEMANTICS.md",
       "input_digest": "sha256:37c0452b6f105900460351b9fceb53a74e61e4c2741f5beb415382dcceff7870"
+    },
+    {
+      "id": "cutover-checkout-projection-VALIDATION.md",
+      "summary": "Refresh candidate checkout governance in VALIDATION.md",
+      "input_digest": "sha256:417cf3860b7ada7b265686c9173a3f0a6f02266abeb96b50106035d4bae7ac5f"
     }
   ],
   "intents": {
