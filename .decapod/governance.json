@@ -1296,6 +1296,11 @@
       "id": "cp-2176-46-v017311-README",
       "summary": "Refresh README.md for v0.173.11 (#2176)",
       "input_digest": "sha256:48263f4b80796dd3b6e26bb6f769f213553f90cccadbb95fd6d26fce97a543a5"
+    },
+    {
+      "id": "cp-2176-47-v017311-SECURITY",
+      "summary": "Refresh SECURITY.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:552348a63df314a28b7ca4ed38e24d409b7945804f074bcf464a7e1aaba4ffc6"
     }
   ],
   "intents": {
