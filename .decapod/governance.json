@@ -1301,6 +1301,11 @@
       "id": "cp-2176-47-v017311-SECURITY",
       "summary": "Refresh SECURITY.md for v0.173.11 (#2176)",
       "input_digest": "sha256:552348a63df314a28b7ca4ed38e24d409b7945804f074bcf464a7e1aaba4ffc6"
+    },
+    {
+      "id": "cp-2176-48-v017311-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:63fb4cc22b0d26bf3ef9c259301237d4503240193d85d7b446dabe64ee780bd2"
     }
   ],
   "intents": {
