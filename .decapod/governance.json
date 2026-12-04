@@ -1236,6 +1236,11 @@
       "id": "cp-2176-32-fmt-cloud_admin",
       "summary": "Apply rustfmt formatting to src/decapod/core/cloud_admin.rs (#2176)",
       "input_digest": "sha256:064446da0411ec4b2fb3e8a443e2476e9adecb5cb03dfec28d1564ba1dd49520"
+    },
+    {
+      "id": "cp-2176-33-fmt-todo",
+      "summary": "Apply rustfmt formatting to src/decapod/core/todo.rs (#2176)",
+      "input_digest": "sha256:54049ed5b3a9166d3da85227b0e3bb24c7108b03ca1b023c7ed8312c4876e996"
     }
   ],
   "intents": {

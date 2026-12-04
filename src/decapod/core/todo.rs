@@ -9675,11 +9675,10 @@ fn cloud_heartbeat_or_renew_lease(
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
     let config_root =
         crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(
-            config_root,
-            &identity,
-        )?;
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let custody_store = CloudCustodyStore::machine()?;
     let mut record = custody_store
         .find_custody_for_task(
@@ -9779,11 +9778,10 @@ fn cloud_release_custody_if_bound(
     }
     let config_root =
         crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(
-            config_root,
-            &identity,
-        )?;
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     custody_release_or_reconcile(
         &transport,
         &custody_store,
@@ -9843,11 +9841,10 @@ fn cloud_handoff_task(
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
     let config_root =
         crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(
-            config_root,
-            &identity,
-        )?;
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let custody_store = CloudCustodyStore::machine()?;
     let bound = custody_store.find_custody_for_task(
         &main_repo,
