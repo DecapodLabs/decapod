@@ -1,3 +1,20 @@
+## Nested checkout admission (#2122)
+
+`infer orientation` and workspace-gated RPC calls use the same registered
+checkout and authoring binding from its root or a child directory. A
+separate nested Git checkout has its own admission decision.
+
+## GitHub snapshot deadline recovery (#2091)
+
+A GitHub Actions wait or artifact collection deadline can return
+`SNAPSHOT_NOT_READY` with `agent_guidance.next_action = "resume_snapshot"`.
+The CLI points to `snapshot-handoff.json` under `readiness.evidence_path`
+when the saved private handoff still matches the snapshot. After confirming
+the exact source and accepted target, resume with
+`decapod validate --snapshot-resume <handoff>`. When the matching raw GitHub
+archives are available, pass their directory with `--provider-artifacts`.
+Resumed validation still authenticates the complete required provider evidence.
+
 ## Workspace filesystem floor (#2035)
 
 The optional `workspace.min_free_bytes` sets a floor for newly created linked
@@ -16,6 +33,13 @@ The text output of `decapod validate` names the configured remote preflight
 provider, GitHub Actions or Buildkite. A passing proof message identifies the
 provider only after the accepted readiness policy and execution evidence pass.
 An early refusal still reports its blocker and exits unsuccessfully.
+
+## One-file checkpoint command (#2057)
+
+`decapod govern artifacts checkpoint --trailer` prints a `Decapod-Checkpoint`
+trailer for one staged material path. Attach it with Git's `--trailer` and use
+the checkpoint summary as the commit subject. The usual cumulative checkpoint
+covers commits that update the canonical journal and merges.
 
 ## Exact-commit TODO completion after lease expiry (#2065)
 
@@ -332,7 +356,6 @@ publication readiness; the configured exact-candidate checks still govern releas
   - `todo::{capture_validation_binding_at, check_validation_binding_at_on_conn, heartbeat_claim_lease_at}` accept explicit injected RFC3339 timestamps for deterministic lease expiry and heartbeat boundary testing without mutating wall clocks.
   - `validation_history::ValidationBinding::matches_custody_authority(&self, current: &Self, include_workunit: bool) -> bool` and `verify_task_binding_current` align `finish_archive`, `PublicationReadiness::verify_current`, `lookup_current_workunit`, and `current_workunit_proof` with active same-generation renewals while continuing to reject custody rotation, expiry, release, or contract drift.
   - Expired Local session files are removed. A current session for the same checkout, actor, and backend preserves task custody. When the last session expires in a registered managed linked checkout, cleanup releases only task custody bound to that checkout, actor, repository, and lease generation. Main-checkout expiry and explicit session release apply repository-wide custody cleanup.
-  - Local task-bound validation emits `VALIDATION_SESSION_TTL_LOW` on stderr when the session for the current checkout ends before the validation budget. The advisory reports remaining session time separately from the task lease and preserves the existing custody checks.
 - **Durability & fencing reference and integration modules (`docs/durability-and-fencing.md`, `tests/lease_fencing_consistency_1935.rs`, `tests/crash_durability_1934.rs`)**:
   - Exposed in `tests/core/core.rs` (`core_tests`) and standalone integration test targets in `.config/build/decapod.BUILD.bzl`.
 
@@ -2825,6 +2848,37 @@ digests before revalidation; no override or second policy store is added.
 forge. The default publication diagnosis lists blockers and sends agents
 to the live publisher for exact validation and readback.
 
+## GitHub Actions preflight timing record (#1400)
+
+A remote GitHub Actions validation reports elapsed stage times on standard
+error. After the initial terminal recheck it can retain
+`github-stage-timing.json` under the reported evidence path with
+`provider_terminal_wait_ms`, `custody_collection_ms`, `terminal_recheck_ms`,
+the candidate and accepted base revisions, and `measurement_only: true`.
+The wait can include provider queueing, execution, and polling. The record
+does not authorize publication.
+
+## Independent review reporting (#2054)
+
+`workspace diagnose --pr <N> --json` can expose
+`target_pr.review_observation` for a current, matching open PR. Its
+`review_required` status produces the `INDEPENDENT_PR_REVIEW_REQUIRED`
+blocker after the required checks pass. For the same observed PR,
+`target_pr.ref_update_observation` reports `restricted`,
+`no_update_rule_observed`, or `unavailable`, with applicable ruleset IDs.
+The branch-rule observation can run while checks are pending. Offline or stale
+observations remain unavailable. An observed rule produces
+`PROTECTED_REF_UPDATE_RESTRICTION_OBSERVED`. The publisher and forge continue
+to check live authority.
+
+## Workspace prune reports (#2034)
+
+`decapod workspace prune` and validation's cleanup step reuse the same
+worktree inventory. Prune reports still carry the stable workspace path and
+reason for each removal or skipped candidate. The current process workspace
+and unknown directories are preserved, and registered branches with
+unpublished commits are ineligible based on the existing ancestry check.
+
 ## Readiness and evidence scope
 
 Cold state readers expose instruction identity and revision. Preparation, approval, execution checkpointing, validation and publication apply the same recorded blocker and remediation. An actual native-call observation binds its terminal result to the current candidate, accepted base and policy, instructions, task custody and measured producer. Retained denial evidence remains available after a legitimate repair. Publication verifies final head and live target independently. Hosted or unobserved effects retain unresolved coverage.
@@ -2877,6 +2931,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **Canonical manifest path**: `.decapod/managed/.manifest.json` (`LOCAL_PROJECT_SPECS_MANIFEST`); legacy `.decapod/managed/specs/.manifest.json` remains readable via `project_specs::resolve_specs_manifest_path` until refreshed (`#1079`).
 - **Pre-build validation surface (`decapod validate --pre-build` & CI `pre-build-validate`)**: Validates `.decapod/config.toml`, `.decapod/governance.json` (`claims`, `sections.plan`, `sections.trajectory`), `.decapod/managed/.manifest.json` JSON + 64-hex SHA-256 `repo_signal_fingerprint`/`config_input_hash`/`spec_input_hash`/file `content_hash`, and configured agent entrypoint `decapod-release` + 64-hex `decapod-fingerprint` markers (`#1047`, `#1134`).
 - **Source-CI check IDs**: `pre-build-validate`, `selective-core-1`, `selective-core-2`, `selective-core-3`, `selective-core-status` (`Tests (core)`), `selective-cli-1`, `selective-cli-2`, `selective-cli-3`, `selective-cli-status` (`Tests (cli)`), and `selective-plugins` (`Tests (plugins)`).
+- **Offline consumer and Rust library receipt scopes** (#2084). The reviewed next-hop carrier uses `supabase-consumer-fixtures` in the existing `Supabase consumer (offline fixtures)` job and `core-library` in `Tests (Rust library)`. Both use locked Cargo with the Supabase feature, isolated Git settings, and a private umask. The exact workflow digest selects these two receipt keys. The currently accepted carrier uses its combined `supabase-consumer` receipt.
 - **Configured strict preflight carrier (`.decapod/config.toml`)**: `[proof].validation_buildkite_preflights = false` and `[proof].validation_github_actions_preflights = true` with `[proof.required_profile].id = "decapod.pr-readiness.v1"` and reconciled `reviewed_sources_digest` (`#1890`).
 
 ## Hardening & Security Boundary Interface Updates (#1936, #1964)
@@ -2903,7 +2958,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12`
+- Repository signal fingerprint: `c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2964,7 +3019,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `7290204e9a3bb874dbc582a81f28e76f4bf7bff9b58da1b3d28bd4d587fa245d`
+- Repository signal fingerprint: `aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
