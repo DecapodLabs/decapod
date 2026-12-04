@@ -349,41 +349,43 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
-fn scheduled_docs_recovery_workflow_transition_is_exact_and_path_scoped() {
-    let path = ".github/workflows/docs_autosync.yml";
-    let digest = "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3";
+fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound() {
     let executor = accepted_executor();
     let (mut declaration, mut sources, facts) = accepted_executor_inputs();
-
-    assert!(
-        required_source_catalog_with_executor(
-            Some(&declaration),
-            &sources,
-            &facts,
-            Some(&executor),
-        )
-        .is_ok()
-    );
-    sources.files.insert(path.into(), digest.into());
+    let original = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    let installer_digest =
+        "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2";
+    sources
+        .files
+        .insert(".github/workflows/docs.yml".into(), installer_digest.into());
     declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let updated = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(original.obligations().len(), updated.obligations().len());
     assert!(
-        required_source_catalog_with_executor(
-            Some(&declaration),
-            &sources,
-            &facts,
-            Some(&executor),
-        )
-        .is_ok()
+        original
+            .obligations()
+            .iter()
+            .zip(updated.obligations())
+            .all(|(before, after)| before.key == after.key
+                && before.kind == after.kind
+                && before.role == after.role)
     );
-    assert!(!is_reviewed_workflow_digest(
-        ".github/workflows/docs.yml",
-        "",
-        Some(digest),
-    ));
 
     sources
         .files
-        .insert(path.into(), d("unreviewed docs auto-sync workflow"));
+        .insert(".github/workflows/ci.yml".into(), installer_digest.into());
     declaration.reviewed_sources_digest = sources.digest().unwrap();
     assert!(matches!(
         required_source_catalog_with_executor(
@@ -392,7 +394,51 @@ fn scheduled_docs_recovery_workflow_transition_is_exact_and_path_scoped() {
             &facts,
             Some(&executor),
         ),
-        Err(PlanningFailure::ControllerContractUnsupported(rejected)) if rejected == path
+        Err(PlanningFailure::ControllerContractUnsupported(rejected))
+            if rejected == ".github/workflows/ci.yml"
+    ));
+}
+
+#[test]
+fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
+    let release_path = ".github/workflows/release.yml";
+    let other_path = ".github/workflows/docs.yml";
+    let staging_digest = "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let baseline = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+
+    sources
+        .files
+        .insert(release_path.into(), staging_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let transition = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&transition), catalog_shape(&baseline));
+
+    sources
+        .files
+        .insert(other_path.into(), staging_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == other_path
     ));
 }
 

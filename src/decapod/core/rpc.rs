@@ -40,6 +40,8 @@ pub struct OrientationPacket {
     pub duty_summary: Option<crate::core::professional_defaults::DutyCompactSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub security: Option<crate::core::action_admission::SecurityOrientationSummary>,
 }
 
 /// The plan context agents must see before selecting an implementation path.
@@ -376,6 +378,80 @@ pub struct CounterexampleEvaluateParams {
     pub policy_mode: crate::core::counterexample::PolicyEnforcementMode,
     #[serde(default)]
     pub include_sarif: bool,
+}
+
+/// Parameters for harness-independent pre-action admission (`action.admit`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionAdmitParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    /// Optional caller-supplied policy for explicit simulated/dry-run evaluation only.
+    /// Omit to run authoritative kernel-derived policy, custody, and durable replay.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy: Option<crate::core::action_admission::BoundaryPolicy>,
+    #[serde(default)]
+    pub nonce_ledger: crate::core::action_admission::NonceReplayLedger,
+    /// Claimed task ID used by the kernel to derive live lease custody from `decapod.db::tasks`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// When true, supplying an untrusted caller `policy` fails closed immediately.
+    #[serde(default)]
+    pub require_authoritative: bool,
+}
+
+/// Parameters for kernel-witnessed confined execution (`action.execute_confined`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionExecuteConfinedParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    pub execution_spec: crate::core::action_admission::ConfinedExecutionSpec,
+    /// Claimed task ID used by the kernel to re-verify live custody before launching execution.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// OCI image reference required when executing a WorkspaceWriteFile under oci_container_mediated_wrapper.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_image: Option<String>,
+}
+
+/// Parameters for post-action effect reconciliation (`action.reconcile`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionReconcileParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    /// Optional caller-supplied policy for explicit simulated evaluation only.
+    /// Caller-supplied policy/observation can never produce `governed_ready = true` over RPC.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub policy: Option<crate::core::action_admission::BoundaryPolicy>,
+    pub observation: crate::core::action_admission::ActionEffectObservation,
+    /// Claimed task ID used by the kernel to re-verify live custody at reconciliation time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// Optional independently verified OCI container boundary evidence.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_boundary_evidence: Option<crate::core::action_admission::OciBoundaryEvidence>,
+}
+
+/// Parameters for read-only host enforcement conformance matrix (`action.matrix`, `#2031`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionMatrixParams {}
+
+/// Parameters for read-only security boundary orientation and witness status (`action.status`, `#2145`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionStatusParams {
+    /// Optional claimed task ID for custody, flow taint, and witness binding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+}
+
+/// Parameters for read-only four-question Intent · Custody · Trajectory · Proof audit (`action.audit`, `#2047`, `#2145`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionAuditParams {
+    /// Optional claimed task ID for audit binding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
 }
 
 fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
@@ -1510,6 +1586,54 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "action.matrix".to_string(),
+                description:
+                    "Inspect the versioned host enforcement conformance matrix across observed OCI, host-mediated, cooperative, simulated, and unmediated boundaries"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.status".to_string(),
+                description:
+                    "Inspect accepted security enforcement profile, durable flow taint, causal execution witnesses, and candidate security readiness"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.admit".to_string(),
+                description:
+                    "Evaluate harness-independent pre-action admission against kernel-derived accepted policy, custody, and durable replay/taint state"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.execute_confined".to_string(),
+                description:
+                    "Execute an admitted action through a kernel-controlled rootless OCI or atomic host-mediated boundary and persist a non-forgeable KernelExecutionWitness"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "action.reconcile".to_string(),
+                description:
+                    "Atomically reconcile a persisted admission decision, causal execution witness, and live kernel readback into an authoritative ActionEffectReceipt"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.audit".to_string(),
+                description:
+                    "Evaluate the four-question Intent, Custody, Trajectory, and Proof composite audit for the active candidate"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
                 stability: "stable".to_string(),
@@ -2341,6 +2465,9 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "policy.grant.explain"
                 | "recovery.plan"
                 | "counterexample.evaluate"
+                | "action.matrix"
+                | "action.status"
+                | "action.audit"
                 | "cloud.orgs"
         )
 }

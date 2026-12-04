@@ -93,19 +93,21 @@ pub fn reviewed_workflow_digests() -> &'static [(&'static str, &'static str)] {
 }
 
 /// Reviewed next-hop transition digests admitted alongside `reviewed_workflow_digests()`
-/// so a released controller can validate exact workflow transitions while
-/// preserving acceptance of the currently deployed workflows.
+/// so a controller cut before a workflow rollout can still validate that single
+/// reviewed transition without breaking concurrent PRs or lowering policy checks.
 pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static str)] {
     &[
         (
             ".github/workflows/ci.yml",
             "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
         ),
-        // Scheduled documentation recovery projects drift from accepted master
-        // and reports an exact matching PR or a patch for governed recovery.
         (
-            ".github/workflows/docs_autosync.yml",
-            "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3",
+            ".github/workflows/docs.yml",
+            "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
+        ),
+        (
+            ".github/workflows/release.yml",
+            "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439",
         ),
     ]
 }
