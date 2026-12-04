@@ -1181,6 +1181,11 @@
       "id": "cp-2176-21-spec-validation",
       "summary": "Document Local-to-Cloud cutover, SQLite preservation, and cloud orgs verification coverage in VALIDATION.md (#2176)",
       "input_digest": "sha256:acc9be04af995a9331d551a1479ad3bbcd543829c005421729d582395c205470"
+    },
+    {
+      "id": "cp-2176-22-refresh-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:952d084c4877996a31e2db842107243efa69b3ee333799d04ba3ab350abf14d5"
     }
   ],
   "intents": {
