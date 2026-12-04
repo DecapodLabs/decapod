@@ -1080,6 +1080,11 @@
       "id": "cutover-checkout-fixture",
       "summary": "Exercise Cloud candidate checkout routing with real Git worktrees",
       "input_digest": "sha256:370f196f6218bba16fbec98797d09dbe6c9ccad13aff612be307325abe429f7f"
+    },
+    {
+      "id": "cutover-checkout-interface",
+      "summary": "Document the Cloud cutover checkout contract",
+      "input_digest": "sha256:85e2363af2bd551b56ab17a124dd06c0591c75190ffec71afd021337e5596f3f"
     }
   ],
   "intents": {
