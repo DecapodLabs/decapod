@@ -105,6 +105,12 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
         ),
+        // Scheduled documentation recovery projects drift from accepted master
+        // and reports an exact matching PR or a patch for governed recovery.
+        (
+            ".github/workflows/docs_autosync.yml",
+            "sha256:3350cbce1715f654898d0d49488a27dae5f1de3bc0d6e8dbf8b1f94bdddc67c3",
+        ),
         (
             ".github/workflows/release.yml",
             "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439",

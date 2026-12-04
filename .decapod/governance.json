@@ -1115,6 +1115,11 @@
       "id": "2073-controller-accepted-2162-merge",
       "summary": "Integrate the accepted workflow digest catalog before adding scheduled docs admission",
       "input_digest": "sha256:d4fa37e1244d7f5eadc731f695e498d7167aaf5af6612b145c3ae7184137bef8"
+    },
+    {
+      "id": "2073-controller-accepted-2162-source-0",
+      "summary": "Admit the reviewed scheduled docs recovery workflow",
+      "input_digest": "sha256:5445c5d1e3c3c06959208ad96e1f04680d5f99f13cd69b94fddd706c47870149"
     }
   ],
   "intents": {
