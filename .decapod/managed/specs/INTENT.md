@@ -1,3 +1,9 @@
+## Protect local workspace creation under disk pressure (#2035)
+
+A repository can set a minimum amount of available space for a new linked
+worktree. When the accepted floor cannot be met or measured, Decapod refuses
+the new checkout and leaves existing worktrees available.
+
 ## Integrated independently authorized execution across the ordinary agent lifecycle (#2145, #2031, #2032, #1964, #2047)
 
 Independently established execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress are integrated into Decapod's ordinary engineering lifecycle rather than remaining standalone opt-in RPCs. Repositories opt into `host_mediated` or `oci_confined` under `[security]` in `.decapod/config.toml` (preserving `cooperative` as the backwards-compatible default without false assurance claims). Orientation (`agent.init`, `context.resolve`, `infer orientation`, `action status`) surfaces the active security boundary automatically, `decapod action write|exec` routes authored changes through authoritative `admit -> execute_confined -> reconcile`, reconciled receipts mirror onto `dactyl-db 0.23.0` append-only hash-chained streams (`DecapodLabs/dactyl#163`), and `decapod validate` / `workspace publish` fail closed on unwitnessed mutations, unreconciled or adverse executions, cross-epoch mismatches, or candidate policy downgrades.
@@ -1627,7 +1633,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dac7a4fa5abbc4fda8339c7e70952682c38ea2e76f799eca4bed82adbbaacc27`
+- Repository signal fingerprint: `564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1662,7 +1668,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788`
+- Repository signal fingerprint: `2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
