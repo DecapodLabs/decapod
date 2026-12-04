@@ -470,6 +470,11 @@
         "statement": "Release artifact compilation uses runner-effective CPU parallelism without altering global defaults, target matrix or publication gates",
         "status": "open"
       },
+      "claim:release-host-transition": {
+        "falsifier": "The reviewed release workflow is rejected, its check catalog changes, or the same digest is admitted at another workflow path.",
+        "statement": "The controller adds the exact reviewed release host staging digest for the release workflow and retains the required check catalog and path boundary.",
+        "status": "open"
+      },
       "claim:release-ownership": {
         "falsifier": "Non-owner release changes task assignment, owners or events",
         "statement": "A different local actor cannot release current exclusive custody",
@@ -1121,6 +1126,11 @@
       "proof_refs": [
         "src/decapod/core/validation_runtime/rust_worker.rs"
       ]
+    },
+    {
+      "id": "cp-2034-2035-09",
+      "summary": "Merge origin/master (PR #2164 and v0.173.6) and reconcile governance journal",
+      "input_digest": "sha256:068fc6b431b14c3ce0fad0ea3a804a66920178a364957da6336ff8ce106feb51"
     }
   ],
   "intents": {
