@@ -1235,6 +1235,11 @@
       "id": "dactyl-current-b3dc52a09-docs-ARCHITECTURE",
       "summary": "Retain published Dactyl connector guidance in ARCHITECTURE",
       "input_digest": "sha256:b4a56ac360c6c43a459cd1ffd54123a0711ab2633ea0b07d0c6f33a13867558a"
+    },
+    {
+      "id": "dactyl-current-b3dc52a09-docs-INTERFACES",
+      "summary": "Retain published Dactyl connector guidance in INTERFACES",
+      "input_digest": "sha256:bbeac56ac8bc9324982b366fba540889df177c5018acaa3f7d4382d6cfe02bdf"
     }
   ],
   "intents": {
