@@ -1,3 +1,29 @@
+## Exact review readback (#2054)
+
+The review observation binds GitHub's reported decision to the existing PR
+identity, head and accepted base. It is read-only. Merge and publication
+continue to require their independent live authorization checks.
+
+## Nested checkout admission (#2122)
+
+The nearest Git marker bounds checkout discovery. An unreadable marker
+does not fall through to an enclosing checkout. The root identified for
+the invocation still requires active task ownership and a registered
+authoring binding before protected commands run.
+
+## Independent verification of checkpoint trailers (#2057)
+
+The controller verifies each trailer against immutable Git objects and current
+workstream history. Missing, stale, duplicate, and mismatched trailers fail
+history verification. The trailer records checkpoint material, while execution
+proof and protected-ref approval retain their existing gates.
+
+## Committed policy controls worktree headroom (#2035)
+
+The new-worktree check reads `workspace.min_free_bytes` from the exact Git
+base used for the checkout. An uncommitted configuration edit has no effect
+on this decision. Registered worktree reuse preserves the existing checkout.
+
 ## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
 
 - **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
@@ -1654,7 +1680,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dac7a4fa5abbc4fda8339c7e70952682c38ea2e76f799eca4bed82adbbaacc27`
+- Repository signal fingerprint: `c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1699,7 +1725,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788`
+- Repository signal fingerprint: `aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
