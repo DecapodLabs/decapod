@@ -62,6 +62,26 @@ impl OwnedWorkspace {
     pub fn path(&self) -> &Path {
         &self.receipt.path
     }
+    pub fn device(&self) -> u64 {
+        self.receipt.device
+    }
+    pub fn inode(&self) -> u64 {
+        self.receipt.inode
+    }
+    pub fn created_nanos(&self) -> Option<u128> {
+        self.receipt.created_nanos
+    }
+    pub fn xattr_nonce(&self) -> Option<String> {
+        generation_nonce(&self.receipt.path, None)
+    }
+    pub fn directory_identity(&self) -> DirectoryIdentity {
+        DirectoryIdentity {
+            device: self.receipt.device,
+            inode: self.receipt.inode,
+            created_nanos: self.receipt.created_nanos,
+            xattr_nonce: self.xattr_nonce(),
+        }
+    }
     /// Bind the backend before any container handoff. Docker and Podman have
     /// independent stores even when both executables are installed.
     pub fn require_container(&mut self, runtime: &str) -> Result<(), DecapodError> {
@@ -134,7 +154,35 @@ impl OwnedWorkspace {
     }
 }
 
-fn is_cloud_workspace_root(root: &Path) -> bool {
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DirectoryIdentity {
+    pub device: u64,
+    pub inode: u64,
+    pub created_nanos: Option<u128>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub xattr_nonce: Option<String>,
+}
+
+pub fn inspect_directory_identity(path: &Path) -> Result<DirectoryIdentity, DecapodError> {
+    let (device, inode, created_nanos) = identity(path)?;
+    let xattr_nonce = generation_nonce(path, None);
+    Ok(DirectoryIdentity {
+        device,
+        inode,
+        created_nanos,
+        xattr_nonce,
+    })
+}
+
+pub fn write_directory_nonce(path: &Path, nonce: &str) -> Option<String> {
+    generation_nonce(path, Some(nonce))
+}
+
+pub fn read_directory_nonce(path: &Path) -> Option<String> {
+    generation_nonce(path, None)
+}
+
+pub(crate) fn is_cloud_workspace_root(root: &Path) -> bool {
     crate::core::db_maintenance::resolve_accepted_project_config(root)
         .ok()
         .is_some_and(|(_main, cfg, _)| cfg.repo.effective_backend().is_cloud())
@@ -143,7 +191,7 @@ fn is_cloud_workspace_root(root: &Path) -> bool {
             .is_some_and(|cfg| cfg.repo.effective_backend().is_cloud())
 }
 
-fn cloud_lifecycle_dir(root: &Path) -> Result<PathBuf, DecapodError> {
+pub(crate) fn cloud_lifecycle_dir(root: &Path) -> Result<PathBuf, DecapodError> {
     let canonical = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
     let repo_hash = format!(
         "{:x}",
@@ -152,6 +200,37 @@ fn cloud_lifecycle_dir(root: &Path) -> Result<PathBuf, DecapodError> {
     Ok(crate::machine_config_dir()?
         .join("cloud-workspaces")
         .join(&repo_hash[..24]))
+}
+
+#[derive(Debug)]
+pub struct ResourceLease(File);
+
+impl Drop for ResourceLease {
+    fn drop(&mut self) {
+        let _ = FileExt::unlock(&self.0);
+    }
+}
+
+pub fn acquire_named_lease(repo: &Path, lease_name: &str) -> Result<ResourceLease, DecapodError> {
+    let root = repo.canonicalize().unwrap_or_else(|_| repo.to_path_buf());
+    let locks = if is_cloud_workspace_root(&root) {
+        cloud_lifecycle_dir(&root)?.join("leases")
+    } else {
+        root.join(".decapod/data/workspace-leases")
+    };
+    fs_permissions::ensure_storage_dir(&locks)?;
+    let safe_key = format!("resource.{:x}", Sha256::digest(lease_name.as_bytes()));
+    let path = locks.join(format!("{safe_key}.lock"));
+    let file = fs_permissions::open_storage_file(
+        &path,
+        fs::OpenOptions::new().read(true).write(true).create(true),
+    )?;
+    file.try_lock_exclusive().map_err(|e| {
+        failure(&format!(
+            "resource operation is active or lease is unavailable: {e}"
+        ))
+    })?;
+    Ok(ResourceLease(file))
 }
 
 fn failure(detail: &str) -> DecapodError {

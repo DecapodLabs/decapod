@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
+    "accepted_commit": "281ca76b47d32fbe7bb586fc0123d6e397b9b806",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,679 +1046,152 @@
     }
   },
   "change": {
-    "id": "change_01M8RRD34TGP4Z6FX6NRDQHXM1",
-    "base_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
+    "id": "pr-workspace-gc-storage-2034-2035",
+    "base_commit": "281ca76b47d32fbe7bb586fc0123d6e397b9b806",
     "target_base": "origin/master"
   },
   "claims": {
-    "single-file-proof": {
-      "statement": "Exact one-file commits are independently verified with an immutable checkpoint bound to their first parent and complete current material.",
-      "falsifier": "A copied trailer, altered digest or second changed path can satisfy strict history.",
-      "status": "open"
+    "claim-workspace-gc-2034": {
+      "statement": "Daemonless workspace GC reclaims verified merged checkouts and finished build scratch using dactyl-db 0.24.0 forge observations, runner drivers, sanitized cleanup receipts, and fail-closed Propodus #299 Cloud custody reconciliation while preserving unique unpublished work and zero shadow SQLite in Cloud mode.",
+      "falsifier": "Any unmerged, dirty, hidden-index, stashed, reflog-unique, submodule-dirty, ignored-asset, symlink-swapped, or unresolved Cloud checkout is reclaimed, or a shadow .decapod/data/decapod.db is created in Cloud mode.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs",
+        "tests/workspace_prune_regression.rs"
+      ]
+    },
+    "claim-workspace-storage-2035": {
+      "statement": "Physical byte accounting deduplicates hardlinks by (st_dev, st_ino) via blocks()*512 across all nine storage categories, preserves tracked build directories, enforces committed-base disk floor and N-agent capacity budgets with bounded auto-GC before denial, and converges workspace physical bytes to zero across 1/10/25/40 agent waves.",
+      "falsifier": "Tracked dist/ is classified as reproducible cache, disk floor regresses #2161, or post-quiescence workspace physical bytes fail to converge after N-agent waves.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "single-file-proof",
-      "summary": "Verify immutable checkpoints for exact one-file commits",
-      "input_digest": "sha256:08fd49cbe61554bfb1e4cd6157e75c233c2a32507b78e03052f934a6e04ab4f2",
+      "id": "cp-2034-2035-01",
+      "summary": "Implement #2034 workspace GC and #2035 physical storage accounting and capacity admission with dactyl-db 0.24.0 (#164) and Propodus #299",
+      "input_digest": "sha256:13ed665d90a2dd8b799fb7533a0576a464a8267179fa1f2680924c29f7d965a5",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2057"
+        "tests/doc_alignment.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        "tests/workspace_prune_regression.rs"
       ]
     },
     {
-      "id": "single-file-api",
-      "summary": "Expose the one-file checkpoint producer",
-      "input_digest": "sha256:c1677a43d9b0f4067d4585da2945cdaa518791d93ff3697bf321d1cb51df5d75",
+      "id": "cp-2034-2035-02",
+      "summary": "Update MODULE.bazel.lock for dactyl-db 0.24.0 and reconcile reviewed_sources_digest in .decapod/config.toml",
+      "input_digest": "sha256:64d258c25031f071386f660494cd3e9a56399dd114317d02210a7a92c830f51b",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2057"
+        "tests/release_dependency_policy.rs"
       ]
     },
     {
-      "id": "single-file-option",
-      "summary": "Add a checkpoint trailer CLI option",
-      "input_digest": "sha256:1889fc2cf2c6af744cc98d6f0d4aa0eac107312f217053264d7ed4c823efde75",
+      "id": "cp-2034-2035-03",
+      "summary": "Refresh release-bound projections and Dockerfile pin for Decapod 0.173.4",
+      "input_digest": "sha256:a371cfeb3f9095b44234e84e64055be671e8d59f4c70d398782a32723582a4c6"
+    },
+    {
+      "id": "cp-2034-2035-04",
+      "summary": "Synchronize docs/agent/command-contracts.md via decapod docs build and refresh spec reviews",
+      "input_digest": "sha256:6a2e85e6d12bd64565a04831a60aa2e077c025c2009967176c810f50e3477dc5",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2057"
+        "tests/doc_alignment.rs"
       ]
     },
     {
-      "id": "single-file-command",
-      "summary": "Route checkpoint trailer requests through the governed CLI",
-      "input_digest": "sha256:0e3a3a1abe8134829cf469f40ef027276d5c0a08c22ed46e9766d2cebe8d0013",
+      "id": "cp-2034-2035-05",
+      "summary": "Merge origin/master (PR #2104), reconcile governance journal and living specs, and refresh spec reviews",
+      "input_digest": "sha256:fac2b684044c5898d8bdcc3ef4cd4cb6cfd002edc06dfa0fa66052aa6d1ed47b"
+    },
+    {
+      "id": "cp-2034-2035-06",
+      "summary": "Merge origin/master (v0.173.5), update MODULE.bazel.lock and reviewed_sources_digest, and refresh 0.173.5 projections",
+      "input_digest": "sha256:cf3dd4afaacc2bd30e6d60d0db92b41bcc791ba033ec3025468d1aafecd87368"
+    },
+    {
+      "id": "cp-2034-2035-07",
+      "summary": "Refresh spec reviews for v0.173.5 code fingerprint",
+      "input_digest": "sha256:8cab531da8e3c5668156769a1bb1bb06cf0d73061472ad7353ec05a791dea59a"
+    },
+    {
+      "id": "cp-2034-2035-08",
+      "summary": "Preserve zero source writes in rust_worker.rs when .decapod/data/decapod.db is absent",
+      "input_digest": "sha256:dc221aff161e65bc0721a1e6e5c5b1abf096af4ee79301b8b1a7effb79aac2a1",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2057"
+        "src/decapod/core/validation_runtime/rust_worker.rs"
       ]
     },
     {
-      "id": "single-file-guards",
-      "summary": "Cover one-file checkpoints and reject stale or forged metadata",
-      "input_digest": "sha256:5d429eec7421326bc9487fd36137b5b44408b66050124f6f5ad13a46d7781d48",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2057"
-      ]
+      "id": "cp-2034-2035-09",
+      "summary": "Merge origin/master (PR #2164 and v0.173.6) and reconcile governance journal",
+      "input_digest": "sha256:068fc6b431b14c3ce0fad0ea3a804a66920178a364957da6336ff8ce106feb51"
     },
     {
-      "id": "single-file-cli-test",
-      "summary": "Exercise exact one-file checkpoints through the CLI",
-      "input_digest": "sha256:f3014d01c47f8a452fefe90823bcb15fedf14ed8b1789b501bbfc0f7b9776a66",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2057"
-      ]
+      "id": "cp-2034-2035-10",
+      "summary": "Update MODULE.bazel.lock for v0.173.6 and dactyl-db 0.24.0",
+      "input_digest": "sha256:068fc6b431b14c3ce0fad0ea3a804a66920178a364957da6336ff8ce106feb51"
     },
     {
-      "id": "single-file-docs",
-      "summary": "Document checkpoint trailers for one-file commits",
-      "input_digest": "sha256:4094f11d0630a1a16723c2595cbbb16ad55a03dbf5c8ced81980f81184e09d5d",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2057"
-      ]
+      "id": "cp-2034-2035-11",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.173.6",
+      "input_digest": "sha256:01a6761191d2fbebf29c603142af5e1ee11cc0ff212457399b05c60b6c695da3"
     },
     {
-      "id": "exact-git-trailer-inputs",
-      "summary": "Read the full Git delta independently of repository presentation settings",
-      "input_digest": "sha256:b52154806504440fa309fe4c8a61f58f02090fe90cf95915189a66ab96d4d444"
+      "id": "cp-2034-2035-12",
+      "summary": "Refresh 0.173.6 Dockerfile pin, living specs attestations, and spec reviews",
+      "input_digest": "sha256:504a26741ec3446dd22ae0309e61c29bde7593746936570ebfa7f7cfa469af9b"
     },
     {
-      "id": "trailer-INTENT.md",
-      "summary": "Record INTENT.md for exact one-file checkpoints",
-      "input_digest": "sha256:f18507d0786a38757d7c42453e8794846501a9859b19b6a0f4fbd3b97c0715df"
+      "id": "cp-2034-2035-13",
+      "summary": "Merge origin/master (PR #2068), sync generated docs, and refresh living specs and reviews",
+      "input_digest": "sha256:86e0afa480993beaa95f86ea168d72d26fc3536aff6cb616bec57adaaf97407a"
     },
     {
-      "id": "trailer-ARCHITECTURE.md",
-      "summary": "Record ARCHITECTURE.md for exact one-file checkpoints",
-      "input_digest": "sha256:5ed53c89c226be50bdf01dca689e5f02eea2be42a64c786b557ee86b5b776299"
+      "id": "cp-2034-2035-14",
+      "summary": "Merge origin/master (v0.173.7)",
+      "input_digest": "sha256:95c85eb015a342c46ba81f8bcc0e7d372fe84b741dc4688c512632c972b549a1"
     },
     {
-      "id": "trailer-INTERFACES.md",
-      "summary": "Record INTERFACES.md for exact one-file checkpoints",
-      "input_digest": "sha256:54b6b24e21189e7c2964a0b964c56f8a3c794167452cc0b5cfbd9a559e2288fe"
+      "id": "cp-2034-2035-15",
+      "summary": "Update MODULE.bazel.lock for v0.173.7 and dactyl-db 0.24.0",
+      "input_digest": "sha256:95c85eb015a342c46ba81f8bcc0e7d372fe84b741dc4688c512632c972b549a1"
     },
     {
-      "id": "trailer-SECURITY.md",
-      "summary": "Record SECURITY.md for exact one-file checkpoints",
-      "input_digest": "sha256:5f00de3434936408db24773f01206150638aa53cbeaac2128028dffadfe22d4e"
+      "id": "cp-2034-2035-16",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.173.7",
+      "input_digest": "sha256:82c822f7123373e354dc319372d69f843bf0057d41e299ba06e9fb62aae5dff2"
     },
     {
-      "id": "trailer-OPERATIONS.md",
-      "summary": "Record OPERATIONS.md for exact one-file checkpoints",
-      "input_digest": "sha256:d31969d1b81103daaa1fae1916b2d9db6f327790d60e6bd2bd4534a4cc3e820a"
-    },
-    {
-      "id": "trailer-README.md",
-      "summary": "Record README.md for exact one-file checkpoints",
-      "input_digest": "sha256:e6b9118e0d644e2ee2c64bc55bfd03a64da70236e015306c46f331b8d4c32cf9"
-    },
-    {
-      "id": "trailer-SEMANTICS.md",
-      "summary": "Record SEMANTICS.md for exact one-file checkpoints",
-      "input_digest": "sha256:05389256a2f9551d77651fed7dac455a347b76a78250839eb9d50f81e2994fe0"
-    },
-    {
-      "id": "trailer-VALIDATION.md",
-      "summary": "Record VALIDATION.md for exact one-file checkpoints",
-      "input_digest": "sha256:f1c84f9a7aca8f0c6ffbfb6f6eaadccf4ac8948a2a3e9cffcef6193d9bfe34d6"
-    },
-    {
-      "id": "trailer-.manifest.json",
-      "summary": "Record .manifest.json for exact one-file checkpoints",
-      "input_digest": "sha256:3ea47c1f06c2200f2f951e5a6585cd2ad131b3c96ce864ddf3edb1fe1d61bac5"
-    },
-    {
-      "id": "one-file-generated-docs",
-      "summary": "Generate the checkpoint trailer documentation from the CLI source",
-      "input_digest": "sha256:b0727c85bf873fdb2229f10b55b1d65cfe0545c7932e6c6dddb2d00a4e34dc12"
-    },
-    {
-      "id": "one-file-governed-fixture",
-      "summary": "Use a claimed worktree for the checkpoint trailer integration test",
-      "input_digest": "sha256:f72dc3962f6a2ecfbdad72d460e28a3132730cbad17a69b6a5ef23918342ba87"
-    },
-    {
-      "id": "trailer-repair-INTENT.md",
-      "summary": "Record INTENT.md after the checkpoint fixture repair",
-      "input_digest": "sha256:1811b015bbeaaa76e12dfe27fd8bed76bf71b4230b3e4e127c5a570c8f281d8c"
-    },
-    {
-      "id": "trailer-repair-ARCHITECTURE.md",
-      "summary": "Record ARCHITECTURE.md after the checkpoint fixture repair",
-      "input_digest": "sha256:d23a92fc63d70f2d70cde9f3a1b07afccad35314bf8f59391ef9214b520d7936"
-    },
-    {
-      "id": "trailer-repair-INTERFACES.md",
-      "summary": "Record INTERFACES.md after the checkpoint fixture repair",
-      "input_digest": "sha256:f1428999a0937cf0847b9c3fd080d81deb6dfb55ffbb98e80fc2f2dd1f69da03"
-    },
-    {
-      "id": "trailer-repair-SECURITY.md",
-      "summary": "Record SECURITY.md after the checkpoint fixture repair",
-      "input_digest": "sha256:5d3483e63caede8abef56dd7fb0937204101f0a6658d82c6e326069392244fec"
-    },
-    {
-      "id": "trailer-repair-OPERATIONS.md",
-      "summary": "Record OPERATIONS.md after the checkpoint fixture repair",
-      "input_digest": "sha256:e3f7c4195358baa91145906c6149912338fd9c6ea1bdaa2f246f888f708b07bf"
-    },
-    {
-      "id": "trailer-repair-README.md",
-      "summary": "Record README.md after the checkpoint fixture repair",
-      "input_digest": "sha256:ae2fb4d20934e33c0afde6d2a90caeeaedb91312966b35bce23cb7ff81ea4796"
-    },
-    {
-      "id": "trailer-repair-SEMANTICS.md",
-      "summary": "Record SEMANTICS.md after the checkpoint fixture repair",
-      "input_digest": "sha256:b71d83f044d6c449e493a3e91d3ed709c8e710c17db01dc643ab2efbd2ff6485"
-    },
-    {
-      "id": "trailer-repair-VALIDATION.md",
-      "summary": "Record VALIDATION.md after the checkpoint fixture repair",
-      "input_digest": "sha256:6d69575f5fa56292e1fb6b511b3278c5c591599905878824e70139e49553c216"
-    },
-    {
-      "id": "trailer-repair-.manifest.json",
-      "summary": "Record .manifest.json after the checkpoint fixture repair",
-      "input_digest": "sha256:f91f14a1a95cdc518fefca3a3fd603ba798b312f7b9e17d69fd7bdb6f3a15757"
-    },
-    {
-      "id": "integrate-2066",
-      "summary": "Reconcile the accepted shard and historical completion fixes",
-      "input_digest": "sha256:e2731d44486be70f1787d5ac035bcfc87e936ae9528e308a83b570172b5f6dd9"
-    },
-    {
-      "id": "2057-integrate-2061",
-      "summary": "Integrate the accepted provider diagnostic into exact one-file checkpoint support",
-      "input_digest": "sha256:49c5d4014797e5546e5175ab9d19752ea941829a2c1c2d5caa85464a8b51e1db",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/pull/2061"
-      ]
-    },
-    {
-      "id": "2057-review-2061",
-      "summary": "Bind one-file proof spec review to the updated base",
-      "input_digest": "sha256:fc6e08abea20ed42424bce7c190fb6a2f99993ae1c83d7feefc91f37e76c835c",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/pull/2061"
-      ]
-    },
-    {
-      "id": "2057-macos-capacity-retry",
-      "summary": "Record unavailable hosted macOS runner and retry with fresh custody",
-      "input_digest": "sha256:fca619175cc66e1da7c77ea4aeff690c8b55f4649d8ec66392ff6c8d838a4c10",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/46708035417/job/142860265855"
-      ]
-    },
-    {
-      "id": "issue-2057-accepted-master-2082",
-      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
-      "input_digest": "sha256:727cefeed7e140d4c284ebad152c84e0e5559a7c2ed4a28378a2945c36fff2f6"
-    },
-    {
-      "id": "issue-2057-review-after-2082",
-      "summary": "Review the candidate against the approved current master",
-      "input_digest": "sha256:05486abf06014501bbe06fb0b21a67c0e100731bb8919ac1604e2506599bf692"
-    },
-    {
-      "id": "issue-2057-after-2097-merge",
-      "summary": "Reconcile exact one-file checkpoint proof with accepted task-lineage changes",
-      "input_digest": "sha256:e943a42198dc1828c188de7b5907abc6a8d3746dd91c9d916fdcfa25531ab425"
-    },
-    {
-      "id": "issue-2057-after-2097-spec-review",
-      "summary": "Review publication specifications for one-file checkpoints on accepted master",
-      "input_digest": "sha256:fc104ed893faea8f8870a3d72298b5293b949e7d1f432082945e3e1e869cc230"
-    },
-    {
-      "id": "2068-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into PR #2068",
-      "input_digest": "sha256:8dc6092590367329dda137db877cce3e9e7cffb97d277edc5b95bf628470aa0f"
-    },
-    {
-      "id": "2068-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:85eb82fc7ac508dd2864c77929b1e4261706a3510ea974f00a2b90b8f5639023"
-    },
-    {
-      "id": "2068-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:ad40e33564c05f9d56e9de36a0425d2dcf86b59a612a156e7c66f6c02993d43e"
-    },
-    {
-      "id": "2068-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:4e8164a8ab847e64cea10836bfcf676ce1c3a45c02fd49ed6d57a5a8cc77511c"
-    },
-    {
-      "id": "2068-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:b82a87da49c06b5e72c26ff983cc535c74ac307ed6daf31bb01db80d2b003399"
-    },
-    {
-      "id": "2068-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:2ea350af820201c7d72df328350c6f943fab6b5e1ee5f9d87882099eea5e74ca"
-    },
-    {
-      "id": "2068-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:784c6946a825116da7ffc379569ead82645223626b418d6a08f59aca4671d93e"
-    },
-    {
-      "id": "2068-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:06a6c418147c70a05898a1d33df50b1bab31fe037ea618f1c2bbf676ab0834c7"
-    },
-    {
-      "id": "2068-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:6f8f178a1fc4a84663409bd1b8d617a594903f15f2183e5c0fe957bb4942f07e"
-    },
-    {
-      "id": "2068-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:7c5c20bf5e0c860b7be5a8a64e31f0177efcd9211ac8d6cc291bf1242b6887e2"
-    },
-    {
-      "id": "2068-accepted-2120-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the single-file checkpoint proof spec projections",
-      "input_digest": "sha256:e262af0df75bf7dd349d61fe7e4d691f474966958a8b2435b855cab699984b63"
-    },
-    {
-      "id": "2068-accepted-2120-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.7",
-      "input_digest": "sha256:3aebec2bd521879ac1fa44d967eaf37c147b8c7e090b93117298050d366ce3b1"
-    },
-    {
-      "id": "2068-accepted-2120-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:dfd137c564a5046bebaaebb47d5f5872956cfeae26e46364cf005c1b7a555624"
-    },
-    {
-      "id": "2068-accepted-2120-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:94081b0b4e7c90688befa150570bd5927b6a85b5aa3e9fde01d36f645076897d"
-    },
-    {
-      "id": "2068-accepted-2120-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:4c353f2b77f29fb0b6a7f2d3736a83678ba08af3d48958ec61ad47b373afac75"
-    },
-    {
-      "id": "2068-accepted-2120-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:ddbcb98dacdbc452511667ab1fb83bf8a2fda038f7a54cc61fd2c09e0124c8f8"
-    },
-    {
-      "id": "2068-accepted-2120-projection-06",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:659db935f2cbaae77f7822ba0f65bbc822ccc4ab51d001a7c76d1d3123c3c651"
-    },
-    {
-      "id": "2068-accepted-2120-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:eb6bae45439856e1261e98cad06f0c490887e14d76da2e7b93862913a3b243b3"
-    },
-    {
-      "id": "2068-accepted-2120-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:1e12afbea4beecc6ebb9e5de29676e042ac3dbcada260efa29adb271790c06a1"
-    },
-    {
-      "id": "2068-accepted-2120-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:200da46b0a49b143f1b98b0b8604aec841f650d08f5e43e172a21261b77de3d6"
-    },
-    {
-      "id": "2068-accepted-2120-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:c2c6f26dc4af87285920bd58871125b90afc9919e57eda462aebbe95c53672b2"
-    },
-    {
-      "id": "2068-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:d952dcbd7d0e792c1d8f98655f5a7219d73373551f2bfb565ebb4b6cc0bfc48e"
-    },
-    {
-      "id": "2068-accepted-2095-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:c5106b50026a79947c26bce38cc8c1724898c068e6acf8d5f60bb420e2d7c2b5"
-    },
-    {
-      "id": "2068-accepted-2095-projection-02",
-      "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:7c5a1a12c15e2eeff4f528241317e842e0d66a498c6127e54fcb78e36efa6a93"
-    },
-    {
-      "id": "2068-accepted-2095-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:07882ac669a7842023eb8439d765a71b7156de8c296d03a7f31ebe434a414e10"
-    },
-    {
-      "id": "2068-accepted-2095-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:3f4d078feaea0a68fe7248eed3b0647a59ea742bcaf0a96da7a100ab4e3c0ae2"
-    },
-    {
-      "id": "2068-accepted-2095-projection-05",
-      "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:4b37b49e8e1a6b87baf19fc64e48701614d050232caf4fb443fc38d5ff0705d7"
-    },
-    {
-      "id": "2068-accepted-2095-projection-06",
-      "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:2dd6fec92f9bdc5d9a07cf9128159654e176f936d58790b7c0886ab7abfc6c43"
-    },
-    {
-      "id": "2068-accepted-2095-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:d232226df85a2d03a76af82855859ba509650f901e510ad1217e0a60ad10a0a8"
-    },
-    {
-      "id": "2068-accepted-2095-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:1102e941af11d8eecf85c2ac43bbb882ed374981774041fecd557c9f9ab151dd"
-    },
-    {
-      "id": "2068-accepted-2095-projection-09",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:0c2e9e6fbcbe64cbedc0d6528fec4654ff386651dc3eb9283e6b8f4e98daf37b"
-    },
-    {
-      "id": "2068-accepted-2153-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:8417f59ce2452ba86912d84bddd0734fbee2a4883f6b198b74cb98b6702bfcd5"
-    },
-    {
-      "id": "2068-accepted-2153-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:9faa1e04a8ff6d1295b81fdcb9600dc41938900659ab274b21815072ae1ae11a"
-    },
-    {
-      "id": "2068-accepted-2153-projection-02",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:bfd51a9676ee1d78b040c811e87589b359c9e4074af9163551c35e1f36f02373"
-    },
-    {
-      "id": "2068-accepted-2153-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:0ac34d79b6506ce40c17d2a653040041d6017981ae04707e438ff478af7fd72c"
-    },
-    {
-      "id": "2068-accepted-2153-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:82c84b794883c154cb39da2832505cb2fe0ce746ef2455ce8438902583949b8b"
-    },
-    {
-      "id": "2068-accepted-2153-projection-05",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:7674555861f2f6863027c40f1c6ad2cc069f8808b57404a087282e1c113cd7cc"
-    },
-    {
-      "id": "2068-accepted-2153-projection-06",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:61463ebea6c7460bafa885da2838b55a8c6b481ce17a90dbc7f70f481a8550d7"
-    },
-    {
-      "id": "2068-accepted-2153-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:7d64d38636aadc33cfca60e15e0975f1650d552cdef912052d32011b2d22a3b1"
-    },
-    {
-      "id": "2068-accepted-2153-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:0fa37194b7f8912c199dc62fed452a183e5a16d813c0a8a3e9fe6d547d034dba"
-    },
-    {
-      "id": "2068-accepted-2153-projection-09",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:fbefbd8ce1f4fa10e0da4623f2cf3ecd458c82fdfbdc8524d8f0b4ebdb6a0412"
-    },
-    {
-      "id": "2068-accepted-2156-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:2232035afb0d8cd5e635298a82e1676274f8a50e089e1aaa5c07727beb2a65fd"
-    },
-    {
-      "id": "2068-accepted-2156-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.1",
-      "input_digest": "sha256:eb0950d2518e004d482f7496d804ede1b8da195e41be4e4e51bb232f17f72714"
-    },
-    {
-      "id": "2068-accepted-2156-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.1",
-      "input_digest": "sha256:830afd50cf5fc92b4608f5f8d55b174ca8fc079f5bc3d72c941a8c42462b644a"
-    },
-    {
-      "id": "2068-accepted-2156-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.1",
-      "input_digest": "sha256:7513e6f5dcd1cddf4e70c8adc1c53595af7e44e49f287c6fc90b56dd0449d3db"
-    },
-    {
-      "id": "2068-accepted-2156-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.1",
-      "input_digest": "sha256:9b9ad329cf7b3c37e81d5640627ab42001de585398e70cbad2bee172de61295e"
-    },
-    {
-      "id": "2068-accepted-2156-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.1",
-      "input_digest": "sha256:5e56ab8d84cdb8620d4920e8c6e81b2c6b1c1f47106110763fdba4c540f7bc81"
-    },
-    {
-      "id": "2068-accepted-2156-projection-06",
-      "summary": "Refresh README.md for v0.173.1",
-      "input_digest": "sha256:21340115004093f24d1647e72b55c0a77ee4ae0325da9c6f418ffbbcbadff1e5"
-    },
-    {
-      "id": "2068-accepted-2156-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.1",
-      "input_digest": "sha256:bb09eeeca3d07292e2884a8046c283d6348d44d6c8bdd14679d4620b924b3cc3"
-    },
-    {
-      "id": "2068-accepted-2156-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.1",
-      "input_digest": "sha256:68aef549e21b90c1be8f37f7008ed94801bc2f64929a49e2402352bb6829d441"
-    },
-    {
-      "id": "2068-accepted-2156-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.1",
-      "input_digest": "sha256:3a5a8abbf98258fc6024bd5e4cacbcc2a4139b3640808e08c1fd210963e70226"
-    },
-    {
-      "id": "2068-accepted-2156-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.1",
-      "input_digest": "sha256:00378124c87836e88d2165924d652bdf4cc8055589265d7537c9339284264536"
-    },
-    {
-      "id": "2068-accepted-2157-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:0c083d2dd8e2e054f104d128ce69571b7127677a8e759d6ab57ee7f060b4e189"
-    },
-    {
-      "id": "2068-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:da945f0318949813e57accb6c02d82c134e0541aeaf6bbd0c17b0b00153746e0"
-    },
-    {
-      "id": "2068-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:15bde7c6c9a83b78a244b2b01e490dc6c76d17449063e7062b427588ee8eb028"
-    },
-    {
-      "id": "2068-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:4a17327239d797557966e63dcf33636979132ee4caac3292d569fd0f09309b09"
-    },
-    {
-      "id": "2068-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:3a33bc5e4ac3dc0192a7b69296c169ae299b3666d6286965d9cb60a5994dbda8"
-    },
-    {
-      "id": "2068-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:9cb8893b6e032fd74bfca18430e4c46785d558afc4b0c0c0ec192549be0cd7b2"
-    },
-    {
-      "id": "2068-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:2e223836a44e861dfa5945ce262109da780d2bb54c3c20e1d5a38cdfa6d681ec"
-    },
-    {
-      "id": "2068-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:54b173437e3c27673a8723d8a5e5785430c9f3d7726ee7c4accc10ab1f069a52"
-    },
-    {
-      "id": "2068-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:6a52675be20c678c170fb24edb2e0da2620de265bafa66818bb6049c1f1d4b42"
-    },
-    {
-      "id": "2068-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:7ba78f7b2995806c18f5944a392c7d9061861af92960e71711264c35c441d8be"
-    },
-    {
-      "id": "2068-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:2a0ce4f0c5daf43bec8b3f3b09e0dd23cfdaaa44fd3847de06a35e93384e0f87"
-    },
-    {
-      "id": "2068-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:a22df38db289e31ed7693f0cd4359594e9d2df1dee1b9d19eafb908b4033918b"
-    },
-    {
-      "id": "2068-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:4292141b5227a8b566890f573f1631e1c084c05771aa0a2fbb25cba7fc37a9b6"
-    },
-    {
-      "id": "2068-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:c6bf6dfb94fe206b0267b239b1e3eb7104df305b6428652635aa64a9461221d3"
-    },
-    {
-      "id": "2068-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:601e31e222ea4f572e136119672943a7802cb430fc91c56a711cc32a27245dc9"
-    },
-    {
-      "id": "2068-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:d3616f81a922fef654c7b0554f452f63237e2a7425ad6c55b477f66070fe1d8f"
-    },
-    {
-      "id": "2068-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:3cc3a8816f65e56ad815649485509cd494fd745e5b394806ed9051bdf9270ff7"
-    },
-    {
-      "id": "2068-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:50a0c80efbb9eeec9b84c049b79b7a71a6586f389d6edf570a49727c9af6ad8c"
-    },
-    {
-      "id": "2068-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:2e394fe0cb589cc664ec218353cfe2423656f4f2592c87a47f89a669b5cf02f5"
-    },
-    {
-      "id": "2068-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:5749af1b00c1e661c455172b8c111f6a167edcceb2ce8983cf0977458b7071ab"
-    },
-    {
-      "id": "2068-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:ab9719457db93b75fb74557de3d78eea8bb23ef9c766d8339deefe78357f68f5"
-    },
-    {
-      "id": "2068-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:0625d8455023b229186201fa0783c1aebdeeefdf38115423571c8294b9228fad"
-    },
-    {
-      "id": "2068-accepted-v01736-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:8de482f8f4e38ee5399e1411cf89e160551389d969d640ca018fca770597867c"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.6",
-      "input_digest": "sha256:c7e0f03592686b369e5c02cd8617fab7f0f8c88c0859da715dd6ae2bcb96ee0d"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.6",
-      "input_digest": "sha256:8839e4b6ae0c4830c3ef7eb828bd30d05e2daa639a781d25cb7dda0611b609d0"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.6",
-      "input_digest": "sha256:21bcb556fab84d0785fbe5c32ef38c7542d719d70b1b41c2b36b83f762f2c621"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.6",
-      "input_digest": "sha256:1a9e958b50aafe8879131f326fec39464daef82f3e3e823de90b17ddc4e5ab12"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.6",
-      "input_digest": "sha256:efdcbf71b5455d4d9d064be260655179d13fd842cebb2e6aa7a2b69bb9c0a607"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-06",
-      "summary": "Refresh README.md for v0.173.6",
-      "input_digest": "sha256:df525f0ba309526894a73d3b105b7d84c2b240d9b71c1faeba8861067fc8c4c8"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.6",
-      "input_digest": "sha256:f3ddbafd1e5dcc106fbf03c6eedd6089bfc4c3f93a09665459f453b814e3277e"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.6",
-      "input_digest": "sha256:207f0e12b7ae07da7758a3af598ec7dbc18addd7b83168798086ba489f0e09af"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.6",
-      "input_digest": "sha256:9164d954744878473242973ff034b1df8a04a3462b3aec06f6d9d4e1816540f9"
-    },
-    {
-      "id": "2068-accepted-v01736-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.6",
-      "input_digest": "sha256:497b6b2f48ecc343690fc69b99a615fec68c83f42eb115844fe60e758f23db3f"
+      "id": "cp-2034-2035-17",
+      "summary": "Refresh 0.173.7 Dockerfile pin, living specs attestations, and spec reviews",
+      "input_digest": "sha256:356cbd8a994f572879ced40183234ebc3ff6b3bb91de2a596b310f8d56e7c7e0"
     }
   ],
   "intents": {
-    "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1": {
+    "intent:run-2034-2035-01": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
       "constraints": [
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/governance_document.rs",
-        "src/decapod/core/governance_document/checkpoint_history.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/governance_document_tests.rs",
-        "tests/validate_termination.rs"
+        "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+      "id": "intent:run-2034-2035-01",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Support exact one-file source commits with immutable checkpoint trailers\n\nCarry bounded exact checkpoints in source commit objects with the canonical governance unchanged. Preserve existing checkpoint workflow and verify through ordinary readiness.",
-      "refined_intent": "Support exact one-file source commits with immutable checkpoint trailers\n\nCarry bounded exact checkpoints in source commit objects with the canonical governance unchanged. Preserve existing checkpoint workflow and verify through ordinary readiness.",
+      "raw_intent": "Implement #2034 post-merge workspace GC and #2035 storage accounting and capacity budgets with dactyl-db 0.24.0 and Propodus #299.",
+      "refined_intent": "Reconciled on origin/master 281ca76b4 (v0.173.4), wired dactyl-db 0.24.0 (#164) and Propodus #299 retirement reconciliation, preserved #2072 and #2161, and verified all regressions and physical wave convergence.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1752,124 +1225,104 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests. | Prove exact one-file commits with a Git checkpoint trailer | Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests. | Prove exact one-file commits with a Git checkpoint trailer | Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "duty_id": "duty:eng:architecture_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests. | Prove exact one-file commits with a Git checkpoint trailer | Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "duty_id": "duty:qa:behavior_relevant_tests",
           "evidence_kind": "failing_baseline_control",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests. | Prove exact one-file commits with a Git checkpoint trailer | Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests. | Prove exact one-file commits with a Git checkpoint trailer | Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
           "evidence_kind": "behavior_regression_test",
           "function": "security_privacy_data_ops",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests. | Prove exact one-file commits with a Git checkpoint trailer | Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1883,77 +1336,93 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests. | Prove exact one-file commits with a Git checkpoint trailer | Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         }
       ],
       "human_questions": [],
-      "intent": "Record a bounded material checkpoint in immutable commit metadata for a single changed file. Bind the exact parent, workstream, subject, and staged material, retain canonical governance and all independent proof gates, and keep the existing checkpoint form compatible.",
-      "original_request": "Close all DecapodLabs/decapod GitHub issues through verified resolution, using dedicated file commits, PRs, protected merge and deployment. Skip Buildkite tests.",
+      "intent": "Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+      "original_request": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161.",
       "phases": [],
       "proof_hooks": [
-        "Normal checkpoint verification accepts a seeded workstream plus valid one-file trailer commits and rejects missing, stale-parent, extra-file, and forged digest cases."
+        "cargo test --test workspace_gc_storage_2034_2035 --test release_dependency_policy --test doc_alignment --test workspace_prune_regression"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The verifier admits exact signed trailer evidence through the existing checkpoint history contract.",
-          "reviewed_code_fingerprint": "388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5",
-          "spec_material_hash": "9c627de0c9855bb6eb3ac8bf7bf3dc609d9314c18cfd8e7d7d311181d42e1d11"
+          "reason": "Verified architecture spec remains current after merging origin/master (v0.173.7).",
+          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
+          "spec_material_hash": "33700f7432c25b64ecb27f30ff41e5c5f90595c0ef78daeaa12224e8bcbb8abc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The checkpoint command prepares proof for one staged material file from the actual candidate and its parent.",
-          "reviewed_code_fingerprint": "388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5",
-          "spec_material_hash": "c588606cdca4c8906cfe3e590be23160d24953f6b7684d99c658e6a4226b64ec"
+          "reason": "Verified interfaces spec remains current after merging origin/master (v0.173.7).",
+          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
+          "spec_material_hash": "55f289a5f4d57641c4794d50bcd50b251ac619ac7525d28becb8cccd0ab2a957"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Publication still verifies the same commit parent, exact tree, material path and existing proof obligations.",
-          "reviewed_code_fingerprint": "388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5",
-          "spec_material_hash": "f4ec7adec375017581ab624766df738af74078d4cec48631510eeac8ce85ba02"
+          "reason": "Verified security spec remains current after merging origin/master (v0.173.7).",
+          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
+          "spec_material_hash": "6e6209cc9f17d5f85dd1f00f81dd8aaebd77d2df67fa15d5cb2bf1853195e552"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Prove exact one-file commits with a Git checkpoint trailer",
+      "title": "Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission",
       "todo_ids": [
-        "code_01m8rra295zd4a5f"
+        "feat_01m8zb68wkk3ysds"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796370210Z"
+      "updated_at": "1796375942Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
-      "artifact_hash": "sha256:ff9c9a5b388940642ac15a81c9d7447aa50f92771fc0a8800c139c1603b7ff60",
+      "artifact_hash": "sha256:eb2016648d5c786faed6a59023051e47d1b9fc4f958b4d66d8ba462e6704b1b5",
       "checks": [
         {
-          "name": "github-macos-attempt-1",
-          "status": "unavailable"
-        },
-        {
-          "name": "initial CLI fixture",
-          "status": "failed"
-        },
-        {
-          "name": "initial checkpoint core regression",
+          "name": "cargo_clippy",
           "status": "passed"
         },
         {
-          "name": "initial generated documentation proof",
-          "status": "failed"
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "decapod_docs_build",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "supabase_cloud_rust_worker_zero_source_writes",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_gc_storage_2034_2035",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_prune_regression",
+          "status": "passed"
         }
       ],
       "current_phase": "verification",
@@ -1961,72 +1430,68 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8RRD39FEG2X7VHKPNCC51MP",
+            "detail": "trajectory:run-2034-2035-01",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8RRD39FEG2X7VHKPNCC51MP",
+            "detail": "trajectory:run-2034-2035-01",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01M8RRD39FEG2X7VHKPNCC51MP",
+            "detail": "trajectory:run-2034-2035-01",
             "event_id": "event:6",
-            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "trajectory_step_recorded",
             "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8RRD39FEG2X7VHKPNCC51MP",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8RRD39FEG2X7VHKPNCC51MP": {
+          "run-2034-2035-01": {
             "evidence_only": true,
-            "id": "branch_01M8RRD39FEG2X7VHKPNCC51MP",
-            "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+            "id": "run-2034-2035-01",
+            "intent_id": "intent:run-2034-2035-01",
             "steps": [
               {
-                "action": "implementation",
-                "command": "cargo test --locked --lib --test validate_termination single_file_trailer",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/governance_document/checkpoint_history.rs",
-                  "tests/validate_termination.rs",
-                  "https://github.com/DecapodLabs/decapod/issues/2057"
+                  "src/decapod/core/workspace_ledger.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "workspace_gc_storage_2034_2035",
+                  "doc_alignment",
+                  "release_dependency_policy",
+                  "workspace_prune_regression"
+                ],
                 "scope": [
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/checkpoint_history.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/governance_document_tests.rs",
-                  "tests/validate_termination.rs"
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -2035,105 +1500,65 @@
                 "action": "verification",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "https://github.com/DecapodLabs/decapod/actions/runs/46645604534/job/142635898289"
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/command-contracts.md",
+                  "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift."
                 ],
                 "proof_refs": [
-                  "initial checkpoint core regression",
-                  "initial CLI fixture",
-                  "initial generated documentation proof"
+                  "decapod_docs_build",
+                  "doc_alignment"
                 ],
                 "scope": [
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/checkpoint_history.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/governance_document_tests.rs",
-                  "tests/validate_termination.rs"
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
                 ],
                 "sequence": 5,
                 "validation_findings": []
               },
               {
-                "action": "validation",
+                "action": "verification",
                 "custody_event_id": "event:6",
                 "observations": [
-                  "GitHub run 46708035417 canceled the required macOS job after 16m57s without assigning a runner or executing steps. Independent validation returned SNAPSHOT_NOT_READY. Issues #2069 and #2071 retain the failures. A new checkpoint creates a fresh exact candidate with first-attempt custody."
+                  "src/decapod/core/validation_runtime/rust_worker.rs",
+                  "Guarded rust_worker.rs scratch ledger registration so read-only checkouts without .decapod/data/decapod.db never create .decapod/data/; supplemental_worker_executes_locked_rust_and_retains_failure_without_source_writes passed under --features supabase-cloud."
                 ],
                 "proof_refs": [
-                  "github-macos-attempt-1"
+                  "supabase_cloud_rust_worker_zero_source_writes"
                 ],
                 "scope": [
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/checkpoint_history.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/governance_document_tests.rs",
-                  "tests/validate_termination.rs"
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
                 ],
                 "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/governance_document.rs",
-                  "src/decapod/core/governance_document/checkpoint_history.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/governance_document_tests.rs",
-                  "tests/validate_termination.rs"
-                ],
-                "sequence": 7,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "cargo test --locked --lib --test validate_termination single_file_trailer"
-      ],
-      "destination": "pull request",
+      "declared_commands": [],
       "evidence": [
-        "GitHub run 46708035417 canceled the required macOS job after 16m57s without assigning a runner or executing steps. Independent validation returned SNAPSHOT_NOT_READY. Issues #2069 and #2071 retain the failures. A new checkpoint creates a fresh exact candidate with first-attempt custody.",
-        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
-        "https://github.com/DecapodLabs/decapod/actions/runs/46645604534/job/142635898289",
-        "https://github.com/DecapodLabs/decapod/issues/2057"
+        "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed.",
+        "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift.",
+        "Guarded rust_worker.rs scratch ledger registration so read-only checkouts without .decapod/data/decapod.db never create .decapod/data/; supplemental_worker_executes_locked_rust_and_retains_failure_without_source_writes passed under --features supabase-cloud."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8RRD34TGP4Z6FX6NRDQHXM1",
+      "intent_id": "intent:run-2034-2035-01",
       "modified_files": [
-        "src/decapod/core/governance_document/checkpoint_history.rs",
-        "tests/validate_termination.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "fresh-exact-github-proof"
+        "docs/agent/command-contracts.md",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/validation_runtime/rust_worker.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
       "repo_scope": [
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/governance_document.rs",
-        "src/decapod/core/governance_document/checkpoint_history.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/governance_document_tests.rs",
-        "tests/validate_termination.rs"
+        "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
       ],
-      "run_id": "branch_01M8RRD39FEG2X7VHKPNCC51MP",
+      "run_id": "run-2034-2035-01",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8rra295zd4a5f",
+      "task_id": "feat_01m8zb68wkk3ysds",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

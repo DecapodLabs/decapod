@@ -209,6 +209,18 @@ rpc_catalog![
         description: "Publish workspace branch (gated by validation and awareness)",
     },
     OpMeta {
+        op: "workspace.gc",
+        read_only: false,
+        session_required: false,
+        description: "Inspect or reclaim verified merged workspaces and expired build scratch",
+    },
+    OpMeta {
+        op: "workspace.storage",
+        read_only: true,
+        session_required: false,
+        description: "Measure physical byte accounting, storage amplification, and category breakdown",
+    },
+    OpMeta {
         op: "context.resolve",
         read_only: true,
         session_required: false,

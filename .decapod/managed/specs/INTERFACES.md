@@ -1,3 +1,10 @@
+## Workspace GC, physical storage accounting, Dactyl 0.24.0 drivers, Propodus #299 retirement, and capacity policy contracts (#2034, #2035, #2072, #2161)
+
+- **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]` (defaulting to dry-run unless `--apply` is set, unified with `decapod workspace prune`) and `decapod workspace storage [--json]`.
+- **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**: Adds `workspace.gc` (`rpc_handlers::handle_workspace_gc`) and `workspace.storage` (`rpc_handlers::handle_workspace_storage`) to `RPC_OPS`, RPC dispatch, worktree/mandate/Cloud allowlists, and `static_capabilities()`.
+- **Dactyl `0.24.0` & Propodus `#299` interfaces (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_ledger.rs`)**: Exposes `ForgeMergeObservation`, `DactylForgeMergeProvider`, `validate_forge_observation`, `verify_merge_with_forge_observation`, `retire_scratch_via_dactyl_driver`, `retire_container_via_dactyl_driver`, `build_sanitized_cleanup_receipt`, `sanitized_reclaim_summary`, `PropodusWorkspaceRetirementResolver`, and `submit_cloud_reclaim_receipt` targeting `propodus_workspace_retirement_get_v1` and `propodus_workspace_retirement_v1`.
+- **Committed-base `[workspace]` config schema (`src/decapod/cli.rs::WorkspaceConfigSection`, `docs/agent/config-schema.md`, `src/decapod/core/docs_cli.rs`)**: Exposes `min_free_bytes`, `soft_free_bytes`, `repo_budget_bytes`, `workstream_budget_bytes`, `max_concurrent_workspaces`, `isolation_mode` (`auto|linked_worktree|standalone_clone|reflink_clone|trusted_alternates|sparse_worktree`), `gc_debounce_seconds`, and `override_authority`, preserved across `decapod init` and enforced from `{base_commit}:.decapod/config.toml` with structured `WORKSPACE_DISK_POLICY_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_UNAVAILABLE`, `WORKSPACE_DISK_SPACE_LOW`, and `WORKSPACE_CAPACITY_EXCEEDED` diagnostics (`reclaimable_bytes`, `live_bytes`, `uncertain_bytes`).
+
 ## GitHub snapshot deadline recovery (#2091)
 
 A GitHub Actions wait or artifact collection deadline can return
@@ -21,19 +28,19 @@ or zero floor leaves the check disabled.
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
 - **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**: Exposes read-only `action.status` and `action.audit` alongside `action.matrix`, `action.admit`, `action.execute_confined`, and `action.reconcile`; registers all six operations in `static_capabilities()`, populates `ContextCapsule.security` in `agent.init` / `context.resolve`, attaches `OrientationPacket.security` in `infer orientation`, and keeps `docs/agent/{command-contracts,config-schema,api-index,payload-examples,error-recovery,state-model}.md` synchronized via `decapod docs build`.
 
-## Remote validation provider text (#2058)
-
-The text output of `decapod validate` names the configured remote preflight
-provider, GitHub Actions or Buildkite. A passing proof message identifies the
-provider only after the accepted readiness policy and execution evidence pass.
-An early refusal still reports its blocker and exits unsuccessfully.
-
 ## One-file checkpoint command (#2057)
 
 `decapod govern artifacts checkpoint --trailer` prints a `Decapod-Checkpoint`
 trailer for one staged material path. Attach it with Git's `--trailer` and use
 the checkpoint summary as the commit subject. The usual cumulative checkpoint
 covers commits that update the canonical journal and merges.
+
+## Remote validation provider text (#2058)
+
+The text output of `decapod validate` names the configured remote preflight
+provider, GitHub Actions or Buildkite. A passing proof message identifies the
+provider only after the accepted readiness policy and execution evidence pass.
+An early refusal still reports its blocker and exits unsuccessfully.
 
 ## Exact-commit TODO completion after lease expiry (#2065)
 
@@ -2920,8 +2927,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (301 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2981,7 +2988,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `12e8af62f98b989e414bb228a1b33985960cf3d99d6ea96c6628351b722fa0c6`
+- Repository signal fingerprint: `2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
