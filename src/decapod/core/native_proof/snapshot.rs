@@ -155,7 +155,7 @@ fn check_input(path: &str, review: &SnapshotReview) -> io::Result<()> {
     }
     Ok(())
 }
-fn secret_signature(bytes: &[u8]) -> bool {
+fn secret_signature_window(bytes: &[u8], starts_at_line_start: bool) -> bool {
     // No matched bytes are returned or logged. Deliberately conservative known
     // credential formats supplement the caller's explicit sensitivity review.
     const HEADERS: [&[u8]; 4] = [
@@ -164,10 +164,17 @@ fn secret_signature(bytes: &[u8]) -> bool {
         b"-----BEGIN EC PRIVATE KEY-----",
         b"-----BEGIN OPENSSH PRIVATE KEY-----",
     ];
-    if bytes.split(|b| *b == b'\n').any(|line| {
-        let line = line.trim_ascii();
-        HEADERS.iter().any(|header| line.starts_with(header))
-    }) {
+    if bytes
+        .split(|b| *b == b'\n')
+        .enumerate()
+        .any(|(index, line)| {
+            if index == 0 && !starts_at_line_start {
+                return false;
+            }
+            let line = line.trim_ascii();
+            HEADERS.iter().any(|header| line.starts_with(header))
+        })
+    {
         return true;
     }
     for (prefix, minimum) in [
@@ -189,12 +196,45 @@ fn secret_signature(bytes: &[u8]) -> bool {
     }
     false
 }
-fn no_secret(bytes: &[u8], path: &str) -> io::Result<()> {
-    if secret_signature(bytes) {
-        Err(invalid(format!(
-            "snapshot refuses credential-like content in input: {path}"
-        )))
-    } else {
+
+struct SecretStreamScanner<'a> {
+    path: &'a str,
+    carry: Vec<u8>,
+    carry_starts_line: bool,
+}
+impl<'a> SecretStreamScanner<'a> {
+    fn new(path: &'a str) -> Self {
+        Self {
+            path,
+            carry: Vec::new(),
+            carry_starts_line: true,
+        }
+    }
+    fn scan_chunk(&mut self, chunk: &[u8]) -> io::Result<()> {
+        if chunk.is_empty() {
+            return Ok(());
+        }
+        self.carry.extend_from_slice(chunk);
+        if secret_signature_window(&self.carry, self.carry_starts_line) {
+            return Err(invalid(format!(
+                "snapshot refuses credential-like content in input: {}",
+                self.path
+            )));
+        }
+        const OVERLAP: usize = 256;
+        if self.carry.len() > OVERLAP {
+            let drop_len = self.carry.len() - OVERLAP;
+            let mut starts_line = self.carry_starts_line;
+            for &b in &self.carry[..drop_len] {
+                if b == b'\n' {
+                    starts_line = true;
+                } else if !b.is_ascii_whitespace() {
+                    starts_line = false;
+                }
+            }
+            self.carry.drain(..drop_len);
+            self.carry_starts_line = starts_line;
+        }
         Ok(())
     }
 }
@@ -531,7 +571,7 @@ fn copy_material(
         .open(destination)?;
     let mut hash = Sha256::new();
     let mut buffer = [0; 65536];
-    let mut carry = Vec::new();
+    let mut scanner = SecretStreamScanner::new(relative);
     loop {
         budget.remaining()?;
         let n = source.read(&mut buffer)?;
@@ -545,11 +585,7 @@ fn copy_material(
         *remaining = remaining
             .checked_sub(n as u64)
             .ok_or_else(|| invalid("snapshot byte budget exceeded"))?;
-        carry.extend_from_slice(&buffer[..n]);
-        no_secret(&carry, relative)?;
-        if carry.len() > 128 {
-            carry.drain(..carry.len() - 128);
-        }
+        scanner.scan_chunk(&buffer[..n])?;
         hash.update(&buffer[..n]);
         destination.write_all(&buffer[..n])?;
     }
@@ -619,17 +655,19 @@ pub fn prepare_snapshot(
         return Err(invalid("snapshot tag inventory exceeds count budget"));
     }
     // The index can retain credential-like bytes that are absent from the dirty
-    // working copy. Inspect every unique meaningful staged blob before creating
-    // a bundle, including unchanged HEAD/index blobs, not only added files.
+    // working copy. Stream every unique meaningful staged blob through the
+    // bounded sensitivity scanner before creating a bundle, including unchanged
+    // HEAD/index blobs, without buffering whole blobs against git_output_limit.
     let mut checked_blobs = BTreeSet::new();
     for entry in index.values() {
         if checked_blobs.insert(entry.oid.clone()) {
-            let blob = budget.git(&inputs.root, &["cat-file", "blob", &entry.oid])?;
-            budget.remaining_bytes = budget
-                .remaining_bytes
-                .checked_sub(blob.len() as u64)
-                .ok_or_else(|| invalid("snapshot staged sensitivity-scan budget exceeded"))?;
-            no_secret(&blob, &entry.path)?;
+            let mut scanner = SecretStreamScanner::new(&entry.path);
+            budget.git_stream_stdout(
+                &inputs.root,
+                &["cat-file", "blob", &entry.oid],
+                "snapshot staged sensitivity-scan budget exceeded",
+                &mut |chunk| scanner.scan_chunk(chunk),
+            )?;
         }
     }
     let mut builder = tempfile::Builder::new();
@@ -721,19 +759,40 @@ pub fn prepare_snapshot(
         if snapshot_head_index.get(path) == Some(entry) {
             continue;
         }
-        let blob = budget.git(&inputs.root, &["cat-file", "blob", &entry.oid])?;
-        no_secret(&blob, path)?;
-        budget.remaining_bytes = budget
-            .remaining_bytes
-            .checked_sub(blob.len() as u64)
-            .ok_or_else(|| invalid("snapshot staged I/O budget exceeded"))?;
-        if tree_bytes(storage.path(), &mut budget, limits.max_snapshot_bytes)? + blob.len() as u64
-            > limits.max_snapshot_bytes
-        {
-            return Err(invalid("snapshot staged blob exceeds byte budget"));
-        }
+        let used_before = tree_bytes(storage.path(), &mut budget, limits.max_snapshot_bytes)?;
+        let max_blob_bytes = limits.max_snapshot_bytes.saturating_sub(used_before);
         let staged = storage.path().join("staged-blob");
-        fs::write(&staged, &blob)?;
+        let mut staged_file = fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&staged)?;
+        let mut scanner = SecretStreamScanner::new(path);
+        let mut written = 0u64;
+        let stream_result = budget
+            .git_stream_stdout(
+                &inputs.root,
+                &["cat-file", "blob", &entry.oid],
+                "snapshot staged I/O budget exceeded",
+                &mut |chunk| {
+                    scanner.scan_chunk(chunk)?;
+                    written = written
+                        .checked_add(chunk.len() as u64)
+                        .ok_or_else(|| invalid("snapshot staged blob exceeds byte budget"))?;
+                    if written > max_blob_bytes {
+                        return Err(invalid("snapshot staged blob exceeds byte budget"));
+                    }
+                    staged_file.write_all(chunk)
+                },
+            )
+            .and_then(|bytes| {
+                staged_file.flush()?;
+                Ok(bytes)
+            });
+        drop(staged_file);
+        if let Err(err) = stream_result {
+            let _ = fs::remove_file(&staged);
+            return Err(err);
+        }
         let object = text(budget.git_bounded(
             &root,
             &[
