@@ -1131,6 +1131,11 @@
       "id": "cp-2034-2035-09",
       "summary": "Merge origin/master (PR #2164 and v0.173.6) and reconcile governance journal",
       "input_digest": "sha256:068fc6b431b14c3ce0fad0ea3a804a66920178a364957da6336ff8ce106feb51"
+    },
+    {
+      "id": "cp-2034-2035-10",
+      "summary": "Update MODULE.bazel.lock for v0.173.6 and dactyl-db 0.24.0",
+      "input_digest": "sha256:068fc6b431b14c3ce0fad0ea3a804a66920178a364957da6336ff8ce106feb51"
     }
   ],
   "intents": {
