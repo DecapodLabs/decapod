@@ -308,8 +308,8 @@ fn propodus_client_retries_safe_reads_on_503_but_never_retries_mutations_or_limi
         diag.effective_failure_class(),
         CloudFailureClass::Maintenance
     );
-    assert_eq!(diag.retry_after_seconds, Some(30));
-    assert_eq!(diag.request_id.as_deref(), Some("req-maint-post"));
+    assert_eq!(diag.retry_after_seconds(), Some(30));
+    assert_eq!(diag.request_id(), Some("req-maint-post"));
     assert_sanitized_portable_text(&diag.message);
 
     // 429 quota_exceeded on GET must NEVER retry (ResourceLimit).
