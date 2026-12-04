@@ -1,17 +1,17 @@
 # Decapod Cloud sign-in and task access
 
-Select `repo.backend = "local"` for **Decapod Local** (the default: free, offline
-local SQLite and Git governance with no account required) or `repo.backend = "cloud"`
-for **Decapod Cloud** (single base subscription at **$50/contributor/repo/mo** or
+Select `repo.backend = "local"` for **Decapod Local** (the default: free, open
+source, offline local SQLite and Git governance with no account required) or
+`repo.backend = "cloud"` for **Decapod Cloud** (**$50/contributor/repo/mo** or
 **$552/yr** prepaid annual with an 8% discount, **$0 surprise overages** with
-default-OFF paid overages, and **multi-repo reservations**; see
-[Cloud Pricing](https://decapodlabs.ai/pricing) and
-[Cloud project routing](cloud-projects.md)). Each paid `$50/mo` user-repository
-subscription includes an individual resource entitlement sized at 80% of the
-Supabase free-tier-equivalent baseline, with additional individual capacity
-available via verified payment, while pooled platform infrastructure scales
-horizontally based on actual aggregate consumption and physical capacity
-thresholds.
+paid overages disabled by default, and uneven per-repository contributor setup;
+see [Cloud Pricing](https://decapodlabs.ai/pricing) and
+[Cloud project routing](cloud-projects.md)). Each `$50/month` contributor-repository
+subscription adds **400 MiB** of retained storage, **4 GiB** of monthly data
+transfer, **400,000** monthly write operations, and **800 MiB** of monthly write
+volume to your organization's shared capacity pool across all enrolled
+repositories, and additional capacity is available independently as your needs
+grow.
 The boundary is **agent → Decapod → Dactyl → Decapod Cloud service**. Decapod
 owns the system interface, repository binding, and private session custody.
 Dactyl owns public discovery, the physical connector, sign-in and session
