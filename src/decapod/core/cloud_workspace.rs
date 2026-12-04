@@ -1629,6 +1629,25 @@ pub fn storage_task_to_todo_task(task: &StorageTask) -> TodoTask {
 }
 
 #[cfg(feature = "supabase-cloud")]
+fn hosted_task_route(
+    checkout: &Path,
+    identity: &RepositoryIdentity,
+    origin: &str,
+) -> Result<BackendRoute, DecapodError> {
+    let route = BackendSelection::from_project(checkout)?.route(Some(origin))?;
+    if route
+        .repository_identity()
+        .map(|repo| repo.canonical_name.as_str())
+        != Some(identity.canonical_name.as_str())
+    {
+        return Err(DecapodError::ValidationError(
+            "CLOUD_CUSTODY_PROJECT_MISMATCH: checkout does not match the hosted repository".into(),
+        ));
+    }
+    Ok(route)
+}
+
+#[cfg(feature = "supabase-cloud")]
 fn run_with_hosted_todo_store<T, F, Fut>(
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -1639,17 +1658,10 @@ where
     F: FnOnce(DactylTodoStore) -> Fut,
     Fut: std::future::Future<Output = anyhow::Result<T>>,
 {
+    let origin = crate::core::cloud_client::selected_origin()?;
+    let route = hosted_task_route(project_root, identity, &origin)?;
     let (_connector, routed, bearer) =
         crate::core::cloud_client::connect_control(project_root, identity)?;
-    let origin = crate::core::cloud_client::selected_origin()?;
-    let selection = BackendSelection::from_project(project_root)?;
-    let route = match selection.route(Some(&origin))? {
-        route @ BackendRoute::Cloud { .. } => route,
-        BackendRoute::Local { .. } => BackendRoute::Cloud {
-            repository: routed.clone(),
-            uri: origin,
-        },
-    };
     let context = StorageContext::from_route(route, Some(&bearer))?
         .with_cloud_datastore(crate::core::backend::CloudDatastore::Managed)?;
     let store = DactylTodoStore::new(context, &routed.canonical_name);
@@ -1727,7 +1739,7 @@ pub fn admit_cloud_checkout(
     }
     let identity = resolve_repository_identity(main_root)?;
     let origin = crate::core::cloud_client::selected_origin()?;
-    let all_tasks = list_hosted_open_tasks_blocking(main_root, &identity)?;
+    let all_tasks = list_hosted_open_tasks_blocking(worktree_path, &identity)?;
 
     let branch_task_ids = workspace::extract_task_ids_from_branch(branch);
     let mut matching_tasks: Vec<StorageTask> = all_tasks
@@ -1779,8 +1791,10 @@ pub fn admit_cloud_checkout(
     })?;
 
     #[cfg(feature = "supabase-cloud")]
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(main_root, &identity)?;
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        worktree_path,
+        &identity,
+    )?;
     #[cfg(not(feature = "supabase-cloud"))]
     {
         let _ = (
@@ -1975,7 +1989,8 @@ pub fn check_cloud_authoring(
     {
         let (transport, routed) =
             crate::core::cloud_proof::DactylProofControlTransport::from_context(
-                main_root, &identity,
+                &canonical_wt,
+                &identity,
             )?;
         if routed.canonical_name != record.project_id {
             return Err(DecapodError::ValidationError(format!(
@@ -1994,7 +2009,7 @@ pub fn check_cloud_authoring(
                 fencing_generation: fencing_gen,
             },
         )?;
-        let hosted = fetch_hosted_task_blocking(main_root, &identity, &record.task_id)?
+        let hosted = fetch_hosted_task_blocking(&canonical_wt, &identity, &record.task_id)?
             .ok_or_else(|| {
                 DecapodError::ValidationError(format!(
                     "CLOUD_CUSTODY_TASK_MISSING: hosted task '{}' no longer exists",
@@ -2070,7 +2085,7 @@ pub fn hosted_tasks_for_governance_seed(
         return Ok(Vec::new());
     }
     let identity = resolve_repository_identity(main_root)?;
-    match list_hosted_open_tasks_blocking(main_root, &identity) {
+    match list_hosted_open_tasks_blocking(&canonical_wt, &identity) {
         Ok(tasks) => Ok(tasks
             .into_iter()
             .filter(|t| t.status == "in_progress" && t.assignee.as_deref() == Some(agent_id))
