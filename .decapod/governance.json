@@ -1501,6 +1501,11 @@
       "id": "2101-accepted-2162-reconciled-1",
       "summary": "Bind the reviewed consumer proof source inventory to v0.173.3",
       "input_digest": "sha256:031e3525dab9ee169c5b95467af04252d3d9ab99f729694a60aa21965cc01e81"
+    },
+    {
+      "id": "2101-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:081602ec645e87f466bad6e6dcb39568de7bdae9eee15cfb35f03fc5d7436c81"
     }
   ],
   "intents": {
@@ -1546,22 +1551,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The exact admitted GitHub workflow selects separate Cloud consumer fixture and Rust library proofs.",
-          "reviewed_code_fingerprint": "34523b5fea1df8082a2021e72cd40e7e5470f297dbc26abbe9e58a08fb2b3e2e",
-          "spec_material_hash": "7bf1ea9971f4566155ab77731c994063040f214acd35db26311b1b95c138799d"
+          "reviewed_code_fingerprint": "fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3",
+          "spec_material_hash": "82606ee745ea4f6a152e0330f4ce69b0070cc1139c9d6195c844154926b2417c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The source catalog requires both measured receipts and binds the Core aggregate to the library receipt.",
-          "reviewed_code_fingerprint": "34523b5fea1df8082a2021e72cd40e7e5470f297dbc26abbe9e58a08fb2b3e2e",
-          "spec_material_hash": "af2274f3f4db181b45c9c55ac3dbf8513244b9b4e3a7e4762747c636f25c4d9d"
+          "reviewed_code_fingerprint": "fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3",
+          "spec_material_hash": "59c9c31a0f37762a4e5d5544e83bb1e71c1467d33c0f6657e7f3206b08b87def"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The independent recipes are selected by the exact reviewed CI workflow digest and preserve the accepted full test coverage.",
-          "reviewed_code_fingerprint": "34523b5fea1df8082a2021e72cd40e7e5470f297dbc26abbe9e58a08fb2b3e2e",
-          "spec_material_hash": "f1af154d790cdadf295c0961747f84fd107816115a6ccfa4067ecda17bf67455"
+          "reviewed_code_fingerprint": "fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3",
+          "spec_material_hash": "be6079887be84ba9c0a1ff476243945ef5b43288f1a889e44f0ea8f82b3853af"
         }
       ],
       "state": "APPROVED",
@@ -1572,7 +1577,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796340450Z"
+      "updated_at": "1796352095Z"
     },
     "trajectory": {
       "active_boundaries": [
