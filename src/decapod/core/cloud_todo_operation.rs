@@ -87,12 +87,12 @@ pub struct Diagnostic {
     pub failure_class: Option<CloudFailureClass>,
     pub retryable: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub retry_after_seconds: Option<u64>,
+    pub retry_after_seconds: Option<std::num::NonZeroU16>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readback_required: Option<bool>,
     pub next_action: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub authorization_url: Option<String>,
+    pub authorization_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enrollment_url: Option<Box<str>>,
 }
