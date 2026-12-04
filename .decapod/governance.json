@@ -1060,6 +1060,11 @@
       "id": "dactyl-0250-cargo-lock",
       "summary": "Lock the verified Dactyl 0.25.0 crate",
       "input_digest": "sha256:59958748449aa29b506fbe2f0b5554a036980a566bca617590890c7a75184c3e"
+    },
+    {
+      "id": "dactyl-0250-bazel-lock",
+      "summary": "Regenerate the Bazel lock for Dactyl 0.25.0",
+      "input_digest": "sha256:708b155715a0c8e524e2658ae683a3220a035fc1532e156640239f6adc3932a2"
     }
   ],
   "intents": {
