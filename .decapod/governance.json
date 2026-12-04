@@ -1685,6 +1685,11 @@
       "id": "2096-accepted-2165-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:fffbf429a2454789f810920be69ebb4995e5eabfe921605c05cffdb6ca6f48f0"
+    },
+    {
+      "id": "2096-accepted-2165-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.4",
+      "input_digest": "sha256:20f6ae01925e3b86bcc5bbf2c89730446604fa695b5b7a0b8fbae02a85991e44"
     }
   ],
   "intents": {
@@ -1731,22 +1736,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The readiness gate compares the remaining Local session lifetime with its configured validation budget.",
-          "reviewed_code_fingerprint": "7290204e9a3bb874dbc582a81f28e76f4bf7bff9b58da1b3d28bd4d587fa245d",
-          "spec_material_hash": "229ff1f845985ff05db2fb214cd8d8d85c4eeb191934ff8b2ff1329d0ce23a08"
+          "reviewed_code_fingerprint": "5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12",
+          "spec_material_hash": "f70df04fb6006185cc3c959ea54d432119cf39fc1fd072c725aae8eed80704cd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Readiness advises when session cleanup may release custody before proof archival.",
-          "reviewed_code_fingerprint": "7290204e9a3bb874dbc582a81f28e76f4bf7bff9b58da1b3d28bd4d587fa245d",
-          "spec_material_hash": "3089ffd605e0dc2df3ca140a32edd30433adb04bd3d47d63156702b594756b18"
+          "reviewed_code_fingerprint": "5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12",
+          "spec_material_hash": "1f1531f58948d4f90f2a72571342c3bfd8a45d4bb90b534ea73c91e1640552b0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The session horizon retains existing identity, custody and publication checks.",
-          "reviewed_code_fingerprint": "7290204e9a3bb874dbc582a81f28e76f4bf7bff9b58da1b3d28bd4d587fa245d",
-          "spec_material_hash": "d20df0ecffeb6aa27c3dcaef1fcba76ec97ec693a6fe17490661278408fddadd"
+          "reviewed_code_fingerprint": "5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12",
+          "spec_material_hash": "23baa52d80b72b318cdddaf70e06e4beac4fedee10e48ed4b962cc1c03b72811"
         }
       ],
       "state": "APPROVED",
@@ -1757,7 +1762,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796350403Z"
+      "updated_at": "1796360004Z"
     },
     "trajectory": {
       "active_boundaries": [
