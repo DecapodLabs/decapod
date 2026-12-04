@@ -48,6 +48,36 @@ pub enum CloudAuthStatus {
     NonInteractive,
 }
 
+/// Portable, machine-readable Cloud failure classification shared across CLI
+/// and RPC diagnostics.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum CloudFailureClass {
+    ResourceLimit,
+    AuthorizationDenied,
+    AuthenticationRequired,
+    ServiceUnavailable,
+    Maintenance,
+    RetryableRead,
+    StateConflict,
+    UnknownMutationOutcome,
+}
+
+impl CloudFailureClass {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::ResourceLimit => "resource_limit",
+            Self::AuthorizationDenied => "authorization_denied",
+            Self::AuthenticationRequired => "authentication_required",
+            Self::ServiceUnavailable => "service_unavailable",
+            Self::Maintenance => "maintenance",
+            Self::RetryableRead => "retryable_read",
+            Self::StateConflict => "state_conflict",
+            Self::UnknownMutationOutcome => "unknown_mutation_outcome",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CloudAuthErrorCode {
@@ -115,6 +145,11 @@ pub enum CloudAuthErrorCode {
     RepositoryNotApproved,
     SeatAvailableForAssignment,
     RepositoryAccessDenied,
+    ResourceLimit,
+    ServiceUnavailable,
+    Maintenance,
+    RateLimited,
+    RetryableRead,
 }
 
 impl CloudAuthErrorCode {
@@ -183,6 +218,11 @@ impl CloudAuthErrorCode {
             Self::RepositoryNotApproved => "repository_not_approved",
             Self::SeatAvailableForAssignment => "seat_available_for_assignment",
             Self::RepositoryAccessDenied => "repository_access_denied",
+            Self::ResourceLimit => "resource_limit",
+            Self::ServiceUnavailable => "service_unavailable",
+            Self::Maintenance => "maintenance",
+            Self::RateLimited => "rate_limited",
+            Self::RetryableRead => "retryable_read",
         }
     }
 
@@ -251,6 +291,11 @@ impl CloudAuthErrorCode {
             "repository_not_approved" => Some(Self::RepositoryNotApproved),
             "seat_available_for_assignment" => Some(Self::SeatAvailableForAssignment),
             "repository_access_denied" => Some(Self::RepositoryAccessDenied),
+            "resource_limit" => Some(Self::ResourceLimit),
+            "service_unavailable" => Some(Self::ServiceUnavailable),
+            "maintenance" => Some(Self::Maintenance),
+            "rate_limited" => Some(Self::RateLimited),
+            "retryable_read" => Some(Self::RetryableRead),
             _ => None,
         }
     }
@@ -263,11 +308,19 @@ pub struct CloudAuthDiagnostic {
     pub message: String,
     pub next_action: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub authorization_url: Option<String>,
+    pub authorization_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enrollment_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error_code: Option<CloudAuthErrorCode>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failure_class: Option<CloudFailureClass>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub retry_after_seconds: Option<std::num::NonZeroU16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub request_id: Option<Box<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub readback_required: Option<bool>,
 }
 
 impl CloudAuthDiagnostic {
@@ -284,11 +337,15 @@ impl CloudAuthDiagnostic {
             authorization_url: None,
             enrollment_url: None,
             error_code: None,
+            failure_class: None,
+            retry_after_seconds: None,
+            request_id: None,
+            readback_required: None,
         }
     }
 
     pub fn with_authorization_url(mut self, url: impl Into<String>) -> Self {
-        self.authorization_url = Some(url.into());
+        self.authorization_url = Some(url.into().into_boxed_str());
         self
     }
 
@@ -302,8 +359,173 @@ impl CloudAuthDiagnostic {
         self
     }
 
+    pub fn with_failure_class(mut self, class: CloudFailureClass) -> Self {
+        self.failure_class = Some(class);
+        if class == CloudFailureClass::UnknownMutationOutcome {
+            self.readback_required = Some(true);
+        }
+        self
+    }
+
+    pub fn with_retry_after_seconds(mut self, seconds: u64) -> Self {
+        if seconds > 0 {
+            let clamped = seconds.clamp(1, dactyl_db::MAX_RETRY_AFTER_SECONDS) as u16;
+            self.retry_after_seconds = std::num::NonZeroU16::new(clamped);
+        }
+        self
+    }
+
+    pub fn with_request_id(mut self, request_id: impl Into<String>) -> Self {
+        let raw = request_id.into();
+        let trimmed = raw.trim();
+        if !trimmed.is_empty()
+            && trimmed.len() <= 128
+            && !trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
+        {
+            self.request_id = Some(Box::new(trimmed.to_owned()));
+        }
+        self
+    }
+
+    pub fn retry_after_seconds(&self) -> Option<u64> {
+        self.retry_after_seconds.map(|v| u64::from(v.get()))
+    }
+
+    pub fn request_id(&self) -> Option<&str> {
+        self.request_id.as_deref().map(String::as_str)
+    }
+
+    pub fn with_readback_required(mut self, required: bool) -> Self {
+        self.readback_required = Some(required);
+        self
+    }
+
     pub fn error_code_str(&self) -> Option<&'static str> {
         self.error_code.map(CloudAuthErrorCode::as_str)
+    }
+
+    pub fn effective_failure_class(&self) -> CloudFailureClass {
+        if let Some(class) = self.failure_class {
+            return class;
+        }
+        if let Some(code) = self.error_code {
+            match code {
+                CloudAuthErrorCode::OutcomeUnknown | CloudAuthErrorCode::IdempotencyInProgress => {
+                    return CloudFailureClass::UnknownMutationOutcome;
+                }
+                CloudAuthErrorCode::ResourceLimit
+                | CloudAuthErrorCode::SeatCapacityExceeded
+                | CloudAuthErrorCode::RepositoryCapacityExhausted
+                | CloudAuthErrorCode::RepositoryReservationExhausted => {
+                    return CloudFailureClass::ResourceLimit;
+                }
+                CloudAuthErrorCode::Maintenance => {
+                    return CloudFailureClass::Maintenance;
+                }
+                CloudAuthErrorCode::RetryableRead => {
+                    return CloudFailureClass::RetryableRead;
+                }
+                CloudAuthErrorCode::ServiceUnavailable
+                | CloudAuthErrorCode::RateLimited
+                | CloudAuthErrorCode::BillingUnavailable
+                | CloudAuthErrorCode::TransactionAborted => {
+                    return CloudFailureClass::ServiceUnavailable;
+                }
+                CloudAuthErrorCode::Conflict
+                | CloudAuthErrorCode::CustodyConflict
+                | CloudAuthErrorCode::VersionConflict
+                | CloudAuthErrorCode::PolicyTemplateConflict
+                | CloudAuthErrorCode::IdempotencyConflict => {
+                    return CloudFailureClass::StateConflict;
+                }
+                CloudAuthErrorCode::MfaStepUpRequired
+                | CloudAuthErrorCode::DeviceRevoked
+                | CloudAuthErrorCode::DeviceKeyExpired
+                | CloudAuthErrorCode::DeviceNotEnrolled
+                | CloudAuthErrorCode::RefreshReuseDetected
+                | CloudAuthErrorCode::ExpiredCredential
+                | CloudAuthErrorCode::InvalidDpopProof
+                | CloudAuthErrorCode::UseDpopNonce
+                | CloudAuthErrorCode::DpopReplay
+                | CloudAuthErrorCode::DpopNonceMismatch
+                | CloudAuthErrorCode::DpopClockSkew
+                | CloudAuthErrorCode::DpopAthMismatch
+                | CloudAuthErrorCode::DpopHtuMismatch
+                | CloudAuthErrorCode::DpopHtmMismatch
+                | CloudAuthErrorCode::DpopJktMismatch
+                | CloudAuthErrorCode::DpopAudMismatch
+                | CloudAuthErrorCode::InvalidBinding
+                | CloudAuthErrorCode::DpopProofRequired
+                | CloudAuthErrorCode::MissingDpopProof
+                | CloudAuthErrorCode::StolenBearer => {
+                    return CloudFailureClass::AuthenticationRequired;
+                }
+                CloudAuthErrorCode::AdminRequired
+                | CloudAuthErrorCode::OwnerRequired
+                | CloudAuthErrorCode::OwnerProtected
+                | CloudAuthErrorCode::SeatRevoked
+                | CloudAuthErrorCode::GrantRevoked
+                | CloudAuthErrorCode::GrantExpired
+                | CloudAuthErrorCode::ScopeDenied
+                | CloudAuthErrorCode::RepoAccessDenied
+                | CloudAuthErrorCode::PaidSeatRequired
+                | CloudAuthErrorCode::OrganizationAlreadyEnrolled
+                | CloudAuthErrorCode::AdminApprovalRequired
+                | CloudAuthErrorCode::TenantSuspended
+                | CloudAuthErrorCode::TenantArchived
+                | CloudAuthErrorCode::SignupRequired
+                | CloudAuthErrorCode::RepositoryNotApproved
+                | CloudAuthErrorCode::SeatAvailableForAssignment
+                | CloudAuthErrorCode::RepositoryAccessDenied => {
+                    return CloudFailureClass::AuthorizationDenied;
+                }
+                _ => {}
+            }
+        }
+        match self.status {
+            CloudAuthStatus::OutcomeUnknown | CloudAuthStatus::RestartRequired => {
+                CloudFailureClass::UnknownMutationOutcome
+            }
+            CloudAuthStatus::QuotaExceeded | CloudAuthStatus::OverageCapExhausted => {
+                CloudFailureClass::ResourceLimit
+            }
+            CloudAuthStatus::AuthRequired
+            | CloudAuthStatus::Missing
+            | CloudAuthStatus::Expired
+            | CloudAuthStatus::RefreshFailed
+            | CloudAuthStatus::Revoked
+            | CloudAuthStatus::DeviceRevoked
+            | CloudAuthStatus::KeyLost
+            | CloudAuthStatus::MfaRequired
+            | CloudAuthStatus::UnauthorizedIdentity
+            | CloudAuthStatus::RegistrationRequired
+            | CloudAuthStatus::ProviderLinkStepupRequired => {
+                CloudFailureClass::AuthenticationRequired
+            }
+            CloudAuthStatus::Unauthorized
+            | CloudAuthStatus::RepositoryDenied
+            | CloudAuthStatus::EntitlementDenied
+            | CloudAuthStatus::AdminApprovalRequired
+            | CloudAuthStatus::PaymentRequired
+            | CloudAuthStatus::PaymentPending
+            | CloudAuthStatus::PendingFulfillment
+            | CloudAuthStatus::OrganizationAlreadyEnrolled
+            | CloudAuthStatus::ProviderDisabled
+            | CloudAuthStatus::ActionRequired
+            | CloudAuthStatus::NonInteractive => CloudFailureClass::AuthorizationDenied,
+            CloudAuthStatus::Offline
+            | CloudAuthStatus::ProviderUnavailable
+            | CloudAuthStatus::OnboardingPending => CloudFailureClass::ServiceUnavailable,
+        }
+    }
+
+    pub fn with_resolved_failure_class(mut self) -> Self {
+        let class = self.effective_failure_class();
+        self.failure_class = Some(class);
+        if class == CloudFailureClass::UnknownMutationOutcome && self.readback_required.is_none() {
+            self.readback_required = Some(true);
+        }
+        self
     }
 }
 
@@ -425,6 +647,15 @@ impl fmt::Display for DecapodError {
                 }
                 if let Some(url) = &diagnostic.enrollment_url {
                     write!(f, "; enroll: {url}")?;
+                }
+                if let Some(seconds) = diagnostic.retry_after_seconds {
+                    write!(f, "; retry after: {seconds}s")?;
+                }
+                if let Some(request_id) = &diagnostic.request_id {
+                    write!(f, "; request id: {request_id}")?;
+                }
+                if diagnostic.readback_required == Some(true) {
+                    write!(f, "; authoritative readback required")?;
                 }
                 write!(f, "; next action: {}", diagnostic.next_action)
             }
