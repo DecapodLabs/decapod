@@ -1490,6 +1490,11 @@
       "id": "2086-accepted-v017315-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:72e37c2f0a25b3f863ac18c85d676cdd28d5a7d21793b341a1256b17aa74f6ef"
+    },
+    {
+      "id": "2086-accepted-v017315-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:a0fc66b9b095599e7efd478e9c1945d02ae65f7ac5b717613b033ec713c6c0f8"
     }
   ],
   "intents": {
@@ -1538,22 +1543,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The authenticated RPC enters the existing exclusive custody transition.",
-          "reviewed_code_fingerprint": "93da915556b10e6869190bda2cb70e71ce2568e6c92176b2c9f37e7bd924162b",
-          "spec_material_hash": "d5d449fb0a63d0c8e5f3faa0f66492146a5f2327fe9c8148bc687804f790abdb"
+          "reviewed_code_fingerprint": "a8c4c1deafb3914d3a27991deac1de9fde1a5e07d9f42d6294d8dc61f9946da3",
+          "spec_material_hash": "92e87d7cdbffe710a4a3e145963d1fd0814c0a4fe836fa3820cdb4be073aa351"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The todo.claim route exposes the typed conflict and complementary work guidance.",
-          "reviewed_code_fingerprint": "93da915556b10e6869190bda2cb70e71ce2568e6c92176b2c9f37e7bd924162b",
-          "spec_material_hash": "b163ee5b2d3f011ef88ccfc36b38106bbab246e0affd61c1367476a314b6d7cb"
+          "reviewed_code_fingerprint": "a8c4c1deafb3914d3a27991deac1de9fde1a5e07d9f42d6294d8dc61f9946da3",
+          "spec_material_hash": "2992cd3884081805794856df7dc2a61cfdc33f03a3b9543fdd55b4c894bdab6f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The route uses the current exclusive lease and existing protected checkout and actor checks.",
-          "reviewed_code_fingerprint": "93da915556b10e6869190bda2cb70e71ce2568e6c92176b2c9f37e7bd924162b",
-          "spec_material_hash": "825bfacb90b93658d88739cecc0768546d74b6585458b469cb7fa37b9c6112a4"
+          "reviewed_code_fingerprint": "a8c4c1deafb3914d3a27991deac1de9fde1a5e07d9f42d6294d8dc61f9946da3",
+          "spec_material_hash": "c7afa144c064b2df607cdc9100499df92f509746f44f608523ec18e85e67184c"
         }
       ],
       "state": "APPROVED",
@@ -1564,7 +1569,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796354321Z"
+      "updated_at": "1796416612Z"
     },
     "trajectory": {
       "active_boundaries": [
