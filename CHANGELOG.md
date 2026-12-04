@@ -7,6 +7,110 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.12](https://github.com/DecapodLabs/decapod/compare/v0.173.11...v0.173.12) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.11
+- Refresh VALIDATION.md for v0.173.11
+- Refresh SEMANTICS.md for v0.173.11
+- Refresh SECURITY.md for v0.173.11
+- Refresh README.md for v0.173.11
+- Refresh OPERATIONS.md for v0.173.11
+- Refresh INTERFACES.md for v0.173.11
+- Refresh INTENT.md for v0.173.11
+- Refresh ARCHITECTURE.md for v0.173.11
+- Refresh Dockerfile.decapod for v0.173.11
+- Record governance after accepted strict workbranch review
+- Bind the reviewed source CI inventory for v0.173.11
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Bind the reviewed consumer proof source inventory to v0.173.3
+- Preserve the consumer proof admission alongside the accepted workflow transitions
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Bind the reviewed consumer proof source inventory to v0.173.2
+- Preserve the exact consumer proof regression alongside Release coverage
+- Preserve the consumer proof admission alongside the Release transition
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Bind reviewed consumer proof inputs to v0.172.1
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Refresh Dockerfile.decapod for v0.171.7
+- Record reviewed consumer and library proof inputs for v0.171.7
+- Integrate the accepted v0.171.7 baseline
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile independent consumer proof with accepted Local knowledge custody
+- Refresh the generated manifest for v0.171.3
+- Refresh the managed Dockerfile for v0.171.3
+- Refresh the consumer proof source inventory after the release
+- Record the consumer and library proof spec review
+- Merge accepted release source into consumer proof controller
+- Record the consumer proof controller specification review
+- Refresh the generated VALIDATION.md projection
+- Refresh the generated SEMANTICS.md projection
+- Refresh the generated SECURITY.md projection
+- Refresh the generated README.md projection
+- Refresh the generated OPERATIONS.md projection
+- Refresh the generated INTERFACES.md projection
+- Refresh the generated INTENT.md projection
+- Refresh the generated ARCHITECTURE.md projection
+- Refresh the generated .manifest.json projection
+- Define the independent consumer and library receipt interfaces
+- Document the separately measured library and fixture jobs
+- Record the intent of independent Cloud fixture proof
+- Reconcile the source inventory for the consumer proof controller
+- Preserve the exact next-hop consumer workflow patch
+- Verify independent Cargo scopes and release coverage
+- Test the exact next-hop consumer and library proof graph
+- Bind the Core aggregate to the independent Rust library receipt
+- Admit the exact reviewed consumer split workflow digest
+- Define separate consumer fixture and full library source checks
+
 ## [0.173.11](https://github.com/DecapodLabs/decapod/compare/v0.173.10...v0.173.11) - 2026-12-04
 
 ### Other
