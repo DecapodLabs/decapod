@@ -1608,6 +1608,11 @@
       "id": "2078-accepted-v017314-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:5539b28250d54c8eb6f236e8696f467b3c56258dec4242455d0e2c8c5fd314a5"
+    },
+    {
+      "id": "2078-accepted-v017314-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:fbc13f19ecdb3ad903d4825d65754523b0700d0909bb82f550420ec55d699933"
     }
   ],
   "intents": {
@@ -1815,22 +1820,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Workspace publication carries draft state from the verified final GitHub readback.",
-          "reviewed_code_fingerprint": "570d748ab85850a6f4dae4a01529156b6764d37709f828e0d08fb4fa432976e7",
-          "spec_material_hash": "1f9158358f54af9aa23022c654cd6f807d4151bc200ead9ab47d79e7d7d1fefc"
+          "reviewed_code_fingerprint": "9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a",
+          "spec_material_hash": "6fd1dacb96842351df4c6f96b1f4127ab8de52ff1e7b559fb0b81e5e4fa7e714"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The existing CLI and RPC warnings report when the verified pull request is a draft.",
-          "reviewed_code_fingerprint": "570d748ab85850a6f4dae4a01529156b6764d37709f828e0d08fb4fa432976e7",
-          "spec_material_hash": "5eb655fe8acd8769e390d068d945a3c4c010f2a03a690f57f2c09d4443b9df3d"
+          "reviewed_code_fingerprint": "9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a",
+          "spec_material_hash": "b0141706d5f9d7ca741e5f8dd86184a7dbcf8b9669d59c2a678d68591624f34a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The publication result preserves exact candidate and pull request identity checks.",
-          "reviewed_code_fingerprint": "570d748ab85850a6f4dae4a01529156b6764d37709f828e0d08fb4fa432976e7",
-          "spec_material_hash": "70303b90b6c4d2189c28b2a232865031794401d1843ceecc4db8feb42d689537"
+          "reviewed_code_fingerprint": "9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a",
+          "spec_material_hash": "17b5e8d98e8bee8032c7b8d35a9b8e1430c20514a5d842da638a8e75d1de2203"
         }
       ],
       "state": "APPROVED",
@@ -1841,7 +1846,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796354321Z"
+      "updated_at": "1796412021Z"
     },
     "trajectory": {
       "active_boundaries": [
