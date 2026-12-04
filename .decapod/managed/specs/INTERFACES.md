@@ -10,6 +10,7 @@ reporter uses read-only GitHub access and preserves remote branch history.
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
 - **RPC & capabilities (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**: Exposes read-only `action.status` and `action.audit` alongside `action.matrix`, `action.admit`, `action.execute_confined`, and `action.reconcile`; registers all six operations in `static_capabilities()`, populates `ContextCapsule.security` in `agent.init` / `context.resolve`, attaches `OrientationPacket.security` in `infer orientation`, and keeps `docs/agent/{command-contracts,config-schema,api-index,payload-examples,error-recovery,state-model}.md` synchronized via `decapod docs build`.
+
 ## Remote validation provider text (#2058)
 
 The text output of `decapod validate` names the configured remote preflight
@@ -2902,7 +2903,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c`
+- Repository signal fingerprint: `2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

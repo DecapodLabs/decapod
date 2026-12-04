@@ -1140,6 +1140,11 @@
       "id": "2073-controller-accepted-2162-projection-03",
       "summary": "Refresh INTENT.md for v0.173.3",
       "input_digest": "sha256:2e7d3372878dd544a3e49d657dd3800cae562ff7bfe000dfde3353eb810e6ead"
+    },
+    {
+      "id": "2073-controller-accepted-2162-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.173.3",
+      "input_digest": "sha256:815673f5783b42555a961faaa0da715ad392cbb40cb70b33cade38ef9783a887"
     }
   ],
   "intents": {
