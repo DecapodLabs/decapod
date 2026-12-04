@@ -1085,6 +1085,11 @@
       "id": "cp-2176-03-workspace",
       "summary": "Route Cloud cutover and inherited Cloud base worktrees through Cloud ensure/governance/publish without touching local SQLite (#2176)",
       "input_digest": "sha256:b8e7f8e59c47729317557935f97af4c3cf8091d36525faf2a3913300cd236b17"
+    },
+    {
+      "id": "cp-2176-04-authoring",
+      "summary": "Route Cloud cutover checkout authoring checks and binding release to Cloud custody without local SQLite fallback (#2176)",
+      "input_digest": "sha256:5b37f9b0a097ff63e38e87ff2a088cc7ad36df13b24a92626d28926fd48ae3ba"
     }
   ],
   "intents": {
