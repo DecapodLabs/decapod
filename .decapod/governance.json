@@ -1306,6 +1306,11 @@
       "id": "cp-2176-48-v017311-SEMANTICS",
       "summary": "Refresh SEMANTICS.md for v0.173.11 (#2176)",
       "input_digest": "sha256:63fb4cc22b0d26bf3ef9c259301237d4503240193d85d7b446dabe64ee780bd2"
+    },
+    {
+      "id": "cp-2176-49-v017311-VALIDATION",
+      "summary": "Refresh VALIDATION.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:552d72cae3d0bf13f852a250f128c91b00bcdb2bca9ff8df2eb0a463a82925c8"
     }
   ],
   "intents": {
