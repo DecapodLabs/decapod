@@ -1080,6 +1080,11 @@
       "id": "dactyl-0240-consumer-spec-VALIDATION.md",
       "summary": "Document the Dactyl database connector in VALIDATION.md",
       "input_digest": "sha256:47528e9a13b0de01a00bec8ecf8c5c4323ba5d7a0f527872507881819b19a1a5"
+    },
+    {
+      "id": "dactyl-0240-consumer-projection-.manifest.json",
+      "summary": "Refresh database connector guidance in .manifest.json",
+      "input_digest": "sha256:5d79f1cb1c65b7861f8e7bf3ca514683d7f6a41659f487deb30acd44e6a7758d"
     }
   ],
   "intents": {
@@ -1121,6 +1126,29 @@
         "Validate the pinned registry artifact and compile existing default and optional Supabase consumer surfaces without changing unrelated dependency selections."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reviewed_code_fingerprint": "61255c3bb1de53b60bae9e62dc5d84efa12ff02cb8032152729615609381c44d",
+          "spec_material_hash": "34be29287ee642d35b983387dcecad16fc46a071c170bc59aa6ab13f640fb686"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reviewed_code_fingerprint": "61255c3bb1de53b60bae9e62dc5d84efa12ff02cb8032152729615609381c44d",
+          "spec_material_hash": "15d359f7c04b8fc7da7bb690a9e082441268906709d1817c6a55c11133cfbced"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The package update keeps current backend selection, scoped credentials, sender binding and governed authorization.",
+          "reviewed_code_fingerprint": "61255c3bb1de53b60bae9e62dc5d84efa12ff02cb8032152729615609381c44d",
+          "spec_material_hash": "81bf4d9e362853f8c35f113878a6f531d7e396791f6ec2bc028993ea4ccc2dc8"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Pin the published Dactyl database connector",
@@ -1129,7 +1157,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796357865Z"
+      "updated_at": "1796358163Z"
     },
     "trajectory": {
       "active_boundaries": [
