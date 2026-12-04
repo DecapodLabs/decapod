@@ -1,3 +1,8 @@
+## Independent qualification of composed concurrency safety invariants (#2174)
+
+- **Five independently checked invariants (`tests/concurrency_state_machine_2174.rs`)**: Verifies `NoAcknowledgedLoss` (acknowledged effects and retained evidence survive within declared retention windows), `NoDuplicateEffect` (logical `request_id` deduplication rejects mutated payloads with `BROKER_DEDUPE_PAYLOAD_MISMATCH` and prevents second execution after ack loss or finite dedupe eviction), `FencedCustody` (superseded or revoked generations fail closed at the actual mutation boundary while read-only historical receipt inspection grants zero write authority), `SafeReclamation` (rechecking generation, custody, live dependencies, uncertain effects, and directory inode identity at the effect boundary while preserving `git clone --no-local` isolation), and `ConditionalLiveness` (progress after transient service/dependency recovery under bounded fair reconciliation).
+- **Mandatory negative controls**: Four broken protocol variants (`ToctouPlanTimeGc`, `BlindRetryAfterAckLoss`, `StaleFenceBypass`, `OverConservativeLivenessDeadlock`) prove the checker independently detects composed races missed by isolated single-step tests and produces deterministic replayable traces.
+
 ## Bounded memory and fail-closed blob streaming (`native_proof`)
 
 Every stage of `prepare_snapshot()` in `src/decapod/core/native_proof/snapshot.rs`
