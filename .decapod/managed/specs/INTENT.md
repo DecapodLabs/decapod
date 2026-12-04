@@ -2,6 +2,12 @@
 
 Decapod bounds disk amplification across concurrent multi-agent workspaces without introducing a background daemon, wildcard `/tmp` sweeps, or hard SQLite datastore caps. Every managed execution resource (`LinkedWorktree`, `StandaloneClone`, `BuildScratch(ToolKind)`, `Container`, `ContainerImage`, `ContainerVolume`, `VmDisk`) is tracked in a durable generation-fenced ownership ledger (`src/decapod/core/workspace_ledger.rs`) backed by `events::WORKSPACE_LIFECYCLE` in Local mode and private machine-local JSON files under `<machine_config_dir>/cloud-workspaces/<repo_hash>/ledger/` in Cloud mode (zero shadow `.decapod/data/decapod.db`). A unified GC controller (`src/decapod/core/workspace_gc.rs`, integrating PR #2072's normalized worktree path index) integrates `dactyl-db = "=0.24.0"` (`forge_observation`, `cleanup_receipt`, and `runner_cleanup` drivers: `LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, `AppleContainerDriver`) plus Propodus `#299` Cloud custody retirement reconciliation (`propodus_workspace_retirement_v1` / `propodus_workspace_retirement_get_v1`). Physical byte accounting (`src/decapod/core/workspace_storage.rs`) deduplicates hardlinks by `(st_dev, st_ino)` via `blocks * 512`, cross-references `git ls-files -z` so tracked files (`dist/`, etc.) are never misclassified as reproducible cache, protects signing keys/models/evidence/`.decapod/data/`, and feeds committed-base disk floors (`workspace.min_free_bytes`, preserving PR #2161 across both worktrees and container clones) and N-agent admission budgets (`src/decapod/core/workspace_capacity.rs`).
 
+## Exact one-file commits with governance proof (#2057)
+
+An author can keep a source or spec edit in an exact one-file commit and carry
+its material checkpoint in Git commit metadata. The workstream first commits
+its canonical journal and continues to record governance changes separately.
+
 ## Protect local workspace creation under disk pressure (#2035)
 
 A repository can set a minimum amount of available space for a new linked
@@ -1637,7 +1643,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245`
+- Repository signal fingerprint: `c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (301 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

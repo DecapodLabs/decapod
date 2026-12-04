@@ -5,6 +5,14 @@
 - **Physical byte accounting & reproducibility classification (`src/decapod/core/workspace_storage.rs`)**: Computes allocated bytes via `MetadataExt::blocks() * 512` with `(st_dev, st_ino)` hardlink deduplication and `follow_links(false)`, separates `apparent_bytes`, `physical_bytes`, `shared_cow_bytes`, and `hardlink_deduped_bytes`, attributes storage across all nine #2035 categories (`git_packs`, `tracked_checkout`, `reproducible_build_outputs`, `ignored_nonreproducible`, `model_assets`, `evidence`, `decapod_state`, `shared_caches`, `container_runtime`), and cross-references `git ls-files -z` so tracked files (`dist/`, etc.) never classify as reproducible caches while protecting signing keys, offline models, durable evidence, and `.decapod/data/`.
 - **Capacity budgets, committed-base disk floor & isolation selection (`src/decapod/core/workspace_capacity.rs`, `src/decapod/cli.rs`)**: Preserves PR #2161's committed-base `workspace.min_free_bytes` check (`history_git` on `{base_commit}:.decapod/config.toml`) across both `create_worktree` and `prepare_workspace_clone`, adds `soft_free_bytes`, `repo_budget_bytes`, `workstream_budget_bytes`, `max_concurrent_workspaces`, `isolation_mode`, `gc_debounce_seconds`, and `override_authority`, runs bounded #2034 GC once on capacity pressure before denying with structured `WORKSPACE_CAPACITY_EXCEEDED` / `WORKSPACE_DISK_SPACE_LOW` diagnostics, and selects safe COW reflink (`cp -cR` / `cp --reflink=always`) or isolated `--no-local` clones and CI/model-preserving sparse worktrees without mutable hardlink aliasing.
 
+## Immutable checkpoint trailers (#2057)
+
+The checkpoint producer in `governance_document/checkpoint_history.rs` binds
+the staged material tree and canonical journal inputs to the first parent,
+workstream, and subject. The shared history verifier reads the trailer from
+the committed Git object, recomputes those inputs, and requires exactly one
+changed material path.
+
 ## Measure worktree headroom before allocation (#2035)
 
 In `src/decapod/core/workspace.rs`, `create_worktree` checks the filesystem
@@ -2342,7 +2350,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245`
+- Repository signal fingerprint: `c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (301 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

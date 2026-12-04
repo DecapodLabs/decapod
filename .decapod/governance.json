@@ -1146,6 +1146,11 @@
       "id": "cp-2034-2035-12",
       "summary": "Refresh 0.173.6 Dockerfile pin, living specs attestations, and spec reviews",
       "input_digest": "sha256:504a26741ec3446dd22ae0309e61c29bde7593746936570ebfa7f7cfa469af9b"
+    },
+    {
+      "id": "cp-2034-2035-13",
+      "summary": "Merge origin/master (PR #2068), sync generated docs, and refresh living specs and reviews",
+      "input_digest": "sha256:86e0afa480993beaa95f86ea168d72d26fc3536aff6cb616bec57adaaf97407a"
     }
   ],
   "intents": {
@@ -1332,23 +1337,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified architecture spec remains current after rust_worker zero-source-writes fix and v0.173.6 merge.",
-          "reviewed_code_fingerprint": "85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245",
-          "spec_material_hash": "5f759c772770c2335ed53c98c46dad6746649a181d37b82b59ad466335448fac"
+          "reason": "Preserved PR #2068 (#2057) immutable checkpoint trailers alongside #2034/#2035 workspace GC, storage, Dactyl 0.24.0, and Propodus #299 architecture.",
+          "reviewed_code_fingerprint": "c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f",
+          "spec_material_hash": "33700f7432c25b64ecb27f30ff41e5c5f90595c0ef78daeaa12224e8bcbb8abc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified interfaces spec remains current after rust_worker zero-source-writes fix and v0.173.6 merge.",
-          "reviewed_code_fingerprint": "85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245",
-          "spec_material_hash": "2579b311a20648c907246001e2abbb8cc9bd69c10ead44874d52ff8e0640bf10"
+          "reason": "Preserved PR #2068 (#2057) one-file checkpoint command alongside #2034/#2035 CLI/RPC/config interfaces.",
+          "reviewed_code_fingerprint": "c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f",
+          "spec_material_hash": "55f289a5f4d57641c4794d50bcd50b251ac619ac7525d28becb8cccd0ab2a957"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security spec remains current after rust_worker zero-source-writes fix and v0.173.6 merge.",
-          "reviewed_code_fingerprint": "85df0b36ee0dcb4ed6c458b292b58837f9a7eced457e2ecf2e2fb167c1787245",
-          "spec_material_hash": "48f6db42399164138f445d73d8a4ec04439791f11bf6988f1872fe23af26ded7"
+          "reason": "Preserved PR #2068 (#2057) independent checkpoint trailer verification alongside #2034/#2035 fail-closed GC security.",
+          "reviewed_code_fingerprint": "c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f",
+          "spec_material_hash": "6e6209cc9f17d5f85dd1f00f81dd8aaebd77d2df67fa15d5cb2bf1853195e552"
         }
       ],
       "state": "APPROVED",
@@ -1359,7 +1364,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796370750Z"
+      "updated_at": "1796374358Z"
     },
     "trajectory": {
       "active_boundaries": [
