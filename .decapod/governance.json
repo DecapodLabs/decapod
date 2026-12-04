@@ -1135,6 +1135,11 @@
       "id": "dactyl-0240-consumer-projection-SECURITY.md",
       "summary": "Refresh database connector guidance in SECURITY.md",
       "input_digest": "sha256:fff985b5c22085cccf673e59ba74b03e8d924c4baf44483721f3d48752cd4ac1"
+    },
+    {
+      "id": "dactyl-0240-consumer-projection-SEMANTICS.md",
+      "summary": "Refresh database connector guidance in SEMANTICS.md",
+      "input_digest": "sha256:a766e336aa6197bda3c05fbd645ad3ea2e0ed200f5e1906cd76c701a4fbf7bd1"
     }
   ],
   "intents": {
