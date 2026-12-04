@@ -1195,6 +1195,11 @@
       "id": "2160-research-validation",
       "summary": "Record the preparation fixture’s non-authorizing release contract",
       "input_digest": "sha256:d8e44619ff5691df61a76ceb81daa3dd7c25b9d96e7ad960b80b0d8c7679ed2d"
+    },
+    {
+      "id": "2160-accepted-2162-research-projection-01",
+      "summary": "Refresh .manifest.json for v0.173.3",
+      "input_digest": "sha256:0cd8af387965d51f552305bda015a3878bb5b56daf3d700814361833e0c025f2"
     }
   ],
   "intents": {
@@ -1381,6 +1386,29 @@
         "The affected Local runtime fixture exercises the independently approved next-hop workflow and the exact GitHub Actions suite is green."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Release host stages the same verified files from its local outputs.",
+          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
+          "spec_material_hash": "7b374e45c223d38c31edcd46e6c9663033715702d5bee99f31f1c0ad9142565f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The Release host exposes the same archives, checksums, manifest, and artifact evidence.",
+          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
+          "spec_material_hash": "d4aacaf6a4aa3731d51ac49d663be27b119b7370ac2a8f76764061545c0febeb"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The workflow and fixtures preserve the exact approved digest and exclude research fixtures from executor admission.",
+          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
+          "spec_material_hash": "1562802c2ac9b74af06cdfde5ccd4beac8676de88e44eb005eed51f0b0b67da7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Activate release staging with compatible proof fixtures",
@@ -1389,7 +1417,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796352626Z"
+      "updated_at": "1796352707Z"
     },
     "trajectory": {
       "active_boundaries": [
