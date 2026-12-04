@@ -1136,6 +1136,11 @@
       "id": "cp-2176-12-cutover-integration-tests",
       "summary": "Add end-to-end integration tests for governed Local-to-Cloud cutover worktrees, Cloud base branch custody inheritance, historical SQLite preservation, and non-cutover Local fail-closed refusal",
       "input_digest": "sha256:d57f10da1d64558836a55544a108d93a975b1d9645a3e8f1074f3eb72b78840d"
+    },
+    {
+      "id": "cp-2176-13-todo-cloud-config-root",
+      "summary": "Resolve checkout Cloud config root in hosted todo claim-status, lease renew/heartbeat, release, and handoff control transport calls (#2176)",
+      "input_digest": "sha256:dfb723f24784e56e144aac393b170351cf9064ed02ed770ccac630a2f1722eb5"
     }
   ],
   "intents": {
