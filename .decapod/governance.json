@@ -1108,6 +1108,11 @@
       "id": "cp:merge-v0-173-2-and-refresh",
       "summary": "Merge origin/master v0.173.2 (4a9aac69f), reconcile proof digest, refresh v0.173.2 Dockerfile/specs/manifest, and re-record spec reviews",
       "input_digest": "sha256:666e8ac5e9dc3f04bcc4cafd5b937004c3cda85ad7dc37defab62c1ffe4d7dd7"
+    },
+    {
+      "id": "cp:merge-pr2106-and-refresh",
+      "summary": "Merge origin/master (51280f4f1, PR #2106), refresh v0.173.2 specs/manifest, and re-record content-bound living spec reviews",
+      "input_digest": "sha256:e268cf4d6747977a785f3910a2df0b542805a5f900d5c9affbcee811166409e7"
     }
   ],
   "intents": {
@@ -1151,22 +1156,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for shared parse_resource_limits_response, billing limits routing, repository-enroll strict 6-key contract, orgs MFA/billing-binding probe handling, and billing error mappings (re-reviewed on v0.173.2 base).",
-          "reviewed_code_fingerprint": "edbedf2ca61f711123277c33fa9ae947315ca0c816ebef834485795c29971347",
+          "reason": "Updated ARCHITECTURE.md for shared parse_resource_limits_response, billing limits routing, repository-enroll strict 6-key contract, orgs MFA/billing-binding probe handling, and billing error mappings (re-reviewed on origin/master 51280f4f1).",
+          "reviewed_code_fingerprint": "a51eb64c725f188b3f8411c532f23b9d4b91f279d14e89eb48812de363d75477",
           "spec_material_hash": "1d8f14e0239e1420dcd5835af41fbe4a42ac49d2c5044a291feb524886995b67"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for decapod cloud billing limits --organization-id/--project-id, decapod cloud projects enroll --provider/--provider-token-stdin/--repository, browser signup fallback, and billing error codes (re-reviewed on v0.173.2 base).",
-          "reviewed_code_fingerprint": "edbedf2ca61f711123277c33fa9ae947315ca0c816ebef834485795c29971347",
+          "reason": "Updated INTERFACES.md for decapod cloud billing limits --organization-id/--project-id, decapod cloud projects enroll --provider/--provider-token-stdin/--repository, browser signup fallback, and billing error codes (re-reviewed on origin/master 51280f4f1).",
+          "reviewed_code_fingerprint": "a51eb64c725f188b3f8411c532f23b9d4b91f279d14e89eb48812de363d75477",
           "spec_material_hash": "9b8e8af19b52ed660584ddb8922fee73859530c3cf5be8f2ac7a4299d3fb3301"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for stdin-only provider_token transport, argv rejection guard in reject_argv_cloud_admin_secrets, strict repository-enroll allowlist, and benign read-only AAL2 MFA probe boundaries (re-reviewed on v0.173.2 base).",
-          "reviewed_code_fingerprint": "edbedf2ca61f711123277c33fa9ae947315ca0c816ebef834485795c29971347",
+          "reason": "Updated SECURITY.md for stdin-only provider_token transport, argv rejection guard in reject_argv_cloud_admin_secrets, strict repository-enroll allowlist, and benign read-only AAL2 MFA probe boundaries (re-reviewed on origin/master 51280f4f1).",
+          "reviewed_code_fingerprint": "a51eb64c725f188b3f8411c532f23b9d4b91f279d14e89eb48812de363d75477",
           "spec_material_hash": "b627a2643fd0c3a5a81f9e37ad71f32a5873aad956dc57958d38599e0e8aeb6a"
         }
       ],
@@ -1178,7 +1183,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796341728Z"
+      "updated_at": "1796345539Z"
     },
     "trajectory": {
       "active_boundaries": [
