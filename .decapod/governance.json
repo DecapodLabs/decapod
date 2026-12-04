@@ -1190,6 +1190,11 @@
       "id": "cutover-real-cli-projection-VALIDATION.md",
       "summary": "Refresh Cloud cutover proof in VALIDATION.md",
       "input_digest": "sha256:734524f1211259db0729283192edb5a642a27420f35adbef15b79b7f08e10d75"
+    },
+    {
+      "id": "cutover-real-cli-final",
+      "summary": "Bind the full cutover fixture review",
+      "input_digest": "sha256:4330d37121ba0abc852e4ce91d3bdbc598d636832155c04a0698c7c39b485ef7"
     }
   ],
   "intents": {
@@ -1238,22 +1243,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Resolve the same repository through the active Cloud checkout. Retain accepted custody proof, actor, task and fence checks. Local route refusal remains unchanged.",
-          "reviewed_code_fingerprint": "25481626eacd2668119b5316354beddfbf606888e8592fa1110e12300960f8c5",
+          "reason": "The existing CLI fixture exercises the accepted task authorization and hosted custody in the cutover checkout. Local and revoked-fence refusals remain required.",
+          "reviewed_code_fingerprint": "e4d0096c58bc11e3c705dd0f0c0aabf445733b2eb45c02f179a6aad151d37216",
           "spec_material_hash": "66f6a03b8a77c04f1bd6aa984faf1f80dff495904b2454cfdbe4dc9f6c28a94c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Resolve the same repository through the active Cloud checkout. Retain accepted custody proof, actor, task and fence checks. Local route refusal remains unchanged.",
-          "reviewed_code_fingerprint": "25481626eacd2668119b5316354beddfbf606888e8592fa1110e12300960f8c5",
+          "reason": "The existing CLI fixture exercises the accepted task authorization and hosted custody in the cutover checkout. Local and revoked-fence refusals remain required.",
+          "reviewed_code_fingerprint": "e4d0096c58bc11e3c705dd0f0c0aabf445733b2eb45c02f179a6aad151d37216",
           "spec_material_hash": "0445e4cad09e4f9087cee429135d2ed9851cd1f60526752c7ef4c53ba26c268f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Resolve the same repository through the active Cloud checkout. Retain accepted custody proof, actor, task and fence checks. Local route refusal remains unchanged.",
-          "reviewed_code_fingerprint": "25481626eacd2668119b5316354beddfbf606888e8592fa1110e12300960f8c5",
+          "reason": "The existing CLI fixture exercises the accepted task authorization and hosted custody in the cutover checkout. Local and revoked-fence refusals remain required.",
+          "reviewed_code_fingerprint": "e4d0096c58bc11e3c705dd0f0c0aabf445733b2eb45c02f179a6aad151d37216",
           "spec_material_hash": "eb9ab488544b607683e5b370f3a1ee27b639182ec2c37750e72bfe27563738c1"
         }
       ],
@@ -1266,7 +1271,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796391676Z"
+      "updated_at": "1796392132Z"
     },
     "trajectory": {
       "active_boundaries": [
