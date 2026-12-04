@@ -1054,7 +1054,7 @@
     "claim:bounded-snapshot-blob-streaming": {
       "statement": "native_proof::snapshot::prepare_snapshot streams Git blob reads, staged sensitivity scans, file copies, and hashing with O(64 KiB) bounded memory per blob, supports legitimate blobs exceeding git_output_limit within max_io_bytes and max_snapshot_bytes, detects secrets split across chunk boundaries, verifies exact blob OIDs, and fails closed with full scratch cleanup on truncated or failing reads.",
       "falsifier": "Any blob exceeding git_output_limit within snapshot and IO budgets fails due to whole-blob buffering, any chunk-boundary secret escapes detection, any truncated or non-zero git cat-file blob stream leaves a partial file accepted in the snapshot, or any step in prepare_snapshot buffers full blob bytes in memory.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "src/decapod/core/bounded_process.rs",
         "src/decapod/core/native_proof.rs",
@@ -1068,6 +1068,14 @@
       "id": "cp-blob-init",
       "summary": "chore(governance): initialize PR plan, claim, and trajectory for snapshot blob streaming",
       "input_digest": "sha256:d608004ebaeb4c599b5fb67c52ae7a8f9a4e6687fa33a4248af2fcde21b99997",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
+    },
+    {
+      "id": "cp-blob-final",
+      "summary": "chore(governance): record spec reviews, supported claim, and local verification trajectory",
+      "input_digest": "sha256:c4f28c67dbe620ab36ca258f791eaeb570bd0b334cdbe7e2c405c2b899196f0c",
       "proof_refs": [
         ".decapod/governance.json"
       ]
@@ -1255,6 +1263,29 @@
         "cargo test --lib native_proof"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented BoundedCommand::bounded_stream_stdout, Budget::git_stream_stdout, SecretStreamScanner carry bounds, and streaming prepare_snapshot staged scan/import.",
+          "reviewed_code_fingerprint": "bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432",
+          "spec_material_hash": "00ea4681955698e20f1f49af5ffa5d85357c43eb22b721aa24e05a0f680d1e72"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented StreamLimits, StreamCapture, BoundedCommand::bounded_stream_stdout, and Budget::git_stream_stdout with no external CLI or RPC breaking change.",
+          "reviewed_code_fingerprint": "bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432",
+          "spec_material_hash": "7c705aecd179e26b88a3945bfad80a03f8518ddaeb2925bed41ceb077ea34e6e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented O(64 KiB) bounded memory across the full prepare_snapshot pipeline, 256-byte overlap secret scanning, StreamDrain::Eof enforcement, flush and OID verification, and fail-closed cleanup.",
+          "reviewed_code_fingerprint": "bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432",
+          "spec_material_hash": "7cf6f8db794e5c5e2b28a431b8c3fb91e53781b4dcb1c569137abdf4195a4093"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Stream large Git blobs with bounded memory in native proof snapshot preparation",
@@ -1263,14 +1294,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796399798Z"
+      "updated_at": "1796399940Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Keep PR independently scoped to bounded_process, native_proof, snapshot, native_proof_execution tests, living specs, and governance journal; no root checkout edits; one file per commit."
       ],
-      "artifact_hash": "sha256:b9ba8b9f043c2748c2aeae2b4c17976ffc7752095daab3a0fdaabaca1d99447a",
-      "checks": [],
+      "artifact_hash": "sha256:839d39fbb57a9608dceea98e54dac0bb5bcb77afc7615221d1c9fcb3c2cb30f7",
+      "checks": [
+        {
+          "name": "bounded_process_unit",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "native_proof_execution",
+          "status": "passed"
+        },
+        {
+          "name": "native_proof_unit",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1284,24 +1337,95 @@
             "intent_id": "intent:run-snapshot-blob-streaming",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run-snapshot-blob-streaming",
+            "event_id": "event:4",
+            "intent_id": "intent:run-snapshot-blob-streaming",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run-snapshot-blob-streaming": {
+            "evidence_only": true,
+            "id": "run-snapshot-blob-streaming",
+            "intent_id": "intent:run-snapshot-blob-streaming",
+            "steps": [
+              {
+                "action": "verification",
+                "command": "cargo fmt --check",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/bounded_process.rs",
+                  "src/decapod/core/native_proof.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "src/decapod/core/native_proof/material.rs",
+                  "tests/native_proof_execution.rs",
+                  "src/decapod/core/bounded_process.rs",
+                  "src/decapod/core/native_proof.rs",
+                  "src/decapod/core/native_proof/snapshot.rs",
+                  "tests/native_proof_execution.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; native_proof_execution 42/42 passed (including >16 MiB streaming, chunk-boundary secret scan, IO byte budget, and truncated blob read fail-closed); bounded_process 12/12 passed; native_proof 6/6 passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "native_proof_execution",
+                  "bounded_process_unit",
+                  "native_proof_unit"
+                ],
+                "scope": [
+                  "src/decapod/core/bounded_process.rs, src/decapod/core/native_proof.rs, src/decapod/core/native_proof/snapshot.rs, tests/native_proof_execution.rs, .decapod/managed/specs/{ARCHITECTURE,INTERFACES,SECURITY}.md"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
-      "evidence": [],
-      "inspected_files": [],
+      "declared_commands": [
+        "TMPDIR=/private/tmp cargo test --lib bounded_process",
+        "TMPDIR=/private/tmp cargo test --lib native_proof",
+        "TMPDIR=/private/tmp cargo test --test native_proof_execution",
+        "cargo clippy --all-targets -- -D warnings",
+        "cargo fmt --check"
+      ],
+      "destination": "Validated PR against DecapodLabs/decapod master",
+      "evidence": [
+        "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; native_proof_execution 42/42 passed (including >16 MiB streaming, chunk-boundary secret scan, IO byte budget, and truncated blob read fail-closed); bounded_process 12/12 passed; native_proof 6/6 passed."
+      ],
+      "inspected_files": [
+        "src/decapod/core/bounded_process.rs",
+        "src/decapod/core/native_proof.rs",
+        "src/decapod/core/native_proof/material.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "tests/native_proof_execution.rs"
+      ],
       "intent_id": "intent:run-snapshot-blob-streaming",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/bounded_process.rs",
+        "src/decapod/core/native_proof.rs",
+        "src/decapod/core/native_proof/snapshot.rs",
+        "tests/native_proof_execution.rs"
+      ],
       "repo_scope": [
         "src/decapod/core/bounded_process.rs, src/decapod/core/native_proof.rs, src/decapod/core/native_proof/snapshot.rs, tests/native_proof_execution.rs, .decapod/managed/specs/{ARCHITECTURE,INTERFACES,SECURITY}.md"
       ],
       "run_id": "run-snapshot-blob-streaming",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
+      "task_id": "code_01m90nby0xrt0fqb",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
