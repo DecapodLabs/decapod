@@ -1240,6 +1240,11 @@
       "id": "dactyl-current-b3dc52a09-docs-INTERFACES",
       "summary": "Retain published Dactyl connector guidance in INTERFACES",
       "input_digest": "sha256:bbeac56ac8bc9324982b366fba540889df177c5018acaa3f7d4382d6cfe02bdf"
+    },
+    {
+      "id": "dactyl-current-b3dc52a09-docs-VALIDATION",
+      "summary": "Retain published Dactyl connector guidance in VALIDATION",
+      "input_digest": "sha256:a8df14338ef00b48c9aa5abaa749b370616a072c19101bdfc754a7f4ff705cf0"
     }
   ],
   "intents": {
