@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4a9aac69fcbbe04777d69cada7d79507f6f232d2",
+    "accepted_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,386 +1046,41 @@
     }
   },
   "change": {
-    "id": "change_01M8Z0SB2TTZ3J71D2PSM3FAGN",
-    "base_commit": "4a9aac69fcbbe04777d69cada7d79507f6f232d2",
+    "id": "change_01M90FEBXHW1004TSWRFNN9NHK",
+    "base_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "issue-2160-reviewed-workflow-fixture": {
-      "statement": "The runtime fixture accepts exact current and next-hop reviewed workflow bytes at the approved path.",
-      "falsifier": "The new Release workflow fails fixture setup, an unknown or wrong-path digest gains admission, or required proof changes.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/validation_runtime/tests.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "issue-2160-workflow-fixture-material-01",
-      "summary": "Use reviewed path-bound workflow admission in the runtime fixture",
-      "input_digest": "sha256:ce1764ea290ac12f6e02d3e96d8f75fdf7f89dcd993fa906a691cf7436f71444"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-02",
-      "summary": "Stage the final release manifest from verified local outputs",
-      "input_digest": "sha256:61327bee95d5e0907581c050ce1874b583c2261965059df9657d30706450f376"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-03",
-      "summary": "Record the reviewed release workflow inventory",
-      "input_digest": "sha256:877a9aa98955f4920944ada1625f3827f5b11ba55058118e445e416bb298513f"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-04",
-      "summary": "Document reviewed release workflow transition proof",
-      "input_digest": "sha256:b12fd99f266744eee1b6dfc1987af069201773ebd8dda157a428562d8c4257eb"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-05",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:8735bca84e373e88ec9391356ebf3b114fc82117827c07a9af2696646f291265"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-06",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:c6e571aba668933acc6150d27a2ff9d3d09315418c5f2ff859db2b4c76f41b67"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-07",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:a1a9696ea8bad27d78a3f86b03573b5d96bfe8f3c97f6abf5e97de553f3bd1fe"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-08",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:e719e4533b25e2fc475a7c2216cc6bb4008c0c62457181c725f0b5a1fabac67b"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-09",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:83f49116dc13deacc16cb6600329b8bf96d111b58b2550f176c43bb683de9056"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-10",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:f3cd5b5ebfdeb3c1efdd76223427539115aadc4a03f3778ab4bc68c473a8703f"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-11",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:934eef07cb7389196985a430690a54278cc2e02eb8ba92dee6eb7f1eef590694"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-12",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:10d2770dd8761f771abec462f13ec31b6b24611754b0219e0c517274375c5d0e"
-    },
-    {
-      "id": "issue-2160-workflow-fixture-material-13",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:0f0d9e5d6c98285214c1a7bb26d0dfa177a377707b7f841dca500ce54d08d38f"
-    },
-    {
-      "id": "2160-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:a6bc2444d2be9697b5292e442b56a4e0da81005a8bf2ff102e6c2ddadbd2d399"
-    },
-    {
-      "id": "2160-accepted-2162-release-inventory",
-      "summary": "Bind the exact reviewed Release workflow to the v0.173.3 source inventory",
-      "input_digest": "sha256:0c8b1b9dd82410bae2f362f3b2a0304315b1c878ba1860f10fc01cd200bad379"
-    },
-    {
-      "id": "2160-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:877ffd69857bddea1219bf300e78d64632e47ca07bc54271eb981ca1c8c333c5"
-    },
-    {
-      "id": "2160-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:869ea7abe528772c9c5dfa52197f055e7670142df1da91ebd6270ceb084f2312"
-    },
-    {
-      "id": "2160-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:a0efaa6c7f9dbe08b9303a1f74db4ea92cc0bb0cedccf16a204ca401c6269ea8"
-    },
-    {
-      "id": "2160-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:e9ffee9c1ee1a2a931a204565a09b87ba91bc18ae6f5885fec18f5e4ff4a2db1"
-    },
-    {
-      "id": "2160-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:586d9c1972269d611cb55327cf9fb566a87961b2db294e87e5f98c307e1fd7e6"
-    },
-    {
-      "id": "2160-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:04bfe9f6ec85d92d1a1dcd028b488ca1f42c3ad4bd3cfa2741adf0df56b45904"
-    },
-    {
-      "id": "2160-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:406f6c5479e53a0edf67bac2ce41aa30a561af364facec71f4496a45157e5abe"
-    },
-    {
-      "id": "2160-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:d8a630afae4c3a97e1b1586ac16ad0eb53fb77260d29021934c6b669718179cb"
-    },
-    {
-      "id": "2160-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:aa06a83bc232d42d3767a28c9e9bab8a69407425401dee2ca627fc6ec08597bf"
-    },
-    {
-      "id": "2160-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:49af47fa8efa04151bb81153b30996343f96612eada586bef0e2efc7994e8393"
-    },
-    {
-      "id": "2160-research-fixture",
-      "summary": "Keep the research fixture aligned with the reviewed Release artifacts",
-      "input_digest": "sha256:fda6a2acb7cc6f65637f667135c968660347547bd0f1c73757241884ab586492"
-    },
-    {
-      "id": "2160-research-validation",
-      "summary": "Record the preparation fixture’s non-authorizing release contract",
-      "input_digest": "sha256:d8e44619ff5691df61a76ceb81daa3dd7c25b9d96e7ad960b80b0d8c7679ed2d"
-    },
-    {
-      "id": "2160-accepted-2162-research-projection-01",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:0cd8af387965d51f552305bda015a3878bb5b56daf3d700814361833e0c025f2"
-    },
-    {
-      "id": "2160-research-current-trajectory",
-      "summary": "Bind release research verification to the replacement task",
-      "input_digest": "sha256:7a78750957f3930c187281fabe13303dc6b79c82a67d40a822b000610a957390"
-    },
-    {
-      "id": "2160-accepted-2165-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:37e658b480309957467c51543956d6929b2a79e05919f1e88525bea39ffd2a4e"
-    },
-    {
-      "id": "2160-accepted-2165-release-inventory",
-      "summary": "Bind the reviewed Release staging to the signed v0.173.4 source inventory",
-      "input_digest": "sha256:be94f18b316609fc2b70f18486524afa5ac0318aa57d6f4762aab4259645b868"
-    },
-    {
-      "id": "2160-accepted-2165-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.4",
-      "input_digest": "sha256:8c489bde3dd11968ef541b967b9deec7ce2771fd4e190948a1958babb44ce2fd"
-    },
-    {
-      "id": "2160-accepted-2165-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.4",
-      "input_digest": "sha256:9f6add875a3ce8dd329688e4c8df4df109a75b8e0a7a96b4dccb2361108913cb"
-    },
-    {
-      "id": "2160-accepted-2165-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.4",
-      "input_digest": "sha256:76ea5e968355d388c39ce18ce3c3927f4e56385919b0633b58550e52e15e741c"
-    },
-    {
-      "id": "2160-accepted-2165-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.4",
-      "input_digest": "sha256:de9b4dde0b304d2ac7dae1874e66d04ffc1f64b7f6e18db9d4a3c93abd7bb38f"
-    },
-    {
-      "id": "2160-accepted-2165-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.4",
-      "input_digest": "sha256:437339698e92e09ae16c0fb72af6a0b6d619cf0e78b33a40b14e3defea37d548"
-    },
-    {
-      "id": "2160-accepted-2165-projection-06",
-      "summary": "Refresh README.md for v0.173.4",
-      "input_digest": "sha256:ae3a8a2dfcea7c6fcbd4d41964ec74318ba83105e4da92e56c927cf4cfdb90c2"
-    },
-    {
-      "id": "2160-accepted-2165-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.4",
-      "input_digest": "sha256:6b44f1ef1ee82f19eba82816da8e1055448aff320ee352ef7725c374012d1d32"
-    },
-    {
-      "id": "2160-accepted-2165-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.4",
-      "input_digest": "sha256:9b8c817a062b51076badf23f4e32e7efce13300e4aa4eb0f40d4483cc19a515c"
-    },
-    {
-      "id": "2160-accepted-2165-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.4",
-      "input_digest": "sha256:83f5ea1e05ecd097ddb665eda5c4a9e8e49fc5e8b84e5299926246f2364170ac"
-    },
-    {
-      "id": "2160-accepted-2165-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.4",
-      "input_digest": "sha256:d8a8f42597f1015bfa740330b74d7486238a925c76caf640e6639bc321903eeb"
-    },
-    {
-      "id": "2160-accepted-v01735-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:9eba7508a03563633b634d2cbf6feea15e1876b48c55de9a396eeb697d0ef288"
-    },
-    {
-      "id": "2160-accepted-v01735-release-inventory",
-      "summary": "Bind the reviewed Release staging to the signed v0.173.5 source inventory",
-      "input_digest": "sha256:9a79a4ab904f65113ea6248c983168b9a6aafb490aab81d21a5c96da546900d6"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.5",
-      "input_digest": "sha256:da1ab54645cabb13da0726b03d45fd8212819497ce6eb58090824c452f840827"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.5",
-      "input_digest": "sha256:7e71b3b7da739f00a2973193abd1df9fd09b9ecd419729612fa480c2698e7bd0"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.5",
-      "input_digest": "sha256:cd440c569d523f94f5db60819ddf98dd2bd68c69d5a99d823eaf81ee15c4e7c5"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.5",
-      "input_digest": "sha256:38741ab6e03c41bf3d9fe98a8970e411249fc00b8924acef54991eabba1ca954"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.5",
-      "input_digest": "sha256:486971492fc3aa80a2af45b69f733f4697c361031d12cf69797e818421465955"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-06",
-      "summary": "Refresh README.md for v0.173.5",
-      "input_digest": "sha256:e36b55264bf1e72e45bc0bb0909c08d477cf0982444f5015a863bfa3a6dddf67"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.5",
-      "input_digest": "sha256:53e87143b9ded9328d5c72a62ba69d5f8e31da894259f4560fe7006eb368586a"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.5",
-      "input_digest": "sha256:9df1aa1fa0bfc26425af8db1d2f850666e50fc5f81f1a1cfd2c6e1540c881418"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.5",
-      "input_digest": "sha256:4cfdd9fa5c76857d1adf9bc5701d0af8a75b065405c60f0f1148746adc3fc2db"
-    },
-    {
-      "id": "2160-accepted-v01735-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.5",
-      "input_digest": "sha256:258e2418287a06708c9154968f5694da6751174d5bdc9a8b01acf0f8b3596379"
-    },
-    {
-      "id": "2160-accepted-v01736-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:8eea3a45b7df01d409b72d07795177f104fda2355b2c9d8864891d05a9b1d3f3"
-    },
-    {
-      "id": "2160-accepted-v01736-release-inventory",
-      "summary": "Bind the reviewed Release staging to the signed v0.173.6 source inventory",
-      "input_digest": "sha256:b923c90a5c8a6027c940d7001d186bc7f64add2946ead9e1fe3668d750601ffd"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.6",
-      "input_digest": "sha256:e2e0465a6dfecaef9014666c6f45aabea688a230ef4fa643f97beba2e16a0af6"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.6",
-      "input_digest": "sha256:5a67791e194b5b55232ad439cd397b1cdf73e3d35978f9c96b7625c82d329717"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.6",
-      "input_digest": "sha256:c8dcc02072127302e4950975496aca8aed156a85ba763ed98722a2ddd7d5945d"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.6",
-      "input_digest": "sha256:a7fb89791399e4a2af504fe6e02973d258ebc771da16778bbb7bedf4951e49c0"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.6",
-      "input_digest": "sha256:578cd04396fb360df59b9883a35c4173b47d113192598a661f2efc372009de88"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-06",
-      "summary": "Refresh README.md for v0.173.6",
-      "input_digest": "sha256:90c5bf591086882f93d22195ccc3e1f9ae50b1f6906e12c0a49bc30799ea7d9c"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.6",
-      "input_digest": "sha256:8ab4876d7222abb5dc4b1e684c514bdc480016fcb44be133f59402906edc158e"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.6",
-      "input_digest": "sha256:2285ffb975576256b67422e0c73d0ff96d7047ef68fb83196f727ac8c38253f4"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.6",
-      "input_digest": "sha256:e125e703dbf651f901480af5cd1c35825f4d9b2a9fc5cedbec14dc42d364e456"
-    },
-    {
-      "id": "2160-accepted-v01736-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.6",
-      "input_digest": "sha256:1bb46b830738f455ccffa8ca6606977a1577f39a2f7ccffe296c5a4ff18860d5"
-    },
-    {
-      "id": "2160-accepted-v01737-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:f9cf6953ac0d4e930e7786cb90b1264fc6ac3f76bf6209cfc0976ce38dda05f9"
-    },
-    {
-      "id": "2160-accepted-v01737-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:aa185773fb56b1870faf5d6309bdf61a6ee23242e7a021fc62cd929ccc2ad714"
-    },
-    {
-      "id": "2160-accepted-v01738-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:66a95265d43d36abb3d05353a3eed304a1fec461f25a19fca6baec2dffbd24c6"
-    },
-    {
-      "id": "2160-accepted-v01738-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:86ab6edd732d38206470545d496bea2ad3d5be9dfce76ce107cdcb5dbcb777f6"
+      "id": "dactyl-0240-consumer-author-0",
+      "summary": "Pin the published Dactyl database connector",
+      "input_digest": "sha256:950c3d6c05c838fc66addde90432a542f8fb5f6f7f2c4c2eac70ca793a076d5a"
     }
   ],
   "intents": {
-    "intent:release-staging-bugs_01m8zeyt8m3d9kps": {
+    "intent:change_01M90FEBXHW1004TSWRFNN9NHK": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep candidate workflow admission path- and digest-bound"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "DecapodLabs/decapod issues #2160 and #2114"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/release_dependency_policy.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
+      "id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Repair Decapod release staging and verify delivery through GitHub Actions",
-      "refined_intent": "Keep the independently reviewed host job, repair both stale test fixtures, and prove the resulting candidate under the replacement task scope",
+      "raw_intent": "Use the published Dactyl 0.24 database connector\n\nAdopt the released database connector through the existing crate pin. Verify compatibility for Local and optional Cloud integrations without changing authority.",
+      "refined_intent": "Use the published Dactyl 0.24 database connector\n\nAdopt the released database connector through the existing crate pin. Verify compatibility for Local and optional Cloud integrations without changing authority.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1437,271 +1092,71 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions. | Activate release staging with compatible proof fixtures | Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "d3722f214e1c9ef7a14697118dd40fe685f4a05f"
-        }
-      ],
       "human_questions": [],
-      "intent": "Stage verified release files locally and keep the runtime transition and non-authorizing preparation fixtures aligned with the independently reviewed host bytes.",
-      "original_request": "Repair the release delivery breakage from #2114 and the exact fixture failure from #2160, then merge and deploy through GitHub Actions.",
+      "intent": "Use dactyl-db 0.24.0 with the existing consumer surfaces and keep all current backend selections and access boundaries.",
       "phases": [],
       "proof_hooks": [
-        "The exact workflow and source inventory match the reviewed release staging activation.",
-        "The affected Local runtime fixture exercises the independently approved next-hop workflow and the exact GitHub Actions suite is green."
+        "Validate the pinned registry artifact and compile existing default and optional Supabase consumer surfaces without changing unrelated dependency selections. Regenerate the matching Bazel dependency lock and test the registry dependency policy. Review only the protected dependency inputs and submit the exact protected source transition."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Release host stages the same verified files directly from its local outputs.",
-          "reviewed_code_fingerprint": "f0144f096520760f39bae5e985ad216bf8692dc69e0e7c2aa541f33d67479832",
-          "spec_material_hash": "f4cd26b7eeb6d0adc4393ee7e0a1a164e5bd42cf23017afed0c86af3c1c21f1f"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The Release host exposes the same archives, checksums, manifest, and artifact evidence.",
-          "reviewed_code_fingerprint": "f0144f096520760f39bae5e985ad216bf8692dc69e0e7c2aa541f33d67479832",
-          "spec_material_hash": "526f833f3f41a436fcfd1d31d11bcb87c4b85e4c5f12e6f45e8310bdfe081d00"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The workflows and fixtures still require the exact approved path and digest.",
-          "reviewed_code_fingerprint": "f0144f096520760f39bae5e985ad216bf8692dc69e0e7c2aa541f33d67479832",
-          "spec_material_hash": "e0dadbf8a17a10e21963a57926c81730a46d86595024cebaebb46b84765858ab"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Activate release staging with compatible proof fixtures",
+      "title": "Pin the published Dactyl database connector",
       "todo_ids": [
-        "bugs_01m8zeyt8m3d9kps"
+        "bend_01m90f9zxfb9cjns"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796381371Z"
+      "updated_at": "1796386354Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep candidate workflow admission path- and digest-bound"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5014c9bc69334ef45b2de8ed56dc4d1db54594189bab397ee1640e287028ac6b",
-      "checks": [
-        {
-          "name": "release_preparation_fixture_previous_hosted_proof",
-          "status": "failed"
-        }
-      ],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:3b2de87f55be1801ef6dbe39b8ec38f137d137f026c6da78ec58ff152399181f",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
+            "intent_id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
+            "intent_id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:release-staging-bugs_01m8zeyt8m3d9kps",
-            "event_id": "event:4",
-            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "release-staging-bugs_01m8zeyt8m3d9kps": {
-            "evidence_only": true,
-            "id": "release-staging-bugs_01m8zeyt8m3d9kps",
-            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
-            "steps": [
-              {
-                "action": "verification",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "tests/fixtures/release_pinned_preparation.yml",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "GitHub Actions job 144764394984 showed that the preparation research fixture still expected the old release host. The correction copies only the reviewed artifact jobs and preserves the research steps and non-authorizing assertions."
-                ],
-                "proof_refs": [
-                  "release_preparation_fixture_previous_hosted_proof"
-                ],
-                "scope": [
-                  "DecapodLabs/decapod issues #2160 and #2114"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
-      "evidence": [
-        "GitHub Actions job 144764394984 showed that the preparation research fixture still expected the old release host. The correction copies only the reviewed artifact jobs and preserves the research steps and non-authorizing assertions."
-      ],
+      "destination": "pull request",
+      "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
-      "modified_files": [
-        ".decapod/managed/specs/VALIDATION.md",
-        "tests/fixtures/release_pinned_preparation.yml"
+      "intent_id": "intent:change_01M90FEBXHW1004TSWRFNN9NHK",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "DecapodLabs/decapod issues #2160 and #2114"
+        ".decapod/config.toml",
+        ".decapod/managed/specs",
+        "Cargo.lock",
+        "Cargo.toml",
+        "MODULE.bazel.lock",
+        "tests/release_dependency_policy.rs"
       ],
-      "run_id": "release-staging-bugs_01m8zeyt8m3d9kps",
+      "run_id": "branch_01M90FEC2J93KG87N4M5N93Q9V",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8zeyt8m3d9kps",
+      "task_id": "bend_01m90f9zxfb9cjns",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
