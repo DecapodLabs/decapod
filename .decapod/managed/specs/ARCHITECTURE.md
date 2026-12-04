@@ -2440,7 +2440,40 @@ uses the existing extraction rules.
 
 `core/todo.rs` writes the task creation event and its federation commitment through the same datastore connection and transaction. It refreshes the derived federation files after the canonical commit. The versioned recovery in `core/migration.rs` uses the original successful task creation event to materialize a missing commitment on older stores.
 
+## Cloud resilience and bounded transport outcome wiring (#2163)
+
+Decapod pins `dactyl-db = "=0.25.0"` in `Cargo.toml` and wires its bounded
+transport outcome primitives (`ServiceOutcomeClass`, `ReadRetryPolicy`,
+`MAX_RETRY_AFTER_SECONDS`, `AccountOperation::is_safe_read_retry`, and
+`CloudResponseMetadata`) across `src/decapod/core/error.rs`,
+`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_admin.rs`,
+`src/decapod/core/cloud_project.rs`, `src/decapod/core/cloud_proof.rs`,
+`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/dactyl.rs`,
+`src/decapod/core/propodus.rs`, `src/decapod/core/cloud_todo_operation.rs`,
+`src/decapod/core/rpc.rs`, and `src/decapod/lib.rs`:
+
+- `cloud_client::cloud_read_retry_budget()` configures `ResourceBudget::v1()`
+  with `ReadRetryPolicy::bounded()` for provably read-only Cloud operations on
+  `CloudConnector`, `DactylBridge::from_storage_context`,
+  `DactylProofControlTransport::read_control`, and `LiveHostCloudRelayExecutor`,
+  while mutating operations keep automatic transport retries disabled.
+- `cloud_client::transport_error_for_operation_with_metadata` and
+  `cloud_client::admin_transport_error_with_metadata` evaluate
+  `DactylError::operational_disposition_with_context` with captured
+  `CloudResponseMetadata`, propagating `CloudFailureClass`, bounded
+  `retry_after_seconds` (clamped to `1..=MAX_RETRY_AFTER_SECONDS`),
+  `request_id`, `Decapod-Cloud-Status: maintenance` detection, and
+  `readback_required` while keeping `CloudAuthDiagnostic` and
+  `cloud_todo_operation::Diagnostic` compact under Clippy's `result_large_err`
+  threshold.
+- Pre-dispatch session refresh outages (`MutationOutcome::NotAttempted`)
+  preserve the prior saved session phase in `cloud_client::acquire_for_journey`
+  so valid sessions resume automatically on recovery, whereas post-dispatch
+  failures on one-time auth exchanges and mutating operations fail closed
+  without blind replay and never create `.decapod/data/decapod.db`.
+
 ## Harness-independent action admission, causal execution witnesses & effect reconciliation (#2031, #1964, #2032)
+
 
 `src/decapod/core/action_admission.rs` implements Decapod's harness-independent pre-action admission decision point (`admit_action`, `admit_action_authoritative`), kernel-witnessed confined execution (`execute_admitted_action_confined`, `inspect_oci_container_boundary`, `require_causal_execution_witness`, `KernelExecutionWitness`), atomic single-winner post-action effect reconciliation (`reconcile_action_effect`, `reconcile_action_effect_authoritative`), independent kernel workspace/Git readback (`compute_kernel_workspace_effect_digest`), OCI boundary verification (`verify_oci_boundary_evidence`), durable worktree provenance flow taint (`DurableFlowTaintRecord`), bounded host enforcement conformance matrix (`default_host_enforcement_matrix`), and four-question composite epoch audit (`evaluate_four_question_audit`) without introducing a new crate, daemon, extra policy database, or generic tool runtime.
 
