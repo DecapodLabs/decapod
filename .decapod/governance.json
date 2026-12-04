@@ -1166,6 +1166,11 @@
       "id": "cp-2176-18-spec-interfaces",
       "summary": "Specify checkout-scoped Cloud cutover helpers, Cloud base inheritance, and cloud orgs seat attribution contracts in INTERFACES.md (#2176)",
       "input_digest": "sha256:6b91cdae04df07e65b03be91ec93ad2a57b3f0aa188f11730d308ecbef89a345"
+    },
+    {
+      "id": "cp-2176-19-spec-architecture",
+      "summary": "Document checkout-scoped Cloud cutover resolution, lifecycle isolation, and validation routing in ARCHITECTURE.md (#2176)",
+      "input_digest": "sha256:74557488fff27c5619459ca1b73e93790410520908da16c53daa2bb804ed401a"
     }
   ],
   "intents": {
