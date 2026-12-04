@@ -9,6 +9,12 @@ the exact source and accepted target, resume with
 archives are available, pass their directory with `--provider-artifacts`.
 Resumed validation still authenticates the complete required provider evidence.
 
+## Workspace filesystem floor (#2035)
+
+The optional `workspace.min_free_bytes` sets a floor for newly created linked
+worktrees. `WORKSPACE_DISK_SPACE_LOW` reports the measured and required bytes.
+`WORKSPACE_DISK_SPACE_UNAVAILABLE` reports an unavailable measurement. An omitted
+or zero floor leaves the check disabled.
 ## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
@@ -2967,7 +2973,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `c16e14fede5edfc18b4baa9324582b860501b97e680b1ec63e60926aa5daf46f`
+- Repository signal fingerprint: `c6b55f98dcbef116b3be835809fad09bd1d349b42ba570c9651e952e2c3663b2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
