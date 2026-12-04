@@ -8,11 +8,12 @@
 use decapod::core::cloud_client::{transport_error_for_operation, transport_error_for_read};
 use decapod::core::error::{CloudAuthErrorCode, CloudAuthStatus, CloudFailureClass, DecapodError};
 use decapod::core::propodus::{
-    CloudDiagnosticHeaders, PropodusClient, PropodusClientError, PropodusHttpResponse,
-    PropodusTransport, parse_bounded_retry_after_seconds, parse_cloud_diagnostic_header_block,
+    CloudDiagnosticHeaders, PropodusClient, PropodusClientError, PropodusConfig,
+    PropodusHttpResponse, PropodusTransport, parse_bounded_retry_after_seconds,
+    parse_cloud_diagnostic_header_block,
 };
 use decapod::core::rpc;
-use serde_json::{Value, json};
+use serde_json::json;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -265,8 +266,11 @@ fn propodus_client_retries_safe_reads_on_503_but_never_retries_mutations_or_limi
             )),
         ])),
     };
-    let client = PropodusClient::new("https://cloud.example", "example/repo", "tok", read_transport)
-        .unwrap();
+    let cfg = PropodusConfig {
+        api_url: "https://cloud.example".into(),
+        repo_id: "example/repo".into(),
+    };
+    let client = PropodusClient::with_transport(&cfg, "tok", read_transport).unwrap();
     let todos = client.list_todos().expect("GET recovers on bounded retry");
     assert!(todos.is_empty());
     assert_eq!(read_calls.load(Ordering::SeqCst), 2);
@@ -287,9 +291,7 @@ fn propodus_client_retries_safe_reads_on_503_but_never_retries_mutations_or_limi
             },
         ))])),
     };
-    let write_client =
-        PropodusClient::new("https://cloud.example", "example/repo", "tok", write_transport)
-            .unwrap();
+    let write_client = PropodusClient::with_transport(&cfg, "tok", write_transport).unwrap();
     let err = write_client
         .create_todo("task title", None, Some("agent"))
         .unwrap_err();
@@ -314,9 +316,7 @@ fn propodus_client_retries_safe_reads_on_503_but_never_retries_mutations_or_limi
             CloudDiagnosticHeaders::default(),
         ))])),
     };
-    let limit_client =
-        PropodusClient::new("https://cloud.example", "example/repo", "tok", limit_transport)
-            .unwrap();
+    let limit_client = PropodusClient::with_transport(&cfg, "tok", limit_transport).unwrap();
     let limit_err = limit_client.list_todos().unwrap_err();
     assert_eq!(limit_calls.load(Ordering::SeqCst), 1);
     let PropodusClientError::Authentication(limit_diag) = limit_err else {
