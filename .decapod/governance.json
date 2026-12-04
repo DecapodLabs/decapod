@@ -1090,6 +1090,11 @@
       "id": "cutover-checkout-projection-.manifest.json",
       "summary": "Refresh candidate checkout governance in .manifest.json",
       "input_digest": "sha256:21c8ea3439b24a6cf04acf814baacb24111b404d657f188950ce488daeb8ea9d"
+    },
+    {
+      "id": "cutover-checkout-projection-ARCHITECTURE.md",
+      "summary": "Refresh candidate checkout governance in ARCHITECTURE.md",
+      "input_digest": "sha256:2febc02ef8ffa965c55cbfe6921d6536b0024bdf4396d1492d975f89054318bf"
     }
   ],
   "intents": {
