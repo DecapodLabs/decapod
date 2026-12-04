@@ -1070,6 +1070,11 @@
       "id": "cutover-checkout-ensure",
       "summary": "Use candidate configuration during Cloud workspace provisioning",
       "input_digest": "sha256:b9f74776aa9b3285bd2e42c822c283c4e2b2c0b73d6950444ef39d2dd41d0ab4"
+    },
+    {
+      "id": "cutover-checkout-validate",
+      "summary": "Use candidate Cloud task authority during validation",
+      "input_digest": "sha256:ee1e331067a253be1b59ebc5a15b0aef4d2160dcdacfbbf151a6b3e4fe72034d"
     }
   ],
   "intents": {

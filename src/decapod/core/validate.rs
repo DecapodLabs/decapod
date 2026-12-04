@@ -8335,7 +8335,9 @@ pub fn evaluate_mandates(
                     std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
                 if agent_id != "unknown" {
                     let active_assignees: Result<Vec<String>, error::DecapodError> =
-                        if DbBroker::new(&store.root).is_cloud() {
+                        if crate::core::cloud_workspace::is_cloud_project(project_root)
+                            || DbBroker::new(&store.root).is_cloud()
+                        {
                             crate::core::workspace::get_main_repo_root(project_root)
                                 .and_then(|main_root| {
                                     let identity =
@@ -8343,7 +8345,8 @@ pub fn evaluate_mandates(
                                             &main_root,
                                         )?;
                                     crate::core::cloud_workspace::list_hosted_open_tasks_blocking(
-                                        &main_root, &identity,
+                                        project_root,
+                                        &identity,
                                     )
                                 })
                                 .map(|all| {
