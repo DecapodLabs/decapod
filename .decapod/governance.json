@@ -1470,6 +1470,11 @@
       "id": "2092-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:8353251fb651e8f9bd9e6e6152a084897d2bbd9fd52d8d600a897e1bdb602fe3"
+    },
+    {
+      "id": "2092-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:764a62694fa08ee7a3312c085e38135925897d1d03bd7e1d7a0b4a22627491ce"
     }
   ],
   "intents": {
@@ -1679,22 +1684,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Local advisory context uses the earliest relevant typed decision boundary or record expiry.",
-          "reviewed_code_fingerprint": "c05b93560250e263c1568e267b65fe345572a2a1098163351f7c93d17912dd1a",
-          "spec_material_hash": "5e7d9205a1e32fc896f0031a61a036899ef0932e8ad0d8aff950d5fcccde542c"
+          "reviewed_code_fingerprint": "2e5fc6452c067804d1f2a5f0749360a9f47c3cdcc4c977769d155aebabbd1427",
+          "spec_material_hash": "ea3af87b5eab92deb5a9f67f2b4ca93e7c55121c43df26788e79be61e0b7a01d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The packet expiry reflects the relevant decision effective time while preserving the advisory label.",
-          "reviewed_code_fingerprint": "c05b93560250e263c1568e267b65fe345572a2a1098163351f7c93d17912dd1a",
-          "spec_material_hash": "a386939691f429c359dfed457e4dac329fb2bcc35981975519dad6900b69c9ae"
+          "reviewed_code_fingerprint": "2e5fc6452c067804d1f2a5f0749360a9f47c3cdcc4c977769d155aebabbd1427",
+          "spec_material_hash": "458e3a6be954fa6717c5031625b639efb09a359c37562562b9c413246b055a12"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The cache deadline preserves the existing scope and visibility constraints on advisory context.",
-          "reviewed_code_fingerprint": "c05b93560250e263c1568e267b65fe345572a2a1098163351f7c93d17912dd1a",
-          "spec_material_hash": "fc4fc3773557cd8261e7abcfbca0e9f5aa43e226067505e247623b4367cee334"
+          "reviewed_code_fingerprint": "2e5fc6452c067804d1f2a5f0749360a9f47c3cdcc4c977769d155aebabbd1427",
+          "spec_material_hash": "c152a21b15a68ab4628cbc399f1ba2ec753ec4dda9045ed033bfbd911a8f0c75"
         }
       ],
       "state": "APPROVED",
@@ -1705,7 +1710,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796339340Z"
+      "updated_at": "1796353152Z"
     },
     "trajectory": {
       "active_boundaries": [
