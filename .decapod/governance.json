@@ -1205,6 +1205,11 @@
       "id": "dactyl-current-74011cad4-projection-README.md",
       "summary": "Refresh reviewed Dactyl connector projections in README.md",
       "input_digest": "sha256:db68c7ab7d27acdbf27c327c924cdabec884fe0002ffdcebd99a547267ee0963"
+    },
+    {
+      "id": "dactyl-current-74011cad4-projection-SECURITY.md",
+      "summary": "Refresh reviewed Dactyl connector projections in SECURITY.md",
+      "input_digest": "sha256:a25fafb04c5c9a1fd227c63c60967924e1b042cf421e5637d9476b67238b579c"
     }
   ],
   "intents": {
