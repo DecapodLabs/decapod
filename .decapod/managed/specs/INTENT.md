@@ -9,6 +9,7 @@ its canonical journal and continues to record governance changes separately.
 A repository can set a minimum amount of available space for a new linked
 worktree. When the accepted floor cannot be met or measured, Decapod refuses
 the new checkout and leaves existing worktrees available.
+
 ## Integrated independently authorized execution across the ordinary agent lifecycle (#2145, #2031, #2032, #1964, #2047)
 
 Independently established execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress are integrated into Decapod's ordinary engineering lifecycle rather than remaining standalone opt-in RPCs. Repositories opt into `host_mediated` or `oci_confined` under `[security]` in `.decapod/config.toml` (preserving `cooperative` as the backwards-compatible default without false assurance claims). Orientation (`agent.init`, `context.resolve`, `infer orientation`, `action status`) surfaces the active security boundary automatically, `decapod action write|exec` routes authored changes through authoritative `admit -> execute_confined -> reconcile`, reconciled receipts mirror onto `dactyl-db 0.23.0` append-only hash-chained streams (`DecapodLabs/dactyl#163`), and `decapod validate` / `workspace publish` fail closed on unwitnessed mutations, unreconciled or adverse executions, cross-epoch mismatches, or candidate policy downgrades.
@@ -1638,7 +1639,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12e8af62f98b989e414bb228a1b33985960cf3d99d6ea96c6628351b722fa0c6`
+- Repository signal fingerprint: `388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
