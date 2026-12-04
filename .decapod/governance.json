@@ -1310,6 +1310,11 @@
       "id": "dactyl-017310-final",
       "summary": "Bind the exact Dactyl inventory proposal",
       "input_digest": "sha256:4719471ce74e420c3a3e0eb91307485d89ccfafca06f1e0f94ae34ef7aefbba1"
+    },
+    {
+      "id": "dactyl-017310-release-Dockerfile.decapod",
+      "summary": "Bind the official 0.173.10 Dockerfile.decapod projection",
+      "input_digest": "sha256:3d42adc817116523108d73a85bbb633309b076380ebbecb3daa01c27d7d1d85b"
     }
   ],
   "intents": {
