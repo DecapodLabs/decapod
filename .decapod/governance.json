@@ -1100,6 +1100,11 @@
       "id": "dactyl-0250-consumer-spec-VALIDATION.md",
       "summary": "Document the Dactyl database connector in VALIDATION.md",
       "input_digest": "sha256:4c41a77cbd6224bab8a01e61f3f375c2d54281c068fd7795cdccc3998d991d09"
+    },
+    {
+      "id": "dactyl-0250-consumer-projection-.manifest.json",
+      "summary": "Refresh database connector guidance in .manifest.json",
+      "input_digest": "sha256:fbc449e6bcb1e0555235e38d503202c039b10da3a4b4e62dd63288dd71e270cf"
     }
   ],
   "intents": {
@@ -1144,6 +1149,29 @@
         "Verify the published registry checksum, healthy immutable Bazel lock, current locked optional Supabase compile, release policy, and independent exact protected review."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reviewed_code_fingerprint": "2c55f3d4ac8bd2c9ca8a6e24b24947be709638243d9c6c0e8afb05cc70f2710f",
+          "spec_material_hash": "b3981fc5a738f78165d15994e3a459acea1e6e6277112593395d5d558fe116c3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reviewed_code_fingerprint": "2c55f3d4ac8bd2c9ca8a6e24b24947be709638243d9c6c0e8afb05cc70f2710f",
+          "spec_material_hash": "38f5d849cb97768998fba2b7b40611c4c0858ef6bc3a0ebaa93bd23b2e75c5ce"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The package update keeps current backend selection, scoped credentials, sender binding and governed authorization.",
+          "reviewed_code_fingerprint": "2c55f3d4ac8bd2c9ca8a6e24b24947be709638243d9c6c0e8afb05cc70f2710f",
+          "spec_material_hash": "c7afa144c064b2df607cdc9100499df92f509746f44f608523ec18e85e67184c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Pin the verified Dactyl 0.25 connector",
@@ -1152,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796423803Z"
+      "updated_at": "1796424676Z"
     },
     "trajectory": {
       "active_boundaries": [
