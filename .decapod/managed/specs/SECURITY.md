@@ -1680,7 +1680,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c`
+- Repository signal fingerprint: `c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1725,7 +1725,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3`
+- Repository signal fingerprint: `aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
