@@ -1095,6 +1095,11 @@
       "id": "dactyl-0240-consumer-spec-VALIDATION.md",
       "summary": "Document the Dactyl database connector in VALIDATION.md",
       "input_digest": "sha256:eb85203883468c0df2cbf3da4a4170bef1b68c88b198702e45734a6f7f475e1f"
+    },
+    {
+      "id": "dactyl-0240-consumer-projection-.manifest.json",
+      "summary": "Refresh database connector guidance in .manifest.json",
+      "input_digest": "sha256:acc2751fc72f878fca62605fde6c62e81b4c779eaf527032c3947d7b2a6fbc83"
     }
   ],
   "intents": {
@@ -1139,6 +1144,29 @@
         "Validate the pinned registry artifact and compile existing default and optional Supabase consumer surfaces without changing unrelated dependency selections. Regenerate the matching Bazel dependency lock and test the registry dependency policy. Review only the protected dependency inputs and submit the exact protected source transition."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reviewed_code_fingerprint": "f24e86dab35f297798c60c2246fa823932ebd6e84b942fac1a707870a44ad091",
+          "spec_material_hash": "a98387da1b9bc1b98e22787531d184e5eba44aa6222483d2c5735a4d9ee79c97"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
+          "reviewed_code_fingerprint": "f24e86dab35f297798c60c2246fa823932ebd6e84b942fac1a707870a44ad091",
+          "spec_material_hash": "d12364b0767a3e97201a2b0d08ce4777c14b0d96d12ad0487d85e8aa54efcd29"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The package update keeps current backend selection, scoped credentials, sender binding and governed authorization.",
+          "reviewed_code_fingerprint": "f24e86dab35f297798c60c2246fa823932ebd6e84b942fac1a707870a44ad091",
+          "spec_material_hash": "f75a50769fb8cefeb0d22a40ffbabbe0f7efb0adf1d53fa02a9515d2a3f7fb05"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Pin the published Dactyl database connector",
@@ -1147,7 +1175,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796367579Z"
+      "updated_at": "1796368013Z"
     },
     "trajectory": {
       "active_boundaries": [
