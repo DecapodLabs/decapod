@@ -784,66 +784,63 @@ mod cloud_resilience_e2e {
     }
 
     #[test]
-    fn refresh_503_before_consumption_preserves_existing_session_for_recovery() {
+    fn refresh_post_dispatch_503_fails_closed_without_replay_while_pre_dispatch_outage_preserves_session()
+    {
         let root = setup_cloud_repo();
         let machine = tempfile::tempdir().unwrap();
+
+        // Part A: Pre-dispatch outage (discover/service temporarily down before
+        // any refresh token bytes leave the client) MUST preserve the saved
+        // session so it refreshes and resumes automatically on recovery!
+        let probe = TcpListener::bind("127.0.0.1:0").unwrap();
+        let reserved_addr = probe.local_addr().unwrap();
+        let offline_origin = format!("http://{reserved_addr}");
+        drop(probe);
+
+        seed_expiring_session(root.path(), machine.path(), &offline_origin);
+        let offline = run_cli(
+            root.path(),
+            machine.path(),
+            &offline_origin,
+            &["cloud", "orgs", "--format", "json"],
+        );
+        assert!(!offline.status.success());
+        let offline_json: Value = serde_json::from_slice(&offline.stdout).unwrap();
+        assert_eq!(offline_json["failure_class"], "retryable_read");
+        assert_ne!(offline_json["status"], "restart_required");
+        assert_no_local_sqlite(root.path());
+
+        // Part B: Post-dispatch 503 on a one-time rotating refresh token MUST
+        // fail closed as unknown_mutation_outcome without replaying the token.
         let refresh_attempts = Arc::new(AtomicUsize::new(0));
         let refresh_ref = Arc::clone(&refresh_attempts);
-
         let server = MockServer::start(move |path, _body, _headers| {
             if path.contains("/auth/v1/token") {
-                let attempt = refresh_ref.fetch_add(1, Ordering::SeqCst);
-                if attempt == 0 {
-                    MockReply::json(
-                        503,
-                        json!({"error":{"code":"service_unavailable","message":"gateway maintenance"}}),
-                    )
-                    .with_header("Retry-After", "15")
-                } else {
-                    MockReply::json(
-                        200,
-                        json!({
-                            "access_token": "synthetic-refreshed-access-token",
-                            "refresh_token": "synthetic-refreshed-refresh-token",
-                            "expires_in": 3600,
-                            "token_type": "bearer"
-                        }),
-                    )
-                }
+                refresh_ref.fetch_add(1, Ordering::SeqCst);
+                MockReply::json(
+                    503,
+                    json!({"error":{"code":"service_unavailable","message":"gateway timeout"}}),
+                )
             } else {
                 MockReply::json(200, active_orgs_payload())
             }
         });
-
         seed_expiring_session(root.path(), machine.path(), &server.origin);
-
-        // First call hits 503 during token refresh -> must NOT wipe session into RestartRequired!
-        let outage = run_cli(
+        let uncertain = run_cli(
             root.path(),
             machine.path(),
             &server.origin,
             &["cloud", "orgs", "--format", "json"],
         );
-        assert!(!outage.status.success());
-        let outage_json: Value = serde_json::from_slice(&outage.stdout).unwrap();
-        assert_eq!(outage_json["failure_class"], "service_unavailable");
-        assert_ne!(outage_json["status"], "restart_required");
-        assert_no_local_sqlite(root.path());
-
-        // Second call after service recovers refreshes cleanly and succeeds without re-login!
-        let recovered = run_cli(
-            root.path(),
-            machine.path(),
-            &server.origin,
-            &["cloud", "orgs", "--format", "json"],
+        assert!(!uncertain.status.success());
+        let uncertain_json: Value = serde_json::from_slice(&uncertain.stdout).unwrap();
+        assert_eq!(uncertain_json["failure_class"], "unknown_mutation_outcome");
+        assert_eq!(uncertain_json["readback_required"], true);
+        assert_eq!(
+            refresh_attempts.load(Ordering::SeqCst),
+            1,
+            "one-time refresh token must never be blindly replayed after dispatch"
         );
-        assert!(
-            recovered.status.success(),
-            "preserved session should refresh and resume on recovery, stdout={} stderr={}",
-            String::from_utf8_lossy(&recovered.stdout),
-            String::from_utf8_lossy(&recovered.stderr)
-        );
-        assert_eq!(refresh_attempts.load(Ordering::SeqCst), 2);
         assert_no_local_sqlite(root.path());
     }
 
@@ -862,7 +859,7 @@ mod cloud_resilience_e2e {
             }
             if path.contains("account-register") || path.contains("org-invitations") {
                 let op = body.get("operation").and_then(|v| v.as_str()).unwrap_or("");
-                if op == "create_invitation" || op == "create" {
+                if op == "invite" || op == "create_invitation" || op == "create" {
                     write_ref.fetch_add(1, Ordering::SeqCst);
                     invites_ref.lock().unwrap().push(json!({
                         "id": "33333333-3333-4333-8333-333333333333",
@@ -873,7 +870,7 @@ mod cloud_resilience_e2e {
                     // Simulate commit followed by lost acknowledgement!
                     return MockReply::drop_after_read();
                 }
-                if op == "list_invitations" || op == "list" {
+                if op == "invitations" || op == "list_invitations" || op == "list" {
                     return MockReply::json(
                         200,
                         json!({
