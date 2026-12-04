@@ -1215,6 +1215,11 @@
       "id": "connector-merge-e62f860a-proj-SEMANTICS.md",
       "summary": "Refresh Dactyl connector records in SEMANTICS.md",
       "input_digest": "sha256:261bbb91aa862e87fd9da4db17bb95dfaa5400b284624eeb65db5e3f66c6e5b8"
+    },
+    {
+      "id": "connector-merge-e62f860a-proj-VALIDATION.md",
+      "summary": "Refresh Dactyl connector records in VALIDATION.md",
+      "input_digest": "sha256:dead5e0e3cc99e2a0a9757b3559d3f97909fc18561ab6212852bd772ac682d88"
     }
   ],
   "intents": {
