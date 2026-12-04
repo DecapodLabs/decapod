@@ -117,7 +117,7 @@ impl OwnedWorkspace {
     fn persist(&mut self) -> Result<(), DecapodError> {
         self.receipt.event_id = crate::core::ulid::new_ulid();
         self.receipt.ts = time::now_epoch_z();
-        if is_cloud_workspace_root(&self.root) {
+        if is_cloud_workspace_target(&self.root, &self.receipt.path) {
             let dir = cloud_lifecycle_dir(&self.root)?;
             fs_permissions::ensure_private_dir(&dir)?;
             let path = dir.join(format!("{}.receipt.json", key(&self.receipt.path)));
@@ -141,6 +141,10 @@ fn is_cloud_workspace_root(root: &Path) -> bool {
         || crate::cli::DecapodProjectConfig::load(root)
             .ok()
             .is_some_and(|cfg| cfg.repo.effective_backend().is_cloud())
+}
+
+fn is_cloud_workspace_target(root: &Path, target: &Path) -> bool {
+    is_cloud_workspace_root(root) || is_cloud_workspace_root(target)
 }
 
 fn cloud_lifecycle_dir(root: &Path) -> Result<PathBuf, DecapodError> {
@@ -195,7 +199,7 @@ impl Drop for WorkspaceLease {
 }
 
 fn lease(root: &Path, target: &Path) -> Result<WorkspaceLease, DecapodError> {
-    let locks = if is_cloud_workspace_root(root) {
+    let locks = if is_cloud_workspace_target(root, target) {
         cloud_lifecycle_dir(root)?.join("leases")
     } else {
         root.join(".decapod/data/workspace-leases")
@@ -215,7 +219,7 @@ fn lease(root: &Path, target: &Path) -> Result<WorkspaceLease, DecapodError> {
 }
 
 fn lookup(root: &Path, target: &Path) -> Result<Option<Receipt>, DecapodError> {
-    if is_cloud_workspace_root(root) {
+    if is_cloud_workspace_target(root, target) {
         let dir = cloud_lifecycle_dir(root)?;
         let path = dir.join(format!("{}.receipt.json", key(target)));
         if !path.exists() {

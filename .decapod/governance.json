@@ -1075,6 +1075,11 @@
       "id": "cp-2176-01-cloud-workspace",
       "summary": "Resolve checkout-scoped Cloud config root and committed Cloud base ref lookup in cloud_workspace.rs (#2176)",
       "input_digest": "sha256:fbd7496c6344bf523ecf3b23f980da11b6d1718f5ccfe74355fc9974ec2ce28d"
+    },
+    {
+      "id": "cp-2176-02-workspace-lifecycle",
+      "summary": "Store Cloud cutover worktree lifecycle locks and receipts in machine-private cloud dir without mutating local decapod.db (#2176)",
+      "input_digest": "sha256:1604ad1bdce7dacd3c4ed8f331dc5ab8959decc29983227ab84c5fd3a46556d9"
     }
   ],
   "intents": {
