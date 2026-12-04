@@ -1272,7 +1272,7 @@ impl CloudRelayExecutor for LiveHostCloudRelayExecutor {
             };
         let budget = match kind {
             OperationKind::Read => crate::core::cloud_client::cloud_read_retry_budget(),
-            OperationKind::Write => ResourceBudget::default(),
+            OperationKind::Write | OperationKind::Schema => ResourceBudget::default(),
         };
         connector
             .control_request(rpc_op, payload, Some(&bearer), kind, budget)
