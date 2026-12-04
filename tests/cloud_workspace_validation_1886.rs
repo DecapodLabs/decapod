@@ -641,9 +641,10 @@ fn accepted_cloud_workspace_ensure_and_validate_work_without_sqlite_under_confli
         .expect("workspace ensure");
         assert!(
             ensure_out.status.success(),
-            "workspace ensure failed (existing_sqlite={existing_sqlite}, local_cutover={local_cutover}): stderr={}\nstdout={}",
+            "workspace ensure failed (existing_sqlite={existing_sqlite}, local_cutover={local_cutover}): stderr={}\nstdout={}\nfixture routes={:?}",
             String::from_utf8_lossy(&ensure_out.stderr),
             String::from_utf8_lossy(&ensure_out.stdout),
+            srv.state.lock().unwrap().calls,
         );
         let ensure_json: Value = serde_json::from_slice(&ensure_out.stdout).expect("ensure json");
         assert_eq!(ensure_json["can_work"], true);

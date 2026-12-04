@@ -1195,6 +1195,11 @@
       "id": "cutover-real-cli-final",
       "summary": "Bind the full cutover fixture review",
       "input_digest": "sha256:4330d37121ba0abc852e4ce91d3bdbc598d636832155c04a0698c7c39b485ef7"
+    },
+    {
+      "id": "cutover-integration-route-trace",
+      "summary": "Capture loopback fixture operation names in cutover assertion failures",
+      "input_digest": "sha256:0aafc3c86398316248a2f35f0dd49f7424ce875db43be6cb93812cc9eed9b07f"
     }
   ],
   "intents": {
