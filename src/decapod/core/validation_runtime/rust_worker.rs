@@ -346,17 +346,37 @@ pub(super) fn execute(
         // Build products/cache are owned scratch, not permanent failure logs.
         let target = tools.storage.path().join(format!("target-{worker_number}"));
         private_directory(&target)?;
-        if let Ok(record) = crate::core::workspace_ledger::register_build_scratch_resource(
-            &options.root,
-            &target,
-            crate::core::workspace_ledger::ToolKind::Cargo,
-            None,
-            None,
-        ) {
+        // Never initialize `.decapod/data/` inside a read-only source checkout during worker runs.
+        // Only register in the durable workspace ledger when the store already exists (or in Cloud
+        // mode, where the ledger lives in the external machine config directory).
+        let ledger_store_ready =
+            crate::core::workspace_lifecycle::is_cloud_workspace_root(&options.root)
+                || options
+                    .root
+                    .join(".decapod")
+                    .join("data")
+                    .join("decapod.db")
+                    .is_file();
+        if ledger_store_ready {
+            if let Ok(record) = crate::core::workspace_ledger::register_build_scratch_resource(
+                &options.root,
+                &target,
+                crate::core::workspace_ledger::ToolKind::Cargo,
+                None,
+                None,
+            ) {
+                _scratch_guards.push(BuildScratchCleanupGuard {
+                    repo_root: options.root.clone(),
+                    resource_id: Some(record.resource_id),
+                    generation: record.generation,
+                    path: target.clone(),
+                });
+            }
+        } else {
             _scratch_guards.push(BuildScratchCleanupGuard {
                 repo_root: options.root.clone(),
-                resource_id: record.resource_id,
-                generation: record.generation,
+                resource_id: None,
+                generation: 0,
                 path: target.clone(),
             });
         }
@@ -572,18 +592,22 @@ pub(super) fn execute(
 
 struct BuildScratchCleanupGuard {
     repo_root: PathBuf,
-    resource_id: String,
+    resource_id: Option<String>,
     generation: u64,
     path: PathBuf,
 }
 
 impl Drop for BuildScratchCleanupGuard {
     fn drop(&mut self) {
+        let Some(resource_id) = self.resource_id.as_deref() else {
+            let _ = fs::remove_dir_all(&self.path);
+            return;
+        };
         let usage = crate::core::workspace_storage::measure_directory_bytes(&self.path);
         let mut current_gen = self.generation;
         if let Ok(updated) = crate::core::workspace_ledger::transition_state(
             &self.repo_root,
-            &self.resource_id,
+            resource_id,
             current_gen,
             crate::core::workspace_ledger::ManagedResourceState::ReclaimEligible,
             crate::core::workspace_ledger::TransitionPayload::default(),
@@ -593,7 +617,7 @@ impl Drop for BuildScratchCleanupGuard {
         let _ = fs::remove_dir_all(&self.path);
         let cleanup_effect = crate::core::workspace_ledger::build_sanitized_cleanup_receipt(
             None,
-            &self.resource_id,
+            resource_id,
             dactyl_db::RunnerBackendKind::LocalScratchFs,
             dactyl_db::RunnerStoreScope::HostFs,
             dactyl_db::CleanupTargetKind::ScratchDirectory,
@@ -630,7 +654,7 @@ impl Drop for BuildScratchCleanupGuard {
         };
         let _ = crate::core::workspace_ledger::transition_state(
             &self.repo_root,
-            &self.resource_id,
+            resource_id,
             current_gen,
             crate::core::workspace_ledger::ManagedResourceState::Reclaimed,
             crate::core::workspace_ledger::TransitionPayload {

@@ -1113,6 +1113,14 @@
       "id": "cp-2034-2035-07",
       "summary": "Refresh spec reviews for v0.173.5 code fingerprint",
       "input_digest": "sha256:8cab531da8e3c5668156769a1bb1bb06cf0d73061472ad7353ec05a791dea59a"
+    },
+    {
+      "id": "cp-2034-2035-08",
+      "summary": "Preserve zero source writes in rust_worker.rs when .decapod/data/decapod.db is absent",
+      "input_digest": "sha256:dc221aff161e65bc0721a1e6e5c5b1abf096af4ee79301b8b1a7effb79aac2a1",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/rust_worker.rs"
+      ]
     }
   ],
   "intents": {
@@ -1332,7 +1340,7 @@
       "active_boundaries": [
         "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
-      "artifact_hash": "sha256:46fa434fcdb5434aba45b2f2217392e2df7439c3641ddec8d99f3a5ffd538973",
+      "artifact_hash": "sha256:eb2016648d5c786faed6a59023051e47d1b9fc4f958b4d66d8ba462e6704b1b5",
       "checks": [
         {
           "name": "cargo_clippy",
@@ -1352,6 +1360,10 @@
         },
         {
           "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "supabase_cloud_rust_worker_zero_source_writes",
           "status": "passed"
         },
         {
@@ -1391,10 +1403,17 @@
             "intent_id": "intent:run-2034-2035-01",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:run-2034-2035-01",
+            "event_id": "event:6",
+            "intent_id": "intent:run-2034-2035-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "run-2034-2035-01": {
@@ -1444,6 +1463,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/validation_runtime/rust_worker.rs",
+                  "Guarded rust_worker.rs scratch ledger registration so read-only checkouts without .decapod/data/decapod.db never create .decapod/data/; supplemental_worker_executes_locked_rust_and_retains_failure_without_source_writes passed under --features supabase-cloud."
+                ],
+                "proof_refs": [
+                  "supabase_cloud_rust_worker_zero_source_writes"
+                ],
+                "scope": [
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -1452,13 +1487,15 @@
       "declared_commands": [],
       "evidence": [
         "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed.",
-        "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift."
+        "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift.",
+        "Guarded rust_worker.rs scratch ledger registration so read-only checkouts without .decapod/data/decapod.db never create .decapod/data/; supplemental_worker_executes_locked_rust_and_retains_failure_without_source_writes passed under --features supabase-cloud."
       ],
       "inspected_files": [],
       "intent_id": "intent:run-2034-2035-01",
       "modified_files": [
         "docs/agent/command-contracts.md",
         "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/validation_runtime/rust_worker.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/core/workspace_gc.rs",
         "src/decapod/core/workspace_ledger.rs",
