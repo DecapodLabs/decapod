@@ -1125,6 +1125,11 @@
       "id": "issue-2129-offline-fixture-material-13",
       "summary": "Refresh .manifest.json for v0.173.2",
       "input_digest": "sha256:dc710c371fcecccbdfb0e6852448b6821dfa1762adb5de9c5d6d6fb22a3cdce2"
+    },
+    {
+      "id": "issue-2129-offline-fixture-validation-spec",
+      "summary": "Document the shared fixture writer and exact failure assertions",
+      "input_digest": "sha256:57cbc5a251aa84a839781c27b16a13d73ed0681e9b32e812e58fe412db2eb9e2"
     }
   ],
   "intents": {
