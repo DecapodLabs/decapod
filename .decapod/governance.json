@@ -1286,6 +1286,11 @@
       "id": "cp-2176-44-v017311-INTERFACES",
       "summary": "Refresh INTERFACES.md for v0.173.11 (#2176)",
       "input_digest": "sha256:2e7254ef717dc313b3fb4ef3246e5870b50eaf8aded6e88324d6b78ccb88e9a7"
+    },
+    {
+      "id": "cp-2176-45-v017311-OPERATIONS",
+      "summary": "Refresh OPERATIONS.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:6a1c658c237bdbc5997e93890954d0359d7c07d35c3ab3461f0f60c6291c36b4"
     }
   ],
   "intents": {
