@@ -1404,6 +1404,11 @@
       "id": "2100-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:a1f3a65c8f25ed41266f89383b4a856c51e265f83872c036b3e95bce145ef03b"
+    },
+    {
+      "id": "2100-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:4b86673a3d0f55c4876f06a43717352cab794e5fa5fa72547914650e37de3462"
     }
   ],
   "intents": {
@@ -1611,22 +1616,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Readiness measures the provider wait separately from custody collection.",
-          "reviewed_code_fingerprint": "b5329fbea381d5194ce35e24024a428b06e96cb570a86f2e466f805e11818e83",
-          "spec_material_hash": "b430c6c41e759d55888b63235f6afde7769c43ffc376df61393b43728af6b346"
+          "reviewed_code_fingerprint": "aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018",
+          "spec_material_hash": "92693c9716f70397d4e85b24f3375bfd04d133713bcdeb6ea6be49eb30d1d72f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The report retains both durations when the proof collector refuses custody.",
-          "reviewed_code_fingerprint": "b5329fbea381d5194ce35e24024a428b06e96cb570a86f2e466f805e11818e83",
-          "spec_material_hash": "621ab501717ed5b651616798e73832dda7f371b8618b6783df6ff44e911c30be"
+          "reviewed_code_fingerprint": "aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018",
+          "spec_material_hash": "20a2178b8ec3b9d9453b68ecee39ccf49c99360273c78e58b6b3b803a2f779bf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The timings preserve the exact provider and evidence requirements.",
-          "reviewed_code_fingerprint": "b5329fbea381d5194ce35e24024a428b06e96cb570a86f2e466f805e11818e83",
-          "spec_material_hash": "572be36e7c6396d0d18c4e71a3c5b99c20aca55fda3c7c5e48e9dae8f3ed75b7"
+          "reviewed_code_fingerprint": "aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018",
+          "spec_material_hash": "87b29f330a7a289b98f54969e5553bb11d5b0f8c7b1e5c64e7317deedab16f69"
         }
       ],
       "state": "APPROVED",
@@ -1637,7 +1642,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796338589Z"
+      "updated_at": "1796352572Z"
     },
     "trajectory": {
       "active_boundaries": [
