@@ -1125,6 +1125,11 @@
       "id": "2073-controller-accepted-2162-source-1",
       "summary": "Verify the scheduled docs admission is exact and path scoped",
       "input_digest": "sha256:39b5ecca5ff49e96e0e0c1ad626014772a5b5f01cc78dbb66fba9fab92ab3fc3"
+    },
+    {
+      "id": "2073-controller-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:00652630dcdea8d6c819ec5a1eba38ac27cbdcbca05b2d073d2fe79ba0d9a41b"
     }
   ],
   "intents": {
@@ -1168,23 +1173,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Admit only the verified report-only scheduled docs workflow for separate activation after controller release.",
-          "reviewed_code_fingerprint": "02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c",
-          "spec_material_hash": "5be836d2848cb4a52fc20d0981d505f4d245122bbfdff964450a723148cbe34b"
+          "reason": "The reviewed workflow catalog admits the exact report-only scheduled docs recovery workflow.",
+          "reviewed_code_fingerprint": "2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed",
+          "spec_material_hash": "a7ae56f3df45144cbadfa7d37cd3b4e3caad271e4c15c5cb762842f417a9b5bc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Report no drift, an apply-ready patch, or a matching open PR tied to the exact generated docs.",
-          "reviewed_code_fingerprint": "02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c",
-          "spec_material_hash": "f0adf63fd49423adea15d4746efe2cb9993447e5297ccde891b5349ee9e4816e"
+          "reason": "The digest is path-bound to the scheduled docs automation workflow.",
+          "reviewed_code_fingerprint": "2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed",
+          "spec_material_hash": "553e40dcca5f0c9440762838520e7a64c9bf4a20c20018cb63c73b1b4d3e01e9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Current accepted workflow, independent release and protected branch requirements remain active.",
-          "reviewed_code_fingerprint": "02b02ad6ee5151fa8fb6d73d7446d2592965e6674ff2f18d34853238be755d7c",
-          "spec_material_hash": "d6968bf7935814d2ebd2effafe2e598db1dc6f9aa03fd1199dd41df763847dab"
+          "reason": "The verifier continues comparing reviewed workflow bytes at their exact path.",
+          "reviewed_code_fingerprint": "2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed",
+          "spec_material_hash": "137c5a2801bfd38d5c31afa0e4f7bf2ea4e328d6c417fc4b17309b08983b6027"
         }
       ],
       "state": "APPROVED",
@@ -1195,7 +1200,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796197027Z"
+      "updated_at": "1796351435Z"
     },
     "trajectory": {
       "active_boundaries": [
