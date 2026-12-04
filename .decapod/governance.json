@@ -1100,6 +1100,11 @@
       "id": "dactyl-0240-consumer-projection-.manifest.json",
       "summary": "Refresh database connector guidance in .manifest.json",
       "input_digest": "sha256:fcd8bb1f09eb58ddae966d4bd046bddd1132d26c166697d1b614d2cd3a6ccd9c"
+    },
+    {
+      "id": "dactyl-0240-consumer-projection-ARCHITECTURE.md",
+      "summary": "Refresh database connector guidance in ARCHITECTURE.md",
+      "input_digest": "sha256:078f9117469e7b4e654d386ff7f238245223186aa303ee4ec1a990237582c613"
     }
   ],
   "intents": {
