@@ -1201,6 +1201,11 @@
       "id": "cp-2176-25-refresh-OPERATIONS",
       "summary": "Refresh OPERATIONS.md attestation for v0.173.10 (#2176)",
       "input_digest": "sha256:a8d48756342a7e2d0c3d76f447b4fe84f9a978b28ff5c3a1f6cde1b9441a0cf7"
+    },
+    {
+      "id": "cp-2176-26-refresh-README",
+      "summary": "Refresh README.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:46ec8bcb0b05ba2c34807f79efdc64f76d1c97d503ebd7adfea954463a607e42"
     }
   ],
   "intents": {
