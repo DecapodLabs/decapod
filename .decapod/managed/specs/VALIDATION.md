@@ -16,6 +16,15 @@ and the retained response body.
 
 # Validation
 
+## Reviewed release workflow transitions
+
+Validation runtime fixtures check the exact checked-out workflow bytes with the
+same path-bound current and next-hop digest catalog as the accepted executor.
+The release host stages its verified local archives, checksums and final manifest
+directly, and the Actions artifact retains independent evidence of the manifest.
+The preparation research fixture mirrors the reviewed artifact jobs and remains
+excluded from executor admission.
+
 ## Broker child liveness fixture
 
 The operating-system broker fixture keeps the child alive with a piped input
