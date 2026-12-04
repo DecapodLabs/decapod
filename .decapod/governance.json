@@ -1113,6 +1113,14 @@
       "proof_refs": [
         "tests/unit/core/cloud_workspace_tests.rs"
       ]
+    },
+    {
+      "id": "cp-2176-09-cloud-admin-orgs-test",
+      "summary": "Add integration test for enriched cloud orgs seat attribution and owner-prefixed project IDs (#2176)",
+      "input_digest": "sha256:dd0b2d45dbdf6755d62dc6d7c3c085891966b49482af933456535bfcc309eb93",
+      "proof_refs": [
+        "tests/cloud_admin_boundary.rs"
+      ]
     }
   ],
   "intents": {
