@@ -1160,6 +1160,11 @@
       "id": "2073-controller-accepted-2162-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.3",
       "input_digest": "sha256:9b9a4c2b88e3aed8257d93e11fad05c1375aed68459632bbcc403c19d9e11269"
+    },
+    {
+      "id": "2073-controller-accepted-2162-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.173.3",
+      "input_digest": "sha256:d9be570d1e49fe3ae3a06b4711e99fce9ba35841295c24f3f9debd9e436ca1b6"
     }
   ],
   "intents": {
