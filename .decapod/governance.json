@@ -1103,6 +1103,11 @@
       "id": "cp-2034-2035-05",
       "summary": "Merge origin/master (PR #2104), reconcile governance journal and living specs, and refresh spec reviews",
       "input_digest": "sha256:fac2b684044c5898d8bdcc3ef4cd4cb6cfd002edc06dfa0fa66052aa6d1ed47b"
+    },
+    {
+      "id": "cp-2034-2035-06",
+      "summary": "Merge origin/master (v0.173.5), update MODULE.bazel.lock and reviewed_sources_digest, and refresh 0.173.5 projections",
+      "input_digest": "sha256:cf3dd4afaacc2bd30e6d60d0db92b41bcc791ba033ec3025468d1aafecd87368"
     }
   ],
   "intents": {
