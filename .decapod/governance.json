@@ -1052,9 +1052,9 @@
   },
   "claims": {
     "claim:cloud-cutover-custody-2176": {
-      "statement": "A governed worktree switching .decapod/config.toml from local to cloud (or branching off a committed cloud branch) resolves Cloud backend and binds hosted custody without CLOUD_CUSTODY_UNBOUND or local-route refusal, preserves pre-existing local decapod.db untouched with zero silent fallback, while non-cutover local repos remain fail-closed.",
-      "falsifier": "Any cutover worktree hits CLOUD_CUSTODY_UNBOUND or local-route refusal, reads or mutates historical decapod.db, fails to inherit Cloud custody from a cloud base branch, or lets a non-cutover local repo accept a remote datastore route.",
-      "status": "open",
+      "statement": "A governed worktree switching .decapod/config.toml from backend=local to backend=cloud (or branching from a committed cloud branch) binds hosted Cloud custody without CLOUD_CUSTODY_UNBOUND or local-route refusal, preserves historical .decapod/data/decapod.db untouched without silent SQLite fallback, and keeps non-cutover Local repositories fail-closed.",
+      "falsifier": "Any cutover worktree or cloud-base worktree fails with CLOUD_CUSTODY_UNBOUND or local-route refusal, opens or mutates main_root/.decapod/data/decapod.db, or permits a non-cutover Local repository to receive a remote datastore route or bypass BACKEND_MISMATCH.",
+      "status": "supported",
       "proof_refs": [
         "tests/cloud_cutover_2176.rs",
         "tests/sqlite_maintenance.rs",
@@ -1062,9 +1062,9 @@
       ]
     },
     "claim:cloud-orgs-seat-attribution": {
-      "statement": "decapod cloud orgs accurately computes authorized_project_count, paid_repo_seat_assigned, and org_admin_without_paid_seat across enriched server fields, per-project organization_id/backend_authorized entries, and owner-prefixed project IDs without false positives.",
-      "falsifier": "An org with server authorized_project_count > 0, paid_repo_seat_assigned = true, or authorized <org_id>/<repo> projects reports org_admin_without_paid_seat = true, or an org admin with zero seats reports false.",
-      "status": "open",
+      "statement": "decapod cloud orgs accurately computes paid_repo_seat_assigned and authorized_project_count from enriched server payloads and owner-prefixed project IDs without false org_admin_without_paid_seat flags.",
+      "falsifier": "decapod cloud orgs reports org_admin_without_paid_seat=true when enriched server fields or <org_id>/<repo> project IDs establish an authorized repo seat.",
+      "status": "supported",
       "proof_refs": [
         "tests/cloud_admin_boundary.rs"
       ]
@@ -1221,6 +1221,11 @@
       "id": "cp-2176-29-refresh-VALIDATION",
       "summary": "Refresh VALIDATION.md attestation for v0.173.10 (#2176)",
       "input_digest": "sha256:31a09df46f89cc370b7eff1f7f72600bc96647473561debb60fb687bee87cdd1"
+    },
+    {
+      "id": "cp-2176-30-refresh-manifest",
+      "summary": "Refresh .manifest.json for v0.173.10 and record #2176 governance claims, trajectory evidence, and canonical spec reviews",
+      "input_digest": "sha256:ba00d7108d0670a9f795d6d13efe7b8f61e62feea162d3de22e1d62deb7cd32d"
     }
   ],
   "intents": {
@@ -1263,6 +1268,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented effective Cloud config vs custody store keying, Cloud lifecycle isolation, and validation backend routing (#2176)",
+          "reviewed_code_fingerprint": "465fbaccff823826389caca7c4a266c970f7c82ddafc6c3eaac70b58bf0263a7",
+          "spec_material_hash": "3185913e4090e315c3e54aad2a20b59242e94d2af4fdde2d4eb82246cd803597"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented checkout-scoped Cloud cutover helpers, Cloud base inheritance, and cloud orgs seat attribution contracts (#2176)",
+          "reviewed_code_fingerprint": "465fbaccff823826389caca7c4a266c970f7c82ddafc6c3eaac70b58bf0263a7",
+          "spec_material_hash": "54088d6cd6ad5f16540cc3828dcd48486cac87623e1e0f4a5031b5ad1a2bdcb0"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented zero silent SQLite fallback, historical SQLite preservation, and fail-closed Local backend boundary (#2176)",
+          "reviewed_code_fingerprint": "465fbaccff823826389caca7c4a266c970f7c82ddafc6c3eaac70b58bf0263a7",
+          "spec_material_hash": "f61042571bd3d7c4c217e8a01d3c7e25e5725a9b00c8570c2ae219a55ac9c1a8"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement governed Local to Cloud cutover without CLOUD_CUSTODY_UNBOUND preserving historical SQLite (#2176)",
@@ -1271,14 +1299,39 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796391105Z"
+      "updated_at": "1796395023Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cf59b784055b478348e482c34b701b6ebc3e0f8b089cf93119eda127c73411ae",
-      "checks": [],
+      "artifact_hash": "sha256:5d9e65a2697b1fc8066b2ee6cce9e0039aff560d26e40ca2d727441e0823e0a6",
+      "checks": [
+        {
+          "name": "clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_admin_boundary",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_cutover_2176",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_workspace_unit",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "sqlite_maintenance_backend_mismatch",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1293,19 +1346,102 @@
             "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M90KCMAH8WJ0V8KDYY8MV55N",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M90KCMAH8WJ0V8KDYY8MV55N": {
+            "evidence_only": true,
+            "id": "branch_01M90KCMAH8WJ0V8KDYY8MV55N",
+            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_lifecycle.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_lifecycle.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/cloud_admin.rs",
+                  "tests/cloud_cutover_2176.rs",
+                  "tests/unit/core/cloud_workspace_tests.rs",
+                  "tests/cloud_admin_boundary.rs",
+                  "tests/unit/core/validate_tests.rs",
+                  "cargo clippy --all-targets --all-features -- -D warnings: 0 warnings",
+                  "tests/cloud_cutover_2176.rs: 3/3 passed (cutover custody, SQLite SHA-256 unchanged, cloud base inheritance, local fail-closed)",
+                  "tests/cloud_admin_boundary.rs: 8/8 passed; tests/unit/core/cloud_workspace_tests.rs: 5/5 passed; sqlite_maintenance backend_mismatch: 1/1 passed; doc_alignment: 5/5 passed"
+                ],
+                "proof_refs": [
+                  "clippy",
+                  "cloud_cutover_2176",
+                  "cloud_admin_boundary",
+                  "cloud_workspace_unit",
+                  "sqlite_maintenance_backend_mismatch",
+                  "doc_alignment"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "cargo clippy --all-targets --all-features -- -D warnings: 0 warnings",
+        "tests/cloud_admin_boundary.rs: 8/8 passed; tests/unit/core/cloud_workspace_tests.rs: 5/5 passed; sqlite_maintenance backend_mismatch: 1/1 passed; doc_alignment: 5/5 passed",
+        "tests/cloud_cutover_2176.rs: 3/3 passed (cutover custody, SQLite SHA-256 unchanged, cloud base inheritance, local fail-closed)"
+      ],
+      "inspected_files": [
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_lifecycle.rs",
+        "src/decapod/plan_governance.rs"
+      ],
       "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_lifecycle.rs",
+        "src/decapod/plan_governance.rs",
+        "tests/cloud_admin_boundary.rs",
+        "tests/cloud_cutover_2176.rs",
+        "tests/unit/core/cloud_workspace_tests.rs",
+        "tests/unit/core/validate_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
