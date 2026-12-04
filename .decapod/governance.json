@@ -1745,6 +1745,11 @@
       "id": "2096-accepted-v017313-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:f5159db95a9be5e74051ac2592fe338269548839e35a631b7a73efcca26a98b1"
+    },
+    {
+      "id": "2096-accepted-v017313-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:f2bca10c4d85642dc46a0f9745aa965f10a2e461cf562df31a1388acc7317fef"
     }
   ],
   "intents": {
@@ -1791,22 +1796,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The readiness gate compares the remaining Local session lifetime with its configured validation budget.",
-          "reviewed_code_fingerprint": "5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12",
-          "spec_material_hash": "f70df04fb6006185cc3c959ea54d432119cf39fc1fd072c725aae8eed80704cd"
+          "reviewed_code_fingerprint": "df3b88a002149b0dfed9fe8077235c08c11dedcfd76ad24e13057cf3daa7f986",
+          "spec_material_hash": "d8d3d1c84a0dd6eac26321acf5dadea338c6e944c676ebf7653c9c0313c53e1c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Readiness advises when session cleanup may release custody before proof archival.",
-          "reviewed_code_fingerprint": "5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12",
-          "spec_material_hash": "1f1531f58948d4f90f2a72571342c3bfd8a45d4bb90b534ea73c91e1640552b0"
+          "reviewed_code_fingerprint": "df3b88a002149b0dfed9fe8077235c08c11dedcfd76ad24e13057cf3daa7f986",
+          "spec_material_hash": "e9225b9ee1c6a02abfe132d632475c7d39889281fa65c16c7daa4ade07ecc636"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The session horizon retains existing identity, custody and publication checks.",
-          "reviewed_code_fingerprint": "5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12",
-          "spec_material_hash": "23baa52d80b72b318cdddaf70e06e4beac4fedee10e48ed4b962cc1c03b72811"
+          "reviewed_code_fingerprint": "df3b88a002149b0dfed9fe8077235c08c11dedcfd76ad24e13057cf3daa7f986",
+          "spec_material_hash": "147cb67f5e2a49665a9b32defd5f52f6d9915b3f647d99db159c722dd49cb1dc"
         }
       ],
       "state": "APPROVED",
@@ -1817,7 +1822,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796360004Z"
+      "updated_at": "1796407536Z"
     },
     "trajectory": {
       "active_boundaries": [
