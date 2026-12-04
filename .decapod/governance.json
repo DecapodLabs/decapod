@@ -1121,6 +1121,11 @@
       "proof_refs": [
         "tests/cloud_admin_boundary.rs"
       ]
+    },
+    {
+      "id": "cp-2176-10-lifecycle-cloud-mode",
+      "summary": "Add reserve_with_backend in workspace_lifecycle.rs so creating a worktree off a committed Cloud base never opens local SQLite (#2176)",
+      "input_digest": "sha256:5c58de7d4d1d4dbb004057f7277574e558ced9c259aa558ccf21da609492a4af"
     }
   ],
   "intents": {
