@@ -1085,6 +1085,11 @@
       "proof_refs": [
         "tests/release_dependency_policy.rs"
       ]
+    },
+    {
+      "id": "cp-2034-2035-03",
+      "summary": "Refresh release-bound projections and Dockerfile pin for Decapod 0.173.4",
+      "input_digest": "sha256:a371cfeb3f9095b44234e84e64055be671e8d59f4c70d398782a32723582a4c6"
     }
   ],
   "intents": {
