@@ -1370,9 +1370,8 @@ fn acquire_for_journey(
 > {
     let selected = selected_origin()?;
     let (connector, discover_meta) =
-        dactyl_db::CloudConnector::discover_with_metadata(&selected).map_err(|error| {
-            transport_error_for_read(error, Some(&identity.canonical_name))
-        })?;
+        dactyl_db::CloudConnector::discover_with_metadata(&selected)
+            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
     let mut connector = attach_read_retry_budget(connector);
     if let Some(signer) = crate::core::cloud_dpop::active_request_proof_signer(
         connector.origin(),
@@ -2071,13 +2070,13 @@ pub fn devices(
                 &mut req_meta,
             )
             .map_err(|error| {
-            transport_error_for_operation_with_metadata(
-                &error,
-                Some(&selected.canonical_name),
-                dactyl_db::OperationKind::Read,
-                Some(&req_meta),
-            )
-        })?;
+                transport_error_for_operation_with_metadata(
+                    &error,
+                    Some(&selected.canonical_name),
+                    dactyl_db::OperationKind::Read,
+                    Some(&req_meta),
+                )
+            })?;
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &req_meta,
         ));
@@ -2833,10 +2832,8 @@ pub fn revoke(
                 && !all
                 && requested_device_id.is_none());
 
-        let (connector, discover_meta) =
-            dactyl_db::CloudConnector::discover_with_metadata(&origin).map_err(|error| {
-                transport_error_for_read(error, Some(&identity.canonical_name))
-            })?;
+        let (connector, discover_meta) = dactyl_db::CloudConnector::discover_with_metadata(&origin)
+            .map_err(|error| transport_error_for_read(error, Some(&identity.canonical_name)))?;
         let mut connector = attach_read_retry_budget(connector);
         warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
             &discover_meta,
