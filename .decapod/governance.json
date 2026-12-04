@@ -1166,6 +1166,11 @@
       "id": "cp-2034-2035-16",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.173.7",
       "input_digest": "sha256:82c822f7123373e354dc319372d69f843bf0057d41e299ba06e9fb62aae5dff2"
+    },
+    {
+      "id": "cp-2034-2035-17",
+      "summary": "Refresh 0.173.7 Dockerfile pin, living specs attestations, and spec reviews",
+      "input_digest": "sha256:356cbd8a994f572879ced40183234ebc3ff6b3bb91de2a596b310f8d56e7c7e0"
     }
   ],
   "intents": {
@@ -1352,22 +1357,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved PR #2068 (#2057) immutable checkpoint trailers alongside #2034/#2035 workspace GC, storage, Dactyl 0.24.0, and Propodus #299 architecture.",
-          "reviewed_code_fingerprint": "c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f",
+          "reason": "Verified architecture spec remains current after merging origin/master (v0.173.7).",
+          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
           "spec_material_hash": "33700f7432c25b64ecb27f30ff41e5c5f90595c0ef78daeaa12224e8bcbb8abc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved PR #2068 (#2057) one-file checkpoint command alongside #2034/#2035 CLI/RPC/config interfaces.",
-          "reviewed_code_fingerprint": "c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f",
+          "reason": "Verified interfaces spec remains current after merging origin/master (v0.173.7).",
+          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
           "spec_material_hash": "55f289a5f4d57641c4794d50bcd50b251ac619ac7525d28becb8cccd0ab2a957"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved PR #2068 (#2057) independent checkpoint trailer verification alongside #2034/#2035 fail-closed GC security.",
-          "reviewed_code_fingerprint": "c4aa0df0434fd1462b3ed32e6cde59261b2ac02801975a7fc53fd1afd024c04f",
+          "reason": "Verified security spec remains current after merging origin/master (v0.173.7).",
+          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
           "spec_material_hash": "6e6209cc9f17d5f85dd1f00f81dd8aaebd77d2df67fa15d5cb2bf1853195e552"
         }
       ],
@@ -1379,7 +1384,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796374358Z"
+      "updated_at": "1796375942Z"
     },
     "trajectory": {
       "active_boundaries": [
