@@ -1151,6 +1151,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-consolidate-merge-02",
+      "summary": "Merge origin/master v0.173.16 (62e532506) and reconcile governance journal",
+      "input_digest": "sha256:c77ee2e52f3b76de50c0317213f6a0f317af36eb968d720020ec153994b2c354",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {

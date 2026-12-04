@@ -7,6 +7,108 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.16](https://github.com/DecapodLabs/decapod/compare/v0.173.15...v0.173.16) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.15
+- Refresh VALIDATION.md for v0.173.15
+- Refresh SEMANTICS.md for v0.173.15
+- Refresh SECURITY.md for v0.173.15
+- Refresh README.md for v0.173.15
+- Refresh OPERATIONS.md for v0.173.15
+- Refresh INTERFACES.md for v0.173.15
+- Refresh INTENT.md for v0.173.15
+- Refresh ARCHITECTURE.md for v0.173.15
+- Refresh Dockerfile.decapod for v0.173.15
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Refresh Dockerfile.decapod for v0.171.7
+- Integrate the accepted v0.171.7 baseline
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile PR #2086 with accepted Local knowledge custody
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Refresh the security contract snapshot
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Refresh the validation contract snapshot for v0.171.3
+- Review v0.171.3 proof sources for exclusive claim RPC conflicts
+- Reconcile exclusive claim RPC conflicts with accepted v0.171.3
+- Record the candidate spec review against current master
+- Reconcile the candidate with the accepted task-branch fix
+- Record the exclusive claim RPC custody proof
+- Record exclusive RPC claim spec review and verification
+- Attest .manifest.json for exclusive RPC claims
+- Attest VALIDATION.md for exclusive RPC claims
+- Attest SEMANTICS.md for exclusive RPC claims
+- Attest SECURITY.md for exclusive RPC claims
+- Attest README.md for exclusive RPC claims
+- Attest OPERATIONS.md for exclusive RPC claims
+- Attest INTERFACES.md for exclusive RPC claims
+- Attest INTENT.md for exclusive RPC claims
+- Attest ARCHITECTURE.md for exclusive RPC claims
+- Document typed RPC claim outcomes
+- Document RPC session and custody admission
+- Specify exclusive claim recovery through RPC
+- Exercise exclusive RPC claims from a protected checkout
+- Route authenticated RPC claims through the CLI custody transition
+- Define typed exclusive claim RPC parameters and refusals
+- Register the exclusive todo claim RPC operation
+
 ## [0.173.15](https://github.com/DecapodLabs/decapod/compare/v0.173.14...v0.173.15) - 2026-12-04
 
 ### Other
