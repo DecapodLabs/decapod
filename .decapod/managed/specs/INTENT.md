@@ -1670,7 +1670,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df3b88a002149b0dfed9fe8077235c08c11dedcfd76ad24e13057cf3daa7f986`
+- Repository signal fingerprint: `9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1705,7 +1705,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `5fc408cf3c18ecc79b21765bf3d9be023f1113de152ea3faeaf4a5507e436e12`
+- Repository signal fingerprint: `570d748ab85850a6f4dae4a01529156b6764d37709f828e0d08fb4fa432976e7`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1741,3 +1741,9 @@ Decapod commits a local task and its original commitment together. Recovery esta
 
 A task can keep its canonical branch subject while using an ordinary
 hyphenated topic. Readiness still verifies the actual task and custody.
+
+## Report verified draft publication (#1989)
+
+A successful GitHub publication tells the caller when the verified pull request
+is still a draft, so the caller can identify the next delivery step from the
+publication result.
