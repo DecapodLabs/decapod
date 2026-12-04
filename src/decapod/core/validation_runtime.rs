@@ -236,6 +236,14 @@ impl ValidationGuidance {
         }
     }
 
+    fn for_github_snapshot_resume() -> Self {
+        Self {
+            next_action: "resume_snapshot",
+            instruction: "GitHub Actions validation reached its deadline with a private snapshot handoff. Confirm the exact source and accepted target, then run decapod validate --snapshot-resume <evidence directory>/snapshot-handoff.json. If you have the raw GitHub artifact archives for this candidate, supply --provider-artifacts <directory>. The resumed validation independently verifies required provider evidence before reporting readiness.",
+            ..Self::for_outcome(false)
+        }
+    }
+
     fn for_controller_contract_unsupported() -> Self {
         Self {
             next_action: "obtain_supported_controller",
@@ -463,6 +471,9 @@ pub trait Host {
         Err(invalid("RUST_WORKER_ADAPTER_UNAVAILABLE"))
     }
     fn evidence_directory(&self) -> Option<&Path> {
+        None
+    }
+    fn selection_failure_guidance(&self) -> Option<ValidationGuidance> {
         None
     }
     /// Native execution requires the actual partial project checks. Buildkite
@@ -1489,6 +1500,8 @@ fn run(
                 .any(|b| b.detail.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"))
             {
                 report.agent_guidance = ValidationGuidance::for_human_authorization_required();
+            } else if let Some(guidance) = host.selection_failure_guidance() {
+                report.agent_guidance = guidance;
             }
             report.blockers = blockers;
             report.evidence_path = host.evidence_directory().map(Path::to_path_buf);
@@ -1527,6 +1540,15 @@ fn run(
                 &directory.join("snapshot-handoff.json"),
                 &budget.read(&handoff)?,
             )?;
+        }
+        let timing = previous.join(snapshot::GITHUB_STAGE_TIMING_FILE);
+        if project.configuration.validation_github_actions_preflights
+            && timing.is_file()
+            && let Err(error) = budget.read(&timing).and_then(|bytes| {
+                write_new(&directory.join(snapshot::GITHUB_STAGE_TIMING_FILE), &bytes)
+            })
+        {
+            eprintln!("GitHub Actions validation: timing record could not be retained: {error}");
         }
     }
     report.evidence_path = Some(directory.clone());
