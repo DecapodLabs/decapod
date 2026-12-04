@@ -1246,6 +1246,11 @@
       "id": "cp-2176-34-fmt-validate",
       "summary": "Apply rustfmt formatting to src/decapod/core/validate.rs (#2176)",
       "input_digest": "sha256:cb7b51300abdd161029cf0265760dd4002574c9042edf5330937a2d8336fe303"
+    },
+    {
+      "id": "cp-2176-35-fmt-workspace",
+      "summary": "Apply rustfmt formatting to src/decapod/core/workspace.rs (#2176)",
+      "input_digest": "sha256:aaa7977ea0c9c04f4338a46afbf73e3b3b7fb1eadf1f1351541a0663a9d3c47d"
     }
   ],
   "intents": {

@@ -4201,10 +4201,10 @@ fn prune_workspaces_report_with_process_dir(
         && !crate::core::cloud_workspace::is_cloud_project(&main_repo)
         && store_root.exists()
     {
-            todo::list_tasks(&store_root, None, None, None, None, None)?
-        } else {
-            vec![]
-        };
+        todo::list_tasks(&store_root, None, None, None, None, None)?
+    } else {
+        vec![]
+    };
 
     // Local clones are absent from Git's worktree list, but active task
     // claims protect them even before registration and during --force.
