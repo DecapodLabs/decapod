@@ -1140,6 +1140,11 @@
       "id": "2142-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:3ee640762602f4cd6925e1cd6cf5cae2279c2eed91056649242e6f666c9b3694"
+    },
+    {
+      "id": "2142-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:3c12e164bf543c22d74573d5af9d26108402e49ecbef37d22b9f72b5db32d025"
     }
   ],
   "intents": {
@@ -1347,23 +1352,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Historical recovery uses the same canonical task custody replay.",
-          "reviewed_code_fingerprint": "de937230055b24bcfbe20ae0e706d5d93244b40aac8a8c02667e6f3fd0e5b4be",
-          "spec_material_hash": "8c6e5839bd597e643771aec2d32a04a2229707688c91468be7d43f435c62bb51"
+          "reason": "Historical readiness checks canonical custody before suggesting a recovery command.",
+          "reviewed_code_fingerprint": "ef06dc969eb214108a162eaa08a3744de67b6bedef0dc1f000aed61c5fe97849",
+          "spec_material_hash": "f816b29523e7531f67b66b0b4e423d5264b4916df70c03986fbcfadae9d61d04"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Historical suggestions identify records that pass current custody replay.",
-          "reviewed_code_fingerprint": "de937230055b24bcfbe20ae0e706d5d93244b40aac8a8c02667e6f3fd0e5b4be",
-          "spec_material_hash": "dd3866c0290ed8f764a6d30a0a625adf37dafc5742cdffe9c1bbef58065527d6"
+          "reason": "The verification report preserves compatible historical evidence and distinguishes a fresh verification path.",
+          "reviewed_code_fingerprint": "ef06dc969eb214108a162eaa08a3744de67b6bedef0dc1f000aed61c5fe97849",
+          "spec_material_hash": "fe41b9c64c3396794ca428104d0991146a829d8003b226847dadafffe3434d69"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Proof identity, source integration and actor checks remain required for historical repair.",
-          "reviewed_code_fingerprint": "de937230055b24bcfbe20ae0e706d5d93244b40aac8a8c02667e6f3fd0e5b4be",
-          "spec_material_hash": "3e1809bff87883d4356a07db3eb522a11e7ece0c06d46d98c41b06dca69ed9f6"
+          "reason": "Historical guidance retains the exact proof and authorization requirements.",
+          "reviewed_code_fingerprint": "ef06dc969eb214108a162eaa08a3744de67b6bedef0dc1f000aed61c5fe97849",
+          "spec_material_hash": "32c914ba2fb549d8e39f273006fff8dbbba3ae529da3cfc8388848a3e894f89b"
         }
       ],
       "state": "APPROVED",
@@ -1374,7 +1379,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796270104Z"
+      "updated_at": "1796356052Z"
     },
     "trajectory": {
       "active_boundaries": [
