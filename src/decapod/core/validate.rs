@@ -5881,7 +5881,10 @@ fn validate_control_plane_contract(
     let data_dir = &store.root;
     let mut violations = Vec::new();
 
-    if is_cloud_backend || DbBroker::new(data_dir).is_cloud() || !events::exists(data_dir, events::BROKER)? {
+    if is_cloud_backend
+        || DbBroker::new(data_dir).is_cloud()
+        || !events::exists(data_dir, events::BROKER)?
+    {
         pass("No local SQLite broker audit required", ctx);
         return Ok(());
     }

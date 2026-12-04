@@ -1241,6 +1241,11 @@
       "id": "cp-2176-33-fmt-todo",
       "summary": "Apply rustfmt formatting to src/decapod/core/todo.rs (#2176)",
       "input_digest": "sha256:54049ed5b3a9166d3da85227b0e3bb24c7108b03ca1b023c7ed8312c4876e996"
+    },
+    {
+      "id": "cp-2176-34-fmt-validate",
+      "summary": "Apply rustfmt formatting to src/decapod/core/validate.rs (#2176)",
+      "input_digest": "sha256:cb7b51300abdd161029cf0265760dd4002574c9042edf5330937a2d8336fe303"
     }
   ],
   "intents": {
