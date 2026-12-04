@@ -1085,6 +1085,11 @@
       "id": "issue-2129-offline-fixture-material-05",
       "summary": "Refresh ARCHITECTURE.md for v0.173.2",
       "input_digest": "sha256:bb99ef81971158eb587af74e0fd6462189890bab77ba5e9a2b9240872efe0248"
+    },
+    {
+      "id": "issue-2129-offline-fixture-material-06",
+      "summary": "Refresh INTENT.md for v0.173.2",
+      "input_digest": "sha256:e86da2d883116c8057904056248bb78afeb56a3251f0bef959a3da0a63945a9b"
     }
   ],
   "intents": {
