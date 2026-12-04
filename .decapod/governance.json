@@ -1094,6 +1094,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-2163-40-merge-v017310",
+      "summary": "Integrate origin/master b3dc52a09 (v0.173.10) into #2163 branch",
+      "input_digest": "sha256:e38d8958d0bd95ebbbd5624e579987abfe708015d4d79179a58c37b55685c48f",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
