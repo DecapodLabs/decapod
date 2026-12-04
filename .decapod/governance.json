@@ -1086,6 +1086,11 @@
       "proof_refs": [
         "tests/concurrency_state_machine_2174.rs"
       ]
+    },
+    {
+      "id": "cp-2174-20",
+      "summary": "Merge origin/master (v0.173.10)",
+      "input_digest": "sha256:6994fdc95b64d012f6668d06f2011c9258da902417c8dda3747e4c39a8d3af06"
     }
   ],
   "intents": {
