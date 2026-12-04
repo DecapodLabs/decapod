@@ -4,6 +4,12 @@
 - **Explicit fail-closed billing diagnostics (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`)**: Prevents `overage_not_enabled`, `paid_overages_disabled`, `payment_pending`, `billing_binding_required`, and `live_sale_disabled` responses from collapsing into generic `RepositoryDenied`, while preserving `tenant_suspended` as a fatal error during `decapod cloud orgs`.
 - **Commercial confidentiality boundary (`tests/doc_alignment.rs::test_public_docs_and_specs_commercial_confidentiality`)**: Automated regex verification scans `docs/book/src`, `docs/agent`, `.decapod/managed/specs`, and `README.md` to block internal economic model, upstream entitlement ratio, or internal capacity policy disclosures in public markdown.
 
+## Committed policy controls worktree headroom (#2035)
+
+The new-worktree check reads `workspace.min_free_bytes` from the exact Git
+base used for the checkout. An uncommitted configuration edit has no effect
+on this decision. Registered worktree reuse preserves the existing checkout.
+
 ## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
 
 - **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
@@ -1660,7 +1666,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df`
+- Repository signal fingerprint: `f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1705,7 +1711,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788`
+- Repository signal fingerprint: `2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

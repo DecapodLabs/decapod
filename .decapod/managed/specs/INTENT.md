@@ -2,6 +2,12 @@
 
 Decapod Cloud CLI billing, repository enrollment, organization listing, and error diagnostics align with the live hosted Decapod Cloud onboarding contracts while keeping Decapod Local (`repo.backend = "local"`) free, offline, and local-first. Organization-scoped `decapod cloud billing limits` queries `/resource-limits` (`AccountOperation::ResourceLimits`) while explicit project-scoped queries route to `/account-status` (`AccountOperation::Status`). Repository enrollment (`decapod cloud project enroll`) enforces the strict 6-key wire allowlist and fails closed to a browser signup handoff (`https://decapodlabs.ai/signup/?repo=...`) when no verified SCM provider token is supplied. Public book navigation (`docs/book/theme/index.hbs`) links to `https://decapodlabs.ai/cloud/` in the top bar and restores customer-facing pricing links (`https://decapodlabs.ai/pricing`) and plan terms across `docs/book/`, backed by automated commercial confidentiality regression checks in `tests/doc_alignment.rs`.
 
+## Protect local workspace creation under disk pressure (#2035)
+
+A repository can set a minimum amount of available space for a new linked
+worktree. When the accepted floor cannot be met or measured, Decapod refuses
+the new checkout and leaves existing worktrees available.
+
 ## Integrated independently authorized execution across the ordinary agent lifecycle (#2145, #2031, #2032, #1964, #2047)
 
 Independently established execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress are integrated into Decapod's ordinary engineering lifecycle rather than remaining standalone opt-in RPCs. Repositories opt into `host_mediated` or `oci_confined` under `[security]` in `.decapod/config.toml` (preserving `cooperative` as the backwards-compatible default without false assurance claims). Orientation (`agent.init`, `context.resolve`, `infer orientation`, `action status`) surfaces the active security boundary automatically, `decapod action write|exec` routes authored changes through authoritative `admit -> execute_confined -> reconcile`, reconciled receipts mirror onto `dactyl-db 0.23.0` append-only hash-chained streams (`DecapodLabs/dactyl#163`), and `decapod validate` / `workspace publish` fail closed on unwitnessed mutations, unreconciled or adverse executions, cross-epoch mismatches, or candidate policy downgrades.
@@ -1631,7 +1637,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df`
+- Repository signal fingerprint: `f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1666,7 +1672,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788`
+- Repository signal fingerprint: `2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

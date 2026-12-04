@@ -1083,6 +1083,14 @@
       "proof_refs": [
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "cp-merge-origin-master-509566b",
+      "summary": "Reconcile origin/master (509566b14, PR #2161), refresh v0.173.3 specs and manifest, and update canonical spec reviews",
+      "input_digest": "sha256:37e842402fd263c2a71faeec3aed4c8707f78b0bea7fe392f2778927d6f88ddd",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
@@ -1108,53 +1116,6 @@
       "updated_sequence": 3
     }
   },
-  "epochs": {
-    "ve_c90d2eeb52240c7c": {
-      "constitution_hash": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
-      "constitution_version": "embedded-docs@0.173.3",
-      "epoch_id": "ve_c90d2eeb52240c7c",
-      "evaluator_identity": "decapod-validate@0.173.3",
-      "evaluator_set_hash": "sha256:afaa1a9d6462e97018bdfe512edef599b36eab7f45c3243c758624227524d7f8",
-      "generated_specs_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
-      "generated_specs_manifest_hash": "sha256:707363db4058ca42877b1ed6cfe45665555079107e975262d7ab4bf4469b098b",
-      "material_hashes": {
-        "constitution:core/DECAPOD": "sha256:7b99d5e2e363811e466a807b065ce5d879f8f684b55a8c875d0eaea7d692bec1",
-        "generated_spec:.decapod/managed/specs/ARCHITECTURE.md": "sha256:09afac9c223ddef4b390c534cb87e2fff5edab971c0e527f47415e44ba8fda34",
-        "generated_spec:.decapod/managed/specs/INTENT.md": "sha256:9dc6f9045082a2963259f9a1fd433711954c2bdf30f49036596d36db72635995",
-        "generated_spec:.decapod/managed/specs/INTERFACES.md": "sha256:f99cde150fa08669bd8cc2b65b1dbd864c22286cc2211513c0e944df6d494c7c",
-        "generated_spec:.decapod/managed/specs/OPERATIONS.md": "sha256:51b312bd7a70e0ab826bea5faae4016a4b4f6df062dc38a0864a360ded014956",
-        "generated_spec:.decapod/managed/specs/README.md": "sha256:b28110a22378b909eb6a9f33fb5adc2ab2649b3af84e1bfe1a030693e7bfa96b",
-        "generated_spec:.decapod/managed/specs/SECURITY.md": "sha256:52dc778797cbc1629878af56647892f3bd50c8360bc0262c07035b18fe555470",
-        "generated_spec:.decapod/managed/specs/SEMANTICS.md": "sha256:85512a82db96542e0691262ac33a89be467ab0c09f92c75c51c46340f4497748",
-        "generated_spec:.decapod/managed/specs/VALIDATION.md": "sha256:fc7a6fa16d238ef86f520c019027e02d4bf13a4881ceabd820fce6d5a8056d1c",
-        "generated_specs_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
-        "generated_specs_manifest": "sha256:707363db4058ca42877b1ed6cfe45665555079107e975262d7ab4bf4469b098b",
-        "governance_context": "sha256:1a1e5e7b184dfb96ec78176ba2f4da6f3ad6f0d9dff7a94aa62267392cfce69c",
-        "governance_material:.decapod/managed/Dockerfile.decapod": "sha256:c6a1fedc0041bd8b6130badcdb5fa9b2ea40bd75b755a1686828ddc23a06b364",
-        "governance_material:AGENTS.md": "sha256:007aa3e39b107df1bd11936c034593b27a45c4f33831d221d265544369d08b1c",
-        "governance_material:CLAUDE.md": "sha256:0782563924221f4fd31bd1560e6ecd2502ae4b969911176dbbea002a6926a143",
-        "governance_material:CODEX.md": "sha256:d890e3973b87c810ff7c685c167a84e9a7bc2566513e7c22800cc4263ee40612",
-        "governance_material:GEMINI.md": "sha256:ee77cb2cf987fd4975764ca2890286aeb3b557c9e8018590b93d12d293d52b42",
-        "governance_section:claims": "sha256:1aa76c6bb29cd0eff0f6748e03a08f1705eb01d1e0e231bf7d870a835137cec7",
-        "governance_section:plan": "sha256:34f772c9df43da5b90a929e62712ec31e91ff8227605fa093772de3515274a11",
-        "living_spec_material:.decapod/managed/specs/ARCHITECTURE.md": "sha256:f721dc25608bb0bd96aa14698c3a9bba00934dce0db28dcc6e83390eff10dd5a",
-        "living_spec_material:.decapod/managed/specs/INTENT.md": "sha256:397a34da711c6dd0597c2fea14aa2c951ef2a437353b083dafcad7f6adc5cb44",
-        "living_spec_material:.decapod/managed/specs/INTERFACES.md": "sha256:d8cf78a18d7fe21397e64d7ca648b3ce303616dfed8d10faee5a159511279d20",
-        "living_spec_material:.decapod/managed/specs/OPERATIONS.md": "sha256:ad5d7ff9a2eaeb2e02bd92d3d08d111a8b0fa4677d391c201808acb4b3306606",
-        "living_spec_material:.decapod/managed/specs/README.md": "sha256:b438399f5c0f241858ccea303abbd1076a8728d2560509e7a15e012dd698765c",
-        "living_spec_material:.decapod/managed/specs/SECURITY.md": "sha256:8cfd754f658dfaf1e844b9b6e97d386dabe6998998bcd8075cb21f285ebe873c",
-        "living_spec_material:.decapod/managed/specs/SEMANTICS.md": "sha256:a0e2b697907ebeb2b9e67d850d7699b9c9556d20dedfea2835625209cb9f7348",
-        "living_spec_material:.decapod/managed/specs/VALIDATION.md": "sha256:a5471187e383aa4c32fa57ca6d1803536f8351bd9ea8988cbf99513164d6cba2",
-        "proof_rubric": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
-        "validation_profile": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
-      },
-      "proof_rubric": "decapod-validate/current-proof-v1",
-      "proof_rubric_hash": "sha256:99e8ef25629da391e9b479db9fff52b82f340224f7a69d8a88d2992ae8e90466",
-      "schema_version": "1.0.0",
-      "validation_profile": "default",
-      "validation_profile_hash": "sha256:37a8eec1ce19687d132fe29051dca629d164e2c4958ba141d5f4133a33f0688f"
-    }
-  },
   "sections": {
     "plan": {
       "constraints": {
@@ -1177,23 +1138,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with dual-route resource limits resolution, 6-key enroll payload builder, typed billing diagnostics, and docs alignment.",
-          "reviewed_code_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
-          "spec_material_hash": "f721dc25608bb0bd96aa14698c3a9bba00934dce0db28dcc6e83390eff10dd5a"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master #2161 and dual-route resource limits/enroll payload architecture.",
+          "reviewed_code_fingerprint": "f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79",
+          "spec_material_hash": "609ece747c0cb795c7383796b18c67f9cabd1515be861c63b8504a846855e931"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with decapod cloud billing limits, project enroll stdin token contract, RPC/error codes, and public docs nav.",
-          "reviewed_code_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
-          "spec_material_hash": "d8cf78a18d7fe21397e64d7ca648b3ce303616dfed8d10faee5a159511279d20"
+          "reason": "Reconciled INTERFACES.md with origin/master #2161 and Cloud CLI billing/enroll/docs contracts.",
+          "reviewed_code_fingerprint": "f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79",
+          "spec_material_hash": "ade714e4c84fd27168b328a61cb8538033554b4ad047d06a8243f0d3396ca100"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with stdin-only SCM token custody, fail-closed billing diagnostics, and commercial confidentiality regression test.",
-          "reviewed_code_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
-          "spec_material_hash": "8cfd754f658dfaf1e844b9b6e97d386dabe6998998bcd8075cb21f285ebe873c"
+          "reason": "Reconciled SECURITY.md with origin/master #2161 and stdin-only SCM token custody and confidentiality checks.",
+          "reviewed_code_fingerprint": "f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79",
+          "spec_material_hash": "c1121870e161dc90d295bcb85248a3b19b162bcfe888661423c72920445cfadd"
         }
       ],
       "state": "APPROVED",
@@ -1204,7 +1165,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796351507Z"
+      "updated_at": "1796356808Z"
     },
     "trajectory": {
       "active_boundaries": [
@@ -1410,277 +1371,6 @@
       "task_id": "docs_01m8zcmv1mh79xv0",
       "tool_calls": [],
       "unresolved_assumptions": []
-    },
-    "validation": {
-      "ci_prediction": {
-        "confidence": "medium",
-        "recommendations": [
-          "Review the reported validation warnings before relying on the CI result.",
-          "Use `decapod validate -v --format json` to inspect the affected gate output."
-        ],
-        "result": "review"
-      },
-      "decapod_release": "0.173.3",
-      "drift_findings": [],
-      "elapsed_ms": 77204,
-      "epoch_ref": "ve_c90d2eeb52240c7c",
-      "fail_count": 0,
-      "failures": [],
-      "gate_timings": [
-        {
-          "elapsed_ms": 31322,
-          "name": "validate_markdown_primitives_roundtrip_gate"
-        },
-        {
-          "elapsed_ms": 8030,
-          "name": "validate_validation_rules"
-        },
-        {
-          "elapsed_ms": 5664,
-          "name": "validate_entrypoint_invariants"
-        },
-        {
-          "elapsed_ms": 3452,
-          "name": "validate_project_specs_docs"
-        },
-        {
-          "elapsed_ms": 1455,
-          "name": "validate_federation_gates"
-        },
-        {
-          "elapsed_ms": 906,
-          "name": "validate_obligations"
-        },
-        {
-          "elapsed_ms": 551,
-          "name": "validate_lineage_hard_gate"
-        },
-        {
-          "elapsed_ms": 512,
-          "name": "validate_security_admission_gate"
-        },
-        {
-          "elapsed_ms": 383,
-          "name": "validate_knowledge_integrity"
-        },
-        {
-          "elapsed_ms": 378,
-          "name": "validate_legacy_jsonl_retired"
-        },
-        {
-          "elapsed_ms": 352,
-          "name": "validate_lcm_rebuild_gate"
-        },
-        {
-          "elapsed_ms": 335,
-          "name": "validate_project_config_toml"
-        },
-        {
-          "elapsed_ms": 314,
-          "name": "validate_policy_integrity"
-        },
-        {
-          "elapsed_ms": 307,
-          "name": "validate_lcm_immutability"
-        },
-        {
-          "elapsed_ms": 291,
-          "name": "validate_control_plane_contract"
-        },
-        {
-          "elapsed_ms": 268,
-          "name": "validate_knowledge_promotions_if_present"
-        },
-        {
-          "elapsed_ms": 250,
-          "name": "validate_no_legacy_namespaces"
-        },
-        {
-          "elapsed_ms": 249,
-          "name": "validate_archive_integrity"
-        },
-        {
-          "elapsed_ms": 232,
-          "name": "validate_watcher_audit"
-        },
-        {
-          "elapsed_ms": 208,
-          "name": "validate_database_schema_versions"
-        },
-        {
-          "elapsed_ms": 203,
-          "name": "validate_health_cache_integrity"
-        },
-        {
-          "elapsed_ms": 153,
-          "name": "validate_canon_mutation"
-        },
-        {
-          "elapsed_ms": 148,
-          "name": "validate_watcher_purity"
-        },
-        {
-          "elapsed_ms": 146,
-          "name": "validate_risk_map_violations"
-        },
-        {
-          "elapsed_ms": 48,
-          "name": "validate_repomap_determinism"
-        },
-        {
-          "elapsed_ms": 48,
-          "name": "validate_schema_determinism"
-        },
-        {
-          "elapsed_ms": 42,
-          "name": "validate_generated_artifact_whitelist"
-        },
-        {
-          "elapsed_ms": 40,
-          "name": "validate_interface_contract_bootstrap"
-        },
-        {
-          "elapsed_ms": 34,
-          "name": "validate_gatekeeper_gate"
-        },
-        {
-          "elapsed_ms": 30,
-          "name": "validate_embedded_self_contained"
-        },
-        {
-          "elapsed_ms": 25,
-          "name": "validate_context_capsule_policy_contract"
-        },
-        {
-          "elapsed_ms": 21,
-          "name": "validate_validation_receipt_if_present"
-        },
-        {
-          "elapsed_ms": 19,
-          "name": "validate_health_purity"
-        },
-        {
-          "elapsed_ms": 18,
-          "name": "validate_repo_map"
-        },
-        {
-          "elapsed_ms": 18,
-          "name": "validate_git_workspace_context"
-        },
-        {
-          "elapsed_ms": 17,
-          "name": "validate_open_file_limits"
-        },
-        {
-          "elapsed_ms": 14,
-          "name": "validate_recursive_improvement_passes_if_present"
-        },
-        {
-          "elapsed_ms": 14,
-          "name": "validate_project_scoped_state"
-        },
-        {
-          "elapsed_ms": 13,
-          "name": "validate_trajectory_artifacts_if_present"
-        },
-        {
-          "elapsed_ms": 13,
-          "name": "validate_machine_contract"
-        },
-        {
-          "elapsed_ms": 13,
-          "name": "validate_override_authority"
-        },
-        {
-          "elapsed_ms": 12,
-          "name": "validate_spec_drift"
-        },
-        {
-          "elapsed_ms": 12,
-          "name": "validate_composed_capability_contract"
-        },
-        {
-          "elapsed_ms": 12,
-          "name": "validate_docs_templates_bucket"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_git_protected_branch"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_stale_workspaces"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_research_claims_if_present"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_tooling_gate"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_coplayer_policy_tightening"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_state_commit_gate"
-        },
-        {
-          "elapsed_ms": 11,
-          "name": "validate_internalization_artifacts_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_plan_governed_execution_gate"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_workunit_manifests_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_context_capsules_if_present"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_root_dockerfile_seed_detection"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_heartbeat_invocation_gate"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_git_push_pr_gate"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_eval_gate_if_required"
-        },
-        {
-          "elapsed_ms": 10,
-          "name": "validate_risk_map"
-        }
-      ],
-      "git_revision": "be4287b078b5964ccd493d579a161f1b0ff6139e",
-      "kind": "validation_receipt",
-      "parallelism": 1,
-      "pass_count": 195,
-      "prediction_uses_warnings": true,
-      "receipt_hash": "sha256:d88f84931167118d52176b50bf11db90f922bb6df5f23466058b95a31fae286d",
-      "repo_signal_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
-      "schema_version": "1.0.0",
-      "status": "ok",
-      "temporary_artifacts_cleaned": 0,
-      "trajectory_artifact_hash": "sha256:563614e2e130f728344098f396a978462a1301080cbc88438d4585eb23ffbad9",
-      "trajectory_run_id": "branch_01M8ZCSKSYVSBH0JKWVMN1HNAD",
-      "warn_count": 2,
-      "warnings": [
-        "Audit log contains 180 potential crash divergence(s); historical pending entries detected. Run `decapod data broker verify` for details.",
-        "Risk map missing (run `decapod govern policy riskmap init`)"
-      ]
     }
   },
   "legacy_digests": {

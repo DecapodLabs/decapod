@@ -6,6 +6,13 @@
 - **RPC & typed error surface (`src/decapod/core/rpc.rs`, `src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`)**: Updates `cloud.billing.limits` and `cloud.project.enroll` JSON payloads and adds explicit `CloudAuthErrorCode` variants (`OverageNotEnabled`, `PaidOveragesDisabled`, `PaymentPending`, `BillingBindingRequired`, `LiveSaleDisabled`) with dedicated status-code diagnostics.
 - **Public documentation (`docs/book/theme/index.hbs`, `docs/book/src/`)**: Sets the top navigation to `Architecture | Features | Products | Decapod Cloud | GitHub` (linking `Decapod Cloud` to `https://decapodlabs.ai/cloud/`), removes the redundant `Docs` header chip, and maintains `https://decapodlabs.ai/pricing` links in the footer, reading rail, and book chapters.
 
+## Workspace filesystem floor (#2035)
+
+The optional `workspace.min_free_bytes` sets a floor for newly created linked
+worktrees. `WORKSPACE_DISK_SPACE_LOW` reports the measured and required bytes.
+`WORKSPACE_DISK_SPACE_UNAVAILABLE` reports an unavailable measurement. An omitted
+or zero floor leaves the check disabled.
+
 ## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
@@ -2903,7 +2910,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df`
+- Repository signal fingerprint: `f4072299fce0129bfbeef230e401ec6379f55fe9cbb7cc774cbaffbc06522f79`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2964,7 +2971,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `21417a9c10b3f225227e3e4c0a1dea86dd865f8668d824bc30a1a7a786bbc788`
+- Repository signal fingerprint: `2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
