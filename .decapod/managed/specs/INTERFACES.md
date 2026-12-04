@@ -1,3 +1,14 @@
+## GitHub snapshot deadline recovery (#2091)
+
+A GitHub Actions wait or artifact collection deadline can return
+`SNAPSHOT_NOT_READY` with `agent_guidance.next_action = "resume_snapshot"`.
+The CLI points to `snapshot-handoff.json` under `readiness.evidence_path`
+when the saved private handoff still matches the snapshot. After confirming
+the exact source and accepted target, resume with
+`decapod validate --snapshot-resume <handoff>`. When the matching raw GitHub
+archives are available, pass their directory with `--provider-artifacts`.
+Resumed validation still authenticates the complete required provider evidence.
+
 ## Workspace filesystem floor (#2035)
 
 The optional `workspace.min_free_bytes` sets a floor for newly created linked
@@ -2902,7 +2913,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070`
+- Repository signal fingerprint: `841d3a4f3a4df9e80b00dd443fd2dcb82948c147c513c194f3cda28115daef60`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2963,7 +2974,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `2e78616961681272799c544a8babb982f3b5d69257fb5cfed6fa3e05693957c6`
+- Repository signal fingerprint: `c6b55f98dcbef116b3be835809fad09bd1d349b42ba570c9651e952e2c3663b2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

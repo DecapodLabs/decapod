@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "eedb506b7d7711c98491730674ba23af4bb6e1a2",
+    "accepted_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1041,450 +1041,705 @@
     }
   },
   "change": {
-    "id": "change_01M8X2SN4EREYS8WETNKX9875P",
-    "base_commit": "eedb506b7d7711c98491730674ba23af4bb6e1a2",
+    "id": "change_01M8SY6ZWREVNDT538RB7XYCEX",
+    "base_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2070-committed-worktree-floor": {
-      "statement": "Linked worktree allocation enforces the optional free space floor in the committed accepted base before reserving a workspace.",
-      "falsifier": "Local configuration can replace the floor, creation can reserve a workspace below the floor, or an existing worktree becomes unusable.",
+    "issue-2091-exact-handoff": {
+      "statement": "Only a GitHub provider deadline with a usable matching private handoff reports a resume action.",
+      "falsifier": "A missing handoff or a denied, interrupted, malformed or stale provider response gets a resume action, or a matching deadline remains repair-only.",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/workspace_tests.rs::worktree_disk_floor_uses_the_committed_base_and_preserves_existing_worktrees"
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2070-disk-floor-material-01",
-      "summary": "Deserialize the configured workspace free-space floor",
-      "input_digest": "sha256:ed7ab975ae7960f2940fd334b4b3eb17b2ee8dc4f90054670fc90559ab956a35"
+      "id": "issue-2091-file-1",
+      "summary": "Expose typed GitHub validation resume guidance",
+      "input_digest": "sha256:9430cb0770be182d7b7f68e468f982e4e936dd98ce9f0fd34f017b765b23844f",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
+    },
+    {
+      "id": "issue-2091-file-2",
+      "summary": "Require the current exact private handoff on GitHub deadlines",
+      "input_digest": "sha256:73c4d0005e30cf97d0565970539f9b6e371d922f9634ce4146d45f57d740ff6f",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-02",
-      "summary": "Describe the optional disk floor in config schema output",
-      "input_digest": "sha256:5336a7aae06bd4996e59b83eb2d6931c0264fc92278f169046a3c52bbee988ea"
+      "id": "issue-2091-file-3",
+      "summary": "Exercise GitHub snapshot deadline recovery and refusal",
+      "input_digest": "sha256:b8a7a9fdea2a3e26aae746f49cd873a4a4f77d71b01bdf714b175f87ed6b0851",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-03",
-      "summary": "Check committed disk headroom before allocating a worktree",
-      "input_digest": "sha256:e8f53da02b998ce81bb40b0fac8ffd1569d9c9a21872114e019d1cc40ab677b2"
+      "id": "issue-2091-file-4",
+      "summary": "Document GitHub snapshot deadline recovery",
+      "input_digest": "sha256:92814cbae6d96b793d630960b5af5f5b5463dbe66b8c64ae31df3c6d9a68cdd6",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-04",
-      "summary": "Preserve the configured free-space floor during init",
-      "input_digest": "sha256:ac45876eb3788b442e0f99aef740358629212325c47128db101cc92a4743c8f1"
+      "id": "issue-2091-file-5",
+      "summary": "Refresh the generated .manifest.json projection",
+      "input_digest": "sha256:70e13c7d21e86eb032f5601c0c05708795807cc404b83c9b98a0b7f657cc4789",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-05",
-      "summary": "Test the committed floor and reuse of established worktrees",
-      "input_digest": "sha256:07d384d79996f6dcea6fd8aab1ac7a48a4f16ab8398de25c506098b2a7aa1f4a"
+      "id": "issue-2091-file-6",
+      "summary": "Refresh the generated ARCHITECTURE.md projection",
+      "input_digest": "sha256:c5bae6ed54c138212f33664c496aff4f13d6e3b976703e4834963731379d0b23",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-06",
-      "summary": "Document linked worktree free-space policy",
-      "input_digest": "sha256:4a79ca73e3431eaea0254d1351adc7bd3d831cdbf55d40329601cfc83579084a"
+      "id": "issue-2091-file-7",
+      "summary": "Refresh the generated INTENT.md projection",
+      "input_digest": "sha256:f6aa74b046363ca61ef266d13e701e70e2ddd159c11ad2e90b49b4eba942e215",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-07",
-      "summary": "Document disk policy in workspace allocation",
-      "input_digest": "sha256:9cc14106145c32ab6a4c15db17516fc7402df970f8bd9c01db577a1562b0c14a"
+      "id": "issue-2091-file-8",
+      "summary": "Refresh the generated INTERFACES.md projection",
+      "input_digest": "sha256:6688703424349c68bd3da02f69af10f167153f97fc11f9b139b1e88a44ba0aba",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-08",
-      "summary": "Record workspace disk capacity intent",
-      "input_digest": "sha256:38c732136054df419ee868a4bd68ceeb2206859df217fa8e7e32c41b764b515d"
+      "id": "issue-2091-file-9",
+      "summary": "Refresh the generated OPERATIONS.md projection",
+      "input_digest": "sha256:c154560bc03844c854d485e26952a194508b6a3fb5522d0f76f8c1dd0358ebb4",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-09",
-      "summary": "Document the workspace disk setting and errors",
-      "input_digest": "sha256:3e2f7adeb6dc1bd1d72e9afc3d6704663ccca406537df18570ab53f33779ae5f"
+      "id": "issue-2091-file-10",
+      "summary": "Refresh the generated README.md projection",
+      "input_digest": "sha256:b5b8b64d363f022156a2a0d0a0938771e75d607d7d3ce45547dc2505dd3dc015",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-10",
-      "summary": "Document the accepted disk policy authority",
-      "input_digest": "sha256:66a3d0c1f9adfbd8940bc17319ea93251f9f68f47eaa16012a211fd5bcff929a"
+      "id": "issue-2091-file-11",
+      "summary": "Refresh the generated SECURITY.md projection",
+      "input_digest": "sha256:8a6ff72b0c59a4bc9ae3a082bb96d51791c170d773bccad894be0e248542575e",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-11",
-      "summary": "Refresh OPERATIONS.md for worktree disk floor",
-      "input_digest": "sha256:480841acd8efd02672038a69a828ffc7eb23a7e68665d97f28f68738c6910696"
+      "id": "issue-2091-file-12",
+      "summary": "Refresh the generated SEMANTICS.md projection",
+      "input_digest": "sha256:47a1f2cd1df34e114b2e89bc458662007a988ddf812b03722b0bbc4068618be5",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-12",
-      "summary": "Refresh README.md for worktree disk floor",
-      "input_digest": "sha256:10715e01a30df69ca7c3147851ac4703299775fd140156cdff8905534fdbee2d"
+      "id": "issue-2091-file-13",
+      "summary": "Refresh the generated VALIDATION.md projection",
+      "input_digest": "sha256:d0adffa4e2da5ba59075c23fea6301c628d997ded681c3f73ac78a14aee29ece",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+      ]
     },
     {
-      "id": "issue-2070-disk-floor-material-13",
-      "summary": "Refresh SEMANTICS.md for worktree disk floor",
-      "input_digest": "sha256:10aa8fc6258de965b0e910f664e50b0ba3aaf2fc931d568ad0d2395edf864e25"
+      "id": "issue-2091-spec-review",
+      "summary": "Record the reviewed scope of snapshot deadline guidance",
+      "input_digest": "sha256:70ab994245e2e30cb9187d7420e6b39152c6dd7188954023a7fca2f224e882f2"
     },
     {
-      "id": "issue-2070-disk-floor-material-14",
-      "summary": "Refresh VALIDATION.md for worktree disk floor",
-      "input_digest": "sha256:7ed7cbd8f7f8b15570675f0a79c9506eb5f2bbed8184707689a1891517678d99"
+      "id": "issue-2091-generated-file-scope",
+      "summary": "Include the exact generated projection and journal paths in the plan file count",
+      "input_digest": "sha256:f345eaf1b7df1e61014eb734cd4ad34c2fda2c4947d0dc92da3215b85bdd51d9"
     },
     {
-      "id": "issue-2070-disk-floor-material-15",
-      "summary": "Refresh .manifest.json for worktree disk floor",
-      "input_digest": "sha256:e24e9ec10fbe5e723e62c9deaa062d8cdbefe3de6984105a7f81aabae8bb6aea"
+      "id": "2091-v01713-accepted-merge",
+      "summary": "Reconcile snapshot resume guidance with accepted v0.171.3",
+      "input_digest": "sha256:9c098f3ecf48fa63fc1693cfdac27c9c72eddde85bfc1b6aab732972f7194baf"
     },
     {
-      "id": "2070-accepted-2150-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:513a014f21935d4ba65ecf4c30e00036d3ff9177de72f3858f42e87b60dfb524"
+      "id": "2091-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for GitHub resume guidance",
+      "input_digest": "sha256:4039b7e5950170e70601f18b1515f95d5fbb6f1e3d9181257da122396902d494"
     },
     {
-      "id": "2070-accepted-2150-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.172.4",
-      "input_digest": "sha256:cfcc30aca97d78ed5279a8d4b5df7fb107fd6407e2f10a523f850b38322d13e7"
+      "id": "2091-v01713-material-02",
+      "summary": "Refresh the validation contract snapshot for v0.171.3",
+      "input_digest": "sha256:4e6358162d7abf42bd436aadeb7aeaa93a103d2ea36a0d3914b73de6144dc844"
     },
     {
-      "id": "2070-accepted-2150-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.4",
-      "input_digest": "sha256:6324534d88b5dc7d658cde02e899f1c5786a4eb0c000c76c62bb49ec425e3d55"
+      "id": "2091-v01713-material-03",
+      "summary": "Refresh the managed Dockerfile for v0.171.3",
+      "input_digest": "sha256:25187d6f45b2fddc08aeca3d857018a29905940790e995c928b33bf62efd8986"
     },
     {
-      "id": "2070-accepted-2150-projection-03",
-      "summary": "Refresh INTENT.md for v0.172.4",
-      "input_digest": "sha256:8b9fcd644560099e40c7146aee369553acc89ffd40e1f13eab0ca63d650fc549"
+      "id": "2091-v01713-material-04",
+      "summary": "Refresh the architecture contract snapshot",
+      "input_digest": "sha256:f7c0a82e3d060b8edc6037b61972ca9172b0d90690d1b57b4f06c6a210f21a85"
     },
     {
-      "id": "2070-accepted-2150-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.172.4",
-      "input_digest": "sha256:7590a097ca724389467430f63eaf30884c840c453c514f2fcc91ac5aedd9c6d2"
+      "id": "2091-v01713-material-05",
+      "summary": "Refresh the intent contract snapshot",
+      "input_digest": "sha256:32de705be93b6acaac6d505271656ee040c38cab4a11919a86e009b5cc0d9a2b"
     },
     {
-      "id": "2070-accepted-2150-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.172.4",
-      "input_digest": "sha256:02da3cf4f332307bc96d2061458395ad39c9f97b57cb9294e8d963e91a85473d"
+      "id": "2091-v01713-material-06",
+      "summary": "Refresh the interfaces contract snapshot",
+      "input_digest": "sha256:41e991d94a007c04c28afd0ac3ebabe0e6a9005fdb326f13f02c41f008e221be"
     },
     {
-      "id": "2070-accepted-2150-projection-06",
-      "summary": "Refresh README.md for v0.172.4",
-      "input_digest": "sha256:e0410b2fc85bb78ab607ccf07a1b32371962938ecd4a80dc162bba14e1235b04"
+      "id": "2091-v01713-material-07",
+      "summary": "Refresh the operations contract snapshot",
+      "input_digest": "sha256:b9a99f2736f1826d48d9c399579e68f0c9660376a6d1e2c5afa6ee6a0662d894"
     },
     {
-      "id": "2070-accepted-2150-projection-07",
-      "summary": "Refresh SECURITY.md for v0.172.4",
-      "input_digest": "sha256:7639a457f9948769294308327e1c08a64ea8a52c2cc80f6911e59125b14ce562"
+      "id": "2091-v01713-material-08",
+      "summary": "Refresh the specification overview snapshot",
+      "input_digest": "sha256:5e9993775f24e97423ef7fac0199764547121964357a294adaa779335b8c2553"
     },
     {
-      "id": "2070-accepted-2150-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.172.4",
-      "input_digest": "sha256:2e77868f2cee23e551d21975150623720fd9a989d5882a4aaf5c4a5c8dd9f44e"
+      "id": "2091-v01713-material-09",
+      "summary": "Refresh the security contract snapshot",
+      "input_digest": "sha256:d33fc77e28a7c51727b824760f09237cd96e6499a34ee37789a0af56eb4a1ea3"
     },
     {
-      "id": "2070-accepted-2150-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.172.4",
-      "input_digest": "sha256:707ec65e00dc76e77765451765a51377f1994faf6e33b121919605970e471757"
+      "id": "2091-v01713-material-10",
+      "summary": "Refresh the semantics contract snapshot",
+      "input_digest": "sha256:cd6ee660b5a193157d9f786fc3c0e59a245ee77789caac89a2ecb157c5c0050d"
     },
     {
-      "id": "2070-accepted-2150-projection-10",
-      "summary": "Refresh .manifest.json for v0.172.4",
-      "input_digest": "sha256:52ef2607f0ee3e66e5fc72251a2e04809b3ed77166f1c441d67761477fb03eec"
+      "id": "2091-v01713-material-11",
+      "summary": "Refresh the managed specification manifest for v0.171.3",
+      "input_digest": "sha256:571e2c7ae5e61430f5bc294e803daaf530ddd01ad1f4140723f7bcbe23006c9b"
     },
     {
-      "id": "2070-accepted-2154-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:f02c92eafb9727d3570724d34ce9e53ef1729fe756326859377ba245d35ff75a"
+      "id": "2104-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into PR #2104",
+      "input_digest": "sha256:9bc864fa36338d9617f1b33bd4fc3e7a07f62766a4472f95942b2057b40e8aa2"
     },
     {
-      "id": "2070-accepted-2154-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.0",
-      "input_digest": "sha256:e8e43409ebd9a061e7b950e551b78b563667c303afdc84e90ad3d82ae6887921"
+      "id": "2104-accepted-2098-material-01",
+      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
+      "input_digest": "sha256:a79654dad1677d4ed312a78f9092f373a7b8031e715ed89cf32d9a74cfd729d7"
     },
     {
-      "id": "2070-accepted-2154-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:f57d1a4ffe307eeb563a9f65c6062f8940f2699b88a7e3255a4900c2513c8c45"
+      "id": "2104-accepted-2098-material-02",
+      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
+      "input_digest": "sha256:3760fc2b1b8f6a994eed6de4838d0ff82b3d47cb24c103dfc2ad849b7b28bb16"
     },
     {
-      "id": "2070-accepted-2154-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:f5fb73b08d6b9608eae2b4c23ee4db967bc6ea3edafa2a35d6bd28fbec577b2b"
+      "id": "2104-accepted-2098-material-03",
+      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
+      "input_digest": "sha256:ba05c9dc70215c945907e96a3a0bd1f84fa2963c839aefe1ade484abc09fddca"
     },
     {
-      "id": "2070-accepted-2154-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:00669dca27dc2edcf3d61937f978d7b2eafe680a85ee60423bfc6131880edc44"
+      "id": "2104-accepted-2098-material-04",
+      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
+      "input_digest": "sha256:61a58a323fd8d973d698f6ec65dd9a2e39c54ebcf14c9cf72f69b8cbdbbf2c42"
     },
     {
-      "id": "2070-accepted-2154-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:92670cf4b51984275ab10a0a97f4cd2ff60ed244eb72c180a16535d88bd64b0f"
+      "id": "2104-accepted-2098-material-05",
+      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
+      "input_digest": "sha256:6760299e901ee77946ac8484b773fd7c22dca955ef2d57a960cb7fbb0c91e572"
     },
     {
-      "id": "2070-accepted-2154-projection-06",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:34d60dada18a092bcf63b97811b7a932f1e605d1ca6e2595ce4cb0b1e194f8d2"
+      "id": "2104-accepted-2098-material-06",
+      "summary": "Refresh README.md for accepted Local knowledge custody",
+      "input_digest": "sha256:1cc1499cbf2174185944e54294ac996f8188e0440fb6fda04f9f9bd512d515f5"
     },
     {
-      "id": "2070-accepted-2154-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:7087a99f35cb258fedabbcdcfed7c0c3ddbf99ce8ee9c5c379975382e928c7d3"
+      "id": "2104-accepted-2098-material-07",
+      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
+      "input_digest": "sha256:bcf84a8c56e1e8de4f633caf5e8a4af810a57bde5cba5c00746dd6332e887cb4"
     },
     {
-      "id": "2070-accepted-2154-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:cfb2fcd752df36ffe1ef464f3f5bc62a2ae979c0878252b52061a67dbb69d3f5"
+      "id": "2104-accepted-2098-material-08",
+      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
+      "input_digest": "sha256:504dbf2c121cd4ef6fcf6b3fc79fe902d4e5d26615e55eadf76c7b31d0efd8ad"
     },
     {
-      "id": "2070-accepted-2154-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:a361c5e14d9988a52a103dab111fc2ae2bbe621d15f461cbea8620d42b894fe0"
+      "id": "2104-accepted-2098-material-09",
+      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
+      "input_digest": "sha256:487b8d81e13b497c0fe18fedbf41608d201b25a2271577e427efa63dcc21a242"
     },
     {
-      "id": "2070-accepted-2154-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:bbf4cd171b615b2655f956caa6acfa01b1f1626bd144afc63347d84882346010"
+      "id": "2104-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the GitHub resume guidance spec projections",
+      "input_digest": "sha256:b3423b8872b1dde06b4a6fba39cd0729826fc673a9929214afe381d7cfd6bbe3"
     },
     {
-      "id": "2070-accepted-2153-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:a2be02521562564aace5216bbe7bfb0840612f17d2385ac5eadb27dbcc8cd30e"
+      "id": "2104-accepted-2120-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.171.7",
+      "input_digest": "sha256:27e42e74745c67065dc1ea39aa8ca61e8f7bfa0c190498d34fc0a59493664838"
     },
     {
-      "id": "2070-accepted-2153-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:76cd671e7b32bbbb250504d2e2678f90d5668c9d7e1ab802f170fff245543c92"
+      "id": "2104-accepted-2120-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:445b15eb64a42020f08818564bb921ae8952959b342d9e95589ba83aafa63985"
     },
     {
-      "id": "2070-accepted-2153-projection-02",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:d345d00c42d40ffd36a6bf4e188b8423ecac1445adbb041e1df55a3db2e3946f"
+      "id": "2104-accepted-2120-projection-03",
+      "summary": "Refresh INTENT.md for v0.171.7",
+      "input_digest": "sha256:b531e5bfa388a21c09bc23cb07572d3b6cd22c78d75a0026d5cf593a86aa3d70"
     },
     {
-      "id": "2070-accepted-2153-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:89ad7f25d6e3945e7405cbc44fa0595db229876e7a2ddd8d4fb92f67013b0678"
+      "id": "2104-accepted-2120-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.171.7",
+      "input_digest": "sha256:249797045c2817caabb73a994ae8541d518401faf1d67087dd9007f224c7e08e"
     },
     {
-      "id": "2070-accepted-2153-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:eb4514de9b48ed7631029085b59870d5a1127fbce6a19347d3766f770118f01a"
+      "id": "2104-accepted-2120-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.171.7",
+      "input_digest": "sha256:018bf2944e529ad3d949730670d4d5e28c1f5b63dd0920947916a2b8331045f1"
     },
     {
-      "id": "2070-accepted-2153-projection-05",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:00b9ec85979680d7bf15995d6522ae0d0119756003deb2d437ff9362265d1463"
+      "id": "2104-accepted-2120-projection-06",
+      "summary": "Refresh README.md for v0.171.7",
+      "input_digest": "sha256:f9e32aa40100e8445c5bbf968972af957195b059959b4ccb405ceee67caba16b"
     },
     {
-      "id": "2070-accepted-2153-projection-06",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:9ec67e8a8b8538056b6e167f9658e2a9051622211b39461fba8dbb9193d26eed"
+      "id": "2104-accepted-2120-projection-07",
+      "summary": "Refresh SECURITY.md for v0.171.7",
+      "input_digest": "sha256:76c3b187985c086ad1faf74c62eb33e020dd93844b6339bbf691fcbee4396a21"
     },
     {
-      "id": "2070-accepted-2153-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:c1de21b4dd9e161a5032defaeafa9f35e572a8e710d7b13735f8e448c57d46cd"
+      "id": "2104-accepted-2120-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.171.7",
+      "input_digest": "sha256:30d0299c175840a36ecaaf418d89f54e97342b7b13d199e46372dfd195f5a010"
     },
     {
-      "id": "2070-accepted-2153-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:1ac0ac63901754911f8f51081bf873dec68960d6281e03cf9eb70237815f4727"
+      "id": "2104-accepted-2120-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.171.7",
+      "input_digest": "sha256:371d98625a170c6a4ba4b3f5fd01d986eceb3025926d04808f48e1b9c8d743a6"
     },
     {
-      "id": "2070-accepted-2153-projection-09",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:664652907f36a29a1614298edf65f3b6d97f2426ea247eb6f2530c68d14500e0"
+      "id": "2104-accepted-2120-projection-10",
+      "summary": "Refresh .manifest.json for v0.171.7",
+      "input_digest": "sha256:74ceed3fb983952535c8640cb32c143a37f3238e3f8bee2abebedaff4e1cfe23"
     },
     {
-      "id": "2070-accepted-2156-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:8b03a1b72ef3561f4374ea62f68eddb587b887e7b6aa56d9c89a3179c28baea7"
+      "id": "2104-accepted-2105-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the snapshot resume guidance spec projections",
+      "input_digest": "sha256:e39c1f9539b0b00cd80329a9a6e79740d6adc9bcf9b601de25d5b78cad63d41a"
     },
     {
-      "id": "2070-accepted-2156-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.1",
-      "input_digest": "sha256:72586d9f2dd6744efd1383ab18cb4c234696bb08edb8b23f57437d39ed92bb09"
+      "id": "2104-accepted-2105-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
+      "input_digest": "sha256:1e618ce5770fc32c8e06543467a77668bc0ec0ace687b95cf6909dbeaae2c6d3"
     },
     {
-      "id": "2070-accepted-2156-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.1",
-      "input_digest": "sha256:02aeb7ae0193adfcf9187e767a933e8cbf3b63abe68ceb7a4199a9ac1e67d9f3"
+      "id": "2104-accepted-2105-projection-02",
+      "summary": "Refresh INTENT.md for v0.171.7",
+      "input_digest": "sha256:6878034a8171e5f430451407c46eaa2e5f06e296916444b2844749d555a1e836"
     },
     {
-      "id": "2070-accepted-2156-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.1",
-      "input_digest": "sha256:d47d683c80898620ff2df4177edfe475aebd7d178261c0022a759e5f1e015b8c"
+      "id": "2104-accepted-2105-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.171.7",
+      "input_digest": "sha256:f01ea9b4c65859d7077244b5bca5f9ad81e6cd6267d44cd1484d0b09cbafcc6e"
     },
     {
-      "id": "2070-accepted-2156-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.1",
-      "input_digest": "sha256:f2c45dd32f7f92c05590b08593f00192bbc62855360e45b70938bd8b399871b8"
+      "id": "2104-accepted-2105-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.171.7",
+      "input_digest": "sha256:bc6b1704522e851ffde822437493ef4471ef18b44abc3cb14305dc8b8307f27a"
     },
     {
-      "id": "2070-accepted-2156-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.1",
-      "input_digest": "sha256:9b2565954f10fe70156a8ccbeee9a4b41f7566b43b3f338090c2c8407fcdc922"
+      "id": "2104-accepted-2105-projection-05",
+      "summary": "Refresh README.md for v0.171.7",
+      "input_digest": "sha256:1046e8f3851210f78daa840f5f8dcbb34db20ae6d73306893ff7b56a4be64d17"
     },
     {
-      "id": "2070-accepted-2156-projection-06",
-      "summary": "Refresh README.md for v0.173.1",
-      "input_digest": "sha256:25e8dcf0811bd4eb30f8fcba1a62ff0cf9e79f570e273e5f1e2db5061697d0ef"
+      "id": "2104-accepted-2105-projection-06",
+      "summary": "Refresh SECURITY.md for v0.171.7",
+      "input_digest": "sha256:cbe47615c9baddb6e583d51250a4c38cc5b04017c7458e753ffcc16ea8ece84d"
     },
     {
-      "id": "2070-accepted-2156-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.1",
-      "input_digest": "sha256:e30b5eca31cc1253eb90cc0b13668e59975894b48f5e5e5fc813909320747ba6"
+      "id": "2104-accepted-2105-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.171.7",
+      "input_digest": "sha256:f62736c2b06ba86b0e3ce6320bf31a01c930be508918005417a6da1aeec09fd3"
     },
     {
-      "id": "2070-accepted-2156-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.1",
-      "input_digest": "sha256:3f27497ab34e88fa83edbb33c7f897a7a990bc01e387102fcad40fcb1cb4023c"
+      "id": "2104-accepted-2105-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.171.7",
+      "input_digest": "sha256:e1d28dcaa4c9c1d97b5b3d842f7af055d92800a0737184a0de0d40e82ff62e32"
     },
     {
-      "id": "2070-accepted-2156-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.1",
-      "input_digest": "sha256:1385ad0bdee5682aa8f340f6cd22bcae4de51aadae7244f68bc80069ee6b01cd"
+      "id": "2104-accepted-2105-projection-09",
+      "summary": "Refresh .manifest.json for v0.171.7",
+      "input_digest": "sha256:736beecd4615416f44836dd7f1dc21f462d20c6b61a25bc340302d178d44ac6a"
     },
     {
-      "id": "2070-accepted-2156-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.1",
-      "input_digest": "sha256:9603e849204175f8ad3b2ed0401f652322b4cfd667398eee4f9e14e9733e634a"
+      "id": "2104-accepted-2141-merge",
+      "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:f0afa1f2d81c9d88f9b1611d5af037fabbcc9ac4064012f1e8896b3c0304a6f1"
     },
     {
-      "id": "2070-accepted-2157-merge",
-      "summary": "Integrate current signed master and reconcile the workspace disk floor specs",
-      "input_digest": "sha256:a7566f749e048434291f53ce32090cb421b1509922737baf14dc82f41ac8ccf4"
+      "id": "2104-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:f8e548dfbde4e4a5ea54edf06fdd8105a8eee34080bcb5c13b44c6fee454794f"
     },
     {
-      "id": "2070-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:df496678acd010a0196654958600753a4f50db391ded40e0201e5a0bb55718f3"
+      "id": "2104-accepted-2141-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
+      "input_digest": "sha256:a6e1d69fc876cdedd3e3f372c348c1a797754fe259f4b67ea25fdf56f83e4307"
     },
     {
-      "id": "2070-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:5563995aa61f13829dcf89c63a6afe8dbaa0c3a23cb440b8f45bc9e745e2c939"
+      "id": "2104-accepted-2141-projection-03",
+      "summary": "Refresh INTENT.md for v0.172.1",
+      "input_digest": "sha256:b2e10887acf5122e62bbc8d5012e220a5c85e38bdcc52806fff1370b998f3260"
     },
     {
-      "id": "2070-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:e20bce1abb0c49c45c2eb397c6a1c8922e861cd4b81c54351d60a2f59626e132"
+      "id": "2104-accepted-2141-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.172.1",
+      "input_digest": "sha256:49ff971bd274e6659926dbca22867dc20f4e38aee2c29a95b7a5b182e9b38032"
     },
     {
-      "id": "2070-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:b4795a53799f147507efef0155e3c78dac2ca5b5ad446c032d72b8f64beb2685"
+      "id": "2104-accepted-2141-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.172.1",
+      "input_digest": "sha256:1c60ecea44efc6f1c57295add87d5828c34b42d9db28834133aa7c2cf2b4d45e"
     },
     {
-      "id": "2070-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:27ccf4ff10fdfaf9abe6f1ab7c70d9fd97af227ecad1666ca7b33b458d5307dc"
+      "id": "2104-accepted-2141-projection-06",
+      "summary": "Refresh README.md for v0.172.1",
+      "input_digest": "sha256:b8eaafd6adb7d8e7e6bec185e3ca1e62a62d76ad47124ff798f28b26de35f579"
     },
     {
-      "id": "2070-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:77fdce1a232a3f586142879521af2b5eb0aeda2f5a1546f9765b8cd37b7a2b58"
+      "id": "2104-accepted-2141-projection-07",
+      "summary": "Refresh SECURITY.md for v0.172.1",
+      "input_digest": "sha256:fd71c44ed8bcfe5d9f61bb37cc49cd5005917949829d04c9e632444b469faafd"
     },
     {
-      "id": "2070-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:941ab5936eedb1acf3768601feb0d1f0112355d2a16a2cb78a164516b0fcce19"
+      "id": "2104-accepted-2141-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.172.1",
+      "input_digest": "sha256:d14dc88be897d05c1d675fd118e17133efac378b5e02245d985dc60f988eac5e"
     },
     {
-      "id": "2070-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:ca5a0c66049ef244279c043deea87ea2d2353d36c9864dee99277b6a4353a9b0"
+      "id": "2104-accepted-2141-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.172.1",
+      "input_digest": "sha256:e0666adec4f4cb0dcc385343edaef68278774f009d49dcfaf4442c51bcedc0ac"
     },
     {
-      "id": "2070-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:334d074d000974c0f49311e85163762551d3450d7e85717fb26af12a53c40de5"
+      "id": "2104-accepted-2141-projection-10",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:b0c6db5a7ff565f22df8ea664535dd9f84837a76c6621a67977d22fc26308f2f"
     },
     {
-      "id": "2070-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:a079d00a6bd7ca0380d9e3e99386a7b0c9a6c0dca123fbfaa4d730cd4e4a2589"
+      "id": "2104-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:acb15c99ab1f9e331247184b5241a77dd8b129cd38d3edfcd17e5076ddb70019"
     },
     {
-      "id": "2161-accepted-2162-merge",
+      "id": "2104-accepted-2095-projection-01",
+      "summary": "Refresh .manifest.json for v0.172.1",
+      "input_digest": "sha256:67150b1db9ce8ea3eea88e696451dbc482ebec7cbc7661444c7fc8f1b6d53f97"
+    },
+    {
+      "id": "2104-accepted-2153-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:aea2689510e5a804e7fa98efa90a7396037be1cf29fd3a02c1f0e10f0b526a64"
+      "input_digest": "sha256:f3945b64adf77c19177672fef20d20b7465f1c0e9f8d642d6c168b6e3dc8c27a"
     },
     {
-      "id": "2161-accepted-2162-projection-01",
+      "id": "2104-accepted-2153-projection-01",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
+      "input_digest": "sha256:028f8f870594cb41f50a08539e214f32190ccbb0da0ae58373c10f79309ae8d0"
+    },
+    {
+      "id": "2104-accepted-2153-projection-02",
+      "summary": "Refresh INTENT.md for v0.173.0",
+      "input_digest": "sha256:d86d605bc41f4e7665cbcde62ed7e71bb84c8c232ad9e11995bf111651bd6804"
+    },
+    {
+      "id": "2104-accepted-2153-projection-03",
+      "summary": "Refresh INTERFACES.md for v0.173.0",
+      "input_digest": "sha256:a583738054a97fbcb13be1b9b9b9cc1ff848c7cc39da8897763328baca2665e2"
+    },
+    {
+      "id": "2104-accepted-2153-projection-04",
+      "summary": "Refresh OPERATIONS.md for v0.173.0",
+      "input_digest": "sha256:4240d874ee8cf1dea1cc08b46645707d8665a7b13e111f677054b17ea9ebf212"
+    },
+    {
+      "id": "2104-accepted-2153-projection-05",
+      "summary": "Refresh README.md for v0.173.0",
+      "input_digest": "sha256:1bae9e2dbe15a189276b35381345b137426867bfb57ba94779189ee7e863f1fa"
+    },
+    {
+      "id": "2104-accepted-2153-projection-06",
+      "summary": "Refresh SECURITY.md for v0.173.0",
+      "input_digest": "sha256:7a47dfffde3194dfd09bd084b55a3c6516a791e4b032177d50b2734d5375ef22"
+    },
+    {
+      "id": "2104-accepted-2153-projection-07",
+      "summary": "Refresh SEMANTICS.md for v0.173.0",
+      "input_digest": "sha256:4a53cb49d125604a33bdde3b4d12897ff626864f3a82421880be586ecc5321b5"
+    },
+    {
+      "id": "2104-accepted-2153-projection-08",
+      "summary": "Refresh VALIDATION.md for v0.173.0",
+      "input_digest": "sha256:cb987f379c4af4c97c5c01868ce70c3a67f1a76f4ab89c4d82053ebbcf1a7042"
+    },
+    {
+      "id": "2104-accepted-2153-projection-09",
+      "summary": "Refresh .manifest.json for v0.173.0",
+      "input_digest": "sha256:f1b6604d8001ff7b6d0682e675c3ad5623c9c5b7f5302526035a4939c9dbd3b7"
+    },
+    {
+      "id": "2104-accepted-2156-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:3fc86df0f4c5f47df1f2866e33d2f2db90b9bbca41d020081d12cb06292facf1"
+    },
+    {
+      "id": "2104-accepted-2156-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.1",
+      "input_digest": "sha256:c4b6ef56b8f155aa5b94a1c7329f8c22d9a2f18168504bc62b3be503cafc02ac"
+    },
+    {
+      "id": "2104-accepted-2156-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.1",
+      "input_digest": "sha256:9abe78507bb961864c6ed35b5352b2d030c48224363a10b03668e164405e8d58"
+    },
+    {
+      "id": "2104-accepted-2156-projection-03",
+      "summary": "Refresh INTENT.md for v0.173.1",
+      "input_digest": "sha256:458cf5e4fd0fcd4acdd52054dce8e0651aa49c8f4d96c8d7b4b2fb0dca11624f"
+    },
+    {
+      "id": "2104-accepted-2156-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.173.1",
+      "input_digest": "sha256:a23de50eed8faa2f6758785aaf2f6031e9ef8266abeeeb6b790a36eebce11114"
+    },
+    {
+      "id": "2104-accepted-2156-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.173.1",
+      "input_digest": "sha256:8b9df41552202135a1aa8d1cbbf285dd6d0a32a9de8a576327ebe625c11e23de"
+    },
+    {
+      "id": "2104-accepted-2156-projection-06",
+      "summary": "Refresh README.md for v0.173.1",
+      "input_digest": "sha256:32247c458ac73fe23cf478ba57f00527aa3ee14533a0bef1210ebb65e20182a9"
+    },
+    {
+      "id": "2104-accepted-2156-projection-07",
+      "summary": "Refresh SECURITY.md for v0.173.1",
+      "input_digest": "sha256:62cae1883479667b4149fdef71539aa5022ab3105cc229c8b13b8e26403754c9"
+    },
+    {
+      "id": "2104-accepted-2156-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.173.1",
+      "input_digest": "sha256:3e0ff7d64224312b3ac36708bc86eb980fee5fc5b1aa05bfe7a1d9662f0c326c"
+    },
+    {
+      "id": "2104-accepted-2156-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.173.1",
+      "input_digest": "sha256:038b7bc087cb791666e56ae670d06e7b67d5c910f98c5e697ee5cc28ed9c4965"
+    },
+    {
+      "id": "2104-accepted-2156-projection-10",
+      "summary": "Refresh .manifest.json for v0.173.1",
+      "input_digest": "sha256:309a9b1ffeb47dcf26c8a27661464f88358b810e7c734b32056c744e54e99bdf"
+    },
+    {
+      "id": "2104-accepted-2157-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:eec62932efdd0b90b87a14844e2287e11131465d6863ba51bc66d392bad09c23"
+    },
+    {
+      "id": "2104-accepted-2157-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.2",
+      "input_digest": "sha256:15ed19972b3aa90fabbfa22f096401708c1dfd1e6895482c2e15ccdb7a2f6a41"
+    },
+    {
+      "id": "2104-accepted-2157-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
+      "input_digest": "sha256:cd4702d960fc215e36e65e0aa64725d1a64fd7e17692e51ef72e5dbea912e885"
+    },
+    {
+      "id": "2104-accepted-2157-projection-03",
+      "summary": "Refresh INTENT.md for v0.173.2",
+      "input_digest": "sha256:ff259ea74b8a3e36aac86b2e58922cebf511d37557aee6f0b1bd2f6358921bcf"
+    },
+    {
+      "id": "2104-accepted-2157-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.173.2",
+      "input_digest": "sha256:e6f218219baacfe1877e8cf99e7d600f7bc7a0f8944da20dd57d80ba09bdf1ae"
+    },
+    {
+      "id": "2104-accepted-2157-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.173.2",
+      "input_digest": "sha256:b7f776f49ecdec50e4500b8a332c7144f077fea96d7838f3419ebdfc43af5148"
+    },
+    {
+      "id": "2104-accepted-2157-projection-06",
+      "summary": "Refresh README.md for v0.173.2",
+      "input_digest": "sha256:33e40494b3f944636ad682c5b4ef69abcc437d2cbc7f8edb0b2bc7cca0a690fa"
+    },
+    {
+      "id": "2104-accepted-2157-projection-07",
+      "summary": "Refresh SECURITY.md for v0.173.2",
+      "input_digest": "sha256:672db89ba03220d1b673039838e91b0e0e8b8d02fb9b76063d16a469e451c5fa"
+    },
+    {
+      "id": "2104-accepted-2157-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.173.2",
+      "input_digest": "sha256:de378bf92a0cc2f21be98de7e5ba984c78b4a6b36c564a6459aa52c47752606e"
+    },
+    {
+      "id": "2104-accepted-2157-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.173.2",
+      "input_digest": "sha256:c219b979fb6fb56f7797cda3de8ac6488b439a41693c94610ab9e7bee47fa282"
+    },
+    {
+      "id": "2104-accepted-2157-projection-10",
+      "summary": "Refresh .manifest.json for v0.173.2",
+      "input_digest": "sha256:c7a55ef63b1879d3efc2b4a1a5fe1f905d884ed5d136ae6ec071c682c5d583ea"
+    },
+    {
+      "id": "2104-accepted-2162-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:6936f2183bef338893a71f6d71eeb5787c9f21ba922bc680227540cd61133ead"
+    },
+    {
+      "id": "2104-accepted-2162-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:0c03953dd88a0cda34dde3d2d9c7eaa7398b8f0773b1b7b3c3596cae3c21296a"
+      "input_digest": "sha256:c3e154f07dcd6700d0b0325c93dae9c9066cc790f16b71ae89a8e749caad9170"
     },
     {
-      "id": "2161-accepted-2162-projection-02",
+      "id": "2104-accepted-2162-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:b9d75c0d920e4d2eddaa678ce2dbe1549e88478b7df1b628b00eeec982ad989c"
+      "input_digest": "sha256:8d061f33bf9bc3be5e9764d62696fad24feec2e2c366f82993e119663b4acbb7"
     },
     {
-      "id": "2161-accepted-2162-projection-03",
+      "id": "2104-accepted-2162-projection-03",
       "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:b1b329f11d5d010674328811ff778be067b23605ed7883795035cdd75b5b7905"
+      "input_digest": "sha256:ac51583481b6f3a2dbf57d95f146100980bfabd22a527d8227a77ee630aac70e"
     },
     {
-      "id": "2161-accepted-2162-projection-04",
+      "id": "2104-accepted-2162-projection-04",
       "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:9c713def509455aafae6f668976809507a463e003ebe8bbca5afe0ff81c8f9b7"
+      "input_digest": "sha256:7c313d66752691f1ce8887ec0ccd919011a06278459b3bb3faa47f979e1995d2"
     },
     {
-      "id": "2161-accepted-2162-projection-05",
+      "id": "2104-accepted-2162-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:677825615f20387822f2d48dfcfb89517f8f02eccef9b99f91fc58c24f5d7fda"
+      "input_digest": "sha256:ac862cc13ba477addfe1c89cdde0995b0cc42db71a416a6f7710372a81025aa5"
     },
     {
-      "id": "2161-accepted-2162-projection-06",
+      "id": "2104-accepted-2162-projection-06",
       "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:9c9978c51c05cbe80545b77171c8004122df15bcf0c60975e6fbf4823c349b43"
+      "input_digest": "sha256:1fb07575224164c785a6faed0038c865106827f2d6be8aa3995c2bbab0e3c3bc"
     },
     {
-      "id": "2161-accepted-2162-projection-07",
+      "id": "2104-accepted-2162-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:24d03d78297a6f80aae32235783d2b45e5432c6b9c2cf0446b2330fc78eca847"
+      "input_digest": "sha256:3a8cc7bbedd2dc0efdfd138d421187729a07e100ab7a5c10e009edd5ae85b64f"
     },
     {
-      "id": "2161-accepted-2162-projection-08",
+      "id": "2104-accepted-2162-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:29d5621634aad52f4f78a5318604cbe8a4ebb0a85b3bafda3f60dddccdc31e93"
+      "input_digest": "sha256:51a1c6adfb1bc55c002648fdc51d06ea76d689e93a392488d47f8f5cbbd7e4e9"
     },
     {
-      "id": "2161-accepted-2162-projection-09",
+      "id": "2104-accepted-2162-projection-09",
       "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:197207e567d0d4e766e1cc96854a41aca33ef901394346d7b171a3deeddfc308"
+      "input_digest": "sha256:8615f085d9050a2c5915900a13b8a2e8e75c86a431af64175ee91e1e9e8c85df"
     },
     {
-      "id": "2161-accepted-2162-projection-10",
+      "id": "2104-accepted-2162-projection-10",
       "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:c9b4ea4d09cd2594ec88a99661918d9a686a8a420bb2c64378598e19251749bc"
+      "input_digest": "sha256:ce9ae0700867d9cb6e907c411d482ea640d2a2b015ead65664b149251e073d8d"
+    },
+    {
+      "id": "2104-accepted-2165-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:ee9e3035b7d1b3d8359f17e89abf15d2370e0a7df2d30275567ec1184869a9e0"
+    },
+    {
+      "id": "2104-accepted-2165-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.4",
+      "input_digest": "sha256:56b56543ef5a28f44d2aa333b32d9a65e9528524f646ea75c4fd93c3cd982ba3"
+    },
+    {
+      "id": "2104-accepted-2165-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.4",
+      "input_digest": "sha256:483f221279b466e388da780d320d4148d2f8755b42d521ef0f48bde761d26509"
+    },
+    {
+      "id": "2104-accepted-2165-projection-03",
+      "summary": "Refresh INTENT.md for v0.173.4",
+      "input_digest": "sha256:bcd56c135dc86e3a87bd28c604855ceda670f0a79599ff01b87a8209947a7a69"
+    },
+    {
+      "id": "2104-accepted-2165-projection-04",
+      "summary": "Refresh INTERFACES.md for v0.173.4",
+      "input_digest": "sha256:34c28a8c6187fe7661b58fe0c77d59deb3f12b04fd1eb08853f59a8d26eb87a8"
+    },
+    {
+      "id": "2104-accepted-2165-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.173.4",
+      "input_digest": "sha256:1a099272723d728b8acc26bb4b1d23d7f4dc347d4983031eb879d6635064a60d"
+    },
+    {
+      "id": "2104-accepted-2165-projection-06",
+      "summary": "Refresh README.md for v0.173.4",
+      "input_digest": "sha256:d81dee7dde9bafb69720d219c1c61f2c14709e2041d099eed2b691c0219caf72"
+    },
+    {
+      "id": "2104-accepted-2165-projection-07",
+      "summary": "Refresh SECURITY.md for v0.173.4",
+      "input_digest": "sha256:a0de12631a8fc5138f40c14ad48abaebd866f8f15dcd6ed16e353bd06deb3b69"
+    },
+    {
+      "id": "2104-accepted-2165-projection-08",
+      "summary": "Refresh SEMANTICS.md for v0.173.4",
+      "input_digest": "sha256:1bf306c858f6110fd4a12405545fc3de6cb30af1707044b29805f6c08ca14fe1"
+    },
+    {
+      "id": "2104-accepted-2165-projection-09",
+      "summary": "Refresh VALIDATION.md for v0.173.4",
+      "input_digest": "sha256:949a3c5247b649fe4421430a9b8fcf9b5d772879956055ea9d02b38527e9555b"
+    },
+    {
+      "id": "2104-accepted-2165-projection-10",
+      "summary": "Refresh .manifest.json for v0.173.4",
+      "input_digest": "sha256:6c48d6ecb015682e7461b1d8acbab645267b9fea6dc621b8c7343883542dfd48"
     }
   ],
   "intents": {
-    "intent:change_01M8X2SN4EREYS8WETNKX9875P": {
+    "intent:change_01M8SY6ZWREVNDT538RB7XYCEX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/workspace_tests.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md]"
+        "exact-github-preflight-resume-guidance"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+      "id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the worktree disk-floor check with its regression\n\nGitHub #2035 and PR #2070. Preserve the reviewed linked-worktree disk-floor patch and its existing unit regression on their actual paths.",
-      "refined_intent": "Publish the worktree disk-floor check with its regression\n\nGitHub #2035 and PR #2070. Preserve the reviewed linked-worktree disk-floor patch and its existing unit regression on their actual paths.",
+      "raw_intent": "Surface the retained GitHub Actions handoff after a validation deadline (#2091)\n\nPreserve the typed timeout through artifact import and expose a scoped resume next action only when this exact operation retained a valid private handoff.",
+      "refined_intent": "Surface the retained GitHub Actions handoff after a validation deadline (#2091)\n\nPreserve the typed timeout through artifact import and expose a scoped resume next action only when this exact operation retained a valid private handoff.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1492,206 +1747,58 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
+        "file_touch_budget": 15,
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions. | Reconcile the reviewed worktree disk floor and its regression | Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "eedb506b7d7711c98491730674ba23af4bb6e1a2"
-        }
-      ],
       "human_questions": [],
-      "intent": "Carry the tested disk floor and its existing unit regression in a workspace grant that names their real paths. Preserve current base policy, native proof and existing-worktree reuse.",
-      "original_request": "Deliver the scoped linked-worktree disk-floor change from DecapodLabs/decapod #2070 for #2035 with authorized regression paths and exact-head GitHub Actions.",
+      "intent": "Resolve #2091 with typed guidance from an exact retained private GitHub snapshot handoff on a provider deadline. Preserve failure and artifact admission semantics.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --locked --lib worktree_disk_floor_uses_the_committed_base_and_preserves_existing_worktrees",
-        "Verify the source matches the reviewed prior patch. The regression proves the committed floor, insufficient and unavailable space, authorized reuse, and supported allocation."
+        "GitHub-only orchestration fixtures classify typed deadlines and require the exact private same-invocation handoff. Verify negative no-handoff, denial, cancellation and stale input."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Managed worktree creation checks the disk headroom declared by the accepted source configuration.",
-          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
-          "spec_material_hash": "57978c2db632e1b2ab5e431c85a956306bee1aa04bef2949d2b3853e2435f285"
+          "reason": "GitHub validation keeps the exact snapshot handoff when artifact collection reaches its deadline.",
+          "reviewed_code_fingerprint": "841d3a4f3a4df9e80b00dd443fd2dcb82948c147c513c194f3cda28115daef60",
+          "spec_material_hash": "2f7335b1b585ec015882038ae13ddc7a0158f3b5908a5965c7aaa6a14b181a92"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The disk floor applies before creating a worktree and the regression preserves existing registered worktrees.",
-          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
-          "spec_material_hash": "c31f5e56970b6a0f58e743b5ca05d8f8757ec6ed30dfdb22934b15fdf31e262f"
+          "reason": "The deadline report includes the exact handoff path and the command for resuming proof collection.",
+          "reviewed_code_fingerprint": "841d3a4f3a4df9e80b00dd443fd2dcb82948c147c513c194f3cda28115daef60",
+          "spec_material_hash": "fa8a5496e21836e90294b05539c2c21a6b2a0ffdb619ce0a9df3e07761ca8bc5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The disk floor is read from the accepted source commit and preserves current workspace authority.",
-          "reviewed_code_fingerprint": "564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070",
-          "spec_material_hash": "81bf4d9e362853f8c35f113878a6f531d7e396791f6ec2bc028993ea4ccc2dc8"
+          "reason": "The retained handoff continues to bind the exact candidate and existing proof requirements.",
+          "reviewed_code_fingerprint": "841d3a4f3a4df9e80b00dd443fd2dcb82948c147c513c194f3cda28115daef60",
+          "spec_material_hash": "f75a50769fb8cefeb0d22a40ffbabbe0f7efb0adf1d53fa02a9515d2a3f7fb05"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reconcile the reviewed worktree disk floor and its regression",
+      "title": "Surface resumable GitHub validation timeouts",
       "todo_ids": [
-        "cicd_01m8x2pkz2zkgczb"
+        "cicd_01m8sxwph1drb8yf"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796349816Z"
+      "updated_at": "1796359292Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:16ebecd2d9b3d5591bf84d78c21a8756785090dcdba4d1f0148dfab2893c3845",
+      "artifact_hash": "sha256:99c6f09187fa02ced3b3d5305279aa1390db731336b2221dcbecacc07887364a",
       "checks": [
         {
-          "name": "committed-worktree-disk-floor",
-          "status": "passed"
-        },
-        {
-          "name": "reviewed-source-equivalence",
+          "name": "github_snapshot_deadline_controls",
           "status": "passed"
         }
       ],
@@ -1700,62 +1807,86 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8X2SN91XHT6SBJS15CC8N5X",
+            "detail": "trajectory:branch_01M8SY7004JQ8H316ZPRPD267H",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8SY7004JQ8H316ZPRPD267H",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8SY7004JQ8H316ZPRPD267H",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8X2SN91XHT6SBJS15CC8N5X": {
+          "branch_01M8SY7004JQ8H316ZPRPD267H": {
             "evidence_only": true,
-            "id": "branch_01M8X2SN91XHT6SBJS15CC8N5X",
-            "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
+            "id": "branch_01M8SY7004JQ8H316ZPRPD267H",
+            "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/agent/config-schema.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/workspace_tests.rs",
-                  "The targeted locked regression passed and the six source files match the reviewed integration of the previous PR. Native grant allowed the actual regression path."
+                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
                 ],
                 "proof_refs": [
-                  "committed-worktree-disk-floor",
-                  "reviewed-source-equivalence"
+                  "github_snapshot_deadline_controls"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md]",
-                  "allow:[docs/agent/config-schema.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/docs_cli.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/lib.rs",
-                  "tests/unit/core/workspace_tests.rs"
+                  "exact-github-preflight-resume-guidance"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Three focused GitHub Actions tests passed on the unchanged authored code before the v0.171.3 reconciliation. The prior hosted run rejected immutable CI Git ancestry during accepted-target movement. Current exact GitHub validation is required."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "exact-github-preflight-resume-guidance"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "exact-github-preflight-resume-guidance"
+                ],
+                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -1765,37 +1896,24 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The targeted locked regression passed and the six source files match the reviewed integration of the previous PR. Native grant allowed the actual regression path."
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
+        "Three focused GitHub Actions tests passed on the unchanged authored code before the v0.171.3 reconciliation. The prior hosted run rejected immutable CI Git ancestry during accepted-target movement. Current exact GitHub validation is required.",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8X2SN4EREYS8WETNKX9875P",
-      "modified_files": [
-        "docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/workspace_tests.rs"
-      ],
+      "intent_id": "intent:change_01M8SY6ZWREVNDT538RB7XYCEX",
+      "modified_files": [],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Verify signed checkpoints and push the candidate for independent GitHub Actions proof."
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md]",
-        "allow:[docs/agent/config-schema.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/docs_cli.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/unit/core/workspace_tests.rs"
+        "exact-github-preflight-resume-guidance"
       ],
-      "run_id": "branch_01M8X2SN91XHT6SBJS15CC8N5X",
+      "run_id": "branch_01M8SY7004JQ8H316ZPRPD267H",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8x2pkz2zkgczb",
+      "task_id": "cicd_01m8sxwph1drb8yf",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
