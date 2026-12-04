@@ -1206,6 +1206,11 @@
       "id": "cp-2176-26-refresh-README",
       "summary": "Refresh README.md attestation for v0.173.10 (#2176)",
       "input_digest": "sha256:46ec8bcb0b05ba2c34807f79efdc64f76d1c97d503ebd7adfea954463a607e42"
+    },
+    {
+      "id": "cp-2176-27-refresh-SECURITY",
+      "summary": "Refresh SECURITY.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:492ff6e9cd0d63549ed63f7fdc728361c697423a36ad1b4adc436b42624df18b"
     }
   ],
   "intents": {
