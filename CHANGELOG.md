@@ -7,6 +7,124 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.11](https://github.com/DecapodLabs/decapod/compare/v0.173.10...v0.173.11) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.10
+- Refresh VALIDATION.md for v0.173.10
+- Refresh SEMANTICS.md for v0.173.10
+- Refresh SECURITY.md for v0.173.10
+- Refresh README.md for v0.173.10
+- Refresh OPERATIONS.md for v0.173.10
+- Refresh INTERFACES.md for v0.173.10
+- Refresh INTENT.md for v0.173.10
+- Refresh ARCHITECTURE.md for v0.173.10
+- Refresh Dockerfile.decapod for v0.173.10
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Integrate current signed master
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile PR #2077 with accepted Local knowledge custody
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Refresh the security contract snapshot
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Refresh the validation contract snapshot for v0.171.3
+- Review v0.171.3 proof sources for exact PR review diagnostics
+- Reconcile exact PR review diagnostics with accepted v0.171.3
+- Record the candidate spec review against current master
+- Reconcile the candidate with the accepted task-branch fix
+- Attest VALIDATION.md for the GitHub update dependency
+- Attest SEMANTICS.md for the GitHub update dependency
+- Attest SECURITY.md for the GitHub update dependency
+- Attest README.md for the GitHub update dependency
+- Attest OPERATIONS.md for the GitHub update dependency
+- Attest INTERFACES.md for the GitHub update dependency
+- Attest INTENT.md for the GitHub update dependency
+- Attest ARCHITECTURE.md for the GitHub update dependency
+- Attest .manifest.json for the GitHub update dependency
+- Specify INTERFACES.md for the GitHub update dependency
+- Specify ARCHITECTURE.md for the GitHub update dependency
+- Specify INTENT.md for the GitHub update dependency
+- Report active GitHub protected ref update restrictions
+- Merge the accepted validation reporting into GitHub diagnostics
+- Attest .manifest.json after the PR number lint repair
+- Attest VALIDATION.md after the PR number lint repair
+- Attest SEMANTICS.md after the PR number lint repair
+- Attest SECURITY.md after the PR number lint repair
+- Attest README.md after the PR number lint repair
+- Attest OPERATIONS.md after the PR number lint repair
+- Attest INTERFACES.md after the PR number lint repair
+- Attest INTENT.md after the PR number lint repair
+- Attest ARCHITECTURE.md after the PR number lint repair
+- Simplify the positive PR number check
+- Record exact live GitHub review verification
+- Attest .manifest.json after PR review freshness repair
+- Attest VALIDATION.md after PR review freshness repair
+- Attest SEMANTICS.md after PR review freshness repair
+- Attest README.md after PR review freshness repair
+- Attest OPERATIONS.md after PR review freshness repair
+- Attest SECURITY.md after PR review freshness repair
+- Attest INTERFACES.md after PR review freshness repair
+- Attest ARCHITECTURE.md after PR review freshness repair
+- Attest INTENT.md after PR review freshness repair
+- Evaluate review after checkout and policy freshness checks
+- Refresh .manifest.json for exact PR review diagnostics
+- Refresh VALIDATION.md for exact PR review diagnostics
+- Refresh SEMANTICS.md for exact PR review diagnostics
+- Refresh README.md for exact PR review diagnostics
+- Refresh OPERATIONS.md for exact PR review diagnostics
+- Refresh SECURITY.md for exact PR review diagnostics
+- Refresh INTERFACES.md for exact PR review diagnostics
+- Refresh ARCHITECTURE.md for exact PR review diagnostics
+- Refresh INTENT.md for exact PR review diagnostics
+- Report exact independent GitHub review in workspace diagnosis
+
 ## [0.173.10](https://github.com/DecapodLabs/decapod/compare/v0.173.9...v0.173.10) - 2026-12-04
 
 ### Other
