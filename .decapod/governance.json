@@ -1130,6 +1130,11 @@
       "id": "2073-controller-accepted-2162-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.173.3",
       "input_digest": "sha256:00652630dcdea8d6c819ec5a1eba38ac27cbdcbca05b2d073d2fe79ba0d9a41b"
+    },
+    {
+      "id": "2073-controller-accepted-2162-projection-02",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
+      "input_digest": "sha256:672d3a0a898dae5fe49a1122a87c41b4bcc86145c50d3c8a9e8940add21c6153"
     }
   ],
   "intents": {
