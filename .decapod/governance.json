@@ -1075,6 +1075,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-cloud-resilience-2163-merged",
+      "summary": "Refreshed specs and governance after integrating accepted origin/master (e62f860a9).",
+      "input_digest": "sha256:31cd4d7c4639680246061876f415ccdf7f495f7df4ee80c43aef85d421a7a436",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1118,23 +1126,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented dactyl-db 0.25.0 bounded transport wiring, CloudFailureClass diagnostics, and session preservation for #2163.",
-          "reviewed_code_fingerprint": "e7ba242992c756569ea760b6737de9ed52dfccf419f53d8a157c798a2b55c537",
-          "spec_material_hash": "6e02555ad845c8315bf7c29b5ae666cea9b19d550678a1808948e4b222a673b7"
+          "reason": "Re-verified ARCHITECTURE.md after origin/master integration for #2163.",
+          "reviewed_code_fingerprint": "97dd3b63411376c6e75e24222018d22cde3c0f3e61159a3650656ad8dab1719c",
+          "spec_material_hash": "4464af69fee91af833f6d886e828cad01de79b20667f3fa9fe4a7a2f60fe123c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented CLI and RPC CloudFailureClass, bounded retry_after_seconds, request_id, and readback_required parity for #2163.",
-          "reviewed_code_fingerprint": "e7ba242992c756569ea760b6737de9ed52dfccf419f53d8a157c798a2b55c537",
-          "spec_material_hash": "370deb58366982eca9749529f8822b6e64aed14b656ac0cc75dc2bdb5e25ae81"
+          "reason": "Re-verified INTERFACES.md after origin/master integration for #2163.",
+          "reviewed_code_fingerprint": "97dd3b63411376c6e75e24222018d22cde3c0f3e61159a3650656ad8dab1719c",
+          "spec_material_hash": "e1e553bf8df8888824e503b22446df96e62eeabde2d468455019faba3ee8e2b6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed Cloud resilience boundaries: no blind mutation replay, no auto-renewal, zero silent local SQLite fallback, and sanitized diagnostics for #2163.",
-          "reviewed_code_fingerprint": "e7ba242992c756569ea760b6737de9ed52dfccf419f53d8a157c798a2b55c537",
-          "spec_material_hash": "4f8655094a76bb60dd99e20285694006bb62f25965d95e5869719f429634138a"
+          "reason": "Re-verified SECURITY.md after origin/master integration for #2163.",
+          "reviewed_code_fingerprint": "97dd3b63411376c6e75e24222018d22cde3c0f3e61159a3650656ad8dab1719c",
+          "spec_material_hash": "d3dd2b53df27a7a6ecf0b018db2484b51f8af5a677619457873ca3daea329428"
         }
       ],
       "state": "APPROVED",
@@ -1145,7 +1153,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796379285Z"
+      "updated_at": "1796379461Z"
     },
     "trajectory": {
       "active_boundaries": [
