@@ -1175,6 +1175,11 @@
       "id": "dactyl-current-74011cad4-docs-VALIDATION",
       "summary": "Retain published Dactyl connector guidance in VALIDATION",
       "input_digest": "sha256:189c6cd182d433ae6a031fedf93b2ae90e9bf417d5443749f299a7e79dcb50cb"
+    },
+    {
+      "id": "dactyl-current-74011cad4-projection-.manifest.json",
+      "summary": "Refresh reviewed Dactyl connector projections in .manifest.json",
+      "input_digest": "sha256:3428088a8182f3af534af4b48452b4f3283986fafbc3b2cd8c7677f59585f82a"
     }
   ],
   "intents": {
