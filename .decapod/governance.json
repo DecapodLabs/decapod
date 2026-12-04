@@ -1335,6 +1335,11 @@
       "id": "2160-accepted-v01736-release-inventory",
       "summary": "Bind the reviewed Release staging to the signed v0.173.6 source inventory",
       "input_digest": "sha256:b923c90a5c8a6027c940d7001d186bc7f64add2946ead9e1fe3668d750601ffd"
+    },
+    {
+      "id": "2160-accepted-v01736-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.6",
+      "input_digest": "sha256:e2e0465a6dfecaef9014666c6f45aabea688a230ef4fa643f97beba2e16a0af6"
     }
   ],
   "intents": {
@@ -1523,22 +1528,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing Release host stages the same verified files directly from its local outputs.",
-          "reviewed_code_fingerprint": "8c5c0cc65aee0757adbe0d8b4974b4d00c49d0700a4fa94d8ad465fe434ea996",
-          "spec_material_hash": "9487039802a69c5b8c587f91f5385ee451f09e8cb7302225eb5d16076aae4b52"
+          "reviewed_code_fingerprint": "a93add1a62f91fee62416e5f0758ac086415af3ce82153b01132fd4a8cad8d5a",
+          "spec_material_hash": "4663ccd9cb4baa8a4b23e454b90677ad765271e9ca806b9945cedcd2225adf0c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The Release host exposes the same archives, checksums, manifest, and artifact evidence.",
-          "reviewed_code_fingerprint": "8c5c0cc65aee0757adbe0d8b4974b4d00c49d0700a4fa94d8ad465fe434ea996",
-          "spec_material_hash": "61e9d0763d42ac397c35c52e95af029be16cb2c2afbe1cfec8badb2ca503747d"
+          "reviewed_code_fingerprint": "a93add1a62f91fee62416e5f0758ac086415af3ce82153b01132fd4a8cad8d5a",
+          "spec_material_hash": "7609f4fc8f613d729f412448c7503b415c8902e808af6a7cb66a736bee7242a4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The workflows and fixtures still require the exact approved path and digest.",
-          "reviewed_code_fingerprint": "8c5c0cc65aee0757adbe0d8b4974b4d00c49d0700a4fa94d8ad465fe434ea996",
-          "spec_material_hash": "42c8a6a3c225de98578a511cb900fe8d9ec189ee13f8d4f85d3069ceab55abd4"
+          "reviewed_code_fingerprint": "a93add1a62f91fee62416e5f0758ac086415af3ce82153b01132fd4a8cad8d5a",
+          "spec_material_hash": "db509c1c4dfb28441b0f75d73c7250d0d3da6f0efa2952523b538b238d2c6833"
         }
       ],
       "state": "APPROVED",
@@ -1549,7 +1554,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796366627Z"
+      "updated_at": "1796370154Z"
     },
     "trajectory": {
       "active_boundaries": [
