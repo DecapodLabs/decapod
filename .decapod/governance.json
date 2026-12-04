@@ -1276,6 +1276,11 @@
       "id": "cp-2176-42-v017311-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE.md for v0.173.11 (#2176)",
       "input_digest": "sha256:642a780dec34c8bf15ef6acdb89fa3a00f79f2e614a82f38b0d972a4968f39eb"
+    },
+    {
+      "id": "cp-2176-43-v017311-INTENT",
+      "summary": "Refresh INTENT.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:d0dd3eea853b6c3dc62a41ef78b715308f015f8419f61e21dfed1b9970a13b85"
     }
   ],
   "intents": {
