@@ -217,12 +217,13 @@ fn transport_and_rpc_error_classification_parity_across_all_six_classes() {
     assert_sanitized_portable_text(&unknown_diag.next_action);
 }
 
+type ScriptedPropodusReply =
+    Result<(PropodusHttpResponse, CloudDiagnosticHeaders), PropodusClientError>;
+
 #[derive(Clone)]
 struct ScriptedPropodusTransport {
     calls: Arc<AtomicUsize>,
-    replies: Arc<
-        Mutex<Vec<Result<(PropodusHttpResponse, CloudDiagnosticHeaders), PropodusClientError>>>,
-    >,
+    replies: Arc<Mutex<Vec<ScriptedPropodusReply>>>,
 }
 
 impl PropodusTransport for ScriptedPropodusTransport {
