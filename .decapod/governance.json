@@ -1266,6 +1266,11 @@
       "id": "cp-2176-merge-v017311",
       "summary": "Integrate current signed master 662fa0642 (v0.173.11)",
       "input_digest": "sha256:7bf8c5ecdf570c59751d8152aae90838181d92fe467e985ce2a174b09b49352d"
+    },
+    {
+      "id": "cp-2176-41-v017311-Dockerfile.decapod",
+      "summary": "Refresh Dockerfile.decapod for v0.173.11 (#2176)",
+      "input_digest": "sha256:8657f8b0491d72b7cbde0df2601156e65765ed6ddacb7262699ceb08f7b76a2e"
     }
   ],
   "intents": {
