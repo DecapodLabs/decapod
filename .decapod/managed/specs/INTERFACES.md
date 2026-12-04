@@ -2928,8 +2928,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f0144f096520760f39bae5e985ad216bf8692dc69e0e7c2aa541f33d67479832`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2989,7 +2989,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `88df92d8c99f5baba39dbbd55ae74a8951c58f2a5fdeacc1eaea232edb1c4303`
+- Repository signal fingerprint: `622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -3032,3 +3032,31 @@ still participates in the existing task-binding checks.
 - `action.execute_confined` (`ActionExecuteConfinedParams`: `request`, `execution_spec: ConfinedExecutionSpec`, optional `task_id`, optional `oci_image`): verifies active custody, persisted `Allow` admission, action-class and boundary-qualification consistency, exact `compute_execution_spec_digest` TOCTOU parity, and unchanged pre-launch workspace hashes before atomically claiming the single-use execution slot in `decapod.db::request_dedupe`; executes strictly through a kernel-launched rootless OCI container (`podman`/`docker` with live `inspect` verification of `--network=none`, `--cap-drop=ALL`, `--read-only`, canonical mounts, and admission labels) or atomic canonical workspace write (`host_mediated_workspace_wrapper`); and persists a tamper-evident `KernelExecutionWitness` (`decapod.kernel-execution-witness.v1`).
 - `action.reconcile` (`ActionReconcileParams`: `request`, `observation`, optional `task_id`, optional `oci_boundary_evidence`, and optional simulated `policy`): authoritative mode (`policy` omitted) runs inside a single atomic `DbBroker::with_transaction` that verifies live custody in `decapod.db::tasks`, enforces single-winner duplicate/concurrent serialization in `decapod.db::request_dedupe`, performs independent kernel filesystem/Git SHA-256 readback, requires a matching kernel-persisted `KernelExecutionWitness` via `require_causal_execution_witness` (cross-checking optional `oci_boundary_evidence` runtime and `container_id`), and commits the single-use reconciliation marker. Caller-supplied `policy`, missing witnesses, unmediated writes, or mismatched decoy container IDs always fail closed (`governed_ready = false`).
 - `action.matrix`: returns `decapod.host-enforcement-matrix.v1` separating `enforced`, `cooperative`, `unsupported`, and `not_run` across `oci_container_mediated_wrapper`, `host_mediated_workspace_wrapper`, `host_cli_hook_adapter`, `direct_unmediated_host_tool`, and `simulated_fixture_profile`.
+
+## Cloud resilience CLI and RPC diagnostic parity (#2163)
+
+`CloudAuthDiagnostic` (`src/decapod/core/error.rs`),
+`cloud_todo_operation::Diagnostic` (`src/decapod/core/cloud_todo_operation.rs`),
+`rpc::derive_failure_recovery` (`src/decapod/core/rpc.rs`), and
+`classify_decapod_error_for_rpc` / `print_cloud_auth_json_if_needed`
+(`src/decapod/lib.rs`) expose a portable, machine-readable `CloudFailureClass`
+(`failure_class`) alongside optional bounded `retry_after_seconds`,
+`request_id`, and `readback_required` across both CLI `--format json` and RPC
+error `details`:
+
+- `resource_limit`: usage or capacity limit reached; no blind retry and no
+  internal provider disclosure.
+- `authorization_denied` / `authentication_required`: revoked, expired, or
+  unauthorized authority fails closed immediately with no automatic authority
+  renewal.
+- `service_unavailable` / `maintenance`: temporary service interruption before
+  mutation commit; preserves committed Cloud backend and existing session,
+  surfaces bounded `retry_after_seconds`, and omits enrollment or purchase
+  prompts.
+- `retryable_read`: provably read-only transient fault eligible for bounded
+  jittered retry under `ReadRetryPolicy::bounded()`.
+- `state_conflict`: optimistic or claim conflict failing closed with fresh-read
+  guidance.
+- `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
+  failure with `readback_required: true` and preserved `request_id` or
+  `operation_id` requiring authoritative Cloud readback before any retry.
