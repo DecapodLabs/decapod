@@ -1070,6 +1070,11 @@
       "id": "issue-2083-spec-reviews",
       "summary": "Record the Local lease reconciliation spec reviews",
       "input_digest": "sha256:7a8f0088371785231da5720cb335990b2de278146a2f5423c18c0253c3d2380b"
+    },
+    {
+      "id": "2083-accepted-v017315-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:50ffbf002c50a2683cd91c6d80984e20f691e332a7cd3ff62fbc7416c8fbd1bf"
     }
   ],
   "intents": {
