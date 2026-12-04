@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-2163-29-merge-2134",
+      "summary": "Integrate origin/master 74011cad4 (#2134) into #2163 branch",
+      "input_digest": "sha256:f29b02b9bc4a88126f2e3c55dca156ad731a92443f6bfe8ae8e98d0f70910252",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {

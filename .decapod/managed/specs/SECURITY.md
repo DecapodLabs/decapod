@@ -1,3 +1,10 @@
+## Nested checkout admission (#2122)
+
+The nearest Git marker bounds checkout discovery. An unreadable marker
+does not fall through to an enclosing checkout. The root identified for
+the invocation still requires active task ownership and a registered
+authoring binding before protected commands run.
+
 ## Independent verification of checkpoint trailers (#2057)
 
 The controller verifies each trailer against immutable Git objects and current

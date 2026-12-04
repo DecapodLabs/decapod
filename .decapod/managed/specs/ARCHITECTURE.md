@@ -1,3 +1,10 @@
+## Nested checkout admission (#2122)
+
+`get_workspace_status` in `src/decapod/core/workspace.rs` identifies the
+nearest Git checkout containing the invocation directory. The command
+guards in `src/decapod/lib.rs` use the observed worktree root for the
+registered authoring binding, whether the caller starts there or in a child.
+
 ## Immutable checkpoint trailers (#2057)
 
 The checkpoint producer in `governance_document/checkpoint_history.rs` binds

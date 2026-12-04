@@ -16,6 +16,13 @@ and the retained response body.
 
 # Validation
 
+## Nested checkout admission (#2122)
+
+`nested_commands_keep_the_checkout_authoring_boundary` exercises CLI
+orientation and a governed RPC operation from a tracked child of a
+registered worktree. The fixture refuses a different actor, a child of
+the protected checkout and an independently initialized nested repository.
+
 ## Reviewed release workflow transitions
 
 Validation runtime fixtures check the exact checked-out workflow bytes with the

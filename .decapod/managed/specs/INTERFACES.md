@@ -1,3 +1,9 @@
+## Nested checkout admission (#2122)
+
+`infer orientation` and workspace-gated RPC calls use the same registered
+checkout and authoring binding from its root or a child directory. A
+separate nested Git checkout has its own admission decision.
+
 ## GitHub snapshot deadline recovery (#2091)
 
 A GitHub Actions wait or artifact collection deadline can return

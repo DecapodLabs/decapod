@@ -1,3 +1,9 @@
+## Nested checkout admission (#2122)
+
+A task owner can work from a tracked child directory of an admitted
+checkout and retain the same task identity and governance authority.
+Nested invocations remain subject to the same workspace custody.
+
 ## Exact one-file commits with governance proof (#2057)
 
 An author can keep a source or spec edit in an exact one-file commit and carry
