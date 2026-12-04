@@ -1095,6 +1095,11 @@
       "id": "cp-2176-05-validate",
       "summary": "Skip local SQLite gates and route mandate hosted task lookup through checkout Cloud config during Local-to-Cloud cutover validation (#2176)",
       "input_digest": "sha256:c9d0c26a313514d0f66c3ffa1c45138d67bcf82da8c30d2f1a0d872668ca488c"
+    },
+    {
+      "id": "cp-2176-06-plan-governance",
+      "summary": "Use checkout-scoped Cloud config root for hosted task verification in plan_governance.rs (#2176)",
+      "input_digest": "sha256:fc25554e8d436efbb962cc53ba657c2b0044283717d952e42224d2374306892a"
     }
   ],
   "intents": {
