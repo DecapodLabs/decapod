@@ -1510,6 +1510,11 @@
       "id": "2072-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:007a460415136c2738655dcfab16267db75bbfc2a957e50dd7d8739d2b26d43f"
+    },
+    {
+      "id": "2072-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:9a166589b69d4e4fd2a186903a056ef9a75157c365994d80b297f3c70d71a90b"
     }
   ],
   "intents": {
@@ -1717,22 +1722,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Local prune indexes the registered worktree snapshot and active task claims once per inventory scan.",
-          "reviewed_code_fingerprint": "8124690af26022223e36e49e542aba927b331e448fe8a8a123a60f322a7d4d0c",
-          "spec_material_hash": "64ee114568bca03554dbd3ef8115fc5186cf62c4db9aafe99efdaba6ec62fbc4"
+          "reviewed_code_fingerprint": "622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11",
+          "spec_material_hash": "7ee5bf7571dad14cccb7c627f6d50fbbc8777cd0f1a00bbbde3a5db5a1b7fab3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Prune retains the existing classifications for current, unpublished, and unregistered workspaces.",
-          "reviewed_code_fingerprint": "8124690af26022223e36e49e542aba927b331e448fe8a8a123a60f322a7d4d0c",
-          "spec_material_hash": "22a68e3beb186b1cde5e2db36e4dd0849c09bf9100588790e81a0d65f04ff94d"
+          "reviewed_code_fingerprint": "622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11",
+          "spec_material_hash": "99061f918b181f98b944c3134bd1abeaee2d0cf2ee3258be9a548a3047c3b86e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The inventory index preserves the ownership checks and active claim protection during forced prune.",
-          "reviewed_code_fingerprint": "8124690af26022223e36e49e542aba927b331e448fe8a8a123a60f322a7d4d0c",
-          "spec_material_hash": "23f24d63f1f2c57aff77306b45e095704adbf878252d1cc10c76e7f4566b8d0e"
+          "reviewed_code_fingerprint": "622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11",
+          "spec_material_hash": "2014cfee4ad12e660928abf86876bdfa996291c7638c79a8f12daae875d7f399"
         }
       ],
       "state": "APPROVED",
@@ -1743,7 +1748,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796339210Z"
+      "updated_at": "1796353593Z"
     },
     "trajectory": {
       "active_boundaries": [
