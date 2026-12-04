@@ -186,16 +186,23 @@ impl CloudControlServer {
                     "schema": "dactyl_api",
                 }),
             ),
-            "/functions/v1/decapod-onboarding/account-status" => (
-                200,
-                json!({
-                    "version": 1,
-                    "account_id": "00000000-0000-0000-0000-000000000404",
-                    "project_id": PROJECT,
-                    "status": "active",
-                    "backend_authorized": true,
-                }),
-            ),
+            route
+                if route == "/functions/v1/decapod-onboarding/account-status"
+                    || (route == "/functions/v1/decapod-onboarding/account-register"
+                        && body["operation"] == "contributor_access"
+                        && body["project_id"] == PROJECT) =>
+            {
+                (
+                    200,
+                    json!({
+                        "version": 1,
+                        "account_id": "00000000-0000-0000-0000-000000000404",
+                        "project_id": PROJECT,
+                        "status": "active",
+                        "backend_authorized": true,
+                    }),
+                )
+            }
             "/rest/v1/rpc/dactyl_query_v1" => (
                 200,
                 json!({

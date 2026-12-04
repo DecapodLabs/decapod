@@ -1200,6 +1200,11 @@
       "id": "cutover-integration-route-trace",
       "summary": "Capture loopback fixture operation names in cutover assertion failures",
       "input_digest": "sha256:0aafc3c86398316248a2f35f0dd49f7424ce875db43be6cb93812cc9eed9b07f"
+    },
+    {
+      "id": "cutover-fixture-contributor-registration",
+      "summary": "Use the existing contributor authorization response in the isolated hosted fixture",
+      "input_digest": "sha256:19a5486203a369785fc2680f5922e3386b0e8bab1f5cbaaf7c6dd1d200c3fbbe"
     }
   ],
   "intents": {
