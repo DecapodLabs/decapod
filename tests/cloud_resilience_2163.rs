@@ -74,7 +74,10 @@ fn transport_and_rpc_error_classification_parity_across_all_six_classes() {
     let DecapodError::CloudAuth(diag) = resource_limit else {
         panic!("expected CloudAuth diagnostic");
     };
-    assert_eq!(diag.effective_failure_class(), CloudFailureClass::ResourceLimit);
+    assert_eq!(
+        diag.effective_failure_class(),
+        CloudFailureClass::ResourceLimit
+    );
     assert_eq!(diag.error_code, Some(CloudAuthErrorCode::ResourceLimit));
     assert_sanitized_portable_text(&diag.message);
     assert_sanitized_portable_text(&diag.next_action);
@@ -217,7 +220,9 @@ fn transport_and_rpc_error_classification_parity_across_all_six_classes() {
 #[derive(Clone)]
 struct ScriptedPropodusTransport {
     calls: Arc<AtomicUsize>,
-    replies: Arc<Mutex<Vec<Result<(PropodusHttpResponse, CloudDiagnosticHeaders), PropodusClientError>>>>,
+    replies: Arc<
+        Mutex<Vec<Result<(PropodusHttpResponse, CloudDiagnosticHeaders), PropodusClientError>>>,
+    >,
 }
 
 impl PropodusTransport for ScriptedPropodusTransport {
@@ -299,7 +304,10 @@ fn propodus_client_retries_safe_reads_on_503_but_never_retries_mutations_or_limi
     let PropodusClientError::Authentication(diag) = err else {
         panic!("expected Authentication diagnostic, got {err:?}");
     };
-    assert_eq!(diag.effective_failure_class(), CloudFailureClass::Maintenance);
+    assert_eq!(
+        diag.effective_failure_class(),
+        CloudFailureClass::Maintenance
+    );
     assert_eq!(diag.retry_after_seconds, Some(30));
     assert_eq!(diag.request_id.as_deref(), Some("req-maint-post"));
     assert_sanitized_portable_text(&diag.message);
@@ -692,7 +700,7 @@ mod cloud_resilience_e2e {
 
     #[test]
     fn service_unavailable_before_dispatch_preserves_session_recovers_reads_and_never_creates_sqlite()
-    {
+     {
         let root = setup_cloud_repo();
         let machine = tempfile::tempdir().unwrap();
         let phase = Arc::new(AtomicUsize::new(0));
@@ -771,7 +779,13 @@ mod cloud_resilience_e2e {
 
         // 3. Once maintenance ends, the EXISTING valid session resumes automatically (no re-login!).
         phase.store(10, Ordering::SeqCst);
-        let resumed = run_rpc(root.path(), machine.path(), &server.origin, "cloud.orgs", json!({}));
+        let resumed = run_rpc(
+            root.path(),
+            machine.path(),
+            &server.origin,
+            "cloud.orgs",
+            json!({}),
+        );
         assert!(
             resumed.status.success(),
             "expected automatic session resume after maintenance, stdout={} stderr={}",
@@ -785,7 +799,7 @@ mod cloud_resilience_e2e {
 
     #[test]
     fn refresh_post_dispatch_503_fails_closed_without_replay_while_pre_dispatch_outage_preserves_session()
-    {
+     {
         let root = setup_cloud_repo();
         let machine = tempfile::tempdir().unwrap();
 
@@ -950,7 +964,10 @@ mod cloud_resilience_e2e {
         let write_ref = Arc::clone(&write_attempts);
 
         let server = MockServer::start(move |path, body, _headers| {
-            let req = body.get("p_request").or_else(|| body.get("request")).unwrap_or(body);
+            let req = body
+                .get("p_request")
+                .or_else(|| body.get("request"))
+                .unwrap_or(body);
             if path.ends_with("/propodus_proof_acceptance_v1") {
                 let n = write_ref.fetch_add(1, Ordering::SeqCst);
                 if n == 0 {
@@ -1139,7 +1156,10 @@ mod cloud_resilience_e2e {
                 &server.origin,
                 &["cloud", "orgs", "--format", "json"],
             );
-            assert!(!cli_out.status.success(), "{case_name} CLI must fail closed");
+            assert!(
+                !cli_out.status.success(),
+                "{case_name} CLI must fail closed"
+            );
             let cli_json: Value = serde_json::from_slice(&cli_out.stdout).unwrap_or_else(|_| {
                 panic!(
                     "{case_name} invalid CLI JSON: stdout={} stderr={}",
@@ -1172,7 +1192,10 @@ mod cloud_resilience_e2e {
                 "cloud.orgs",
                 json!({}),
             );
-            assert!(!rpc_out.status.success(), "{case_name} RPC must fail closed");
+            assert!(
+                !rpc_out.status.success(),
+                "{case_name} RPC must fail closed"
+            );
             let rpc_json: Value = serde_json::from_slice(&rpc_out.stdout).unwrap();
             assert_eq!(rpc_json["success"], false);
             assert_eq!(
@@ -1249,7 +1272,12 @@ mod cloud_resilience_e2e {
             let origin = server.origin.clone();
             handles.push(std::thread::spawn(move || {
                 if idx % 2 == 0 {
-                    run_cli(&root_path, &machine_path, &origin, &["cloud", "orgs", "--format", "json"])
+                    run_cli(
+                        &root_path,
+                        &machine_path,
+                        &origin,
+                        &["cloud", "orgs", "--format", "json"],
+                    )
                 } else {
                     run_rpc(&root_path, &machine_path, &origin, "cloud.orgs", json!({}))
                 }
@@ -1283,7 +1311,12 @@ mod cloud_resilience_e2e {
             let origin = server.origin.clone();
             recovery_handles.push(std::thread::spawn(move || {
                 if idx % 2 == 0 {
-                    run_cli(&root_path, &machine_path, &origin, &["cloud", "orgs", "--format", "json"])
+                    run_cli(
+                        &root_path,
+                        &machine_path,
+                        &origin,
+                        &["cloud", "orgs", "--format", "json"],
+                    )
                 } else {
                     run_rpc(&root_path, &machine_path, &origin, "cloud.orgs", json!({}))
                 }
