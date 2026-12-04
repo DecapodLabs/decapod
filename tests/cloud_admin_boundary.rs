@@ -1643,51 +1643,49 @@ mod cloud_admin_proofs {
     fn cloud_orgs_honors_enriched_seat_counts_and_owner_prefixed_project_ids() {
         let root = setup_cloud_repo();
         let machine = TempDir::new().unwrap();
-        let server = MockServer::start_sequence(vec![
-            (
-                "/account-status",
-                MockReply::json(
-                    200,
-                    json!({
-                        "version": 1,
-                        "organizations": [
-                            {
-                                "id": "org-enriched-1",
-                                "cloud_org_id": "cloud_org_enriched",
-                                "scm_provider": "github",
-                                "scm_owner_slug": "enriched-org",
-                                "admin": true,
-                                "paid_repo_seat_assigned": true,
-                                "authorized_project_count": 2,
-                                "paid_repo_count": 2
-                            },
-                            {
-                                "id": "org-prefix-2",
-                                "cloud_org_id": "cloud_org_prefix",
-                                "scm_provider": "github",
-                                "scm_owner_slug": "prefix-slug",
-                                "admin": true,
-                                "paid_repo_count": 1
-                            },
-                            {
-                                "id": "org-unseated-3",
-                                "cloud_org_id": "cloud_org_unseated",
-                                "scm_provider": "github",
-                                "scm_owner_slug": "unseated-org",
-                                "admin": true,
-                                "paid_repo_count": 1
-                            }
-                        ],
-                        "projects": [
-                            {
-                                "project_id": "org-prefix-2/service-repo",
-                                "backend_authorized": true
-                            }
-                        ]
-                    }),
-                ),
+        let server = MockServer::start_sequence(vec![(
+            "/account-status",
+            MockReply::json(
+                200,
+                json!({
+                    "version": 1,
+                    "organizations": [
+                        {
+                            "id": "org-enriched-1",
+                            "cloud_org_id": "cloud_org_enriched",
+                            "scm_provider": "github",
+                            "scm_owner_slug": "enriched-org",
+                            "admin": true,
+                            "paid_repo_seat_assigned": true,
+                            "authorized_project_count": 2,
+                            "paid_repo_count": 2
+                        },
+                        {
+                            "id": "org-prefix-2",
+                            "cloud_org_id": "cloud_org_prefix",
+                            "scm_provider": "github",
+                            "scm_owner_slug": "prefix-slug",
+                            "admin": true,
+                            "paid_repo_count": 1
+                        },
+                        {
+                            "id": "org-unseated-3",
+                            "cloud_org_id": "cloud_org_unseated",
+                            "scm_provider": "github",
+                            "scm_owner_slug": "unseated-org",
+                            "admin": true,
+                            "paid_repo_count": 1
+                        }
+                    ],
+                    "projects": [
+                        {
+                            "project_id": "org-prefix-2/service-repo",
+                            "backend_authorized": true
+                        }
+                    ]
+                }),
             ),
-        ]);
+        )]);
         seed_bearer(root.path(), machine.path(), &server.origin, managed::ACCESS);
 
         let orgs_out = run_decapod(

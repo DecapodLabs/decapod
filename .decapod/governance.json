@@ -1251,6 +1251,11 @@
       "id": "cp-2176-35-fmt-workspace",
       "summary": "Apply rustfmt formatting to src/decapod/core/workspace.rs (#2176)",
       "input_digest": "sha256:aaa7977ea0c9c04f4338a46afbf73e3b3b7fb1eadf1f1351541a0663a9d3c47d"
+    },
+    {
+      "id": "cp-2176-36-fmt-cloud_admin_boundary",
+      "summary": "Apply rustfmt formatting to tests/cloud_admin_boundary.rs (#2176)",
+      "input_digest": "sha256:0c7d1b90fcd82a011973facf54b116ea7ffa61f5edf0cead475e9bb2803d6ad3"
     }
   ],
   "intents": {
