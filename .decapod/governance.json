@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "tests/concurrency_state_machine_2174.rs"
       ]
+    },
+    {
+      "id": "cp-2174-19",
+      "summary": "Merge origin/master (PR #2134), refresh specs, and record spec reviews",
+      "input_digest": "sha256:beb7111b01ddb2d697e6ddae1a6bd0bbebd444c34f84d61bfdaf88d54ec63a1f",
+      "proof_refs": [
+        "tests/concurrency_state_machine_2174.rs"
+      ]
     }
   ],
   "intents": {
@@ -1288,23 +1296,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #2174 bounded concurrency model and 18-transition source mapping in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "b9f555dec5236bb59d862e53ec6798722847dd4c9ff953cb1c9bfdf3afbc5eaa",
-          "spec_material_hash": "3337ad0832c007f1a30201ad77887d04112c1b183add2c8e3e13cc0903f68070"
+          "reason": "Preserved PR #2134 (#2122) nested checkout admission alongside #2174 bounded concurrency model in ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "fb2e8f18e147ab717f43924a55adea15434110c9c9f996c1d3fdf938e2f86f8e",
+          "spec_material_hash": "18c3edcbe90c908b33c6a3d7087902498d454008c1a1dcce82120c7195213a7f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2174 test-only verification interface and zero runtime expansion in INTERFACES.md.",
-          "reviewed_code_fingerprint": "b9f555dec5236bb59d862e53ec6798722847dd4c9ff953cb1c9bfdf3afbc5eaa",
-          "spec_material_hash": "dfbc650f48e871f2cc5e36e4981881e87b74049784da725fd029c040fd531356"
+          "reason": "Preserved PR #2134 (#2122) nested checkout admission alongside #2174 test-only verification interface in INTERFACES.md.",
+          "reviewed_code_fingerprint": "fb2e8f18e147ab717f43924a55adea15434110c9c9f996c1d3fdf938e2f86f8e",
+          "spec_material_hash": "1f25ab832defaecaf736fc115a67c9a346957f364dd390715c16faf27b03152b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2174 five concurrency safety invariants and four negative controls in SECURITY.md.",
-          "reviewed_code_fingerprint": "b9f555dec5236bb59d862e53ec6798722847dd4c9ff953cb1c9bfdf3afbc5eaa",
-          "spec_material_hash": "7dfd68249547d84fa5b0924b39e11bed22db8b44532cd5df6c2925d8f211db75"
+          "reason": "Preserved PR #2134 (#2122) nested checkout admission alongside #2174 concurrency safety invariants in SECURITY.md.",
+          "reviewed_code_fingerprint": "fb2e8f18e147ab717f43924a55adea15434110c9c9f996c1d3fdf938e2f86f8e",
+          "spec_material_hash": "372ce934dee8402f0be60b3536af1dc89ea94ff62c0ef4e331e55f7d0c9a5896"
         }
       ],
       "state": "APPROVED",
@@ -1315,7 +1323,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796386371Z"
+      "updated_at": "1796387864Z"
     },
     "trajectory": {
       "active_boundaries": [

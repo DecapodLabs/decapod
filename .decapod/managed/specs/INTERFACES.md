@@ -3,6 +3,12 @@
 - **Verification entrypoint**: `cargo test --test concurrency_state_machine_2174` runs both the pure-Rust bounded BFS/seeded-schedule state-machine qualification tests (`model_2174_clean_bounded_bfs_and_seeded_schedules_satisfy_all_five_invariants`, `model_2174_negative_controls_independently_catch_all_four_composed_races`) and the three deterministic Rust/SQLite production regressions (`prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`, `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`, `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`).
 - **No runtime surface expansion**: Introduces no new CLI commands, RPC operations, configuration keys, background daemons, or external dependencies; exercises existing `decapod` CLI (`DECAPOD_GROUP_BROKER_REQUEST_ID`), `todo`, `workspace_lifecycle`, and `workspace::prune_workspaces_report` contracts directly.
 
+## Nested checkout admission (#2122)
+
+`infer orientation` and workspace-gated RPC calls use the same registered
+checkout and authoring binding from its root or a child directory. A
+separate nested Git checkout has its own admission decision.
+
 ## GitHub snapshot deadline recovery (#2091)
 
 A GitHub Actions wait or artifact collection deadline can return
@@ -2933,7 +2939,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b9f555dec5236bb59d862e53ec6798722847dd4c9ff953cb1c9bfdf3afbc5eaa`
+- Repository signal fingerprint: `fb2e8f18e147ab717f43924a55adea15434110c9c9f996c1d3fdf938e2f86f8e`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
