@@ -1090,6 +1090,11 @@
       "id": "cp-2176-04-authoring",
       "summary": "Route Cloud cutover checkout authoring checks and binding release to Cloud custody without local SQLite fallback (#2176)",
       "input_digest": "sha256:5b37f9b0a097ff63e38e87ff2a088cc7ad36df13b24a92626d28926fd48ae3ba"
+    },
+    {
+      "id": "cp-2176-05-validate",
+      "summary": "Skip local SQLite gates and route mandate hosted task lookup through checkout Cloud config during Local-to-Cloud cutover validation (#2176)",
+      "input_digest": "sha256:c9d0c26a313514d0f66c3ffa1c45138d67bcf82da8c30d2f1a0d872668ca488c"
     }
   ],
   "intents": {
