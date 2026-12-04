@@ -1055,6 +1055,11 @@
       "id": "dactyl-0250-cargo-pin",
       "summary": "Pin the published Dactyl 0.25 database connector",
       "input_digest": "sha256:4a049bcfab89138d66173c902a21e5efe495737fc45802242df6ee857fe32c52"
+    },
+    {
+      "id": "dactyl-0250-cargo-lock",
+      "summary": "Lock the verified Dactyl 0.25.0 crate",
+      "input_digest": "sha256:59958748449aa29b506fbe2f0b5554a036980a566bca617590890c7a75184c3e"
     }
   ],
   "intents": {
