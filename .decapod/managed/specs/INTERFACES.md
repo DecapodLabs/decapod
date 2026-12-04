@@ -1,3 +1,27 @@
+## Nested checkout admission (#2122)
+
+`infer orientation` and workspace-gated RPC calls use the same registered
+checkout and authoring binding from its root or a child directory. A
+separate nested Git checkout has its own admission decision.
+
+## GitHub snapshot deadline recovery (#2091)
+
+A GitHub Actions wait or artifact collection deadline can return
+`SNAPSHOT_NOT_READY` with `agent_guidance.next_action = "resume_snapshot"`.
+The CLI points to `snapshot-handoff.json` under `readiness.evidence_path`
+when the saved private handoff still matches the snapshot. After confirming
+the exact source and accepted target, resume with
+`decapod validate --snapshot-resume <handoff>`. When the matching raw GitHub
+archives are available, pass their directory with `--provider-artifacts`.
+Resumed validation still authenticates the complete required provider evidence.
+
+## Workspace filesystem floor (#2035)
+
+The optional `workspace.min_free_bytes` sets a floor for newly created linked
+worktrees. `WORKSPACE_DISK_SPACE_LOW` reports the measured and required bytes.
+`WORKSPACE_DISK_SPACE_UNAVAILABLE` reports an unavailable measurement. An omitted
+or zero floor leaves the check disabled.
+
 ## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
@@ -9,6 +33,13 @@ The text output of `decapod validate` names the configured remote preflight
 provider, GitHub Actions or Buildkite. A passing proof message identifies the
 provider only after the accepted readiness policy and execution evidence pass.
 An early refusal still reports its blocker and exits unsuccessfully.
+
+## One-file checkpoint command (#2057)
+
+`decapod govern artifacts checkpoint --trailer` prints a `Decapod-Checkpoint`
+trailer for one staged material path. Attach it with Git's `--trailer` and use
+the checkpoint summary as the commit subject. The usual cumulative checkpoint
+covers commits that update the canonical journal and merges.
 
 ## Exact-commit TODO completion after lease expiry (#2065)
 
@@ -2817,18 +2848,13 @@ digests before revalidation; no override or second policy store is added.
 forge. The default publication diagnosis lists blockers and sends agents
 to the live publisher for exact validation and readback.
 
-## Independent review reporting (#2054)
+## Workspace prune reports (#2034)
 
-`workspace diagnose --pr <N> --json` can expose
-`target_pr.review_observation` for a current, matching open PR. Its
-`review_required` status produces the `INDEPENDENT_PR_REVIEW_REQUIRED`
-blocker after the required checks pass. For the same observed PR,
-`target_pr.ref_update_observation` reports `restricted`,
-`no_update_rule_observed`, or `unavailable`, with applicable ruleset IDs.
-The branch-rule observation can run while checks are pending. Offline or stale
-observations remain unavailable. An observed rule produces
-`PROTECTED_REF_UPDATE_RESTRICTION_OBSERVED`. The publisher and forge continue
-to check live authority.
+`decapod workspace prune` and validation's cleanup step reuse the same
+worktree inventory. Prune reports still carry the stable workspace path and
+reason for each removal or skipped candidate. The current process workspace
+and unknown directories are preserved, and registered branches with
+unpublished commits are ineligible based on the existing ancestry check.
 
 ## Readiness and evidence scope
 
@@ -2908,7 +2934,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd`
+- Repository signal fingerprint: `9019c15ac4cd07d71d4fc1f8e6e5930c81555fe1558cba40a0b6a8be399bb028`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2969,7 +2995,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135`
+- Repository signal fingerprint: `7cc0fcfce79995004f285499ce363d0822eef7190e71d5d4891895b84b624665`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

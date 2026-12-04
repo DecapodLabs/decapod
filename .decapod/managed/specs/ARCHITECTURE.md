@@ -1,3 +1,25 @@
+## Nested checkout admission (#2122)
+
+`get_workspace_status` in `src/decapod/core/workspace.rs` identifies the
+nearest Git checkout containing the invocation directory. The command
+guards in `src/decapod/lib.rs` use the observed worktree root for the
+registered authoring binding, whether the caller starts there or in a child.
+
+## Immutable checkpoint trailers (#2057)
+
+The checkpoint producer in `governance_document/checkpoint_history.rs` binds
+the staged material tree and canonical journal inputs to the first parent,
+workstream, and subject. The shared history verifier reads the trailer from
+the committed Git object, recomputes those inputs, and requires exactly one
+changed material path.
+
+## Measure worktree headroom before allocation (#2035)
+
+In `src/decapod/core/workspace.rs`, `create_worktree` checks the filesystem
+that holds the worktree directory immediately before reservation and checkout.
+The exact Git base for the new worktree supplies the floor. The reading measures
+available bytes at that time, without reserving space.
+
 ## Security lifecycle integration and Dactyl `0.23.0` receipt transport (#2145, #2031, #2032, #2047)
 
 - **Accepted policy derivation (`src/decapod/cli.rs`, `src/decapod/core/action_admission.rs`)**: `DecapodProjectConfig.security` (`SecurityConfig` / `SecurityEnforcementProfile`: `cooperative`, `host_mediated`, `oci_confined`) is loaded from accepted base `.decapod/config.toml` via `resolve_effective_security_project_config` rather than untrusted candidate edits. `derive_kernel_boundary_policy` binds accepted `protected_paths`, `allowed_write_subpaths`, `allowed_egress_hosts`, `require_forge_protection`, and `minimum_boundary_qualification`, refusing silent profile downgrade from `oci_confined` to `host_mediated` or `cooperative`.
@@ -2225,14 +2247,13 @@ inventory, historical validation reader, and optional GitHub readback.
 It projects local operation eligibility and proof applicability from those
 owners without introducing another admission authority.
 
-## GitHub review observation (#2054)
+## Workspace prune inventory (#2034)
 
-`core::workspace_diagnostic` queries GitHub review state after the existing
-PR identity and required-check readback. A matching open PR, head, accepted
-base and URL bind the review observation. On that same path, the diagnostic
-reads active GitHub rules for the accepted branch and reports the ruleset IDs
-that restrict ref updates. The final local policy and checkout checks discard
-both observations if inputs change during diagnosis.
+`core::workspace::prune_workspaces_report_with_process_dir` keys Git's
+worktree snapshot by normalized path and derives active task references once
+before scanning managed directories. The first Git record wins for a
+normalized alias. The lookup feeds the existing process, claim, ownership,
+branch, and cleanup checks.
 
 ## Selected work and actual behavior
 
@@ -2337,7 +2358,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd`
+- Repository signal fingerprint: `9019c15ac4cd07d71d4fc1f8e6e5930c81555fe1558cba40a0b6a8be399bb028`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2397,7 +2418,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Interactive Cloud init & sign-in walkthrough (`src/decapod/lib.rs`, `src/decapod/onboarding.rs`)**: `enrich_repo_context_interactive` surfaces `Decapod Cloud` directly alongside `Recommended` and `Customize`. In live interactive TTY sessions (`is_interactive == true`), `bootstrap_cloud_session_interactive` prints a clean sign-in card, opens the default browser (respecting `DECAPOD_NO_BROWSER` and `DECAPOD_TEST_MODE`), polls `/status` every 2 seconds up to `DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS` (default 300s), and continues cleanly into `onboarding::ready(...)` instead of aborting with raw agent JSON. Non-interactive and `--format json` invocations preserve the exact headless `OnboardingPending` contract.
 - **Origin-scoped machine identity reuse & Cloud workspace blocker (`src/decapod/core/cloud_session.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**: `SessionStore` persists an origin-scoped machine identity session (`origin-<sha256(origin)>/session.json`) in the private machine data directory so initializing a new repository reuses a valid human session for the same verified Cloud origin while keeping per-repository authorization strictly server-verified. `get_workspace_status` inspects local Cloud session readiness (`local_session_ready_for_workspace`) and emits `BlockerKind::CloudAuthRequired` (`cloud_auth_required`) when a Cloud-backed repo has no ready local session.
 - **TUI signup route-around, README Markdown stripping & baseline pre-build pass (`src/decapod/core/project_specs.rs`, `src/decapod/core/pre_build_validate.rs`)**: Preserves `CLOUD_PRICING_URL` while adding `CLOUD_SIGNUP_URL` (`https://decapodlabs.ai/signup/`) for interactive TUI copy, removes the stale `experimental` tag from `setup_review_rows`, strips inline Markdown (`**`, `__`, `` ` ``, `[label](url)`, `*`) in `strip_inline_markdown` / `readme_project_summary`, and accepts a schema-valid initial baseline `.decapod/governance.json` (where `change` is `None`) in `pre_build_validate::evaluate`.
-- Repository signal fingerprint: `c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135`
+- Repository signal fingerprint: `7cc0fcfce79995004f285499ce363d0822eef7190e71d5d4891895b84b624665`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
