@@ -956,7 +956,7 @@ fn bearer_aal2_claim(token: &str) -> Option<bool> {
     }
 }
 
-#[cfg(feature = "supabase-cloud")]
+#[cfg(all(test, feature = "supabase-cloud"))]
 pub(crate) fn admin_transport_error(
     error: dactyl_db::DactylError,
     repo_slug: Option<&str>,
