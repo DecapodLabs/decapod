@@ -1131,12 +1131,6 @@ fn is_transient_unconsumed_auth_error(error: &dactyl_db::DactylError) -> bool {
     if error.adapter_code() == Some("outcome_unknown") {
         return false;
     }
-    if matches!(
-        error.adapter_kind(),
-        Some(dactyl_db::AdapterErrorKind::Unavailable | dactyl_db::AdapterErrorKind::RateLimited)
-    ) {
-        return true;
-    }
     let disposition = error.operational_disposition(dactyl_db::OperationKind::Write);
     disposition.outcome_class() == dactyl_db::ServiceOutcomeClass::TransientUnavailable
         && disposition.mutation_outcome() == Some(dactyl_db::MutationOutcome::NotAttempted)
