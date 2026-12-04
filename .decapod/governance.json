@@ -1300,6 +1300,11 @@
       "id": "dactyl-017310-inventory",
       "summary": "Propose the reviewed Dactyl dependency inventory for Decapod 0.173.10",
       "input_digest": "sha256:d60dddecbed75a988af673f134fe77a6e5d814457849949a246ba439def28492"
+    },
+    {
+      "id": "dactyl-017310-projection-.manifest.json",
+      "summary": "Refresh Dactyl source review in .manifest.json",
+      "input_digest": "sha256:1946f1d221b3125d8e08729235eddb1234648851de71c196c77ee84ccf877b1b"
     }
   ],
   "intents": {
