@@ -1140,6 +1140,11 @@
       "id": "dactyl-0240-consumer-projection-SEMANTICS.md",
       "summary": "Refresh database connector guidance in SEMANTICS.md",
       "input_digest": "sha256:02ca637388fbf1f2d73e2f02784197762f82d34b3dd692c90cdfbad2a702f7f4"
+    },
+    {
+      "id": "dactyl-0240-consumer-projection-VALIDATION.md",
+      "summary": "Refresh database connector guidance in VALIDATION.md",
+      "input_digest": "sha256:b3e8294162590dadbddfa0228ad13611c1d5ea87b82989ea40a7fd944f97c445"
     }
   ],
   "intents": {
