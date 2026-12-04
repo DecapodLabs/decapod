@@ -1311,6 +1311,11 @@
       "id": "cp-2176-49-v017311-VALIDATION",
       "summary": "Refresh VALIDATION.md for v0.173.11 (#2176)",
       "input_digest": "sha256:552d72cae3d0bf13f852a250f128c91b00bcdb2bca9ff8df2eb0a463a82925c8"
+    },
+    {
+      "id": "cp-2176-50-v017311-manifest",
+      "summary": "Refresh .manifest.json for v0.173.11 and bind canonical spec reviews (#2176)",
+      "input_digest": "sha256:40de119e92bcf2376de4a950eeedaa7f3b6baeb6308520d1bbc9b96b1342a80e"
     }
   ],
   "intents": {
@@ -1357,22 +1362,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented effective Cloud config vs custody store keying, Cloud lifecycle isolation, and validation backend routing (#2176)",
-          "reviewed_code_fingerprint": "465fbaccff823826389caca7c4a266c970f7c82ddafc6c3eaac70b58bf0263a7",
+          "reason": "Verified refreshed ARCHITECTURE.md for v0.173.11 (#2176)",
+          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
           "spec_material_hash": "3185913e4090e315c3e54aad2a20b59242e94d2af4fdde2d4eb82246cd803597"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented checkout-scoped Cloud cutover helpers, Cloud base inheritance, and cloud orgs seat attribution contracts (#2176)",
-          "reviewed_code_fingerprint": "465fbaccff823826389caca7c4a266c970f7c82ddafc6c3eaac70b58bf0263a7",
+          "reason": "Verified refreshed INTERFACES.md for v0.173.11 (#2176)",
+          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
           "spec_material_hash": "54088d6cd6ad5f16540cc3828dcd48486cac87623e1e0f4a5031b5ad1a2bdcb0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented zero silent SQLite fallback, historical SQLite preservation, and fail-closed Local backend boundary (#2176)",
-          "reviewed_code_fingerprint": "465fbaccff823826389caca7c4a266c970f7c82ddafc6c3eaac70b58bf0263a7",
+          "reason": "Verified refreshed SECURITY.md for v0.173.11 (#2176)",
+          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
           "spec_material_hash": "f61042571bd3d7c4c217e8a01d3c7e25e5725a9b00c8570c2ae219a55ac9c1a8"
         }
       ],
@@ -1384,7 +1389,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796395023Z"
+      "updated_at": "1796396990Z"
     },
     "trajectory": {
       "active_boundaries": [
