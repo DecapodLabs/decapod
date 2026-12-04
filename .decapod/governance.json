@@ -1591,6 +1591,11 @@
       "id": "2077-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:8128b139b9e0d725cb1e96620d1aa885d4c6134aeb1715022a2768ef8396c757"
+    },
+    {
+      "id": "2077-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:1b3541908dc9b207588a8127f87b20b56bbd59638d69da813b47f154f49ce514"
     }
   ],
   "intents": {
@@ -1698,22 +1703,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The read-only workspace diagnostic binds dependency observations to the exact accepted base and candidate.",
-          "reviewed_code_fingerprint": "c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135",
-          "spec_material_hash": "504b6880037521f27b6ea87134afef31aea279d93fbfe64fbb54bc19edf1f958"
+          "reviewed_code_fingerprint": "2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd",
+          "spec_material_hash": "c9657567d7aa33c01dba8a8371eb558672e781bb30b4338af82aee1cd153e25e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The exact PR diagnostic reports the observed independent review requirement after GitHub checks pass.",
-          "reviewed_code_fingerprint": "c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135",
-          "spec_material_hash": "621ae28bbe51335a135782e1bdb0fbca7322d55e771b392bf20c5e9160aab8e9"
+          "reviewed_code_fingerprint": "2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd",
+          "spec_material_hash": "972e3cdf486e4e33b8a651a88924d8259a22ad3dd2a75798f4aefe8af18bcd05"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The diagnostic rejects stale and mismatched checkout identities and leaves publication authority unchanged.",
-          "reviewed_code_fingerprint": "c5d97b077854b095085ba3bad1460f1cfc682dbad95efb71e226cdcd0bd37135",
-          "spec_material_hash": "01ad2422b01b4800efeceb34cae15ded79b517422956226c8a9dc58436d85ece"
+          "reviewed_code_fingerprint": "2cef5d6e8d3abdcaebbf8cd46c59b6bcf6c72792fe6fddacf83a8ff78e1accfd",
+          "spec_material_hash": "8b984ec8b7c57d682469cd5c1c63b281a5544f306946988590f6ba20c2fffc55"
         }
       ],
       "state": "APPROVED",
@@ -1724,7 +1729,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796339529Z"
+      "updated_at": "1796354008Z"
     },
     "trajectory": {
       "active_boundaries": [
