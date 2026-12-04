@@ -1077,6 +1077,14 @@
         "tests/workspace_gc_storage_2034_2035.rs",
         "tests/workspace_prune_regression.rs"
       ]
+    },
+    {
+      "id": "cp-2034-2035-02",
+      "summary": "Update MODULE.bazel.lock for dactyl-db 0.24.0 and reconcile reviewed_sources_digest in .decapod/config.toml",
+      "input_digest": "sha256:64d258c25031f071386f660494cd3e9a56399dd114317d02210a7a92c830f51b",
+      "proof_refs": [
+        "tests/release_dependency_policy.rs"
+      ]
     }
   ],
   "intents": {
