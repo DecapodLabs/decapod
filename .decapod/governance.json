@@ -1087,6 +1087,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-blob-postmerge-gov",
+      "summary": "chore(governance): record post-merge spec reviews for snapshot blob streaming",
+      "input_digest": "sha256:c2e9ac8d2a6d56648eeab62105e26b279048ade3557bbedf16ce1e25202d0eec",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1275,23 +1283,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented BoundedCommand::bounded_stream_stdout, Budget::git_stream_stdout, SecretStreamScanner carry bounds, and streaming prepare_snapshot staged scan/import.",
-          "reviewed_code_fingerprint": "bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432",
-          "spec_material_hash": "00ea4681955698e20f1f49af5ffa5d85357c43eb22b721aa24e05a0f680d1e72"
+          "reason": "Verified ARCHITECTURE.md after origin/master merge (83330722d); preserves both consumer-library split and bounded snapshot blob streaming architecture.",
+          "reviewed_code_fingerprint": "3a2032c2ec397cd7ac401b0a615cd013c0e45bf55ab960db0539a0585738f29e",
+          "spec_material_hash": "cf87dfc93d2a28cc570781021e52e3312c94e93ea975047887a6b78eea72d691"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented StreamLimits, StreamCapture, BoundedCommand::bounded_stream_stdout, and Budget::git_stream_stdout with no external CLI or RPC breaking change.",
-          "reviewed_code_fingerprint": "bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432",
-          "spec_material_hash": "7c705aecd179e26b88a3945bfad80a03f8518ddaeb2925bed41ceb077ea34e6e"
+          "reason": "Verified INTERFACES.md after origin/master merge (83330722d); documents StreamLimits, StreamCapture, bounded_stream_stdout, and Budget::git_stream_stdout.",
+          "reviewed_code_fingerprint": "3a2032c2ec397cd7ac401b0a615cd013c0e45bf55ab960db0539a0585738f29e",
+          "spec_material_hash": "23933aeb72234d22dd3469fc45c7dea26857857ab394b6f40fca7f179afe1ab3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented O(64 KiB) bounded memory across the full prepare_snapshot pipeline, 256-byte overlap secret scanning, StreamDrain::Eof enforcement, flush and OID verification, and fail-closed cleanup.",
-          "reviewed_code_fingerprint": "bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432",
-          "spec_material_hash": "7cf6f8db794e5c5e2b28a431b8c3fb91e53781b4dcb1c569137abdf4195a4093"
+          "reason": "Verified SECURITY.md after origin/master merge (83330722d); documents bounded memory, 256-byte overlap secret scanning, StreamDrain::Eof, and fail-closed cleanup.",
+          "reviewed_code_fingerprint": "3a2032c2ec397cd7ac401b0a615cd013c0e45bf55ab960db0539a0585738f29e",
+          "spec_material_hash": "077bed2f147dfb2e896a38ba4eed20def7055491e68d312b4b6d106a8a97b28d"
         }
       ],
       "state": "APPROVED",
@@ -1302,7 +1310,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796399940Z"
+      "updated_at": "1796402430Z"
     },
     "trajectory": {
       "active_boundaries": [
