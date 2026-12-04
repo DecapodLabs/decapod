@@ -1710,6 +1710,11 @@
       "id": "2096-accepted-2165-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.173.4",
       "input_digest": "sha256:b2946704d4e873dd7b13ec68d402a199cf6fdb7356305fd5d40dd907f8c82197"
+    },
+    {
+      "id": "2096-accepted-2165-projection-06",
+      "summary": "Refresh README.md for v0.173.4",
+      "input_digest": "sha256:9fbc5ce5ea8a4878f13903f2c32298808982acc5e9f10b0176acf3cd4a49a3fa"
     }
   ],
   "intents": {
