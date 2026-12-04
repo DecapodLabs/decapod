@@ -1496,6 +1496,11 @@
       "id": "2101-accepted-2162-reconciled-0",
       "summary": "Preserve the consumer proof admission alongside the accepted workflow transitions",
       "input_digest": "sha256:cd7fc1f05a7ad487c04c00527ef8a361cb9cb0ad1798da4bebce1ac696bd323f"
+    },
+    {
+      "id": "2101-accepted-2162-reconciled-1",
+      "summary": "Bind the reviewed consumer proof source inventory to v0.173.3",
+      "input_digest": "sha256:031e3525dab9ee169c5b95467af04252d3d9ab99f729694a60aa21965cc01e81"
     }
   ],
   "intents": {
