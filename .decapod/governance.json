@@ -1561,6 +1561,11 @@
       "id": "2101-accepted-v017311-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:8b179e204929e0c79b42e9fb27c1599e2274daf2b7897cf51d6bd0ddcb455670"
+    },
+    {
+      "id": "2101-accepted-v017311-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:a1440b0fcb91244e7bea23a9d47995d9bc9b41eca573fddb735a2184ec61d160"
     }
   ],
   "intents": {
@@ -1605,23 +1610,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The exact admitted GitHub workflow selects separate Cloud consumer fixture and Rust library proofs.",
-          "reviewed_code_fingerprint": "fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3",
-          "spec_material_hash": "82606ee745ea4f6a152e0330f4ce69b0070cc1139c9d6195c844154926b2417c"
+          "reason": "The reviewed GitHub workflow selects separate Cloud consumer fixtures and Rust library proof.",
+          "reviewed_code_fingerprint": "59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c",
+          "spec_material_hash": "9a648a6e6e38338ab0746b78c10bbf7d0d739ae12a25d8c51b2d573afe3ca316"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The source catalog requires both measured receipts and binds the Core aggregate to the library receipt.",
-          "reviewed_code_fingerprint": "fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3",
-          "spec_material_hash": "59c9c31a0f37762a4e5d5544e83bb1e71c1467d33c0f6657e7f3206b08b87def"
+          "reviewed_code_fingerprint": "59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c",
+          "spec_material_hash": "dd1b101218245740764040b3a28cea12ef734bf5777a665c1e844e6b56c143fd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The independent recipes are selected by the exact reviewed CI workflow digest and preserve the accepted full test coverage.",
-          "reviewed_code_fingerprint": "fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3",
-          "spec_material_hash": "be6079887be84ba9c0a1ff476243945ef5b43288f1a889e44f0ea8f82b3853af"
+          "reason": "The fixture and library recipes retain the accepted full test coverage and bind to the reviewed workflow digest.",
+          "reviewed_code_fingerprint": "59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c",
+          "spec_material_hash": "6325e2b8031e91dac7313d9f66b89f16a2ab8b94ef5d1a6daa4a786aaca0ab53"
         }
       ],
       "state": "APPROVED",
@@ -1632,7 +1637,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796352095Z"
+      "updated_at": "1796396791Z"
     },
     "trajectory": {
       "active_boundaries": [
