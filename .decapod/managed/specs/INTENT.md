@@ -1,3 +1,7 @@
+## Cloud billing wire parity, enrollment allowlist enforcement, and public docs alignment (`docs_01m8zcmv1mh79xv0`)
+
+Decapod Cloud CLI billing, repository enrollment, organization listing, and error diagnostics align with the live hosted Decapod Cloud onboarding contracts while keeping Decapod Local (`repo.backend = "local"`) free, offline, and local-first. Organization-scoped `decapod cloud billing limits` queries `/resource-limits` (`AccountOperation::ResourceLimits`) while explicit project-scoped queries route to `/account-status` (`AccountOperation::Status`). Repository enrollment (`decapod cloud project enroll`) enforces the strict 6-key wire allowlist and fails closed to a browser signup handoff (`https://decapodlabs.ai/signup/?repo=...`) when no verified SCM provider token is supplied. Public book navigation (`docs/book/theme/index.hbs`) links to `https://decapodlabs.ai/cloud/` in the top bar and restores customer-facing pricing links (`https://decapodlabs.ai/pricing`) and plan terms across `docs/book/`, backed by automated commercial confidentiality regression checks in `tests/doc_alignment.rs`.
+
 ## Protect local workspace creation under disk pressure (#2035)
 
 A repository can set a minimum amount of available space for a new linked
@@ -1633,7 +1637,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070`
+- Repository signal fingerprint: `c160ef5f2feba39232c3b9df3a0e75ab7a59840d6ccfcbcc1daa037c3e9eabad`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

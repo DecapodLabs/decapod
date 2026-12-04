@@ -1,3 +1,9 @@
+## Cloud enrollment token hygiene, fail-closed billing errors, and documentation confidentiality (`docs_01m8zcmv1mh79xv0`)
+
+- **Stdin-only SCM token custody (`src/decapod/cli.rs`, `src/decapod/core/cloud_admin.rs`)**: `decapod cloud project enroll` accepts verified SCM provider tokens strictly via `--provider-token-stdin` (`RedactedSecret`), never via process argv or environment-leaked flags, validates token grammar (`[A-Za-z0-9_.~-]{1,4096}`) before transmission, and refuses unauthenticated enrollment requests before touching `/repository-enroll`.
+- **Explicit fail-closed billing diagnostics (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`)**: Prevents `overage_not_enabled`, `paid_overages_disabled`, `payment_pending`, `billing_binding_required`, and `live_sale_disabled` responses from collapsing into generic `RepositoryDenied`, while preserving `tenant_suspended` as a fatal error during `decapod cloud orgs`.
+- **Commercial confidentiality boundary (`tests/doc_alignment.rs::test_public_docs_and_specs_commercial_confidentiality`)**: Automated regex verification scans `docs/book/src`, `docs/agent`, `.decapod/managed/specs`, and `README.md` to block internal economic model, upstream entitlement ratio, or internal capacity policy disclosures in public markdown.
+
 ## Committed policy controls worktree headroom (#2035)
 
 The new-worktree check reads `workspace.min_free_bytes` from the exact Git
@@ -1660,7 +1666,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `564e59d26baba2a705c8cafbf2fe36dcd7a4abd6d5f73812f4019b2449e1b070`
+- Repository signal fingerprint: `c160ef5f2feba39232c3b9df3a0e75ab7a59840d6ccfcbcc1daa037c3e9eabad`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
