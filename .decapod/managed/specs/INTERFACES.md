@@ -2858,6 +2858,16 @@ digests before revalidation; no override or second policy store is added.
 forge. The default publication diagnosis lists blockers and sends agents
 to the live publisher for exact validation and readback.
 
+## GitHub Actions preflight timing record (#1400)
+
+A remote GitHub Actions validation reports elapsed stage times on standard
+error. After the initial terminal recheck it can retain
+`github-stage-timing.json` under the reported evidence path with
+`provider_terminal_wait_ms`, `custody_collection_ms`, `terminal_recheck_ms`,
+the candidate and accepted base revisions, and `measurement_only: true`.
+The wait can include provider queueing, execution, and polling. The record
+does not authorize publication.
+
 ## Independent review reporting (#2054)
 
 `workspace diagnose --pr <N> --json` can expose
@@ -2958,7 +2968,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e9852b7ea821c387d880082dde29e5e44e9a3cd0a7a2f5e95600473cda657b23`
+- Repository signal fingerprint: `c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3019,7 +3029,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `fd9f9a4fc72225e5aea41249b3b8d0127b9eac5ccbf2d860a13cba20f72a28e3`
+- Repository signal fingerprint: `aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
