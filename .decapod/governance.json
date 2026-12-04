@@ -1135,6 +1135,11 @@
       "id": "dactyl-0240-consumer-projection-README.md",
       "summary": "Refresh database connector guidance in README.md",
       "input_digest": "sha256:8712b328fb8aaa5070851254fb02e8dec1f8c9a780914f8af4106c6fabbb5c89"
+    },
+    {
+      "id": "dactyl-0240-consumer-projection-SECURITY.md",
+      "summary": "Refresh database connector guidance in SECURITY.md",
+      "input_digest": "sha256:294049a54aca9d2c4f61f8e93e38cd2ee7fc7354443761688fbe04eb2da9992c"
     }
   ],
   "intents": {
