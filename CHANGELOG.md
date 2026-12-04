@@ -7,6 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.4](https://github.com/DecapodLabs/decapod/compare/v0.173.3...v0.173.4) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.1
+- Refresh VALIDATION.md for v0.173.1
+- Refresh SEMANTICS.md for v0.173.1
+- Refresh SECURITY.md for v0.173.1
+- Refresh README.md for v0.173.1
+- Refresh OPERATIONS.md for v0.173.1
+- Refresh INTERFACES.md for v0.173.1
+- Refresh INTENT.md for v0.173.1
+- Refresh ARCHITECTURE.md for v0.173.1
+- Refresh Dockerfile.decapod for v0.173.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.0
+- Refresh VALIDATION.md for v0.173.0
+- Refresh SEMANTICS.md for v0.173.0
+- Refresh SECURITY.md for v0.173.0
+- Refresh README.md for v0.173.0
+- Refresh OPERATIONS.md for v0.173.0
+- Refresh INTERFACES.md for v0.173.0
+- Refresh INTENT.md for v0.173.0
+- Refresh ARCHITECTURE.md for v0.173.0
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.0
+- Refresh VALIDATION.md for v0.173.0
+- Refresh SEMANTICS.md for v0.173.0
+- Refresh SECURITY.md for v0.173.0
+- Refresh README.md for v0.173.0
+- Refresh OPERATIONS.md for v0.173.0
+- Refresh INTERFACES.md for v0.173.0
+- Refresh INTENT.md for v0.173.0
+- Refresh ARCHITECTURE.md for v0.173.0
+- Refresh Dockerfile.decapod for v0.173.0
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.4
+- Refresh VALIDATION.md for v0.172.4
+- Refresh SEMANTICS.md for v0.172.4
+- Refresh SECURITY.md for v0.172.4
+- Refresh README.md for v0.172.4
+- Refresh OPERATIONS.md for v0.172.4
+- Refresh INTERFACES.md for v0.172.4
+- Refresh INTENT.md for v0.172.4
+- Refresh ARCHITECTURE.md for v0.172.4
+- Refresh Dockerfile.decapod for v0.172.4
+- Integrate current signed master
+- Refresh .manifest.json for worktree disk floor
+- Refresh VALIDATION.md for worktree disk floor
+- Refresh SEMANTICS.md for worktree disk floor
+- Refresh README.md for worktree disk floor
+- Refresh OPERATIONS.md for worktree disk floor
+- Document the accepted disk policy authority
+- Document the workspace disk setting and errors
+- Record workspace disk capacity intent
+- Document disk policy in workspace allocation
+- Document linked worktree free-space policy
+- Test the committed floor and reuse of established worktrees
+- Preserve the configured free-space floor during init
+- Check committed disk headroom before allocating a worktree
+- Describe the optional disk floor in config schema output
+- Deserialize the configured workspace free-space floor
+
 ## [0.173.3](https://github.com/DecapodLabs/decapod/compare/v0.173.2...v0.173.3) - 2026-12-04
 
 ### Other
