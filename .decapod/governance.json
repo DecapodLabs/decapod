@@ -1065,6 +1065,11 @@
       "id": "cp-2174-01",
       "summary": "Initialize #2174 governance plan, claim, and trajectory",
       "input_digest": "sha256:e1b6ff6922afe221bf842c14b521d2aecf5fb7f94f9ad2d4e96456794338fe8a"
+    },
+    {
+      "id": "cp-2174-07",
+      "summary": "Merge origin/master (v0.173.9)",
+      "input_digest": "sha256:e7cfb42ca89b37b48c1b5aed3a05089563b766bebba95a764eb8e800c02cb290"
     }
   ],
   "intents": {
