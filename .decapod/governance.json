@@ -1231,6 +1231,11 @@
       "id": "cp-2176-31-fmt-authoring",
       "summary": "Apply rustfmt formatting to src/decapod/core/authoring.rs (#2176)",
       "input_digest": "sha256:62c3114aeb54f99a670df076bfd831169f4fadd2697c6a9e2587b3edbd5cf1c8"
+    },
+    {
+      "id": "cp-2176-32-fmt-cloud_admin",
+      "summary": "Apply rustfmt formatting to src/decapod/core/cloud_admin.rs (#2176)",
+      "input_digest": "sha256:064446da0411ec4b2fb3e8a443e2476e9adecb5cb03dfec28d1564ba1dd49520"
     }
   ],
   "intents": {

@@ -679,7 +679,12 @@ pub fn orgs(
                     let matching_projects: Vec<&Value> = projects
                         .iter()
                         .filter(|p| {
-                            project_belongs_to_org(p, &org_id, cloud_org_id.as_deref(), slug.as_deref())
+                            project_belongs_to_org(
+                                p,
+                                &org_id,
+                                cloud_org_id.as_deref(),
+                                slug.as_deref(),
+                            )
                         })
                         .collect();
 
