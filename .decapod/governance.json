@@ -1108,6 +1108,11 @@
       "id": "cp-2034-2035-06",
       "summary": "Merge origin/master (v0.173.5), update MODULE.bazel.lock and reviewed_sources_digest, and refresh 0.173.5 projections",
       "input_digest": "sha256:cf3dd4afaacc2bd30e6d60d0db92b41bcc791ba033ec3025468d1aafecd87368"
+    },
+    {
+      "id": "cp-2034-2035-07",
+      "summary": "Refresh spec reviews for v0.173.5 code fingerprint",
+      "input_digest": "sha256:8cab531da8e3c5668156769a1bb1bb06cf0d73061472ad7353ec05a791dea59a"
     }
   ],
   "intents": {
@@ -1294,22 +1299,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified architecture spec remains current after merging origin/master (PR #2104).",
-          "reviewed_code_fingerprint": "1ef2f8070e9563fa6aaaf627bc3d5b0cf7b337aab692136a131e6688c39b4827",
+          "reason": "Verified architecture spec remains current after merging origin/master (v0.173.5).",
+          "reviewed_code_fingerprint": "ddf252227382854ae5bfb642b727f0de1aa829a98142654088b755fd00345a3a",
           "spec_material_hash": "5f759c772770c2335ed53c98c46dad6746649a181d37b82b59ad466335448fac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved PR #2104 GitHub snapshot deadline recovery (#2091) alongside #2034/#2035 workspace GC, storage, Dactyl 0.24.0, and Propodus #299 contracts.",
-          "reviewed_code_fingerprint": "1ef2f8070e9563fa6aaaf627bc3d5b0cf7b337aab692136a131e6688c39b4827",
+          "reason": "Verified interfaces spec remains current after merging origin/master (v0.173.5).",
+          "reviewed_code_fingerprint": "ddf252227382854ae5bfb642b727f0de1aa829a98142654088b755fd00345a3a",
           "spec_material_hash": "2579b311a20648c907246001e2abbb8cc9bd69c10ead44874d52ff8e0640bf10"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security spec remains current after merging origin/master (PR #2104).",
-          "reviewed_code_fingerprint": "1ef2f8070e9563fa6aaaf627bc3d5b0cf7b337aab692136a131e6688c39b4827",
+          "reason": "Verified security spec remains current after merging origin/master (v0.173.5).",
+          "reviewed_code_fingerprint": "ddf252227382854ae5bfb642b727f0de1aa829a98142654088b755fd00345a3a",
           "spec_material_hash": "48f6db42399164138f445d73d8a4ec04439791f11bf6988f1872fe23af26ded7"
         }
       ],
@@ -1321,7 +1326,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796364849Z"
+      "updated_at": "1796366725Z"
     },
     "trajectory": {
       "active_boundaries": [
