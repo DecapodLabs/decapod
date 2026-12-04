@@ -1145,6 +1145,11 @@
       "id": "cutover-real-cli-docs",
       "summary": "Document hosted checkout cutover acceptance",
       "input_digest": "sha256:5ce05614c60094fde92c7411ae773e7acd151c94dd0ff8d52fe844db4b74a114"
+    },
+    {
+      "id": "cutover-real-cli-projection-.manifest.json",
+      "summary": "Refresh Cloud cutover proof in .manifest.json",
+      "input_digest": "sha256:06908537bfc95aad4d932644c84fa424f250e27f379dc5ff4fed738a15298a5c"
     }
   ],
   "intents": {
