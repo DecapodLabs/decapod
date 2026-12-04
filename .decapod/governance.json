@@ -1095,6 +1095,11 @@
       "id": "issue-2129-offline-fixture-material-07",
       "summary": "Refresh INTERFACES.md for v0.173.2",
       "input_digest": "sha256:0c498090d1acb836af5a8c72c9614387eaaa5d2a227439770a684b768f772bba"
+    },
+    {
+      "id": "issue-2129-offline-fixture-material-08",
+      "summary": "Refresh OPERATIONS.md for v0.173.2",
+      "input_digest": "sha256:3ad36391447b5bb8c68e1e54045e4f926009b554bc15fef091c8bc18dd71ab3c"
     }
   ],
   "intents": {
