@@ -564,7 +564,20 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f0144f096520760f39bae5e985ad216bf8692dc69e0e7c2aa541f33d67479832`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
+
+## Cloud service transition and recovery operations (#2163)
+
+During temporary Cloud unavailability or maintenance windows (`503` / `429`
+with `Retry-After` or `Decapod-Cloud-Status: maintenance`), operators and
+agents keep the committed `backend = "cloud"` repository configuration and
+existing valid sessions without re-enrolling, re-selecting projects, or falling
+back to local SQLite. Read-only operations automatically perform bounded
+jittered retries capped by `ReadRetryPolicy::bounded()` and clamped
+`Retry-After` ceilings (`<= 3600s`). Mutating operations that lose
+acknowledgements after dispatch surface `unknown_mutation_outcome` with
+`readback_required: true` and stable request/operation identities so operators
+reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-todo-recovery.md`).
