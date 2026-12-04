@@ -1,3 +1,11 @@
+## Cloud CLI billing, repository enrollment, and public docs navigation contracts (`docs_01m8zcmv1mh79xv0`)
+
+- **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**:
+  - `decapod cloud billing limits [--organization-id|--org <id>] [--project-id <id>]` accepts organization or project scope and routes organization queries to `AccountOperation::ResourceLimits` and explicit project-only queries to `AccountOperation::Status`.
+  - `decapod cloud project enroll [--repository|--project-id <owner/repo>] [--organization-id|--org <id>] [--provider <github|gitlab>] [--provider-token-stdin|--secret-stdin] [--request-id <uuid>]` reads verified SCM provider tokens strictly from stdin (never argv), rejects deprecated `plan_tier` wire transmission, and returns an `ActionRequired` diagnostic with `enrollment_url` (`https://decapodlabs.ai/signup/?repo=<encoded-slug>`) when no token is provided.
+- **RPC & typed error surface (`src/decapod/core/rpc.rs`, `src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`)**: Updates `cloud.billing.limits` and `cloud.project.enroll` JSON payloads and adds explicit `CloudAuthErrorCode` variants (`OverageNotEnabled`, `PaidOveragesDisabled`, `PaymentPending`, `BillingBindingRequired`, `LiveSaleDisabled`) with dedicated status-code diagnostics.
+- **Public documentation (`docs/book/theme/index.hbs`, `docs/book/src/`)**: Sets the top navigation to `Architecture | Features | Products | Decapod Cloud | GitHub` (linking `Decapod Cloud` to `https://decapodlabs.ai/cloud/`), removes the redundant `Docs` header chip, and maintains `https://decapodlabs.ai/pricing` links in the footer, reading rail, and book chapters.
+
 ## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
@@ -2895,7 +2903,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dac7a4fa5abbc4fda8339c7e70952682c38ea2e76f799eca4bed82adbbaacc27`
+- Repository signal fingerprint: `32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

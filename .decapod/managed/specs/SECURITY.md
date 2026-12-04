@@ -1,3 +1,9 @@
+## Cloud enrollment token hygiene, fail-closed billing errors, and documentation confidentiality (`docs_01m8zcmv1mh79xv0`)
+
+- **Stdin-only SCM token custody (`src/decapod/cli.rs`, `src/decapod/core/cloud_admin.rs`)**: `decapod cloud project enroll` accepts verified SCM provider tokens strictly via `--provider-token-stdin` (`RedactedSecret`), never via process argv or environment-leaked flags, validates token grammar (`[A-Za-z0-9_.~-]{1,4096}`) before transmission, and refuses unauthenticated enrollment requests before touching `/repository-enroll`.
+- **Explicit fail-closed billing diagnostics (`src/decapod/core/error.rs`, `src/decapod/core/cloud_client.rs`)**: Prevents `overage_not_enabled`, `paid_overages_disabled`, `payment_pending`, `billing_binding_required`, and `live_sale_disabled` responses from collapsing into generic `RepositoryDenied`, while preserving `tenant_suspended` as a fatal error during `decapod cloud orgs`.
+- **Commercial confidentiality boundary (`tests/doc_alignment.rs::test_public_docs_and_specs_commercial_confidentiality`)**: Automated regex verification scans `docs/book/src`, `docs/agent`, `.decapod/managed/specs`, and `README.md` to block internal economic model, upstream entitlement ratio, or internal capacity policy disclosures in public markdown.
+
 ## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
 
 - **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
@@ -1654,7 +1660,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dac7a4fa5abbc4fda8339c7e70952682c38ea2e76f799eca4bed82adbbaacc27`
+- Repository signal fingerprint: `32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,7 @@
+## Cloud billing wire parity, enrollment allowlist enforcement, and public docs alignment (`docs_01m8zcmv1mh79xv0`)
+
+Decapod Cloud CLI billing, repository enrollment, organization listing, and error diagnostics align with the live hosted Decapod Cloud onboarding contracts while keeping Decapod Local (`repo.backend = "local"`) free, offline, and local-first. Organization-scoped `decapod cloud billing limits` queries `/resource-limits` (`AccountOperation::ResourceLimits`) while explicit project-scoped queries route to `/account-status` (`AccountOperation::Status`). Repository enrollment (`decapod cloud project enroll`) enforces the strict 6-key wire allowlist and fails closed to a browser signup handoff (`https://decapodlabs.ai/signup/?repo=...`) when no verified SCM provider token is supplied. Public book navigation (`docs/book/theme/index.hbs`) links to `https://decapodlabs.ai/cloud/` in the top bar and restores customer-facing pricing links (`https://decapodlabs.ai/pricing`) and plan terms across `docs/book/`, backed by automated commercial confidentiality regression checks in `tests/doc_alignment.rs`.
+
 ## Integrated independently authorized execution across the ordinary agent lifecycle (#2145, #2031, #2032, #1964, #2047)
 
 Independently established execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress are integrated into Decapod's ordinary engineering lifecycle rather than remaining standalone opt-in RPCs. Repositories opt into `host_mediated` or `oci_confined` under `[security]` in `.decapod/config.toml` (preserving `cooperative` as the backwards-compatible default without false assurance claims). Orientation (`agent.init`, `context.resolve`, `infer orientation`, `action status`) surfaces the active security boundary automatically, `decapod action write|exec` routes authored changes through authoritative `admit -> execute_confined -> reconcile`, reconciled receipts mirror onto `dactyl-db 0.23.0` append-only hash-chained streams (`DecapodLabs/dactyl#163`), and `decapod validate` / `workspace publish` fail closed on unwitnessed mutations, unreconciled or adverse executions, cross-epoch mismatches, or candidate policy downgrades.
@@ -1627,7 +1631,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dac7a4fa5abbc4fda8339c7e70952682c38ea2e76f799eca4bed82adbbaacc27`
+- Repository signal fingerprint: `32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
