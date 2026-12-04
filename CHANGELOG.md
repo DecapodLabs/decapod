@@ -7,6 +7,59 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.6](https://github.com/DecapodLabs/decapod/compare/v0.173.5...v0.173.6) - 2026-12-04
+
+### Other
+
+- Refresh .manifest.json for v0.173.5
+- Refresh VALIDATION.md for v0.173.5
+- Refresh SEMANTICS.md for v0.173.5
+- Refresh SECURITY.md for v0.173.5
+- Refresh README.md for v0.173.5
+- Refresh OPERATIONS.md for v0.173.5
+- Refresh INTERFACES.md for v0.173.5
+- Refresh INTENT.md for v0.173.5
+- Refresh ARCHITECTURE.md for v0.173.5
+- Refresh Dockerfile.decapod for v0.173.5
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.4
+- Refresh VALIDATION.md for v0.173.4
+- Refresh SEMANTICS.md for v0.173.4
+- Refresh SECURITY.md for v0.173.4
+- Refresh README.md for v0.173.4
+- Refresh OPERATIONS.md for v0.173.4
+- Refresh INTERFACES.md for v0.173.4
+- Refresh INTENT.md for v0.173.4
+- Refresh ARCHITECTURE.md for v0.173.4
+- Refresh Dockerfile.decapod for v0.173.4
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json after fixture spec review
+- Document custody and assertions for the synthetic curl fixtures
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Stabilize synthetic curl launches in the GitHub offline suite
+- Reuse the shared writer in GitHub quota fixtures
+- Share the child-process synthetic curl fixture writer
+
 ## [0.173.5](https://github.com/DecapodLabs/decapod/compare/v0.173.4...v0.173.5) - 2026-12-04
 
 ### Other
