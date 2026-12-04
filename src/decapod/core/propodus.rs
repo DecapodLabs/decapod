@@ -1653,7 +1653,7 @@ fn map_http_error_with_headers_and_read(
             PropodusClientError::Authentication(attach_headers(
                 CloudAuthDiagnostic::new(
                     status,
-                    "The Cloud service rejected the current session.",
+                    "The Cloud service rejected the current machine session.",
                     "Reauthenticate with `decapod cloud login --restart` when required, then rerun the original command.",
                 )
                 .with_failure_class(CloudFailureClass::AuthenticationRequired),
