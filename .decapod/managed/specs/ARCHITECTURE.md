@@ -2344,15 +2344,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 - Core modules (160): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+144 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
-- Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
+- Build manifests (115): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/Cargo.toml`, `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/assets/tools/laya-native/Cargo.toml`, `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/bazel-out/darwin_arm64-fastbuild/bin/cargo_inputs_policy.sh.runfiles/+cargo_inputs+decapod_cargo_inputs/Cargo.toml`, `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/bindings/typescript/native/Cargo.toml`, `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/bindings/typescript/package.json`, (+107 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `97dd3b63411376c6e75e24222018d22cde3c0f3e61159a3650656ad8dab1719c`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bazel-antigravity-decapod-2163-todo-01m905-agent-antigravity-decapod-2163-feat_01m905gw7p9vh0pd-cloud-resilience/` (1483 files), `bazel-bin/` (3 files), `bazel-out/` (3 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
