@@ -1200,30 +1200,32 @@
       "id": "2160-accepted-2162-research-projection-01",
       "summary": "Refresh .manifest.json for v0.173.3",
       "input_digest": "sha256:0cd8af387965d51f552305bda015a3878bb5b56daf3d700814361833e0c025f2"
+    },
+    {
+      "id": "2160-research-current-trajectory",
+      "summary": "Bind release research verification to the replacement task",
+      "input_digest": "sha256:7a78750957f3930c187281fabe13303dc6b79c82a67d40a822b000610a957390"
     }
   ],
   "intents": {
-    "intent:change_01M8Z0SB2TTZ3J71D2PSM3FAGN": {
+    "intent:release-staging-bugs_01m8zeyt8m3d9kps": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep candidate workflow admission path- and digest-bound"
       ],
       "constraints": [
-        "allow:[.github/workflows/release.yml",
-        ".decapod/config.toml",
-        "src/decapod/core/validation_runtime/tests.rs",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "DecapodLabs/decapod issues #2160 and #2114"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8Z0SB2TTZ3J71D2PSM3FAGN",
+      "id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Activate reviewed release staging with a transition-aware validation fixture\n\nGitHub #2160 and #2114. Keep the independently approved Release workflow bytes and fix the shared test fixture to accept path-bound reviewed transitions through the existing production predicate. Publish only after exact GitHub Actions certification.",
-      "refined_intent": "Activate reviewed release staging with a transition-aware validation fixture\n\nGitHub #2160 and #2114. Keep the independently approved Release workflow bytes and fix the shared test fixture to accept path-bound reviewed transitions through the existing production predicate. Publish only after exact GitHub Actions certification.",
+      "raw_intent": "Repair Decapod release staging and verify delivery through GitHub Actions",
+      "refined_intent": "Keep the independently reviewed host job, repair both stale test fixtures, and prove the resulting candidate under the replacement task scope",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1421,17 +1423,13 @@
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep candidate workflow admission path- and digest-bound"
       ],
-      "artifact_hash": "sha256:97e997c44849d192c6d64e09a3bce7b8973e67432b9200201dff5546119ed853",
+      "artifact_hash": "sha256:5014c9bc69334ef45b2de8ed56dc4d1db54594189bab397ee1640e287028ac6b",
       "checks": [
         {
-          "name": "workflow-transition-fixture",
-          "status": "passed"
-        },
-        {
-          "name": "wrong-workflow-path-refusal",
-          "status": "passed"
+          "name": "release_preparation_fixture_previous_hosted_proof",
+          "status": "failed"
         }
       ],
       "current_phase": "verification",
@@ -1439,20 +1437,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8Z0SB2TTZ3J71D2PSM3FAGN",
+            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8Z0SB2TTZ3J71D2PSM3FAGN",
+            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8Z0SB7Y8RFXG5T23XXZY6KM",
+            "detail": "trajectory:release-staging-bugs_01m8zeyt8m3d9kps",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8Z0SB2TTZ3J71D2PSM3FAGN",
+            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1461,30 +1459,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8Z0SB7Y8RFXG5T23XXZY6KM": {
+          "release-staging-bugs_01m8zeyt8m3d9kps": {
             "evidence_only": true,
-            "id": "branch_01M8Z0SB7Y8RFXG5T23XXZY6KM",
-            "intent_id": "intent:change_01M8Z0SB2TTZ3J71D2PSM3FAGN",
+            "id": "release-staging-bugs_01m8zeyt8m3d9kps",
+            "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/validation_runtime/tests.rs",
-                  ".github/workflows/release.yml",
-                  ".decapod/config.toml",
+                  "tests/fixtures/release_pinned_preparation.yml",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "Verified the independently approved Release bytes, the 114-input inventory, accepted-executor passage, and refusal of the same digest at the CI path."
+                  "GitHub Actions job 144764394984 showed that the preparation research fixture still expected the old release host. The correction copies only the reviewed artifact jobs and preserves the research steps and non-authorizing assertions."
                 ],
                 "proof_refs": [
-                  "workflow-transition-fixture",
-                  "wrong-workflow-path-refusal"
+                  "release_preparation_fixture_previous_hosted_proof"
                 ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[.github/workflows/release.yml",
-                  "src/decapod/core/validation_runtime/tests.rs"
+                  "DecapodLabs/decapod issues #2160 and #2114"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1494,31 +1486,22 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "Verified the independently approved Release bytes, the 114-input inventory, accepted-executor passage, and refusal of the same digest at the CI path."
+        "GitHub Actions job 144764394984 showed that the preparation research fixture still expected the old release host. The correction copies only the reviewed artifact jobs and preserves the research steps and non-authorizing assertions."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8Z0SB2TTZ3J71D2PSM3FAGN",
+      "intent_id": "intent:release-staging-bugs_01m8zeyt8m3d9kps",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/VALIDATION.md",
-        ".github/workflows/release.yml",
-        "src/decapod/core/validation_runtime/tests.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "tests/fixtures/release_pinned_preparation.yml"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[.github/workflows/release.yml",
-        "src/decapod/core/validation_runtime/tests.rs"
+        "DecapodLabs/decapod issues #2160 and #2114"
       ],
-      "run_id": "branch_01M8Z0SB7Y8RFXG5T23XXZY6KM",
+      "run_id": "release-staging-bugs_01m8zeyt8m3d9kps",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8z0n6xh30jdcp",
+      "task_id": "bugs_01m8zeyt8m3d9kps",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
