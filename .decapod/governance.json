@@ -1131,6 +1131,11 @@
       "id": "cp-2176-11-create-worktree-cloud-reserve",
       "summary": "Use reserve_with_backend(is_cloud_base) in create_worktree so creating worktrees from committed Cloud branches never touches local decapod.db (#2176)",
       "input_digest": "sha256:cd75da689b73b030154b3d98bd863076eea9304f852c5d0996a46581b45202a4"
+    },
+    {
+      "id": "cp-2176-12-cutover-integration-tests",
+      "summary": "Add end-to-end integration tests for governed Local-to-Cloud cutover worktrees, Cloud base branch custody inheritance, historical SQLite preservation, and non-cutover Local fail-closed refusal",
+      "input_digest": "sha256:d57f10da1d64558836a55544a108d93a975b1d9645a3e8f1074f3eb72b78840d"
     }
   ],
   "intents": {
