@@ -1099,6 +1099,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-cloud-resilience-2163-v01738",
+      "summary": "Reconciled v0.173.8 release projections, MODULE.bazel.lock, reviewed_sources_digest, Dockerfile.decapod, specs, and governance for #2163",
+      "input_digest": "sha256:745a79dc098ca5a2f312ea0f26a4b271a4f28a99ab8a3c11798f987311180257",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1142,22 +1150,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md after origin/master integration for #2163.",
-          "reviewed_code_fingerprint": "97dd3b63411376c6e75e24222018d22cde3c0f3e61159a3650656ad8dab1719c",
+          "reason": "Verified v0.173.8 ARCHITECTURE.md resilience contract, dactyl-db 0.25.0 boundaries, and zero SQLite fallback",
+          "reviewed_code_fingerprint": "6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8",
           "spec_material_hash": "4464af69fee91af833f6d886e828cad01de79b20667f3fa9fe4a7a2f60fe123c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md after origin/master integration for #2163.",
-          "reviewed_code_fingerprint": "97dd3b63411376c6e75e24222018d22cde3c0f3e61159a3650656ad8dab1719c",
+          "reason": "Verified v0.173.8 INTERFACES.md CLI/RPC CloudFailureClass diagnostics, Retry-After bounds, and readback guidance",
+          "reviewed_code_fingerprint": "6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8",
           "spec_material_hash": "e1e553bf8df8888824e503b22446df96e62eeabde2d468455019faba3ee8e2b6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md after origin/master integration for #2163.",
-          "reviewed_code_fingerprint": "97dd3b63411376c6e75e24222018d22cde3c0f3e61159a3650656ad8dab1719c",
+          "reason": "Verified v0.173.8 SECURITY.md fail-closed authority revocation, zero auto-renewal, and commercial confidentiality",
+          "reviewed_code_fingerprint": "6f69aea8a806f5a1149da9d6f60307e916e2c8e69d37aa89eb9775fb5a2f22d8",
           "spec_material_hash": "d3dd2b53df27a7a6ecf0b018db2484b51f8af5a677619457873ca3daea329428"
         }
       ],
@@ -1169,7 +1177,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796379461Z"
+      "updated_at": "1796382220Z"
     },
     "trajectory": {
       "active_boundaries": [
