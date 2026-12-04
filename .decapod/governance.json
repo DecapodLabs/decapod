@@ -1065,6 +1065,11 @@
       "id": "dactyl-0240-consumer-author-1",
       "summary": "Lock the verified Dactyl 0.24.0 crate",
       "input_digest": "sha256:1dcd5013a28ae28826e692f5611439f83dbc8b0b46d29343f2c0185646cca9ad"
+    },
+    {
+      "id": "dactyl-0240-consumer-spec-ARCHITECTURE.md",
+      "summary": "Document the Dactyl database connector in ARCHITECTURE.md",
+      "input_digest": "sha256:4155505b29369315b9621c8b35eeb9767b475c8518c69751759f2f3733104522"
     }
   ],
   "intents": {
