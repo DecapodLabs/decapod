@@ -1,3 +1,9 @@
+## Exact one-file commits with governance proof (#2057)
+
+An author can keep a source or spec edit in an exact one-file commit and carry
+its material checkpoint in Git commit metadata. The workstream first commits
+its canonical journal and continues to record governance changes separately.
+
 ## Protect local workspace creation under disk pressure (#2035)
 
 A repository can set a minimum amount of available space for a new linked
@@ -1668,7 +1674,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `8c5c0cc65aee0757adbe0d8b4974b4d00c49d0700a4fa94d8ad465fe434ea996`
+- Repository signal fingerprint: `a93add1a62f91fee62416e5f0758ac086415af3ce82153b01132fd4a8cad8d5a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

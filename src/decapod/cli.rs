@@ -1988,6 +1988,9 @@ pub(crate) enum ArtifactsCommand {
         summary: String,
         #[clap(long = "proof-ref")]
         proof_refs: Vec<String>,
+        /// Print a Git commit trailer for exactly one staged material path
+        #[clap(long)]
+        trailer: bool,
     },
     /// Record a falsifiable claim scoped to the active PR
     Claim {
