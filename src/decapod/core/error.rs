@@ -308,7 +308,7 @@ pub struct CloudAuthDiagnostic {
     pub message: String,
     pub next_action: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub authorization_url: Option<String>,
+    pub authorization_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enrollment_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -316,9 +316,9 @@ pub struct CloudAuthDiagnostic {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub failure_class: Option<CloudFailureClass>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub retry_after_seconds: Option<u64>,
+    pub retry_after_seconds: Option<std::num::NonZeroU16>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub request_id: Option<String>,
+    pub request_id: Option<Box<String>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub readback_required: Option<bool>,
 }
@@ -345,7 +345,7 @@ impl CloudAuthDiagnostic {
     }
 
     pub fn with_authorization_url(mut self, url: impl Into<String>) -> Self {
-        self.authorization_url = Some(url.into());
+        self.authorization_url = Some(url.into().into_boxed_str());
         self
     }
 
@@ -369,7 +369,8 @@ impl CloudAuthDiagnostic {
 
     pub fn with_retry_after_seconds(mut self, seconds: u64) -> Self {
         if seconds > 0 {
-            self.retry_after_seconds = Some(seconds.clamp(1, dactyl_db::MAX_RETRY_AFTER_SECONDS));
+            let clamped = seconds.clamp(1, dactyl_db::MAX_RETRY_AFTER_SECONDS) as u16;
+            self.retry_after_seconds = std::num::NonZeroU16::new(clamped);
         }
         self
     }
@@ -381,9 +382,17 @@ impl CloudAuthDiagnostic {
             && trimmed.len() <= 128
             && !trimmed.chars().any(|c| c.is_control() || c.is_whitespace())
         {
-            self.request_id = Some(trimmed.to_owned());
+            self.request_id = Some(Box::new(trimmed.to_owned()));
         }
         self
+    }
+
+    pub fn retry_after_seconds(&self) -> Option<u64> {
+        self.retry_after_seconds.map(|v| u64::from(v.get()))
+    }
+
+    pub fn request_id(&self) -> Option<&str> {
+        self.request_id.as_deref().map(String::as_str)
     }
 
     pub fn with_readback_required(mut self, required: bool) -> Self {
