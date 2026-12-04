@@ -1055,6 +1055,11 @@
       "id": "dactyl-0240-consumer-author-0",
       "summary": "Pin the published Dactyl database connector",
       "input_digest": "sha256:950c3d6c05c838fc66addde90432a542f8fb5f6f7f2c4c2eac70ca793a076d5a"
+    },
+    {
+      "id": "dactyl-0240-consumer-author-1",
+      "summary": "Lock the verified Dactyl 0.24.0 crate",
+      "input_digest": "sha256:d5f71330090dc5ef0950c6ea5651a78f1253278ef88748769a219560a2cae83a"
     }
   ],
   "intents": {
