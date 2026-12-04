@@ -1115,6 +1115,11 @@
       "id": "issue-2129-offline-fixture-material-11",
       "summary": "Refresh SEMANTICS.md for v0.173.2",
       "input_digest": "sha256:d31fd9702613e1d39bf90cf99a4b28437b50217703862d2715f918b20cb875d5"
+    },
+    {
+      "id": "issue-2129-offline-fixture-material-12",
+      "summary": "Refresh VALIDATION.md for v0.173.2",
+      "input_digest": "sha256:cc618a30f4fdb657e5bff19d5d36cd9bd5c5b54f5036a23ea44c5abb45deb907"
     }
   ],
   "intents": {
