@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "accepted_commit": "b3dc52a095e7f9ac04054a2859d653fabb9e958b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,620 +1046,280 @@
     }
   },
   "change": {
-    "id": "change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
-    "base_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "id": "change_01M90KCM50BGK5J1QRSRK573TA",
+    "base_commit": "b3dc52a095e7f9ac04054a2859d653fabb9e958b",
     "target_base": "origin/master"
   },
   "claims": {
-    "authoritative-update-dependency": {
-      "statement": "Online diagnosis reports an active protected-ref update rule separately from required checks and exact review",
-      "falsifier": "The active update rule is omitted, a stale/offline PR gains a rule observation, or the diagnostic authorizes merge",
+    "claim:cloud-cutover-custody-2176": {
+      "statement": "A governed worktree switching .decapod/config.toml from backend=local to backend=cloud (or branching from a committed cloud branch) binds hosted Cloud custody without CLOUD_CUSTODY_UNBOUND or local-route refusal, preserves historical .decapod/data/decapod.db untouched without silent SQLite fallback, and keeps non-cutover Local repositories fail-closed.",
+      "falsifier": "Any cutover worktree or cloud-base worktree fails with CLOUD_CUSTODY_UNBOUND or local-route refusal, opens or mutates main_root/.decapod/data/decapod.db, or permits a non-cutover Local repository to receive a remote datastore route or bypass BACKEND_MISMATCH.",
       "status": "supported",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/rules/12701816",
-        "src/decapod/core/workspace_diagnostic.rs"
+        "tests/cloud_cutover_2176.rs",
+        "tests/sqlite_maintenance.rs",
+        "tests/unit/core/cloud_workspace_tests.rs"
       ]
     },
-    "exact-pr-review-observation": {
-      "statement": "Workspace diagnosis reports independent review required only for a matching open exact PR with passing required checks and live accepted base.",
-      "falsifier": "A stale head, base, closed or draft subject, missing review decision or failing checks becomes an actionable review.",
+    "claim:cloud-orgs-seat-attribution": {
+      "statement": "decapod cloud orgs accurately computes paid_repo_seat_assigned and authorized_project_count from enriched server payloads and owner-prefixed project IDs without false org_admin_without_paid_seat flags.",
+      "falsifier": "decapod cloud orgs reports org_admin_without_paid_seat=true when enriched server fields or <org_id>/<repo> project IDs establish an authorized repo seat.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/workspace_diagnostic.rs#exact_pr_review_requires_the_same_open_subject"
+        "tests/cloud_admin_boundary.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "exact-review-diagnostic",
-      "summary": "Report exact independent GitHub review in workspace diagnosis",
-      "input_digest": "sha256:5a86bb580302ee1cf0c2569955ae20bf7f3ac1fd28667773cea54b76b98952ef"
+      "id": "cp-2176-01-cloud-workspace",
+      "summary": "Resolve checkout-scoped Cloud config root and committed Cloud base ref lookup in cloud_workspace.rs (#2176)",
+      "input_digest": "sha256:fbd7496c6344bf523ecf3b23f980da11b6d1718f5ccfe74355fc9974ec2ce28d"
     },
     {
-      "id": "exact-pr-review-spec-INTENT",
-      "summary": "Refresh INTENT.md for exact PR review diagnostics",
-      "input_digest": "sha256:59621178343d0bfc971c071d23fc72f02d9b3139500f4fa0dc9f4103920e60bb"
+      "id": "cp-2176-02-workspace-lifecycle",
+      "summary": "Store Cloud cutover worktree lifecycle locks and receipts in machine-private cloud dir without mutating local decapod.db (#2176)",
+      "input_digest": "sha256:1604ad1bdce7dacd3c4ed8f331dc5ab8959decc29983227ab84c5fd3a46556d9"
     },
     {
-      "id": "exact-pr-review-spec-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE.md for exact PR review diagnostics",
-      "input_digest": "sha256:fb02fcfc6a6714835f4abae779508e03cef8cfd1b9c9145d4bbe9ba965da7762"
+      "id": "cp-2176-03-workspace",
+      "summary": "Route Cloud cutover and inherited Cloud base worktrees through Cloud ensure/governance/publish without touching local SQLite (#2176)",
+      "input_digest": "sha256:b8e7f8e59c47729317557935f97af4c3cf8091d36525faf2a3913300cd236b17"
     },
     {
-      "id": "exact-pr-review-spec-INTERFACES",
-      "summary": "Refresh INTERFACES.md for exact PR review diagnostics",
-      "input_digest": "sha256:8ee160fdc3f172e58f166be3c247a7caaa668ee554883f904a2c26bd89005aaf"
+      "id": "cp-2176-04-authoring",
+      "summary": "Route Cloud cutover checkout authoring checks and binding release to Cloud custody without local SQLite fallback (#2176)",
+      "input_digest": "sha256:5b37f9b0a097ff63e38e87ff2a088cc7ad36df13b24a92626d28926fd48ae3ba"
     },
     {
-      "id": "exact-pr-review-spec-SECURITY",
-      "summary": "Refresh SECURITY.md for exact PR review diagnostics",
-      "input_digest": "sha256:7f418f0fdc693bbfa442fe9ed739251b9e55ef31b0fca3777c2685706f544f0f"
+      "id": "cp-2176-05-validate",
+      "summary": "Skip local SQLite gates and route mandate hosted task lookup through checkout Cloud config during Local-to-Cloud cutover validation (#2176)",
+      "input_digest": "sha256:c9d0c26a313514d0f66c3ffa1c45138d67bcf82da8c30d2f1a0d872668ca488c"
     },
     {
-      "id": "exact-pr-review-spec-OPERATIONS",
-      "summary": "Refresh OPERATIONS.md for exact PR review diagnostics",
-      "input_digest": "sha256:bb57200a7c5a241167722bb998688829944e4d114b3e13fe1e7d63400d8172ee"
+      "id": "cp-2176-06-plan-governance",
+      "summary": "Use checkout-scoped Cloud config root for hosted task verification in plan_governance.rs (#2176)",
+      "input_digest": "sha256:fc25554e8d436efbb962cc53ba657c2b0044283717d952e42224d2374306892a"
     },
     {
-      "id": "exact-pr-review-spec-README",
-      "summary": "Refresh README.md for exact PR review diagnostics",
-      "input_digest": "sha256:a4171200de780ead59a5560e118c91b520568a10e09ffcedd0115cf35c394c32"
+      "id": "cp-2176-07-cloud-admin",
+      "summary": "Honor server-enriched authorized_project_count and owner-prefixed project IDs in decapod cloud orgs seat attribution (#2176)",
+      "input_digest": "sha256:1279be672810b26a52bdc4bdd367fe738952f6d77b4d1d43bbf2bfb9bb424a43"
     },
     {
-      "id": "exact-pr-review-spec-SEMANTICS",
-      "summary": "Refresh SEMANTICS.md for exact PR review diagnostics",
-      "input_digest": "sha256:4165773c01f5f0a208ec232b452ce80f7dfa27532a4dbfc2818b48528bb808e8"
-    },
-    {
-      "id": "exact-pr-review-spec-VALIDATION",
-      "summary": "Refresh VALIDATION.md for exact PR review diagnostics",
-      "input_digest": "sha256:d48e14cf416b3c7ad729d7da129a2b7c40b6b317efe93ea42a8ae9dbbf34e765"
-    },
-    {
-      "id": "exact-pr-review-spec-manifest",
-      "summary": "Refresh .manifest.json for exact PR review diagnostics",
-      "input_digest": "sha256:aa15633fbece23afa42df0b96c18f0d286885bc791ecc6debc3e8a4c518ccee7"
-    },
-    {
-      "id": "exact-review-freshness-order",
-      "summary": "Evaluate review after checkout and policy freshness checks",
-      "input_digest": "sha256:69804fbcbc59795b314ae10f46c9eb0bb2f8b9f82c95bdc0508a7ca700ed9514"
-    },
-    {
-      "id": "exact-pr-review-repair-INTENT",
-      "summary": "Attest INTENT.md after PR review freshness repair",
-      "input_digest": "sha256:767c88538c26322333acd12ed74cd9e1a5ac1bdd6fac08d7b6c9786eb57d2da3"
-    },
-    {
-      "id": "exact-pr-review-repair-ARCHITECTURE",
-      "summary": "Attest ARCHITECTURE.md after PR review freshness repair",
-      "input_digest": "sha256:8b303bcfebc909e526c390371b6ca711139bfb28f82adf0e4c131c76f5c19328"
-    },
-    {
-      "id": "exact-pr-review-repair-INTERFACES",
-      "summary": "Attest INTERFACES.md after PR review freshness repair",
-      "input_digest": "sha256:84f7156e81ab9e9e4890e53ea59b58b8169306c9b77d88bebdea9d66e8a76c87"
-    },
-    {
-      "id": "exact-pr-review-repair-SECURITY",
-      "summary": "Attest SECURITY.md after PR review freshness repair",
-      "input_digest": "sha256:3886ec537a1be96d09dcc0807a1900cf830a21e77b6789ded06cc38f9b0a51c3"
-    },
-    {
-      "id": "exact-pr-review-repair-OPERATIONS",
-      "summary": "Attest OPERATIONS.md after PR review freshness repair",
-      "input_digest": "sha256:55de8463945443ab55e180923a5fccd3ca143ecc1b65bbfdbb8bfd69f7e0ebe3"
-    },
-    {
-      "id": "exact-pr-review-repair-README",
-      "summary": "Attest README.md after PR review freshness repair",
-      "input_digest": "sha256:dddb07e48cbc3128986188381fb2a4685ea03df868316ba2c485eabd7b07fa2e"
-    },
-    {
-      "id": "exact-pr-review-repair-SEMANTICS",
-      "summary": "Attest SEMANTICS.md after PR review freshness repair",
-      "input_digest": "sha256:ae3df6afeac51099e3972d5bca504b6f2a89dc5bef7fa9a85143d7cbb65bfefb"
-    },
-    {
-      "id": "exact-pr-review-repair-VALIDATION",
-      "summary": "Attest VALIDATION.md after PR review freshness repair",
-      "input_digest": "sha256:77caabfd41bcd7ef3d31006815475c4338073cf692710264b78a61a193ba2563"
-    },
-    {
-      "id": "exact-pr-review-repair-manifest",
-      "summary": "Attest .manifest.json after PR review freshness repair",
-      "input_digest": "sha256:20ededa44d339f71f9f1cc98113b9f74ec17b54c30274eddcddec21cbff48cca"
-    },
-    {
-      "id": "exact-pr-review-readback",
-      "summary": "Record exact live GitHub review verification",
-      "input_digest": "sha256:d16778f9bfe37fd142ba1b9083ebf3b8b129511fb9b08f1b178966f9cde8ca2f"
-    },
-    {
-      "id": "2054-pr-review-clippy",
-      "summary": "Keep the positive PR number check without a negated predicate",
-      "input_digest": "sha256:d4e968e63df7df77b473aa12964cb9b0fd2b4269b1c3970a76bdbd228727c82f",
+      "id": "cp-2176-08-cloud-workspace-unit-tests",
+      "summary": "Add unit tests for checkout-scoped Cloud config root, committed Cloud ref detection, and Local fail-closed route refusal (#2176)",
+      "input_digest": "sha256:0567f87ff2645234087056f96c3ba16b496fbff768375da8bf4b53aaacc55272",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
+        "tests/unit/core/cloud_workspace_tests.rs"
       ]
     },
     {
-      "id": "2054-clippy-ARCHITECTURE.md",
-      "summary": "Attest ARCHITECTURE.md after the PR number lint repair",
-      "input_digest": "sha256:c3f3b5d1f456ab249107c4b487b9c30b9e45f7e9f21e4e6116d8d41b04791525",
+      "id": "cp-2176-09-cloud-admin-orgs-test",
+      "summary": "Add integration test for enriched cloud orgs seat attribution and owner-prefixed project IDs (#2176)",
+      "input_digest": "sha256:dd0b2d45dbdf6755d62dc6d7c3c085891966b49482af933456535bfcc309eb93",
       "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
+        "tests/cloud_admin_boundary.rs"
       ]
     },
     {
-      "id": "2054-clippy-INTENT.md",
-      "summary": "Attest INTENT.md after the PR number lint repair",
-      "input_digest": "sha256:5de60b53bf7ef77815dd9d719a23209b91111e89bb7caae07b37c908e145b605",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-clippy-INTERFACES.md",
-      "summary": "Attest INTERFACES.md after the PR number lint repair",
-      "input_digest": "sha256:ce4b2457d84f0d0b6abcf155f79b14bdff45798ceb61a85c825455ba077d8ba2",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-clippy-OPERATIONS.md",
-      "summary": "Attest OPERATIONS.md after the PR number lint repair",
-      "input_digest": "sha256:891a50759672d59801564c0842adc3a29572e2a9966b9bced3261f39c06abb8b",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-clippy-README.md",
-      "summary": "Attest README.md after the PR number lint repair",
-      "input_digest": "sha256:49b1af44530b8ecd193ef63164990b9267442ec3403872884ded20a387ebcfe6",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-clippy-SECURITY.md",
-      "summary": "Attest SECURITY.md after the PR number lint repair",
-      "input_digest": "sha256:a9d653a5b5453d1e1ad8ef04b2577edc41f1e482033a29071f94b0febfc5533c",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-clippy-SEMANTICS.md",
-      "summary": "Attest SEMANTICS.md after the PR number lint repair",
-      "input_digest": "sha256:4f049733394f6714a7c38a1c4e4581c20e4c0ec9ff94f04a02a405c0495a6342",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-clippy-VALIDATION.md",
-      "summary": "Attest VALIDATION.md after the PR number lint repair",
-      "input_digest": "sha256:2935040d376dacf45fb861f6221041c842d266ebb384dda7e3a88a39f417810c",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-clippy-.manifest.json",
-      "summary": "Attest .manifest.json after the PR number lint repair",
-      "input_digest": "sha256:d47e6ee13f8d8de3233b693582f7ad915a01fd79c1425ff5993ca96d48ac7df5",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2054"
-      ]
-    },
-    {
-      "id": "2054-integrate-2061",
-      "summary": "Preserve exact GitHub review diagnostics with accepted provider reporting",
-      "input_digest": "sha256:0694b0f1b8393949f6c6ae8dae26eccb68307642ab07671c9d776bc05705e886",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/pull/2061"
-      ]
-    },
-    {
-      "id": "2054-ref-update-source",
-      "summary": "Report active GitHub protected ref update restrictions",
-      "input_digest": "sha256:02ac09252f3f5b8e88930ed021dbb5ff208ab4f34d3ef7153856cfe2859e997b",
-      "proof_refs": [
-        "src/decapod/core/workspace_diagnostic.rs"
-      ]
-    },
-    {
-      "id": "2054-ref-update-spec-INTENT",
-      "summary": "Specify INTENT.md for the GitHub update dependency",
-      "input_digest": "sha256:750839bdaba07c4b2900d24ea390df5a907a558f56a548d8bd67bf0485415b52",
-      "proof_refs": [
-        ".decapod/managed/specs/INTENT.md"
-      ]
+      "id": "cp-2176-10-lifecycle-cloud-mode",
+      "summary": "Add reserve_with_backend in workspace_lifecycle.rs so creating a worktree off a committed Cloud base never opens local SQLite (#2176)",
+      "input_digest": "sha256:5c58de7d4d1d4dbb004057f7277574e558ced9c259aa558ccf21da609492a4af"
     },
     {
-      "id": "2054-ref-update-spec-ARCHITECTURE",
-      "summary": "Specify ARCHITECTURE.md for the GitHub update dependency",
-      "input_digest": "sha256:b7db91b356b67174005320ea8451904ebb81fe6e81376e446e7da8d2ad4b6668",
-      "proof_refs": [
-        ".decapod/managed/specs/ARCHITECTURE.md"
-      ]
+      "id": "cp-2176-11-create-worktree-cloud-reserve",
+      "summary": "Use reserve_with_backend(is_cloud_base) in create_worktree so creating worktrees from committed Cloud branches never touches local decapod.db (#2176)",
+      "input_digest": "sha256:cd75da689b73b030154b3d98bd863076eea9304f852c5d0996a46581b45202a4"
     },
     {
-      "id": "2054-ref-update-spec-INTERFACES",
-      "summary": "Specify INTERFACES.md for the GitHub update dependency",
-      "input_digest": "sha256:0b077089fc3bb9ed29108e606f886570fdb2b244b989907610903e6e99cf9687",
-      "proof_refs": [
-        ".decapod/managed/specs/INTERFACES.md"
-      ]
+      "id": "cp-2176-12-cutover-integration-tests",
+      "summary": "Add end-to-end integration tests for governed Local-to-Cloud cutover worktrees, Cloud base branch custody inheritance, historical SQLite preservation, and non-cutover Local fail-closed refusal",
+      "input_digest": "sha256:d57f10da1d64558836a55544a108d93a975b1d9645a3e8f1074f3eb72b78840d"
     },
     {
-      "id": "2054-ref-update-projection-.manifest.json",
-      "summary": "Attest .manifest.json for the GitHub update dependency",
-      "input_digest": "sha256:7ff9189fbff54c9997df03728ffd266319ce44bceb8b1c58d7f69586570bee69",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json"
-      ]
+      "id": "cp-2176-13-todo-cloud-config-root",
+      "summary": "Resolve checkout Cloud config root in hosted todo claim-status, lease renew/heartbeat, release, and handoff control transport calls (#2176)",
+      "input_digest": "sha256:dfb723f24784e56e144aac393b170351cf9064ed02ed770ccac630a2f1722eb5"
     },
     {
-      "id": "2054-ref-update-projection-ARCHITECTURE.md",
-      "summary": "Attest ARCHITECTURE.md for the GitHub update dependency",
-      "input_digest": "sha256:6fd4d080f461f48b9f04160fd62e6893a6b8aaa8b29a740d492976b971b4cc8f",
-      "proof_refs": [
-        ".decapod/managed/specs/ARCHITECTURE.md"
-      ]
+      "id": "cp-2176-14-cloud-workspace-resource-check",
+      "summary": "Resolve checkout Cloud config root in hosted resource-conflict check control transport (#2176)",
+      "input_digest": "sha256:36804567933e73c37e160f9dc8d4f13f70851b790ce6d6c6dd4028023aa2f1d7"
     },
     {
-      "id": "2054-ref-update-projection-INTENT.md",
-      "summary": "Attest INTENT.md for the GitHub update dependency",
-      "input_digest": "sha256:88990b7ae9df7aed79ceb951e57e5e1205caaf3b280da285e751dbd4fd29091e",
-      "proof_refs": [
-        ".decapod/managed/specs/INTENT.md"
-      ]
+      "id": "cp-2176-15-validate-unit-tests",
+      "summary": "Pass explicit local backend flag in validate_tests unit calls to SQLite validation helpers (#2176)",
+      "input_digest": "sha256:d19558e2f0a6f08315a8fd1664ca067b88e40e6665d37c980b8621796f41124d"
     },
     {
-      "id": "2054-ref-update-projection-INTERFACES.md",
-      "summary": "Attest INTERFACES.md for the GitHub update dependency",
-      "input_digest": "sha256:3b8a8a44333bd6b1efb13d0c9c3ebdf7f0503463be119832edf4a477f708b578",
-      "proof_refs": [
-        ".decapod/managed/specs/INTERFACES.md"
-      ]
+      "id": "cp-2176-16-merge-master",
+      "summary": "Integrate current signed master cc8659cca",
+      "input_digest": "sha256:b33949c790f82c376178bd658d2384deb0eebab07fbed63348f895180f6710d4"
     },
     {
-      "id": "2054-ref-update-projection-OPERATIONS.md",
-      "summary": "Attest OPERATIONS.md for the GitHub update dependency",
-      "input_digest": "sha256:93ddbd581530c1971a45791d78423e48d89df8c8f0c7e330a6b25f63b23115aa",
-      "proof_refs": [
-        ".decapod/managed/specs/OPERATIONS.md"
-      ]
+      "id": "cp-2176-17-spec-intent",
+      "summary": "Specify governed Local-to-Cloud cutover intent, historical SQLite preservation, and cloud orgs seat attribution in INTENT.md (#2176)",
+      "input_digest": "sha256:8babe0189aff38c4490cd30744b0882c291ef31b79bdc05bae3060a9ed9880cd"
     },
     {
-      "id": "2054-ref-update-projection-README.md",
-      "summary": "Attest README.md for the GitHub update dependency",
-      "input_digest": "sha256:4aaeffd327f66a780f7de57c4482303db6dcf52a0d0810aa905a48cdf098e230",
-      "proof_refs": [
-        ".decapod/managed/specs/README.md"
-      ]
+      "id": "cp-2176-18-spec-interfaces",
+      "summary": "Specify checkout-scoped Cloud cutover helpers, Cloud base inheritance, and cloud orgs seat attribution contracts in INTERFACES.md (#2176)",
+      "input_digest": "sha256:6b91cdae04df07e65b03be91ec93ad2a57b3f0aa188f11730d308ecbef89a345"
     },
     {
-      "id": "2054-ref-update-projection-SECURITY.md",
-      "summary": "Attest SECURITY.md for the GitHub update dependency",
-      "input_digest": "sha256:e0bdd5793da2b440a8a19690b18a026ff3dcc382bdc1b9f8f068cd8ef2dab6b2",
-      "proof_refs": [
-        ".decapod/managed/specs/SECURITY.md"
-      ]
+      "id": "cp-2176-19-spec-architecture",
+      "summary": "Document checkout-scoped Cloud cutover resolution, lifecycle isolation, and validation routing in ARCHITECTURE.md (#2176)",
+      "input_digest": "sha256:74557488fff27c5619459ca1b73e93790410520908da16c53daa2bb804ed401a"
     },
     {
-      "id": "2054-ref-update-projection-SEMANTICS.md",
-      "summary": "Attest SEMANTICS.md for the GitHub update dependency",
-      "input_digest": "sha256:8807be984e1072a1e72e07de5b38fbbe3be359641f2e3371d0e5701cbc7c6dc1",
-      "proof_refs": [
-        ".decapod/managed/specs/SEMANTICS.md"
-      ]
+      "id": "cp-2176-20-spec-security",
+      "summary": "Document fail-closed Local backend refusal and non-destructive SQLite preservation during Cloud cutover in SECURITY.md (#2176)",
+      "input_digest": "sha256:a05aefda999f56393dd659ab55e4d34a318be45d59e76359c08f620382932f5d"
     },
     {
-      "id": "2054-ref-update-projection-VALIDATION.md",
-      "summary": "Attest VALIDATION.md for the GitHub update dependency",
-      "input_digest": "sha256:0d97d7d57bafceab4d5f0768aed7d2b389ecb00ceed9ac1870f05988c3788528",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
+      "id": "cp-2176-21-spec-validation",
+      "summary": "Document Local-to-Cloud cutover, SQLite preservation, and cloud orgs verification coverage in VALIDATION.md (#2176)",
+      "input_digest": "sha256:acc9be04af995a9331d551a1479ad3bbcd543829c005421729d582395c205470"
     },
     {
-      "id": "issue-2054-accepted-master-2082",
-      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
-      "input_digest": "sha256:4bb77fb98ce7ac2e4ae09fe9548de6118f3f0c60c5bdc61366290fda0b57451c"
+      "id": "cp-2176-22-refresh-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:952d084c4877996a31e2db842107243efa69b3ee333799d04ba3ab350abf14d5"
     },
     {
-      "id": "issue-2054-review-after-2082",
-      "summary": "Review the candidate against the approved current master",
-      "input_digest": "sha256:e879f656d5ad5d3cf1af0c17fbabd862b262f9fc6d1bac1bb638a667796beb1d"
+      "id": "cp-2176-23-refresh-INTENT",
+      "summary": "Refresh INTENT.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:495f3fe7f4a3c47950b85f3e300f1c7760080bf9a223a596b742d5930e399dfd"
     },
     {
-      "id": "2077-v01713-accepted-merge",
-      "summary": "Reconcile exact PR review diagnostics with accepted v0.171.3",
-      "input_digest": "sha256:8e6f7d831334e5ab296da27dc0c6389e0153306f5591c806f6b7de182aeefe44"
+      "id": "cp-2176-24-refresh-INTERFACES",
+      "summary": "Refresh INTERFACES.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:caf5f80653090c56e297316be73dad810fb43d59d5f766a1ad063db37bdf424e"
     },
     {
-      "id": "2077-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for exact PR review diagnostics",
-      "input_digest": "sha256:a7ddd1c4ec9e48bf0ea823041f2446bec45a3d09854a13642787da60d69df78e"
+      "id": "cp-2176-25-refresh-OPERATIONS",
+      "summary": "Refresh OPERATIONS.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:a8d48756342a7e2d0c3d76f447b4fe84f9a978b28ff5c3a1f6cde1b9441a0cf7"
     },
     {
-      "id": "2077-v01713-material-02",
-      "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:ba9d161532ba49ee11983cb0ac0ef972b710730ffaecba8ad3d7249ba142c613"
+      "id": "cp-2176-26-refresh-README",
+      "summary": "Refresh README.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:46ec8bcb0b05ba2c34807f79efdc64f76d1c97d503ebd7adfea954463a607e42"
     },
     {
-      "id": "2077-v01713-material-03",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:010cc02d6f8cb06f175d890a90de9f8a71af91a414151207611a545000b3f06b"
+      "id": "cp-2176-27-refresh-SECURITY",
+      "summary": "Refresh SECURITY.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:492ff6e9cd0d63549ed63f7fdc728361c697423a36ad1b4adc436b42624df18b"
     },
     {
-      "id": "2077-v01713-material-04",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:45186bf85313297b78666fb4f723f56c9c261bb81d699299c85927b97ec26aab"
+      "id": "cp-2176-28-refresh-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:0b0a57a1c6ae987004975484c26f4bee7984cc2fea271ccd41817d4cb7abf4c6"
     },
     {
-      "id": "2077-v01713-material-05",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:9f4572655ef1be81d4589fe9bccddc708c3fb33d043515fa162f2f8d0b74e60c"
+      "id": "cp-2176-29-refresh-VALIDATION",
+      "summary": "Refresh VALIDATION.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:31a09df46f89cc370b7eff1f7f72600bc96647473561debb60fb687bee87cdd1"
     },
     {
-      "id": "2077-v01713-material-06",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:2dea4eff37fe1461778e0c8cd9daa305def19268df31a8e3ac0e8853af96612f"
+      "id": "cp-2176-30-refresh-manifest",
+      "summary": "Refresh .manifest.json for v0.173.10 and record #2176 governance claims, trajectory evidence, and canonical spec reviews",
+      "input_digest": "sha256:ba00d7108d0670a9f795d6d13efe7b8f61e62feea162d3de22e1d62deb7cd32d"
     },
     {
-      "id": "2077-v01713-material-07",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:058d640f0fad7273c25894e493cf26e046f2397d627ba200d55daa65cc712fe0"
+      "id": "cp-2176-31-fmt-authoring",
+      "summary": "Apply rustfmt formatting to src/decapod/core/authoring.rs (#2176)",
+      "input_digest": "sha256:62c3114aeb54f99a670df076bfd831169f4fadd2697c6a9e2587b3edbd5cf1c8"
     },
     {
-      "id": "2077-v01713-material-08",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:bc2b004c59839657acacaf5ac281e1d014768990e90e7c785d86eb8f6a9242c7"
+      "id": "cp-2176-32-fmt-cloud_admin",
+      "summary": "Apply rustfmt formatting to src/decapod/core/cloud_admin.rs (#2176)",
+      "input_digest": "sha256:064446da0411ec4b2fb3e8a443e2476e9adecb5cb03dfec28d1564ba1dd49520"
     },
     {
-      "id": "2077-v01713-material-09",
-      "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:3ba5566b217de4436b183b2292b9470431153ee60227d7f3653e07609655446c"
+      "id": "cp-2176-33-fmt-todo",
+      "summary": "Apply rustfmt formatting to src/decapod/core/todo.rs (#2176)",
+      "input_digest": "sha256:54049ed5b3a9166d3da85227b0e3bb24c7108b03ca1b023c7ed8312c4876e996"
     },
     {
-      "id": "2077-v01713-material-10",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:edc1eddf73b550ffd3b5f8d37ce5720974a05163e7124bb87ba0fec92bc579a8"
+      "id": "cp-2176-34-fmt-validate",
+      "summary": "Apply rustfmt formatting to src/decapod/core/validate.rs (#2176)",
+      "input_digest": "sha256:cb7b51300abdd161029cf0265760dd4002574c9042edf5330937a2d8336fe303"
     },
     {
-      "id": "2077-v01713-material-11",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:7ab9c3e7ae82c495dcf6dd1cceb6d328f89b51a5807f5b493f6a672cb82ce1fd"
+      "id": "cp-2176-35-fmt-workspace",
+      "summary": "Apply rustfmt formatting to src/decapod/core/workspace.rs (#2176)",
+      "input_digest": "sha256:aaa7977ea0c9c04f4338a46afbf73e3b3b7fb1eadf1f1351541a0663a9d3c47d"
     },
     {
-      "id": "2077-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into PR #2077",
-      "input_digest": "sha256:2e8895a97f039197c8eabca10feb2b6bf16d21dcc43cfa7fe32d80f9434936f4"
+      "id": "cp-2176-36-fmt-cloud_admin_boundary",
+      "summary": "Apply rustfmt formatting to tests/cloud_admin_boundary.rs (#2176)",
+      "input_digest": "sha256:0c7d1b90fcd82a011973facf54b116ea7ffa61f5edf0cead475e9bb2803d6ad3"
     },
     {
-      "id": "2077-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:8eff38d724824aa279207424a5c24115402968a6315a68abe395e0476c776c45"
+      "id": "cp-2176-37-fmt-cloud_cutover_2176",
+      "summary": "Apply rustfmt formatting to tests/cloud_cutover_2176.rs (#2176)",
+      "input_digest": "sha256:60f2480234be5684f73a90e82a2afb6a2e14f3626d9f02a7fb5e524081315c42"
     },
     {
-      "id": "2077-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:2d6f15d9ecc781db8cd5b412d2fa39457bc7d419ff321280a89c1a680ed24c01"
+      "id": "cp-2176-merge-v017311",
+      "summary": "Integrate current signed master 662fa0642 (v0.173.11)",
+      "input_digest": "sha256:7bf8c5ecdf570c59751d8152aae90838181d92fe467e985ce2a174b09b49352d"
     },
     {
-      "id": "2077-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:0a639471d37494513cb42155e713528ecce324840e15b469a01e30a6c42f1203"
+      "id": "cp-2176-41-v017311-Dockerfile.decapod",
+      "summary": "Refresh Dockerfile.decapod for v0.173.11 (#2176)",
+      "input_digest": "sha256:8657f8b0491d72b7cbde0df2601156e65765ed6ddacb7262699ceb08f7b76a2e"
     },
     {
-      "id": "2077-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:33c4d5b24381bbb0728a02ece3c69c02783f000b67fb3f47f3ea2b086f3bf7e9"
+      "id": "cp-2176-42-v017311-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:642a780dec34c8bf15ef6acdb89fa3a00f79f2e614a82f38b0d972a4968f39eb"
     },
     {
-      "id": "2077-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:2af3c5c513b02a9818fbe94c9478866c3b22b97eee88c83d66a67a6fcb70e489"
+      "id": "cp-2176-43-v017311-INTENT",
+      "summary": "Refresh INTENT.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:d0dd3eea853b6c3dc62a41ef78b715308f015f8419f61e21dfed1b9970a13b85"
     },
     {
-      "id": "2077-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:3f6e3baf71091d77a3dcdf8663af7e11c959bba4ccf03069e20bd8cd76f89f79"
+      "id": "cp-2176-44-v017311-INTERFACES",
+      "summary": "Refresh INTERFACES.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:2e7254ef717dc313b3fb4ef3246e5870b50eaf8aded6e88324d6b78ccb88e9a7"
     },
     {
-      "id": "2077-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:fd819a5d5c267c28dc0c9110f6f785f07a349ec982d1981a49eb1c519da0e522"
+      "id": "cp-2176-45-v017311-OPERATIONS",
+      "summary": "Refresh OPERATIONS.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:6a1c658c237bdbc5997e93890954d0359d7c07d35c3ab3461f0f60c6291c36b4"
     },
     {
-      "id": "2077-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:e3caf2765f9697227b17187005ef7668a90c7489890d3219ded1e660dfc5a6e3"
+      "id": "cp-2176-46-v017311-README",
+      "summary": "Refresh README.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:48263f4b80796dd3b6e26bb6f769f213553f90cccadbb95fd6d26fce97a543a5"
     },
     {
-      "id": "2077-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:09dbaef209b0b8608b37f286a27345a5384b634ea51753cf1770f53c247d9275"
+      "id": "cp-2176-47-v017311-SECURITY",
+      "summary": "Refresh SECURITY.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:552348a63df314a28b7ca4ed38e24d409b7945804f074bcf464a7e1aaba4ffc6"
     },
     {
-      "id": "2077-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:9c0c28ec2cba75047f9719aa5c017666e9a096c3ada16a3e6769eb57ba988ea9"
+      "id": "cp-2176-48-v017311-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:63fb4cc22b0d26bf3ef9c259301237d4503240193d85d7b446dabe64ee780bd2"
     },
     {
-      "id": "2077-accepted-2095-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:f2bfef8f2166a3d0e407e3fa4a480e7c1855a223663b0a5a1e306cb9e3a161d8"
+      "id": "cp-2176-49-v017311-VALIDATION",
+      "summary": "Refresh VALIDATION.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:552d72cae3d0bf13f852a250f128c91b00bcdb2bca9ff8df2eb0a463a82925c8"
     },
     {
-      "id": "2077-accepted-2095-projection-02",
-      "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:ad3865c0304ee58403ef1990f00a2ca23ecac56937a91c374f6c46e802a065fa"
-    },
-    {
-      "id": "2077-accepted-2095-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:e4ed00a2d099c2695cbc81eb5333a81fb518dc0f0c9ec41163006e801133fa36"
-    },
-    {
-      "id": "2077-accepted-2095-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:936b54d0b08ce47e16877c2c6563c3c479d9c0406ffc1677f9a9785f4e87bfbe"
-    },
-    {
-      "id": "2077-accepted-2095-projection-05",
-      "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:caa7dc32bb2897c0877045b042a6a3bf36d42ccf2aee1767e7c00331216896de"
-    },
-    {
-      "id": "2077-accepted-2095-projection-06",
-      "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:06a460a6eefb631dee6babea3746331ccc08c6fbfdfde5bb4f15bda1a75724b1"
-    },
-    {
-      "id": "2077-accepted-2095-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:4fa0bff6d66d6108b1aa4f236db79c08b4d9f6a2aa8b3299382c0dcf015d186b"
-    },
-    {
-      "id": "2077-accepted-2095-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:3d579f30bdaa5298cbfefe1407f143010c6937234e81801b3c359b5c23a4d9cd"
-    },
-    {
-      "id": "2077-accepted-2095-projection-09",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:fd9cabaee4bdb47e9be43b4ae03d5922b2827ba75cbb0a898bb7eba7bc0c9f36"
-    },
-    {
-      "id": "2077-accepted-2157-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:a7ce4cd876867617efcde47d3b88568ee92186a3ededa6677bf97813a66aaaf1"
-    },
-    {
-      "id": "2077-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:95d3700eca69b05050e8b5a5e8afaa74f925ade55012e5153afe3de05da6eb3a"
-    },
-    {
-      "id": "2077-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:0c64d081ce01dd0e96efb7f78895b7e2ad0bf2b9a23cb3897dac43033be572f6"
-    },
-    {
-      "id": "2077-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:3370062f68329a308983d491fddde862c4a8f4da5e973f3dd613be09a1218c85"
-    },
-    {
-      "id": "2077-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:f7d12ba5fb9032a348ea7544fe9a56d71781096a46ab069f9f28258cab311d77"
-    },
-    {
-      "id": "2077-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:e75654d319d7319660ef393e011da8f3cc6d2e0bf541aec2f7346aad9b7a9bde"
-    },
-    {
-      "id": "2077-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:5cba1c977a07633625792a09bcadd388e55646fe77685b5f694bbcaaec0dd502"
-    },
-    {
-      "id": "2077-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:0cecc8725ea02c77f8a7fb93fb092c1bf7068695289dc71257ce89b0cd54b8a0"
-    },
-    {
-      "id": "2077-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:170d53d7f926d905dd8468117df6edd47366739d3ae98c8a289f0a6a035efdf2"
-    },
-    {
-      "id": "2077-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:2d7832c3328a259e41b54d9c26a583f5589d044c12b9ba0c87dc5c3a32d24f94"
-    },
-    {
-      "id": "2077-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:9a5698d71360698a871944a1fef2660dcc903be6a2cb12789a305f4b62f2a01c"
-    },
-    {
-      "id": "2077-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:8128b139b9e0d725cb1e96620d1aa885d4c6134aeb1715022a2768ef8396c757"
-    },
-    {
-      "id": "2077-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:1b3541908dc9b207588a8127f87b20b56bbd59638d69da813b47f154f49ce514"
-    },
-    {
-      "id": "2077-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:09a6d9cb337fb2c9e060fb65bc057010053aa12b9a29e595743904901addcf6d"
-    },
-    {
-      "id": "2077-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:ca7c41668773d12f80876f8d755d2c20a9d583a242a088a091a3962632c3f7a7"
-    },
-    {
-      "id": "2077-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:fca9bfa627b8c33945667ca4c3585f3efe5e0c29fa57e5972c50e9276827f0fa"
-    },
-    {
-      "id": "2077-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:251a9775d33e980b390c905241f6de51c6ad7b8042c42bbcfb122fbfd54a3678"
-    },
-    {
-      "id": "2077-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:cc9d1d4d91baec0d47e51cbc32dd6ba1b621bd040d979c6b545787b665b46026"
-    },
-    {
-      "id": "2077-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:493f2ae62d37226966f9d9c5eb0814a0235060b9ead6d6f896adf6f3a8915aaf"
-    },
-    {
-      "id": "2077-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:b7b8257ae6def9959db2e3d4dcf70291bc4f70e2e9e2e5b8f343c9e4052af106"
-    },
-    {
-      "id": "2077-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:31b7dd778313398eb2b0e758fb44de1aa512ef52419e0729b2afa3576fac9eb2"
-    },
-    {
-      "id": "2077-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:da0fb5684e4cb2bda485388f160c104cd7430c1153a82dba12639ae27bc573cc"
-    },
-    {
-      "id": "2077-accepted-v017310-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:d0e9ce7ed033adb03ddc93eb56eb54450de2feb944281a84f8ae3d77b38b5e1f"
-    },
-    {
-      "id": "2077-accepted-v017310-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:2b7db06c5c0823f0ca2d2f15ea5dcc8c3a044186a7938facb7d5e496de70f23e"
+      "id": "cp-2176-50-v017311-manifest",
+      "summary": "Refresh .manifest.json for v0.173.11 and bind canonical spec reviews (#2176)",
+      "input_digest": "sha256:40de119e92bcf2376de4a950eeedaa7f3b6baeb6308520d1bbc9b96b1342a80e"
     }
   ],
   "intents": {
-    "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3": {
+    "intent:change_01M90KCM50BGK5J1QRSRK573TA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1669,14 +1329,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+      "id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Surface exact independent PR review in workspace diagnostics for GitHub #2054",
-      "refined_intent": "Surface exact independent PR review in workspace diagnostics for GitHub #2054",
+      "raw_intent": "Implement governed Local to Cloud cutover without CLOUD_CUSTODY_UNBOUND preserving historical SQLite (#2176)",
+      "refined_intent": "Implement governed Local to Cloud cutover without CLOUD_CUSTODY_UNBOUND preserving historical SQLite (#2176)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1688,334 +1348,152 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Findings cite exact observed files, symbols, and command outputs.",
-          "applicability_rationale": "Explicit analysis/draft scope requires source-grounded findings without unrequested mutation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:grounded_findings",
-          "evidence_kind": "source_backed_business_artifact",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "explicit_human_request",
-          "originating_outcome": "Resolve and deploy Decapod GitHub issues through one-file content commits and ordinary PR approval. Skip Buildkite tests. Continue until all are closed. | Expose exact independent PR review in workspace diagnostics | Surface one review dependency when GitHub reports REVIEW_REQUIRED for the exact current open PR with passing required checks. Require current local and observed accepted base and retain the read-only diagnostic boundary. Leave broader dependency projection under GitHub 2054.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Resolve and deploy Decapod GitHub issues through one-file content commits and ordinary PR approval. Skip Buildkite tests. Continue until all are closed. | Expose exact independent PR review in workspace diagnostics | Surface one review dependency when GitHub reports REVIEW_REQUIRED for the exact current open PR with passing required checks. Require current local and observed accepted base and retain the read-only diagnostic boundary. Leave broader dependency projection under GitHub 2054.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        }
-      ],
       "human_questions": [],
-      "intent": "Part of #2054. Keep independent review tied to the exact current PR and separately report an observed protected ref update rule as an administrative dependency. Preserve offline and mismatch behavior, and keep the command read-only.",
-      "original_request": "Resolve and deploy Decapod GitHub issues through one-file content commits and ordinary PR approval. Skip Buildkite tests. Continue until all are closed.",
+      "intent": "Resolve checkout-scoped Cloud backend and hosted custody cleanly during a Local to Cloud cutover PR worktree and inherited Cloud worktrees, preserve historical .decapod/data/decapod.db untouched without silent SQLite fallback, keep non-cutover Local repos fail-closed on remote routes and maintenance BACKEND_MISMATCH, and fix cloud orgs seat attribution for enriched responses and owner-prefixed project IDs.",
       "phases": [],
       "proof_hooks": [
-        "Check active rule IDs, unavailable rules and URL-safe branch names. Confirm exact GitHub ruleset evidence for the recent #2061 merge."
+        "cargo clippy --all-targets --all-features -- -D warnings",
+        "cargo test --test cloud_cutover_2176 --test cloud_admin_boundary --test sqlite_maintenance",
+        "cargo test --lib cloud_workspace",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The read-only workspace diagnostic binds dependency observations to the exact accepted base and candidate.",
-          "reviewed_code_fingerprint": "9bb8cc770234e8f5f189a7c00ef9354cdd9ff643e42810cd49f8054892606f60",
-          "spec_material_hash": "4d43d8dd151f70eddccaba2e878c1b480f98960d87e51f63995181cd2830a0d8"
+          "reason": "Verified refreshed ARCHITECTURE.md for v0.173.11 (#2176)",
+          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
+          "spec_material_hash": "3185913e4090e315c3e54aad2a20b59242e94d2af4fdde2d4eb82246cd803597"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The exact PR diagnostic reports independent review and protected-ref update observations for the current subject.",
-          "reviewed_code_fingerprint": "9bb8cc770234e8f5f189a7c00ef9354cdd9ff643e42810cd49f8054892606f60",
-          "spec_material_hash": "ed39b7b134a91e43d6f5705d718c7a1179d6ad8620c7a8abc193a0dbb4ab9284"
+          "reason": "Verified refreshed INTERFACES.md for v0.173.11 (#2176)",
+          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
+          "spec_material_hash": "54088d6cd6ad5f16540cc3828dcd48486cac87623e1e0f4a5031b5ad1a2bdcb0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The diagnostic rejects stale and mismatched checkout identities and leaves publication authority unchanged.",
-          "reviewed_code_fingerprint": "9bb8cc770234e8f5f189a7c00ef9354cdd9ff643e42810cd49f8054892606f60",
-          "spec_material_hash": "11403f63a4e6ecaffcc1a71ce1dbe86228578f5ec3a7cbd1c504ffd8bda4831b"
+          "reason": "Verified refreshed SECURITY.md for v0.173.11 (#2176)",
+          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
+          "spec_material_hash": "f61042571bd3d7c4c217e8a01d3c7e25e5725a9b00c8570c2ae219a55ac9c1a8"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Show exact GitHub review and protected ref dependencies",
+      "title": "Implement governed Local to Cloud cutover without CLOUD_CUSTODY_UNBOUND preserving historical SQLite (#2176)",
       "todo_ids": [
-        "code_01m8s1j2x6nbyt3y"
+        "feat_01m90k8ch6r9qf4g"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796389990Z"
+      "updated_at": "1796396990Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Read only, existing approval, direct Git policy, task and proof authorities unchanged"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:42e86e3dd30d9c6c01d3e5157103655a2d7b4d1d0deb3bd694348c7d8fa84820",
+      "artifact_hash": "sha256:5d9e65a2697b1fc8066b2ee6cce9e0039aff560d26e40ca2d727441e0823e0a6",
       "checks": [
         {
-          "name": "clippy-preflight-first-attempt",
-          "status": "failed"
-        },
-        {
-          "name": "diagnostic_readonly_regression",
+          "name": "clippy",
           "status": "passed"
         },
         {
-          "name": "initial_review_diagnostic_compile",
-          "status": "failed"
-        },
-        {
-          "name": "live_exact_and_unrelated_pr_observations",
+          "name": "cloud_admin_boundary",
           "status": "passed"
         },
         {
-          "name": "mismatched-and-offline-diagnostics",
+          "name": "cloud_cutover_2176",
           "status": "passed"
         },
         {
-          "name": "restricted-live-pr-diagnostics",
+          "name": "cloud_workspace_unit",
           "status": "passed"
         },
         {
-          "name": "review_identity_contract",
+          "name": "doc_alignment",
           "status": "passed"
         },
         {
-          "name": "workspace-diagnostic-regressions",
+          "name": "sqlite_maintenance_backend_mismatch",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+            "detail": "trajectory:branch_01M90KCMAH8WJ0V8KDYY8MV55N",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:branch_01M8S1KH6QZMEHEQVQ66X1F02K",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8S1KH6QZMEHEQVQ66X1F02K": {
+          "branch_01M90KCMAH8WJ0V8KDYY8MV55N": {
             "evidence_only": true,
-            "id": "branch_01M8S1KH6QZMEHEQVQ66X1F02K",
-            "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+            "id": "branch_01M90KCMAH8WJ0V8KDYY8MV55N",
+            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/workspace_diagnostic.rs"
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_lifecycle.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/cloud_admin.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_lifecycle.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/cloud_admin.rs",
+                  "tests/cloud_cutover_2176.rs",
+                  "tests/unit/core/cloud_workspace_tests.rs",
+                  "tests/cloud_admin_boundary.rs",
+                  "tests/unit/core/validate_tests.rs",
+                  "cargo clippy --all-targets --all-features -- -D warnings: 0 warnings",
+                  "tests/cloud_cutover_2176.rs: 3/3 passed (cutover custody, SQLite SHA-256 unchanged, cloud base inheritance, local fail-closed)",
+                  "tests/cloud_admin_boundary.rs: 8/8 passed; tests/unit/core/cloud_workspace_tests.rs: 5/5 passed; sqlite_maintenance backend_mismatch: 1/1 passed; doc_alignment: 5/5 passed"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "clippy",
+                  "cloud_cutover_2176",
+                  "cloud_admin_boundary",
+                  "cloud_workspace_unit",
+                  "sqlite_maintenance_backend_mismatch",
+                  "doc_alignment"
+                ],
                 "scope": [
-                  "One exact GitHub PR review observation on existing workspace diagnostics",
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/workspace_diagnostic.rs",
-                  "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks."
-                ],
-                "proof_refs": [
-                  "initial_review_diagnostic_compile"
-                ],
-                "scope": [
-                  "One exact GitHub PR review observation on existing workspace diagnostics",
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout."
-                ],
-                "proof_refs": [
-                  "review_identity_contract",
-                  "diagnostic_readonly_regression",
-                  "live_exact_and_unrelated_pr_observations"
-                ],
-                "scope": [
-                  "One exact GitHub PR review observation on existing workspace diagnostics",
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "src/decapod/core/workspace_diagnostic.rs",
-                  "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
-                ],
-                "proof_refs": [
-                  "clippy-preflight-first-attempt"
-                ],
-                "scope": [
-                  "One exact GitHub PR review observation on existing workspace diagnostics",
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "src/decapod/core/workspace_diagnostic.rs",
-                  "Live #2082 on current master reports the observed active update restriction independently of pending checks. Mismatched #2062 and offline probes expose unavailable observations. The exact ref update rule is 12701816."
-                ],
-                "proof_refs": [
-                  "workspace-diagnostic-regressions",
-                  "restricted-live-pr-diagnostics",
-                  "mismatched-and-offline-diagnostics"
-                ],
-                "scope": [
-                  "One exact GitHub PR review observation on existing workspace diagnostics",
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "The prior focused fixture and exact live readbacks were recorded on PR #2077. Current authored diagnostic bytes are identical and fresh hosted proof is required."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "One exact GitHub PR review observation on existing workspace diagnostics",
-                  "root"
-                ],
-                "sequence": 9,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:10",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "One exact GitHub PR review observation on existing workspace diagnostics",
-                  "root"
-                ],
-                "sequence": 10,
                 "validation_findings": []
               }
             ]
@@ -2025,30 +1503,45 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
-        "Live #2082 on current master reports the observed active update restriction independently of pending checks. Mismatched #2062 and offline probes expose unavailable observations. The exact ref update rule is 12701816.",
-        "The first draft referred to the checkout freshness guard before it was defined. Evaluate review after the checkout and candidate-input rechecks.",
-        "The fixture rejected stale head, base, URL, and draft review subjects. The actual CLI reported GitHub review on PR 2061 from its exact checkout and left it unavailable from a different checkout.",
-        "The prior focused fixture and exact live readbacks were recorded on PR #2077. Current authored diagnostic bytes are identical and fresh hosted proof is required.",
-        "https://github.com/DecapodLabs/decapod/actions/runs/46676484829/job/142747124018"
+        "cargo clippy --all-targets --all-features -- -D warnings: 0 warnings",
+        "tests/cloud_admin_boundary.rs: 8/8 passed; tests/unit/core/cloud_workspace_tests.rs: 5/5 passed; sqlite_maintenance backend_mismatch: 1/1 passed; doc_alignment: 5/5 passed",
+        "tests/cloud_cutover_2176.rs: 3/3 passed (cutover custody, SQLite SHA-256 unchanged, cloud base inheritance, local fail-closed)"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8S1KH3GEZ6Z57TDRKMQNWW3",
+      "inspected_files": [
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_lifecycle.rs",
+        "src/decapod/plan_governance.rs"
+      ],
+      "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
       "modified_files": [
-        "src/decapod/core/workspace_diagnostic.rs"
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/cloud_admin.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_lifecycle.rs",
+        "src/decapod/plan_governance.rs",
+        "tests/cloud_admin_boundary.rs",
+        "tests/cloud_cutover_2176.rs",
+        "tests/unit/core/cloud_workspace_tests.rs",
+        "tests/unit/core/validate_tests.rs"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "exact-current-hosted-readiness"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "One exact GitHub PR review observation on existing workspace diagnostics",
         "root"
       ],
-      "run_id": "branch_01M8S1KH6QZMEHEQVQ66X1F02K",
+      "run_id": "branch_01M90KCMAH8WJ0V8KDYY8MV55N",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8s1j2x6nbyt3y",
+      "task_id": "feat_01m90k8ch6r9qf4g",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
