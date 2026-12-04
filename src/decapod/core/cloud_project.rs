@@ -3,7 +3,7 @@
 
 use crate::core::cloud_client::{
     diagnostic_for_status_code, is_valid_repo_slug, pricing_enrollment_url,
-    transport_error_for_operation,
+    transport_error_for_operation_with_metadata,
 };
 use crate::core::cloud_session::SessionGuard;
 use crate::core::error::{
@@ -252,9 +252,12 @@ fn request(
     } else {
         dactyl_db::OperationKind::Write
     };
+    let mut req_meta = dactyl_db::CloudResponseMetadata::default();
     let value = connector
-        .account_request(operation, &body, bearer, None)
-        .map_err(|error| transport_error_for_operation(error, repo_slug, op_kind))?;
+        .account_request_with_metadata(operation, &body, bearer, None, None, &mut req_meta)
+        .map_err(|error| {
+            transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, Some(&req_meta))
+        })?;
     let mut result: Response = serde_json::from_value(value).map_err(|_| invalid())?;
     if result.version != 1
         || !uuid_valid(&result.account_id)
