@@ -1185,6 +1185,11 @@
       "id": "connector-merge-e62f860a-proj-ARCHITECTURE.md",
       "summary": "Refresh Dactyl connector records in ARCHITECTURE.md",
       "input_digest": "sha256:52066b04943fd5d6129ef5992a9ba21ae190a5481a984e8c517bda4f92e48186"
+    },
+    {
+      "id": "connector-merge-e62f860a-proj-INTENT.md",
+      "summary": "Refresh Dactyl connector records in INTENT.md",
+      "input_digest": "sha256:de9112755ca9e73559020850dfd4ea4fb1292d60f6e551a834b7c00adea6949e"
     }
   ],
   "intents": {
