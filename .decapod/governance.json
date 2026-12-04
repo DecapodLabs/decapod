@@ -1669,6 +1669,11 @@
       "id": "2104-accepted-2165-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:ee9e3035b7d1b3d8359f17e89abf15d2370e0a7df2d30275567ec1184869a9e0"
+    },
+    {
+      "id": "2104-accepted-2165-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.4",
+      "input_digest": "sha256:56b56543ef5a28f44d2aa333b32d9a65e9528524f646ea75c4fd93c3cd982ba3"
     }
   ],
   "intents": {
@@ -1713,22 +1718,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "GitHub validation keeps the exact snapshot handoff when artifact collection reaches its deadline.",
-          "reviewed_code_fingerprint": "c6b55f98dcbef116b3be835809fad09bd1d349b42ba570c9651e952e2c3663b2",
-          "spec_material_hash": "cf1b346ccb8d0db8c22447fc00ffd31ac653cb2be267a99bdde019589940d3af"
+          "reviewed_code_fingerprint": "841d3a4f3a4df9e80b00dd443fd2dcb82948c147c513c194f3cda28115daef60",
+          "spec_material_hash": "2f7335b1b585ec015882038ae13ddc7a0158f3b5908a5965c7aaa6a14b181a92"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The deadline report includes the exact handoff path and the command for resuming proof collection.",
-          "reviewed_code_fingerprint": "c6b55f98dcbef116b3be835809fad09bd1d349b42ba570c9651e952e2c3663b2",
-          "spec_material_hash": "57e169b08365c9b56ab9e33c7f10947a0ea751a86968d9cd7f1fc7df2d6209fe"
+          "reviewed_code_fingerprint": "841d3a4f3a4df9e80b00dd443fd2dcb82948c147c513c194f3cda28115daef60",
+          "spec_material_hash": "fa8a5496e21836e90294b05539c2c21a6b2a0ffdb619ce0a9df3e07761ca8bc5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The retained handoff continues to bind the exact candidate and existing proof requirements.",
-          "reviewed_code_fingerprint": "c6b55f98dcbef116b3be835809fad09bd1d349b42ba570c9651e952e2c3663b2",
-          "spec_material_hash": "4b7b9e0b82f46dd02f1953e19f0a5dadf1c6f8f01e4a8209d7f9d38d02943da6"
+          "reviewed_code_fingerprint": "841d3a4f3a4df9e80b00dd443fd2dcb82948c147c513c194f3cda28115daef60",
+          "spec_material_hash": "f75a50769fb8cefeb0d22a40ffbabbe0f7efb0adf1d53fa02a9515d2a3f7fb05"
         }
       ],
       "state": "APPROVED",
@@ -1739,7 +1744,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796350693Z"
+      "updated_at": "1796359292Z"
     },
     "trajectory": {
       "active_boundaries": [
