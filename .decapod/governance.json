@@ -1119,6 +1119,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-blob-post2100-gov",
+      "summary": "chore(governance): record post-13c58d261 spec reviews for snapshot blob streaming",
+      "input_digest": "sha256:c09223a6de82fa323f6314876351e5047f13babfeab94f05032922765543631d",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1307,23 +1315,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md for Decapod 0.173.12 after origin/master merge (6c64f633a).",
-          "reviewed_code_fingerprint": "e9852b7ea821c387d880082dde29e5e44e9a3cd0a7a2f5e95600473cda657b23",
-          "spec_material_hash": "cf87dfc93d2a28cc570781021e52e3312c94e93ea975047887a6b78eea72d691"
+          "reason": "Verified ARCHITECTURE.md after origin/master merge (13c58d261).",
+          "reviewed_code_fingerprint": "f4b6f66d9ed9e1f0c46796de9444fbca29c119f8e8e13f9dcaa7ca012ce2a4a6",
+          "spec_material_hash": "861fdd818008fe407129c60d054561741149b364f7b556dafd1767f0ffc5e516"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md for Decapod 0.173.12 after origin/master merge (6c64f633a).",
-          "reviewed_code_fingerprint": "e9852b7ea821c387d880082dde29e5e44e9a3cd0a7a2f5e95600473cda657b23",
-          "spec_material_hash": "23933aeb72234d22dd3469fc45c7dea26857857ab394b6f40fca7f179afe1ab3"
+          "reason": "Verified INTERFACES.md after origin/master merge (13c58d261).",
+          "reviewed_code_fingerprint": "f4b6f66d9ed9e1f0c46796de9444fbca29c119f8e8e13f9dcaa7ca012ce2a4a6",
+          "spec_material_hash": "65bd105a64795f061e888dbe6a4dc8bcefd283597ee32cd849f2443221ff4294"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md for Decapod 0.173.12 after origin/master merge (6c64f633a).",
-          "reviewed_code_fingerprint": "e9852b7ea821c387d880082dde29e5e44e9a3cd0a7a2f5e95600473cda657b23",
-          "spec_material_hash": "077bed2f147dfb2e896a38ba4eed20def7055491e68d312b4b6d106a8a97b28d"
+          "reason": "Verified SECURITY.md after origin/master merge (13c58d261).",
+          "reviewed_code_fingerprint": "f4b6f66d9ed9e1f0c46796de9444fbca29c119f8e8e13f9dcaa7ca012ce2a4a6",
+          "spec_material_hash": "a3dd04d48e5d397a64312b404c97b8238d8715bfd130a2ae8fd72ccf9c458ded"
         }
       ],
       "state": "APPROVED",
@@ -1334,7 +1342,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796403873Z"
+      "updated_at": "1796406615Z"
     },
     "trajectory": {
       "active_boundaries": [
