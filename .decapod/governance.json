@@ -1330,6 +1330,11 @@
       "id": "2160-accepted-v01736-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:8eea3a45b7df01d409b72d07795177f104fda2355b2c9d8864891d05a9b1d3f3"
+    },
+    {
+      "id": "2160-accepted-v01736-release-inventory",
+      "summary": "Bind the reviewed Release staging to the signed v0.173.6 source inventory",
+      "input_digest": "sha256:b923c90a5c8a6027c940d7001d186bc7f64add2946ead9e1fe3668d750601ffd"
     }
   ],
   "intents": {
