@@ -1091,6 +1091,14 @@
       "id": "cp-2174-20",
       "summary": "Merge origin/master (v0.173.10)",
       "input_digest": "sha256:6994fdc95b64d012f6668d06f2011c9258da902417c8dda3747e4c39a8d3af06"
+    },
+    {
+      "id": "cp-2174-31",
+      "summary": "Refresh #2174 spec reviews for v0.173.10",
+      "input_digest": "sha256:8633624045dc5ada3b6179baa6a7a2c2a0361de5c474aac09ec9a7f00b7740d8",
+      "proof_refs": [
+        "tests/concurrency_state_machine_2174.rs"
+      ]
     }
   ],
   "intents": {
@@ -1301,22 +1309,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved PR #2134 (#2122) nested checkout admission alongside #2174 bounded concurrency model in ARCHITECTURE.md.",
-          "reviewed_code_fingerprint": "fb2e8f18e147ab717f43924a55adea15434110c9c9f996c1d3fdf938e2f86f8e",
+          "reason": "Verified #2174 bounded concurrency model and PR #2134 nested checkout admission remain current for v0.173.10.",
+          "reviewed_code_fingerprint": "ce426998a75601bcf53e03e1495af2b9bcec99612cdfaa6a8b82913ea6bf5216",
           "spec_material_hash": "18c3edcbe90c908b33c6a3d7087902498d454008c1a1dcce82120c7195213a7f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved PR #2134 (#2122) nested checkout admission alongside #2174 test-only verification interface in INTERFACES.md.",
-          "reviewed_code_fingerprint": "fb2e8f18e147ab717f43924a55adea15434110c9c9f996c1d3fdf938e2f86f8e",
+          "reason": "Verified #2174 test-only interface and PR #2134 nested checkout admission remain current for v0.173.10.",
+          "reviewed_code_fingerprint": "ce426998a75601bcf53e03e1495af2b9bcec99612cdfaa6a8b82913ea6bf5216",
           "spec_material_hash": "1f25ab832defaecaf736fc115a67c9a346957f364dd390715c16faf27b03152b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved PR #2134 (#2122) nested checkout admission alongside #2174 concurrency safety invariants in SECURITY.md.",
-          "reviewed_code_fingerprint": "fb2e8f18e147ab717f43924a55adea15434110c9c9f996c1d3fdf938e2f86f8e",
+          "reason": "Verified #2174 concurrency safety invariants and PR #2134 nested checkout admission remain current for v0.173.10.",
+          "reviewed_code_fingerprint": "ce426998a75601bcf53e03e1495af2b9bcec99612cdfaa6a8b82913ea6bf5216",
           "spec_material_hash": "372ce934dee8402f0be60b3536af1dc89ea94ff62c0ef4e331e55f7d0c9a5896"
         }
       ],
@@ -1328,7 +1336,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796387864Z"
+      "updated_at": "1796390199Z"
     },
     "trajectory": {
       "active_boundaries": [
