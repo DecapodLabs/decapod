@@ -1161,6 +1161,11 @@
       "id": "cp-2176-17-spec-intent",
       "summary": "Specify governed Local-to-Cloud cutover intent, historical SQLite preservation, and cloud orgs seat attribution in INTENT.md (#2176)",
       "input_digest": "sha256:8babe0189aff38c4490cd30744b0882c291ef31b79bdc05bae3060a9ed9880cd"
+    },
+    {
+      "id": "cp-2176-18-spec-interfaces",
+      "summary": "Specify checkout-scoped Cloud cutover helpers, Cloud base inheritance, and cloud orgs seat attribution contracts in INTERFACES.md (#2176)",
+      "input_digest": "sha256:6b91cdae04df07e65b03be91ec93ad2a57b3f0aa188f11730d308ecbef89a345"
     }
   ],
   "intents": {
