@@ -1105,6 +1105,14 @@
       "id": "cp-2176-07-cloud-admin",
       "summary": "Honor server-enriched authorized_project_count and owner-prefixed project IDs in decapod cloud orgs seat attribution (#2176)",
       "input_digest": "sha256:1279be672810b26a52bdc4bdd367fe738952f6d77b4d1d43bbf2bfb9bb424a43"
+    },
+    {
+      "id": "cp-2176-08-cloud-workspace-unit-tests",
+      "summary": "Add unit tests for checkout-scoped Cloud config root, committed Cloud ref detection, and Local fail-closed route refusal (#2176)",
+      "input_digest": "sha256:0567f87ff2645234087056f96c3ba16b496fbff768375da8bf4b53aaacc55272",
+      "proof_refs": [
+        "tests/unit/core/cloud_workspace_tests.rs"
+      ]
     }
   ],
   "intents": {
