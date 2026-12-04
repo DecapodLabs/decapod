@@ -1205,6 +1205,11 @@
       "id": "2160-research-current-trajectory",
       "summary": "Bind release research verification to the replacement task",
       "input_digest": "sha256:7a78750957f3930c187281fabe13303dc6b79c82a67d40a822b000610a957390"
+    },
+    {
+      "id": "2160-accepted-2165-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:37e658b480309957467c51543956d6929b2a79e05919f1e88525bea39ffd2a4e"
     }
   ],
   "intents": {
