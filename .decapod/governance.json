@@ -1156,6 +1156,11 @@
       "id": "cp-2034-2035-14",
       "summary": "Merge origin/master (v0.173.7)",
       "input_digest": "sha256:95c85eb015a342c46ba81f8bcc0e7d372fe84b741dc4688c512632c972b549a1"
+    },
+    {
+      "id": "cp-2034-2035-15",
+      "summary": "Update MODULE.bazel.lock for v0.173.7 and dactyl-db 0.24.0",
+      "input_digest": "sha256:95c85eb015a342c46ba81f8bcc0e7d372fe84b741dc4688c512632c972b549a1"
     }
   ],
   "intents": {
