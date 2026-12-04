@@ -1080,6 +1080,11 @@
       "id": "dactyl-0240-consumer-author-3",
       "summary": "Verify the released Dactyl dependency and registry digest",
       "input_digest": "sha256:9686d481043cd385e691dbc8cc8dffe64fbcef2de95813b25df81c3eb2d0d771"
+    },
+    {
+      "id": "dactyl-0240-private-review-candidate",
+      "summary": "Propose reviewed dependency inventory for Dactyl 0.24.0",
+      "input_digest": "sha256:fb185a5ddce24bd9fe05f7a5e86f496e6b6e31ade79bc771781ebbef6ab4aa83"
     }
   ],
   "intents": {
