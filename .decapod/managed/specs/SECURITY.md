@@ -1753,3 +1753,19 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 3. **Durable daemonless replay, atomic concurrency, and custody freshness across invocations**: single-use nonces, persisted admission records, single-use execution claims, witnesses, and reconciliation receipts are stored atomically in `decapod.db::request_dedupe` via `DbBroker::with_transaction` without any daemon or separate policy database. `reconcile_action_effect_authoritative` runs lookup, witness verification, readback, and commit inside one atomic transaction so concurrent reconciliation processes serialize to exactly one winner and refuse forged decisions, replayed receipts, live custody rotation/revocation, TOCTOU digest drift, and TTL expiry.
 4. **Durable provenance-aware `#2032` flow taint without raw secret storage**: `admit_action_authoritative` persists bounded worktree-scoped sensitive/untrusted taint labels (`DurableFlowTaintRecord`) in `decapod.db::request_dedupe` and merges them prior to egress admission so process restarts, tool renames, and delayed handoffs cannot strip taint, while narrow expiring target-fingerprinted DB approvals admit exact authorized exports and offline local writes remain unaffected. Unmediated OS network sockets remain explicitly classified `unsupported` outside OCI `--network=none` or external OS confinement.
 5. **Four-question epoch coherence and provider-independent daemonless scope (`#2047`, `#2130`)**: `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects. `docs/security-assurance-matrix.md` separates agent-owned model-provider OAuth from Decapod local custody, hosted Cloud identity, and approved SCM/CI credentials without blanket no-network or no-process claims.
+
+## Fail-closed Cloud resilience boundaries (#2163)
+
+- **No blind mutation replay or auto-renewal**: `ReadRetryPolicy::bounded()` is
+  restricted strictly to provably read-only operations
+  (`AccountOperation::is_safe_read_retry()` and `OperationKind::Read`).
+  Post-dispatch mutation or one-time refresh failures never replay automatically
+  and fail closed as `unknown_mutation_outcome` (`readback_required: true`) or
+  `RestartRequired`; revoked or expired credentials (`401`/`403`) fail closed in
+  a single attempt with zero automatic authority renewal.
+- **Zero silent local SQLite fallback**: transient Cloud outages, maintenance
+  windows, rate limits, conflicts, and lost acknowledgements preserve
+  `backend = "cloud"` and never create `.decapod/data/decapod.db` or `todo.db`.
+- **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
+  `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
+  only portable service terminology without leaking backend internals.
