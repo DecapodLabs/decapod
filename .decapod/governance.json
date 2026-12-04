@@ -1065,6 +1065,11 @@
       "id": "issue-2129-offline-fixture-material-01",
       "summary": "Share the child-process synthetic curl fixture writer",
       "input_digest": "sha256:3ea9e9a8d3b352cab05693bf3f533aca052bda04a6c3abe56bb48f4b2288c9e3"
+    },
+    {
+      "id": "issue-2129-offline-fixture-material-02",
+      "summary": "Reuse the shared writer in GitHub quota fixtures",
+      "input_digest": "sha256:16a7f245cdd01b84807e60695aebe7b8aa827d51de16aa7c83e5c48160323242"
     }
   ],
   "intents": {
