@@ -1086,6 +1086,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-2163-final-post2134",
+      "summary": "Re-verified spec reviews and final #2163 checkpoint after #2134 merge",
+      "input_digest": "sha256:0688d953830826de27d55e9084ed1dfe719a09de13079444e323b975ce95b943",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1130,23 +1138,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified v0.173.9 ARCHITECTURE.md resilience contract, dactyl-db 0.25.0 boundaries, and zero SQLite fallback",
-          "reviewed_code_fingerprint": "297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989",
-          "spec_material_hash": "4464af69fee91af833f6d886e828cad01de79b20667f3fa9fe4a7a2f60fe123c"
+          "reason": "Re-verified v0.173.9 ARCHITECTURE.md after #2134 merge",
+          "reviewed_code_fingerprint": "5607cbd730bea85ca7af50ba80fccb2e17e4732fb504132e34d2e6aa3cfc6de9",
+          "spec_material_hash": "22a99d0b222035ece0fe890111e9edc1f4462571b98c248b791dcc4e5b872d48"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified v0.173.9 INTERFACES.md CLI/RPC CloudFailureClass diagnostics, Retry-After bounds, and readback guidance",
-          "reviewed_code_fingerprint": "297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989",
-          "spec_material_hash": "e1e553bf8df8888824e503b22446df96e62eeabde2d468455019faba3ee8e2b6"
+          "reason": "Re-verified v0.173.9 INTERFACES.md after #2134 merge",
+          "reviewed_code_fingerprint": "5607cbd730bea85ca7af50ba80fccb2e17e4732fb504132e34d2e6aa3cfc6de9",
+          "spec_material_hash": "e76e187d0e216cfa06457b487b8c714ac1c0b5294a37287ae2128c8d26609f4e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified v0.173.9 SECURITY.md fail-closed authority revocation, zero auto-renewal, and commercial confidentiality",
-          "reviewed_code_fingerprint": "297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989",
-          "spec_material_hash": "d3dd2b53df27a7a6ecf0b018db2484b51f8af5a677619457873ca3daea329428"
+          "reason": "Re-verified v0.173.9 SECURITY.md after #2134 merge",
+          "reviewed_code_fingerprint": "5607cbd730bea85ca7af50ba80fccb2e17e4732fb504132e34d2e6aa3cfc6de9",
+          "spec_material_hash": "80bc0d84623d1df382a5e539d15517577d8d2d19bff9416b3a2da90ba647c6d3"
         }
       ],
       "state": "APPROVED",
@@ -1157,7 +1165,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796387081Z"
+      "updated_at": "1796388057Z"
     },
     "trajectory": {
       "active_boundaries": [
