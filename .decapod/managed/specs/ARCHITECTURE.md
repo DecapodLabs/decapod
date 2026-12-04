@@ -5,6 +5,13 @@ nearest Git checkout containing the invocation directory. The command
 guards in `src/decapod/lib.rs` use the observed worktree root for the
 registered authoring binding, whether the caller starts there or in a child.
 
+## Immutable checkpoint trailers (#2057)
+
+The checkpoint producer in `governance_document/checkpoint_history.rs` binds
+the staged material tree and canonical journal inputs to the first parent,
+workstream, and subject. The shared history verifier reads the trailer from
+the committed Git object, recomputes those inputs, and requires exactly one
+changed material path.
 ## Measure worktree headroom before allocation (#2035)
 
 In `src/decapod/core/workspace.rs`, `create_worktree` checks the filesystem
@@ -2239,6 +2246,14 @@ inventory, historical validation reader, and optional GitHub readback.
 It projects local operation eligibility and proof applicability from those
 owners without introducing another admission authority.
 
+## Workspace prune inventory (#2034)
+
+`core::workspace::prune_workspaces_report_with_process_dir` keys Git's
+worktree snapshot by normalized path and derives active task references once
+before scanning managed directories. The first Git record wins for a
+normalized alias. The lookup feeds the existing process, claim, ownership,
+branch, and cleanup checks.
+
 ## Selected work and actual behavior
 
 The selected-work model in `core/intent_reconcile/selected.rs` reads explicit accepted Git roots and reconciles them to existing task obligations. Root mapping, the bounded equality and inequality consistency check, and actual required application checks give separate results. Independent checks cover missing audit behavior and incompatibility in a combined source tree. Unrelated backlog remains outside the selected work.
@@ -2402,7 +2417,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Interactive Cloud init & sign-in walkthrough (`src/decapod/lib.rs`, `src/decapod/onboarding.rs`)**: `enrich_repo_context_interactive` surfaces `Decapod Cloud` directly alongside `Recommended` and `Customize`. In live interactive TTY sessions (`is_interactive == true`), `bootstrap_cloud_session_interactive` prints a clean sign-in card, opens the default browser (respecting `DECAPOD_NO_BROWSER` and `DECAPOD_TEST_MODE`), polls `/status` every 2 seconds up to `DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS` (default 300s), and continues cleanly into `onboarding::ready(...)` instead of aborting with raw agent JSON. Non-interactive and `--format json` invocations preserve the exact headless `OnboardingPending` contract.
 - **Origin-scoped machine identity reuse & Cloud workspace blocker (`src/decapod/core/cloud_session.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**: `SessionStore` persists an origin-scoped machine identity session (`origin-<sha256(origin)>/session.json`) in the private machine data directory so initializing a new repository reuses a valid human session for the same verified Cloud origin while keeping per-repository authorization strictly server-verified. `get_workspace_status` inspects local Cloud session readiness (`local_session_ready_for_workspace`) and emits `BlockerKind::CloudAuthRequired` (`cloud_auth_required`) when a Cloud-backed repo has no ready local session.
 - **TUI signup route-around, README Markdown stripping & baseline pre-build pass (`src/decapod/core/project_specs.rs`, `src/decapod/core/pre_build_validate.rs`)**: Preserves `CLOUD_PRICING_URL` while adding `CLOUD_SIGNUP_URL` (`https://decapodlabs.ai/signup/`) for interactive TUI copy, removes the stale `experimental` tag from `setup_review_rows`, strips inline Markdown (`**`, `__`, `` ` ``, `[label](url)`, `*`) in `strip_inline_markdown` / `readme_project_summary`, and accepts a schema-valid initial baseline `.decapod/governance.json` (where `change` is `None`) in `pre_build_validate::evaluate`.
-- Repository signal fingerprint: `cd6d5f8fe8dedb3a2e9722f82a13fea79c03e90def0cb65403d76f10a7baba0e`
+- Repository signal fingerprint: `69be29582c2a2fefff53f13699a88fca66a3de3a5a5d2ba70d8219c27cb94b2c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

@@ -5,6 +5,12 @@ does not fall through to an enclosing checkout. The root identified for
 the invocation still requires active task ownership and a registered
 authoring binding before protected commands run.
 
+## Independent verification of checkpoint trailers (#2057)
+
+The controller verifies each trailer against immutable Git objects and current
+workstream history. Missing, stale, duplicate, and mismatched trailers fail
+history verification. The trailer records checkpoint material, while execution
+proof and protected-ref approval retain their existing gates.
 ## Committed policy controls worktree headroom (#2035)
 
 The new-worktree check reads `workspace.min_free_bytes` from the exact Git
@@ -1712,7 +1718,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `cd6d5f8fe8dedb3a2e9722f82a13fea79c03e90def0cb65403d76f10a7baba0e`
+- Repository signal fingerprint: `69be29582c2a2fefff53f13699a88fca66a3de3a5a5d2ba70d8219c27cb94b2c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
