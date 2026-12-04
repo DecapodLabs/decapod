@@ -1390,6 +1390,11 @@
       "id": "2160-accepted-v01737-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:f9cf6953ac0d4e930e7786cb90b1264fc6ac3f76bf6209cfc0976ce38dda05f9"
+    },
+    {
+      "id": "2160-accepted-v01737-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:aa185773fb56b1870faf5d6309bdf61a6ee23242e7a021fc62cd929ccc2ad714"
     }
   ],
   "intents": {
@@ -1578,22 +1583,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing Release host stages the same verified files directly from its local outputs.",
-          "reviewed_code_fingerprint": "a93add1a62f91fee62416e5f0758ac086415af3ce82153b01132fd4a8cad8d5a",
-          "spec_material_hash": "4663ccd9cb4baa8a4b23e454b90677ad765271e9ca806b9945cedcd2225adf0c"
+          "reviewed_code_fingerprint": "88df92d8c99f5baba39dbbd55ae74a8951c58f2a5fdeacc1eaea232edb1c4303",
+          "spec_material_hash": "bb796934d22194e9a2eda687a681de96c758d7ab236aa6a0bc1da18b4e514c74"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The Release host exposes the same archives, checksums, manifest, and artifact evidence.",
-          "reviewed_code_fingerprint": "a93add1a62f91fee62416e5f0758ac086415af3ce82153b01132fd4a8cad8d5a",
-          "spec_material_hash": "7609f4fc8f613d729f412448c7503b415c8902e808af6a7cb66a736bee7242a4"
+          "reviewed_code_fingerprint": "88df92d8c99f5baba39dbbd55ae74a8951c58f2a5fdeacc1eaea232edb1c4303",
+          "spec_material_hash": "8e4ecdf382bb8bc255c6aa618d3f7924ad55472044f5a3d844485d2f11915ec6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The workflows and fixtures still require the exact approved path and digest.",
-          "reviewed_code_fingerprint": "a93add1a62f91fee62416e5f0758ac086415af3ce82153b01132fd4a8cad8d5a",
-          "spec_material_hash": "db509c1c4dfb28441b0f75d73c7250d0d3da6f0efa2952523b538b238d2c6833"
+          "reviewed_code_fingerprint": "88df92d8c99f5baba39dbbd55ae74a8951c58f2a5fdeacc1eaea232edb1c4303",
+          "spec_material_hash": "7bf4077476b22d323fc0a39d727ca92de3c0b0eaf677b23cd506d4ddb114c32b"
         }
       ],
       "state": "APPROVED",
@@ -1604,7 +1609,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796370154Z"
+      "updated_at": "1796375883Z"
     },
     "trajectory": {
       "active_boundaries": [
