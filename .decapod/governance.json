@@ -1085,6 +1085,11 @@
       "id": "dactyl-0240-private-review-candidate",
       "summary": "Propose reviewed dependency inventory for Dactyl 0.24.0",
       "input_digest": "sha256:fb185a5ddce24bd9fe05f7a5e86f496e6b6e31ade79bc771781ebbef6ab4aa83"
+    },
+    {
+      "id": "dactyl-0240-consumer-spec-ARCHITECTURE.md",
+      "summary": "Document the Dactyl database connector in ARCHITECTURE.md",
+      "input_digest": "sha256:1f444237c74ae1177a2239e9257b03c7ca8491ec7a8da2af1433e787fbc85ff1"
     }
   ],
   "intents": {
