@@ -1145,6 +1145,11 @@
       "id": "2073-controller-accepted-2162-projection-04",
       "summary": "Refresh INTERFACES.md for v0.173.3",
       "input_digest": "sha256:815673f5783b42555a961faaa0da715ad392cbb40cb70b33cade38ef9783a887"
+    },
+    {
+      "id": "2073-controller-accepted-2162-projection-05",
+      "summary": "Refresh OPERATIONS.md for v0.173.3",
+      "input_digest": "sha256:dd271a9f8a0af7fd199df002082982d2567c3a3624749b120ecfdd075baa50cd"
     }
   ],
   "intents": {
