@@ -1211,6 +1211,11 @@
       "id": "cp-2176-27-refresh-SECURITY",
       "summary": "Refresh SECURITY.md attestation for v0.173.10 (#2176)",
       "input_digest": "sha256:492ff6e9cd0d63549ed63f7fdc728361c697423a36ad1b4adc436b42624df18b"
+    },
+    {
+      "id": "cp-2176-28-refresh-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:0b0a57a1c6ae987004975484c26f4bee7984cc2fea271ccd41817d4cb7abf4c6"
     }
   ],
   "intents": {
