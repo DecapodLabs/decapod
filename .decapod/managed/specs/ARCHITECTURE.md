@@ -1,3 +1,8 @@
+## Bounded executable concurrency qualification model (#2174)
+
+- **Code-connected state machine (`tests/concurrency_state_machine_2174.rs`)**: Models the composed repository-scoped lifecycle across concurrent clients (`ClientA`, `ClientB`) and concurrent collectors (`CollectorA`, `CollectorB`) with 18 explicit transitions mapped 1-to-1 in `MODEL_SOURCE_MAPPING` to `src/decapod/core/group_broker.rs` (`dedupe_lookup`, `dedupe_store`, `BROKER_UNKNOWN`, `BROKER_DEDUPE_PAYLOAD_MISMATCH`), `src/decapod/core/todo.rs` (`claim_task_with_lease`, `renew_claim_lease`, `yield_claim_lease`, `update_status`, `get_task`), `src/decapod/core/fleet_coord.rs` (`lease_state`, `lease_allows_reclaim`), `src/decapod/core/workspace_lifecycle.rs` (`OwnedWorkspace::verify`), and `src/decapod/core/workspace.rs` (`prune_workspaces_report`).
+- **Abstraction boundaries & zero runtime overhead**: The explorer runs strictly inside `cargo test` with zero new external dependencies, zero background daemons, and zero runtime overhead for CLI/RPC paths. Discrete logical epochs approximate lease expiry, finite deduplication TTLs, and evidence retention windows; real wall-clock expiry, SQLite transactions, and filesystem inode verification are tested separately by the production-linked Rust/SQLite regression tests in the same suite.
+
 ## Bounded streaming Git blob preparation (`native_proof`)
 
 `BoundedCommand::bounded_stream_stdout` in `src/decapod/core/bounded_process.rs`
