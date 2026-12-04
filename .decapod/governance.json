@@ -1103,6 +1103,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-blob-v17312-gov",
+      "summary": "chore(governance): record v0.173.12 spec reviews for snapshot blob streaming",
+      "input_digest": "sha256:51a1b47b9506ab37bc9997e7eea58b4b7d755e695b9d3053118426326c466e61",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1291,22 +1299,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after origin/master merge (83330722d); preserves both consumer-library split and bounded snapshot blob streaming architecture.",
-          "reviewed_code_fingerprint": "3a2032c2ec397cd7ac401b0a615cd013c0e45bf55ab960db0539a0585738f29e",
+          "reason": "Verified ARCHITECTURE.md for Decapod 0.173.12 after origin/master merge (6c64f633a).",
+          "reviewed_code_fingerprint": "e9852b7ea821c387d880082dde29e5e44e9a3cd0a7a2f5e95600473cda657b23",
           "spec_material_hash": "cf87dfc93d2a28cc570781021e52e3312c94e93ea975047887a6b78eea72d691"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after origin/master merge (83330722d); documents StreamLimits, StreamCapture, bounded_stream_stdout, and Budget::git_stream_stdout.",
-          "reviewed_code_fingerprint": "3a2032c2ec397cd7ac401b0a615cd013c0e45bf55ab960db0539a0585738f29e",
+          "reason": "Verified INTERFACES.md for Decapod 0.173.12 after origin/master merge (6c64f633a).",
+          "reviewed_code_fingerprint": "e9852b7ea821c387d880082dde29e5e44e9a3cd0a7a2f5e95600473cda657b23",
           "spec_material_hash": "23933aeb72234d22dd3469fc45c7dea26857857ab394b6f40fca7f179afe1ab3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after origin/master merge (83330722d); documents bounded memory, 256-byte overlap secret scanning, StreamDrain::Eof, and fail-closed cleanup.",
-          "reviewed_code_fingerprint": "3a2032c2ec397cd7ac401b0a615cd013c0e45bf55ab960db0539a0585738f29e",
+          "reason": "Verified SECURITY.md for Decapod 0.173.12 after origin/master merge (6c64f633a).",
+          "reviewed_code_fingerprint": "e9852b7ea821c387d880082dde29e5e44e9a3cd0a7a2f5e95600473cda657b23",
           "spec_material_hash": "077bed2f147dfb2e896a38ba4eed20def7055491e68d312b4b6d106a8a97b28d"
         }
       ],
@@ -1318,7 +1326,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796402430Z"
+      "updated_at": "1796403873Z"
     },
     "trajectory": {
       "active_boundaries": [
