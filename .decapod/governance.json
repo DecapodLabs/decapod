@@ -1075,6 +1075,14 @@
         "tests/cloud_admin_boundary.rs",
         "tests/doc_alignment.rs"
       ]
+    },
+    {
+      "id": "cp-spec-reviews-v01733",
+      "summary": "Record explicit current-content-bound spec reviews for INTERFACES, ARCHITECTURE, and SECURITY",
+      "input_digest": "sha256:f27a475a481c54cf45e4fd8da2699fd47e20355712702dcac51feea1e5c512d4",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
@@ -1165,6 +1173,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with dual-route resource limits resolution, 6-key enroll payload builder, typed billing diagnostics, and docs alignment.",
+          "reviewed_code_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
+          "spec_material_hash": "f721dc25608bb0bd96aa14698c3a9bba00934dce0db28dcc6e83390eff10dd5a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with decapod cloud billing limits, project enroll stdin token contract, RPC/error codes, and public docs nav.",
+          "reviewed_code_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
+          "spec_material_hash": "d8cf78a18d7fe21397e64d7ca648b3ce303616dfed8d10faee5a159511279d20"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md with stdin-only SCM token custody, fail-closed billing diagnostics, and commercial confidentiality regression test.",
+          "reviewed_code_fingerprint": "32dfea0be45b1476ae05a9ea68b81ccc41afb9a32614f6ceefe6a2919d9d15df",
+          "spec_material_hash": "8cfd754f658dfaf1e844b9b6e97d386dabe6998998bcd8075cb21f285ebe873c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Align Cloud CLI billing/enroll/orgs flows and restore public pricing docs cleanly on v0.173.3",
@@ -1173,7 +1204,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796351138Z"
+      "updated_at": "1796351507Z"
     },
     "trajectory": {
       "active_boundaries": [
