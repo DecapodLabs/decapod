@@ -1,3 +1,8 @@
+## Test-only concurrency qualification interface (#2174)
+
+- **Verification entrypoint**: `cargo test --test concurrency_state_machine_2174` runs both the pure-Rust bounded BFS/seeded-schedule state-machine qualification tests (`model_2174_clean_bounded_bfs_and_seeded_schedules_satisfy_all_five_invariants`, `model_2174_negative_controls_independently_catch_all_four_composed_races`) and the three deterministic Rust/SQLite production regressions (`prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`, `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`, `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`).
+- **No runtime surface expansion**: Introduces no new CLI commands, RPC operations, configuration keys, background daemons, or external dependencies; exercises existing `decapod` CLI (`DECAPOD_GROUP_BROKER_REQUEST_ID`), `todo`, `workspace_lifecycle`, and `workspace::prune_workspaces_report` contracts directly.
+
 ## GitHub snapshot deadline recovery (#2091)
 
 A GitHub Actions wait or artifact collection deadline can return
