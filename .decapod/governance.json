@@ -1255,6 +1255,11 @@
       "id": "dactyl-current-b3dc52a09-projection-ARCHITECTURE.md",
       "summary": "Refresh reviewed Dactyl connector projections in ARCHITECTURE.md",
       "input_digest": "sha256:75606c49efd4d227ddaa310ac4e7cb872a40892650be2ab36312c50a0b0f8b02"
+    },
+    {
+      "id": "dactyl-current-b3dc52a09-projection-INTENT.md",
+      "summary": "Refresh reviewed Dactyl connector projections in INTENT.md",
+      "input_digest": "sha256:4fd33f2c64f22366ac44f07dcf5685a78f1ea358b66fdd54c45d0a71d332a2e7"
     }
   ],
   "intents": {
