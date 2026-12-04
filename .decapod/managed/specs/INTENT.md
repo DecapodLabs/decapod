@@ -1,3 +1,15 @@
+## Exact one-file commits with governance proof (#2057)
+
+An author can keep a source or spec edit in an exact one-file commit and carry
+its material checkpoint in Git commit metadata. The workstream first commits
+its canonical journal and continues to record governance changes separately.
+
+## Protect local workspace creation under disk pressure (#2035)
+
+A repository can set a minimum amount of available space for a new linked
+worktree. When the accepted floor cannot be met or measured, Decapod refuses
+the new checkout and leaves existing worktrees available.
+
 ## Integrated independently authorized execution across the ordinary agent lifecycle (#2145, #2031, #2032, #1964, #2047)
 
 Independently established execution authority, confinement, causal execution witnesses, effect reconciliation, and provenance-aware egress are integrated into Decapod's ordinary engineering lifecycle rather than remaining standalone opt-in RPCs. Repositories opt into `host_mediated` or `oci_confined` under `[security]` in `.decapod/config.toml` (preserving `cooperative` as the backwards-compatible default without false assurance claims). Orientation (`agent.init`, `context.resolve`, `infer orientation`, `action status`) surfaces the active security boundary automatically, `decapod action write|exec` routes authored changes through authoritative `admit -> execute_confined -> reconcile`, reconciled receipts mirror onto `dactyl-db 0.23.0` append-only hash-chained streams (`DecapodLabs/dactyl#163`), and `decapod validate` / `workspace publish` fail closed on unwitnessed mutations, unreconciled or adverse executions, cross-epoch mismatches, or candidate policy downgrades.
@@ -1670,7 +1682,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `8124690af26022223e36e49e542aba927b331e448fe8a8a123a60f322a7d4d0c`
+- Repository signal fingerprint: `622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

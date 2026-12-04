@@ -4314,6 +4314,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut config = config_from_init_with(&init_with, repo_ctx);
             if let Some(existing) = existing_config.as_ref() {
                 config.laya = existing.laya.clone();
+                config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
             }
             if let Some(enabled) = init_with.laya_decisions {
                 config.laya.mode = if enabled {
@@ -10904,18 +10905,31 @@ fn run_govern_command(
                 id,
                 summary,
                 proof_refs,
+                trailer,
             } => {
-                let document = core::governance_document::checkpoint(
-                    workspace_root,
-                    &id,
-                    &summary,
-                    proof_refs,
-                )?;
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&document)
-                        .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
-                );
+                if trailer {
+                    println!(
+                        "{}",
+                        core::governance_document::checkpoint_trailer(
+                            workspace_root,
+                            &id,
+                            &summary,
+                            proof_refs,
+                        )?
+                    );
+                } else {
+                    let document = core::governance_document::checkpoint(
+                        workspace_root,
+                        &id,
+                        &summary,
+                        proof_refs,
+                    )?;
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&document)
+                            .map_err(|e| error::DecapodError::ValidationError(e.to_string()))?
+                    );
+                }
             }
             ArtifactsCommand::Claim {
                 id,
