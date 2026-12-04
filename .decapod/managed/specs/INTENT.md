@@ -9,6 +9,7 @@ Nested invocations remain subject to the same workspace custody.
 An author can keep a source or spec edit in an exact one-file commit and carry
 its material checkpoint in Git commit metadata. The workstream first commits
 its canonical journal and continues to record governance changes separately.
+
 ## Protect local workspace creation under disk pressure (#2035)
 
 A repository can set a minimum amount of available space for a new linked
@@ -1652,7 +1653,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `69be29582c2a2fefff53f13699a88fca66a3de3a5a5d2ba70d8219c27cb94b2c`
+- Repository signal fingerprint: `7cc0fcfce79995004f285499ce363d0822eef7190e71d5d4891895b84b624665`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
