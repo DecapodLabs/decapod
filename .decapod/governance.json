@@ -1102,6 +1102,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-2163-final-v017310",
+      "summary": "Re-verified spec reviews and final #2163 checkpoint for v0.173.10",
+      "input_digest": "sha256:51fe2ccaccb52b2fe2904f216fffe0cdec18a1466dee06a683743fbdda092ae9",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1146,22 +1154,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified v0.173.9 ARCHITECTURE.md after #2134 merge",
-          "reviewed_code_fingerprint": "5607cbd730bea85ca7af50ba80fccb2e17e4732fb504132e34d2e6aa3cfc6de9",
+          "reason": "Re-verified v0.173.10 ARCHITECTURE.md",
+          "reviewed_code_fingerprint": "bb8d7f6d9df5c1794df20f55a96b50456565fa35ba911f9ed95d17c70838bf5a",
           "spec_material_hash": "22a99d0b222035ece0fe890111e9edc1f4462571b98c248b791dcc4e5b872d48"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified v0.173.9 INTERFACES.md after #2134 merge",
-          "reviewed_code_fingerprint": "5607cbd730bea85ca7af50ba80fccb2e17e4732fb504132e34d2e6aa3cfc6de9",
+          "reason": "Re-verified v0.173.10 INTERFACES.md",
+          "reviewed_code_fingerprint": "bb8d7f6d9df5c1794df20f55a96b50456565fa35ba911f9ed95d17c70838bf5a",
           "spec_material_hash": "e76e187d0e216cfa06457b487b8c714ac1c0b5294a37287ae2128c8d26609f4e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified v0.173.9 SECURITY.md after #2134 merge",
-          "reviewed_code_fingerprint": "5607cbd730bea85ca7af50ba80fccb2e17e4732fb504132e34d2e6aa3cfc6de9",
+          "reason": "Re-verified v0.173.10 SECURITY.md",
+          "reviewed_code_fingerprint": "bb8d7f6d9df5c1794df20f55a96b50456565fa35ba911f9ed95d17c70838bf5a",
           "spec_material_hash": "80bc0d84623d1df382a5e539d15517577d8d2d19bff9416b3a2da90ba647c6d3"
         }
       ],
@@ -1173,7 +1181,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796388057Z"
+      "updated_at": "1796390437Z"
     },
     "trajectory": {
       "active_boundaries": [
