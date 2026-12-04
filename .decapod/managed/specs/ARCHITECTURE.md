@@ -2343,8 +2343,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `e7ba242992c756569ea760b6737de9ed52dfccf419f53d8a157c798a2b55c537`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2473,7 +2473,6 @@ transport outcome primitives (`ServiceOutcomeClass`, `ReadRetryPolicy`,
   without blind replay and never create `.decapod/data/decapod.db`.
 
 ## Harness-independent action admission, causal execution witnesses & effect reconciliation (#2031, #1964, #2032)
-
 
 `src/decapod/core/action_admission.rs` implements Decapod's harness-independent pre-action admission decision point (`admit_action`, `admit_action_authoritative`), kernel-witnessed confined execution (`execute_admitted_action_confined`, `inspect_oci_container_boundary`, `require_causal_execution_witness`, `KernelExecutionWitness`), atomic single-winner post-action effect reconciliation (`reconcile_action_effect`, `reconcile_action_effect_authoritative`), independent kernel workspace/Git readback (`compute_kernel_workspace_effect_digest`), OCI boundary verification (`verify_oci_boundary_evidence`), durable worktree provenance flow taint (`DurableFlowTaintRecord`), bounded host enforcement conformance matrix (`default_host_enforcement_matrix`), and four-question composite epoch audit (`evaluate_four_question_audit`) without introducing a new crate, daemon, extra policy database, or generic tool runtime.
 
