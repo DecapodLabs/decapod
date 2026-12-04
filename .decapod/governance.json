@@ -1186,6 +1186,11 @@
       "id": "cp-2176-22-refresh-ARCHITECTURE",
       "summary": "Refresh ARCHITECTURE.md attestation for v0.173.10 (#2176)",
       "input_digest": "sha256:952d084c4877996a31e2db842107243efa69b3ee333799d04ba3ab350abf14d5"
+    },
+    {
+      "id": "cp-2176-23-refresh-INTENT",
+      "summary": "Refresh INTENT.md attestation for v0.173.10 (#2176)",
+      "input_digest": "sha256:495f3fe7f4a3c47950b85f3e300f1c7760080bf9a223a596b742d5930e399dfd"
     }
   ],
   "intents": {
