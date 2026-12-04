@@ -65,6 +65,12 @@ TODO should describe useful independent work within the same intent, with its sc
 dependencies, and proof requirements. Its claim goes through the normal custody check.
 Advisory overlaps and shared resource conflicts retain their existing behavior.
 
+`decapod rpc --op todo.claim --params '{"id":"<task-id>"}'` uses the authenticated
+session actor and the exclusive claim path before workspace creation. Optional
+fields are `lease_seconds` and `intent_anchor`. An exclusive or shared-resource claim conflict returns
+`TASK_CLAIM_CONFLICT` with the canonical outcome at `error.details.claim`.
+A conflict sets `retry_safe=false` and grants no automatic follow-up operation.
+
 ## Zero-Em-Dash & `no-ai-slop` Documentation Surface Contract (`docs/book/`, `tests/doc_alignment.rs`, `docs_01m8jh7yhrezrq7q`)
 
 - **Public book title & landing headline (`docs/book/book.toml`, `docs/book/theme/index.hbs`, `docs/book/src/index.md`)**: `book.title = "Decapod Docs: Metacognition for AI Coding Agents"`; `additional_css` cache-busting query token advances to `?v=20261128-noslop`; `index.md` H1 renders `METACOGNITION FOR CODING AGENTS.`.
@@ -2959,7 +2965,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a`
+- Repository signal fingerprint: `a8c4c1deafb3914d3a27991deac1de9fde1a5e07d9f42d6294d8dc61f9946da3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3021,7 +3027,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `570d748ab85850a6f4dae4a01529156b6764d37709f828e0d08fb4fa432976e7`
+- Repository signal fingerprint: `93da915556b10e6869190bda2cb70e71ce2568e6c92176b2c9f37e7bd924162b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "accepted_commit": "c335f39152e889c313cd870726fc51c286745697",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,594 +1046,480 @@
     }
   },
   "change": {
-    "id": "change_01M8S363TH6MXBQTKWJ26ZMSXA",
-    "base_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "id": "change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
+    "base_commit": "c335f39152e889c313cd870726fc51c286745697",
     "target_base": "origin/master"
   },
   "claims": {
-    "publication-draft-feedback": {
-      "statement": "Workspace publication reports a verified draft in its existing warnings based on the final GitHub readback.",
-      "falsifier": "The reported draft state follows the first observation or a mismatched readback instead of the final verified PR, or publication mutates the draft state.",
+    "exclusive-todo-claim-rpc-custody": {
+      "statement": "The authenticated exclusive claim RPC returns canonical conflict guidance and preserves incumbent custody when the contender claims approved complementary work.",
+      "falsifier": "A protected-checkout RPC rejects the claim as requiring an existing workspace, accepts an actor override, or changes the incumbent lease under a conflicting request.",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/workspace_publication_tests.rs"
+        "tests/interop_conformance.rs"
       ]
-    },
-    "verified-pr-draft-feedback": {
-      "statement": "The publisher carries the final observed draft state into its result and surfaces a warning for a draft.",
-      "falsifier": "The initial PR observation overrides final state, a draft is presented as ready, or a further API call is needed to know what the publisher observed.",
-      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "1989-verified-pr-receipt",
-      "summary": "Carry draft state from final publication readback",
-      "input_digest": "sha256:cb6e4e038395ff5585c2ba99a8bd0df028f27ea1e4863b1c0b2358e682f26606",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-1",
+      "summary": "Register the exclusive todo claim RPC operation",
+      "input_digest": "sha256:475714f0897eb42beaff79fa66f05842c8f47ab79d8a9c13c971198db0279754"
     },
     {
-      "id": "1989-publication-warning",
-      "summary": "Report verified GitHub drafts in publication warnings",
-      "input_digest": "sha256:9cfaf8584c316b0954573c48e9e4153b00b5259047742c8b6571352dab9e76a5",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-2",
+      "summary": "Define typed exclusive claim RPC parameters and refusals",
+      "input_digest": "sha256:559ca8eca922c8d1410607528b107388ac0fe986c631f3a6f19c5ca088de7133"
     },
     {
-      "id": "1989-draft-fixture",
-      "summary": "Test the final observed PR draft state",
-      "input_digest": "sha256:e0f7b0729b12d428b71713377f62c6e482efd4c2ce9b101ba006f39c824b2e11",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-3",
+      "summary": "Route authenticated RPC claims through the CLI custody transition",
+      "input_digest": "sha256:841c45b2d0d3be6ea80a08dc8b4c4c8d87ad15dd761e62a7ff4e9186b1fdfe51"
     },
     {
-      "id": "1989-draft-intent",
-      "summary": "Record the intent of verified draft feedback",
-      "input_digest": "sha256:d695b0fadbed1da8d8966cd3d728110c0123e5238c98a360c082cbcfa8257086",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-4",
+      "summary": "Exercise exclusive RPC claims from a protected checkout",
+      "input_digest": "sha256:fcd368521da13b15be7c95723ff73f62f4b4dc8bdaf004b671199a2607c3ff2e"
     },
     {
-      "id": "1989-draft-architecture",
-      "summary": "Describe reuse of the verified PR readback",
-      "input_digest": "sha256:1d5b69a11cf26f9d865a7d924793d418444229a338a65b9f7a57b57dc2542132",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-5",
+      "summary": "Specify exclusive claim recovery through RPC",
+      "input_digest": "sha256:6f315942740544af84117a9ceb760a55b9fd6269e53546a1207bde6887a22dfc"
     },
     {
-      "id": "1989-draft-interface",
-      "summary": "Specify the publication draft warning",
-      "input_digest": "sha256:12fa073d0e2fe366ceaf6e985b3ee6754a81b89329d9b43a099506cd349cbbfa",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-6",
+      "summary": "Document RPC session and custody admission",
+      "input_digest": "sha256:ccfce44d64d2af011ad60a1688f1a70db3cbe7b4ce4849216513fd6ca5ad43fc"
     },
     {
-      "id": "1989-draft-projected-ARCHITECTURE.md",
-      "summary": "Attest ARCHITECTURE.md for verified draft feedback",
-      "input_digest": "sha256:1d8461c4026b57943353421f5d202223cdcfd240b377d2f45accd475d0931327",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-authored-7",
+      "summary": "Document typed RPC claim outcomes",
+      "input_digest": "sha256:89afff420be870736220202c7951b681ed1cbe3a6be130b3ce138d1fd8bf7835"
     },
     {
-      "id": "1989-draft-projected-INTENT.md",
-      "summary": "Attest INTENT.md for verified draft feedback",
-      "input_digest": "sha256:48fc84bdc8bc705ccf672b399cc06727fffce50339e0fb2973f054652a61287d",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-1",
+      "summary": "Attest ARCHITECTURE.md for exclusive RPC claims",
+      "input_digest": "sha256:0f2fe5f141912e92e98726b6dac71526d5cccb2d96fe28402eb9f95491d8b74d"
     },
     {
-      "id": "1989-draft-projected-INTERFACES.md",
-      "summary": "Attest INTERFACES.md for verified draft feedback",
-      "input_digest": "sha256:cb5b34530d5dbab5278b5fbaea0aee9563c9a23032d49261b1b4bbbae8054c96",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-2",
+      "summary": "Attest INTENT.md for exclusive RPC claims",
+      "input_digest": "sha256:72bf37ed536e561157e1d0b2caa027b0359749ec42f88a8ec80ecf59da1e4bf2"
     },
     {
-      "id": "1989-draft-projected-OPERATIONS.md",
-      "summary": "Attest OPERATIONS.md for verified draft feedback",
-      "input_digest": "sha256:a28cecf2530feeb0fdbb1e10656a7c739f080f48738013003d06986ad31917b1",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-3",
+      "summary": "Attest INTERFACES.md for exclusive RPC claims",
+      "input_digest": "sha256:b82f8f60ed1cf937dffb16f9bcad69bace11975bbf242eb10f1f57d48a812ab5"
     },
     {
-      "id": "1989-draft-projected-README.md",
-      "summary": "Attest README.md for verified draft feedback",
-      "input_digest": "sha256:68567a672a7a0a8721f00b5dc8c10df239a1f696aa7fa9c35d9469d7dd4ce69a",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-4",
+      "summary": "Attest OPERATIONS.md for exclusive RPC claims",
+      "input_digest": "sha256:9e13f09ae73e8e5f4c4d1e3a31d0427910960820a71711ac1ebef9b61a6781b4"
     },
     {
-      "id": "1989-draft-projected-SECURITY.md",
-      "summary": "Attest SECURITY.md for verified draft feedback",
-      "input_digest": "sha256:0b7d6b78ccfafc19d25265ff83940df1c9344f7f65140ec0f7ec4c80ddadb841",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-5",
+      "summary": "Attest README.md for exclusive RPC claims",
+      "input_digest": "sha256:a208ea97a2f6d8f13b7dfec12b3f4da710f73c76b0d276a60ad78a7b192a52d1"
     },
     {
-      "id": "1989-draft-projected-SEMANTICS.md",
-      "summary": "Attest SEMANTICS.md for verified draft feedback",
-      "input_digest": "sha256:fd10bf5710789d09eafd730fb7951bfcbf83da33914eb14a25eaf9b05dbeac7b",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-6",
+      "summary": "Attest SECURITY.md for exclusive RPC claims",
+      "input_digest": "sha256:4960fc76f97af6eca5b649451ae893b60c70021e98e083f810d9a47b5b8da4f5"
     },
     {
-      "id": "1989-draft-projected-VALIDATION.md",
-      "summary": "Attest VALIDATION.md for verified draft feedback",
-      "input_digest": "sha256:a0fabce9fb52797d48a207dce134d024ccd9387afb1a08b54378204aa1a1363a",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-7",
+      "summary": "Attest SEMANTICS.md for exclusive RPC claims",
+      "input_digest": "sha256:3bb6df8ec9dfe9827a8cb616b60242a9590c8baffe2d9601ec1560f158d1c0ad"
     },
     {
-      "id": "1989-draft-projected-.manifest.json",
-      "summary": "Attest .manifest.json for verified draft feedback",
-      "input_digest": "sha256:5c52d7e050cc3d3c3a6de0b4a2e7371e7d76577b358ddc3320b10af9a968db83",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/1989"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-8",
+      "summary": "Attest VALIDATION.md for exclusive RPC claims",
+      "input_digest": "sha256:c86458391c9213d21029a8e318acefe0193f45fec35c7e990bf0858d80d02b66"
     },
     {
-      "id": "1989-draft-proof",
-      "summary": "Record local publication verification for draft feedback",
-      "input_digest": "sha256:3629bf7448039a8707da43979566b07b869421ea2b1816a9a9f864481065a500",
-      "proof_refs": [
-        "tests/unit/core/workspace_publication_tests.rs"
-      ]
+      "id": "code_01m8scva3r5kdbtf-rpc-generated-9",
+      "summary": "Attest .manifest.json for exclusive RPC claims",
+      "input_digest": "sha256:5081cf5a37360a30e9cf40f93db42564645c99417c5ed5bd0e1631c9561a8661"
     },
     {
-      "id": "code_01m8s331ar7rxwzf-after-2061-reconcile",
-      "summary": "Reconcile exact upstream publication-provider diagnostics with draft feedback",
-      "input_digest": "sha256:d61fea16ce9c587fd88ecdc197575b552f20ebe7cc7a1733191468eefc60b8f6"
+      "id": "code_01m8scva3r5kdbtf-rpc-review",
+      "summary": "Record exact RPC claim spec review and local verification",
+      "input_digest": "sha256:3b2559becf4f9226b334f04dd4160fddf2c555848d75dea4be19264e691d6ee6"
     },
     {
-      "id": "code_01m8s331ar7rxwzf-after-2061-review",
-      "summary": "Record exact merged draft feedback spec review",
-      "input_digest": "sha256:b631a2a96863316ac1127aa06bc957a78b7f873699efaf94dc091a3e4d7531a8"
+      "id": "code_01m8scva3r5kdbtf-rpc-claim-proof",
+      "summary": "Bind the protected-checkout RPC test to a falsifiable custody claim",
+      "input_digest": "sha256:2ce1d8892cea9241acb68647041dea58eb9a9e6af581a76bee06131823282d03"
     },
     {
-      "id": "issue-1989-accepted-master-2082",
+      "id": "issue-2048-accepted-master-2082",
       "summary": "Incorporate the accepted task-branch topic fix and preserve the existing candidate",
-      "input_digest": "sha256:242e6045249952342e14292727ded5b09bf3c91bb58231b80a15efda7faae1e2"
+      "input_digest": "sha256:8875fbff35de79d1c94fbc195e2af96b24ab9831236456d158361ee1b82fe3dc"
     },
     {
-      "id": "issue-1989-review-after-2082",
+      "id": "issue-2048-review-after-2082",
       "summary": "Review the existing candidate against the new accepted base",
-      "input_digest": "sha256:70b5230596e59d5f6d60ead9b853b8f5e4aa7ed88cb101502458e2ffb6038f83"
+      "input_digest": "sha256:2af606c24c38638d02bd34620e41d24fde683dd06835cea05085db1d1f389b8f"
     },
     {
-      "id": "2078-v01713-accepted-merge",
-      "summary": "Reconcile draft publication feedback with accepted v0.171.3",
-      "input_digest": "sha256:a772daba5507c25674129d8274e8498a1ead1c21b707dc4db35cada68aba4402"
+      "id": "2086-v01713-accepted-merge",
+      "summary": "Reconcile exclusive claim RPC conflicts with accepted v0.171.3",
+      "input_digest": "sha256:3722f53369118a0decc90b94557eafcdaff23f688ca6103d29043b4b455f91a5"
     },
     {
-      "id": "2078-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for draft publication feedback",
-      "input_digest": "sha256:09f0377e6ada866de5f84152db6b61de0c2f4fd7e37cf4bd5bae349c3f5431a4"
+      "id": "2086-v01713-material-01",
+      "summary": "Review v0.171.3 proof sources for exclusive claim RPC conflicts",
+      "input_digest": "sha256:73fd96cf69b726651fee859bf7f0d36463dc75dbbe68a6440aae0a5c64bf6ea7"
     },
     {
-      "id": "2078-v01713-material-02",
+      "id": "2086-v01713-material-02",
       "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:ddfcfdc9324eb5c4dfa687f65390a1aea8ea5313463195aee225425f3fdd9009"
+      "input_digest": "sha256:2fb7e66061d715ee9c396dcec3baaf7503a849e0b1015bba54f68d60d7202567"
     },
     {
-      "id": "2078-v01713-material-03",
+      "id": "2086-v01713-material-03",
       "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:32e36637dc2d34bcf2cf74d01e7ba8e272bccb681dd890350838c75204947144"
+      "input_digest": "sha256:7c75733a73dedf1002420947a27d9ce1f5d3486bba71c66d4eb6708bf223479a"
     },
     {
-      "id": "2078-v01713-material-04",
+      "id": "2086-v01713-material-04",
       "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:7ca09edd817be8bb063dba4f83279c5fb7bbf6a6969511f8b39fe9a17753a49c"
+      "input_digest": "sha256:6ab9489d0de656cff4e9c28cbfe361a86eb867b56b54ca2453f3f9c223eb96eb"
     },
     {
-      "id": "2078-v01713-material-05",
+      "id": "2086-v01713-material-05",
       "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:0b0eae04b3af7426755b6471fb3a4a950fb14819a8a6415f0cb7441ed6e21de8"
+      "input_digest": "sha256:f4bf8029573ff5391a480bc31a47a50fd97c083f580211538905c37d22a995f5"
     },
     {
-      "id": "2078-v01713-material-06",
+      "id": "2086-v01713-material-06",
       "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:eef8eec4dae35502dd013f994011951b09a8af782936b5168637e0d034f37e4a"
+      "input_digest": "sha256:4243178fbf98f7a26bf55bf35a199dc36075290d7a1455ebcab35427684c5c01"
     },
     {
-      "id": "2078-v01713-material-07",
+      "id": "2086-v01713-material-07",
       "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:d48252fe6580a40fa1662b0e2b76d31257fcfbdca1cbcd159e5dd32abb76de23"
+      "input_digest": "sha256:d9d736c5084a22b524d20b99553e539d70a7ac1947127a7db98e02a4f8aafd6d"
     },
     {
-      "id": "2078-v01713-material-08",
+      "id": "2086-v01713-material-08",
       "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:aa04295865a12af99d3f6312559cab55688b2246c31f9cfa85b5ee09f13eb819"
+      "input_digest": "sha256:3ad13554adc6d7c6e37eef45431fc4032b1cb8d85f7394dabca8d670cf321fc7"
     },
     {
-      "id": "2078-v01713-material-09",
+      "id": "2086-v01713-material-09",
       "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:1c9be5ee2d849a062d76b6e930c8c4988946f088077acee263f20eb340d57f40"
+      "input_digest": "sha256:352af3cdd1ca486d40f7dbb7013e4d7392ca4c5408d712c5c24feb0cf58ee18d"
     },
     {
-      "id": "2078-v01713-material-10",
+      "id": "2086-v01713-material-10",
       "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:70db59db1f915b90aec8318bfd273a3378cd0fb613185e7543cff205f62ea19a"
+      "input_digest": "sha256:1eef8d1fcd985ea73917feb4b0dc036908afba38bbda40ebcacda78c21e471ca"
     },
     {
-      "id": "2078-v01713-material-11",
+      "id": "2086-v01713-material-11",
       "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:39da76e6a01ce534a9f9083b5dc1b565aaa2dba8ae5cc0ada9aecafa8018a83b"
+      "input_digest": "sha256:f683eaa2d4d144005a3dca99c269a353a9dd047f89178a7a2c0fb85f78aa3b13"
     },
     {
-      "id": "2078-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into PR #2078",
-      "input_digest": "sha256:263df6fb27460d24de424d505765b62e8551602275d423911946c785abb4f96c"
+      "id": "2086-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into PR #2086",
+      "input_digest": "sha256:2a662afdb349d69bb761f2daca03736ad011fccf28353e82cda630e12bb702cd"
     },
     {
-      "id": "2078-accepted-2098-material-01",
+      "id": "2086-accepted-2098-material-01",
       "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:1f52bb3d7eb3587003b23149c904126947d232a03e1d1920bf09db190c13c4cc"
+      "input_digest": "sha256:ae4223372dafd717bc935d21f7d256b2c1b4c19d24241545b4ca0746b46fe558"
     },
     {
-      "id": "2078-accepted-2098-material-02",
+      "id": "2086-accepted-2098-material-02",
       "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:6ec14d7ddec7599d191b3fccc8ee3a9caa0d77c47743fc90efdc25821f0cb607"
+      "input_digest": "sha256:ebcc916f19ada23db9b22d785cdcf8e0838abba80bf30a5166d964d4aa371fd5"
     },
     {
-      "id": "2078-accepted-2098-material-03",
+      "id": "2086-accepted-2098-material-03",
       "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:1dfc64429400945494d6d272fd238d5643c9083ad1b55454406d8e65a037469e"
+      "input_digest": "sha256:5b17ee1352f937e4cfe2663fdd0caba12b23366fd660a234cdb8b514090eb7fc"
     },
     {
-      "id": "2078-accepted-2098-material-04",
+      "id": "2086-accepted-2098-material-04",
       "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:76207bf6bde119b19b536b2c45f7285b77916b04a1f91816aca384284a0591ea"
+      "input_digest": "sha256:213223f038f1333f7ab2eb130fed7f6a35ba13957f07558566e5602d90ded488"
     },
     {
-      "id": "2078-accepted-2098-material-05",
+      "id": "2086-accepted-2098-material-05",
       "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:2e878be371bce23cb85d9b4b231ab5ba22d344dd99b2906563595010cf13317f"
+      "input_digest": "sha256:8383a5d0ead9ec22647cd4b23ff7bcdb1691e3653d99016565675751b69582f1"
     },
     {
-      "id": "2078-accepted-2098-material-06",
+      "id": "2086-accepted-2098-material-06",
       "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:7e92c974256f7a1a263d5dd4daca7241a747462f2cbd6672ccb37a20ab39e338"
+      "input_digest": "sha256:7c5cf179403db5ad94ce1b32ea068c556ae8536ccb1f7ac76495ef02c50a0b8f"
     },
     {
-      "id": "2078-accepted-2098-material-07",
+      "id": "2086-accepted-2098-material-07",
       "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:4f2d35aedec7bc42080246f7e04d52ad8b7e9a78be8aa313b7b29d2141b76d02"
+      "input_digest": "sha256:20bbb861998a970713cdb54f0e78f3e47e8e309024088607bdd53b00e178482b"
     },
     {
-      "id": "2078-accepted-2098-material-08",
+      "id": "2086-accepted-2098-material-08",
       "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:cb7d4f364a22be1e2ea49594b6aa10a986e7cb57e326804a0f3347fbb690af4f"
+      "input_digest": "sha256:d2b01d021c0c309850618936ab073b5a3041110164df55c3dd4f34f4a4f30889"
     },
     {
-      "id": "2078-accepted-2098-material-09",
+      "id": "2086-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:c927464874aa03e93f6a037226d55e8eb21368b39ae067d93e059dce19c51349"
+      "input_digest": "sha256:46526be38d277e6e46fe0ffc5d04576aec6e3452eb426fbe0ba7971b303f79e1"
     },
     {
-      "id": "2078-accepted-2120-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the verified publication draft feedback spec projections",
-      "input_digest": "sha256:bdd95a99c7a3a7f86f695fcb21801fc3db493819a4b918c2d88ecb39b85030dd"
+      "id": "2086-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the exclusive task claim RPC spec projections",
+      "input_digest": "sha256:23e9a4fe9543887f03bd3bd9638e03a3a254f0b9daf814f7f87ebffe8aeb2c78"
     },
     {
-      "id": "2078-accepted-2120-projection-01",
+      "id": "2086-accepted-2120-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.171.7",
-      "input_digest": "sha256:6d67dff0d21da6088e8372b86dea59dc6229ffa513d7d7ce55c49c24f94cfb18"
+      "input_digest": "sha256:ac2307b8d215c6aef4d59969312ea9c706882ca1a02bdd87e7661adc62a56c7f"
     },
     {
-      "id": "2078-accepted-2120-projection-02",
+      "id": "2086-accepted-2120-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:db6e99d78bbe9023ff90e75749b690c8bfd450e8058437e9b75b0ac16c9c1701"
+      "input_digest": "sha256:ba87e1db92ba7ba86b82397dee8c2a99b871be650647c0bd16eb665d4ca4e552"
     },
     {
-      "id": "2078-accepted-2120-projection-03",
+      "id": "2086-accepted-2120-projection-03",
       "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:e617819686d2813435fa618d4f34f02d6b566dac6ddf20557e1afc82504c241c"
+      "input_digest": "sha256:e1a56f4f322692b476e148ac3c9b3a9da1da292754f430a5d7fc0fa835297c27"
     },
     {
-      "id": "2078-accepted-2120-projection-04",
+      "id": "2086-accepted-2120-projection-04",
       "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:7d3c53a12f4ecdbdccdfd1b8c5108d65c86f2ce8a8601150364602b8099b86bd"
+      "input_digest": "sha256:d667e8a689ad7d1798553de2eed9f2502a73b7978f642af2a1f83de983d4cfc8"
     },
     {
-      "id": "2078-accepted-2120-projection-05",
+      "id": "2086-accepted-2120-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:7564db5951f14d8e3d7a958acdcce428d70bff9614ed757530fbe4f052ec090b"
+      "input_digest": "sha256:40745c65382037a5020e3f710388d679c3932ff55e2a1f581d49126fd0673762"
     },
     {
-      "id": "2078-accepted-2120-projection-06",
+      "id": "2086-accepted-2120-projection-06",
       "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:e7c6f85a722e9c76314b5dcf25e4ba6e9c47d9bb7164ce1aecdf9d0cc4a0196f"
+      "input_digest": "sha256:fda62671ab6d0e0c06e75c6708e24d35002b341241f473296bbd05b314390c83"
     },
     {
-      "id": "2078-accepted-2120-projection-07",
+      "id": "2086-accepted-2120-projection-07",
       "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:3ac82bc887f8a875b1d41494b7a99a4502ddc3c1f3ab16188398aeb382c1e7dd"
+      "input_digest": "sha256:cd4dfaf7eeb4f144971a82e43da7765409dcf3c1eeec365ecca32047489d37e2"
     },
     {
-      "id": "2078-accepted-2120-projection-08",
+      "id": "2086-accepted-2120-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:ed2e4f5304a57e0725faa8f9de2f9d7188d9eed9cdf45d053730c1e847ffe8ac"
+      "input_digest": "sha256:f9d4d45971e9e26d36f6e01c747345c50cf8ec4de45a0913c1c3f01cc967d425"
     },
     {
-      "id": "2078-accepted-2120-projection-09",
+      "id": "2086-accepted-2120-projection-09",
       "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:5b2888bec0b08563b61a6d6d35f0bc7f933eb6ac59c91c461fcc7d99abc7efb7"
+      "input_digest": "sha256:bce655d5eb70b5397f0f7f109736807851756827c212ce1d2db435d0afdd25ff"
     },
     {
-      "id": "2078-accepted-2120-projection-10",
+      "id": "2086-accepted-2120-projection-10",
       "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:1c8362af486c07102983530aa22e5ad9c081d5e4dbc98c06c3989e03ab0d0ca8"
+      "input_digest": "sha256:ab656d2d292779e0bc42e60f41f882ae7108acdbf096806cd63979204ef90c32"
     },
     {
-      "id": "2078-accepted-2105-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the spec projections",
-      "input_digest": "sha256:97c1b61da7bf40a7b0f865ebcf8e7dd7ee1a085022d75f19acff761198ca053c"
+      "id": "2086-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:4b5b4e197a8c7085d3b1750aaef7ff0b99ba471604275707de6a1fd84621aaaf"
     },
     {
-      "id": "2078-accepted-2105-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:086684624d9cdf30ef361f4f542870c4b79db59c6687a547a2dd76d77e8d5510"
-    },
-    {
-      "id": "2078-accepted-2105-projection-02",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:eb7846b34b2dc230905365d2e613ac13ea8f29df410ad9625013cf3786d535f4"
-    },
-    {
-      "id": "2078-accepted-2105-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:28fc648b3bc43f40b716f8191103dc1849a95db9e62f8e2672d508c0d519cbcd"
-    },
-    {
-      "id": "2078-accepted-2105-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:1d865e8277a0b13d2c24a846cb87bcd4c6e151960e6bd2629ebd64b210ebca2f"
-    },
-    {
-      "id": "2078-accepted-2105-projection-05",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:bdf6018f0f3b8029db68edaf0a5257468f3afc679f59b97ad1e52b66d66c2aa8"
-    },
-    {
-      "id": "2078-accepted-2105-projection-06",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:296b48f4fd51c2341230ea3f98e6030b814044844ec83b32ffd49e280a97106f"
-    },
-    {
-      "id": "2078-accepted-2105-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:fd8d928bcabf68db4f3316b8b49f59156261ed66a0a6bb51be1b788aa3778c93"
-    },
-    {
-      "id": "2078-accepted-2105-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:608ed9708dd47c286726c7f8e4b84955425509c778d6368cf4e9ce2ca62ede1c"
-    },
-    {
-      "id": "2078-accepted-2105-projection-09",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:c9b8cd01d080e06a49ba518376c8c084f0a031f50fcb7912e70f22b0a56d5b86"
-    },
-    {
-      "id": "2078-accepted-2141-merge",
-      "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:f15eb3540b83211408aaf4db131a8521b0ad6b154887ebabd963f5e7ae43874b"
-    },
-    {
-      "id": "2078-accepted-2141-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.172.1",
-      "input_digest": "sha256:5e3e623e19a7e12a3fb672fa50807a54268ca20c39ace59fcf3a097f30020408"
-    },
-    {
-      "id": "2078-accepted-2141-projection-02",
+      "id": "2086-accepted-2095-projection-01",
       "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:c973b92078cde69228d272f2da98df6ed048d009ec85753bf916641644cf912a"
+      "input_digest": "sha256:e1304333c638351f2fde9c192e139d5c4c2911a36c46d42bdde18abf87aaa902"
     },
     {
-      "id": "2078-accepted-2141-projection-03",
+      "id": "2086-accepted-2095-projection-02",
       "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:4759aba156bc2fc82884f098b9729201d9a67c368b2b925f325779dca5d2c489"
+      "input_digest": "sha256:c9bb555d5cec1001f487214232de37f84e534347b5cb236b3a44213f3e81e41d"
     },
     {
-      "id": "2078-accepted-2141-projection-04",
+      "id": "2086-accepted-2095-projection-03",
       "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:1d70da1a2b76c27795bea1655414b61f17b62543f0b143a9550050c6c98e7be1"
+      "input_digest": "sha256:08a2971e358c9cb706eb0a0efa5a370bc158502e204b20bc2a2452de841773b4"
     },
     {
-      "id": "2078-accepted-2141-projection-05",
+      "id": "2086-accepted-2095-projection-04",
       "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:16185f87afc366b013765969a2bc9e02478ff9a14b71dafb82a9e3e793929bc0"
+      "input_digest": "sha256:ae94d90fcc7f78aafce0e8c82a83b4ec19880f2a9249b38b5a880016c736a11f"
     },
     {
-      "id": "2078-accepted-2141-projection-06",
+      "id": "2086-accepted-2095-projection-05",
       "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:c97e04957ca09574caf616e1db3b2dda066eeeb099b858d2783e17e400978f5a"
+      "input_digest": "sha256:adf127d84750515bd3f066c0154f177ef0d6c2c875d15f53a8eaff8f7b6b1343"
     },
     {
-      "id": "2078-accepted-2141-projection-07",
+      "id": "2086-accepted-2095-projection-06",
       "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:fe96c5ad7a5fe969a5272515655eac0fe41e27aaa5571a5963846246d646035e"
+      "input_digest": "sha256:4bd8b2327de60f57428e021149ab277f885805f0a09080ac8d183164b8d591ac"
     },
     {
-      "id": "2078-accepted-2141-projection-08",
+      "id": "2086-accepted-2095-projection-07",
       "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:4afcbdbe517bfb693df0f66cc454c0b243047e85e4049497aa6ed401bdf451c5"
+      "input_digest": "sha256:59981ca5a8b28529ea5f9007169fd1d7413bd3830ae345938e1cf73616206580"
     },
     {
-      "id": "2078-accepted-2141-projection-09",
+      "id": "2086-accepted-2095-projection-08",
       "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:3fbbaf52dfa4e51f3c15880b084b21c567addb762db29eb10df033e8b4ec3681"
+      "input_digest": "sha256:cec889ca45823a17ebc2ad898870a0966f039471debe2229258d93668a6b52f3"
     },
     {
-      "id": "2078-accepted-2141-projection-10",
+      "id": "2086-accepted-2095-projection-09",
       "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:2f633947fda20f6b7b6d84a66680befe199f9b4479fc82768d5cdf7f917aaaef"
+      "input_digest": "sha256:8e677b9b3540a5c960686bca4b363ba11061915d37a99a2611eb45b8b30e1a3e"
     },
     {
-      "id": "2078-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed specs",
-      "input_digest": "sha256:f1a1ec943fa1f34307b85f5b90384db49f0fc8ad38f745584bd0c7e8e2ca3e80"
-    },
-    {
-      "id": "2078-accepted-2095-projection-01",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:3c59b65b5aba17d88f13e6579ffb61bb3db6f7c239ed2306f689054c76c0f0b9"
-    },
-    {
-      "id": "2078-accepted-2157-merge",
+      "id": "2086-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:a6103d84fc0fad3e0dee7f0b28befe91160a0489d95b0fc2b754e8d811c1a155"
+      "input_digest": "sha256:d34d7d401ffff008be2a661d560c2d813072f8eb1ef70ad6724dc40c9b9fdc07"
     },
     {
-      "id": "2078-accepted-2157-projection-01",
+      "id": "2086-accepted-2157-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:4d956563222d8132c774173889d215d9f6da6391e684cb4f8fc4b1ed9cc0c65c"
+      "input_digest": "sha256:ee7ca5e951acb12ad4908f39c19b2b66f9a61776f3d4eb373ffbc5b29691abc8"
     },
     {
-      "id": "2078-accepted-2157-projection-02",
+      "id": "2086-accepted-2157-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:88f7eeca6235e35a01c310a8d4f515442fb31e493bef0d72fc60c69cfb6c24ce"
+      "input_digest": "sha256:2e20212171d3dc5a3e5ab49d08f1e2cb6f51bf35460d6dabd324cf7e21c2c302"
     },
     {
-      "id": "2078-accepted-2157-projection-03",
+      "id": "2086-accepted-2157-projection-03",
       "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:4acc0a7a3df0332ce5b979d2633ae3d6b22f8b533739530a7350d6a2b8656d65"
+      "input_digest": "sha256:582a00f6e02ccd0a38819a35522387a357cba8c3898b54999aca559d2936dc5e"
     },
     {
-      "id": "2078-accepted-2157-projection-04",
+      "id": "2086-accepted-2157-projection-04",
       "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:989d2bcf89d47821e2c718d8278d7f4747aa58c1c0549859718027d6d6d0e9e9"
+      "input_digest": "sha256:b956070b805874e62706c84039fc040aa3e96209196e95a651133ebcbf84c9d9"
     },
     {
-      "id": "2078-accepted-2157-projection-05",
+      "id": "2086-accepted-2157-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:1793205d5fb926013efff96a66ba7b17737cff7a440c9cd0b86d7aef55cdfb96"
+      "input_digest": "sha256:7a59c74bab0d37ec12a9f1a49b4281d25076b4398b71cff7092745eec0105928"
     },
     {
-      "id": "2078-accepted-2157-projection-06",
+      "id": "2086-accepted-2157-projection-06",
       "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:8ef6143e81f594ba54bb0f5e3d96d36ff4177f86dc1eff29789ca5eee3dbeb82"
+      "input_digest": "sha256:0674c0bcc5fd9ec4b9cfbe49db28d259e0c6bf9ea8dab9cbd0a007b390028aec"
     },
     {
-      "id": "2078-accepted-2157-projection-07",
+      "id": "2086-accepted-2157-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:7584bbdeb04b631ca794f996f764ab6b629ef50e067425b54fd277e077232fb9"
+      "input_digest": "sha256:d2cd574825b242e6231932a26e9a444590964e77ff6f27eb735e0d59d10de686"
     },
     {
-      "id": "2078-accepted-2157-projection-08",
+      "id": "2086-accepted-2157-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:aa1acc505716e2dfb33122e08b66324515fcaea534fd375176098629a91ef454"
+      "input_digest": "sha256:05dbb88b183972d6315f0e1cfef73818b350099bb120c9ad4dd7c729d3e0fc8b"
     },
     {
-      "id": "2078-accepted-2157-projection-09",
+      "id": "2086-accepted-2157-projection-09",
       "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:95862e8fdfdf6bfb1282ed10702eb427af2a5d893d5cc33c23d0f046b0aa85bd"
+      "input_digest": "sha256:d26ef61065dbce6cd0bbcc0a9db8a0bb087b8740962c19c2da94b1905268411b"
     },
     {
-      "id": "2078-accepted-2157-projection-10",
+      "id": "2086-accepted-2157-projection-10",
       "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:378e26c5da6f58c1d44cd9103646266c880ce90d8d934567bbdd48d509419aad"
+      "input_digest": "sha256:36f71257d95a8a21906481c37a3176c8658f17916775b0eaaafdddd74b5ad082"
     },
     {
-      "id": "2078-accepted-2162-merge",
+      "id": "2086-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:32cab7d919922a05ca9cf5f90f4eef8ef53272738beff7567aaed59a7ef67b29"
+      "input_digest": "sha256:f6bfd9571559da931302c66060a707cecd9dd593a107da6bf06d94b0dbd5073e"
     },
     {
-      "id": "2078-accepted-2162-projection-01",
+      "id": "2086-accepted-2162-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:8a9b1f35c83ea49698fb13b8ee5932745b58b98bc931bc0b6c1cb6c2dbbf5c28"
+      "input_digest": "sha256:777bd8e508279a7b958602fa263a9cd6268f91f584ccbb9e8a9899290302ecdb"
     },
     {
-      "id": "2078-accepted-2162-projection-02",
+      "id": "2086-accepted-2162-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:6d696df5269e6ce3a834229ce2e8d08b4713740b422e266746a264ebb3c92251"
+      "input_digest": "sha256:4c82769bce3ef37d94cb537382e33356c5728d970a920a22abf04cbd45fb8919"
     },
     {
-      "id": "2078-accepted-2162-projection-03",
+      "id": "2086-accepted-2162-projection-03",
       "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:97cd2e45ea3006e19d605fd5106e8261c10f370cf9e47a00a7835c25d4a6085f"
+      "input_digest": "sha256:a1df95fd08a9616192b6c46d3bac035964c3111c113c5d742ef5734d67efaac8"
     },
     {
-      "id": "2078-accepted-2162-projection-04",
+      "id": "2086-accepted-2162-projection-04",
       "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:d33e4b8364552c5c506ac164c91ef001f6ef16394a50fa1f568e7e66b82bd1c9"
+      "input_digest": "sha256:5e0e6d6617484c639dad1eb605390da27aee22a8cc45a29d01f1e3be07c06c55"
     },
     {
-      "id": "2078-accepted-2162-projection-05",
+      "id": "2086-accepted-2162-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:13586b4da41164aa146f9eab77ce32469c1f3c08826b9e70a1433b03e24f6e9a"
+      "input_digest": "sha256:b84a81d7a01c6f853cbe84a003052012ca659a79a7f4e59422251147ae29a124"
     },
     {
-      "id": "2078-accepted-2162-projection-06",
+      "id": "2086-accepted-2162-projection-06",
       "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:13ede66906a128037b880c11fdef1961ab219395fa95395f45a8d38e4ff0a704"
+      "input_digest": "sha256:e26b9d0cfb0112ec763c5b40810b559c9cbfadc9c1a5e3d2499e10b87b06c942"
     },
     {
-      "id": "2078-accepted-2162-projection-07",
+      "id": "2086-accepted-2162-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:df65e8612fdbef726713958b4b317c3c4c39b7e662beec77cb38c881f3376d96"
+      "input_digest": "sha256:2c3357175f044e4065500355ec3f72965b8b17f7a4a02ec2fb3a18d5b71fe358"
     },
     {
-      "id": "2078-accepted-2162-projection-08",
+      "id": "2086-accepted-2162-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:235028f0af1ac9aecba85d4d8d6b649249fae060372bb8c627caacfecd799ab5"
+      "input_digest": "sha256:60c298a3e4d4646fdfcf0f8429e3b3cd7734e818e041f55199c29ce9a5ce3c4b"
     },
     {
-      "id": "2078-accepted-2162-projection-09",
+      "id": "2086-accepted-2162-projection-09",
       "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:2b0bb628be339965bd2cb15fbc73736a30667236d18ce6e630caf14e77f8339f"
+      "input_digest": "sha256:6aedfcf630611292a022936d22ce85a2e3183fe94b25fc0a2930d832bab00732"
     },
     {
-      "id": "2078-accepted-2162-projection-10",
+      "id": "2086-accepted-2162-projection-10",
       "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:bc0b58ca3f20f70bef939befe37ab27c4dafdae24c039e0af3fd38eeded19ea5"
+      "input_digest": "sha256:e158d30efd3f3df3e4001b36e1cecd9a6103cfeb3444a2edf181efe4c08ffcef"
     },
     {
-      "id": "2078-accepted-v017314-merge",
+      "id": "2086-accepted-v017315-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:5539b28250d54c8eb6f236e8696f467b3c56258dec4242455d0e2c8c5fd314a5"
+      "input_digest": "sha256:72e37c2f0a25b3f863ac18c85d676cdd28d5a7d21793b341a1256b17aa74f6ef"
     },
     {
-      "id": "2078-accepted-v017314-spec-governance",
+      "id": "2086-accepted-v017315-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:fbc13f19ecdb3ad903d4825d65754523b0700d0909bb82f550420ec55d699933"
+      "input_digest": "sha256:a0fc66b9b095599e7efd478e9c1945d02ae65f7ac5b717613b033ec713c6c0f8"
     }
   ],
   "intents": {
-    "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA": {
+    "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/decapod/lib.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "tests/interop_conformance.rs",
+        ".decapod/managed/specs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+      "id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Surface verified draft PR state in publication output for GitHub #1989",
-      "refined_intent": "Surface verified draft PR state in publication output for GitHub #1989",
+      "raw_intent": "Expose the exclusive TODO claim outcome through governed RPC\n\nPart of GitHub #2048. Add an authenticated RPC entrypoint for the existing exclusive TODO claim transition. Reuse local and Cloud admission and task custody and carry the canonical typed conflict and complementary-work guidance. Test real CLI/RPC parity with two fixture actors and refusal of a caller-supplied identity override.",
+      "refined_intent": "Expose the exclusive TODO claim outcome through governed RPC\n\nPart of GitHub #2048. Add an authenticated RPC entrypoint for the existing exclusive TODO claim transition. Reuse local and Cloud admission and task custody and carry the canonical typed conflict and complementary-work guidance. Test real CLI/RPC parity with two fixture actors and refusal of a caller-supplied identity override.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1645,259 +1531,102 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed. | Show verified draft status in workspace publication results | Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed. | Show verified draft status in workspace publication results | Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed. | Show verified draft status in workspace publication results | Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed. | Show verified draft status in workspace publication results | Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed. | Show verified draft status in workspace publication results | Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed. | Show verified draft status in workspace publication results | Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed. | Show verified draft status in workspace publication results | Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        }
-      ],
       "human_questions": [],
-      "intent": "Report GitHub draft state from existing final PR readback via the publication result warnings. Preserve the publisher draft creation policy, result schema, and ordinary approval. Treat as one slice of issue 1989.",
-      "original_request": "Resolve Decapod GitHub issues through dedicated file commits, PR, ordinary merge and release. Skip Buildkite tests. Continue until the backlog is closed.",
+      "intent": "Part of #2048. Use the existing exclusive claim transition and canonical storage routing through the ordinary authenticated RPC transport. Preserve incumbent ownership and conflict remediation with no caller-supplied identity, bypass or new allocation behavior. Exercise Local end-to-end and keep unverified Cloud/provider outcomes explicit.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Prove stable canonical conflict details through CLI and RPC, authorized exclusive claim success, and rejection of identity override by the typed RPC request"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Workspace publication carries draft state from the verified final GitHub readback.",
-          "reviewed_code_fingerprint": "9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a",
-          "spec_material_hash": "6fd1dacb96842351df4c6f96b1f4127ab8de52ff1e7b559fb0b81e5e4fa7e714"
+          "reason": "The authenticated RPC enters the existing exclusive custody transition.",
+          "reviewed_code_fingerprint": "a8c4c1deafb3914d3a27991deac1de9fde1a5e07d9f42d6294d8dc61f9946da3",
+          "spec_material_hash": "92e87d7cdbffe710a4a3e145963d1fd0814c0a4fe836fa3820cdb4be073aa351"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing CLI and RPC warnings report when the verified pull request is a draft.",
-          "reviewed_code_fingerprint": "9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a",
-          "spec_material_hash": "b0141706d5f9d7ca741e5f8dd86184a7dbcf8b9669d59c2a678d68591624f34a"
+          "reason": "The todo.claim route exposes the typed conflict and complementary work guidance.",
+          "reviewed_code_fingerprint": "a8c4c1deafb3914d3a27991deac1de9fde1a5e07d9f42d6294d8dc61f9946da3",
+          "spec_material_hash": "2992cd3884081805794856df7dc2a61cfdc33f03a3b9543fdd55b4c894bdab6f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The publication result preserves exact candidate and pull request identity checks.",
-          "reviewed_code_fingerprint": "9c624f8213af6ef0ded1483a9628593a29c77ac1111b949c1efe7ba95b88080a",
-          "spec_material_hash": "17b5e8d98e8bee8032c7b8d35a9b8e1430c20514a5d842da638a8e75d1de2203"
+          "reason": "The route uses the current exclusive lease and existing protected checkout and actor checks.",
+          "reviewed_code_fingerprint": "a8c4c1deafb3914d3a27991deac1de9fde1a5e07d9f42d6294d8dc61f9946da3",
+          "spec_material_hash": "c7afa144c064b2df607cdc9100499df92f509746f44f608523ec18e85e67184c"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Show verified draft status in workspace publication results",
+      "title": "Expose the existing exclusive TODO claim through RPC",
       "todo_ids": [
-        "code_01m8s331ar7rxwzf"
+        "code_01m8scva3r5kdbtf"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796412021Z"
+      "updated_at": "1796416612Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "No new approval or GitHub mutation; existing publisher result shape and merge gates"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6ccc716fea2180138b71ab85b58bd9ba5be26314b754b4f90760d7add4a61b22",
+      "artifact_hash": "sha256:88bded21909b27d9d35ed1dfa6dcf235a9a9f2fcac9656d2952c62575278c0c0",
       "checks": [
+        {
+          "name": "actual-cli-rpc-claim-readback",
+          "status": "passed"
+        },
         {
           "name": "cargo-fmt",
           "status": "passed"
         },
         {
-          "name": "workspace-publication-unit-suite",
+          "name": "hosted-cloud-custody",
+          "status": "unavailable"
+        },
+        {
+          "name": "protected-checkout-rpc-conformance",
           "status": "passed"
         }
       ],
-      "completion_claim": "The 44 local publication tests passed. PR draft state is carried from the final verified readback and reported in the existing warnings. Whole-run host acceptance remains open.",
       "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8S36405E8M5874ND680VR57",
+            "detail": "trajectory:branch_01M8SD0K6Z8MZ26TVP5K65CFVB",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8S36405E8M5874ND680VR57",
+            "detail": "trajectory:branch_01M8SD0K6Z8MZ26TVP5K65CFVB",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           },
           {
-            "detail": "trajectory:branch_01M8S36405E8M5874ND680VR57",
+            "detail": "trajectory:branch_01M8SD0K6Z8MZ26TVP5K65CFVB",
             "event_id": "event:6",
-            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "kind": "trajectory_step_recorded",
             "sequence": 6
           }
@@ -1906,24 +1635,33 @@
         "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8S36405E8M5874ND680VR57": {
+          "branch_01M8SD0K6Z8MZ26TVP5K65CFVB": {
             "evidence_only": true,
-            "id": "branch_01M8S36405E8M5874ND680VR57",
-            "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
+            "id": "branch_01M8SD0K6Z8MZ26TVP5K65CFVB",
+            "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
             "steps": [
               {
-                "action": "validation",
+                "action": "verify",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/unit/core/workspace_publication_tests.rs"
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/interop_conformance.rs",
+                  "The protected-checkout test used real CLI and RPC without skipping git gates. The separate fixture observed the incumbent conflict, typed recovery, a refused actor override, and exact independent custody readback."
                 ],
                 "proof_refs": [
-                  "workspace-publication-unit-suite",
-                  "cargo-fmt"
+                  "protected-checkout-rpc-conformance",
+                  "actual-cli-rpc-claim-readback",
+                  "cargo-fmt",
+                  "hosted-cloud-custody"
                 ],
                 "scope": [
-                  "Report draft status from the verified GitHub PR readback through existing warnings",
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/interop_conformance.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1932,12 +1670,15 @@
                 "action": "verification",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "PR #2078 records the focused publication suite, formatting and both final draft-state controls. Authored source and tests are unchanged after this merge."
+                  "PR #2086 records Local interop conformance and independent CLI readback. Authored source and tests are unchanged after this merge."
                 ],
                 "proof_refs": [],
                 "scope": [
-                  "Report draft status from the verified GitHub PR readback through existing warnings",
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/interop_conformance.rs"
                 ],
                 "sequence": 5,
                 "validation_findings": []
@@ -1950,8 +1691,11 @@
                 ],
                 "proof_refs": [],
                 "scope": [
-                  "Report draft status from the verified GitHub PR readback through existing warnings",
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/lib.rs",
+                  "tests/interop_conformance.rs"
                 ],
                 "sequence": 6,
                 "validation_findings": []
@@ -1964,24 +1708,31 @@
       "destination": "pull request",
       "evidence": [
         "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
-        "PR #2078 records the focused publication suite, formatting and both final draft-state controls. Authored source and tests are unchanged after this merge.",
-        "tests/unit/core/workspace_publication_tests.rs"
+        "PR #2086 records Local interop conformance and independent CLI readback. Authored source and tests are unchanged after this merge.",
+        "The protected-checkout test used real CLI and RPC without skipping git gates. The separate fixture observed the incumbent conflict, typed recovery, a refused actor override, and exact independent custody readback."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8S363TH6MXBQTKWJ26ZMSXA",
-      "modified_files": [],
+      "intent_id": "intent:change_01M8SD0K0RHRJRX4WFKQ9AGW2Q",
+      "modified_files": [
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/interop_conformance.rs"
+      ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "independent-native-readiness"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "Report draft status from the verified GitHub PR readback through existing warnings",
-        "root"
+        ".decapod/managed/specs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/lib.rs",
+        "tests/interop_conformance.rs"
       ],
-      "run_id": "branch_01M8S36405E8M5874ND680VR57",
+      "run_id": "branch_01M8SD0K6Z8MZ26TVP5K65CFVB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8s331ar7rxwzf",
+      "task_id": "code_01m8scva3r5kdbtf",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

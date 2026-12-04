@@ -5032,6 +5032,7 @@ fn is_cloud_file_only_command(
                     | "workspace.status"
                     | "workspace.ensure"
                     | "workspace.publish"
+                    | "todo.claim"
                     | "validate.run"
                     | "specs.refresh"
                     | "intent.reconcile"
@@ -5315,6 +5316,7 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
         "agent.init"
             | "workspace.status"
             | "workspace.ensure"
+            | "todo.claim"
             | "assurance.evaluate"
             | "mentor.obligations"
             | "context.resolve"
@@ -15275,6 +15277,58 @@ mod rpc_handlers {
         Ok(response)
     }
 
+    pub(crate) fn handle_todo_claim(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let params: TodoClaimParams =
+            serde_json::from_value(ctx.request.params.clone()).map_err(|error| {
+                error::DecapodError::ValidationError(format!("Invalid params: {error}"))
+            })?;
+        let outcome = todo::claim_task_with_lease(
+            &ctx.store.root,
+            &params.id,
+            ctx.agent_id,
+            todo::ClaimMode::Exclusive,
+            params.lease_seconds,
+            params.intent_anchor,
+        )?;
+        if outcome["status"] == "ok" {
+            return Ok(success_response(
+                ctx.request.id.clone(),
+                ctx.request.op.clone(),
+                ctx.request.params.clone(),
+                Some(outcome),
+                vec![],
+                None,
+                vec![],
+                ctx.mandates.clone(),
+            ));
+        }
+
+        let code = match outcome["status"].as_str() {
+            Some("conflict") => "TASK_CLAIM_CONFLICT",
+            Some("not_found") => "TASK_CLAIM_NOT_FOUND",
+            _ => "TASK_CLAIM_REFUSED",
+        };
+        let claim = outcome.get("result").unwrap_or(&outcome);
+        let message = claim["message"].as_str().unwrap_or("TODO claim refused");
+        let mut response = error_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            code.into(),
+            message.into(),
+            None,
+            ctx.mandates.clone(),
+        );
+        if let Some(details) = response
+            .error
+            .as_mut()
+            .and_then(|error| error.details.as_mut())
+        {
+            details["claim"] = crate::core::trace::redact(claim.clone());
+        }
+        Ok(response)
+    }
+
     pub(crate) fn handle_workspace_ensure(
         ctx: &RpcCtx,
     ) -> Result<RpcResponse, error::DecapodError> {
@@ -18069,6 +18123,14 @@ fn bootstrap_rpc_does_not_require_the_workspace_it_is_discovering_or_creating() 
 
 #[cfg(test)]
 #[test]
+fn todo_claim_rpc_requires_a_session_before_workspace_creation() {
+    assert!(!rpc_op_requires_worktree("todo.claim"));
+    assert!(!rpc_op_bypasses_session("todo.claim"));
+    assert!(rpc_op_requires_worktree("workspace.publish"));
+}
+
+#[cfg(test)]
+#[test]
 fn state_readback_does_not_require_or_grant_authoring_custody() {
     for op in ["state.resolve", "state.diff"] {
         assert!(!rpc_op_requires_worktree(op));
@@ -19045,6 +19107,15 @@ fn dispatch_rpc_request_internal(
     let mandates = docs::resolve_mandates(project_root, &request.op);
     let mandate_blockers = if rpc_op_skips_mandate_enforcement(&request.op) {
         Vec::new()
+    } else if request.op == "todo.claim" {
+        // Claiming custody does not authorize source edits. The task claim must
+        // precede workspace creation, while all other RPC mandates still apply.
+        let applicable: Vec<_> = mandates
+            .iter()
+            .filter(|mandate| mandate.check_tag != "gate.worktree.no_master")
+            .cloned()
+            .collect();
+        validate::evaluate_mandates(project_root, &project_store, &applicable)
     } else {
         validate::evaluate_mandates(project_root, &project_store, &mandates)
     };
@@ -19087,6 +19158,7 @@ fn dispatch_rpc_request_internal(
         "workspace.status" => rpc_handlers::handle_workspace_status(&rpc_ctx),
         "workspace.ensure" => rpc_handlers::handle_workspace_ensure(&rpc_ctx),
         "workspace.publish" => rpc_handlers::handle_workspace_publish(&rpc_ctx),
+        "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
         "context.capsule.query" => rpc_handlers::handle_context_capsule_query(&rpc_ctx),
         "context.bundle.export" => rpc_handlers::handle_context_bundle_export(&rpc_ctx),
