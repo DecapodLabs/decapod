@@ -869,7 +869,17 @@ fn backend_selection_config_contract() -> &'static str {
 }
 
 fn shared_claim_config_contract() -> &'static str {
-    r#"## Invalid configuration and repair (#1771)
+    r#"## Minimum disk space for new linked worktrees
+
+Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
+that holds the managed worktree directory. Decapod reads the value from the
+exact committed base selected for the new worktree. An absent or zero value
+leaves the check disabled. A configured floor denies new allocation when the
+available bytes fall below it or the filesystem measurement is unavailable.
+Reusing an existing registered worktree does not allocate another checkout.
+The measurement is a point-in-time check. It does not reserve filesystem space.
+
+## Invalid configuration and repair (#1771)
 
 A repository can commit a minimal `[repo]` section with `backend = "cloud"`.
 Omitted `schema_version` and `[init]` use the current defaults. An explicit
@@ -1159,6 +1169,22 @@ inputs, summary, or proof references return `GOVERNANCE_CHECKPOINT_ID_CONFLICT`
 without replacing history. Record changed work with a new ID. This check runs
 under the existing governance-document lock; independent history verification
 still rejects erased or rewritten records in authored commits.
+
+For an exact one-file commit, first commit the current workstream journal with
+the usual checkpoint. Stage the single material path, then attach a checkpoint
+trailer using the same one-line text as the Git commit subject:
+
+```sh
+subject='Fix the parser edge case'
+trailer="$(decapod govern artifacts checkpoint --id parser-fix --summary "$subject" --trailer)" &&
+  git commit -m "$subject" --trailer "$trailer"
+```
+
+The trailer command leaves the canonical journal unchanged. History verification
+recomputes the full staged material digest from the commit, checks its subject,
+first parent and workstream, and verifies that exactly one material path changed.
+Use the cumulative journal checkpoint for governance changes and merges. A
+controller that supports commit trailers must run the ordinary publication gate.
 
 Historical inspection is available without task acquisition:
 `verify-checkpoints --base-branch <accepted> --head-ref <source> --target-base <target> --format json`
