@@ -1195,6 +1195,11 @@
       "id": "2129-accepted-2165-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:62ea61b678ce93f12136c75d1450d220fe7d45353cc7df92a4a18a8dc04c1f72"
+    },
+    {
+      "id": "2129-accepted-2165-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.4",
+      "input_digest": "sha256:9ad783b207ad0bbeaba5d4a1a774b02d7c4193d40acd0c81c3d7463fae4b162d"
     }
   ],
   "intents": {
@@ -1402,22 +1407,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The child-process writer is shared by the Unix synthetic curl fixtures.",
-          "reviewed_code_fingerprint": "eb78250bda08cc26c106d58fdb661a54774e7734ac5b67490de7afe5e9de801d",
-          "spec_material_hash": "63b17f8b610fc69e6a0d4a3fba5580213ff3bb4ce9adf63488f490d6a2379c4b"
+          "reviewed_code_fingerprint": "1a90cc67af0b19e86affa88dcc86b1322d53fb353023fde5454e37d9727af192",
+          "spec_material_hash": "6ab29befec9352790c32e17364be5f784f911d76ae817e67b17b1049672c8984"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The offline check verifies a single launch and the exact typed deny, with scoped URL checks for redirects.",
-          "reviewed_code_fingerprint": "eb78250bda08cc26c106d58fdb661a54774e7734ac5b67490de7afe5e9de801d",
-          "spec_material_hash": "58fc7207b6aa49d45762c8f3fb736bfaea411a618fe58ced18e8c89da9552777"
+          "reviewed_code_fingerprint": "1a90cc67af0b19e86affa88dcc86b1322d53fb353023fde5454e37d9727af192",
+          "spec_material_hash": "c12b2405cb916b347f910c933dc4caeee57a19a3bb5fc561bc6057dc64699f6c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Only the test writer changes and the fixture continues to verify the existing redirect and transport rules.",
-          "reviewed_code_fingerprint": "eb78250bda08cc26c106d58fdb661a54774e7734ac5b67490de7afe5e9de801d",
-          "spec_material_hash": "cb0aa18a8c0a73ec6e8b519a27583cec1c745d8eb24951e0d83c249ca85631da"
+          "reviewed_code_fingerprint": "1a90cc67af0b19e86affa88dcc86b1322d53fb353023fde5454e37d9727af192",
+          "spec_material_hash": "db6febc8ea06e65cb77edfee4fc3f558f649ae7c922fea5a8016101ae4da070c"
         }
       ],
       "state": "APPROVED",
@@ -1428,7 +1433,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796349770Z"
+      "updated_at": "1796359177Z"
     },
     "trajectory": {
       "active_boundaries": [
