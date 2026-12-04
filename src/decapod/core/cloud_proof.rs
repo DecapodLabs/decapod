@@ -399,9 +399,10 @@ impl DactylProofControlTransport {
 fn map_dactyl_control_error(
     err: dactyl_db::DactylError,
     op_kind: dactyl_db::OperationKind,
+    metadata: Option<&dactyl_db::CloudResponseMetadata>,
 ) -> CloudControlError {
     use dactyl_db::{AdapterErrorKind, ServiceOutcomeClass};
-    let disposition = err.operational_disposition(op_kind);
+    let disposition = err.operational_disposition_with_context(op_kind, None, metadata);
     let code = disposition
         .code()
         .or_else(|| err.adapter_code())
@@ -496,15 +497,20 @@ impl ProofControlTransport for DactylProofControlTransport {
         op_name: &str,
         payload: &JsonValue,
     ) -> Result<JsonValue, CloudControlError> {
+        let mut req_meta = dactyl_db::CloudResponseMetadata::default();
         self.connector
-            .control_request(
+            .control_request_with_metadata(
                 op_name,
                 payload,
                 Some(&self.bearer),
+                None,
                 dactyl_db::OperationKind::Write,
                 dactyl_db::ResourceBudget::default(),
+                &mut req_meta,
             )
-            .map_err(|err| map_dactyl_control_error(err, dactyl_db::OperationKind::Write))
+            .map_err(|err| {
+                map_dactyl_control_error(err, dactyl_db::OperationKind::Write, Some(&req_meta))
+            })
     }
 
     fn read_control(
@@ -512,15 +518,20 @@ impl ProofControlTransport for DactylProofControlTransport {
         op_name: &str,
         payload: &JsonValue,
     ) -> Result<JsonValue, CloudControlError> {
+        let mut req_meta = dactyl_db::CloudResponseMetadata::default();
         self.connector
-            .control_request(
+            .control_request_with_metadata(
                 op_name,
                 payload,
                 Some(&self.bearer),
+                None,
                 dactyl_db::OperationKind::Read,
                 crate::core::cloud_client::cloud_read_retry_budget(),
+                &mut req_meta,
             )
-            .map_err(|err| map_dactyl_control_error(err, dactyl_db::OperationKind::Read))
+            .map_err(|err| {
+                map_dactyl_control_error(err, dactyl_db::OperationKind::Read, Some(&req_meta))
+            })
     }
 }
 
