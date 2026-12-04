@@ -1,3 +1,13 @@
+## Bounded process streaming interfaces (`native_proof`)
+
+`src/decapod/core/bounded_process.rs` adds `StreamLimits`, `StreamCapture`, and
+`BoundedCommand::bounded_stream_stdout` for chunked stdout consumption with
+bounded stderr capture and cancellation/timeout enforcement.
+`src/decapod/core/native_proof.rs` exposes `Budget::git_stream_stdout` so
+`prepare_snapshot()` streams Git blob payloads against `max_io_bytes` and
+`max_snapshot_bytes` rather than failing on the 16 MiB `git_output_limit`. No
+CLI, RPC, or external wire contract changes are introduced.
+
 ## Nested checkout admission (#2122)
 
 `infer orientation` and workspace-gated RPC calls use the same registered
@@ -2947,7 +2957,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9bb8cc770234e8f5f189a7c00ef9354cdd9ff643e42810cd49f8054892606f60`
+- Repository signal fingerprint: `bef214e24089d3aba8d7fa8adb05b474289ed2420ecbc6ad7b9dff4f9b8bd432`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
