@@ -1135,6 +1135,11 @@
       "id": "issue-2129-fixture-spec-refresh-01",
       "summary": "Refresh .manifest.json after fixture spec review",
       "input_digest": "sha256:50d7e8c80e4ea6efa82031783bfee4dfba3c01d56ba0033657a631afe2b4e05c"
+    },
+    {
+      "id": "2129-accepted-2162-merge",
+      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
+      "input_digest": "sha256:af37f0df9bdcc78885c6bc6461932a593a1e30b6026298e4290ccf9cc4037506"
     }
   ],
   "intents": {
