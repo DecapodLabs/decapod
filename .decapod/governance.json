@@ -1291,6 +1291,11 @@
       "id": "cp-2176-45-v017311-OPERATIONS",
       "summary": "Refresh OPERATIONS.md for v0.173.11 (#2176)",
       "input_digest": "sha256:6a1c658c237bdbc5997e93890954d0359d7c07d35c3ab3461f0f60c6291c36b4"
+    },
+    {
+      "id": "cp-2176-46-v017311-README",
+      "summary": "Refresh README.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:48263f4b80796dd3b6e26bb6f769f213553f90cccadbb95fd6d26fce97a543a5"
     }
   ],
   "intents": {
