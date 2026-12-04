@@ -10,6 +10,7 @@ proof and protected-ref approval retain their existing gates.
 The new-worktree check reads `workspace.min_free_bytes` from the exact Git
 base used for the checkout. An uncommitted configuration edit has no effect
 on this decision. Registered worktree reuse preserves the existing checkout.
+
 ## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
 
 - **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
@@ -1666,7 +1667,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12e8af62f98b989e414bb228a1b33985960cf3d99d6ea96c6628351b722fa0c6`
+- Repository signal fingerprint: `388664314bc33b30cf973814f24e8e8623e3a43da0a63fa46cb7a6a3db1039f5`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
