@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
+    "accepted_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,547 +1046,450 @@
     }
   },
   "change": {
-    "id": "change_01M8SS50C77MHQGHB055FNWCJ0",
-    "base_commit": "507de008ad04dbfcbc0403db72ebe90d66f62f3e",
+    "id": "change_01M8RVEKRZF1XJS0FCM68C86N8",
+    "base_commit": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2084-preserve-library-and-consumer-coverage": {
-      "statement": "The proposed exact CI carrier gives the targeted private recovery fixture and eight named integration targets their own required consumer result, and requires the unfiltered Supabase-enabled library suite through Core.",
-      "falsifier": "tests/source_ci_profile_policy.rs::separate_consumer_and_library_recipes_preserve_the_reviewed_test_scope would show lost targets, leaked Git settings, altered library argv, skipped release coverage, or absent required result.",
+    "github-preflight-timing": {
+      "statement": "GitHub snapshot validation records candidate-bound provider wait, custody and terminal recheck times as diagnostics.",
+      "falsifier": "A record loses candidate or base identity, or incomplete GitHub custody becomes ready when timing exists.",
       "status": "supported",
       "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs#automatic_github_actions_rejects_missing_shard_skipped_cancelled_and_skipped_upload"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2084-file-1",
-      "summary": "Define separate consumer fixture and full library source checks",
-      "input_digest": "sha256:a24ed76327edb79330d03196179dfe703fd8260edf92f1328a4878823f8c3849",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-observation",
+      "summary": "Measure GitHub provider wait and custody stages",
+      "input_digest": "sha256:52595d89b94b0892a471bac8c43a2f0827a40ff6ff1cc279c8a80f42827c815e"
     },
     {
-      "id": "issue-2084-file-2",
-      "summary": "Admit the exact reviewed consumer split workflow digest",
-      "input_digest": "sha256:974987edf5f83a85ce9546913e1fc78319d8cb793322f81e293154b272ee50b5",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-readback",
+      "summary": "Retain GitHub timing in readiness evidence",
+      "input_digest": "sha256:6a4a823aa08912144035068b20907e4b0476fac5f90dbcbbeb358b0f7c034c6c"
     },
     {
-      "id": "issue-2084-file-3",
-      "summary": "Bind the Core aggregate to the independent Rust library receipt",
-      "input_digest": "sha256:a706d6cf3ff3b2f07ed84d54e89fe694e047b322e3f2c90c16174fd33ede8165",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-test",
+      "summary": "Verify GitHub timing alongside rejected custody",
+      "input_digest": "sha256:896f1ed75449e37288f7455107ac3d57c39775b6d161dc0079c67693b2ea160f"
     },
     {
-      "id": "issue-2084-file-4",
-      "summary": "Test the exact next-hop consumer and library proof graph",
-      "input_digest": "sha256:f5a9037d3dc36e48cd5092cc29ae0f2aa46432c02a7169d238777cfb5ada578d",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-INTENT",
+      "summary": "Refresh INTENT.md for GitHub timing diagnostics",
+      "input_digest": "sha256:8e155020eccdfec45f949f62c66b2f0c587807327b42e532a203c5b0def90471"
     },
     {
-      "id": "issue-2084-file-5",
-      "summary": "Verify independent Cargo scopes and release coverage",
-      "input_digest": "sha256:35ecb2a82be08fb592caf21f2726852615ea6365eced74983e96cded780b9869",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for GitHub timing diagnostics",
+      "input_digest": "sha256:9276492e5cf74c3f4a0c9acf33080d70f342b1af3279f5315ffd241e66f38478"
     },
     {
-      "id": "issue-2084-file-6",
-      "summary": "Preserve the exact next-hop consumer workflow patch",
-      "input_digest": "sha256:68a65a7db9195c3b7ab6b2ea64f14c942c541993702d40de082cea11e420027f",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-INTERFACES",
+      "summary": "Refresh INTERFACES.md for GitHub timing diagnostics",
+      "input_digest": "sha256:a3cd78551e53fa70a2951ea5cbd2acea6fb312d3e141065149c8ebdb055136ff"
     },
     {
-      "id": "issue-2084-file-7",
-      "summary": "Reconcile the source inventory for the consumer proof controller",
-      "input_digest": "sha256:a6978ad8db2e16385102f9afba8590af33228eb8a5eb34654c933a28f3244954",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-SECURITY",
+      "summary": "Refresh SECURITY.md for GitHub timing diagnostics",
+      "input_digest": "sha256:669bf6f1ce7fc54e8abbb4d4a75d9bc8ef402c52e2d8efac35076dfee8e0c49f"
     },
     {
-      "id": "issue-2084-file-8",
-      "summary": "Record the intent of independent Cloud fixture proof",
-      "input_digest": "sha256:6c3bdd44bbbab3983ee2ed16d1f31c29aa18c286b4a768f0e8023a1b6f8698fe",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-OPERATIONS",
+      "summary": "Refresh OPERATIONS.md for GitHub timing diagnostics",
+      "input_digest": "sha256:5e6920019b5705497039e3af0bd2649e5638cbc6f3c414a51beffa56091d92e0"
     },
     {
-      "id": "issue-2084-file-9",
-      "summary": "Document the separately measured library and fixture jobs",
-      "input_digest": "sha256:7eef12ca1ba0b7a0c33d2ee81c4d6b5432ecb0852e252cc3019425905b859bd2",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-README",
+      "summary": "Refresh README.md for GitHub timing diagnostics",
+      "input_digest": "sha256:950a25d744124c71b77ee5e3087deeb07896bef4eeb30f63bd8ad6e310e55d0f"
     },
     {
-      "id": "issue-2084-file-10",
-      "summary": "Define the independent consumer and library receipt interfaces",
-      "input_digest": "sha256:64f357216236b4251cb9628689b5f0aec72ca159ec4d57002dcc66cc502a409b",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-SEMANTICS",
+      "summary": "Refresh SEMANTICS.md for GitHub timing diagnostics",
+      "input_digest": "sha256:bfc5a7b0c479a434eceb63b2eb959a887379c24d02f8ccbacfa02cc35085dd96"
     },
     {
-      "id": "issue-2084-file-11",
-      "summary": "Refresh the generated .manifest.json projection",
-      "input_digest": "sha256:26d069de863b9e95491ab05d211437a70e21642ef8a74145511c02b6416802cc",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-VALIDATION",
+      "summary": "Refresh VALIDATION.md for GitHub timing diagnostics",
+      "input_digest": "sha256:3504a7fd3fc9c254a479cd57dffdb9aadeba0cb0d9742d69ac9faa5906e744b7"
     },
     {
-      "id": "issue-2084-file-12",
-      "summary": "Refresh the generated ARCHITECTURE.md projection",
-      "input_digest": "sha256:b1b40627d04dfde5d23cc20232148b332c3c7a4d7f3193e0535375b1218a8725",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "github-timing-spec-manifest",
+      "summary": "Refresh .manifest.json for GitHub timing diagnostics",
+      "input_digest": "sha256:24654173bd344e2affb1cc5dd1dc9d378485a8ee7a9079600110a1e323234739"
     },
     {
-      "id": "issue-2084-file-13",
-      "summary": "Refresh the generated INTENT.md projection",
-      "input_digest": "sha256:bca3359e7fbe572c7c34eeb299fb7f8ba7157078f155fb1a22b461d991482a07",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "integrate-2066",
+      "summary": "Reconcile the accepted shard and historical completion fixes",
+      "input_digest": "sha256:ba2000eca85828d952d66b5a477831f900aafaff39c89c42c5fa093fc8dbd92a"
     },
     {
-      "id": "issue-2084-file-14",
-      "summary": "Refresh the generated INTERFACES.md projection",
-      "input_digest": "sha256:f8b68baffe35467ee777b813f24d67a289ffcc408182f5f0b2ae9d444be0c694",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "code_01m8rvcx82httxcw-after-2061-reconcile",
+      "summary": "Reconcile the accepted provider diagnostic with the GitHub stage timings",
+      "input_digest": "sha256:4eed866a1020b94bf0ce65c9896071c4de469ec186bff034f14e8bf62b69439d"
     },
     {
-      "id": "issue-2084-file-15",
-      "summary": "Refresh the generated OPERATIONS.md projection",
-      "input_digest": "sha256:6b662eb43f588cc1778df63d23f3d9563f52631a3f6a4c4077dddc900b5ab592",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "code_01m8rvcx82httxcw-after-2061-review",
+      "summary": "Record GitHub stage timing spec review for the accepted target",
+      "input_digest": "sha256:cdfeb8e8e50d6802829359a32a0c2242bf34b6f06c60fa72195459ea0c02de84"
     },
     {
-      "id": "issue-2084-file-16",
-      "summary": "Refresh the generated README.md projection",
-      "input_digest": "sha256:6e5b6691f6273877e3d1b1553b1c4f7ad68e41a5b75719564e522b937965e0ba",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "issue-1400-accepted-master-2082",
+      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
+      "input_digest": "sha256:691da6b0ba3de2433f08e4db3ebd35875d0eca09eb654eddaa516af4058b2c7b"
     },
     {
-      "id": "issue-2084-file-17",
-      "summary": "Refresh the generated SECURITY.md projection",
-      "input_digest": "sha256:ce5377ea0ff4e1e209f832415243e6b2366be3074300048f95ef2558d2e08a66",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "issue-1400-review-after-2082",
+      "summary": "Review the candidate against the approved current master",
+      "input_digest": "sha256:c57d5df17d115ba13c0a37bf2f874b5362f9f817a3fd6adf12eda30af5d85efe"
     },
     {
-      "id": "issue-2084-file-18",
-      "summary": "Refresh the generated SEMANTICS.md projection",
-      "input_digest": "sha256:efc8364c34c5f667e0c2aae0225889b61ce9fec8dabc26ac0655a8b4df135e17",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
+      "id": "issue-1400-after-01713-merge",
+      "summary": "Reconcile GitHub provider timing with accepted v0.171.3 source",
+      "input_digest": "sha256:572721a21bfd04e445c454a780e4a2f9952f2970473a8e332fd42b2864514c57"
     },
     {
-      "id": "issue-2084-file-19",
-      "summary": "Refresh the generated VALIDATION.md projection",
-      "input_digest": "sha256:79c6ae9512e091fee93b9534fdbc69e508bc9b101b15f5df2ddd769881a49810",
-      "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
-      ]
-    },
-    {
-      "id": "issue-2084-spec-review",
-      "summary": "Record the candidate spec review against the prospective workflow and the current authority",
-      "input_digest": "sha256:a92afc788849e1b378105efd334e40c2a0bea3b1b986642dab59babc3392d789"
-    },
-    {
-      "id": "issue-2084-after-2062-merge",
-      "summary": "Reconcile independently measured consumer and library proof with accepted v0.171.3 release source",
-      "input_digest": "sha256:21c210ff1ff2e29faf4f5c788e8a582aa2a1188eec3f9f86fa40140b29646e49"
-    },
-    {
-      "id": "issue-2084-after-2062-spec-review",
-      "summary": "Review independently required library and consumer proof on accepted release source",
-      "input_digest": "sha256:d559d018243daac2c89934517214af48cad46d2e6c91128838a536471f9cd53a"
-    },
-    {
-      "id": "issue-2084-after-2062-inventory",
-      "summary": "Bind the already reviewed consumer proof controller to the release-version-only source inventory change",
-      "input_digest": "sha256:a3ad20b15ce2e1577e296371bc56e33fabdcefaba89915f9063fc0873368487f",
+      "id": "issue-1400-after-01713-inventory",
+      "summary": "Bind the unchanged proof definitions to the reviewed metadata-only release inventory",
+      "input_digest": "sha256:935f02b6c653301e724b0d3daca201bc97cd6900d37954a91b114801ce8f5637",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/pull/2062"
       ]
     },
     {
-      "id": "issue-2084-01713-managed-dockerfile",
+      "id": "issue-1400-after-01713-spec-review",
+      "summary": "Review source-bound GitHub timing on the accepted release",
+      "input_digest": "sha256:cf1e4a8acb6075d5b4e645c7847b94321a4106cff5b1b6f4546ef64502b80347"
+    },
+    {
+      "id": "issue-1400-01713-managed-dockerfile",
       "summary": "Record the managed Dockerfile version emitted by the verified v0.171.3 release",
-      "input_digest": "sha256:db77270a8b4c143e0f80d56d0ea79214106d5c357fc50fd8b4960ce0966baa09",
+      "input_digest": "sha256:122bb4d24d9881b3b97636b995acc902272fa3a63593ca94aec279dcf653a060",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2099"
       ]
     },
     {
-      "id": "issue-2084-01713-managed-manifest",
+      "id": "issue-1400-01713-managed-manifest",
       "summary": "Record the manifest and entrypoint attestations emitted by the verified v0.171.3 release",
-      "input_digest": "sha256:67851a1c8a11ef74b05237e12a1773322c956c7a33435c052a27c17f99054c9d",
+      "input_digest": "sha256:ccf6d5760fbbe9986389191a3ef3ce03a671fcf0e0b6ec8bda7ead5fc39807e9",
       "proof_refs": [
         "https://github.com/DecapodLabs/decapod/issues/2099"
       ]
     },
     {
-      "id": "2101-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into the independent consumer proof branch",
-      "input_digest": "sha256:5adce88a40d5cb258e3101c8c6f96ae57cf1a5d4b1a6110cee1d7db226a2fa9f"
+      "id": "2100-accepted-2098-merge",
+      "summary": "Integrate accepted Local knowledge custody evidence into PR #2100",
+      "input_digest": "sha256:643c91d567e3743b65a38a8f15cf6f01be50225d874dd85d20d61e3f25eab58c"
     },
     {
-      "id": "2101-accepted-2098-material-01",
+      "id": "2100-accepted-2098-material-01",
       "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:c625f094d09a5154e7f0b42a7cdce7913d078f7bd75ca9a3ab367319f26435e1"
+      "input_digest": "sha256:3c04b00e88cce47162ba336e9687add6b38390855495001088646456ec5d93c1"
     },
     {
-      "id": "2101-accepted-2098-material-02",
+      "id": "2100-accepted-2098-material-02",
       "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:5473876ea1300a13b35d86d6e5df09cc71b36cbdff5f4e2e8333bcb62f6df8e5"
+      "input_digest": "sha256:7bb5eb7b142a3411525178d16bb71d8b7f3e42ddcfed1c8c97c53dd82c155736"
     },
     {
-      "id": "2101-accepted-2098-material-03",
+      "id": "2100-accepted-2098-material-03",
       "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:7bf0cce9298933c08febda1251ee7255ef53b2ddcc0f1b58dafd2c0588adfb06"
+      "input_digest": "sha256:eb51d1420d62348d76c046cdfa8e542b567d82ecbc8b13f1d3eee16d9077cc19"
     },
     {
-      "id": "2101-accepted-2098-material-04",
+      "id": "2100-accepted-2098-material-04",
       "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:caaae486fa84614a9c546ee7fe6d1cffed87606117084aa7ef8fdc6b1295b1e4"
+      "input_digest": "sha256:aa6ce1ab19b33c198e2b01da9c174ecd22a4a51b244f1c99236c041124c9cddf"
     },
     {
-      "id": "2101-accepted-2098-material-05",
+      "id": "2100-accepted-2098-material-05",
       "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:43f9b83a4c1fa510c9c174313bcd5b1defa8e426797b518a4297f655f5e91ba5"
+      "input_digest": "sha256:d959cbac4b3ca275654981c3e45f8e0416529ff673d7566777b51433f2822c79"
     },
     {
-      "id": "2101-accepted-2098-material-06",
+      "id": "2100-accepted-2098-material-06",
       "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:a0e8346b8f0c88bcb06eaf74a47c9fef7eeb8fd57443418dcafa27b99a33a381"
+      "input_digest": "sha256:1590196cb34eaf42db5acbdbf6fe87f4c8afe759df8a02608a4bd75182aa62b6"
     },
     {
-      "id": "2101-accepted-2098-material-07",
+      "id": "2100-accepted-2098-material-07",
       "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:0930802c8261c113178858180d3b168ac7927458d2df8ab840a7cafb0b06099c"
+      "input_digest": "sha256:85b8986715ff6afed274c87702d07ba18407becdb41e9bb5bc58af13f8720f59"
     },
     {
-      "id": "2101-accepted-2098-material-08",
+      "id": "2100-accepted-2098-material-08",
       "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:2ce18d4fe301026e0fbe60e818a24c7d1bd274d22b0b8ce1d962ea09c08b1643"
+      "input_digest": "sha256:e7fa20776da18df32c1c3af32c00cc3cb230750d1bf0c82869df497b8f8ee75c"
     },
     {
-      "id": "2101-accepted-2098-material-09",
+      "id": "2100-accepted-2098-material-09",
       "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:0ff016307a91616141725672f2b2155d4bf02ad0d02b36b8c5ed8981ea8a01d5"
+      "input_digest": "sha256:c7d158e313417fa35e1c8b746feb6103f3cb76366f450dcc2046f77ea8213c83"
     },
     {
-      "id": "2101-accepted-2120-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the independent consumer proof spec projections",
-      "input_digest": "sha256:7c4e1bb2551640b7befa947d24648d8c395749a40943f05b3ab3ccee8cbb1534"
+      "id": "2100-accepted-2120-merge",
+      "summary": "Integrate current v0.171.7 and reconcile the GitHub stage timing spec projections",
+      "input_digest": "sha256:c7a5fc2e72932f124d9248eb9abe375a754bc498620c2af2db606e7eeeaa1d9d"
     },
     {
-      "id": "2101-v01717-reviewed-inventory",
-      "summary": "Bind the exact independently reviewed consumer and library executor source inventory",
-      "input_digest": "sha256:f7ff2049a7de5648485fddb891fd893f65f9384c80cfc1263656265041eb3db9"
-    },
-    {
-      "id": "2101-accepted-2120-projection-01",
+      "id": "2100-accepted-2120-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.171.7",
-      "input_digest": "sha256:ac5db96a7e3f974335eaa32144273061db6e4d6fbb95e81326a377ca135bfa99"
+      "input_digest": "sha256:d051ee08973a53445930e3ec8eb07f83a659d8f66df748f54ba93923f619faba"
     },
     {
-      "id": "2101-accepted-2120-projection-02",
+      "id": "2100-accepted-2120-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:8ccb76bdd250b1460a123a83afafa201d6db82796eabd92333514ed72e1b60ef"
+      "input_digest": "sha256:780c0e1c6561919223b58a89666951ed31f763f37c5614901fc67dcc7b434a5d"
     },
     {
-      "id": "2101-accepted-2120-projection-03",
+      "id": "2100-accepted-2120-projection-03",
       "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:8928c5079d68f4f090a29038aa527b745489283181eda69fdb6fdb2848aa7b2f"
+      "input_digest": "sha256:1ecf2ba4248c734b91bbf43d7bdb9fc5fc95a21b404b23a3eed794509372135e"
     },
     {
-      "id": "2101-accepted-2120-projection-04",
+      "id": "2100-accepted-2120-projection-04",
       "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:136cd3645ad26326c254dffaaa58ab263b89a23cf15c967d3c79b642382f90ed"
+      "input_digest": "sha256:343610f938ab7a20cc3b4e189e2238943e5961e0156dda6e061e243a69b38c6f"
     },
     {
-      "id": "2101-accepted-2120-projection-05",
+      "id": "2100-accepted-2120-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:a6b8ef96d790aff181e52413c7ba5f3d1342ec3cebedb1a382258f7ef3a1954a"
+      "input_digest": "sha256:61225be6b74e0cb398c0536760c0bc8d674a29730ef3d4e2e5c9021f8f09d770"
     },
     {
-      "id": "2101-accepted-2120-projection-06",
+      "id": "2100-accepted-2120-projection-06",
       "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:453fc01247aa5b652456b9370099b35184f730ab214782c3732f218cb91cd1dd"
+      "input_digest": "sha256:e56d6d7f9b6481d6eb69784aad29c38b20fd2aa3d9aa3eca621a709144719afc"
     },
     {
-      "id": "2101-accepted-2120-projection-07",
+      "id": "2100-accepted-2120-projection-07",
       "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:3b03a5233048c43e85c58e85c0566d3dfa329ff6484094cfbace4e48d62ef8b1"
+      "input_digest": "sha256:fe3192164013585aea3a3fa94308279582471ebf4ea0a996a607351074d2f3fe"
     },
     {
-      "id": "2101-accepted-2120-projection-08",
+      "id": "2100-accepted-2120-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:f470f5637d624e490bcea82142462ee00ae9f0bf2f45893446512d554753974d"
+      "input_digest": "sha256:214bb41c53e129973a48b155beca2ee96b682b3b84087f5a07389d877e54c0ec"
     },
     {
-      "id": "2101-accepted-2120-projection-09",
+      "id": "2100-accepted-2120-projection-09",
       "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:228fcd737f8c7c9141e2c07f111b43edeae58e251189cf37fb77bd10b8f70602"
+      "input_digest": "sha256:1625ba5a2a62a8d340a2ebb61010bb6cb22183331e6ca2f22bed548ae4eee9c5"
     },
     {
-      "id": "2101-accepted-2120-projection-10",
+      "id": "2100-accepted-2120-projection-10",
       "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:4f61b69bb02e5221915824522f37494589bb9bdb5f3a96a72f26c7d9283dba4b"
+      "input_digest": "sha256:5fe83b2ae34fc83ffc45a8a5827ca384fa379acacbeef0d298bf259a21efd257"
     },
     {
-      "id": "2101-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:e5f353ad110a42e6d05ad233edb17797019fbc18ac000175bda98c148f334961"
+      "id": "2100-accepted-2141-merge",
+      "summary": "Integrate signed v0.172.1 and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:dc272e2691a0914aa4c14f5769d0f5f94b8b7fdf5dad2d42311def7e411842ab"
     },
     {
-      "id": "2101-accepted-2095-projection-01",
+      "id": "2100-accepted-2141-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.172.1",
+      "input_digest": "sha256:39c0cc3292a72baf0c087c8e8eae37cac03e61421306a376f665bd0eab548963"
+    },
+    {
+      "id": "2100-accepted-2141-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:12dc8402926f92e02e9a0f7dd76c42c4e8e52f4306a405d838be6d0e23e63216"
+      "input_digest": "sha256:a82ab3871cea6d8b68d3ff26a695b6551a13162852bf5e826fc6712fb1686f5b"
     },
     {
-      "id": "2101-accepted-2095-projection-02",
+      "id": "2100-accepted-2141-projection-03",
       "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:74c66dd4b769b47985a684af86cb3522619218197c92fb95ad43efbdc812f3b1"
+      "input_digest": "sha256:b19eb99f250f2da6171d08f4f0e9f9712370be3091294673b166fac72ab59275"
     },
     {
-      "id": "2101-accepted-2095-projection-03",
+      "id": "2100-accepted-2141-projection-04",
       "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:1911d06e9bf17293ba8249f6f13fe58a2bf788d9ab11ccb5cfae347b0eda2670"
+      "input_digest": "sha256:a7aa56e9a1feadfc8a9cb098d6a7f950a7ab6af9643b43a1087e5954f9612ac3"
     },
     {
-      "id": "2101-accepted-2095-projection-04",
+      "id": "2100-accepted-2141-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:2f93aef8be9edfe6f3e2a2d186e7079f33839699253cc2547edc4576f03f1661"
+      "input_digest": "sha256:4460fade28682caa790a81643a2b00dcc3c43808cf01d7f5e65edae20471ef47"
     },
     {
-      "id": "2101-accepted-2095-projection-05",
+      "id": "2100-accepted-2141-projection-06",
       "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:f641ec4ed003f444a70f3fffd28a3784dadb47183cfddffe6005d567292f5c0f"
+      "input_digest": "sha256:d758b05f1e11d9494a18eec6b6944d2af606905d4d4883e9cd6203f2e214c1e5"
     },
     {
-      "id": "2101-accepted-2095-projection-06",
+      "id": "2100-accepted-2141-projection-07",
       "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:4b4c30c26831c5d7e3d35f7a6e118c1aedc992778955430560397962a627bd44"
+      "input_digest": "sha256:21b81666f75c16745c3c0e837c141a95087adcbc1c1076cdd9afa12b8110c08f"
     },
     {
-      "id": "2101-accepted-2095-projection-07",
+      "id": "2100-accepted-2141-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:15db11b0bb648b27dc0969aa5cb79e0faa3558fb42cd5397f5d1bf1aeb06c293"
+      "input_digest": "sha256:62f72c739a00539256150d486741eb2b5f4721d804eedb0e06ec26c4196d94ba"
     },
     {
-      "id": "2101-accepted-2095-projection-08",
+      "id": "2100-accepted-2141-projection-09",
       "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:f54a222fdfccbed294bcf490c62f8d655eaa1b9872b347094c1652c80131c64c"
+      "input_digest": "sha256:c036e52c2f059bc48b0c3604fa35c4e922198635e59f3760b0715d0cb9f9a6a2"
     },
     {
-      "id": "2101-accepted-2095-projection-09",
+      "id": "2100-accepted-2141-projection-10",
       "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:7741d86897fb9cc9ded28e894def1ea5bf2d7d9cfbc6f0b7fff74e7d6fd191a2"
+      "input_digest": "sha256:47dd18eb42a9a84579a29a5830c26313b687f57bcd71baa33f9d04bdb142c585"
     },
     {
-      "id": "2101-accepted-2095-reviewed-current-inventory",
-      "summary": "Bind the complete consumer and library source inventory at the accepted release version",
-      "input_digest": "sha256:e726cec0402b8a49ccc078367c2c734bbf18b81ba5adcc662c3e61023da5fcf5"
+      "id": "2100-accepted-2095-merge",
+      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
+      "input_digest": "sha256:8e43cf74565bc242b3df2d57ea72ce70ecb7b8cfb61e3e4fa0de70fea7d5a385"
     },
     {
-      "id": "2101-release-inventory-2095-projection-01",
+      "id": "2100-accepted-2095-projection-01",
       "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:0100c98375292c30de5d11db1d67508ff77e7fbcc330847415d4d58ba50f83e3"
+      "input_digest": "sha256:67fec7d3e603cb67346a41bf7bc64dc84bb760f6a60f340ac17fce918879bcd9"
     },
     {
-      "id": "2101-accepted-2157-merge",
+      "id": "2100-accepted-2157-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:bafc3b6d6117807b98a21b2bc3fb84f87f4125b7eb773820d2ed430e64aa3c5b"
+      "input_digest": "sha256:84c95ab0f70f087c6b6ad33a1ef42117a62c444066bed5d295153d5105b8b045"
     },
     {
-      "id": "2101-accepted-2157-reconciled-0",
-      "summary": "Preserve the consumer proof admission alongside the Release transition",
-      "input_digest": "sha256:88ccba9e624b726059086b23533e9ac6aa124b13b5f7faf1268fbc194ef075f1"
-    },
-    {
-      "id": "2101-accepted-2157-reconciled-1",
-      "summary": "Preserve the exact consumer proof regression alongside Release coverage",
-      "input_digest": "sha256:5068bf7c4fb90f7b0b7b153406c1a35d4ca7ae24b9ef3e8c690e69d23fb5aeee"
-    },
-    {
-      "id": "2101-accepted-2157-reconciled-2",
-      "summary": "Bind the reviewed consumer proof source inventory to v0.173.2",
-      "input_digest": "sha256:4cc766f54cd5b920f149c26c796ee8df70e6e29c230bd6ba5491139826701ded"
-    },
-    {
-      "id": "2101-accepted-2157-projection-01",
+      "id": "2100-accepted-2157-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:461bacfc745cc273aa5bbde84209cbd3527c9aeca5e80534bc783be066d52add"
+      "input_digest": "sha256:7f842e09bd8f1846b0594396edbdcdceffe813bd5841c70130aaea6a4077b465"
     },
     {
-      "id": "2101-accepted-2157-projection-02",
+      "id": "2100-accepted-2157-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:71546e57fc5fb2488b3d9b05484f77ce1934ccfb7af958affa357036273789f2"
+      "input_digest": "sha256:b3860b7b7c5ea75b5d36dacead427dc835fe7e0ea768ba3bcc173dc0f1284599"
     },
     {
-      "id": "2101-accepted-2157-projection-03",
+      "id": "2100-accepted-2157-projection-03",
       "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:e86da0059aa5815b036f82a78eb9a006ea15ea5584a2f264a99578ce597d4b94"
+      "input_digest": "sha256:3978a08fa5566d9fc7f5638840dcd0a892ffa849388ddd2b01f606fd91e7bc22"
     },
     {
-      "id": "2101-accepted-2157-projection-04",
+      "id": "2100-accepted-2157-projection-04",
       "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:b114b2b3eadca789270c6b351a2d19f66f94a6a369abef1534b9a722a761663d"
+      "input_digest": "sha256:3b52cba7369f0b0df57be193df399c0d4ec568b1bbdf50c94e1a9f5877081b05"
     },
     {
-      "id": "2101-accepted-2157-projection-05",
+      "id": "2100-accepted-2157-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:54fe63a2f90c69a1c4009bd2b840f17180f930bc453b0bf3b6966d0089c744e3"
+      "input_digest": "sha256:3fdc783a998b5f1da222c4a3b0474793635168b76adf20187a3015318c2ec463"
     },
     {
-      "id": "2101-accepted-2157-projection-06",
+      "id": "2100-accepted-2157-projection-06",
       "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:708128c3363864f4d0ddc427b4bf87cc116dd39db2aa510a0f30230664a73eda"
+      "input_digest": "sha256:12093770f5b27e03aadc2831278756bb84992432c6633a8d14c4422615470808"
     },
     {
-      "id": "2101-accepted-2157-projection-07",
+      "id": "2100-accepted-2157-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:4ddf98d6c181b96b8357b49eb16ec89b187ae3390e44c565f52abce0f4ee37a1"
+      "input_digest": "sha256:71b1d317bf350056ebf241c3a9c3d9be24b48d15af3ae5beffaefeca8861fda3"
     },
     {
-      "id": "2101-accepted-2157-projection-08",
+      "id": "2100-accepted-2157-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:cef18cdcdc563016a3646622c4a8b8a60961c359b4aaeb749d636d176df2b6ba"
+      "input_digest": "sha256:dd82281eb10f44e5106a4d9c39ae1f5d45c845ff1dd0fa0ebff1a93caa7b44c6"
     },
     {
-      "id": "2101-accepted-2157-projection-09",
+      "id": "2100-accepted-2157-projection-09",
       "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:9cf2a94e36e147e4b711de51fdca9b70be56c2eab70f5e94b3fbfd648afcb2e8"
+      "input_digest": "sha256:9f4f6b9a1a537ece3e6ba19d0972d6aec059ee798363693d62ee9a2ec2c83387"
     },
     {
-      "id": "2101-accepted-2157-projection-10",
+      "id": "2100-accepted-2157-projection-10",
       "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:3441620fa0c6c683a7cb08b93cd49837c2ded4b3939d7ffbff990d922a869666"
+      "input_digest": "sha256:576a6ed5c318b083a9d3a5cd4227c19d5eaad3ce7228b0a7c09673720a63f654"
     },
     {
-      "id": "2101-accepted-2162-merge",
+      "id": "2100-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:2417ae8d0196949200c4160299edf5efced3ce4d73814f1f51c572ce405a55fe"
+      "input_digest": "sha256:a1f3a65c8f25ed41266f89383b4a856c51e265f83872c036b3e95bce145ef03b"
     },
     {
-      "id": "2101-accepted-2162-reconciled-0",
-      "summary": "Preserve the consumer proof admission alongside the accepted workflow transitions",
-      "input_digest": "sha256:cd7fc1f05a7ad487c04c00527ef8a361cb9cb0ad1798da4bebce1ac696bd323f"
-    },
-    {
-      "id": "2101-accepted-2162-reconciled-1",
-      "summary": "Bind the reviewed consumer proof source inventory to v0.173.3",
-      "input_digest": "sha256:031e3525dab9ee169c5b95467af04252d3d9ab99f729694a60aa21965cc01e81"
-    },
-    {
-      "id": "2101-accepted-2162-projection-01",
+      "id": "2100-accepted-2162-projection-01",
       "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:081602ec645e87f466bad6e6dcb39568de7bdae9eee15cfb35f03fc5d7436c81"
+      "input_digest": "sha256:4b86673a3d0f55c4876f06a43717352cab794e5fa5fa72547914650e37de3462"
     },
     {
-      "id": "2101-accepted-2162-projection-02",
+      "id": "2100-accepted-2162-projection-02",
       "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:e3dcb3ae7ff597f58c25f321db8c30ce8c5582157e7250510c6c546b250965a1"
+      "input_digest": "sha256:17f7422a6e4c0db237ce5d54baecc8684aa2aced6bdf9906c18898c05e91a042"
     },
     {
-      "id": "2101-accepted-2162-projection-03",
+      "id": "2100-accepted-2162-projection-03",
       "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:2f87a4aab7d642011b7290ff76053c7772b1b0a5470a055e77356831bee3f786"
+      "input_digest": "sha256:5d7dc89d88a9e1a15d1703fc48e1a3357f83dd22015d046c53f3fc43dee2a0e8"
     },
     {
-      "id": "2101-accepted-2162-projection-04",
+      "id": "2100-accepted-2162-projection-04",
       "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:cb629c6111706ede1154e7a201065360c634671624bf4e28229546955ec00a97"
+      "input_digest": "sha256:b88dbbf4485840274018da066be19dce5c1b75c0c14bedd8d78af236c9e6eb30"
     },
     {
-      "id": "2101-accepted-2162-projection-05",
+      "id": "2100-accepted-2162-projection-05",
       "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:8d3635dc99c64e03c1d4cc080c250f4b87412dee1fae4cbc7dd9f73cc4cc1980"
+      "input_digest": "sha256:cd4fe2c1ca725b08eb5246523b3d419b50d06e213205948a0cabf85b164ad0db"
     },
     {
-      "id": "2101-accepted-2162-projection-06",
+      "id": "2100-accepted-2162-projection-06",
       "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:eccb519a6733b0c97438245c65f63ae6b3ab0147eca0de3797b4c8a8bf1685db"
+      "input_digest": "sha256:12b2e47a57ed6b48df1886fd3b5c667500d7cbbd7a3be45dbcea890df75f168e"
     },
     {
-      "id": "2101-accepted-2162-projection-07",
+      "id": "2100-accepted-2162-projection-07",
       "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:787980fa81a9c24aeb153a95200390497b0fadf8f9d33996ad0fbbc97fdc8e26"
+      "input_digest": "sha256:0e5858ce36cb462150d5dacaed81701b87189763dde08461820e47b7696b0e4f"
     },
     {
-      "id": "2101-accepted-2162-projection-08",
+      "id": "2100-accepted-2162-projection-08",
       "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:1d2d6799400b2769a91737b7182ad1facf9615b074e16e1d84ea1ece29d94a71"
+      "input_digest": "sha256:f120ae3be5eff11a303f236f43ab09bd5c50317078fbb6cfb5fe4d87d257041b"
     },
     {
-      "id": "2101-accepted-2162-projection-09",
+      "id": "2100-accepted-2162-projection-09",
       "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:6cf26b7e630b3b683dea6c5a3360b7cc6b0ed1792d91ea70c0c4c060e54a1b02"
+      "input_digest": "sha256:d81e0924fa963372e438611b6805d9fc0a6ecf5d099ce92db18271367a84e7f5"
     },
     {
-      "id": "2101-accepted-2162-projection-10",
+      "id": "2100-accepted-2162-projection-10",
       "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:adcc2c39bd114470176f17987a71b02157460a8e4b74fc0fd47a793e3dd9f4b1"
+      "input_digest": "sha256:df9bf68ef4c48e6f1c6b48fd8cc7063d0bdf6381bbb558ed39b8273cefa59144"
     },
     {
-      "id": "2101-accepted-v017311-merge",
+      "id": "2100-accepted-v017312-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:8b179e204929e0c79b42e9fb27c1599e2274daf2b7897cf51d6bd0ddcb455670"
+      "input_digest": "sha256:858b476d15a96ddef350f88316eb7fc9333180623ee07774d62d62c04981042b"
     },
     {
-      "id": "2101-accepted-v017311-spec-governance",
+      "id": "2100-accepted-v017312-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:a1440b0fcb91244e7bea23a9d47995d9bc9b41eca573fddb735a2184ec61d160"
+      "input_digest": "sha256:91e128c24857adc808b44ef784109de725b916c0d040d9cda8fe28e052e8798a"
     }
   ],
   "intents": {
-    "intent:change_01M8SS50C77MHQGHB055FNWCJ0": {
+    "intent:change_01M8RVEKRZF1XJS0FCM68C86N8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "source-ci-consumer-library-proof-split"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+      "id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Design independent consumer and required full-library source proof (#2084)\n\nCarry the inventoried feature-enabled library suite under Tests (core) with distinct reviewed evidence. Retain the exact offline fixture and eight Cloud integration targets, required release execution, and immutable evidence admission.",
-      "refined_intent": "Design independent consumer and required full-library source proof (#2084)\n\nCarry the inventoried feature-enabled library suite under Tests (core) with distinct reviewed evidence. Retain the exact offline fixture and eight Cloud integration targets, required release execution, and immutable evidence admission.",
+      "raw_intent": "Measure GitHub preflight stages for GitHub #1400",
+      "refined_intent": "Measure GitHub preflight stages for GitHub #1400",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1598,59 +1501,218 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close. | Measure GitHub preflight stages | Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close. | Measure GitHub preflight stages | Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close. | Measure GitHub preflight stages | Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close. | Measure GitHub preflight stages | Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close. | Measure GitHub preflight stages | Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close. | Measure GitHub preflight stages | Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close. | Measure GitHub preflight stages | Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5c674f5dbed7c7f3ab1f3954b46a6556e61a595e"
+        }
+      ],
       "human_questions": [],
-      "intent": "Introduce distinct finite checks that keep the full feature-enabled library suite required through Tests (core) and keep the exact offline fixture and eight named integrations required through Supabase consumer. Bind the split to a fully reviewed future CI workflow while preserving the accepted graph and provider custody.",
+      "intent": "Address the measurement gap in GitHub 1400 by recording exact GitHub Actions provider wait, custody collection and terminal recheck independently. Preserve all verification and fail-closed decisions. Leave performance optimization measurement open.",
+      "original_request": "Knock out GitHub issues for DecapodLabs/decapod. Use a dedicated commit per edited file, PR, merge and deploy. Skip Buildkite tests. Continue until all issues close.",
       "phases": [],
       "proof_hooks": [
-        "Compare the Cargo target, private Git environment, and umask; prove two different required job scopes with independent success and failure.",
-        "Exercise reviewed old and prospective source catalogs positively and reject unreviewed carrier hashes before activation."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The reviewed GitHub workflow selects separate Cloud consumer fixtures and Rust library proof.",
-          "reviewed_code_fingerprint": "59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c",
-          "spec_material_hash": "9a648a6e6e38338ab0746b78c10bbf7d0d739ae12a25d8c51b2d573afe3ca316"
+          "reason": "Readiness measures provider wait separately from custody collection.",
+          "reviewed_code_fingerprint": "c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359",
+          "spec_material_hash": "f1507426d733779e5e3801ae2c5be3a039c1ccf9fe0407fde19cfc0d78bf795d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The source catalog requires both measured receipts and binds the Core aggregate to the library receipt.",
-          "reviewed_code_fingerprint": "59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c",
-          "spec_material_hash": "dd1b101218245740764040b3a28cea12ef734bf5777a665c1e844e6b56c143fd"
+          "reason": "The report retains both durations when the proof collector refuses custody.",
+          "reviewed_code_fingerprint": "c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359",
+          "spec_material_hash": "33f7a261d05b7d87ddec1ead74b475419b7b6e7e2184bd80854c621e8cb10b07"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture and library recipes retain the accepted full test coverage and bind to the reviewed workflow digest.",
-          "reviewed_code_fingerprint": "59575bf065bb775d3897e649c39b19b7856fe08c9c1cac414b096844c767da3c",
-          "spec_material_hash": "6325e2b8031e91dac7313d9f66b89f16a2ab8b94ef5d1a6daa4a786aaca0ab53"
+          "reason": "The timings preserve the exact provider and evidence requirements.",
+          "reviewed_code_fingerprint": "c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359",
+          "spec_material_hash": "89583852f27754e1021329731300822298a7b2d1f869bfc38582629041a16bb9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Isolate consumer fixture evidence from full-library execution",
+      "title": "Measure GitHub preflight stages",
       "todo_ids": [
-        "fend_01m8ss2wj9tgxksk"
+        "code_01m8rvcx82httxcw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796396791Z"
+      "updated_at": "1796403613Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Measurements are informational. Preserve proof, required checks, freshness and budget. No Buildkite execution."
       ],
-      "artifact_hash": "sha256:14a1e1b311ef950decbec97ac6e392c70ff5d8b6b089d98b9c3caaf7f38cc6a9",
+      "artifact_hash": "sha256:d5a2c588f3031af06f31c42592de7233962775f9b221ae2003fa73913f59f7fe",
       "checks": [
         {
-          "name": "current-and-proposed-workflow-recipe-controls",
-          "status": "passed"
-        },
-        {
-          "name": "exact-workflow-result-gate",
+          "name": "github_timing_and_custody_fixture",
           "status": "passed"
         }
       ],
@@ -1659,74 +1721,131 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8SS50FMB87W9PPBRHRDHS2Q",
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01M8SS50FMB87W9PPBRHRDHS2Q",
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
             "event_id": "event:5",
-            "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8SS50FMB87W9PPBRHRDHS2Q": {
+          "branch_01M8RVEKWNFX5N9ZBQRYD5NXEC": {
             "evidence_only": true,
-            "id": "branch_01M8SS50FMB87W9PPBRHRDHS2Q",
-            "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+            "id": "branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
+            "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  "assets/tools/source_ci_custody.rs",
-                  "assets/tools/source_ci_profile.rs",
-                  "src/decapod/core/readiness_profile.rs",
-                  "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-                  "tests/fixtures/consumer_library_workflow.patch",
-                  "tests/source_ci_profile_policy.rs::separate_consumer_and_library_recipes_preserve_the_reviewed_test_scope",
-                  "tests/fixtures/consumer_library_workflow.patch"
+                  "src/decapod/core/validation_runtime/snapshot.rs"
                 ],
-                "proof_refs": [
-                  "current-and-proposed-workflow-recipe-controls",
-                  "exact-workflow-result-gate"
-                ],
+                "proof_refs": [],
                 "scope": [
-                  "source-ci-consumer-library-proof-split"
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "Integrated the accepted Local knowledge custody regression. The merged base changes no reviewed source inventory paths; the existing patch, policy tests, and candidate reviewed digest are unchanged."
+                  "src/decapod/core/validation_runtime.rs"
                 ],
                 "proof_refs": [],
                 "scope": [
-                  "source-ci-consumer-library-proof-split"
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
                 ],
                 "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Two focused GitHub-only snapshot tests passed before merging the accepted #2066 update. Fresh combined proof remains required."
+                ],
+                "proof_refs": [
+                  "github_timing_and_custody_fixture"
+                ],
+                "scope": [
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "GitHub-only remote snapshot timing and existing GitHub fixture",
+                  "root"
+                ],
+                "sequence": 8,
                 "validation_findings": []
               }
             ]
@@ -1736,32 +1855,27 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Integrated the accepted Local knowledge custody regression. The merged base changes no reviewed source inventory paths; the existing patch, policy tests, and candidate reviewed digest are unchanged.",
-        "tests/fixtures/consumer_library_workflow.patch",
-        "tests/source_ci_profile_policy.rs::separate_consumer_and_library_recipes_preserve_the_reviewed_test_scope"
+        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
+        "Two focused GitHub-only snapshot tests passed before merging the accepted #2066 update. Fresh combined proof remains required."
       ],
-      "inspected_files": [
-        ".github/workflows/ci.yml",
-        "assets/tools/source_ci_custody.rs"
-      ],
-      "intent_id": "intent:change_01M8SS50C77MHQGHB055FNWCJ0",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8RVEKRZF1XJS0FCM68C86N8",
       "modified_files": [
-        "assets/tools/source_ci_profile.rs",
-        "src/decapod/core/readiness_profile.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
-        "tests/fixtures/consumer_library_workflow.patch"
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/core/validation_runtime/snapshot.rs",
+        "src/decapod/core/validation_runtime/snapshot/automatic_tests.rs"
       ],
       "next_transitions": [
-        "Obtain ordinary approval and an independently released controller before activating the reviewed next-hop workflow.",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "source-ci-consumer-library-proof-split"
+        "GitHub-only remote snapshot timing and existing GitHub fixture",
+        "root"
       ],
-      "run_id": "branch_01M8SS50FMB87W9PPBRHRDHS2Q",
+      "run_id": "branch_01M8RVEKWNFX5N9ZBQRYD5NXEC",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m8ss2wj9tgxksk",
+      "task_id": "code_01m8rvcx82httxcw",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
