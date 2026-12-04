@@ -1271,6 +1271,11 @@
       "id": "cp-2176-41-v017311-Dockerfile.decapod",
       "summary": "Refresh Dockerfile.decapod for v0.173.11 (#2176)",
       "input_digest": "sha256:8657f8b0491d72b7cbde0df2601156e65765ed6ddacb7262699ceb08f7b76a2e"
+    },
+    {
+      "id": "cp-2176-42-v017311-ARCHITECTURE",
+      "summary": "Refresh ARCHITECTURE.md for v0.173.11 (#2176)",
+      "input_digest": "sha256:642a780dec34c8bf15ef6acdb89fa3a00f79f2e614a82f38b0d972a4968f39eb"
     }
   ],
   "intents": {
