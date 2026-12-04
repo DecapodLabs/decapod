@@ -1061,6 +1061,14 @@
         "src/decapod/core/native_proof/snapshot.rs",
         "tests/native_proof_execution.rs"
       ]
+    },
+    "claim:concurrency-state-machine-2174": {
+      "statement": "Pure-Rust bounded executable state-machine checks and deterministic Rust/SQLite regressions in tests/concurrency_state_machine_2174.rs qualify composed governance transitions against NoAcknowledgedLoss, NoDuplicateEffect, FencedCustody, SafeReclamation, and ConditionalLiveness with four independent negative controls.",
+      "falsifier": "Any broken negative-control variant passes undetected, any modeled transition is vacuous, or any composed SQLite/Git regression fails under dedupe replay, stale lease takeover, or inode-swap reclamation.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/concurrency_state_machine_2174.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1156,6 +1164,14 @@
       "id": "cp-consolidate-merge-02",
       "summary": "Merge origin/master v0.173.16 (62e532506) and reconcile governance journal",
       "input_digest": "sha256:c77ee2e52f3b76de50c0317213f6a0f317af36eb968d720020ec153994b2c354",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
+    },
+    {
+      "id": "cp-consolidate-gov-final",
+      "summary": "chore(governance): record consolidated #2174 claim, v0.173.16 spec reviews, and verification trajectory",
+      "input_digest": "sha256:a016e2f4a564f41bcb815a6f52d1784e3f464858ff0de288b2aaaae8a071292c",
       "proof_refs": [
         ".decapod/governance.json"
       ]
@@ -1347,23 +1363,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md for Decapod 0.173.13 after origin/master merge (681c64476).",
-          "reviewed_code_fingerprint": "6d3251053a07ea17021652cb5fc669ff57b00a9c8950e66f5628633d82178955",
-          "spec_material_hash": "861fdd818008fe407129c60d054561741149b364f7b556dafd1767f0ffc5e516"
+          "reason": "Documented both bounded streaming Git blob preparation and the #2174 bounded executable concurrency qualification model for Decapod 0.173.16.",
+          "reviewed_code_fingerprint": "0a170e5404bfd44330ba839cd990c2012532348928490c382d5153cef5fd019d",
+          "spec_material_hash": "65fc0d0e18c0f054a6b2e7e7ac76637240cd8960ccd9c5bde59ec00b9d981859"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md for Decapod 0.173.13 after origin/master merge (681c64476).",
-          "reviewed_code_fingerprint": "6d3251053a07ea17021652cb5fc669ff57b00a9c8950e66f5628633d82178955",
-          "spec_material_hash": "65bd105a64795f061e888dbe6a4dc8bcefd283597ee32cd849f2443221ff4294"
+          "reason": "Documented both bounded process streaming interfaces and the #2174 test-only concurrency qualification entrypoint for Decapod 0.173.16.",
+          "reviewed_code_fingerprint": "0a170e5404bfd44330ba839cd990c2012532348928490c382d5153cef5fd019d",
+          "spec_material_hash": "00137240904e827a23db3876fd32e4cd26bf197ead43473106a0dc235d0b7f8d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md for Decapod 0.173.13 after origin/master merge (681c64476).",
-          "reviewed_code_fingerprint": "6d3251053a07ea17021652cb5fc669ff57b00a9c8950e66f5628633d82178955",
-          "spec_material_hash": "a3dd04d48e5d397a64312b404c97b8238d8715bfd130a2ae8fd72ccf9c458ded"
+          "reason": "Documented both fail-closed blob streaming guarantees and the #2174 composed concurrency safety invariants and negative controls for Decapod 0.173.16.",
+          "reviewed_code_fingerprint": "0a170e5404bfd44330ba839cd990c2012532348928490c382d5153cef5fd019d",
+          "spec_material_hash": "2c27e58fca3399525c8e01640124dbe3e34846bd5c97b9fb4db00e0046694c8f"
         }
       ],
       "state": "APPROVED",
@@ -1374,13 +1390,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796407660Z"
+      "updated_at": "1796422703Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Keep PR independently scoped to bounded_process, native_proof, snapshot, native_proof_execution tests, living specs, and governance journal; no root checkout edits; one file per commit."
       ],
-      "artifact_hash": "sha256:839d39fbb57a9608dceea98e54dac0bb5bcb77afc7615221d1c9fcb3c2cb30f7",
+      "artifact_hash": "sha256:45ad5cd00448f576558cec46433166cd06085a955fb803edbe51a4c5a2494bd3",
       "checks": [
         {
           "name": "bounded_process_unit",
@@ -1392,6 +1408,10 @@
         },
         {
           "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "concurrency_state_machine_2174",
           "status": "passed"
         },
         {
@@ -1424,10 +1444,17 @@
             "intent_id": "intent:run-snapshot-blob-streaming",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run-snapshot-blob-streaming",
+            "event_id": "event:5",
+            "intent_id": "intent:run-snapshot-blob-streaming",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "run-snapshot-blob-streaming": {
@@ -1466,6 +1493,28 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "command": "TMPDIR=/private/tmp cargo test --test concurrency_state_machine_2174",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/concurrency_state_machine_2174.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Consolidated #2174 (tests/concurrency_state_machine_2174.rs, 5/5 passed) with bounded snapshot blob streaming (native_proof_execution 42/42, bounded_process 12/12, native_proof 6/6, fmt, clippy -D warnings) on v0.173.16 (62e532506)."
+                ],
+                "proof_refs": [
+                  "concurrency_state_machine_2174"
+                ],
+                "scope": [
+                  "src/decapod/core/bounded_process.rs, src/decapod/core/native_proof.rs, src/decapod/core/native_proof/snapshot.rs, tests/native_proof_execution.rs, .decapod/managed/specs/{ARCHITECTURE,INTERFACES,SECURITY}.md"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1474,12 +1523,14 @@
       "declared_commands": [
         "TMPDIR=/private/tmp cargo test --lib bounded_process",
         "TMPDIR=/private/tmp cargo test --lib native_proof",
+        "TMPDIR=/private/tmp cargo test --test concurrency_state_machine_2174",
         "TMPDIR=/private/tmp cargo test --test native_proof_execution",
         "cargo clippy --all-targets -- -D warnings",
         "cargo fmt --check"
       ],
-      "destination": "Validated PR against DecapodLabs/decapod master",
+      "destination": "Validated and merged consolidated PR #2187 (blob streaming + #2174) on DecapodLabs/decapod master",
       "evidence": [
+        "Consolidated #2174 (tests/concurrency_state_machine_2174.rs, 5/5 passed) with bounded snapshot blob streaming (native_proof_execution 42/42, bounded_process 12/12, native_proof 6/6, fmt, clippy -D warnings) on v0.173.16 (62e532506).",
         "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; native_proof_execution 42/42 passed (including >16 MiB streaming, chunk-boundary secret scan, IO byte budget, and truncated blob read fail-closed); bounded_process 12/12 passed; native_proof 6/6 passed."
       ],
       "inspected_files": [
@@ -1487,6 +1538,7 @@
         "src/decapod/core/native_proof.rs",
         "src/decapod/core/native_proof/material.rs",
         "src/decapod/core/native_proof/snapshot.rs",
+        "tests/concurrency_state_machine_2174.rs",
         "tests/native_proof_execution.rs"
       ],
       "intent_id": "intent:run-snapshot-blob-streaming",
@@ -1494,9 +1546,11 @@
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
         "src/decapod/core/bounded_process.rs",
         "src/decapod/core/native_proof.rs",
         "src/decapod/core/native_proof/snapshot.rs",
+        "tests/concurrency_state_machine_2174.rs",
         "tests/native_proof_execution.rs"
       ],
       "repo_scope": [
