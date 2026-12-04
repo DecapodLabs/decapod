@@ -1215,6 +1215,11 @@
       "id": "2160-accepted-2165-release-inventory",
       "summary": "Bind the reviewed Release staging to the signed v0.173.4 source inventory",
       "input_digest": "sha256:be94f18b316609fc2b70f18486524afa5ac0318aa57d6f4762aab4259645b868"
+    },
+    {
+      "id": "2160-accepted-2165-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.4",
+      "input_digest": "sha256:8c489bde3dd11968ef541b967b9deec7ce2771fd4e190948a1958babb44ce2fd"
     }
   ],
   "intents": {
@@ -1402,23 +1407,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Release host stages the same verified files from its local outputs.",
-          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
-          "spec_material_hash": "7b374e45c223d38c31edcd46e6c9663033715702d5bee99f31f1c0ad9142565f"
+          "reason": "The existing Release host stages the same verified files directly from its local outputs.",
+          "reviewed_code_fingerprint": "17195417c97d44b79db1999621d0345b280b46dc64e853ca2924d7b4265bd779",
+          "spec_material_hash": "4e6aec518cad90d6ee14685b70841bb41a143462136c29c745b904bc8bd2c844"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The Release host exposes the same archives, checksums, manifest, and artifact evidence.",
-          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
-          "spec_material_hash": "d4aacaf6a4aa3731d51ac49d663be27b119b7370ac2a8f76764061545c0febeb"
+          "reviewed_code_fingerprint": "17195417c97d44b79db1999621d0345b280b46dc64e853ca2924d7b4265bd779",
+          "spec_material_hash": "7e4c9a82109ee10986c196533b8b1250d8fad30d9738924f2584b6920e6961c5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The workflow and fixtures preserve the exact approved digest and exclude research fixtures from executor admission.",
-          "reviewed_code_fingerprint": "9d28c7a1342b86b21562b3e9be7ebc69bce334aaa24fa213c09a571aec197211",
-          "spec_material_hash": "1562802c2ac9b74af06cdfde5ccd4beac8676de88e44eb005eed51f0b0b67da7"
+          "reason": "The workflows and fixtures still require the exact approved path and digest.",
+          "reviewed_code_fingerprint": "17195417c97d44b79db1999621d0345b280b46dc64e853ca2924d7b4265bd779",
+          "spec_material_hash": "1af289e80c55c1e6ea677c87d163c7610ccf45058730e8258b739edda40938b0"
         }
       ],
       "state": "APPROVED",
@@ -1429,7 +1434,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796352707Z"
+      "updated_at": "1796359319Z"
     },
     "trajectory": {
       "active_boundaries": [
