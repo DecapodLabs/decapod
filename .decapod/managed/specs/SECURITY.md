@@ -1,3 +1,9 @@
+## Exact review readback (#2054)
+
+The review observation binds GitHub's reported decision to the existing PR
+identity, head and accepted base. It is read-only. Merge and publication
+continue to require their independent live authorization checks.
+
 ## Nested checkout admission (#2122)
 
 The nearest Git marker bounds checkout discovery. An unreadable marker

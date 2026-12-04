@@ -1118,6 +1118,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-2163-75-merge-2077",
+      "summary": "Integrate origin/master cc8659cca (#2077) into #2163 branch",
+      "input_digest": "sha256:471a882fa1d22eb83102fcb2112d9da9f7061617fefb37affbaa7dd57bbcc94b",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {

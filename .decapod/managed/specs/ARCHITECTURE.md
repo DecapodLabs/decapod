@@ -2247,6 +2247,15 @@ inventory, historical validation reader, and optional GitHub readback.
 It projects local operation eligibility and proof applicability from those
 owners without introducing another admission authority.
 
+## GitHub review observation (#2054)
+
+`core::workspace_diagnostic` queries GitHub review state after the existing
+PR identity and required-check readback. A matching open PR, head, accepted
+base and URL bind the review observation. On that same path, the diagnostic
+reads active GitHub rules for the accepted branch and reports the ruleset IDs
+that restrict ref updates. The final local policy and checkout checks discard
+both observations if inputs change during diagnosis.
+
 ## Workspace prune inventory (#2034)
 
 `core::workspace::prune_workspaces_report_with_process_dir` keys Git's

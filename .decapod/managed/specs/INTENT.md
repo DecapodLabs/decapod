@@ -1557,6 +1557,15 @@ worktree proposals separately and continues to explain malformed config
 without bootstrapping or repairing state. Verification and admission stay
 with the existing governed operations.
 
+## Independent PR review diagnosis (#2054)
+
+Agents can identify when an exact open pull request with passing required
+checks needs an independent reviewer. The diagnostic keeps this constraint
+tied to the observed candidate, accepted base and current GitHub review
+decision. An active protected-branch update restriction can require separate
+administrator action. Broader dependency views and cross-host evaluation
+remain open.
+
 ## Workspace inventory cost (#2034)
 
 Growth in the linked-worktree inventory should not cause unrelated validation
