@@ -305,14 +305,7 @@ impl Budget<'_> {
     ) -> io::Result<Vec<u8>> {
         self.git_accepted(root, args, max_file_bytes, &[0])
     }
-    fn git_accepted(
-        &mut self,
-        root: &Path,
-        args: &[&str],
-        max_file_bytes: Option<u64>,
-        accepted: &[i32],
-    ) -> io::Result<Vec<u8>> {
-        let timeout = self.remaining()?.min(Duration::from_secs(60));
+    fn git_command(&self, root: &Path, args: &[&str]) -> Command {
         let mut command = Command::new(&self.git_program);
         command
             .arg("--no-optional-locks")
@@ -343,6 +336,17 @@ impl Budget<'_> {
             .env("GIT_PROTOCOL_FROM_USER", "0")
             .env("GIT_NO_REPLACE_OBJECTS", "1")
             .env("GIT_NO_LAZY_FETCH", "1");
+        command
+    }
+    fn git_accepted(
+        &mut self,
+        root: &Path,
+        args: &[&str],
+        max_file_bytes: Option<u64>,
+        accepted: &[i32],
+    ) -> io::Result<Vec<u8>> {
+        let timeout = self.remaining()?.min(Duration::from_secs(60));
+        let mut command = self.git_command(root, args);
         #[cfg(unix)]
         if let Some(limit) = max_file_bytes {
             use std::os::unix::process::CommandExt;
@@ -380,6 +384,51 @@ impl Budget<'_> {
         }
         self.remaining()?;
         Ok(result.output.stdout)
+    }
+    /// Stream stdout from a bounded local Git query directly to `on_stdout`,
+    /// deducting exact streamed bytes from `self.remaining_bytes` rather than
+    /// buffering full blob payloads against `self.git_output_limit`.
+    fn git_stream_stdout(
+        &mut self,
+        root: &Path,
+        args: &[&str],
+        budget_error: &'static str,
+        on_stdout: &mut dyn FnMut(&[u8]) -> io::Result<()>,
+    ) -> io::Result<u64> {
+        let timeout = self.remaining()?.min(Duration::from_secs(60));
+        if self.remaining_bytes == 0 {
+            return Err(invalid(budget_error));
+        }
+        let mut command = self.git_command(root, args);
+        let result = command.bounded_stream_stdout(
+            crate::core::bounded_process::StreamLimits {
+                timeout,
+                max_stream_bytes: self.remaining_bytes,
+                max_stderr_bytes: self.git_output_limit,
+            },
+            self.cancel,
+            on_stdout,
+        )?;
+        if result.termination == Termination::OutputLimit {
+            if result.stderr.len() >= self.git_output_limit {
+                return Err(io::Error::other(
+                    "bounded material Git query failed: OutputLimit",
+                ));
+            }
+            return Err(invalid(budget_error));
+        }
+        if result.termination != Termination::Exited || result.status.code() != Some(0) {
+            return Err(io::Error::other(format!(
+                "bounded material Git query failed: {:?}",
+                result.termination
+            )));
+        }
+        self.remaining_bytes = self
+            .remaining_bytes
+            .checked_sub(result.stdout_bytes)
+            .ok_or_else(|| invalid(budget_error))?;
+        self.remaining()?;
+        Ok(result.stdout_bytes)
     }
 }
 impl material::CaptureIo for Budget<'_> {
