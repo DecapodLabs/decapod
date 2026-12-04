@@ -1070,6 +1070,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "cp-2163-28-final",
+      "summary": "Complete #2163 cloud resilience implementation, tests, docs, v0.173.9 managed projections, and spec reviews",
+      "input_digest": "sha256:25d6c7de070e12b3c105fee10387db10fca8d8c46bb7eac69070b755d1626e33",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1110,6 +1118,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified v0.173.9 ARCHITECTURE.md resilience contract, dactyl-db 0.25.0 boundaries, and zero SQLite fallback",
+          "reviewed_code_fingerprint": "297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989",
+          "spec_material_hash": "4464af69fee91af833f6d886e828cad01de79b20667f3fa9fe4a7a2f60fe123c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified v0.173.9 INTERFACES.md CLI/RPC CloudFailureClass diagnostics, Retry-After bounds, and readback guidance",
+          "reviewed_code_fingerprint": "297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989",
+          "spec_material_hash": "e1e553bf8df8888824e503b22446df96e62eeabde2d468455019faba3ee8e2b6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified v0.173.9 SECURITY.md fail-closed authority revocation, zero auto-renewal, and commercial confidentiality",
+          "reviewed_code_fingerprint": "297600ad7f0d95e3a0eb7b9e79fabeddb36ffcb7a434e956232f7f7f425ae989",
+          "spec_material_hash": "d3dd2b53df27a7a6ecf0b018db2484b51f8af5a677619457873ca3daea329428"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
@@ -1118,7 +1149,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796385776Z"
+      "updated_at": "1796387081Z"
     },
     "trajectory": {
       "active_boundaries": [
