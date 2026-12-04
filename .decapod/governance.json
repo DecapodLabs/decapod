@@ -1115,6 +1115,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-cloud-resilience-2163-post2170",
+      "summary": "Integrated origin/master #2170 and refreshed reviewed_sources_digest, specs, and governance for #2163",
+      "input_digest": "sha256:0ee226b4b1f1e013ce84a9e50ad9139e0d3788e373bd336b6092ad80770bb8c3",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
@@ -1158,22 +1166,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified clean v0.173.8 ARCHITECTURE.md attestation (47f0e97b)",
-          "reviewed_code_fingerprint": "47f0e97bfc07da363c67622cd310137bf2224a72f227320b38460d736f5fee20",
+          "reason": "Verified ARCHITECTURE.md after #2170 merge (4f87ae5f)",
+          "reviewed_code_fingerprint": "4f87ae5f86b1ef20c39e6cd9de1ab17767a92d5cdd06605f35610741cdcf466e",
           "spec_material_hash": "4464af69fee91af833f6d886e828cad01de79b20667f3fa9fe4a7a2f60fe123c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified clean v0.173.8 INTERFACES.md attestation (47f0e97b)",
-          "reviewed_code_fingerprint": "47f0e97bfc07da363c67622cd310137bf2224a72f227320b38460d736f5fee20",
+          "reason": "Verified INTERFACES.md after #2170 merge (4f87ae5f)",
+          "reviewed_code_fingerprint": "4f87ae5f86b1ef20c39e6cd9de1ab17767a92d5cdd06605f35610741cdcf466e",
           "spec_material_hash": "e1e553bf8df8888824e503b22446df96e62eeabde2d468455019faba3ee8e2b6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified clean v0.173.8 SECURITY.md attestation (47f0e97b)",
-          "reviewed_code_fingerprint": "47f0e97bfc07da363c67622cd310137bf2224a72f227320b38460d736f5fee20",
+          "reason": "Verified SECURITY.md after #2170 merge (4f87ae5f)",
+          "reviewed_code_fingerprint": "4f87ae5f86b1ef20c39e6cd9de1ab17767a92d5cdd06605f35610741cdcf466e",
           "spec_material_hash": "d3dd2b53df27a7a6ecf0b018db2484b51f8af5a677619457873ca3daea329428"
         }
       ],
@@ -1185,7 +1193,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796382958Z"
+      "updated_at": "1796384025Z"
     },
     "trajectory": {
       "active_boundaries": [
