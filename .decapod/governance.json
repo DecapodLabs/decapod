@@ -1130,6 +1130,11 @@
       "id": "issue-2129-offline-fixture-validation-spec",
       "summary": "Document the shared fixture writer and exact failure assertions",
       "input_digest": "sha256:57cbc5a251aa84a839781c27b16a13d73ed0681e9b32e812e58fe412db2eb9e2"
+    },
+    {
+      "id": "issue-2129-fixture-spec-refresh-01",
+      "summary": "Refresh .manifest.json after fixture spec review",
+      "input_digest": "sha256:50d7e8c80e4ea6efa82031783bfee4dfba3c01d56ba0033657a631afe2b4e05c"
     }
   ],
   "intents": {
