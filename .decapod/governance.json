@@ -1205,6 +1205,11 @@
       "id": "cutover-fixture-contributor-registration",
       "summary": "Use the existing contributor authorization response in the isolated hosted fixture",
       "input_digest": "sha256:19a5486203a369785fc2680f5922e3386b0e8bab1f5cbaaf7c6dd1d200c3fbbe"
+    },
+    {
+      "id": "cloud-cutover-named-gate-errors",
+      "summary": "Preserve the originating gate name on a validation failure",
+      "input_digest": "sha256:0aafbdeca564b1b3da7a347a858527b1fd18d0079c93393701b4b84ea99425f4"
     }
   ],
   "intents": {

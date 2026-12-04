@@ -271,7 +271,7 @@ macro_rules! gate {
         let start = Instant::now();
         record_validation_gate_progress($name, "running", None);
         if let Err(e) = $body {
-            fail(&format!("gate error: {e}"), ctx);
+            fail(&format!("gate error: {}: {e}", $name), ctx);
         }
         let elapsed = start.elapsed();
         record_validation_gate_progress($name, "completed", Some(elapsed.as_millis() as u64));
