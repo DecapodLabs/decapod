@@ -620,26 +620,9 @@ rejects ambiguous task or scope matches (`SCOPE_RECONCILIATION_AMBIGUOUS`), pres
 original intent, custody events, checks, and checkpoints, resets plan approval to `DRAFT`,
 and is idempotent once canonical.
 
-## `decapod workspace gc`
-
-Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034):
-`decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`
-(and RPC `workspace.gc`). Defaults to dry-run unless `--apply` is set. Enforces durable
-generation-fenced ledger transitions (`Active -> MergedObserved -> CustodyReconciled -> ReclaimEligible -> Reclaimed`),
-authenticated PR merge verification, fail-closed Cloud custody checks, directory identity
-verification under `WorkspaceLease` flock, and full uniqueness preservation on both linked
-worktrees and standalone clones. `--force` never bypasses identity, ownership, custody,
-Cloud unresolved state, or unique unpublished work.
-
-## `decapod workspace storage`
-
-Physical byte accounting and #2035 storage attribution:
-`decapod workspace storage [--json]` (and RPC `workspace.storage`). Measures actual
-allocated bytes (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, without
-following symlinks), separates apparent vs physical vs shared/COW bytes, cross-references
-`git ls-files -z` so tracked files (`dist/`, etc.) are never classified as reproducible
-build outputs, and protects signing keys, offline models, `.decapod/data/`, and durable
-proof/evidence.
+- `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`: Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034). Defaults to dry-run unless `--apply` is specified. Verifies merge ancestry/patch-equivalence or authenticated PR merge evidence, Cloud custody resolution (fail-closed when unresolved/offline), directory identity `(dev, ino, birth/xattr)` under flock, and full uniqueness preservation (dirty state, hidden index flags `ls-files -v`, submodules, stashes, extra local refs/tags, reflog-only unique commits, ignored non-reproducible assets). `--force` never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work.
+- `decapod workspace storage [--json]`: Reports physical byte accounting (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, never following symlinks), apparent vs physical vs shared/COW bytes, storage amplification ratio, and #2035 category attribution (`git_packs`, `tracked_checkout`, `reproducible_build_outputs`, `ignored_nonreproducible`, `model_assets`, `evidence`, `decapod_state`, `shared_caches`, `container_runtime`).
+- RPC ops `workspace.gc` and `workspace.storage` expose the same contracts structurally.
 
 ## `decapod todo journal reconcile-legacy`
 

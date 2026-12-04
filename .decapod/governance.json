@@ -1090,6 +1090,14 @@
       "id": "cp-2034-2035-03",
       "summary": "Refresh release-bound projections and Dockerfile pin for Decapod 0.173.4",
       "input_digest": "sha256:a371cfeb3f9095b44234e84e64055be671e8d59f4c70d398782a32723582a4c6"
+    },
+    {
+      "id": "cp-2034-2035-04",
+      "summary": "Synchronize docs/agent/command-contracts.md via decapod docs build and refresh spec reviews",
+      "input_digest": "sha256:6a2e85e6d12bd64565a04831a60aa2e077c025c2009967176c810f50e3477dc5",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     }
   ],
   "intents": {
@@ -1276,22 +1284,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented unified workspace ledger, physical storage accounting, daemonless GC with dactyl-db 0.24.0 (#164), Propodus #299 Cloud custody retirement reconciliation, and N-agent capacity admission.",
-          "reviewed_code_fingerprint": "66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6",
+          "reason": "Verified architecture spec remains current after regenerating docs/agent/command-contracts.md from docs_cli.rs.",
+          "reviewed_code_fingerprint": "707431a0045d18be059309ad42266cd202f6efb2a1998fc4b27456e88febcad2",
           "spec_material_hash": "5f759c772770c2335ed53c98c46dad6746649a181d37b82b59ad466335448fac"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented workspace gc/storage CLI flags, workspace.gc and workspace.storage RPC ops, WorkspaceConfigSection budgets, and Propodus #299 / dactyl-db 0.24.0 wire interfaces.",
-          "reviewed_code_fingerprint": "66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6",
+          "reason": "Verified interfaces spec matches regenerated command-contracts.md and workspace gc/storage CLI and RPC interfaces.",
+          "reviewed_code_fingerprint": "707431a0045d18be059309ad42266cd202f6efb2a1998fc4b27456e88febcad2",
           "spec_material_hash": "6b275925e9828209fa13816aaebf7e7ff8374a801d5f420bd17b2635d9ce045f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented directory identity verification, sanitized CleanupEffectReceipt privacy invariants, fail-closed Cloud retirement reconciliation, and zero shadow SQLite isolation.",
-          "reviewed_code_fingerprint": "66568953f9f4cff12806408e7ce30e88b470cf7e8a0aa807ff2cb9e2ac6e32e6",
+          "reason": "Verified security spec remains current after docs_cli.rs synchronization.",
+          "reviewed_code_fingerprint": "707431a0045d18be059309ad42266cd202f6efb2a1998fc4b27456e88febcad2",
           "spec_material_hash": "48f6db42399164138f445d73d8a4ec04439791f11bf6988f1872fe23af26ded7"
         }
       ],
@@ -1303,13 +1311,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796360233Z"
+      "updated_at": "1796362910Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
-      "artifact_hash": "sha256:7d00d0dbe0c45391a1b8eb7a18b5ef119eeef718135148a510c75b576f014582",
+      "artifact_hash": "sha256:46fa434fcdb5434aba45b2f2217392e2df7439c3641ddec8d99f3a5ffd538973",
       "checks": [
         {
           "name": "cargo_clippy",
@@ -1317,6 +1325,10 @@
         },
         {
           "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "decapod_docs_build",
           "status": "passed"
         },
         {
@@ -1357,10 +1369,17 @@
             "intent_id": "intent:run-2034-2035-01",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run-2034-2035-01",
+            "event_id": "event:5",
+            "intent_id": "intent:run-2034-2035-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "run-2034-2035-01": {
@@ -1392,6 +1411,24 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/command-contracts.md",
+                  "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift."
+                ],
+                "proof_refs": [
+                  "decapod_docs_build",
+                  "doc_alignment"
+                ],
+                "scope": [
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1399,11 +1436,14 @@
       },
       "declared_commands": [],
       "evidence": [
-        "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed."
+        "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed.",
+        "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift."
       ],
       "inspected_files": [],
       "intent_id": "intent:run-2034-2035-01",
       "modified_files": [
+        "docs/agent/command-contracts.md",
+        "src/decapod/core/docs_cli.rs",
         "src/decapod/core/workspace_capacity.rs",
         "src/decapod/core/workspace_gc.rs",
         "src/decapod/core/workspace_ledger.rs",
