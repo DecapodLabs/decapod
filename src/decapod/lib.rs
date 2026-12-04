@@ -442,7 +442,7 @@ fn bootstrap_cloud_session_interactive(
         return Ok(false);
     }
 
-    let Some(auth_url) = diag.authorization_url.clone() else {
+    let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
         onboarding::note(&diag.message);
         onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
         return Ok(false);
