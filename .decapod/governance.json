@@ -1630,6 +1630,11 @@
       "id": "2096-accepted-2162-merge",
       "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
       "input_digest": "sha256:13fe8713132ea540701663a7592598457dea1fa7ed2f5bf7a580e5e8573ee26f"
+    },
+    {
+      "id": "2096-accepted-2162-projection-01",
+      "summary": "Refresh Dockerfile.decapod for v0.173.3",
+      "input_digest": "sha256:541e460803c830297e6e75e331b6b367de23f5230d3b215f65cd2873365e6aad"
     }
   ],
   "intents": {
@@ -1673,25 +1678,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The diagnostic uses the existing Local session and task authority.",
-          "reviewed_code_fingerprint": "55310d172141a605022e8482dcba0b3bf47960174214b69db02e5ebfd3129676",
-          "spec_material_hash": "436bf5c13ee5d8bb85bc2708e27275229a1cd604b76fc4d72d16870b9ef37694"
+          "reason": "The readiness gate compares the remaining Local session lifetime with its configured validation budget.",
+          "reviewed_code_fingerprint": "7290204e9a3bb874dbc582a81f28e76f4bf7bff9b58da1b3d28bd4d587fa245d",
+          "spec_material_hash": "229ff1f845985ff05db2fb214cd8d8d85c4eeb191934ff8b2ff1329d0ce23a08"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Validation reports the usable Local session horizon separately from the task lease.",
-          "reviewed_code_fingerprint": "55310d172141a605022e8482dcba0b3bf47960174214b69db02e5ebfd3129676",
-          "spec_material_hash": "a62ef539992b80df3b61c1946155a38104dced596d99dfb0ce55ca4b14087c2e"
+          "reason": "Readiness advises when session cleanup may release custody before proof archival.",
+          "reviewed_code_fingerprint": "7290204e9a3bb874dbc582a81f28e76f4bf7bff9b58da1b3d28bd4d587fa245d",
+          "spec_material_hash": "3089ffd605e0dc2df3ca140a32edd30433adb04bd3d47d63156702b594756b18"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The advisory preserves the current custody and validation requirements.",
-          "reviewed_code_fingerprint": "55310d172141a605022e8482dcba0b3bf47960174214b69db02e5ebfd3129676",
-          "spec_material_hash": "8346c7169eec48d05bc303da2de94832b5dd6e8f8bcc8d0b54886615f1788df3"
+          "reason": "The session horizon retains existing identity, custody and publication checks.",
+          "reviewed_code_fingerprint": "7290204e9a3bb874dbc582a81f28e76f4bf7bff9b58da1b3d28bd4d587fa245d",
+          "spec_material_hash": "d20df0ecffeb6aa27c3dcaef1fcba76ec97ec693a6fe17490661278408fddadd"
         }
       ],
       "state": "APPROVED",
@@ -1702,7 +1707,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796335791Z"
+      "updated_at": "1796350403Z"
     },
     "trajectory": {
       "active_boundaries": [
