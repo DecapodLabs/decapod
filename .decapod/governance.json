@@ -1065,6 +1065,11 @@
       "id": "dactyl-0240-consumer-author-1",
       "summary": "Lock the verified Dactyl 0.24.0 crate",
       "input_digest": "sha256:2edb0c22b00c38696379f165898bb5587336a72185aac5dd831a36cb4883b6fb"
+    },
+    {
+      "id": "dactyl-0240-consumer-author-2",
+      "summary": "Regenerate the Bazel lock for Dactyl 0.24.0",
+      "input_digest": "sha256:9a804b6f296486b90347a6c72d9ac5a11ea584b01accc72816b1a2a9fffbd1df"
     }
   ],
   "intents": {
