@@ -1290,6 +1290,11 @@
       "id": "dactyl-current-b3dc52a09-projection-VALIDATION.md",
       "summary": "Refresh reviewed Dactyl connector projections in VALIDATION.md",
       "input_digest": "sha256:3877c442374a7f0864d8c33c4d48e32ca716ea8705fa323b07a77235d339c308"
+    },
+    {
+      "id": "dactyl-current-b3dc52a09-final-review",
+      "summary": "Bind the Dactyl connector review to current accepted source",
+      "input_digest": "sha256:1847981cb8e46e04d221ff1ae563709f7b1b5ba0d777a050896a13c99d5ec64d"
     }
   ],
   "intents": {
@@ -1339,21 +1344,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
-          "reviewed_code_fingerprint": "4d3b449e1f05fe77b180487b4a65a2da196025d37c7da904553f35ca8a520b84",
+          "reviewed_code_fingerprint": "194ddb6b870b63799236fa26a309f9fe12f60b8ba14feeaffced0859b28328b1",
           "spec_material_hash": "0f566ac49ceb09d80cf227a4921b9b3c333e69077691c845769d277ac6e2050c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
-          "reviewed_code_fingerprint": "4d3b449e1f05fe77b180487b4a65a2da196025d37c7da904553f35ca8a520b84",
+          "reviewed_code_fingerprint": "194ddb6b870b63799236fa26a309f9fe12f60b8ba14feeaffced0859b28328b1",
           "spec_material_hash": "aae9c946396e25b930267404b8dcae04f2ed5f0166efaeb3a44189ce1815d921"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
-          "reviewed_code_fingerprint": "4d3b449e1f05fe77b180487b4a65a2da196025d37c7da904553f35ca8a520b84",
+          "reviewed_code_fingerprint": "194ddb6b870b63799236fa26a309f9fe12f60b8ba14feeaffced0859b28328b1",
           "spec_material_hash": "eb9ab488544b607683e5b370f3a1ee27b639182ec2c37750e72bfe27563738c1"
         }
       ],
@@ -1365,7 +1370,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796388772Z"
+      "updated_at": "1796390524Z"
     },
     "trajectory": {
       "active_boundaries": [
