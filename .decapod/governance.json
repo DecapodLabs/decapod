@@ -1091,6 +1091,14 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "cp-cloud-resilience-2163-manifest",
+      "summary": "Refreshed .manifest.json config_input_hash after reviewed_sources_digest update.",
+      "input_digest": "sha256:31583332b9021147b8d8604a8b744e80b31446bb698fdbf9902c63ce779c151f",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   ],
   "intents": {
