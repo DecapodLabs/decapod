@@ -1140,6 +1140,11 @@
       "id": "dactyl-0240-consumer-projection-VALIDATION.md",
       "summary": "Refresh database connector guidance in VALIDATION.md",
       "input_digest": "sha256:fd5f8ce9fc87a4840eca3c02106ae32262d70499e8e52c7cb0ce337381d2b4f1"
+    },
+    {
+      "id": "dactyl-0240-released-build-projection",
+      "summary": "Refresh the generated build image to Decapod 0.173.5",
+      "input_digest": "sha256:20ec8f4d1256c58bae7aa760c2e6eb6be40d3d1239d19ea55bfb8ae69c863c13"
     }
   ],
   "intents": {
