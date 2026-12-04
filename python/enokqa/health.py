@@ -3,7 +3,6 @@
 This first Python slice preserves the health evaluator's deterministic rules:
 latest epoch wins, tied failures dominate, unknown outcomes never reuse an old
 pass, invalid/future timestamps fail closed, and every tied pass SLA applies.
-Storage is deliberately isolated at the caller-provided SQLite path.
 """
 
 from __future__ import annotations
@@ -89,7 +88,6 @@ def _epoch(ts: str) -> int | None:
 
 
 def compute_health(claim: Claim, events: Iterable[ProofEvent], now_secs: int) -> tuple[HealthState, str]:
-    """Compute current health using proof events only; never trust the cache."""
     events = tuple(events)
     if not events:
         return HealthState.ASSERTED, "No proof events recorded"
@@ -193,14 +191,12 @@ def _load_events(connection: sqlite3.Connection, claim_id: str) -> list[ProofEve
         "FROM proof_events WHERE claim_id = ?",
         (claim_id,),
     )
-    return [ProofEvent(str(*row[:1]), str(row[1]), str(row[2]), str(row[3]), str(row[4]), int(row[5])) for row in rows]
+    return [ProofEvent(str(row[0]), str(row[1]), str(row[2]), str(row[3]), str(row[4]), int(row[5])) for row in rows]
 
 
 def derive_health(db_path: str, claim_ref: str, now_secs: int | None = None) -> tuple[str, HealthState, str] | None:
-    """Resolve exact IDs before subject aliases; reject ambiguous aliases."""
     now = int(time.time()) if now_secs is None else now_secs
     with sqlite3.connect(db_path) as connection:
-        connection.row_factory = sqlite3.Row
         row = connection.execute(
             "SELECT id, subject, kind, provenance, created_at FROM claims WHERE id = ?", (claim_ref,)
         ).fetchone()
@@ -242,10 +238,12 @@ def list_health(db_path: str, now_secs: int | None = None) -> list[tuple[str, He
         rows = connection.execute(
             "SELECT id, subject, kind, provenance, created_at FROM claims ORDER BY id"
         ).fetchall()
-        return [
-            (claim.id, *compute_health(claim, _load_events(connection, claim.id), now))
-            for claim in map(_load_claim, rows)
-        ]
+        result = []
+        for row in rows:
+            claim = _load_claim(tuple(row))
+            state, reason = compute_health(claim, _load_events(connection, claim.id), now)
+            result.append((claim.id, state, reason))
+        return result
 
 
 def autonomy_status(db_path: str, actor_id: str, known_actors: set[str], now_secs: int | None = None) -> AutonomyStatus:

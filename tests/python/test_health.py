@@ -1,5 +1,3 @@
-"""Cross-checkable behavioral tests for the first migrated subsystem."""
-
 import json
 import os
 import subprocess
@@ -61,7 +59,7 @@ class HealthEvaluatorTests(unittest.TestCase):
             health.initialize(db)
             health.add_claim(db, self.claim)
             health.record_proof(db, self.event("p", "1000Z"))
-            self.assertEqual(health.derive_health(db, "proof", 1001)[1], health.HealthState.VERIFIED)
+            self.assertEqual(health.derive_health(db, "claim", 1001)[1], health.HealthState.VERIFIED)
             import sqlite3
             with sqlite3.connect(db) as connection:
                 connection.execute("INSERT INTO health_cache VALUES ('claim', 'CONTRADICTED', 'poisoned', '1000Z')")
@@ -77,10 +75,13 @@ class HealthEvaluatorTests(unittest.TestCase):
                 health.derive_health(db, "same", 1000)
 
     def test_utf8_bounds_and_nul_are_rejected_without_truncation(self):
-        with self.assertRaisesRegex(ValueError, "STORAGE_CONTRACT_VIOLATION"):
-            health.add_claim(":memory:", health.Claim("x", "🦀" * 257, "FACT"))
-        with self.assertRaisesRegex(ValueError, "NUL"):
-            health.add_claim(":memory:", health.Claim("x", "bad\0subject", "FACT"))
+        with tempfile.TemporaryDirectory() as tmp:
+            db = str(Path(tmp) / "health.db")
+            health.initialize(db)
+            with self.assertRaisesRegex(ValueError, "STORAGE_CONTRACT_VIOLATION"):
+                health.add_claim(db, health.Claim("x", "🦀" * 257, "FACT"))
+            with self.assertRaisesRegex(ValueError, "NUL"):
+                health.add_claim(db, health.Claim("x", "bad\0subject", "FACT"))
 
 
 class CliTests(unittest.TestCase):

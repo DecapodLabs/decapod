@@ -36,12 +36,12 @@ def _parser() -> argparse.ArgumentParser:
     proof.add_argument("--result", required=True)
     proof.add_argument("--sla", type=int, default=3600)
     proof.add_argument("--event-id")
-    proof.add_argument("--timestamp", help="epoch seconds, optionally suffixed with Z; defaults to now")
+    proof.add_argument("--timestamp", help="epoch seconds, optionally suffixed with Z")
 
     get = health_commands.add_parser("get", help="derive current health from proof events")
     get.add_argument("--db", default=".enokqa/health.db")
-    get.add_argument("--id", required=True, help="exact claim ID or unique subject")
-    get.add_argument("--now", type=int, help="evaluation epoch seconds (defaults to current time)")
+    get.add_argument("--id", required=True)
+    get.add_argument("--now", type=int)
 
     listing = health_commands.add_parser("list", help="derive health for every claim")
     listing.add_argument("--db", default=".enokqa/health.db")
