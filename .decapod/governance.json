@@ -1150,6 +1150,11 @@
       "id": "cutover-real-cli-projection-.manifest.json",
       "summary": "Refresh Cloud cutover proof in .manifest.json",
       "input_digest": "sha256:06908537bfc95aad4d932644c84fa424f250e27f379dc5ff4fed738a15298a5c"
+    },
+    {
+      "id": "cutover-real-cli-projection-ARCHITECTURE.md",
+      "summary": "Refresh Cloud cutover proof in ARCHITECTURE.md",
+      "input_digest": "sha256:06cf8b04bd384ad462628e0d5f6822011777833eee80a1761265d6d1d221816a"
     }
   ],
   "intents": {
