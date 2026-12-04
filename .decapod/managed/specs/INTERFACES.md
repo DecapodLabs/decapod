@@ -10,6 +10,7 @@ The optional `workspace.min_free_bytes` sets a floor for newly created linked
 worktrees. `WORKSPACE_DISK_SPACE_LOW` reports the measured and required bytes.
 `WORKSPACE_DISK_SPACE_UNAVAILABLE` reports an unavailable measurement. An omitted
 or zero floor leaves the check disabled.
+
 ## Integrated security CLI, RPC, orientation, and config contracts (#2145, #2031, #2032, #2047)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod init --security-profile <cooperative|host_mediated|oci_confined>` and `decapod action <matrix|status|audit|write|exec>`. `decapod action write` and `decapod action exec` execute the exact authoritative three-step kernel pipeline (`admit_action_authoritative` -> `execute_admitted_action_confined` -> `reconcile_action_effect_authoritative`) with governance-root session fallback across worktrees.
@@ -2907,7 +2908,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd6d5f8fe8dedb3a2e9722f82a13fea79c03e90def0cb65403d76f10a7baba0e`
+- Repository signal fingerprint: `69be29582c2a2fefff53f13699a88fca66a3de3a5a5d2ba70d8219c27cb94b2c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
