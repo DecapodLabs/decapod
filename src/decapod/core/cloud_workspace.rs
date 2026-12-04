@@ -1270,15 +1270,19 @@ impl CloudRelayExecutor for LiveHostCloudRelayExecutor {
                 ContainerRelayOperation::DactylBatch
                 | ContainerRelayOperation::ProofControlWrite => OperationKind::Write,
             };
+        let budget = match kind {
+            OperationKind::Read => crate::core::cloud_client::cloud_read_retry_budget(),
+            OperationKind::Write | OperationKind::Schema => ResourceBudget::default(),
+        };
         connector
-            .control_request(
-                rpc_op,
-                payload,
-                Some(&bearer),
-                kind,
-                ResourceBudget::default(),
-            )
-            .map_err(crate::core::cloud_client::transport_error)
+            .control_request(rpc_op, payload, Some(&bearer), kind, budget)
+            .map_err(|err| {
+                crate::core::cloud_client::transport_error_for_operation(
+                    err,
+                    Some(&self.identity.canonical_name),
+                    kind,
+                )
+            })
     }
 }
 
