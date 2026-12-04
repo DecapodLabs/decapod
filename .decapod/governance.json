@@ -1110,6 +1110,11 @@
       "id": "cutover-checkout-projection-OPERATIONS.md",
       "summary": "Refresh candidate checkout governance in OPERATIONS.md",
       "input_digest": "sha256:f57f83d3dcc4d9e090a1819a7d7075797413e5fd1528b3f99d4925b85c62bc1a"
+    },
+    {
+      "id": "cutover-checkout-projection-README.md",
+      "summary": "Refresh candidate checkout governance in README.md",
+      "input_digest": "sha256:437786719014bb10bb47ee86c12a34bf9c8798a031d628bf8e7a64e007a6f45a"
     }
   ],
   "intents": {
