@@ -1464,6 +1464,11 @@
       "id": "2100-accepted-v017312-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:858b476d15a96ddef350f88316eb7fc9333180623ee07774d62d62c04981042b"
+    },
+    {
+      "id": "2100-accepted-v017312-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:91e128c24857adc808b44ef784109de725b916c0d040d9cda8fe28e052e8798a"
     }
   ],
   "intents": {
@@ -1670,23 +1675,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Readiness measures the provider wait separately from custody collection.",
-          "reviewed_code_fingerprint": "aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018",
-          "spec_material_hash": "92693c9716f70397d4e85b24f3375bfd04d133713bcdeb6ea6be49eb30d1d72f"
+          "reason": "Readiness measures provider wait separately from custody collection.",
+          "reviewed_code_fingerprint": "c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359",
+          "spec_material_hash": "f1507426d733779e5e3801ae2c5be3a039c1ccf9fe0407fde19cfc0d78bf795d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The report retains both durations when the proof collector refuses custody.",
-          "reviewed_code_fingerprint": "aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018",
-          "spec_material_hash": "20a2178b8ec3b9d9453b68ecee39ccf49c99360273c78e58b6b3b803a2f779bf"
+          "reviewed_code_fingerprint": "c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359",
+          "spec_material_hash": "33f7a261d05b7d87ddec1ead74b475419b7b6e7e2184bd80854c621e8cb10b07"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The timings preserve the exact provider and evidence requirements.",
-          "reviewed_code_fingerprint": "aec87f45d7a28883f53bf910ea9657a287c6dcef1ad80fd07560dbc76b11f018",
-          "spec_material_hash": "87b29f330a7a289b98f54969e5553bb11d5b0f8c7b1e5c64e7317deedab16f69"
+          "reviewed_code_fingerprint": "c164f12ca905e62aa2c7efa53ff313b34e543471886ff4e3aa3170d4cc61c359",
+          "spec_material_hash": "89583852f27754e1021329731300822298a7b2d1f869bfc38582629041a16bb9"
         }
       ],
       "state": "APPROVED",
@@ -1697,7 +1702,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796352572Z"
+      "updated_at": "1796403613Z"
     },
     "trajectory": {
       "active_boundaries": [
