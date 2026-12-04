@@ -1226,6 +1226,11 @@
       "id": "cp-2176-30-refresh-manifest",
       "summary": "Refresh .manifest.json for v0.173.10 and record #2176 governance claims, trajectory evidence, and canonical spec reviews",
       "input_digest": "sha256:ba00d7108d0670a9f795d6d13efe7b8f61e62feea162d3de22e1d62deb7cd32d"
+    },
+    {
+      "id": "cp-2176-31-fmt-authoring",
+      "summary": "Apply rustfmt formatting to src/decapod/core/authoring.rs (#2176)",
+      "input_digest": "sha256:62c3114aeb54f99a670df076bfd831169f4fadd2697c6a9e2587b3edbd5cf1c8"
     }
   ],
   "intents": {

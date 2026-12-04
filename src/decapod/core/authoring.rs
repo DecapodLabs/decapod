@@ -239,9 +239,7 @@ pub fn release_authoring_binding(
         return Ok(false);
     }
     let broker = DbBroker::new(root);
-    if broker.is_cloud()
-        || crate::core::cloud_workspace::is_cloud_project(Path::new(worktree_id))
-    {
+    if broker.is_cloud() || crate::core::cloud_workspace::is_cloud_project(Path::new(worktree_id)) {
         let main_root =
             crate::core::workspace::get_main_repo_root(root).unwrap_or_else(|_| root.to_path_buf());
         if let Ok(store) = crate::core::cloud_workspace::CloudCustodyStore::machine() {
