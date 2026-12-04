@@ -1140,6 +1140,11 @@
       "id": "dactyl-0240-consumer-projection-VALIDATION.md",
       "summary": "Refresh database connector guidance in VALIDATION.md",
       "input_digest": "sha256:7c22fa5ab5f919df2cec81015e6f742fb2a6511d0fe7f9de3682486e829d9dc7"
+    },
+    {
+      "id": "dactyl-0240-release-dockerfile",
+      "summary": "Refresh the Dockerfile projection for Decapod v0.173.4",
+      "input_digest": "sha256:4d22e90aa7d7c57d5846fb2431068d60b6857734553ffd530e37ca8a61b210cb"
     }
   ],
   "intents": {
