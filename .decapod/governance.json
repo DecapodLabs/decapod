@@ -1080,6 +1080,11 @@
       "id": "cp-2176-02-workspace-lifecycle",
       "summary": "Store Cloud cutover worktree lifecycle locks and receipts in machine-private cloud dir without mutating local decapod.db (#2176)",
       "input_digest": "sha256:1604ad1bdce7dacd3c4ed8f331dc5ab8959decc29983227ab84c5fd3a46556d9"
+    },
+    {
+      "id": "cp-2176-03-workspace",
+      "summary": "Route Cloud cutover and inherited Cloud base worktrees through Cloud ensure/governance/publish without touching local SQLite (#2176)",
+      "input_digest": "sha256:b8e7f8e59c47729317557935f97af4c3cf8091d36525faf2a3913300cd236b17"
     }
   ],
   "intents": {
