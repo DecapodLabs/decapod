@@ -1300,6 +1300,11 @@
       "id": "dactyl-current-a6473d36b-final-review",
       "summary": "Bind the Dactyl connector review to current accepted source",
       "input_digest": "sha256:28600f485b6e29826b2f765859ffe84dd63fe59363850905db3fe9bdf889503e"
+    },
+    {
+      "id": "dactyl-current-a6473d36b-refreshed-inventory",
+      "summary": "Bind the exact Dactyl dependency inventory to the current Decapod release",
+      "input_digest": "sha256:4bada49a7fd03a17a67bd2076f7913b753a59c43d4e453fa6f69e536b22f05cd"
     }
   ],
   "intents": {
