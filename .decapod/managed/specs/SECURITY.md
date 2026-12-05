@@ -1704,7 +1704,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
+- Repository signal fingerprint: `9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1806,3 +1806,7 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 - **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
   `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
   only portable service terminology without leaking backend internals.
+
+### Cloud enrollment credential custody
+
+The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
