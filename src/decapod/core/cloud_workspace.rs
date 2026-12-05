@@ -8,7 +8,7 @@
 //! DPoP private keys remain exclusively on the host session boundary.
 
 #[cfg(feature = "supabase-cloud")]
-use crate::core::backend::{BackendRoute, BackendSelection, StorageContext};
+use crate::core::backend::BackendSelection;
 use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
 use crate::core::cloud_proof::{
     CloudControlDenialKind, CloudControlError, CustodyBindReceipt, CustodyBindRequest,
@@ -1683,6 +1683,23 @@ pub fn storage_task_to_todo_task(task: &StorageTask) -> TodoTask {
 }
 
 #[cfg(feature = "supabase-cloud")]
+fn hosted_todo_store(
+    project_root: &Path,
+    identity: &RepositoryIdentity,
+) -> Result<DactylTodoStore, DecapodError> {
+    let context = crate::core::cloud_client::connect(project_root, identity, false, false)?;
+    let repository = context
+        .route()
+        .repository_identity()
+        .ok_or_else(|| {
+            DecapodError::Config("Cloud data requires a selected repository context".into())
+        })?
+        .canonical_name
+        .clone();
+    Ok(DactylTodoStore::new(context, repository))
+}
+
+#[cfg(feature = "supabase-cloud")]
 fn run_with_hosted_todo_store<T, F, Fut>(
     project_root: &Path,
     identity: &RepositoryIdentity,
@@ -1693,20 +1710,10 @@ where
     F: FnOnce(DactylTodoStore) -> Fut,
     Fut: std::future::Future<Output = anyhow::Result<T>>,
 {
-    let (_connector, routed, bearer) =
-        crate::core::cloud_client::connect_control(project_root, identity)?;
     let origin = crate::core::cloud_client::selected_origin()?;
     let selection = BackendSelection::from_project(project_root)?;
-    let route = match selection.route(Some(&origin))? {
-        route @ BackendRoute::Cloud { .. } => route,
-        BackendRoute::Local { .. } => BackendRoute::Cloud {
-            repository: routed.clone(),
-            uri: origin,
-        },
-    };
-    let context = StorageContext::from_route(route, Some(&bearer))?
-        .with_cloud_datastore(crate::core::backend::CloudDatastore::Managed)?;
-    let store = DactylTodoStore::new(context, &routed.canonical_name);
+    let _ = selection.route(Some(&origin))?;
+    let store = hosted_todo_store(project_root, identity)?;
     let rt = tokio::runtime::Runtime::new().map_err(|e| {
         DecapodError::ValidationError(format!("failed starting tokio runtime for cloud read: {e}"))
     })?;
@@ -1779,14 +1786,10 @@ pub fn list_hosted_open_tasks_for_cloud_ref_blocking(
     if is_cloud_project(main_root) || !committed_ref_is_cloud_project(main_root, base_ref) {
         return list_hosted_open_tasks_blocking(main_root, identity);
     }
-    let (_connector, routed, bearer) =
-        crate::core::cloud_client::connect_control(main_root, identity)?;
     let origin = crate::core::cloud_client::selected_origin()?;
     let selection = BackendSelection::resolve(main_root, crate::cli::BackendType::Cloud)?;
-    let route = selection.route(Some(&origin))?;
-    let context = StorageContext::from_route(route, Some(&bearer))?
-        .with_cloud_datastore(crate::core::backend::CloudDatastore::Managed)?;
-    let store = DactylTodoStore::new(context, &routed.canonical_name);
+    let _ = selection.route(Some(&origin))?;
+    let store = hosted_todo_store(main_root, identity)?;
     let rt = tokio::runtime::Runtime::new().map_err(|e| {
         DecapodError::ValidationError(format!("failed starting tokio runtime for cloud read: {e}"))
     })?;
