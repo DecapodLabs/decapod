@@ -1107,6 +1107,11 @@
       "id": "2191-merge-master-af045f5e8",
       "summary": "Integrate current signed master (af045f5e8)",
       "input_digest": "sha256:f4f9c1c1ed4b61bc2a7cb73fe47df3b298bb131246501a49d3da02af01174c34"
+    },
+    {
+      "id": "2191-af045f5e8-governance",
+      "summary": "Record spec reviews for #2191 against af045f5e8 (v0.174.0)",
+      "input_digest": "sha256:750023c1a95b36aa0c20600c8816c237bc0354b5ddef98036b310843a8159d7e"
     }
   ],
   "intents": {
@@ -1152,23 +1157,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2191 canonical template_agents() shared-substrate update, bounded prompt-safety migration helper, and harness entrypoint parity for v0.174.0.",
-          "reviewed_code_fingerprint": "6efad6627aa8d097b594fe5e0eaa104195a058195ade7554c8b94e7a5f273427",
-          "spec_material_hash": "543b8c645de60d0e93c7198e6a622e976ccdb650aec6fbffd060d733cf4f1895"
+          "reason": "Documented #2191 canonical template_agents() shared-substrate update, bounded prompt-safety migration helper, and harness entrypoint parity against af045f5e8 (v0.174.0).",
+          "reviewed_code_fingerprint": "a8d8905686dd072a4e15907b2f0f4b61abd557ae4b9540a0846fac5f69a94a56",
+          "spec_material_hash": "b89fbb0181a98fc89d1701a7f9862be5b95e57f64795beedf4eae285b6db4360"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2191 managed AGENTS.md contract surface, size budgets, and regeneration lifecycle for v0.174.0.",
-          "reviewed_code_fingerprint": "6efad6627aa8d097b594fe5e0eaa104195a058195ade7554c8b94e7a5f273427",
-          "spec_material_hash": "50192ac0af6bbf0fe8f2b294e07247962ba42865f66f625537566508123e3bea"
+          "reason": "Documented #2191 managed AGENTS.md contract surface, size budgets, and regeneration lifecycle against af045f5e8 (v0.174.0).",
+          "reviewed_code_fingerprint": "a8d8905686dd072a4e15907b2f0f4b61abd557ae4b9540a0846fac5f69a94a56",
+          "spec_material_hash": "8f500fc75957f66ad19057f73ae8388a6d4f6acfca5cbc41872c0445b973cc65"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries, prompt-safety gate, and authority model preserved unchanged by #2191 for v0.174.0.",
-          "reviewed_code_fingerprint": "6efad6627aa8d097b594fe5e0eaa104195a058195ade7554c8b94e7a5f273427",
-          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+          "reason": "Security boundaries, prompt-safety gate, and authority model preserved unchanged by #2191 against af045f5e8 (v0.174.0).",
+          "reviewed_code_fingerprint": "a8d8905686dd072a4e15907b2f0f4b61abd557ae4b9540a0846fac5f69a94a56",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
         }
       ],
       "state": "APPROVED",
@@ -1179,7 +1184,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796442006Z"
+      "updated_at": "1796444842Z"
     },
     "trajectory": {
       "active_boundaries": [
