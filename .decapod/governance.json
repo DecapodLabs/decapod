@@ -1065,6 +1065,11 @@
       "id": "issue-2212-fixture-platform-scope",
       "summary": "Record native ARM64 source-CI fixture evidence",
       "input_digest": "sha256:de05ca2934be95a86323fac47281552e7713dfbd58e9c7bc8496e92820ae0d0a"
+    },
+    {
+      "id": "issue-2212-v01743-reviews",
+      "summary": "Record reviews for platform-specific source CI fixture assertions",
+      "input_digest": "sha256:925fd7d3a9fdca5ea72931b98b1975d0406c663eb83603c5c85445b23ba88943"
     }
   ],
   "intents": {
@@ -1248,6 +1253,29 @@
         "Run the exact policy target against the failing baseline and corrected fixture in network-disabled Linux ARM64; retain the required hosted x86-64 suite."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Test assertions follow the existing finite runner platform catalog.",
+          "reviewed_code_fingerprint": "9dfef1d41991e2b642a2ac4d4053a3a4ab2144f3d35b9feac64530007475dc9e",
+          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Production runner outputs, required jobs, and CLI interfaces remain unchanged.",
+          "reviewed_code_fingerprint": "9dfef1d41991e2b642a2ac4d4053a3a4ab2144f3d35b9feac64530007475dc9e",
+          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Unsupported platforms still fail preparation, and the original supported runner custody assertions remain in force.",
+          "reviewed_code_fingerprint": "9dfef1d41991e2b642a2ac4d4053a3a4ab2144f3d35b9feac64530007475dc9e",
+          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep architecture-specific source CI fixture assertions exact",
@@ -1256,7 +1284,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796462487Z"
+      "updated_at": "1796462705Z"
     },
     "trajectory": {
       "active_boundaries": [
