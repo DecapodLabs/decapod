@@ -15,6 +15,7 @@
   - `StaleFenceBypass`: catches `FencedCustody` when a superseded generation commits after `AuthorizedTakeoverOrRevoke`.
   - `OverConservativeLivenessDeadlock`: catches `ConditionalLiveness` when a crash-latched uncertainty permanently blocks eligible retirement after recovery.
   - Every minimal counterexample trace deterministically reproduces the failure on its broken variant and passes safely on the clean model.
+- The existing hosted Gatling build also includes the five cases. The integration planner selects the Gatling shards for changes to the model file. The standalone Cargo target remains available for focused runs. The model’s finite deduplication window is an exploration bound. Local broker replay uses the durable request journal.
 - **Production-linked deterministic Rust/SQLite regressions**:
   - `prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`: exercises real `decapod` CLI + `group_broker` (`DECAPOD_GROUP_BROKER_REQUEST_ID`) against `.decapod/data/decapod.db` (`tasks` and `request_dedupe`), confirming exact replay without duplicate rows and `BROKER_DEDUPE_PAYLOAD_MISMATCH` refusal on altered payloads.
   - `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`: exercises real `todo::claim_task_with_lease`, real 1-second authoritative expiry, peer reclaim to `lease_generation = 2`, structured `conflict` rejection of delayed stale `renew_claim_lease` and `update_status` (`stale_task_revision`), and read-only historical `get_task` / `events` readback.
@@ -3014,15 +3015,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (193): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+177 more)
+- Integration test targets (192): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+176 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0146b96a3d422535e6b6f7c48ee9c9aeac51a29063965eb42083fffda9c5e140`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
+- Repository signal fingerprint: `66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
