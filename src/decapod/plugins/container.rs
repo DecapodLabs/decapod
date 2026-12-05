@@ -385,6 +385,16 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         workspace.ownership.invocation(),
         &mut spec,
     )?;
+    let _ = crate::core::workspace_ledger::register_container_artifact(
+        &repo,
+        &workspace.path,
+        crate::core::workspace_ledger::ManagedResourceKind::Container,
+        workspace.ownership.invocation(),
+        &docker,
+        &spec.container_name,
+        Some(workspace.branch.clone()),
+        task_id.map(str::to_string),
+    );
 
     let start = Instant::now();
     let output = execute_container_with_timeout(&docker, &spec.args, timeout_seconds).map_err(
@@ -452,6 +462,8 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         output.status.success(),
         branch_returned_to_host,
     )?;
+    // Bounded daemonless reconciliation on container exit (#2034).
+    let _ = crate::core::workspace_gc::reconcile_bounded(&repo, "container.exit", false);
 
     let summary = json!({
         "ts": time::now_epoch_z(),
@@ -1379,6 +1391,13 @@ fn prepare_workspace_clone(
     let workspaces_root = repo.join(".decapod").join("workspaces");
     crate::core::fs_permissions::ensure_private_dir(&workspaces_root)
         .map_err(error::DecapodError::IoError)?;
+    let admission = crate::core::workspace_capacity::admit_new_workspace(
+        repo,
+        &workspaces_root,
+        &start_oid,
+        true,
+        None,
+    )?;
 
     let suffix = crate::core::ulid::new_ulid().to_lowercase();
     let dir_name = format!("{}-{}", sanitize_branch_component(branch), &suffix);
@@ -1390,6 +1409,9 @@ fn prepare_workspace_clone(
     let mut ownership = crate::core::workspace_lifecycle::reserve(repo, &workspace_path, true)?;
     ownership.require_container(runtime)?;
     let base_ref = format!("refs/heads/{base_branch}");
+    // Never use mutable hardlink aliasing (--local). Prefer COW reflink object
+    // copy when configured/capable, falling back to isolated --no-local clone.
+    let mut actual_isolation = crate::core::workspace_ledger::IsolationMode::StandaloneClone;
     let clone_output = if git_ref_exists(repo, &base_ref)? {
         Command::new("git")
             .arg("clone")
@@ -1415,6 +1437,23 @@ fn prepare_workspace_clone(
             "git clone failed: {}",
             String::from_utf8_lossy(&clone_output.stderr).trim()
         )));
+    }
+    if admission.isolation_mode == crate::core::workspace_ledger::IsolationMode::ReflinkClone {
+        let src_objects = repo.join(".git").join("objects");
+        let dst_objects = workspace_path.join(".git").join("objects");
+        let staged_objects = workspace_path.join(".git").join("objects.reflink");
+        if src_objects.is_dir()
+            && crate::core::workspace_capacity::try_reflink_copy_dir(&src_objects, &staged_objects)
+                .unwrap_or(false)
+        {
+            if std::fs::remove_dir_all(&dst_objects).is_ok()
+                && std::fs::rename(&staged_objects, &dst_objects).is_ok()
+            {
+                actual_isolation = crate::core::workspace_ledger::IsolationMode::ReflinkClone;
+            } else {
+                let _ = std::fs::remove_dir_all(&staged_objects);
+            }
+        }
     }
 
     // A single-branch clone can copy a stale local base. Fetch the captured
@@ -1455,13 +1494,32 @@ fn prepare_workspace_clone(
     )?;
     let initial_refs = workspace_refs(&workspace_path)?;
     ownership.mark_ready()?;
+    let task_id = workspace::extract_task_ids_from_branch(branch)
+        .into_iter()
+        .next();
+    let _ = crate::core::workspace_ledger::register_clone_resource(
+        repo,
+        &workspace_path,
+        ownership.invocation(),
+        ownership.directory_identity(),
+        actual_isolation,
+        branch,
+        base_commit.trim(),
+        task_id,
+        Some(crate::current_agent_id()),
+        Some(runtime.to_string()),
+    );
 
     Ok(WorkspaceSpec {
         branch: branch.to_string(),
         path: workspace_path,
         base_branch: base_branch.to_string(),
         base_commit: base_commit.trim().to_string(),
-        backend: "local-clone".to_string(),
+        backend: if actual_isolation == crate::core::workspace_ledger::IsolationMode::ReflinkClone {
+            "reflink-clone".to_string()
+        } else {
+            "local-clone".to_string()
+        },
         ownership,
         initial_refs,
     })
