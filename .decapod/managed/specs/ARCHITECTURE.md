@@ -1,3 +1,23 @@
+## Bounded executable concurrency qualification model (#2174)
+
+- **Code-connected state machine (`tests/concurrency_state_machine_2174.rs`)**: Models the composed repository-scoped lifecycle across concurrent clients (`ClientA`, `ClientB`) and concurrent collectors (`CollectorA`, `CollectorB`) with 18 explicit transitions mapped 1-to-1 in `MODEL_SOURCE_MAPPING` to `src/decapod/core/group_broker.rs` (`dedupe_lookup`, `dedupe_store`, `BROKER_UNKNOWN`, `BROKER_DEDUPE_PAYLOAD_MISMATCH`), `src/decapod/core/todo.rs` (`claim_task_with_lease`, `renew_claim_lease`, `yield_claim_lease`, `update_status`, `get_task`), `src/decapod/core/fleet_coord.rs` (`lease_state`, `lease_allows_reclaim`), `src/decapod/core/workspace_lifecycle.rs` (`OwnedWorkspace::verify`), and `src/decapod/core/workspace.rs` (`prune_workspaces_report`).
+- **Abstraction boundaries & zero runtime overhead**: The explorer runs strictly inside `cargo test` with zero new external dependencies, zero background daemons, and zero runtime overhead for CLI/RPC paths. Discrete logical epochs approximate lease expiry, finite deduplication TTLs, and evidence retention windows; real wall-clock expiry, SQLite transactions, and filesystem inode verification are tested separately by the production-linked Rust/SQLite regression tests in the same suite.
+
+## Bounded streaming Git blob preparation (`native_proof`)
+
+`BoundedCommand::bounded_stream_stdout` in `src/decapod/core/bounded_process.rs`
+streams child stdout in bounded 64 KiB chunks under `StreamLimits` (`chunk_bytes`,
+`max_stdout_bytes`, `max_stderr_bytes`) while draining stderr in parallel and
+requiring true `StreamDrain::Eof` on process exit. `Budget::git_stream_stdout` in
+`src/decapod/core/native_proof.rs` applies the shared IO byte budget and
+cancellation handle to streaming Git reads. In
+`src/decapod/core/native_proof/snapshot.rs`, `prepare_snapshot()` streams
+`git cat-file blob` through `SecretStreamScanner` (keeping at most 64 KiB plus a
+256-byte overlap carry buffer) for staged sensitivity scans and staged blob
+imports, flushes staged output, and verifies each imported blob's `hash-object`
+OID so legitimate blobs larger than `git_output_limit` stay within O(64 KiB)
+in-memory bounds.
+
 ## Nested checkout admission (#2122)
 
 `get_workspace_status` in `src/decapod/core/workspace.rs` identifies the
@@ -2383,8 +2403,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7651262a96e8a819160af2bcd54012643f32f43612b566e180e9e86fb6539e9e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
