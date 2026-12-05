@@ -470,6 +470,11 @@
         "statement": "Release artifact compilation uses runner-effective CPU parallelism without altering global defaults, target matrix or publication gates",
         "status": "open"
       },
+      "claim:release-host-transition": {
+        "falsifier": "The reviewed release workflow is rejected, its check catalog changes, or the same digest is admitted at another workflow path.",
+        "statement": "The controller adds the exact reviewed release host staging digest for the release workflow and retains the required check catalog and path boundary.",
+        "status": "open"
+      },
       "claim:release-ownership": {
         "falsifier": "Non-owner release changes task assignment, owners or events",
         "statement": "A different local actor cannot release current exclusive custody",
@@ -1540,6 +1545,11 @@
       "id": "2135-accepted-2162-projection-10",
       "summary": "Refresh .manifest.json for v0.173.3",
       "input_digest": "sha256:54fac19a216716011bb18dcd47573fdce98c48811328d5f187e89fe4487b3e94"
+    },
+    {
+      "id": "2135-accepted-v017318-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:e152a08a36c3a3ef6ed500f7651af524af2617eadaaec73c833cad5423b3720d"
     }
   ],
   "intents": {
