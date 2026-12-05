@@ -1106,6 +1106,11 @@
       "id": "issue-2084-accepted-v01752-merge",
       "summary": "Integrate signed v0.175.2",
       "input_digest": "sha256:740f62ce8381984401e42a8ff604a5f9243fee02ffa94e188bbcad80a7598ca0"
+    },
+    {
+      "id": "issue-2084-reviewed-v01752",
+      "summary": "Record v0.175.2 reviews for independent hosted consumer and library proof",
+      "input_digest": "sha256:41e32346d2f0f4e934d51fb90adfc3e96b88b00ee75e37f0b8b21150c5305984"
     }
   ],
   "intents": {
@@ -1316,22 +1321,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The accepted executor supports independently required consumer and library proof lanes.",
-          "reviewed_code_fingerprint": "39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153",
-          "spec_material_hash": "bbd383a2030eebfc49ffac2492cdb1e0463578f929d446b638cd59be58076493"
+          "reviewed_code_fingerprint": "204d356af4981b8c102218fbef341c71a55fa655d19cf67aca62c10ec2976e57",
+          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The GitHub aggregate and consumer status names and CLI contracts remain in place.",
-          "reviewed_code_fingerprint": "39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153",
-          "spec_material_hash": "5b7ec3002d9167d9a0f6cfcc843299f9bfd9a78d23bd4b60c124e815d60691fd"
+          "reviewed_code_fingerprint": "204d356af4981b8c102218fbef341c71a55fa655d19cf67aca62c10ec2976e57",
+          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The full existing test scope and exact candidate custody are still required.",
-          "reviewed_code_fingerprint": "39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153",
-          "spec_material_hash": "70384164dccc0c0bc2253f0a7204bf4e44193428e479c445ac5f18d64a98318a"
+          "reviewed_code_fingerprint": "204d356af4981b8c102218fbef341c71a55fa655d19cf67aca62c10ec2976e57",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
       "state": "APPROVED",
@@ -1342,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796463644Z"
+      "updated_at": "1796488531Z"
     },
     "trajectory": {
       "active_boundaries": [
