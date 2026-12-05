@@ -1,7 +1,7 @@
 ## Cloud Custody, Projection Preflight, and Public Confidentiality Boundaries
 
 - **Fail-closed projection publication (`src/decapod/core/cloud_projection.rs`)**: `decapod cloud projection publish` rejects unverified or fabricated Git commits, mismatched `tree_sha` values, invalid or mismatched SHA-256 `content_digest` values, invalid `schema_version` identifiers, repository binding mismatches, payloads exceeding `262,144` bytes, and wire envelopes exceeding `393,216` bytes locally across the entire batch before invoking network transport. Transport reuses the repository's ordinary DPoP-authenticated device session and never writes local SQLite state.
-- **Cutover isolation and custody fencing (`src/decapod/core/cloud_workspace.rs`, `workspace_lifecycle.rs`, `workspace_gc.rs`)**: Cloud and Local-to-Cloud cutover worktrees keep workspace leases and receipts in machine-scoped Cloud directories without opening or mutating `.decapod/data/decapod.db`. Custody verification validates `hosted.version == native_task_version`, active `"in_progress"` state, and exact actor match locally while verifying `(task_revision, fencing_generation)` authoritatively via `custody_get`.
+- **Cutover isolation and custody fencing (`src/decapod/core/cloud_workspace.rs`, `workspace_lifecycle.rs`, `workspace_gc.rs`)**: Cloud and Local-to-Cloud cutover worktrees keep workspace leases and receipts in machine-scoped Cloud directories without opening or mutating `.decapod/data/decapod.db`. Hosted workspace task reads (`run_with_hosted_todo_store`, `list_hosted_open_tasks_for_cloud_ref_blocking`) construct `DactylTodoStore` via `cloud_client::connect` so `StorageContext` binds the routed project identity and preserves DPoP request-proof signing while non-cutover Local checkouts remain fail-closed via `BackendSelection::from_project`. Custody verification validates `hosted.version == native_task_version`, active `"in_progress"` state, and exact actor match locally while verifying `(task_revision, fencing_generation)` authoritatively via `custody_get`.
 - **Dactyl `0.25.0` dependency pin (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `tests/release_dependency_policy.rs`)**: Pins crates.io `dactyl-db = "=0.25.0"` (checksum `8abca9a585a785e42d55ec20e899b494362164c1953de8c8c4894dd35ee6810c`) and preserves patched transport dependency floors.
 
 ## Independent qualification of composed concurrency safety invariants (#2174)
@@ -1704,7 +1704,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f7995acdf59d4b6b02900e8c1877fc57e39e6afed9ba0df4eae45bb8cdd31009`
+- Repository signal fingerprint: `20e64e7dc36cdb3429d96f93a08aa584bdfbb7fa6974135cd900ef68753120b6`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
