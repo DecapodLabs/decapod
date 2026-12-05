@@ -1,5 +1,9 @@
 # CI and local proof must not silently rewrite the committed dependency lock.
 common --lockfile_mode=error
+# Keep debug sections in macOS Rust tools loaded by the build, including proc macros.
+# The stripped Mach-O string pool can violate dyld's LINKEDIT alignment requirement.
+common --enable_platform_specific_config
+common:macos --@rules_rust//rust/settings:extra_exec_rustc_flag=-Cstrip=none
 # Retry GitHub release assets through the same official download endpoint.
 # Repository rules still verify their original pinned integrity before use.
 common --downloader_config=.config/build/downloader.cfg
