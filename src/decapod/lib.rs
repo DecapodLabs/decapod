@@ -442,7 +442,7 @@ fn bootstrap_cloud_session_interactive(
         return Ok(false);
     }
 
-    let Some(auth_url) = diag.authorization_url.clone() else {
+    let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
         onboarding::note(&diag.message);
         onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
         return Ok(false);
@@ -540,7 +540,8 @@ fn print_cloud_auth_json_if_needed(
         || std::env::var_os("DECAPOD_HEADLESS").is_some()
         || std::env::var_os("GITHUB_ACTIONS").is_some()
     {
-        println!("{}", serde_json::to_string_pretty(diagnostic).unwrap());
+        let resolved = diagnostic.clone().with_resolved_failure_class();
+        println!("{}", serde_json::to_string_pretty(&resolved).unwrap());
     }
 }
 
@@ -18817,16 +18818,66 @@ fn classify_decapod_error_for_rpc(
         error::DecapodError::NotFound(msg) => ("not_found".to_string(), None, Some(serde_json::json!({ "resource": msg }))),
         error::DecapodError::NotImplemented(_) => ("not_implemented".to_string(), None, None),
         error::DecapodError::Config(_) => ("invalid_config".to_string(), None, None),
-        error::DecapodError::CloudAuth(diag) => (
-            cloud_auth_diagnostic_code(diag),
-            None,
-            serde_json::to_value(diag).ok(),
-        ),
+        error::DecapodError::CloudAuth(diag) => {
+            let resolved = diag.clone().with_resolved_failure_class();
+            (
+                cloud_auth_diagnostic_code(&resolved),
+                None,
+                serde_json::to_value(&resolved).ok(),
+            )
+        }
         error::DecapodError::CloudTodo(diag) => (
             "cloud_todo_failed".to_string(),
             None,
             serde_json::to_value(diag).ok(),
         ),
+        error::DecapodError::DactylError(dactyl_err)
+            if matches!(
+                dactyl_err.adapter_kind(),
+                Some(
+                    dactyl_db::AdapterErrorKind::Authentication
+                        | dactyl_db::AdapterErrorKind::Authorization
+                        | dactyl_db::AdapterErrorKind::Quota
+                        | dactyl_db::AdapterErrorKind::RateLimited
+                        | dactyl_db::AdapterErrorKind::Unavailable
+                        | dactyl_db::AdapterErrorKind::Timeout
+                        | dactyl_db::AdapterErrorKind::Transport
+                        | dactyl_db::AdapterErrorKind::Conflict
+                        | dactyl_db::AdapterErrorKind::VersionConflict
+                        | dactyl_db::AdapterErrorKind::IdempotencyConflict
+                        | dactyl_db::AdapterErrorKind::IdempotencyInProgress
+                        | dactyl_db::AdapterErrorKind::TransactionAborted
+                )
+            ) =>
+        {
+            let op_kind = if _op.starts_with("observe.")
+                || matches!(
+                    _op,
+                    "workspace.status"
+                        | "context.resolve"
+                        | "context.scope"
+                        | "context.capsule.query"
+                        | "context.bindings"
+                        | "schema.get"
+                        | "store.query"
+                        | "cloud.orgs"
+                ) {
+                dactyl_db::OperationKind::Read
+            } else {
+                dactyl_db::OperationKind::Write
+            };
+            match core::cloud_client::transport_error_ref_for_operation(dactyl_err, None, op_kind) {
+                error::DecapodError::CloudAuth(diag) => {
+                    let resolved = diag.with_resolved_failure_class();
+                    (
+                        cloud_auth_diagnostic_code(&resolved),
+                        None,
+                        serde_json::to_value(&resolved).ok(),
+                    )
+                }
+                _ => ("storage_io".to_string(), None, None),
+            }
+        }
         error::DecapodError::ValidationError(msg) => {
             let lower = msg.to_ascii_lowercase();
             let code = if lower.starts_with("invalid params:") {
