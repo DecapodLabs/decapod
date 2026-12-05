@@ -1,3 +1,14 @@
+## Headless credential confinement and forge-independent delivery trust boundaries (#2216)
+
+- **Zero plaintext secret leakage and fail-closed headless authentication**:
+  - `session acquire --password-file <path>` and `session renew --rotate --password-file <path>` create a sibling temporary file with `OpenOptionsExt::mode(0o600)` on Unix before atomic `rename`, avoiding TOCTOU permission exposure and suppressing plaintext secrets from stdout, stderr, and JSON output.
+  - `--password-stdin` enforces bounded reads (`MAX_SESSION_PASSWORD_BYTES = 4096`), UTF-8 validity, non-empty content, and NUL rejection without echoing secrets. RPC rejects session secret fields passed on CLI `--params` argv so secrets never enter process tables.
+  - `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1` (and `session.renew` unconditionally) prevents silent auto-acquisition from clobbering concurrent workers' on-disk session files or inventing authority on missing, expired, or revoked credentials.
+- **Accepted-base boundary for bare/non-GitHub delivery endpoints**:
+  - Local bare Git delivery remotes require explicit accepted base policy (`repo.allow_local_git_delivery_remote = true` and matching `repo.delivery_remote_url` on both accepted base and candidate under `repo.pr-readiness.v1` local proof) and verified bare repository identity (`git rev-parse --is-bare-repository == true` and distinct from the main repository parent checkout); candidate-only opt-in fails closed with `LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED`, and unconfigured local/bare remotes fail closed with `READINESS_REPOSITORY_MISSING`.
+  - Pure-Git remote readback (`read_git_remote_ref_line`) enables only the single transport protocol required (`protocol.allow=never` plus exact `https`/`http`/`ssh`, or `file` strictly for explicitly accepted bare local delivery remotes) and never claims `forge_admitted = true`, `pr_verified = true`, or branch-protection enforcement without independently observed forge evidence.
+  - Diverged or unmediated remote refs fail closed (`REMOTE_REF_MISMATCH` / `REMOTE_BRANCH_DIVERGED`) without force-pushing, and upstream base movement invalidates readiness (`STALE_ACCEPTED_BASE`).
+
 ## Managed resource claim diagnostics
 
 The named resource preflight uses the current Cloud repository context.
@@ -1704,8 +1715,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `bbf9acc657a99e6cf200e8c042532fbe795376609d8af65c55d1d35388833828`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
