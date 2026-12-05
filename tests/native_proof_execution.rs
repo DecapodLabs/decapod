@@ -116,7 +116,10 @@ mod supported {
         fn new() -> Self {
             let compiled = compiled_fixture();
             let repo = tempfile::tempdir().unwrap();
-            let scratch = tempfile::tempdir().unwrap();
+            let canonical_temp = std::env::temp_dir()
+                .canonicalize()
+                .expect("canonical system temporary directory");
+            let scratch = tempfile::tempdir_in(&canonical_temp).unwrap();
             for (name, content) in [
                 ("config", "policy"),
                 ("workflow", "source definition"),
@@ -128,7 +131,7 @@ mod supported {
             git(repo.path(), &["add", "."]);
             git(repo.path(), &["commit", "-m", "base fixture"]);
             git(repo.path(), &["checkout", "-b", "work"]);
-            let owned = tempfile::tempdir().unwrap();
+            let owned = tempfile::tempdir_in(&canonical_temp).unwrap();
             let checkout = owned.path().join("checkout");
             git(
                 owned.path(),
