@@ -1550,6 +1550,11 @@
       "id": "2135-accepted-v017318-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:e152a08a36c3a3ef6ed500f7651af524af2617eadaaec73c833cad5423b3720d"
+    },
+    {
+      "id": "2135-accepted-v017318-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:4aeed85bfd4ee0c29e9e940a1e3f67c918d1f263fdf27354b0edf017487b34cd"
     }
   ],
   "intents": {
@@ -1593,23 +1598,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Cloud authority remains the source of resource occupancy decisions.",
-          "reviewed_code_fingerprint": "9ccd101da960464d1e0fcd17d43a6624cf1a858fc64526722c23f910059d5e7c",
-          "spec_material_hash": "480dd1154b9f3e38b02e035fd749bb1a8f8cb7097a69f4a8758eb48437a0fb16"
+          "reason": "The Cloud authority decides resource occupancy and the CLI retains the typed refusal.",
+          "reviewed_code_fingerprint": "ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034",
+          "spec_material_hash": "338646dfb4b58ff85d42c2ecf32ec3c99ef6a73e6d3d821fddba2f93e66b5b19"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The claim path preserves the published typed refusal when authoritative occupancy is known.",
-          "reviewed_code_fingerprint": "9ccd101da960464d1e0fcd17d43a6624cf1a858fc64526722c23f910059d5e7c",
-          "spec_material_hash": "76386dbba720202a100e1d97570ef33f1eb274f270e5e1ddb556c4f085b2e861"
+          "reason": "The claim path reports the resource and incumbent when authoritative occupancy is known.",
+          "reviewed_code_fingerprint": "ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034",
+          "spec_material_hash": "4446336444344af5fca9ff052ddce77ab4a8de6ff38eae51b3658a1a9001b993"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The typed refusal preserves contributor authorization and atomic acquisition enforcement.",
-          "reviewed_code_fingerprint": "9ccd101da960464d1e0fcd17d43a6624cf1a858fc64526722c23f910059d5e7c",
-          "spec_material_hash": "a481908ba4b1e5a1e058324eb2f512f3b908e756afc6eb559dc44dd6f4539bcd"
+          "reviewed_code_fingerprint": "ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034",
+          "spec_material_hash": "6d46001cd2f6ae9fcf32525c1ce6b42916c88a017c189ed42b5d634e2335dbd1"
         }
       ],
       "state": "APPROVED",
@@ -1620,7 +1625,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796354961Z"
+      "updated_at": "1796431880Z"
     },
     "trajectory": {
       "active_boundaries": [
