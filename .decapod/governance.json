@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
+    "accepted_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,163 +1056,98 @@
     }
   },
   "change": {
-    "id": "change_01M90ERR7S0HH94FE0XPR5W8ZT",
-    "base_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
+    "id": "change_01M922DXDDE30TAEPZVTHED5WF",
+    "base_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2163-classification": {
-      "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
-      "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
-      "status": "open"
-    },
-    "claim-2163-continuity": {
-      "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
-      "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
-      "status": "open"
-    },
-    "issue-2163-unknown-mutation-readback": {
-      "statement": "An uncertain Cloud mutation preserves the authoritative readback requirement when the adapter also reports maintenance or transient service unavailability.",
-      "falsifier": "A dispatched write or schema operation classified uncertain by Dactyl returns a retryable or maintenance response without readback.",
+    "issue-2174-gatling-admission": {
+      "statement": "The existing Gatling target executes all five bounded concurrency qualification cases, and model-only changes select the Gatling shards.",
+      "falsifier": "The Gatling harness omits a named model or production fixture, or a model-only change selects fewer than four existing Gatling shards.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
+        "tests/gatling.rs",
+        "tests/integration_sharding_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2163-00-init",
-      "summary": "Initialize workstream governance journal for #2163 on v0.173.9",
-      "input_digest": "sha256:797d55fb5f69bf70231f38c0bad24011deed666815b59c58695c9cb6dbd06d13",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "issue-2174-hosted-plan",
+      "summary": "Record the bounded concurrency hosted-proof plan",
+      "input_digest": "sha256:df9cd09369afbf04cda3faba071ad82ac458deef154aa5a4f37716851e8ed3ae"
     },
     {
-      "id": "cp-2163-28-final",
-      "summary": "Complete #2163 cloud resilience implementation, tests, docs, v0.173.9 managed projections, and spec reviews",
-      "input_digest": "sha256:25d6c7de070e12b3c105fee10387db10fca8d8c46bb7eac69070b755d1626e33",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
+      "id": "issue-2174-hosted-spec-reviews",
+      "summary": "Record reviews for hosted concurrency qualification",
+      "input_digest": "sha256:3eae3e0a138247330b3dac546ed7a284a7259728d1c392983f835626c393b3ba"
     },
     {
-      "id": "cp-2163-29-merge-2134",
-      "summary": "Integrate origin/master 74011cad4 (#2134) into #2163 branch",
-      "input_digest": "sha256:f29b02b9bc4a88126f2e3c55dca156ad731a92443f6bfe8ae8e98d0f70910252",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-post2134",
-      "summary": "Re-verified spec reviews and final #2163 checkpoint after #2134 merge",
-      "input_digest": "sha256:0688d953830826de27d55e9084ed1dfe719a09de13079444e323b975ce95b943",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-40-merge-v017310",
-      "summary": "Integrate origin/master b3dc52a09 (v0.173.10) into #2163 branch",
-      "input_digest": "sha256:e38d8958d0bd95ebbbd5624e579987abfe708015d4d79179a58c37b55685c48f",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-v017310",
-      "summary": "Re-verified spec reviews and final #2163 checkpoint for v0.173.10",
-      "input_digest": "sha256:51fe2ccaccb52b2fe2904f216fffe0cdec18a1466dee06a683743fbdda092ae9",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-supabase-green",
-      "summary": "Verified propodus_contract, release_dependency_policy, cloud_supabase_boundary, and cloud_resilience_2163 with supabase-cloud feature",
-      "input_digest": "sha256:2e52219457b169c00c8e7b6493f503b042af6fb6fe08eafe22a22ee1a027df12",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-75-merge-2077",
-      "summary": "Integrate origin/master cc8659cca (#2077) into #2163 branch",
-      "input_digest": "sha256:471a882fa1d22eb83102fcb2112d9da9f7061617fefb37affbaa7dd57bbcc94b",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-post2077",
-      "summary": "Re-verified spec reviews and checkpoint after #2077 merge",
-      "input_digest": "sha256:9e5602ee7e09fa5df4342813ac1f355354bede7611f701a7d23cad792d9f56ce",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "2182-accepted-v01742-merge",
+      "id": "2174-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:3645675e2257c294371520b40974f6dc10465dbdaaf06c406b43ec27de1c49cf"
+      "input_digest": "sha256:9d14ff69db9f62700029072b2d22714d1080cd6e4b21798599c5d91bcafe83ce"
     },
     {
-      "id": "issue-2163-readback-scope-v01742",
-      "summary": "Record the uncertain Cloud mutation reconciliation proof",
-      "input_digest": "sha256:2bd2c11d2887ded3173f6218615cd2d36da8fb4b066467a67b87d3c974b4e4a2"
+      "id": "2174-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:fc2d0e160d9125c28da582df15653a722b13d223643e8458cd513ad11071e536"
     },
     {
-      "id": "issue-2163-reviewed-v01742",
-      "summary": "Record the Cloud resilience specification reviews",
-      "input_digest": "sha256:ce5d21eef1ab1863fcdce5674365597c0c64039f589c5d4422e9add5e9257a7b"
-    },
-    {
-      "id": "2182-accepted-v01743-merge",
+      "id": "2174-accepted-v01742-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:61838b827ab942c9016122c3a672910b3ebc28208a479cb69ddc23cf519d1263"
+      "input_digest": "sha256:a9164e12a24d6ee685a96629d6fa913af66cd3faecd73d91548b2df6db418477"
     },
     {
-      "id": "issue-2163-composition-v01743",
-      "summary": "Record Cloud resilience against accepted task resource handling",
-      "input_digest": "sha256:5eec15af7e220ee7294288342e59f766be9136085fee7bddbe4092d95c549f2e"
+      "id": "2174-accepted-v01742-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:67ae852da23fab1b89a95129a8acb08da6ba960a2357d892f85d6bdcf07250f5"
     },
     {
-      "id": "issue-2163-reviewed-v01743",
-      "summary": "Record the Cloud resilience specification reviews",
-      "input_digest": "sha256:972497dd608c970a244c5698b95004d868fafc8be30fafe5050f5fa22532852d"
+      "id": "issue-2174-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed concurrency fixtures and hosted shard selection",
+      "input_digest": "sha256:db1deb03fbd19837974af4b435d27de17d795e01b496cca5ec48a7ff60d1bf49"
     },
     {
-      "id": "issue-2163-accepted-v01744-merge",
-      "summary": "Integrate the signed release and retain the reviewed Cloud resilience changes",
-      "input_digest": "sha256:a48fabc8dac1f55e4550606facd5881804f7efafea31bf61256c3213950d1319"
+      "id": "issue-2174-reviewed-v01743",
+      "summary": "Record v0.174.3 reviews for hosted concurrency fixtures",
+      "input_digest": "sha256:37119191e21be3e2657b3173985bbada8a5059aa14b5ecf9fa6a2a377f21ded0"
     },
     {
-      "id": "issue-2163-reviewed-v01744",
-      "summary": "Record Cloud resilience reviews on v0.174.4",
-      "input_digest": "sha256:35e01cb84b85ce46bb6a313416f2bbe3666b4a2b47fcf100ade52b030fcb8fbb"
+      "id": "issue-2174-accepted-v01750-merge",
+      "summary": "Integrate signed v0.175.0 and retain the reviewed concurrency fixtures and hosted shard selection",
+      "input_digest": "sha256:8b56f3fa3daca276bd994988fc4cdea0abc1401695f1d5a24a339a71fc7e66a6"
+    },
+    {
+      "id": "issue-2174-reviewed-v01750",
+      "summary": "Record v0.175.0 reviews for hosted concurrency fixtures",
+      "input_digest": "sha256:dc6bd9484e04592c331714bccc96c30d7198c850b3110a3d2ebe81850b9f52f3"
     }
   ],
   "intents": {
-    "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT": {
+    "intent:change_01M922DXDDE30TAEPZVTHED5WF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[tests/gatling.rs",
+        "tests/concurrency_state_machine_2174.rs",
+        ".config/build/decapod.BUILD.bzl",
+        "assets/tools/integration_shards.rs",
+        "tests/integration_sharding_policy.rs",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+      "id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
-      "refined_intent": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
+      "raw_intent": "Route bounded concurrency through the reviewed Gatling inventory\n\nGitHub #2174. Run the existing model and real CLI fixtures through Gatling, select Gatling for future model-only changes, clarify the production mappings, and review the changed source inventory.",
+      "refined_intent": "Route bounded concurrency through the reviewed Gatling inventory\n\nGitHub #2174. Run the existing model and real CLI fixtures through Gatling, select Gatling for future model-only changes, clarify the production mappings, and review the changed source inventory.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1224,59 +1159,202 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        }
+      ],
       "human_questions": [],
-      "intent": "Bump dactyl-db to 0.25.0, wire bounded ServiceOutcomeClass/ReadRetryPolicy/UncertainOutcome diagnostics across CLI and RPC, preserve Cloud enrollment and sessions across temporary unavailability with zero silent local SQLite fallback, add tests/cloud_resilience_2163.rs, and update docs and living specs.",
+      "intent": "Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+      "original_request": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test cloud_resilience_2163",
-        "decapod validate"
+        "The Gatling target executes all five existing concurrency tests and the sharding policy suite passes.",
+        "The accepted planner selects Gatling on the candidate and the candidate planner selects all Gatling shards from a model-only diff. Exact hosted jobs report the five cases."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The reviewed Cloud client and Dactyl transport retain their existing service-recovery architecture.",
-          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "reason": "The concurrency check remains an isolated test target using the existing Dactyl fixture primitives.",
+          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
           "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The prior reviewed typed Cloud errors and direct recovery command contracts are preserved.",
-          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "reason": "The Gatling proof target and integration sharding remain test-only. The CLI inputs and outputs are unchanged.",
+          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
           "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The prior fail-closed write and schema handling, readback requirement, and tenant custody proofs remain in force.",
-          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "reason": "The same bounded fault controls, isolated clone fixtures, and hosted proof requirements apply.",
+          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
+      "title": "Run concurrency qualification in hosted Gatling shards",
       "todo_ids": [
-        "code_01m90emg7pwast3y"
+        "cicd_01m922a0b920ys7r"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796469547Z"
+      "updated_at": "1796475025Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2e8ee1bfcbcf25af7c206a45dabbdfd4a86c786c1cbaa32463848771885c51ce",
+      "artifact_hash": "sha256:ca7c886abbdbb243cc4b4d9dbcca2502377ba4198427b00f1ccbec136194046f",
       "checks": [
         {
-          "name": "accepted-resource-claim-composition",
+          "name": "gatling-concurrency-qualification",
           "status": "passed"
         },
         {
-          "name": "transient-mutation-readback",
+          "name": "integration-sharding-policy",
           "status": "passed"
         }
       ],
@@ -1285,72 +1363,55 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+            "detail": "trajectory:branch_01M922DXHNGT9CAS0SC685PXXA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M90ERRDBBF4MGQ72S93R9SQ1",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M90ERRDBBF4MGQ72S93R9SQ1": {
+          "branch_01M922DXHNGT9CAS0SC685PXXA": {
             "evidence_only": true,
-            "id": "branch_01M90ERRDBBF4MGQ72S93R9SQ1",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "id": "branch_01M922DXHNGT9CAS0SC685PXXA",
+            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/cloud_client.rs",
-                  "tests/cloud_resilience_2163.rs",
-                  "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base."
+                  "tests/gatling.rs",
+                  "assets/tools/integration_shards.rs",
+                  "Five Gatling concurrency cases and all 23 sharding-policy cases passed locally. The accepted planner selects the candidate Gatling run, and the changed planner selects model-only diffs. Native inventory review identifies the two changed proof inputs. The GitHub-hosted execution remains pending."
                 ],
                 "proof_refs": [
-                  "transient-mutation-readback"
+                  "gatling-concurrency-qualification",
+                  "integration-sharding-policy"
                 ],
                 "scope": [
-                  "root"
+                  ".config/build/decapod.BUILD.bzl",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/VALIDATION.md]",
+                  "allow:[tests/gatling.rs",
+                  "assets/tools/integration_shards.rs",
+                  "tests/concurrency_state_machine_2174.rs",
+                  "tests/integration_sharding_policy.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "The combined #2135 and #2182 source passed fourteen Cloud tests. Exact v0.174.3 composition changed only release package metadata among the seventeen candidate material files. The reviewed inventory retains all 114 paths with only Cargo.lock and Cargo.toml changed."
-                ],
-                "proof_refs": [
-                  "accepted-resource-claim-composition"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1360,27 +1421,30 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base.",
-        "The combined #2135 and #2182 source passed fourteen Cloud tests. Exact v0.174.3 composition changed only release package metadata among the seventeen candidate material files. The reviewed inventory retains all 114 paths with only Cargo.lock and Cargo.toml changed."
+        "Five Gatling concurrency cases and all 23 sharding-policy cases passed locally. The accepted planner selects the candidate Gatling run, and the changed planner selects model-only diffs. Native inventory review identifies the two changed proof inputs. The GitHub-hosted execution remains pending."
       ],
       "inspected_files": [
-        "Cargo.lock",
-        "Cargo.toml",
-        "src/decapod/core/cloud_client.rs",
-        "tests/cloud_resilience_2163.rs"
+        "assets/tools/integration_shards.rs",
+        "tests/gatling.rs"
       ],
-      "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+      "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".config/build/decapod.BUILD.bzl",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[tests/gatling.rs",
+        "assets/tools/integration_shards.rs",
+        "tests/concurrency_state_machine_2174.rs",
+        "tests/integration_sharding_policy.rs"
       ],
-      "run_id": "branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+      "run_id": "branch_01M922DXHNGT9CAS0SC685PXXA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m90emg7pwast3y",
+      "task_id": "cicd_01m922a0b920ys7r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
