@@ -1070,6 +1070,11 @@
       "id": "issue-2159-v01741-spec-reviews",
       "summary": "Record the GNU archive smoke controller spec reviews",
       "input_digest": "sha256:603c24bb1654db8ceeec93e8d4786f914d0f4dd10db263e39204c28db87b2d80"
+    },
+    {
+      "id": "issue-2159-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed release workflow digest",
+      "input_digest": "sha256:6cde8300d12c0de9b7aef0e5df7fd233f4033c475df945522779bfb0426498da"
     }
   ],
   "intents": {
