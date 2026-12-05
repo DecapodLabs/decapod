@@ -1095,6 +1095,11 @@
       "id": "issue-2166-accepted-v01743-merge",
       "summary": "Integrate signed v0.174.3 and retain the reviewed Cloud admin CLI and command contracts",
       "input_digest": "sha256:bd4ef8ad832860ef851740703494d604c93ae62bf3e08f5380caa4c2cc1291f6"
+    },
+    {
+      "id": "issue-2166-reviewed-v01743",
+      "summary": "Record Cloud admin CLI reviews for v0.174.3",
+      "input_digest": "sha256:405776c95930ef6f8f8fb08624b170ffe8bacb1cab00da363d92560efb67c57d"
     }
   ],
   "intents": {
@@ -1313,25 +1318,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Cloud admin route uses typed account operations for limits, project and organization readback.",
-          "reviewed_code_fingerprint": "09e138aa38b3cba9781034fd591dd33147ad5dcd0fed8eb3f5eb58f99d6659d7",
-          "spec_material_hash": "1faa2bc9bb07b2ed89f00261282e8bf55a3ac3b89148bf57a3ce47fc90e9913d"
+          "reason": "The Cloud admin CLI and RPC continue to route through the existing Cloud adapter, with no new storage layer.",
+          "reviewed_code_fingerprint": "ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa",
+          "spec_material_hash": "6b391d91ba628e001984759129438c22d85139f1e6d05d71139e3aeb452d499a"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Enrollment uses the reviewed stdin and browser signup contracts.",
-          "reviewed_code_fingerprint": "09e138aa38b3cba9781034fd591dd33147ad5dcd0fed8eb3f5eb58f99d6659d7",
-          "spec_material_hash": "f4c9e5fe92aec7fa8f46dc52ebf73ac4655a58287da89a7c4a9a733eb130aa17"
+          "reason": "The reviewed billing, organization, and enrollment CLI and generated command contracts remain byte-identical.",
+          "reviewed_code_fingerprint": "ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa",
+          "spec_material_hash": "eec708bb9d49972fb2daa9536027625aaf40a6a4591cf13987370718b8b458e9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The enrollment and billing boundary preserves authorized credential custody and typed refusals.",
-          "reviewed_code_fingerprint": "09e138aa38b3cba9781034fd591dd33147ad5dcd0fed8eb3f5eb58f99d6659d7",
-          "spec_material_hash": "486f0aea16f04bc5d455b428d66123180b3391e936c116c1bbc88e726e3e1acf"
+          "reason": "The same guarded enrollment, loopback Cloud fixtures, and hosted proof requirements apply.",
+          "reviewed_code_fingerprint": "ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa",
+          "spec_material_hash": "096a811323b9a8eb7323a04347320a99fdda03b8f22fb178ad71e522d97b6717"
         }
       ],
       "state": "APPROVED",
@@ -1342,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796457797Z"
+      "updated_at": "1796463332Z"
     },
     "trajectory": {
       "active_boundaries": [
