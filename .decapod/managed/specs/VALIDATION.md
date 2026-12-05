@@ -3042,3 +3042,7 @@ default repository isolation through ordinary CLI subprocesses.
 ### Local session lease reconciliation
 
 The Local regression checks the stored lease lifecycle and deadline, the typed `todo work-claim` response, and preservation of peer custody after checkout expiry. It also checks explicit release and older unassigned rows with retained deadlines.
+
+### GNU archive smoke workflow admission
+
+The required proof controller admits the reviewed GNU archive smoke workflow digest at the release workflow path. The existing PR proof catalog stays in force. A signed tagged release is the evidence for running a downloaded native archive at the declared glibc floor.
