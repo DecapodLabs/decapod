@@ -1131,24 +1131,24 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented single materiality evaluator, anti-falsification mechanical guards, and authored spec section retrieval pipeline in ARCHITECTURE.md",
-          "reviewed_code_fingerprint": "501f557ce77b420fa92abc26c8aae91e853531f920fd405f6171675b98fb06cc",
-          "reviewed_diff_fingerprint": "64f132dd41fa1c0a40a005194224c5b39adf31986948afddde449c1050a09ac5",
+          "reviewed_code_fingerprint": "3f0a18aec80ff05801f6c86905b331b18de95ba96e1da155c51e37960fb320de",
+          "reviewed_diff_fingerprint": "31a2fc09e1c008a3e16859ce50c63086b91ef2668893ca664945f078768b68d9",
           "spec_material_hash": "afa79669abc47a22ab9df74f4e148ec5488a4936d166ec3df4aaa5198df0d559"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented SpecReview reviewed_diff_fingerprint, OPERATIONS.md reviewability, unified materiality errors, and operations/runbooks/specs capsule scopes in INTERFACES.md",
-          "reviewed_code_fingerprint": "501f557ce77b420fa92abc26c8aae91e853531f920fd405f6171675b98fb06cc",
-          "reviewed_diff_fingerprint": "64f132dd41fa1c0a40a005194224c5b39adf31986948afddde449c1050a09ac5",
+          "reviewed_code_fingerprint": "3f0a18aec80ff05801f6c86905b331b18de95ba96e1da155c51e37960fb320de",
+          "reviewed_diff_fingerprint": "31a2fc09e1c008a3e16859ce50c63086b91ef2668893ca664945f078768b68d9",
           "spec_material_hash": "181dfe9b830ce88926668848eebe433b7b4c5fbb7a7173349ee10a6bff698f8e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Inspected security posture after origin/master integration: materiality guards fail closed against falsification and runbooks stay advisory authored repository context",
-          "reviewed_code_fingerprint": "501f557ce77b420fa92abc26c8aae91e853531f920fd405f6171675b98fb06cc",
-          "reviewed_diff_fingerprint": "64f132dd41fa1c0a40a005194224c5b39adf31986948afddde449c1050a09ac5",
+          "reason": "Inspected security posture on v0.175.0: materiality guards fail closed against falsification and runbooks stay advisory authored repository context without expanding trust or authority",
+          "reviewed_code_fingerprint": "3f0a18aec80ff05801f6c86905b331b18de95ba96e1da155c51e37960fb320de",
+          "reviewed_diff_fingerprint": "31a2fc09e1c008a3e16859ce50c63086b91ef2668893ca664945f078768b68d9",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
@@ -1160,7 +1160,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796473287Z"
+      "updated_at": "1796475207Z"
     },
     "trajectory": {
       "active_boundaries": [
