@@ -705,6 +705,34 @@ pub fn transport_error_for_operation_with_metadata(
 
     let disposition = error.operational_disposition_with_context(operation_kind, None, metadata);
     let outcome_class = disposition.outcome_class();
+    // Post-dispatch uncertain mutations must never be downgraded into a generic
+    // auth restart or blindly replayed. Surface stable request identity and
+    // require authoritative readback reconciliation.
+    if outcome_class == ServiceOutcomeClass::UncertainOutcome
+        && matches!(operation_kind, OperationKind::Write | OperationKind::Schema)
+    {
+        let mut msg = "The Cloud mutation failed after dispatch or returned an uncertain outcome; Decapod did not retry it automatically and did not claim completion.".to_string();
+        if let Some(req_id) = disposition
+            .request_id()
+            .or_else(|| disposition.attempt_id())
+        {
+            msg.push_str(&format!(" (request_id: {req_id})"));
+        }
+        let diag = CloudAuthDiagnostic::new(
+            CloudAuthStatus::OutcomeUnknown,
+            msg,
+            "Perform authoritative Cloud readback using the preserved request or operation identity before retrying so the mutation is not applied twice. Never fall back to local storage.",
+        )
+        .with_error_code(CloudAuthErrorCode::OutcomeUnknown)
+        .with_failure_class(CloudFailureClass::UnknownMutationOutcome)
+        .with_readback_required(true);
+        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
+            diag,
+            &disposition,
+            operation_kind,
+        ));
+    }
+
     let status_header = metadata
         .and_then(|m| m.cloud_header("decapod-cloud-status"))
         .map(|s| s.trim().to_ascii_lowercase());
@@ -742,35 +770,6 @@ pub fn transport_error_for_operation_with_metadata(
         )
         .with_error_code(CloudAuthErrorCode::Maintenance)
         .with_failure_class(CloudFailureClass::Maintenance);
-        return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
-            diag,
-            &disposition,
-            operation_kind,
-        ));
-    }
-
-    // Post-dispatch uncertain mutations must never be downgraded into a generic
-    // auth restart or blindly replayed. Surface stable request identity and
-    // require authoritative readback reconciliation.
-    if outcome_class == ServiceOutcomeClass::UncertainOutcome
-        && operation_kind == OperationKind::Write
-        && !is_explicit_transient_gateway_refusal
-    {
-        let mut msg = "The Cloud mutation failed after dispatch or returned an uncertain outcome; Decapod did not retry it automatically and did not claim completion.".to_string();
-        if let Some(req_id) = disposition
-            .request_id()
-            .or_else(|| disposition.attempt_id())
-        {
-            msg.push_str(&format!(" (request_id: {req_id})"));
-        }
-        let diag = CloudAuthDiagnostic::new(
-            CloudAuthStatus::OutcomeUnknown,
-            msg,
-            "Perform authoritative Cloud readback using the preserved request or operation identity before retrying so the mutation is not applied twice. Never fall back to local storage.",
-        )
-        .with_error_code(CloudAuthErrorCode::OutcomeUnknown)
-        .with_failure_class(CloudFailureClass::UnknownMutationOutcome)
-        .with_readback_required(true);
         return DecapodError::CloudAuth(enrich_diagnostic_from_disposition(
             diag,
             &disposition,
@@ -1025,20 +1024,6 @@ pub(crate) fn admin_transport_error_with_metadata(
         OperationKind::Read
     };
     let disposition = error.operational_disposition_with_context(op_kind, None, metadata);
-    let status_header = metadata
-        .and_then(|m| m.cloud_header("decapod-cloud-status"))
-        .map(|s| s.trim().to_ascii_lowercase());
-    let is_maintenance = matches!(
-        disposition.code(),
-        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
-    ) || matches!(
-        status_header.as_deref(),
-        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
-    );
-    if is_maintenance && disposition.code() != Some("outcome_unknown") {
-        return transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, metadata);
-    }
-
     if mutating
         && (disposition.outcome_class() == ServiceOutcomeClass::UncertainOutcome
             || disposition.code() == Some("outcome_unknown")
@@ -1073,6 +1058,20 @@ pub(crate) fn admin_transport_error_with_metadata(
             &disposition,
             op_kind,
         ));
+    }
+
+    let status_header = metadata
+        .and_then(|m| m.cloud_header("decapod-cloud-status"))
+        .map(|s| s.trim().to_ascii_lowercase());
+    let is_maintenance = matches!(
+        disposition.code(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    ) || matches!(
+        status_header.as_deref(),
+        Some("maintenance" | "service_maintenance" | "scheduled_maintenance")
+    );
+    if is_maintenance && disposition.code() != Some("outcome_unknown") {
+        return transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, metadata);
     }
 
     if !mutating
@@ -3117,6 +3116,25 @@ mod cloud_admin_client_tests {
             }
             other => panic!("expected ActionRequired invalid_request, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn admin_maintenance_for_uncertain_mutation_requires_readback() {
+        let err = DactylError::Adapter {
+            kind: AdapterErrorKind::Unavailable,
+            code: Some("maintenance".into()),
+            message: "remote post-send failure (commit outcome uncertain): fixture operation"
+                .into(),
+        };
+        let result = admin_transport_error(err, None, true, false, None);
+        let DecapodError::CloudAuth(diagnostic) = result else {
+            panic!("expected a structured Cloud diagnostic");
+        };
+        assert_eq!(
+            diagnostic.effective_failure_class(),
+            CloudFailureClass::UnknownMutationOutcome
+        );
+        assert_eq!(diagnostic.readback_required, Some(true));
     }
 
     #[test]

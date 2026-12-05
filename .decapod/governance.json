@@ -1178,6 +1178,11 @@
       "id": "chk-180-v01744-reviews",
       "summary": "chore(governance): bind canonical spec reviews for v0.174.4",
       "input_digest": "sha256:91049c831ef9bc759dae97a7c10e22c241569781fe911ea7c947528b89f5081a"
+    },
+    {
+      "id": "chk-181-integrate-2182",
+      "summary": "chore(merge): integrate origin/master 14303813a (#2182)",
+      "input_digest": "sha256:042a935b2a15d6278cc6f5070a4fea22c43fd153cb7f7b72743d7baafde9b2cc"
     }
   ],
   "intents": {

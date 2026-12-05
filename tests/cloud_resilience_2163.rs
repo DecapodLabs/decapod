@@ -58,6 +58,38 @@ fn retry_after_header_bounds_and_malformed_rejection() {
 }
 
 #[test]
+fn uncertain_mutations_require_readback_for_transient_service_statuses() {
+    use dactyl_db::{AdapterErrorKind, DactylError, OperationKind, ServiceOutcomeClass};
+
+    for operation in [OperationKind::Write, OperationKind::Schema] {
+        for status in ["maintenance", "service_unavailable"] {
+            let error = DactylError::Adapter {
+                kind: AdapterErrorKind::Unavailable,
+                code: Some(status.into()),
+                message: "remote post-send failure (commit outcome uncertain): fixture operation"
+                    .into(),
+            };
+            assert_eq!(
+                error
+                    .operational_disposition_with_context(operation, None, None)
+                    .outcome_class(),
+                ServiceOutcomeClass::UncertainOutcome
+            );
+            let result = transport_error_for_operation(error, None, operation);
+            let DecapodError::CloudAuth(diagnostic) = result else {
+                panic!("expected a structured Cloud diagnostic for {status}");
+            };
+            assert_eq!(
+                diagnostic.effective_failure_class(),
+                CloudFailureClass::UnknownMutationOutcome,
+                "{status}"
+            );
+            assert_eq!(diagnostic.readback_required, Some(true), "{status}");
+        }
+    }
+}
+
+#[test]
 fn transport_and_rpc_error_classification_parity_across_all_six_classes() {
     use dactyl_db::{AdapterErrorKind, DactylError, OperationKind};
 
