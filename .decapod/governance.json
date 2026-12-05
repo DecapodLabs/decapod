@@ -1089,6 +1089,14 @@
       "proof_refs": [
         "tests/native_embedding_2214.rs"
       ]
+    },
+    {
+      "id": "chk-32-merge-v01750",
+      "summary": "chore(merge): integrate origin/master a9ebe414f (v0.175.0)",
+      "input_digest": "sha256:ec2a5f43dfa3bb607edd7ccbbd21dba12601e5e5ec5c7cc64eabcd9bef0b998c",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     }
   ],
   "intents": {
