@@ -1582,6 +1582,13 @@ Keep the original request and ordered clarification history available across a c
 
 A strict `decapod.pr-readiness.v1` source publication can use GitHub Actions (`[proof].validation_github_actions_preflights = true`) only when the accepted target independently selects that carrier and retains the reviewed dual-root executor. The carrier enforces the same complete finite source-CI and candidate-build graph (`readiness_profile::required_source_catalog_for_provider` with `evidence::Provider::GithubActions`) and source/target freshness checks, while CI-local `validate` remains diagnostic (`scope=ci_local`, `publication_ready=false`). Candidate configuration changes cannot opt a branch into a different strict source-CI carrier (`GITHUB_SOURCE_CI_POLICY_NOT_ACCEPTED`, `SOURCE_CI_PROVIDER_NOT_ACCEPTED`); live strict-carrier activation awaits separate maintainer target-policy acceptance.
 
+## GitHub preflight timing (#1400)
+
+Operators need to distinguish time waiting for GitHub Actions from time
+collecting custody and checking terminal run identity. The validator records
+those measurements for the exact candidate and accepted target. Comparable
+queue, build, and end-to-end performance measurements remain separate work.
+
 ## Version-only release proof
 
 Decapod release metadata must remain independently distinguishable from source, policy, dependency and authored-spec changes. Its existing immutable classifier and exact projection verifier own this boundary. A canonical Decapod source checkout may retain version-bound agent entrypoints under its already accepted source-development policy. Release proof must preserve those exact committed bytes when that policy verifies origin, immutable source ancestry, canonical template payload and each version-bound fingerprint. This does not permit a caller-selected header or a source/configuration change to masquerade as release metadata. Required Actions will exercise this correction; implementation and registered test locations alone are not passing evidence.
@@ -1620,6 +1627,7 @@ Decapod's local-first governance kernel now exposes decoupled Houseboat primitiv
 - **Content-bumping `specs.refresh` (`#1122`)**: `project_specs::refresh_specs_from_codebase` deterministically updates a bounded source-derived `codebase-contract` marker block in each living spec (modules, CLI/RPC surfaces, workflows, integration test targets, state/ops/security surfaces) while preserving 100% of authored semantic prose and keeping generated blocks excluded from `material_spec_body()` so `#1183` still requires authored prose.
 - **Fast pre-build CI gate (`#1047`, `#1134`)**: `.github/workflows/ci.yml` executes `pre-build-validate` (`assets/tools/source_ci/pre-build-validate.sh`) immediately after `release-metadata` and before heavy build/test/lint jobs, failing fast when `.decapod/config.toml`, `.decapod/governance.json`, `.decapod/managed/.manifest.json`, living-spec hashes, or 64-hex `decapod-fingerprint` entrypoint SHAs are missing or stale; `src/decapod/core/pre_build_validate.rs` enforces the same structural and SHA-256 checks locally.
 - **Parallel core/CLI CI sharding & release-cut ruleset alignment (`#1672`, `#1879`)**: `Tests (core)` and `Tests (cli)` split into three parallel shards each (`test-core` `1/3..3/3`, `test-cli` `1/3..3/3`) with fail-closed aggregator jobs retaining the exact `Tests (core)` and `Tests (cli)` check names; `test-core`, `test-core-status`, and `supabase-consumer` remain scheduled on version-only release cuts so ruleset `12701816` receives both required named checks.
+- **Independent Cloud consumer fixture proof** (#2084) preserves the full feature-enabled Rust library suite as a prerequisite of the required Core result. The offline consumer result covers its exact recovery unit fixture and eight named integration targets on both ordinary work and version-only release cuts. An independently released executor and an exact reviewed carrier are prerequisites for the change in proof ownership.
 - **Governed scheduled docs auto-sync (`#1388`) & Nix tag publication (`#1626`)**: `.github/workflows/docs_autosync.yml` replaces raw `create-pull-request` with `assets/tools/docs_autosync_governed.sh` (`begin-pr`, trajectory init/record, `specs.refresh`, exact-material `checkpoint`, `verify-checkpoints --publication-material`, non-force push, fail-closed drift report); `.github/workflows/nix-flake.yml` covers squash-merged commits and SemVer `v*` release tags under native-only publication ownership.
 - **Non-Buildkite GitHub Actions preflight activation (`#1890`) & ETag conditional polling (`#1573`)**: `.decapod/config.toml` transitions from Buildkite (`validation_buildkite_preflights = false`, `[proof.ci_attested]` retired) to the independently reviewed GitHub Actions carrier (`validation_github_actions_preflights = true`); `PublicGithubReads` (`src/decapod/core/snapshot_provider/mod.rs`) and `github_quota.rs` support bounded in-process `If-None-Match` ETag revalidation so HTTP 304 polls preserve anonymous rate-limit quota without caching across runs.
 
@@ -1662,7 +1670,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5e6132be16717304a2c4ab4609f2f4b4a88efb94a982aae04d058860f0d5e26a`
+- Repository signal fingerprint: `cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1697,7 +1705,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `622c5531f248cc22451f134e9e55cad25e8a933445c16a67373dd41b2548aa11`
+- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1734,13 +1742,24 @@ Decapod commits a local task and its original commitment together. Recovery esta
 A task can keep its canonical branch subject while using an ordinary
 hyphenated topic. Readiness still verifies the actual task and custody.
 
-## Preserve governed work through temporary Cloud unavailability and recovery (#2163)
+### Local session lease reconciliation
 
-An already authorized Cloud repository preserves its committed Cloud backend,
-repository identity, and valid session state across temporary service
-unavailability, maintenance windows, and recovery. Temporary Cloud failure
-never forces new enrollment, repeat purchase, project re-selection, silent
-local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
-distinguish resource limits, authorization/authentication denials, temporary
-service unavailability and maintenance, retryable reads, state conflicts, and
-unknown mutation outcomes requiring authoritative readback.
+A Local task released by session expiry or explicit revocation loses its exclusive lease. Checkout-scoped expiry preserves the live claims of peer checkouts.
+
+## Local advisory context freshness (#2051)
+
+Local context expires at the next effective boundary of an in-scope
+decision, preference, or lesson when that boundary comes before its
+existing expiry. A calendar boundary preserves advisory status.
+
+## Exclusive claim recovery through RPC (#2048)
+
+An authenticated RPC caller can attempt an exclusive TODO claim and receive
+the existing custody outcome. A denied claimant can use the scoped recovery
+guidance to pursue complementary work under its own claim.
+
+## Report verified draft publication (#1989)
+
+A successful GitHub publication tells the caller when the verified pull request
+is still a draft, so the caller can identify the next delivery step from the
+publication result.

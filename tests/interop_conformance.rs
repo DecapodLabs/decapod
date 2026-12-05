@@ -1047,6 +1047,80 @@ fn authorized_mutation() {
     h.finish();
 }
 
+#[test]
+fn exclusive_todo_claim_rpc_preserves_conflict_and_incumbent() {
+    use decapod::core::bounded_process::BoundedCommand;
+    use std::{ffi::OsStr, time::Duration};
+
+    let h = Harness::new("exclusive_todo_claim_rpc");
+    let primary = add_todo_cli(&h, "Preserve the original parser behavior");
+    let complementary = add_todo_cli(&h, "Document the existing parser contract");
+    let incumbent = "claim-incumbent";
+    let contender = "claim-contender";
+    let incumbent_password =
+        parse_session_password(&h.raw_as(incumbent, None, &["session", "acquire"], &[]));
+    let contender_password =
+        parse_session_password(&h.raw_as(contender, None, &["session", "acquire"], &[]));
+
+    let cli_claim = |actor, password| {
+        let output = h.raw_as(
+            actor,
+            Some(password),
+            &["todo", "claim", "--id", &primary, "--format", "json"],
+            &[],
+        );
+        serde_json::from_slice::<Value>(&output.stdout)
+            .unwrap_or_else(|_| panic!("missing CLI claim outcome: {}", combined(&output)))
+    };
+    assert_eq!(cli_claim(incumbent, &incumbent_password)["status"], "ok");
+    let cli_conflict = cli_claim(contender, &contender_password);
+    assert_eq!(cli_conflict["status"], "conflict");
+
+    let switched = isolated_command(&h.root, OsStr::new("git"))
+        .args(["switch", "master"])
+        .bounded_output(Duration::from_secs(30))
+        .unwrap();
+    assert!(switched.status.success(), "{}", combined(&switched));
+    let rpc_claim = |params: Value| {
+        let output = isolated_command(&h.root, h.bin.as_os_str())
+            .args(["rpc", "--op", "todo.claim", "--params", &params.to_string()])
+            .env("XDG_CONFIG_HOME", h.root.join(".xdg-config"))
+            .env("XDG_DATA_HOME", h.root.join(".xdg-data"))
+            .env("DECAPOD_AGENT_ID", contender)
+            .env("DECAPOD_SESSION_PASSWORD", &contender_password)
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .bounded_output(Duration::from_secs(120))
+            .unwrap();
+        serde_json::from_slice::<Value>(&output.stdout)
+            .unwrap_or_else(|_| panic!("missing RPC claim outcome: {}", combined(&output)))
+    };
+    let conflict = rpc_claim(json!({"id":primary}));
+    assert_eq!(conflict["success"], false);
+    assert_eq!(conflict["error"]["code"], "TASK_CLAIM_CONFLICT");
+    assert_eq!(
+        conflict["error"]["details"]["claim"],
+        cli_conflict["result"]
+    );
+    assert_eq!(conflict["error"]["details"]["retry_safe"], false);
+    assert_eq!(conflict["allowed_next_ops"], json!([]));
+
+    let override_attempt = rpc_claim(json!({"id":complementary,"agent":incumbent}));
+    assert_eq!(override_attempt["success"], false);
+    let read_owner = |id| {
+        let output = h.raw(&["todo", "get", "--id", id, "--format", "json"], &[], true);
+        serde_json::from_slice::<Value>(&output.stdout).unwrap()["item"]["assigned_to"].clone()
+    };
+    assert_eq!(read_owner(&complementary), "");
+    assert_eq!(read_owner(&primary), incumbent);
+
+    let claimed = rpc_claim(json!({"id":complementary}));
+    assert_eq!(claimed["success"], true);
+    assert_eq!(claimed["result"]["status"], "ok");
+    assert_eq!(read_owner(&complementary), contender);
+    assert_eq!(read_owner(&primary), incumbent);
+    h.finish();
+}
+
 // # 3 — Denied mutation leaves canonical state unchanged
 #[test]
 fn denied_mutation() {

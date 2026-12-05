@@ -1134,6 +1134,11 @@
       "proof_refs": [
         "tests/cloud_resilience_2163.rs"
       ]
+    },
+    {
+      "id": "2182-accepted-v01742-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:3645675e2257c294371520b40974f6dc10465dbdaaf06c406b43ec27de1c49cf"
     }
   ],
   "intents": {

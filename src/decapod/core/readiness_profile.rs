@@ -102,6 +102,10 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
             "sha256:ba728f59ffa86f548c9d3946753994def1b220c411c38f7395ff2a83376fb115",
         ),
         (
+            ".github/workflows/ci.yml",
+            source::SEPARATE_CONSUMER_WORKFLOW_DIGEST,
+        ),
+        (
             ".github/workflows/docs.yml",
             "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2",
         ),
@@ -288,6 +292,14 @@ pub struct SourceInventory {
     pub files: BTreeMap<String, String>,
 }
 impl SourceInventory {
+    pub(crate) fn consumer_proof(&self) -> source::ConsumerProof {
+        source::ConsumerProof::for_workflow(
+            self.files
+                .get(".github/workflows/ci.yml")
+                .map(String::as_str),
+        )
+    }
+
     pub fn digest(&self) -> Result<String, PlanningFailure> {
         hash(self)
     }
@@ -697,7 +709,7 @@ pub(crate) fn required_source_catalog_for_provider(
     let paths: Vec<_> = facts.changed_paths.iter().cloned().collect();
     let mut obligations = Vec::new();
     let mut exclusions = Vec::new();
-    for job in source::inventory(&paths, false) {
+    for job in source::inventory_with_consumer_proof(&paths, false, discovered.consumer_proof()) {
         let mut members = job.checks.clone();
         if members.is_empty() {
             members.push("workflow-owned");
