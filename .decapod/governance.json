@@ -1066,6 +1066,11 @@
       "id": "issue-2084-activate-plan",
       "summary": "Record the reviewed consumer proof activation",
       "input_digest": "sha256:965da24900c67bb9394b5d4aec7de29f1b753820d5e2237ce7648aa536651b5a"
+    },
+    {
+      "id": "issue-2084-activate-reviews",
+      "summary": "Record reviews for independent consumer proof",
+      "input_digest": "sha256:eacfaffc112a2e46dc487e6ec4371b6a7cd8357f691a68f98b83fa963009fe69"
     }
   ],
   "intents": {
@@ -1271,6 +1276,29 @@
         "The immutable GitHub candidate produces separate consumer and library jobs and retains the required full-library dependency in Tests (core)."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The released controller already supports the exact split workflow without architectural changes.",
+          "reviewed_code_fingerprint": "98b8770a0db4ce77d460e2418c7f65275eafb4f537a48706489a4419cb15267d",
+          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing required GitHub status names and CLI contracts remain in place.",
+          "reviewed_code_fingerprint": "98b8770a0db4ce77d460e2418c7f65275eafb4f537a48706489a4419cb15267d",
+          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The full existing test scope and the same candidate custody remain required.",
+          "reviewed_code_fingerprint": "98b8770a0db4ce77d460e2418c7f65275eafb4f537a48706489a4419cb15267d",
+          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Activate the reviewed Cloud consumer workflow split",
@@ -1279,7 +1307,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796443755Z"
+      "updated_at": "1796443872Z"
     },
     "trajectory": {
       "active_boundaries": [
