@@ -2995,7 +2995,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b`
+- Repository signal fingerprint: `1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3057,7 +3057,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `fb6bd24dde641fe693a28f2d80f687f1808f26cc96057384551408314ed2826f`
+- Repository signal fingerprint: `generated`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -3100,6 +3100,10 @@ still participates in the existing task-binding checks.
 - `action.execute_confined` (`ActionExecuteConfinedParams`: `request`, `execution_spec: ConfinedExecutionSpec`, optional `task_id`, optional `oci_image`): verifies active custody, persisted `Allow` admission, action-class and boundary-qualification consistency, exact `compute_execution_spec_digest` TOCTOU parity, and unchanged pre-launch workspace hashes before atomically claiming the single-use execution slot in `decapod.db::request_dedupe`; executes strictly through a kernel-launched rootless OCI container (`podman`/`docker` with live `inspect` verification of `--network=none`, `--cap-drop=ALL`, `--read-only`, canonical mounts, and admission labels) or atomic canonical workspace write (`host_mediated_workspace_wrapper`); and persists a tamper-evident `KernelExecutionWitness` (`decapod.kernel-execution-witness.v1`).
 - `action.reconcile` (`ActionReconcileParams`: `request`, `observation`, optional `task_id`, optional `oci_boundary_evidence`, and optional simulated `policy`): authoritative mode (`policy` omitted) runs inside a single atomic `DbBroker::with_transaction` that verifies live custody in `decapod.db::tasks`, enforces single-winner duplicate/concurrent serialization in `decapod.db::request_dedupe`, performs independent kernel filesystem/Git SHA-256 readback, requires a matching kernel-persisted `KernelExecutionWitness` via `require_causal_execution_witness` (cross-checking optional `oci_boundary_evidence` runtime and `container_id`), and commits the single-use reconciliation marker. Caller-supplied `policy`, missing witnesses, unmediated writes, or mismatched decoy container IDs always fail closed (`governed_ready = false`).
 - `action.matrix`: returns `decapod.host-enforcement-matrix.v1` separating `enforced`, `cooperative`, `unsupported`, and `not_run` across `oci_container_mediated_wrapper`, `host_mediated_workspace_wrapper`, `host_cli_hook_adapter`, `direct_unmediated_host_tool`, and `simulated_fixture_profile`.
+
+### Local authoring read contention
+
+When the canonical Local custody read reaches its contention boundary, the command reports `AUTHORING_READ_CONTENTION`. Retry a confirmed non-admitted checkpoint with the same ID and staged material. An exact replay of an accepted ID preserves the original record.
 
 ### Local session lease reconciliation
 
