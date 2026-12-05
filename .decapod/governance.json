@@ -1123,6 +1123,14 @@
       "id": "2217-27-merge-v01751",
       "summary": "Integrate origin/master (v0.175.1)",
       "input_digest": "sha256:9f30f46015380cf4066a681f9de49bce120737f6632b05bc4ab24eb31981ce15"
+    },
+    {
+      "id": "2217-28-reviews-v01751",
+      "summary": "Record fresh v0.175.1 spec reviews for #2217",
+      "input_digest": "sha256:553c8c61af3911ab00ca5e1c831c4808b85e4e113508482bea2178cce7126a29",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
     }
   ],
   "intents": {
@@ -1167,24 +1175,24 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented single materiality evaluator, anti-falsification mechanical guards, and authored spec section retrieval pipeline in ARCHITECTURE.md",
-          "reviewed_code_fingerprint": "a14e563e098bc2aea343b500488a570dd67a94fae445003bf6d0a9713f1ec99e",
-          "reviewed_diff_fingerprint": "e1025414dbbf7267b0dc6b1235dc1e615ad64a8aabea07bf743d419701edb91d",
+          "reviewed_code_fingerprint": "1de40e7e47464816d697ff2126685a1023728e2e0db5cc8556a1195f3aa9fe60",
+          "reviewed_diff_fingerprint": "e5be55bba1f46c3738646364cedf96040f1117db0cd3c30c2fd9adf4b16d71ab",
           "spec_material_hash": "afa79669abc47a22ab9df74f4e148ec5488a4936d166ec3df4aaa5198df0d559"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented SpecReview reviewed_diff_fingerprint, OPERATIONS.md reviewability, unified materiality errors, and operations/runbooks/specs capsule scopes in INTERFACES.md",
-          "reviewed_code_fingerprint": "a14e563e098bc2aea343b500488a570dd67a94fae445003bf6d0a9713f1ec99e",
-          "reviewed_diff_fingerprint": "e1025414dbbf7267b0dc6b1235dc1e615ad64a8aabea07bf743d419701edb91d",
+          "reviewed_code_fingerprint": "1de40e7e47464816d697ff2126685a1023728e2e0db5cc8556a1195f3aa9fe60",
+          "reviewed_diff_fingerprint": "e5be55bba1f46c3738646364cedf96040f1117db0cd3c30c2fd9adf4b16d71ab",
           "spec_material_hash": "181dfe9b830ce88926668848eebe433b7b4c5fbb7a7173349ee10a6bff698f8e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Inspected security posture after origin/master integration (13ac0c3f7): materiality guards fail closed against falsification and runbooks stay advisory authored repository context",
-          "reviewed_code_fingerprint": "a14e563e098bc2aea343b500488a570dd67a94fae445003bf6d0a9713f1ec99e",
-          "reviewed_diff_fingerprint": "e1025414dbbf7267b0dc6b1235dc1e615ad64a8aabea07bf743d419701edb91d",
+          "reason": "Inspected security posture on v0.175.1: materiality guards fail closed against falsification and runbooks stay advisory authored repository context",
+          "reviewed_code_fingerprint": "1de40e7e47464816d697ff2126685a1023728e2e0db5cc8556a1195f3aa9fe60",
+          "reviewed_diff_fingerprint": "e5be55bba1f46c3738646364cedf96040f1117db0cd3c30c2fd9adf4b16d71ab",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
@@ -1196,7 +1204,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796480687Z"
+      "updated_at": "1796482535Z"
     },
     "trajectory": {
       "active_boundaries": [
