@@ -1076,6 +1076,11 @@
       "id": "2084-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:1e1f3e2c80dd3e30385b60817b1d0bd24c01e7b96e73478184458d5caf721ec3"
+    },
+    {
+      "id": "2084-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:86f387433989c146ec6efdabb3aad13b86757539597bdaf2c8e84ee08af04ee3"
     }
   ],
   "intents": {
@@ -1286,22 +1291,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The released controller already supports the exact split workflow without architectural changes.",
-          "reviewed_code_fingerprint": "98b8770a0db4ce77d460e2418c7f65275eafb4f537a48706489a4419cb15267d",
-          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+          "reviewed_code_fingerprint": "208cd48edde553204cd8735a657e34408a4e6fd5f109045aafa0fab952d31769",
+          "spec_material_hash": "f5862003912faa76d6d39abc0267ec9ca864a5ddc5a98cae1162c3b0509b37ee"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The existing required GitHub status names and CLI contracts remain in place.",
-          "reviewed_code_fingerprint": "98b8770a0db4ce77d460e2418c7f65275eafb4f537a48706489a4419cb15267d",
-          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+          "reviewed_code_fingerprint": "208cd48edde553204cd8735a657e34408a4e6fd5f109045aafa0fab952d31769",
+          "spec_material_hash": "d4844441c937dbacb2adceb6ebce6505edd5c4bd0eb88a1db6d64d212c47bbfa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The full existing test scope and the same candidate custody remain required.",
-          "reviewed_code_fingerprint": "98b8770a0db4ce77d460e2418c7f65275eafb4f537a48706489a4419cb15267d",
-          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+          "reviewed_code_fingerprint": "208cd48edde553204cd8735a657e34408a4e6fd5f109045aafa0fab952d31769",
+          "spec_material_hash": "5530a640dbf9605408162e7e51149525903c562f4979a4e8126d7b46c4d1ff6b"
         }
       ],
       "state": "APPROVED",
@@ -1312,7 +1317,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796443872Z"
+      "updated_at": "1796447253Z"
     },
     "trajectory": {
       "active_boundaries": [
