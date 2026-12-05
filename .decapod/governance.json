@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc",
+    "accepted_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,220 +1046,108 @@
     }
   },
   "change": {
-    "id": "pr-snapshot-blob-streaming",
-    "base_commit": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc",
+    "id": "change_01M918WFHXWS1XP3WK1QH4KFD1",
+    "base_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:bounded-snapshot-blob-streaming": {
-      "statement": "native_proof::snapshot::prepare_snapshot streams Git blob reads, staged sensitivity scans, file copies, and hashing with O(64 KiB) bounded memory per blob, supports legitimate blobs exceeding git_output_limit within max_io_bytes and max_snapshot_bytes, detects secrets split across chunk boundaries, verifies exact blob OIDs, and fails closed with full scratch cleanup on truncated or failing reads.",
-      "falsifier": "Any blob exceeding git_output_limit within snapshot and IO budgets fails due to whole-blob buffering, any chunk-boundary secret escapes detection, any truncated or non-zero git cat-file blob stream leaves a partial file accepted in the snapshot, or any step in prepare_snapshot buffers full blob bytes in memory.",
+    "issue-2083-lease-readback": {
+      "statement": "Ending a Local session clears the persisted lease and leaves peer checkout custody intact.",
+      "falsifier": "A released task keeps a deadline or reports an active lease, or the peer loses its active lease during scoped expiry.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/bounded_process.rs",
-        "src/decapod/core/native_proof.rs",
-        "src/decapod/core/native_proof/snapshot.rs",
-        "tests/native_proof_execution.rs"
-      ]
-    },
-    "claim:concurrency-state-machine-2174": {
-      "statement": "Pure-Rust bounded executable state-machine checks and deterministic Rust/SQLite regressions in tests/concurrency_state_machine_2174.rs qualify composed governance transitions against NoAcknowledgedLoss, NoDuplicateEffect, FencedCustody, SafeReclamation, and ConditionalLiveness with four independent negative controls.",
-      "falsifier": "Any broken negative-control variant passes undetected, any modeled transition is vacuous, or any composed SQLite/Git regression fails under dedupe replay, stale lease takeover, or inode-swap reclamation.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/concurrency_state_machine_2174.rs"
+        "tests/entrypoint_correctness.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-blob-init",
-      "summary": "chore(governance): initialize PR plan, claim, and trajectory for snapshot blob streaming",
-      "input_digest": "sha256:d608004ebaeb4c599b5fb67c52ae7a8f9a4e6687fa33a4248af2fcde21b99997",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "issue-2083-scope",
+      "summary": "Record the scoped Local session lease repair",
+      "input_digest": "sha256:8766fb462754559fa622fd915056f18ffa03d63429c82c72791c26f3bcfd5d98"
     },
     {
-      "id": "cp-blob-final",
-      "summary": "chore(governance): record spec reviews, supported claim, and local verification trajectory",
-      "input_digest": "sha256:c4f28c67dbe620ab36ca258f791eaeb570bd0b334cdbe7e2c405c2b899196f0c",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "issue-2083-spec-reviews",
+      "summary": "Record the Local lease reconciliation spec reviews",
+      "input_digest": "sha256:7a8f0088371785231da5720cb335990b2de278146a2f5423c18c0253c3d2380b"
     },
     {
-      "id": "cp-blob-merge-01",
-      "summary": "Merge origin/master (83330722d) and reconcile governance journal",
-      "input_digest": "sha256:8b17437ff464edfa59263e744df5bc05af8209b9f6f0a13c14f84020a39607a2",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017315-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:50ffbf002c50a2683cd91c6d80984e20f691e332a7cd3ff62fbc7416c8fbd1bf"
     },
     {
-      "id": "cp-blob-postmerge-gov",
-      "summary": "chore(governance): record post-merge spec reviews for snapshot blob streaming",
-      "input_digest": "sha256:c2e9ac8d2a6d56648eeab62105e26b279048ade3557bbedf16ce1e25202d0eec",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017315-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:ad58ba799b06cb9844296749c970fc9c045a9ae6d6443cbe8d90f5f10db1962f"
     },
     {
-      "id": "cp-blob-merge-02",
-      "summary": "Merge origin/master v0.173.12 (6c64f633a) and reconcile governance journal",
-      "input_digest": "sha256:e5b5085214d52ce1071b8ba796d631547518058147704e800331ba2eb97d6817",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017316-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:84cbeda718a23561f044d345fd4cc3d330e080ea8306669efba5906ed694c32e"
     },
     {
-      "id": "cp-blob-v17312-gov",
-      "summary": "chore(governance): record v0.173.12 spec reviews for snapshot blob streaming",
-      "input_digest": "sha256:51a1b47b9506ab37bc9997e7eea58b4b7d755e695b9d3053118426326c466e61",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017316-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:8cfc7d05a97154698da0d696f313b65da498a91e8c4d476c56fca070b6452605"
     },
     {
-      "id": "cp-blob-merge-03",
-      "summary": "Merge origin/master (13c58d261) and reconcile governance journal",
-      "input_digest": "sha256:dc9525dbd1fcf64d3ae49cacaed4ba6fdc1e9b11888c5ca252762f1ababb408c",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017317-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:28cc4cc9a4bc75d895f35da50bb9dd4fb08ca882dd2b39281a512da6c34fa36c"
     },
     {
-      "id": "cp-blob-post2100-gov",
-      "summary": "chore(governance): record post-13c58d261 spec reviews for snapshot blob streaming",
-      "input_digest": "sha256:c09223a6de82fa323f6314876351e5047f13babfeab94f05032922765543631d",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017317-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:49b857626bad95c6c29d563f8d8622c2b9e64297cb8e045f06cc50bbfb37edcb"
     },
     {
-      "id": "cp-blob-merge-04",
-      "summary": "Merge origin/master v0.173.13 (681c64476) and reconcile governance journal",
-      "input_digest": "sha256:1c6db0ac0369a25d5726741e09fdce6569ed5c972081f1c395f8ffc387e0947c",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017318-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:136adba60a1c130c4c98f68830538532d2b0bad7050a37443be202d22f32d934"
     },
     {
-      "id": "cp-blob-v17313-gov",
-      "summary": "chore(governance): record v0.173.13 spec reviews for snapshot blob streaming",
-      "input_digest": "sha256:6cd9d0e93cef0ae84ce7528fc1f913c3a59c10a27f2618e1ce3629233b53b050",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v017318-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:046db261d97a47ca074832c5f6122f69308cb4936425863c4741a5c5a63a5070"
     },
     {
-      "id": "cp-consolidate-merge-01",
-      "summary": "Merge origin/master v0.173.15 (b3a090003) and reconcile governance journal",
-      "input_digest": "sha256:d3aa71d44d732ee3092568a60d09585ff70c1bb44e4729ad45863e7e0b086e4b",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v01740-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:070591af077a8a9afc1e0e612579f02c72ad4a0a061bf8db06622df1b76edffb"
     },
     {
-      "id": "cp-consolidate-merge-02",
-      "summary": "Merge origin/master v0.173.16 (62e532506) and reconcile governance journal",
-      "input_digest": "sha256:c77ee2e52f3b76de50c0317213f6a0f317af36eb968d720020ec153994b2c354",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-gov-final",
-      "summary": "chore(governance): record consolidated #2174 claim, v0.173.16 spec reviews, and verification trajectory",
-      "input_digest": "sha256:a016e2f4a564f41bcb815a6f52d1784e3f464858ff0de288b2aaaae8a071292c",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-merge-03",
-      "summary": "Merge origin/master (f99afa25c) and reconcile governance journal",
-      "input_digest": "sha256:2dd893cca965c733e7db980c0799559c5bfefb6fa5876e33bf829bd45796c19e",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-post2092-gov",
-      "summary": "chore(governance): record post-f99afa25c spec reviews for consolidated PR #2187",
-      "input_digest": "sha256:f1013556fdcd309cfd996e1aead38268203c2ef9e6144767549b37fba93aae74",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-merge-04",
-      "summary": "Merge origin/master v0.173.17 (9d2ae1de5) and reconcile governance journal",
-      "input_digest": "sha256:c7058d5cf1e7a7ae3bb253d679caad0e4daa82f7910bb00f6680886c74e712eb",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-v17317-gov",
-      "summary": "chore(governance): record v0.173.17 spec reviews for consolidated PR #2187",
-      "input_digest": "sha256:a89f12e48149f6d843e85afefb063fcae33a0e076a569c6ccab3b320318d0847",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-merge-05",
-      "summary": "Merge origin/master (983e46d6c) and reconcile governance journal",
-      "input_digest": "sha256:a80b5d0820eb34cc8d5088354f5c0d33f1275f741a00c38c81082d8e14c2fc5f",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-post2087-gov",
-      "summary": "chore(governance): record post-983e46d6c spec reviews for consolidated PR #2187",
-      "input_digest": "sha256:533d4348caca622f592cf0e8acf9603406fb63fad645eafd04b08135884d5edb",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-merge-06",
-      "summary": "Merge origin/master v0.173.18 (54097bd66) and reconcile governance journal",
-      "input_digest": "sha256:0c44d9a1f7295951936e4af475067be35754ced338853f5bb6e5dc47affadf3d",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "cp-consolidate-v17318-gov",
-      "summary": "chore(governance): record v0.173.18 spec reviews for consolidated PR #2187",
-      "input_digest": "sha256:dbc10e9450fb241245ec9f70e629dd3dadaa4b68e7c7a700646335d7fb4ce2c8",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "2083-accepted-v01740-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:1b512e1326c5691b14172b1606b8a5c625346e8d808aa42a2d517d54693d6214"
     }
   ],
   "intents": {
-    "intent:run-snapshot-blob-streaming": {
+    "intent:change_01M918WFHXWS1XP3WK1QH4KFD1": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep PR independently scoped to bounded_process, native_proof, snapshot, native_proof_execution tests, living specs, and governance journal; no root checkout edits; one file per commit."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/bounded_process.rs, src/decapod/core/native_proof.rs, src/decapod/core/native_proof/snapshot.rs, tests/native_proof_execution.rs, .decapod/managed/specs/{ARCHITECTURE,INTERFACES,SECURITY}.md"
+        "allow:[src/decapod/core/todo.rs",
+        "src/decapod/core/work_claim.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/unit/core/work_claim_tests.rs",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:run-snapshot-blob-streaming",
+      "id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Stream Git blobs larger than 16 MiB in native_proof::snapshot::prepare_snapshot with bounded memory and fail-closed guarantees.",
-      "refined_intent": "Add BoundedCommand::bounded_stream_stdout and Budget::git_stream_stdout with strict StreamDrain EOF semantics, SecretStreamScanner with 256-byte overlap, streaming staged scan and import with flush and OID verification, regression tests, and living spec updates.",
+      "raw_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
+      "refined_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1293,104 +1181,124 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
+          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "duty_id": "duty:product:customer_flow_constraints",
           "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Fix native_proof::snapshot::prepare_snapshot() hitting the 16 MiB git_output_limit when reading tracked blobs larger than 16 MiB by streaming git cat-file blob output in bounded chunks while keeping memory bounded across the full snapshot path, maintaining exact content integrity and snapshot semantics, and failing closed on incomplete or failing reads. | Stream large Git blobs with bounded memory in native proof snapshot preparation | Replace whole-blob buffering during native_proof snapshot preparation with bounded 64 KiB streaming for sensitivity scanning and staged blob import, preserving bounded memory across the entire snapshot pipeline, overlap-safe secret scanning, OID verification, and fail-closed cleanup on truncated or failing reads.",
-          "owner": "antigravity",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc"
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         },
         {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
+          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
+          "duty_id": "duty:ux:accessible_onboarding_flow",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Fix native_proof::snapshot::prepare_snapshot() hitting the 16 MiB git_output_limit when reading tracked blobs larger than 16 MiB by streaming git cat-file blob output in bounded chunks while keeping memory bounded across the full snapshot path, maintaining exact content integrity and snapshot semantics, and failing closed on incomplete or failing reads. | Stream large Git blobs with bounded memory in native proof snapshot preparation | Replace whole-blob buffering during native_proof snapshot preparation with bounded 64 KiB streaming for sensitivity scanning and staged blob import, preserving bounded memory across the entire snapshot pipeline, overlap-safe secret scanning, OID verification, and fail-closed cleanup on truncated or failing reads.",
-          "owner": "antigravity",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc"
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         },
         {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
+          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
+          "duty_id": "duty:commercial:pricing_entitlement_consistency",
           "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
+          "function": "commercial_org",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Fix native_proof::snapshot::prepare_snapshot() hitting the 16 MiB git_output_limit when reading tracked blobs larger than 16 MiB by streaming git cat-file blob output in bounded chunks while keeping memory bounded across the full snapshot path, maintaining exact content integrity and snapshot semantics, and failing closed on incomplete or failing reads. | Stream large Git blobs with bounded memory in native proof snapshot preparation | Replace whole-blob buffering during native_proof snapshot preparation with bounded 64 KiB streaming for sensitivity scanning and staged blob import, preserving bounded memory across the entire snapshot pipeline, overlap-safe secret scanning, OID verification, and fail-closed cleanup on truncated or failing reads.",
-          "owner": "antigravity",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc"
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         },
         {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
+          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
+          "evidence_kind": "failing_baseline_control",
           "function": "security_privacy_data_ops",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Fix native_proof::snapshot::prepare_snapshot() hitting the 16 MiB git_output_limit when reading tracked blobs larger than 16 MiB by streaming git cat-file blob output in bounded chunks while keeping memory bounded across the full snapshot path, maintaining exact content integrity and snapshot semantics, and failing closed on incomplete or failing reads. | Stream large Git blobs with bounded memory in native proof snapshot preparation | Replace whole-blob buffering during native_proof snapshot preparation with bounded 64 KiB streaming for sensitivity scanning and staged blob import, preserving bounded memory across the entire snapshot pipeline, overlap-safe secret scanning, OID verification, and fail-closed cleanup on truncated or failing reads.",
-          "owner": "antigravity",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc"
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         },
         {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
+          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
+          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+        },
+        {
+          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
+          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:signup_supportability_guidance",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Fix native_proof::snapshot::prepare_snapshot() hitting the 16 MiB git_output_limit when reading tracked blobs larger than 16 MiB by streaming git cat-file blob output in bounded chunks while keeping memory bounded across the full snapshot path, maintaining exact content integrity and snapshot semantics, and failing closed on incomplete or failing reads. | Stream large Git blobs with bounded memory in native proof snapshot preparation | Replace whole-blob buffering during native_proof snapshot preparation with bounded 64 KiB streaming for sensitivity scanning and staged blob import, preserving bounded memory across the entire snapshot pipeline, overlap-safe secret scanning, OID verification, and fail-closed cleanup on truncated or failing reads.",
-          "owner": "antigravity",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc"
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1404,86 +1312,73 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Fix native_proof::snapshot::prepare_snapshot() hitting the 16 MiB git_output_limit when reading tracked blobs larger than 16 MiB by streaming git cat-file blob output in bounded chunks while keeping memory bounded across the full snapshot path, maintaining exact content integrity and snapshot semantics, and failing closed on incomplete or failing reads. | Stream large Git blobs with bounded memory in native proof snapshot preparation | Replace whole-blob buffering during native_proof snapshot preparation with bounded 64 KiB streaming for sensitivity scanning and staged blob import, preserving bounded memory across the entire snapshot pipeline, overlap-safe secret scanning, OID verification, and fail-closed cleanup on truncated or failing reads.",
-          "owner": "antigravity",
+          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "662fa0642030ab8dbc1ae9aac64f92935f8b19cc"
+          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
         }
       ],
       "human_questions": [],
-      "intent": "Replace whole-blob buffering during native_proof snapshot preparation with bounded 64 KiB streaming for sensitivity scanning and staged blob import, preserving bounded memory across the entire snapshot pipeline, overlap-safe secret scanning, OID verification, and fail-closed cleanup on truncated or failing reads.",
-      "original_request": "Fix native_proof::snapshot::prepare_snapshot() hitting the 16 MiB git_output_limit when reading tracked blobs larger than 16 MiB by streaming git cat-file blob output in bounded chunks while keeping memory bounded across the full snapshot path, maintaining exact content integrity and snapshot semantics, and failing closed on incomplete or failing reads.",
+      "intent": "Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+      "original_request": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test native_proof_execution",
-        "cargo test --lib bounded_process",
-        "cargo test --lib native_proof"
+        "A disposable Local two-worktree fixture confirms persisted expiry, peer custody, and actor-wide explicit revocation.",
+        "The typed WorkClaim projection never reports a stale active lease on an older unassigned task. Exact GitHub Actions pass before PR publication."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md for Decapod 0.173.18 after origin/master merge (54097bd66).",
-          "reviewed_code_fingerprint": "fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe",
-          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+          "reason": "Local cleanup clears the lease deadline in the same ownership mutation.",
+          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
+          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md for Decapod 0.173.18 after origin/master merge (54097bd66).",
-          "reviewed_code_fingerprint": "fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe",
-          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+          "reason": "Local claim readback omits the stale lease deadline for ownerless rows.",
+          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
+          "spec_material_hash": "c0511311c4feecdca7666febf986c27dede4940e3eee3840337689030c1db411"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md for Decapod 0.173.18 after origin/master merge (54097bd66).",
-          "reviewed_code_fingerprint": "fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe",
-          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+          "reason": "Cleanup preserves scoped expiry, actor-wide revocation, peer claims and existing proof authority.",
+          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Stream large Git blobs with bounded memory in native proof snapshot preparation",
+      "title": "Reconcile Local session cleanup with work-claim lease state",
       "todo_ids": [
-        "code_01m90nby0xrt0fqb"
+        "bugs_01m918sd5jj4d6nn"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796431868Z"
+      "updated_at": "1796438851Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep PR independently scoped to bounded_process, native_proof, snapshot, native_proof_execution tests, living specs, and governance journal; no root checkout edits; one file per commit."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:45ad5cd00448f576558cec46433166cd06085a955fb803edbe51a4c5a2494bd3",
+      "artifact_hash": "sha256:2e6e352fbbb6f309fe92063106168addac26fe61dccdad125007cb020757d267",
       "checks": [
         {
-          "name": "bounded_process_unit",
+          "name": "explicit-session-release",
           "status": "passed"
         },
         {
-          "name": "cargo_clippy",
+          "name": "legacy-lease-projection",
           "status": "passed"
         },
         {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "concurrency_state_machine_2174",
-          "status": "passed"
-        },
-        {
-          "name": "native_proof_execution",
-          "status": "passed"
-        },
-        {
-          "name": "native_proof_unit",
+          "name": "scoped-session-expiry",
           "status": "passed"
         }
       ],
@@ -1492,138 +1387,91 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run-snapshot-blob-streaming",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run-snapshot-blob-streaming",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run-snapshot-blob-streaming",
+            "detail": "trajectory:branch_01M918WFPHFGFBJE671QSHNHAK",
             "event_id": "event:4",
-            "intent_id": "intent:run-snapshot-blob-streaming",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:run-snapshot-blob-streaming",
-            "event_id": "event:5",
-            "intent_id": "intent:run-snapshot-blob-streaming",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run-snapshot-blob-streaming": {
+          "branch_01M918WFPHFGFBJE671QSHNHAK": {
             "evidence_only": true,
-            "id": "run-snapshot-blob-streaming",
-            "intent_id": "intent:run-snapshot-blob-streaming",
+            "id": "branch_01M918WFPHFGFBJE671QSHNHAK",
+            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
             "steps": [
               {
                 "action": "verification",
-                "command": "cargo fmt --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/bounded_process.rs",
-                  "src/decapod/core/native_proof.rs",
-                  "src/decapod/core/native_proof/snapshot.rs",
-                  "src/decapod/core/native_proof/material.rs",
-                  "tests/native_proof_execution.rs",
-                  "src/decapod/core/bounded_process.rs",
-                  "src/decapod/core/native_proof.rs",
-                  "src/decapod/core/native_proof/snapshot.rs",
-                  "tests/native_proof_execution.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; native_proof_execution 42/42 passed (including >16 MiB streaming, chunk-boundary secret scan, IO byte budget, and truncated blob read fail-closed); bounded_process 12/12 passed; native_proof 6/6 passed."
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
                 ],
                 "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy",
-                  "native_proof_execution",
-                  "bounded_process_unit",
-                  "native_proof_unit"
+                  "legacy-lease-projection",
+                  "scoped-session-expiry",
+                  "explicit-session-release"
                 ],
                 "scope": [
-                  "src/decapod/core/bounded_process.rs, src/decapod/core/native_proof.rs, src/decapod/core/native_proof/snapshot.rs, tests/native_proof_execution.rs, .decapod/managed/specs/{ARCHITECTURE,INTERFACES,SECURITY}.md"
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md]",
+                  "allow:[src/decapod/core/todo.rs",
+                  "src/decapod/core/work_claim.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "tests/unit/core/work_claim_tests.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "TMPDIR=/private/tmp cargo test --test concurrency_state_machine_2174",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "tests/concurrency_state_machine_2174.rs",
-                  "tests/concurrency_state_machine_2174.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Consolidated #2174 (tests/concurrency_state_machine_2174.rs, 5/5 passed) with bounded snapshot blob streaming (native_proof_execution 42/42, bounded_process 12/12, native_proof 6/6, fmt, clippy -D warnings) on v0.173.16 (62e532506)."
-                ],
-                "proof_refs": [
-                  "concurrency_state_machine_2174"
-                ],
-                "scope": [
-                  "src/decapod/core/bounded_process.rs, src/decapod/core/native_proof.rs, src/decapod/core/native_proof/snapshot.rs, tests/native_proof_execution.rs, .decapod/managed/specs/{ARCHITECTURE,INTERFACES,SECURITY}.md"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "TMPDIR=/private/tmp cargo test --lib bounded_process",
-        "TMPDIR=/private/tmp cargo test --lib native_proof",
-        "TMPDIR=/private/tmp cargo test --test concurrency_state_machine_2174",
-        "TMPDIR=/private/tmp cargo test --test native_proof_execution",
-        "cargo clippy --all-targets -- -D warnings",
-        "cargo fmt --check"
-      ],
-      "destination": "Validated and merged consolidated PR #2187 (blob streaming + #2174) on DecapodLabs/decapod master",
+      "declared_commands": [],
+      "destination": "pull request",
       "evidence": [
-        "Consolidated #2174 (tests/concurrency_state_machine_2174.rs, 5/5 passed) with bounded snapshot blob streaming (native_proof_execution 42/42, bounded_process 12/12, native_proof 6/6, fmt, clippy -D warnings) on v0.173.16 (62e532506).",
-        "cargo fmt --check passed; cargo clippy --all-targets -- -D warnings passed; native_proof_execution 42/42 passed (including >16 MiB streaming, chunk-boundary secret scan, IO byte budget, and truncated blob read fail-closed); bounded_process 12/12 passed; native_proof 6/6 passed."
+        "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
       ],
       "inspected_files": [
-        "src/decapod/core/bounded_process.rs",
-        "src/decapod/core/native_proof.rs",
-        "src/decapod/core/native_proof/material.rs",
-        "src/decapod/core/native_proof/snapshot.rs",
-        "tests/concurrency_state_machine_2174.rs",
-        "tests/native_proof_execution.rs"
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/work_claim.rs"
       ],
-      "intent_id": "intent:run-snapshot-blob-streaming",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/decapod/core/bounded_process.rs",
-        "src/decapod/core/native_proof.rs",
-        "src/decapod/core/native_proof/snapshot.rs",
-        "tests/concurrency_state_machine_2174.rs",
-        "tests/native_proof_execution.rs"
+      "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "src/decapod/core/bounded_process.rs, src/decapod/core/native_proof.rs, src/decapod/core/native_proof/snapshot.rs, tests/native_proof_execution.rs, .decapod/managed/specs/{ARCHITECTURE,INTERFACES,SECURITY}.md"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/todo.rs",
+        "src/decapod/core/work_claim.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/unit/core/work_claim_tests.rs"
       ],
-      "run_id": "run-snapshot-blob-streaming",
+      "run_id": "branch_01M918WFPHFGFBJE671QSHNHAK",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m90nby0xrt0fqb",
+      "task_id": "bugs_01m918sd5jj4d6nn",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
