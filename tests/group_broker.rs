@@ -770,6 +770,102 @@ fn archive_policy_denial_is_durable_without_reexecution() {
 
 #[cfg(unix)]
 #[test]
+fn yielded_task_completion_denial_is_durable() {
+    let _timing = BrokerTestTiming::start("yielded_task_completion_denial_is_durable");
+    let (_tmp, dir, password) = setup_repo();
+    if !broker_socket_supported(&dir, &password) {
+        eprintln!("skipping: unix socket transport not permitted in this sandbox");
+        return;
+    }
+    let actor = "yielded-completion";
+    let password = acquire_session_password_with(&dir, actor, run_decapod);
+    let auth = [
+        ("DECAPOD_AGENT_ID", actor),
+        ("DECAPOD_SESSION_PASSWORD", password.as_str()),
+        ("DECAPOD_CLAIM_AUTORUN", "0"),
+        ("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1"),
+    ];
+    let run = |arguments: &[&str]| {
+        let output = run_decapod(&dir, arguments, &auth);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        serde_json::from_slice::<serde_json::Value>(&output.stdout).unwrap()
+    };
+    let added = run(&[
+        "todo",
+        "add",
+        "scoped completion fixture",
+        "--scope",
+        "allow:[src/lib.rs]",
+        "--format",
+        "json",
+    ]);
+    let id = added["id"].as_str().unwrap();
+    let claimed = run(&["todo", "claim", "--id", id, "--format", "json"]);
+    assert_eq!(claimed["result"]["lease_state"], "active");
+    let yielded = run(&["todo", "yield", "--id", id, "--format", "json"]);
+    assert_eq!(yielded["status"], "ok");
+    let task_state = || run(&["todo", "get", "--id", id, "--format", "json"])["item"].clone();
+    let before = task_state();
+    assert_eq!(before["status"], "open");
+    assert_eq!(before["assigned_to"], "");
+
+    let request_id = "YIELDED_COMPLETION_DENIAL";
+    let hook = dir.join("completion-denial-broker.log");
+    let mut envs = auth.to_vec();
+    envs.extend([
+        ("DECAPOD_GROUP_BROKER_REQUEST_ID", request_id),
+        (
+            "DECAPOD_GROUP_BROKER_TEST_HOOK_FILE",
+            hook.to_str().unwrap(),
+        ),
+    ]);
+    let complete = || {
+        run_decapod(
+            &dir,
+            &["todo", "done", "--id", id, "--format", "json"],
+            &envs,
+        )
+    };
+    let denied = complete();
+    assert!(!denied.status.success());
+    let diagnostic = String::from_utf8_lossy(&denied.stderr);
+    assert!(
+        diagnostic.contains("GRANT_CUSTODY_NOT_HELD"),
+        "{diagnostic}"
+    );
+    assert!(diagnostic.contains("todo done --validated"), "{diagnostic}");
+    assert!(diagnostic.contains("BROKER_POLICY_DENIED"), "{diagnostic}");
+    assert!(diagnostic.contains("commit_marker=<none>"), "{diagnostic}");
+    assert!(!diagnostic.contains("BROKER_UNKNOWN"), "{diagnostic}");
+    let conn = decapod::core::db::Connection::open(dir.join(".decapod/data/decapod.db")).unwrap();
+    let receipt: (String, Option<String>) = conn
+        .query_row(
+            "SELECT status, commit_marker FROM request_dedupe WHERE request_id = ?1",
+            [request_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(receipt, ("NOT_COMMITTED".into(), None));
+    let replay = complete();
+    assert_eq!(replay.status.code(), denied.status.code());
+    assert_eq!(replay.stderr, denied.stderr);
+    assert_eq!(task_state(), before);
+    let hooks = std::fs::read_to_string(hook).unwrap();
+    assert_eq!(
+        hooks
+            .lines()
+            .filter(|line| line.contains("pre_exec|YIELDED_COMPLETION_DENIAL"))
+            .count(),
+        1
+    );
+}
+
+#[cfg(unix)]
+#[test]
 fn explicit_shared_storage_uses_broker_route_without_private_fallback() {
     let _timing = BrokerTestTiming::start(
         "explicit_shared_storage_uses_broker_route_without_private_fallback",
