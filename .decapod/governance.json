@@ -1315,6 +1315,11 @@
       "id": "dactyl-current-01743-generated-Dockerfile.decapod",
       "summary": "Refresh the released controller record in Dockerfile.decapod",
       "input_digest": "sha256:bc73fc14867429589d5d31d48cdbfff327c9819186f322f8c51ebf65c93666ed"
+    },
+    {
+      "id": "dactyl-current-01743-final",
+      "summary": "Bind the current connector and controller to the exact source evidence",
+      "input_digest": "sha256:f98f1887b842655c9ae7be53a7b8f560137e3f8a321ac3be02ae0ac8d49f4234"
     }
   ],
   "intents": {
@@ -1363,21 +1368,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "Verify the exact reviewed dependency inventory and released controller for the same supported backend scope.",
           "reviewed_code_fingerprint": "4568e796a3e1caec2d23b3cf3f10a9ac4382d11563cf67464945634332bc3a4b",
           "spec_material_hash": "54e697ae9cf7069ebd9a92738ddafcec74fc1ea1e476b870e3c3ff4d21503d37"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "Verify the exact reviewed dependency inventory and released controller for the same supported backend scope.",
           "reviewed_code_fingerprint": "4568e796a3e1caec2d23b3cf3f10a9ac4382d11563cf67464945634332bc3a4b",
           "spec_material_hash": "921762015e9de495b120db7a6e996484d8efe548a78dc8e4c0fef37810b53d24"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "Verify the exact reviewed dependency inventory and released controller for the same supported backend scope.",
           "reviewed_code_fingerprint": "4568e796a3e1caec2d23b3cf3f10a9ac4382d11563cf67464945634332bc3a4b",
           "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
         }
@@ -1390,7 +1395,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796466025Z"
+      "updated_at": "1796466393Z"
     },
     "trajectory": {
       "active_boundaries": [
