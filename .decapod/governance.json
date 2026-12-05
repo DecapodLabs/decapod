@@ -1091,6 +1091,11 @@
       "id": "2174-accepted-v01742-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
       "input_digest": "sha256:67ae852da23fab1b89a95129a8acb08da6ba960a2357d892f85d6bdcf07250f5"
+    },
+    {
+      "id": "issue-2174-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed concurrency fixtures and hosted shard selection",
+      "input_digest": "sha256:db1deb03fbd19837974af4b435d27de17d795e01b496cca5ec48a7ff60d1bf49"
     }
   ],
   "intents": {
