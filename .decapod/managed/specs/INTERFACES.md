@@ -1,3 +1,11 @@
+## Scheduled documentation drift report
+
+The prospective report distinguishes `no_drift`, `recovery_required`, and
+`verified_pr`. A recovery report retains the patch for application from the
+reported accepted base. A matching PR must come from the same repository and
+cover the same generated docs changes at the reported base and head. The
+reporter uses read-only GitHub access and preserves remote branch history.
+
 ## Test-only concurrency qualification interface (#2174)
 
 - **Verification entrypoint**: `cargo test --test concurrency_state_machine_2174` runs both the pure-Rust bounded BFS/seeded-schedule state-machine qualification tests (`model_2174_clean_bounded_bfs_and_seeded_schedules_satisfy_all_five_invariants`, `model_2174_negative_controls_independently_catch_all_four_composed_races`) and the three deterministic Rust/SQLite production regressions (`prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`, `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`, `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`).
@@ -2988,7 +2996,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549`
+- Repository signal fingerprint: `d7ac1ad8105d50c4acf1f999edae881fe5c18d2c1039e6781a754a70405c5338`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3050,7 +3058,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
+- Repository signal fingerprint: `2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
