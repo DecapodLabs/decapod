@@ -1080,6 +1080,11 @@
       "id": "issue-2195-health-evaluation-reviews",
       "summary": "Record reviews for single-pass proof health evaluation",
       "input_digest": "sha256:1da472008ae23848fcc691ea08508951d6cf78aead52805086145364c6383e3e"
+    },
+    {
+      "id": "issue-2195-storage-plan",
+      "summary": "Scope streaming and indexing of Local proof evidence",
+      "input_digest": "sha256:f714527207da280f2b5a39d5d35f7b72748fcd549d782477f72c430fc0ba3acd"
     }
   ],
   "intents": {
@@ -1108,7 +1113,7 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
+        "file_touch_budget": 16,
         "forbidden_paths": []
       },
       "deferred_questions": [],
@@ -1275,11 +1280,12 @@
         }
       ],
       "human_questions": [],
-      "intent": "Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+      "intent": "Use the existing Dactyl visitor for full Local histories, install the measured claim index in fresh and retained Local stores, and preserve evidence verdicts and application budgets. Keep the existing owner transport, remote schema, and proof authority contracts.",
       "original_request": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof.",
       "phases": [],
       "proof_hooks": [
-        "Compare current and candidate evaluation on deterministic mixed histories, large tied histories and permutations. Run existing health tests."
+        "cargo test --lib plugins::health::tests",
+        "cargo test --test plugins_health_tests"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1307,13 +1313,13 @@
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Bound the in-memory claim proof reduction",
+      "title": "Stream and index Local proof health history",
       "todo_ids": [
         "code_01m92jaxzay5k6j8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796457004Z"
+      "updated_at": "1796458142Z"
     },
     "trajectory": {
       "active_boundaries": [
