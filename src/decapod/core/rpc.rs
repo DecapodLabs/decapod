@@ -1001,13 +1001,21 @@ pub struct CloudBillingParams {
     pub project_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CloudEnrollParams {
     #[serde(default)]
     pub organization_id: Option<String>,
     #[serde(default)]
+    pub repository: Option<String>,
+    #[serde(default)]
     pub project_id: Option<String>,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default)]
+    pub provider_token: Option<crate::core::cloud_admin::RedactedSecret>,
+    #[serde(default)]
+    pub request_id: Option<String>,
     #[serde(default)]
     pub plan_tier: Option<String>,
 }
