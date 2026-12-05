@@ -1208,6 +1208,11 @@
       "id": "2079-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:348e6a4b445b4c0c0d6ce94aa11a135e06b6c953cbcdf22750297c67c257f452"
+    },
+    {
+      "id": "2079-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:053aa736ae11d190bba9c2b376822337ab94cb13eb5874046f18c352bc639c92"
     }
   ],
   "intents": {
@@ -1254,22 +1259,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Deploy Docs keeps the pinned mdBook archive and validates it before extracting the single binary.",
-          "reviewed_code_fingerprint": "35733ed9d60d9d42bfc7aeeb0db062e32d0d33f44e2b12ad3095ec3bb25a2fdd",
-          "spec_material_hash": "b1cc07f4fb69533121db3a65a62c438ae53a81586bd7a40cbf4851739e4be915"
+          "reviewed_code_fingerprint": "79e4c17ce5db2c0b3b2d1be331990dcd91639d32ff216d8efc62bd95d1391d45",
+          "spec_material_hash": "390b29fde92abf83f104b5ecfd85651032196e7cb3eb895cfb1829daae201d09"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The package installer retries bounded transient failures and reports terminal download or digest failure.",
-          "reviewed_code_fingerprint": "35733ed9d60d9d42bfc7aeeb0db062e32d0d33f44e2b12ad3095ec3bb25a2fdd",
-          "spec_material_hash": "2377a34eef7c83d26439b386fdb1be3eea1829f4c6861725e2eb2c702e2e31e7"
+          "reviewed_code_fingerprint": "79e4c17ce5db2c0b3b2d1be331990dcd91639d32ff216d8efc62bd95d1391d45",
+          "spec_material_hash": "117f5d4a5fdfba2fc407f5f30b79211b5beb28bce864e1b1908d1433c896b962"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Archive checksum verification and task-scoped Pages publishing protect the existing release boundary.",
-          "reviewed_code_fingerprint": "35733ed9d60d9d42bfc7aeeb0db062e32d0d33f44e2b12ad3095ec3bb25a2fdd",
-          "spec_material_hash": "52d98b19cbab4fd2aa9c078f19539ee1db7e78e78b08bcc142133577a9fa7fc3"
+          "reviewed_code_fingerprint": "79e4c17ce5db2c0b3b2d1be331990dcd91639d32ff216d8efc62bd95d1391d45",
+          "spec_material_hash": "c2e70c4b909d8ab9708afa6a4963209772b57924f82e1a0da1c57c8f8b66fb6d"
         }
       ],
       "state": "APPROVED",
@@ -1280,7 +1285,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796438893Z"
+      "updated_at": "1796446808Z"
     },
     "trajectory": {
       "active_boundaries": [
