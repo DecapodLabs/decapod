@@ -1076,6 +1076,11 @@
       "id": "2174-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:9d14ff69db9f62700029072b2d22714d1080cd6e4b21798599c5d91bcafe83ce"
+    },
+    {
+      "id": "2174-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:fc2d0e160d9125c28da582df15653a722b13d223643e8458cd513ad11071e536"
     }
   ],
   "intents": {
@@ -1270,22 +1275,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The existing Local model and CLI cases run under the additional authenticated Gatling route.",
-          "reviewed_code_fingerprint": "3b77791a9bed063f6be23aaef2c565b2afc202d988f0c74f8ccff9146f3fc06f",
-          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+          "reviewed_code_fingerprint": "02c6e6d2e0d5fa82effa058657d7cf5c139e4ae48763fdafb95aece62c2bcbc8",
+          "spec_material_hash": "efa46be11e4c4109f0c80c5d50df386ca512178cd7f786cbab8f84ed56488bae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The standalone Cargo target and public CLI commands keep their existing contracts.",
-          "reviewed_code_fingerprint": "3b77791a9bed063f6be23aaef2c565b2afc202d988f0c74f8ccff9146f3fc06f",
-          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+          "reviewed_code_fingerprint": "02c6e6d2e0d5fa82effa058657d7cf5c139e4ae48763fdafb95aece62c2bcbc8",
+          "spec_material_hash": "563902684f326c21e71b623e3c6accb6042c2d554ec304870c3cb47cafa139b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The existing required workflow gates and isolation boundaries remain in force while the candidate adds named tests.",
-          "reviewed_code_fingerprint": "3b77791a9bed063f6be23aaef2c565b2afc202d988f0c74f8ccff9146f3fc06f",
-          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+          "reviewed_code_fingerprint": "02c6e6d2e0d5fa82effa058657d7cf5c139e4ae48763fdafb95aece62c2bcbc8",
+          "spec_material_hash": "f948bce89f31772caf14dc9e07e6aeab6d9ac9d2d559287ac67cba21cd6dd754"
         }
       ],
       "state": "APPROVED",
@@ -1296,7 +1301,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796440088Z"
+      "updated_at": "1796446731Z"
     },
     "trajectory": {
       "active_boundaries": [
