@@ -1120,6 +1120,11 @@
       "id": "issue-2204-clippy-review",
       "summary": "Record reviews for the Local contention fixture lint correction",
       "input_digest": "sha256:c7157348e07823e44b8f5f9f82b3ba7795cf1b1fc87ce54b601023c7c2343d09"
+    },
+    {
+      "id": "issue-2110-nested-review",
+      "summary": "Record reviews for read-only nested checkout detection",
+      "input_digest": "sha256:3fdecc2dca547849e27de8c523717806d95c5846a404b146c487a05f17bab217"
     }
   ],
   "intents": {
@@ -1307,22 +1312,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The fixture uses the same Local datastore and approval model.",
-          "reviewed_code_fingerprint": "2ee04613eab72d9c936ed61316b6a0002ffe2a621f46730a7247d79a172ece65",
+          "reason": "The Git-only check now resolves the same nearest checkout root as full workspace status, without accessing Local custody storage.",
+          "reviewed_code_fingerprint": "9e38c323a934c5198f13b851e4e4d9f7fbb9906468e28ce623fe1205d24fc0d3",
           "spec_material_hash": "8178e03d779e1ec710ea0b23261d63722b7bb3ef3e3da182fe231f7dd1c6df88"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Passing the test database path by value preserves the same path and runtime behavior.",
-          "reviewed_code_fingerprint": "2ee04613eab72d9c936ed61316b6a0002ffe2a621f46730a7247d79a172ece65",
+          "reason": "Commands issued below the worktree root preserve their existing authoring boundary and error semantics.",
+          "reviewed_code_fingerprint": "9e38c323a934c5198f13b851e4e4d9f7fbb9906468e28ce623fe1205d24fc0d3",
           "spec_material_hash": "9e16b8e778dc15e3d1373997ed7715fd53910e1fa9571781e9854a2d72417e26"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture retains the same permission checks, read-only refusal, and replay assertions.",
-          "reviewed_code_fingerprint": "2ee04613eab72d9c936ed61316b6a0002ffe2a621f46730a7247d79a172ece65",
+          "reason": "The lookup still stops at the nearest Git marker, including unreadable markers, and never borrows custody from a surrounding checkout.",
+          "reviewed_code_fingerprint": "9e38c323a934c5198f13b851e4e4d9f7fbb9906468e28ce623fe1205d24fc0d3",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
@@ -1334,7 +1339,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796492474Z"
+      "updated_at": "1796494731Z"
     },
     "trajectory": {
       "active_boundaries": [
