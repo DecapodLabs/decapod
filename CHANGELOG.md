@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.174.4](https://github.com/DecapodLabs/decapod/compare/v0.174.3...v0.174.4) - 2026-12-05
+
+### Other
+
+- Refresh .manifest.json for v0.174.3
+- Refresh VALIDATION.md for v0.174.3
+- Refresh SEMANTICS.md for v0.174.3
+- Refresh SECURITY.md for v0.174.3
+- Refresh README.md for v0.174.3
+- Refresh OPERATIONS.md for v0.174.3
+- Refresh INTERFACES.md for v0.174.3
+- Refresh INTENT.md for v0.174.3
+- Refresh ARCHITECTURE.md for v0.174.3
+- Refresh Dockerfile.decapod for v0.174.3
+- Record v0.174.3 reviews for the macOS Bazel build fix
+- Review macOS Bazel build inputs on v0.174.3
+- Integrate signed v0.174.3
+- Refresh .manifest.json for v0.174.2
+- Refresh VALIDATION.md for v0.174.2
+- Refresh SEMANTICS.md for v0.174.2
+- Refresh SECURITY.md for v0.174.2
+- Refresh README.md for v0.174.2
+- Refresh OPERATIONS.md for v0.174.2
+- Refresh INTERFACES.md for v0.174.2
+- Refresh INTENT.md for v0.174.2
+- Refresh ARCHITECTURE.md for v0.174.2
+- Refresh Dockerfile.decapod for v0.174.2
+- Record reviews for macOS Bazel Rust tools
+- Review macOS Bazel build inventory on v0.174.2
+- Integrate signed v0.174.2
+- Document the macOS Bazel Rust tool settings
+- Review the macOS Bazel build inventory
+- Preserve debug sections in macOS Bazel Rust tools
+- Record the macOS Bazel build repair scope
+
 ## [0.174.3](https://github.com/DecapodLabs/decapod/compare/v0.174.2...v0.174.3) - 2026-12-05
 
 ### Other
