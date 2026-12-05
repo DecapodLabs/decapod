@@ -1056,98 +1056,91 @@
     }
   },
   "change": {
-    "id": "change_01M922DXDDE30TAEPZVTHED5WF",
+    "id": "change_01M9225DPG88TPXKKY051DPSP7",
     "base_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2174-gatling-admission": {
-      "statement": "The existing Gatling target executes all five bounded concurrency qualification cases, and model-only changes select the Gatling shards.",
-      "falsifier": "The Gatling harness omits a named model or production fixture, or a model-only change selects fewer than four existing Gatling shards.",
+    "issue-2201-recovery-canonical-fixture": {
+      "statement": "Native proof fixtures work with the macOS default temporary directory alias.",
+      "falsifier": "A default-path fixture still disagrees with the verified canonical owned root, or a native proof case fails with local process inspection.",
       "status": "supported",
       "proof_refs": [
-        "tests/gatling.rs",
-        "tests/integration_sharding_policy.rs"
+        "tests/native_proof_execution.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2174-hosted-plan",
-      "summary": "Record the bounded concurrency hosted-proof plan",
-      "input_digest": "sha256:df9cd09369afbf04cda3faba071ad82ac458deef154aa5a4f37716851e8ed3ae"
+      "id": "issue-2201-fresh-scope",
+      "summary": "Record the scoped native proof fixture recovery",
+      "input_digest": "sha256:5e2faff89b42edd9f0517dc0052c73e6abf8f2dc81ac138890aa12b4ed73d53e"
     },
     {
-      "id": "issue-2174-hosted-spec-reviews",
-      "summary": "Record reviews for hosted concurrency qualification",
-      "input_digest": "sha256:3eae3e0a138247330b3dac546ed7a284a7259728d1c392983f835626c393b3ba"
+      "id": "issue-2201-fresh-spec-reviews",
+      "summary": "Record the native proof fixture spec reviews",
+      "input_digest": "sha256:972fc10320b8c051f277484d8a30cc355f906183f7c0a5d7828fed427ecaacc4"
     },
     {
-      "id": "2174-accepted-v01741-merge",
+      "id": "2201-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:9d14ff69db9f62700029072b2d22714d1080cd6e4b21798599c5d91bcafe83ce"
+      "input_digest": "sha256:a539b26ede54a7ce7ce1cffa8abf5df0ecf491cc0b6d0cfb9e0b2f06f83ba40c"
     },
     {
-      "id": "2174-accepted-v01741-spec-governance",
+      "id": "2201-accepted-v01741-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:fc2d0e160d9125c28da582df15653a722b13d223643e8458cd513ad11071e536"
+      "input_digest": "sha256:3e22601a71100a76635423eda2f82faef06ab6a320528bcbc8f22cda781d8966"
     },
     {
-      "id": "2174-accepted-v01742-merge",
+      "id": "2201-accepted-v01742-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:a9164e12a24d6ee685a96629d6fa913af66cd3faecd73d91548b2df6db418477"
+      "input_digest": "sha256:b59478dceed7583fa1471dd3b3cd45315a3d58856a49c8691cf98c885ceb9547"
     },
     {
-      "id": "2174-accepted-v01742-spec-governance",
+      "id": "2201-accepted-v01742-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:67ae852da23fab1b89a95129a8acb08da6ba960a2357d892f85d6bdcf07250f5"
+      "input_digest": "sha256:d0fd97c24ee67ee893a24829064f48d4fc5e4a430064e029152c0219cf222f27"
     },
     {
-      "id": "issue-2174-accepted-v01743-merge",
-      "summary": "Integrate signed v0.174.3 and retain the reviewed concurrency fixtures and hosted shard selection",
-      "input_digest": "sha256:db1deb03fbd19837974af4b435d27de17d795e01b496cca5ec48a7ff60d1bf49"
+      "id": "issue-2201-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed native proof fixture change",
+      "input_digest": "sha256:4de49f291d4f7a5e7ae49ba5d706d4c46a8b406acc6c34ef0bae2f24fe71ecb2"
     },
     {
-      "id": "issue-2174-reviewed-v01743",
-      "summary": "Record v0.174.3 reviews for hosted concurrency fixtures",
-      "input_digest": "sha256:37119191e21be3e2657b3173985bbada8a5059aa14b5ecf9fa6a2a377f21ded0"
+      "id": "issue-2201-reviewed-v01743",
+      "summary": "Record v0.174.3 reviews for the native proof fixture fix",
+      "input_digest": "sha256:829f4ac0436690ca3af9c602b3bb6af2996f26f926c49bad34a54c4814fee2c8"
     },
     {
-      "id": "issue-2174-accepted-v01750-merge",
-      "summary": "Integrate signed v0.175.0 and retain the reviewed concurrency fixtures and hosted shard selection",
-      "input_digest": "sha256:8b56f3fa3daca276bd994988fc4cdea0abc1401695f1d5a24a339a71fc7e66a6"
+      "id": "issue-2201-accepted-v01751-merge",
+      "summary": "Integrate signed v0.175.1 and retain the reviewed native proof fixture change",
+      "input_digest": "sha256:9aad7fe3826a7584223b15f4f411a4c220505a1e0db350c317e9160450c47cd1"
     },
     {
-      "id": "issue-2174-reviewed-v01750",
-      "summary": "Record v0.175.0 reviews for hosted concurrency fixtures",
-      "input_digest": "sha256:dc6bd9484e04592c331714bccc96c30d7198c850b3110a3d2ebe81850b9f52f3"
+      "id": "issue-2201-reviewed-v01751",
+      "summary": "Record v0.175.1 reviews for the native proof fixture fix",
+      "input_digest": "sha256:ef4f5645ac8e2d3ccc9d1870d512a4be87427116c4c9b03a4bad142a52b439f9"
     }
   ],
   "intents": {
-    "intent:change_01M922DXDDE30TAEPZVTHED5WF": {
+    "intent:change_01M9225DPG88TPXKKY051DPSP7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[tests/gatling.rs",
-        "tests/concurrency_state_machine_2174.rs",
-        ".config/build/decapod.BUILD.bzl",
-        "assets/tools/integration_shards.rs",
-        "tests/integration_sharding_policy.rs",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "path:tests/native_proof_execution.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
+      "id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Route bounded concurrency through the reviewed Gatling inventory\n\nGitHub #2174. Run the existing model and real CLI fixtures through Gatling, select Gatling for future model-only changes, clarify the production mappings, and review the changed source inventory.",
-      "refined_intent": "Route bounded concurrency through the reviewed Gatling inventory\n\nGitHub #2174. Run the existing model and real CLI fixtures through Gatling, select Gatling for future model-only changes, clarify the production mappings, and review the changed source inventory.",
+      "raw_intent": "Canonicalize the native proof fixture temporary parent (#2201)\n\nPreserve native snapshot ownership checks while allowing tests to run with the macOS default temporary-directory alias.",
+      "refined_intent": "Canonicalize the native proof fixture temporary parent (#2201)\n\nPreserve native snapshot ownership checks while allowing tests to run with the macOS default temporary-directory alias.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1192,7 +1185,7 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
@@ -1212,7 +1205,7 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
@@ -1232,7 +1225,7 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
@@ -1252,7 +1245,7 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
@@ -1272,7 +1265,7 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
@@ -1292,7 +1285,7 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases. | Run concurrency qualification in hosted Gatling shards | Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
+          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
@@ -1302,59 +1295,54 @@
         }
       ],
       "human_questions": [],
-      "intent": "Select and execute the five existing concurrency cases through the accepted hosted Gatling workers. Review the explicit two changed source inventory inputs and label model-only assumptions.",
-      "original_request": "Complete Decapod GitHub issue #2174 with dedicated file commits, exact hosted proof and verified releases.",
+      "intent": "Create scratch and owned test fixture directories below the canonical system temporary parent.",
+      "original_request": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release.",
       "phases": [],
       "proof_hooks": [
-        "The Gatling target executes all five existing concurrency tests and the sharding policy suite passes.",
-        "The accepted planner selects Gatling on the candidate and the candidate planner selects all Gatling shards from a model-only diff. Exact hosted jobs report the five cases."
+        "Run the 42 native proof execution tests under macOS default TMPDIR using local process inspection."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The concurrency check remains an isolated test target using the existing Dactyl fixture primitives.",
-          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
+          "reason": "The fixture uses the same native proof pipeline and captures the temporary root at its existing boundary.",
+          "reviewed_code_fingerprint": "3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8",
           "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The Gatling proof target and integration sharding remain test-only. The CLI inputs and outputs are unchanged.",
-          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
+          "reason": "The fixture retains the existing native proof public interface and recipe inputs.",
+          "reviewed_code_fingerprint": "3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8",
           "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same bounded fault controls, isolated clone fixtures, and hosted proof requirements apply.",
-          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
+          "reason": "Filesystem confinement and signed proof gates continue to apply to the fixture.",
+          "reviewed_code_fingerprint": "3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Run concurrency qualification in hosted Gatling shards",
+      "title": "Canonicalize native proof fixture temporary directories",
       "todo_ids": [
-        "cicd_01m922a0b920ys7r"
+        "bugs_01m91zkc9bmr6j3k"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796475025Z"
+      "updated_at": "1796482232Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ca7c886abbdbb243cc4b4d9dbcca2502377ba4198427b00f1ccbec136194046f",
+      "artifact_hash": "sha256:ad0d7b81c1656ae1c4dd5ed8749e5ff2a8447861e871fc7addd099242d8e16a0",
       "checks": [
         {
-          "name": "gatling-concurrency-qualification",
-          "status": "passed"
-        },
-        {
-          "name": "integration-sharding-policy",
+          "name": "native-proof-default-macos",
           "status": "passed"
         }
       ],
@@ -1363,20 +1351,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
+            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
+            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M922DXHNGT9CAS0SC685PXXA",
+            "detail": "trajectory:branch_01M9225DV1PEB506S4A2C6S2W7",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
+            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1385,31 +1373,23 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M922DXHNGT9CAS0SC685PXXA": {
+          "branch_01M9225DV1PEB506S4A2C6S2W7": {
             "evidence_only": true,
-            "id": "branch_01M922DXHNGT9CAS0SC685PXXA",
-            "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
+            "id": "branch_01M9225DV1PEB506S4A2C6S2W7",
+            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/gatling.rs",
-                  "assets/tools/integration_shards.rs",
-                  "Five Gatling concurrency cases and all 23 sharding-policy cases passed locally. The accepted planner selects the candidate Gatling run, and the changed planner selects model-only diffs. Native inventory review identifies the two changed proof inputs. The GitHub-hosted execution remains pending."
+                  "tests/native_proof_execution.rs",
+                  "All 42 tests passed with default macOS TMPDIR on the exact fixture patch and with local process inspection. The original local branch preserves the signed merge whose history lacked a checkpoint."
                 ],
                 "proof_refs": [
-                  "gatling-concurrency-qualification",
-                  "integration-sharding-policy"
+                  "native-proof-default-macos"
                 ],
                 "scope": [
-                  ".config/build/decapod.BUILD.bzl",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[tests/gatling.rs",
-                  "assets/tools/integration_shards.rs",
-                  "tests/concurrency_state_machine_2174.rs",
-                  "tests/integration_sharding_policy.rs"
+                  "path:tests/native_proof_execution.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1421,30 +1401,23 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Five Gatling concurrency cases and all 23 sharding-policy cases passed locally. The accepted planner selects the candidate Gatling run, and the changed planner selects model-only diffs. Native inventory review identifies the two changed proof inputs. The GitHub-hosted execution remains pending."
+        "All 42 tests passed with default macOS TMPDIR on the exact fixture patch and with local process inspection. The original local branch preserves the signed merge whose history lacked a checkpoint."
       ],
       "inspected_files": [
-        "assets/tools/integration_shards.rs",
-        "tests/gatling.rs"
+        "tests/native_proof_execution.rs"
       ],
-      "intent_id": "intent:change_01M922DXDDE30TAEPZVTHED5WF",
+      "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".config/build/decapod.BUILD.bzl",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[tests/gatling.rs",
-        "assets/tools/integration_shards.rs",
-        "tests/concurrency_state_machine_2174.rs",
-        "tests/integration_sharding_policy.rs"
+        "path:tests/native_proof_execution.rs"
       ],
-      "run_id": "branch_01M922DXHNGT9CAS0SC685PXXA",
+      "run_id": "branch_01M9225DV1PEB506S4A2C6S2W7",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m922a0b920ys7r",
+      "task_id": "bugs_01m91zkc9bmr6j3k",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
