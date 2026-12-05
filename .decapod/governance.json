@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964",
+    "accepted_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,66 +1056,52 @@
     }
   },
   "change": {
-    "id": "change_01M92F1J88S7YKCTZQG8KEBG6P",
-    "base_commit": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964",
+    "id": "pr-native-embed-2214",
+    "base_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2207-macos-bazel-exec-tools": {
-      "statement": "The normal macOS Bazel entrypoint loads both thiserror proc-macro libraries and builds Decapod in the sandbox without appending the execution setting to the application Rust action.",
-      "falsifier": "The scoped build still fails to load the Rust proc macro, or Bazel applies the new execution override to the application compile.",
+    "claim-native-embed-2214": {
+      "statement": "The Decapod Rust library seam supports standalone binary-free Local embedding (discovery, idempotent init, caller-isolated session, full todo/workspace/context/observe/validate RPC lifecycle, compatibility negotiation) with zero CLI/RPC regressions, zero process-global env/cwd/SESSION_P_VAL bleed, and zero panics across the library boundary.",
+      "falsifier": "Any failure in tests/native_embedding_2214.rs (6/6), activation/agent_interop/init_reconciliation/interop_conformance (34/34), library_seam/interop/guard-parity unit tests (29/29), or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        ".config/build/bazelrc"
+        "examples/embedded_host.rs",
+        "tests/agent_interop_conformance.rs",
+        "tests/interop_conformance.rs",
+        "tests/native_embedding_2214.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2207-macos-bazel-scope",
-      "summary": "Record the macOS Bazel build repair scope",
-      "input_digest": "sha256:d81ab5a28636da0fcc18e3069e54a843a35b10348fc9a89e6f97dcbb49305435"
-    },
-    {
-      "id": "issue-2207-accepted-v01742-merge",
-      "summary": "Integrate v0.174.2 and retain the reviewed macOS Bazel setup",
-      "input_digest": "sha256:af0da270fbb23d5b53a40a417ad76b0de287cdbdf70bbeb11b93596657258980"
-    },
-    {
-      "id": "issue-2207-reviewed-v01742",
-      "summary": "Record reviews for macOS Bazel Rust tools",
-      "input_digest": "sha256:08f48c38b775970929d1101f237da4dfd36e44e159fdbd5c3e0daffe1284728a"
-    },
-    {
-      "id": "issue-2207-accepted-v01743-merge",
-      "summary": "Integrate signed v0.174.3 and retain the reviewed Apple Silicon build option",
-      "input_digest": "sha256:64daf6c674ad1ce2e6290fc8ca1da3fbd617786508fbaddbe3414c73ea2a57e6"
-    },
-    {
-      "id": "issue-2207-reviewed-v01743",
-      "summary": "Record v0.174.3 reviews for the macOS Bazel build fix",
-      "input_digest": "sha256:6635a4c2f7590d88aec2a21d04379ffe79598a8cb5e3367ca59e59f4d7c3390f"
+      "id": "chk-01-rpc-params",
+      "summary": "feat(rpc): add typed TodoAdd, TodoDone, and TodoList RPC parameter contracts (#2214)",
+      "input_digest": "sha256:3d4bffff0904be0aeed5978792c860438fc138ba5a62235ce671b7253e52f089",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M92F1J88S7YKCTZQG8KEBG6P": {
+    "intent:run-native-embed-2214": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+      "id": "intent:run-native-embed-2214",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Restore sandboxed Bazel Rust builds on Apple Silicon (#2207)\n\nDylib loading fails with mis-aligned LINKEDIT under the pinned compiler. Verify macOS exec-only Rust tool build configuration and Linux scope.",
-      "refined_intent": "Restore sandboxed Bazel Rust builds on Apple Silicon (#2207)\n\nDylib loading fails with mis-aligned LINKEDIT under the pinned compiler. Verify macOS exec-only Rust tool build configuration and Linux scope.",
+      "raw_intent": "Qualify native Rust library seam for agent-runtime integration (#2214)",
+      "refined_intent": "Harden execute_library_rpc, add typed discovery/init/session/negotiation library operations, complete todo RPC ops, add standalone embedded_host example, and verify conformance/parity/overhead in native_embedding_2214",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1127,239 +1113,100 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        }
-      ],
       "human_questions": [],
-      "intent": "Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-      "original_request": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment.",
+      "intent": "Qualify native Rust library seam for agent-runtime integration (#2214)",
       "phases": [],
       "proof_hooks": [
-        "Local Apple Silicon Bazel build and aquery confirm the workaround. Linux hosted Actions verify the normal build."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The macOS compiler flag only affects build-time Rust libraries.",
-          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
-          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bazel targets and the CLI retain their existing interfaces.",
-          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
-          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The normal Bazel sandbox remains active and all GitHub proof obligations apply.",
-          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
-          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Restore sandboxed Bazel Rust builds on Apple Silicon",
+      "title": "Qualify native Rust library seam for agent-runtime integration (#2214)",
       "todo_ids": [
-        "fend_01m92et8ncyknv69"
+        "test_01m92v91nmhpx7th"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796461897Z"
+      "updated_at": "1796471039Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
       ],
-      "artifact_hash": "sha256:c510dcc7345bc92d321fb663d4da07192c89a842a10ef7a0e86ba05e8a0e6409",
+      "artifact_hash": "sha256:93bcb7385702a01f890b988c5e8613e0fbc1646fc67ce0ca4342ffb5b902859e",
       "checks": [
         {
-          "name": "macos-bazel-rust-tools",
+          "name": "activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_init_reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "embedded_host_example_build",
+          "status": "passed"
+        },
+        {
+          "name": "init_reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "native_embedding_2214",
+          "status": "passed"
+        },
+        {
+          "name": "unit_library_seam_and_interop_parity",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M92F1JCAS4VT15YPXHEFA2P3",
+            "detail": "trajectory:run-native-embed-2214",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1368,21 +1215,51 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M92F1JCAS4VT15YPXHEFA2P3": {
+          "run-native-embed-2214": {
             "evidence_only": true,
-            "id": "branch_01M92F1JCAS4VT15YPXHEFA2P3",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "id": "run-native-embed-2214",
+            "intent_id": "intent:run-native-embed-2214",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".config/build/bazelrc",
-                  ".decapod/config.toml",
-                  "Pinned Rust 1.96.1 fails to load the stripped proc macro with a LINKEDIT alignment error. Bazel built and ran the CLI with a macOS exec-only setting. Action inspection confirmed the override on both thiserror proc-macro tool versions and its absence from the app compile."
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/core/library_seam.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/lib.rs",
+                  "examples/embedded_host.rs",
+                  "tests/native_embedding_2214.rs",
+                  "docs/agent/command-contracts.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
                 ],
                 "proof_refs": [
-                  "macos-bazel-rust-tools"
+                  "baseline_activation_conformance",
+                  "baseline_agent_interop_conformance",
+                  "baseline_init_reconciliation",
+                  "baseline_interop_conformance",
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "embedded_host_example_build",
+                  "native_embedding_2214",
+                  "activation_conformance",
+                  "agent_interop_conformance",
+                  "init_reconciliation",
+                  "interop_conformance",
+                  "unit_library_seam_and_interop_parity"
                 ],
                 "scope": [
                   "root"
@@ -1395,26 +1272,41 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "Pinned Rust 1.96.1 fails to load the stripped proc macro with a LINKEDIT alignment error. Bazel built and ran the CLI with a macOS exec-only setting. Action inspection confirmed the override on both thiserror proc-macro tool versions and its absence from the app compile."
+        "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
       ],
       "inspected_files": [
-        ".config/build/bazelrc",
-        ".decapod/config.toml"
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs"
       ],
-      "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "intent_id": "intent:run-native-embed-2214",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/agent/command-contracts.md",
+        "examples/embedded_host.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/library_seam.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/native_embedding_2214.rs"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M92F1JCAS4VT15YPXHEFA2P3",
+      "run_id": "run-native-embed-2214",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m92et8ncyknv69",
+      "task_id": "test_01m92v91nmhpx7th",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
