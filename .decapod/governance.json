@@ -1082,6 +1082,11 @@
       "id": "2191-postmerge-governance",
       "summary": "Record post-merge spec reviews for #2191 against 983e46d6c",
       "input_digest": "sha256:401ba7e66913d6dbc3d0c35113a468e265f70cae7de717ff762e267a319df530"
+    },
+    {
+      "id": "2191-merge-master-54097bd66",
+      "summary": "Integrate current signed master (54097bd66, v0.173.18)",
+      "input_digest": "sha256:6bc887da25f5c3fcf8616684e50e89f55a50476be1e60942fb24a881641b9679"
     }
   ],
   "intents": {
