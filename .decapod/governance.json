@@ -1080,6 +1080,11 @@
       "id": "2110-accepted-v01741-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
       "input_digest": "sha256:43802a91bcf0c6f928f553c470de779469acaeba684331c89cd47648f5b6e04f"
+    },
+    {
+      "id": "issue-2110-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed Local authoring contention repair",
+      "input_digest": "sha256:71f49aa1d4ec5099c07f03caecd53302d06709fbcb788cf21becd08956de88c1"
     }
   ],
   "intents": {
