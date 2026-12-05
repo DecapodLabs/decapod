@@ -1090,6 +1090,11 @@
       "id": "issue-2207-accepted-v01743-merge",
       "summary": "Integrate signed v0.174.3 and retain the reviewed Apple Silicon build option",
       "input_digest": "sha256:64daf6c674ad1ce2e6290fc8ca1da3fbd617786508fbaddbe3414c73ea2a57e6"
+    },
+    {
+      "id": "issue-2207-reviewed-v01743",
+      "summary": "Record v0.174.3 reviews for the macOS Bazel build fix",
+      "input_digest": "sha256:6635a4c2f7590d88aec2a21d04379ffe79598a8cb5e3367ca59e59f4d7c3390f"
     }
   ],
   "intents": {
@@ -1296,23 +1301,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The execution compiler option is build configuration and has no effect on Decapod architecture.",
-          "reviewed_code_fingerprint": "7f0982477daa5b88297ade10001ca25fb56b676bae89306ff23cd8331ef66cdf",
-          "spec_material_hash": "b89fbb0181a98fc89d1701a7f9862be5b95e57f64795beedf4eae285b6db4360"
+          "reason": "The macOS compiler flag only affects build-time Rust libraries.",
+          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
+          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The user-facing CLI and Bazel target interfaces keep their existing commands.",
-          "reviewed_code_fingerprint": "7f0982477daa5b88297ade10001ca25fb56b676bae89306ff23cd8331ef66cdf",
-          "spec_material_hash": "8f500fc75957f66ad19057f73ae8388a6d4f6acfca5cbc41872c0445b973cc65"
+          "reason": "Bazel targets and the CLI retain their existing interfaces.",
+          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
+          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bazel runs the same sandbox and the workflow gates remain required.",
-          "reviewed_code_fingerprint": "7f0982477daa5b88297ade10001ca25fb56b676bae89306ff23cd8331ef66cdf",
-          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+          "reason": "The normal Bazel sandbox remains active and all GitHub proof obligations apply.",
+          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
+          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
         }
       ],
       "state": "APPROVED",
@@ -1323,7 +1328,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796453738Z"
+      "updated_at": "1796461897Z"
     },
     "trajectory": {
       "active_boundaries": [
