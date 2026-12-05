@@ -299,6 +299,14 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 - **Reason:** A historical event log file is still present in the live data directory (not yet imported/retired).
 - **Protocol:** Run `decapod activate` (or any path that runs migrations). Decapod imports into `decapod.db` and moves the file to `.decapod/data/.retired-jsonl/`. Do not hand-edit or re-create JSONL ledgers as dual authority.
 
+### Missing task commitment lineage
+
+Use the installed release that includes the task commitment recovery migration,
+then run `decapod activate` in the affected repository. It derives the missing
+commitment from the canonical successful task creation event. If recovery finds
+the commitment event and reports a projection gap, use the authorized
+`decapod data federation rebuild` path and repeat normal validation.
+
 ### `LEGACY_EVENT_PAYLOAD` / federation rebuild wiped `node_type` or titles
 - **Reason:** Older pre-0.95 one-shot imports copied a full event envelope into `events.payload` instead of the inner domain object. Runtime authority is **only** `.decapod/data/decapod.db`. Replay then reads `node_type`, `title`, and edge endpoints as absent, which can make `federation.rebuild_determinism` diverge and turn the lineage gate red after rebuild.
 - **Automatic recovery:** Current Decapod repairs double-wrapped federation payloads on activate/migration (`federation.events.unwrap_legacy_payload.v001`) and again as defense-in-depth during `decapod data federation rebuild`. Replay normalizes known legacy shapes through one shared boundary before projection. Rebuild always reads the `events` table (`stream = 'federation'`), not a live JSONL log.
@@ -504,3 +512,17 @@ block automatic recovery. V1 supports only empty input or exact canonical copies
 and has no automatic cancellation/supersession path. Do not remove files,
 rewrite receipt phases, replay unknown task mutations or invent a completion
 claim. A committed physical retirement still requires ordinary task validation.
+
+### `SECURITY_UNWITNESSED_MUTATION` / `SECURITY_UNRECONCILED_EXECUTION` / `SECURITY_ADVERSE_RECEIPT`
+
+Under an accepted `host_mediated` or `oci_confined` security profile, every authored candidate change must carry an authoritative, reconciled `ActionEffectReceipt` backed by a kernel-persisted `KernelExecutionWitness` in `decapod.db` matching the exact committed file SHA-256 and minimum boundary qualification.
+
+1. Run `decapod action status --task-id <id> --format json` to inspect which file(s) lack a causal witness or have an unreconciled/adverse receipt.
+2. Re-apply each unwitnessed or post-admission-mutated file through `decapod action write --task-id <id> --path <rel> --from-file <src> --purpose "..."` (or `decapod action exec` under `oci_confined`, or the three-step RPC sequence `action.admit` -> `action.execute_confined` -> `action.reconcile`).
+3. Re-checkpoint, commit the exact witnessed candidate, and rerun `decapod validate`. Do not attempt to weaken `.decapod/config.toml` or set bypass environment variables (`SECURITY_POLICY_DOWNGRADE` and `MANDATORY_DOWNGRADE_FLAG_REJECTED` always fail closed).
+
+### `SECURITY_POLICY_DOWNGRADE` / `TAINTED_EGRESS_DENIED` / `CUSTODY_GENERATION_STALE`
+
+- **`SECURITY_POLICY_DOWNGRADE`:** Restore `.decapod/config.toml` so `[security]`, `[custody]`, and `[governance]` meet or exceed accepted base policy. Policy weakening requires human review on the accepted target.
+- **`TAINTED_EGRESS_DENIED`:** Durable flow taint (`secret_input`, `untrusted_remote_content`, `credential_material`) persists across restarts, worktrees, and handoffs. Mediated network egress stays blocked unless an operator grants an explicit live target-fingerprinted approval (`decapod govern policy approve`). Local offline work remains allowed.
+- **`CUSTODY_GENERATION_STALE` / `NONCE_REPLAYED`:** Refresh live task custody (`decapod todo claim --id <id>` or `decapod todo renew --id <id>`) and issue a fresh admission request with a new nonce. Never replay a consumed admission nonce.

@@ -236,6 +236,14 @@ impl ValidationGuidance {
         }
     }
 
+    fn for_github_snapshot_resume() -> Self {
+        Self {
+            next_action: "resume_snapshot",
+            instruction: "GitHub Actions validation reached its deadline with a private snapshot handoff. Confirm the exact source and accepted target, then run decapod validate --snapshot-resume <evidence directory>/snapshot-handoff.json. If you have the raw GitHub artifact archives for this candidate, supply --provider-artifacts <directory>. The resumed validation independently verifies required provider evidence before reporting readiness.",
+            ..Self::for_outcome(false)
+        }
+    }
+
     fn for_controller_contract_unsupported() -> Self {
         Self {
             next_action: "obtain_supported_controller",
@@ -463,6 +471,9 @@ pub trait Host {
         Err(invalid("RUST_WORKER_ADAPTER_UNAVAILABLE"))
     }
     fn evidence_directory(&self) -> Option<&Path> {
+        None
+    }
+    fn selection_failure_guidance(&self) -> Option<ValidationGuidance> {
         None
     }
     /// Native execution requires the actual partial project checks. Buildkite
@@ -933,8 +944,17 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
                 "GITHUB_SOURCE_CI_EXECUTOR_UNAVAILABLE: the accepted target must provide the reviewed dual-root executor",
             ));
         }
-        let catalog = profile::required_source_catalog_for_provider(
+        let declaration = source_review_for_workbranch(
+            options,
+            budget,
+            &base,
+            &sources,
+            &facts,
             configuration.required_profile.as_ref(),
+            accepted.required_profile.as_ref(),
+        )?;
+        let catalog = profile::required_source_catalog_for_provider(
+            declaration.as_ref(),
             &sources,
             &facts,
             executor.as_ref(),
@@ -995,6 +1015,159 @@ fn load_project(options: &Options, budget: &mut RuntimeBudget<'_>) -> io::Result
         identity_inputs,
     })
 }
+
+fn source_review_for_workbranch(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    base: &str,
+    sources: &SourceInventory,
+    facts: &ApplicabilityFacts,
+    declared: Option<&ProfileDeclaration>,
+    accepted: Option<&ProfileDeclaration>,
+) -> io::Result<Option<ProfileDeclaration>> {
+    let Some(declared) = declared else {
+        return Ok(None);
+    };
+    let mut review = declared.clone();
+    let current_digest = sources.digest().map_err(io::Error::other)?;
+    if declared.id == profile::REQUIRED_PROFILE
+        && accepted == Some(declared)
+        && !facts.changed_paths.contains("Cargo.toml")
+        && !facts.changed_paths.contains("Cargo.lock")
+        && current_digest != declared.reviewed_sources_digest
+        && reviewed_release_inventory(
+            options,
+            budget,
+            base,
+            sources,
+            &declared.reviewed_sources_digest,
+        )?
+    {
+        // Use the carried review only for catalog admission. Evidence still binds
+        // the committed declaration and every measured byte of the candidate.
+        review.reviewed_sources_digest = current_digest;
+    }
+    Ok(Some(review))
+}
+
+fn committed_cargo_sources(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    revision: &str,
+) -> io::Result<Option<(String, String)>> {
+    let entries = git(
+        options,
+        budget,
+        &["ls-tree", "-z", revision, "--", "Cargo.toml", "Cargo.lock"],
+    )?;
+    let entries: Vec<_> = entries
+        .split(|byte| *byte == 0)
+        .filter(|row| !row.is_empty())
+        .collect();
+    if entries.len() != 2 || entries.iter().any(|row| !row.starts_with(b"100644 blob ")) {
+        return Ok(None);
+    }
+    let read = |path| {
+        let bytes = git(options, budget, &["show", &format!("{revision}:{path}")])?;
+        String::from_utf8(bytes).map_err(io::Error::other)
+    };
+    Ok(Some((read("Cargo.toml")?, read("Cargo.lock")?)))
+}
+
+fn reviewed_release_inventory(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    base: &str,
+    sources: &SourceInventory,
+    expected_digest: &str,
+) -> io::Result<bool> {
+    let Some((mut manifest, mut lock)) = committed_cargo_sources(options, budget, base)? else {
+        return Ok(false);
+    };
+    if sources.files.get("Cargo.toml") != Some(&hash(manifest.as_bytes()))
+        || sources.files.get("Cargo.lock") != Some(&hash(lock.as_bytes()))
+    {
+        return Ok(false);
+    }
+    let history = text(git(
+        options,
+        budget,
+        &[
+            "log",
+            "--first-parent",
+            "--max-count=32",
+            "--format=%H",
+            base,
+            "--",
+            "Cargo.toml",
+            "Cargo.lock",
+        ],
+    )?)?;
+    let mut reviewed = sources.clone();
+    for release in history.lines() {
+        let parents = text(git(
+            options,
+            budget,
+            &["rev-list", "--parents", "-n", "1", release],
+        )?)?;
+        let Some(parent) = parents.split_whitespace().nth(1) else {
+            return Ok(false);
+        };
+        let changes = text(git(
+            options,
+            budget,
+            &[
+                "diff",
+                "--raw",
+                "-z",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--no-renames",
+                parent,
+                release,
+                "--",
+            ],
+        )?)?;
+        let changed: Vec<_> = changes.split_terminator('\0').collect();
+        if !changed.contains(&"Cargo.toml")
+            || !changed.contains(&"Cargo.lock")
+            || !changed.len().is_multiple_of(2)
+            || changed.chunks_exact(2).any(|row| {
+                !matches!(row[1], "Cargo.toml" | "Cargo.lock" | "CHANGELOG.md")
+                    || !row[0].starts_with(":100644 100644 ")
+                    || !row[0].ends_with(" M")
+            })
+        {
+            return Ok(false);
+        }
+        let Some((previous_manifest, previous_lock)) =
+            committed_cargo_sources(options, budget, parent)?
+        else {
+            return Ok(false);
+        };
+        let Some((before, after)) =
+            super::release_metadata::version_only_manifest(&previous_manifest, &manifest)
+        else {
+            return Ok(false);
+        };
+        if !super::release_metadata::version_only_lock(&previous_lock, &lock, &before, &after) {
+            return Ok(false);
+        }
+        reviewed
+            .files
+            .insert("Cargo.toml".into(), hash(previous_manifest.as_bytes()));
+        reviewed
+            .files
+            .insert("Cargo.lock".into(), hash(previous_lock.as_bytes()));
+        if reviewed.digest().map_err(io::Error::other)? == expected_digest {
+            return Ok(true);
+        }
+        manifest = previous_manifest;
+        lock = previous_lock;
+    }
+    Ok(false)
+}
+
 fn discover_sources(
     options: &Options,
     budget: &mut RuntimeBudget<'_>,
@@ -1327,6 +1500,8 @@ fn run(
                 .any(|b| b.detail.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"))
             {
                 report.agent_guidance = ValidationGuidance::for_human_authorization_required();
+            } else if let Some(guidance) = host.selection_failure_guidance() {
+                report.agent_guidance = guidance;
             }
             report.blockers = blockers;
             report.evidence_path = host.evidence_directory().map(Path::to_path_buf);
@@ -1365,6 +1540,15 @@ fn run(
                 &directory.join("snapshot-handoff.json"),
                 &budget.read(&handoff)?,
             )?;
+        }
+        let timing = previous.join(snapshot::GITHUB_STAGE_TIMING_FILE);
+        if project.configuration.validation_github_actions_preflights
+            && timing.is_file()
+            && let Err(error) = budget.read(&timing).and_then(|bytes| {
+                write_new(&directory.join(snapshot::GITHUB_STAGE_TIMING_FILE), &bytes)
+            })
+        {
+            eprintln!("GitHub Actions validation: timing record could not be retained: {error}");
         }
     }
     report.evidence_path = Some(directory.clone());
@@ -1639,6 +1823,41 @@ fn run(
             "LAYA_READINESS_BLOCKED",
             decision.reason.clone(),
         ));
+    }
+    let gov_store_root = super::store::find_governance_root(&options.root)
+        .join(".decapod")
+        .join("data");
+    let active_task_id = crate::plan_governance::load_plan(&options.root)
+        .ok()
+        .flatten()
+        .and_then(|p| p.todo_ids.first().cloned());
+    match super::action_admission::verify_security_readiness_for_candidate(
+        &options.root,
+        &gov_store_root,
+        active_task_id.as_deref(),
+    ) {
+        Ok(sec_report) if !sec_report.ready => {
+            report.proof_ready = false;
+            report.ready = false;
+            for sec_blocker in sec_report.blockers {
+                report.blockers.push(Blocker::new(
+                    &sec_blocker.code,
+                    format!(
+                        "{} (recovery: {})",
+                        sec_blocker.detail, sec_blocker.recovery
+                    ),
+                ));
+            }
+        }
+        Err(err) => {
+            report.proof_ready = false;
+            report.ready = false;
+            report.blockers.push(Blocker::new(
+                "SECURITY_READINESS_EVALUATION_FAILED",
+                err.to_string(),
+            ));
+        }
+        Ok(_) => {}
     }
     report.agent_guidance = ValidationGuidance::for_readiness_outcome(
         report.proof_ready,
