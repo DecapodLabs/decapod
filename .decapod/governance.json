@@ -1575,6 +1575,11 @@
       "id": "2135-accepted-v01741-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
       "input_digest": "sha256:0f775607e86bad97bd02415419c14b7921152169087a6b4e29551420dc3f00ef"
+    },
+    {
+      "id": "2135-accepted-v01742-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:ee7321f88635b617e40f0e00a756cc6ef410d41348508f89740c574218d765f3"
     }
   ],
   "intents": {

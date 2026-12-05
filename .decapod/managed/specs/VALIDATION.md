@@ -39,13 +39,6 @@ and the retained response body.
 
 # Validation
 
-## Managed resource claim diagnostics
-
-The Cloud CLI regression submits a claim with a confirmed named-resource
-blocker and observes the scoped diagnostic through the executable. It
-reads the original open task from the same authorized repository afterward
-and checks for a Local task-store shadow.
-
 ## Nested checkout admission (#2122)
 
 `nested_commands_keep_the_checkout_authoring_boundary` exercises CLI
@@ -3021,7 +3014,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fb6bd24dde641fe693a28f2d80f687f1808f26cc96057384551408314ed2826f`
+- Repository signal fingerprint: `cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3049,3 +3042,9 @@ default repository isolation through ordinary CLI subprocesses.
 ### Local session lease reconciliation
 
 The Local regression checks the stored lease lifecycle and deadline, the typed `todo work-claim` response, and preservation of peer custody after checkout expiry. It also checks explicit release and older unassigned rows with retained deadlines.
+
+## Managed `AGENTS.md` shared-substrate editorial contract verification (#2191)
+
+- `src/decapod/core/assets.rs::validation_contract_tests::canonical_agents_template_communicates_shared_substrate_within_budgets` enforces the accepted `origin/master` size ceilings (`<= 16,164` UTF-8 bytes, `<= 2,073` whitespace-delimited words, `<= 120` rendered lines; measured candidate: 16,160 UTF-8 bytes, 2,054 words, 118 body lines / 120 rendered lines), verifies the managed-contract peer scope and Decapod-recorded persistence wording, and verifies `previous_prompt_safety_template("AGENTS.md").is_some()`.
+- `tests/entrypoint_correctness.rs::test_generated_agents_contract_stays_within_validation_line_budget` is reconciled to assert the updated living-specs continuity phrases (`Living specs carry your understanding forward: purpose, architecture and implementation.` and `Update relevant portions for narrow tasks, preserving project identity.`) without relaxing the 120-line budget or any semantic obligation; all 29 non-ignored `entrypoint_correctness` cases (including `test_root_entrypoints_match_scaffold_bodies_and_versioned_fingerprints` and `generated_entrypoints_preserve_request_context_without_waiving_coordination`) pass alongside `core::assets`, `core::entrypoint_integrity` (29/29), `core_tests` (99/99), `doc_alignment` (5/5), `obligation_ledger_tests` (12/12), `cli_contract_enforcement` (26/26), `entrypoint_validation_contracts`, `reversible_integration_removal_1704` (5/5), `init_config_behavior` (40/40), `cargo fmt --check`, and `cargo clippy --all-targets -- -D warnings`.
+- No behavioral or psychological efficacy is claimed from this editorial contract update alone; full exact-candidate `decapod validate` with configured GitHub Actions preflights remains required for publication readiness.
