@@ -1075,6 +1075,11 @@
       "id": "2181-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:c4714c3c74cdc4cc2568904be682513d367e152043ebf5c1de91b20d83708777"
+    },
+    {
+      "id": "2181-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:bbfbbe63a6e42c14b0ded5e6704ae5fa5fed0a3ac45f0040e249c0f9a6e7ea90"
     }
   ],
   "intents": {
@@ -1261,23 +1266,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The change is confined to the synthetic fixture writer in the existing test module.",
-          "reviewed_code_fingerprint": "146fdf1a6dab9ebdf65540076f4b7d37d0bbb431e579a9033d30530a952cf672",
-          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+          "reason": "The Linux repair is confined to the existing synthetic GitHub CLI negative controls.",
+          "reviewed_code_fingerprint": "c75091ad22dc85e36fd84a17cedd7010cbc2565b5b622c7e112f8d1a74d44d27",
+          "spec_material_hash": "fa9d80416bcd74f682dbb86389606ea6f2e061c4f7d56b11c0d7369ccf70d2a8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture retains the same GitHub runner inputs and parallel ordering assertions.",
-          "reviewed_code_fingerprint": "146fdf1a6dab9ebdf65540076f4b7d37d0bbb431e579a9033d30530a952cf672",
-          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+          "reason": "The synthetic failure remains observable through the existing fixture.",
+          "reviewed_code_fingerprint": "c75091ad22dc85e36fd84a17cedd7010cbc2565b5b622c7e112f8d1a74d44d27",
+          "spec_material_hash": "2aeb5d208a27515140940663a3213fa8b19681f648fd496d0ac584f4715eeca8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture still uses disposable executables and the existing provider authority checks.",
-          "reviewed_code_fingerprint": "146fdf1a6dab9ebdf65540076f4b7d37d0bbb431e579a9033d30530a952cf672",
-          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+          "reason": "The GitHub command host and production security handling are unchanged.",
+          "reviewed_code_fingerprint": "c75091ad22dc85e36fd84a17cedd7010cbc2565b5b622c7e112f8d1a74d44d27",
+          "spec_material_hash": "add094b40c30a7d9b630283b1ef34d1e4d2f68826152a18d117d6b6b734e6123"
         }
       ],
       "state": "APPROVED",
@@ -1288,7 +1293,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796441828Z"
+      "updated_at": "1796448725Z"
     },
     "trajectory": {
       "active_boundaries": [
