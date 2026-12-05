@@ -1070,6 +1070,11 @@
       "id": "issue-2181-fixture-spec-reviews",
       "summary": "Record reviews for the GitHub CLI fixture writer",
       "input_digest": "sha256:62b226c56efacca5a67d2b143e22c1de232ea5e0cf0342839b9fdc8638cf7f6f"
+    },
+    {
+      "id": "2181-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:c4714c3c74cdc4cc2568904be682513d367e152043ebf5c1de91b20d83708777"
     }
   ],
   "intents": {
