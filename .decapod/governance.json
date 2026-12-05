@@ -1085,6 +1085,11 @@
       "id": "2166-accepted-v01742-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:c57f69fa44b437abcc73264eb0ad17b5f9af0d00676ae4019618ee53f1db9f3f"
+    },
+    {
+      "id": "2166-accepted-v01742-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:7e531445b21fe5163d5da344c0b3551709ce81a21081267a98e76871bb68cd5c"
     }
   ],
   "intents": {
@@ -1306,21 +1311,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The Cloud admin route uses typed account operations for limits, project and organization readback.",
-          "reviewed_code_fingerprint": "484c418df3954bc91297e3afd891eb9be6ce04fc4e017972f5cd93815cd6a59c",
-          "spec_material_hash": "fbbcb8a885b29d353f8a275b1a4fa9478190e02aba9b545f5d85a3baca9b9e70"
+          "reviewed_code_fingerprint": "09e138aa38b3cba9781034fd591dd33147ad5dcd0fed8eb3f5eb58f99d6659d7",
+          "spec_material_hash": "1faa2bc9bb07b2ed89f00261282e8bf55a3ac3b89148bf57a3ce47fc90e9913d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Enrollment uses the reviewed stdin and browser signup contracts.",
-          "reviewed_code_fingerprint": "484c418df3954bc91297e3afd891eb9be6ce04fc4e017972f5cd93815cd6a59c",
-          "spec_material_hash": "2b284f6f77b81be3bc23c44d8d83605d11c137b0140dea41408f80482d8e9270"
+          "reviewed_code_fingerprint": "09e138aa38b3cba9781034fd591dd33147ad5dcd0fed8eb3f5eb58f99d6659d7",
+          "spec_material_hash": "f4c9e5fe92aec7fa8f46dc52ebf73ac4655a58287da89a7c4a9a733eb130aa17"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The enrollment and billing boundary preserves authorized credential custody and typed refusals.",
-          "reviewed_code_fingerprint": "484c418df3954bc91297e3afd891eb9be6ce04fc4e017972f5cd93815cd6a59c",
+          "reviewed_code_fingerprint": "09e138aa38b3cba9781034fd591dd33147ad5dcd0fed8eb3f5eb58f99d6659d7",
           "spec_material_hash": "486f0aea16f04bc5d455b428d66123180b3391e936c116c1bbc88e726e3e1acf"
         }
       ],
@@ -1332,7 +1337,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796446991Z"
+      "updated_at": "1796457797Z"
     },
     "trajectory": {
       "active_boundaries": [
