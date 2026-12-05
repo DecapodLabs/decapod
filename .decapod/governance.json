@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c335f39152e889c313cd870726fc51c286745697",
+    "accepted_commit": "983e46d6ca0820fb183b99aff13adb74596b1e3b",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,446 +1046,69 @@
     }
   },
   "change": {
-    "id": "change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
-    "base_commit": "c335f39152e889c313cd870726fc51c286745697",
+    "id": "change_01M91S8G000000000000000001",
+    "base_commit": "983e46d6ca0820fb183b99aff13adb74596b1e3b",
     "target_base": "origin/master"
   },
   "claims": {
-    "local-knowledge-no-term-selection": {
-      "statement": "An explicit Local knowledge query without searchable terms selects zero advisory records and retains RPC mandate context.",
-      "falsifier": "A corpus case with blank, punctuation-only, or too-short terms selects an advisory record, or its mandate IDs change.",
+    "claim-cloud-custody-version-revision-fix": {
+      "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_custody compare hosted task version against bound native_task_version rather than fence task_revision so post-claim Cloud tasks (native_task_version=2, task_revision=1) reconcile cleanly while real native_task_version drift fails closed with CLOUD_CUSTODY_DRIFT.",
+      "falsifier": "custody_reconcile_and_live_check_distinguish_native_task_version_from_task_revision fails or real version drift is not refused with CLOUD_CUSTODY_DRIFT.",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/plugins/knowledge_tests.rs"
+        "src/decapod/core/cloud_workspace.rs",
+        "tests/unit/core/cloud_workspace_tests.rs"
+      ]
+    },
+    "claim-cloud-projection-publish": {
+      "statement": "decapod cloud projection publish provides a strictly generic, public CLI surface accepting --file or --stdin (single unit, bundle, or array), enforcing local Git commit/tree match, SHA-256 content_digest verification, 256 KiB payload and 384 KiB wire envelope bounds before transporting over propodus_structural_projection_publish_v1 via the checkout default DPoP session.",
+      "falsifier": "Any test in tests/cloud_projection_publish.rs or tests/doc_alignment.rs fails, or any confidential internal identifier appears in public surfaces.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/cloud_projection.rs",
+        "tests/cloud_projection_publish.rs",
+        "tests/doc_alignment.rs"
+      ]
+    },
+    "claim-consolidated-cloud-workspace-prs": {
+      "statement": "PRs #2166 (CLI billing/orgs/enroll and public pricing docs), #2172 (daemonless workspace storage convergence, ledgered GC, capacity admission), #2182 (Cloud unavailability recovery with dactyl-db 0.25.0), and #2183 (Local-to-Cloud cutover custody without touching SQLite) consolidate cleanly onto origin/master without regressing #2086, #2087, #2092, or accepted master invariants.",
+      "falsifier": "Any test in cloud_admin_boundary, doc_alignment, release_dependency_policy, workspace_gc_storage_2034_2035, cloud_resilience_2163, cloud_cutover_2176, interop_conformance, workspace_tests, cloud_workspace_tests, validate_tests, knowledge_tests, cargo fmt, or cargo clippy fails.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_admin_boundary.rs",
+        "tests/cloud_cutover_2176.rs",
+        "tests/cloud_resilience_2163.rs",
+        "tests/interop_conformance.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "code_01m8sdxsde9qwq22-retrieval-1",
-      "summary": "Keep explicit no-term knowledge queries selective",
-      "input_digest": "sha256:2edfcc95b9580f4c3cc2fa15ce17e7c3f1039e488c23fd5c9e5b122d5e76232a"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-2",
-      "summary": "Test explicit no-term and omitted knowledge queries",
-      "input_digest": "sha256:fbc7c8cabd5113ca5983b75fb68620b6ea8ed04ef65b42bfd7d24919eb492e4e"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-3",
-      "summary": "Document explicit no-term Local retrieval",
-      "input_digest": "sha256:7ffa6a61c8cdfedbe199ee6b24f4b53cea76f0738a4705a822c3aea2b52ddd0e"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-4",
-      "summary": "Attest ARCHITECTURE.md for Local knowledge filtering",
-      "input_digest": "sha256:c54b5c1ef4d2522abf10481ecd64882ae309fe610535afe16b8788bc099ab714"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-5",
-      "summary": "Attest INTENT.md for Local knowledge filtering",
-      "input_digest": "sha256:2ed30e70fbc83afaf7609dbda1c317513b36d988a40fd3c4a70dc6390b3f0221"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-6",
-      "summary": "Attest OPERATIONS.md for Local knowledge filtering",
-      "input_digest": "sha256:b3a30972da6c3b4b9fe099e96d5b92f2a9efcbb1ac9e0ad410fcbe81dfb9ba19"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-7",
-      "summary": "Attest README.md for Local knowledge filtering",
-      "input_digest": "sha256:695da3db2c603b67941145b95de621daee90936d85162c37bfd524624ed8320c"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-8",
-      "summary": "Attest SECURITY.md for Local knowledge filtering",
-      "input_digest": "sha256:9a0cc9ebcb62a45913ea84d987e24c4041bde7881a67144840d83a7c2fd579ac"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-9",
-      "summary": "Attest SEMANTICS.md for Local knowledge filtering",
-      "input_digest": "sha256:70eada61af728400522527212bed34dc647da358c15a0c9e89a28122d211f018"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-10",
-      "summary": "Attest VALIDATION.md for Local knowledge filtering",
-      "input_digest": "sha256:8c662376b4def14a16eab83fb79bbab0330d49f68fb472d96592ef5ec814c691"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-11",
-      "summary": "Attest .manifest.json for Local knowledge filtering",
-      "input_digest": "sha256:64cad956dd2eae58018c97357607f66a10f0f620061b175d338642021a645f25"
-    },
-    {
-      "id": "code_01m8sdxsde9qwq22-retrieval-review",
-      "summary": "Record the measured Local retrieval and reviewed advisories",
-      "input_digest": "sha256:8dfc235490768a226050a168974bfb7e2b391c70c85f603a28cb496a2ac3d6bd"
-    },
-    {
-      "id": "issue-2050-accepted-master-2082",
-      "summary": "Incorporate the accepted task-branch topic fix and preserve the existing candidate",
-      "input_digest": "sha256:64471db0c9b221cb54e9b3e842eb9c7ac228100ba4efb32c50d42af9f63772d5"
-    },
-    {
-      "id": "issue-2050-review-after-2082",
-      "summary": "Review the existing candidate against the new accepted base",
-      "input_digest": "sha256:150e6e3c1cfd1752a6c87e062905c437115feebc18619305dba87e7f15eb8ee4"
-    },
-    {
-      "id": "2087-v01713-accepted-merge",
-      "summary": "Reconcile selective Local knowledge retrieval with accepted v0.171.3",
-      "input_digest": "sha256:8b6be838a89bcfbcf1fdb7a17015c382b1d835f038ebc665ad530680bfc7c3f7"
-    },
-    {
-      "id": "2087-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for selective Local knowledge retrieval",
-      "input_digest": "sha256:1f279385244c4f715fade8ca223dbaf7628027789aab6a4fa580016ed236b385"
-    },
-    {
-      "id": "2087-v01713-material-02",
-      "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:98d758dd3b1fa7b90214fe567e6c56a1e6735b3dcd3c87639aab41c15ad6dc26"
-    },
-    {
-      "id": "2087-v01713-material-03",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:ccc01ff319ee5ff8f0d8b9d6ad75ae367ae3df464e9ad003bdd531f0aedcbb7c"
-    },
-    {
-      "id": "2087-v01713-material-04",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:bfbf32970ab2a55209bc61a354838e266f2736c139d1d54ca13ca46736f1ed3d"
-    },
-    {
-      "id": "2087-v01713-material-05",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:6601ea5e73a86ba02391215e53ee02a08eeca54fac2f9289740cb56bf7102589"
-    },
-    {
-      "id": "2087-v01713-material-06",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:f535704263891e4850012895a2ecd44f1f2d77d093342baaa4e775a4a5da0d48"
-    },
-    {
-      "id": "2087-v01713-material-07",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:32e319acf6beab713d5501b9d9231ebdca64f67a2ff4129994dbdfc0bfd0ee43"
-    },
-    {
-      "id": "2087-v01713-material-08",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:be2b3cb0d79858b3eef9eaee66668a5a0bb1514930bc70585987f94fd8794434"
-    },
-    {
-      "id": "2087-v01713-material-09",
-      "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:1d0cc5167885bd6b28fe85bc3058266c57f1b680d39c7f95e9c7c647f06d61ab"
-    },
-    {
-      "id": "2087-v01713-material-10",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:6a11e4985ef616ac4c8f93a0235b8579fd2688d4d71b5e2e1d4eb70d1df543a0"
-    },
-    {
-      "id": "2087-v01713-material-11",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:251017ebf6dc924ec4b27530cafa418b7bb392f6720ee2d3b3e953d822ca7b95"
-    },
-    {
-      "id": "2087-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into PR #2087",
-      "input_digest": "sha256:a85c39f994bbdf14a744efb924312c4f007dc69972dd670fea852c690ac8d332"
-    },
-    {
-      "id": "2087-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:e1649f2edd7cc48e3cc556c6ea78efe84d2657cb7fe0b51fae02ec51f8c0e149"
-    },
-    {
-      "id": "2087-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:50843fc59151c944e17467c73d896dfb3ccdf61a346d77c365d4e81f188ae493"
-    },
-    {
-      "id": "2087-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:e95885cfd7cda423e81de8a3db0a2eda20ff6573b67647d193eac97b3f06d075"
-    },
-    {
-      "id": "2087-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:5531ca7a214d83e08e258e50e7f62269c870f272056dc3ea38a04d782f86c9c2"
-    },
-    {
-      "id": "2087-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:44d38230a0a2510eb73b826dfc858e68f01d712960e5dc0c8afc72e037e3becb"
-    },
-    {
-      "id": "2087-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:703669622f29e5932d34bc76e40595b45a4756e3477fa238b61be6ddcaddb6df"
-    },
-    {
-      "id": "2087-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:653820d28d88e14a09264fe0c7e78048258e6a398a77e70e5b05e78ee9b29d85"
-    },
-    {
-      "id": "2087-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:160a5366e4b38d8e816299008c52da076aca4b4f57c79952dc074fba88265296"
-    },
-    {
-      "id": "2087-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:4c2bf592332d9453035516b8aa308e2afdb52fbca7f3f5785ae9fbeb0e8e58a1"
-    },
-    {
-      "id": "2087-accepted-2120-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the Local knowledge retrieval spec projections",
-      "input_digest": "sha256:ba8a39f50cb665e2e1b28e25dda0c9909b4bf6751f11afd124d28e28e1ed7120"
-    },
-    {
-      "id": "2087-accepted-2120-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.7",
-      "input_digest": "sha256:b0da729a0bacf08b4062578cf47a4429878fb1cd85bdce44d1c3d3d5c52b38a0"
-    },
-    {
-      "id": "2087-accepted-2120-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:dc2fbc3b8d500faf5a997446f6d3b9af1d029316dd660dcc06cf2a3b0b0e69e1"
-    },
-    {
-      "id": "2087-accepted-2120-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:2e4cc99e2f61603ed057a2058931967dada646668982222d8e87bdc2286b0087"
-    },
-    {
-      "id": "2087-accepted-2120-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:a1a2b3f9602c28c69f4d12ee015359ff66b1ccb35a7ae1d6c3eff992c0fba2d6"
-    },
-    {
-      "id": "2087-accepted-2120-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:0265ce49eaca4939613521aa09be7c12ef26634b1de223f880c73e613600e7cb"
-    },
-    {
-      "id": "2087-accepted-2120-projection-06",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:93a1d9dc29b6f6391ea485dd0f31bd5bb9b77b42c474719b0c75e06c58ffc18c"
-    },
-    {
-      "id": "2087-accepted-2120-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:e29d061379650fe2aa4992119f070b71487f04f926c3c72d7e26866033055917"
-    },
-    {
-      "id": "2087-accepted-2120-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:3c7f58cf910352777a072d7a9ca6b5207986cf459c1ad6b4bde93e4b5dfa0366"
-    },
-    {
-      "id": "2087-accepted-2120-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:3c605315ebb5e10f3422ad469a6308f37d31f06f6b761b923122017ccac3a6f0"
-    },
-    {
-      "id": "2087-accepted-2120-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:2edd7b69f9925a9cc7cd218f11b40beb2169dd9762aa0ea91ead9002fc7294a5"
-    },
-    {
-      "id": "2087-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:5a200d49db5b715d7dad8e77382f5eae7a4386884f4879ad3e09b832da9f2baf"
-    },
-    {
-      "id": "2087-accepted-2095-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:e785fcb823dd5fc49ec7c8f985c7cc3e2195344983be9265ad8549c6e2f13291"
-    },
-    {
-      "id": "2087-accepted-2095-projection-02",
-      "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:c3ea0e8f6a9b7177efeeda0f046bfe23ae8a46e36b00a2f62bdd88409ba732c6"
-    },
-    {
-      "id": "2087-accepted-2095-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:5218cb4c99d35e4dd678ddcf5ae904e971310d48f88b6618da1652dfe9058e7e"
-    },
-    {
-      "id": "2087-accepted-2095-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:2741178222a415625d5477a97fa3ebf2267f8a45ebdd6c56f2bcfcc4c2cd6109"
-    },
-    {
-      "id": "2087-accepted-2095-projection-05",
-      "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:7d78cd789931e134aefd341de6a22612a6b55624a4c79c14e0d15796e21c4cc4"
-    },
-    {
-      "id": "2087-accepted-2095-projection-06",
-      "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:26d782abc10feb0b899cad923917ac887e79cf262bd5491dfe85784e6148e23d"
-    },
-    {
-      "id": "2087-accepted-2095-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:fc688432e22879066b108c5214748a3519625eed48dab7d7fede1ba066f17544"
-    },
-    {
-      "id": "2087-accepted-2095-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:f1ee4cbb0c4e27daad4715f9680f99c6f4b4346bfcb6bc0e7a62886ca6708461"
-    },
-    {
-      "id": "2087-accepted-2095-projection-09",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:394da25b374adab5b657205ba8b103386006bfd8f485ffe973fc57117e6e3aa0"
-    },
-    {
-      "id": "2087-accepted-2157-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:c6c07e89cdc8e8de4f887df354f65904d4dfca34c9226e53378af6f2eb6a488e"
-    },
-    {
-      "id": "2087-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:7a264a225e3c785009423d2795c88b786ec809e99a92d2f3b84b56d66ef1ef57"
-    },
-    {
-      "id": "2087-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:86115b88498d55c7efea128a8d52ecf4ddacf29038610b8457d938be6d6d76bc"
-    },
-    {
-      "id": "2087-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:1201a02c842bb9b2daca650bd36b5333fab213164e9a52f5b570159db42dceff"
-    },
-    {
-      "id": "2087-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:2631bcb03dc47932b2694052223b0dbc82a39122bfeecc9d9d8b36e2d095e7fa"
-    },
-    {
-      "id": "2087-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:c157527ccbdb9571490e56704f46ba7ca6acd1344e34e5ff3691c95e436923f5"
-    },
-    {
-      "id": "2087-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:b8df46fc919f7f7439e8ab9b1b283ede71d51914c5c167eaff369ab993ce3a23"
-    },
-    {
-      "id": "2087-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:6acb731ed4f483a5294e1dccfe0e58105fd496b7f22e760f274a3171d92008d6"
-    },
-    {
-      "id": "2087-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:9fc43f916273eb0b3acc211e20a9b30f937cd07c73b658240df16febaca63414"
-    },
-    {
-      "id": "2087-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:3da35ebb01945aadceb6cc8408ca820c71911ab1b46aaa14aacfda9aff7885eb"
-    },
-    {
-      "id": "2087-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:4f478d592495274cdb264d6f1b8acd28f934972e72634f9bf43a8329a5570bf3"
-    },
-    {
-      "id": "2087-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:bec49998bf9329f93e9e997348900bcf1829adaa80eac0314731bb8dc00b355b"
-    },
-    {
-      "id": "2087-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:a04fdb01fe3ded710a3334a019f5cf4d8a16c2ac7551d666e813ac6fd77075ec"
-    },
-    {
-      "id": "2087-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:b95164fd3331d68e0c852b9b3838c1e103fc181eb72e3ee9ae12b1b6f0a737b0"
-    },
-    {
-      "id": "2087-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:6c569545065a526c3c0879456bc5c03d30efcd011892b1155d95a376c5c0f10d"
-    },
-    {
-      "id": "2087-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:031141d620a30dac5768de7cfc07780687f032e6dddca3c059998051f0d5a496"
-    },
-    {
-      "id": "2087-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:b22b213dab5c90c337a0ce707530527a450baeaacfaebf12f459d2ef0cd5fa1a"
-    },
-    {
-      "id": "2087-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:a585e12bd8e843edd36fa244d107169c07b5f38aa5be7e9eedac27c1711246a3"
-    },
-    {
-      "id": "2087-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:f1ace65ade49c210a704796494faa791e3fea171da486e665dee56b9698cf494"
-    },
-    {
-      "id": "2087-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:80a56fd90a4216d09e753628db811009add8d0639ee4e0de0d202fb8c8827efb"
-    },
-    {
-      "id": "2087-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:bef4ade5520272fe4286f9e4b55f4a8abcfeb99a42b18a529d7630b5125ba856"
-    },
-    {
-      "id": "2087-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:fe4b81102ee6d32b016f900493a0b511942e63301b7245fc93f8d19cee46c8f2"
-    },
-    {
-      "id": "2087-accepted-v017317-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:490b6efab3f09fca2c78388c73f4a0ac63d7d1ebf71a14305ce5127deba14c47"
-    },
-    {
-      "id": "2087-accepted-v017317-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:f9a665edc26892f52e373cf0484ddd97a096f9298bb55008d331f2a855898553"
+      "id": "chk-00-governance",
+      "summary": "Initialize canonical governance journal for consolidated Cloud and workspace PR",
+      "input_digest": "sha256:9ea2739cde5f2780c72f771d7d1d2ac1138bae73c98dfb908e6c9cb3f9393c9d"
     }
   ],
   "intents": {
-    "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A": {
+    "intent:branch_01M91S8G000000000000000001": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Public repo confidentiality (#434): zero em-dashes, zero host paths, zero confidential terms; strict 1-file-per-commit; isolated worktree only"
       ],
       "constraints": [
-        "context-retrieval-baseline"
+        "src/,tests/,docs/,Cargo.toml,Cargo.lock,MODULE.bazel.lock,.decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
+      "id": "intent:branch_01M91S8G000000000000000001",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Measure governed knowledge retrieval on predeclared cases (#2050)",
-      "refined_intent": "Measure governed knowledge retrieval on predeclared cases (#2050)",
+      "raw_intent": "Consolidate PRs #2166, #2172, #2182, #2183, fix CLOUD_CUSTODY_DRIFT, and add generic decapod cloud projection publish",
+      "refined_intent": "Consolidate all 4 PRs, native_task_version vs task_revision custody fix, and generic decapod cloud projection publish onto origin/master v0.173.17 with strict 1-file-per-commit checkpoints and full validation",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1497,159 +1120,286 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Compare the existing Local resolver on 32 fixed cases. For explicit queries without eligible lexical terms, return a stable advisory no-match while keeping omitted-query scope retrieval and mandatory context.",
-      "phases": [],
-      "proof_hooks": [
-        "Protected public context.resolve RPC corpus; unit negative and omitted query controls"
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Knowledge context resolution distinguishes an absent prompt from a supplied prompt with no selectable terms.",
-          "reviewed_code_fingerprint": "636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768",
-          "spec_material_hash": "7d7e62cc5b266d4a5d144b676d77f5e77548e4c7ca4f91086e55c93239fb1f3d"
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17 | Consolidate Cloud governance, workspace storage GC, custody fix, and cloud projection publish",
+          "owner": "antigravity-cloud-consolidate",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "983e46d6ca0820fb183b99aff13adb74596b1e3b"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Explicit prompts without usable terms yield an empty advisory result.",
-          "reviewed_code_fingerprint": "636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768",
-          "spec_material_hash": "3cafdd01259a7068bf90f7a4e9b279b66f1818779dd8eb3209c439112c35581c"
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17 | Consolidate Cloud governance, workspace storage GC, custody fix, and cloud projection publish",
+          "owner": "antigravity-cloud-consolidate",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "983e46d6ca0820fb183b99aff13adb74596b1e3b"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Retrieval retains the existing scope and visibility checks for advisory knowledge.",
-          "reviewed_code_fingerprint": "636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768",
-          "spec_material_hash": "da381e95190ee9f78cea26a8b17b155c6245835fa084db4439cb43fd8cde1db5"
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17 | Consolidate Cloud governance, workspace storage GC, custody fix, and cloud projection publish",
+          "owner": "antigravity-cloud-consolidate",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "983e46d6ca0820fb183b99aff13adb74596b1e3b"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17 | Consolidate Cloud governance, workspace storage GC, custody fix, and cloud projection publish",
+          "owner": "antigravity-cloud-consolidate",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "983e46d6ca0820fb183b99aff13adb74596b1e3b"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17 | Consolidate Cloud governance, workspace storage GC, custody fix, and cloud projection publish",
+          "owner": "antigravity-cloud-consolidate",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "983e46d6ca0820fb183b99aff13adb74596b1e3b"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17 | Consolidate Cloud governance, workspace storage GC, custody fix, and cloud projection publish",
+          "owner": "antigravity-cloud-consolidate",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "983e46d6ca0820fb183b99aff13adb74596b1e3b"
         }
       ],
+      "human_questions": [],
+      "intent": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17",
+      "original_request": "Consolidate PRs #2166, #2172, #2182 (dactyl-db =0.25.0), #2183, fix live CLOUD_CUSTODY_DRIFT (native_task_version vs task_revision), and add generic public decapod cloud projection publish CLI onto origin/master v0.173.17",
+      "phases": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep explicit empty evidence queries selective",
+      "title": "Consolidate Cloud governance, workspace storage GC, custody fix, and cloud projection publish",
       "todo_ids": [
-        "code_01m8sdxsde9qwq22"
+        "feat_01m91g72kqkpm07s"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796426694Z"
+      "updated_at": "1796430566Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Public repo confidentiality (#434): zero em-dashes, zero host paths, zero confidential terms; strict 1-file-per-commit; isolated worktree only"
       ],
-      "artifact_hash": "sha256:da6643e2509763b82c48db9b10c5c2924e6e4ef956c2cbf0635df6a099f2d7bb",
+      "artifact_hash": "sha256:a59335171dafaf68a8c03bdc0155e5a8960a70d89897fe273f175c85ba7e8202",
       "checks": [
         {
-          "name": "candidate-32-cases",
+          "name": "cargo_clippy_all_targets",
           "status": "passed"
         },
         {
-          "name": "cargo-fmt",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "knowledge-unit-tests",
+          "name": "cloud_admin_boundary",
           "status": "passed"
         },
         {
-          "name": "typed-plan-comparison",
-          "status": "unavailable"
+          "name": "cloud_cutover_2176",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_projection_publish",
+          "status": "passed"
+        },
+        {
+          "name": "cloud_resilience_2163",
+          "status": "passed"
+        },
+        {
+          "name": "core_cloud_workspace_tests",
+          "status": "passed"
+        },
+        {
+          "name": "core_validate_tests",
+          "status": "passed"
+        },
+        {
+          "name": "core_workspace_tests",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_knowledge_tests",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_gc_storage_2034_2035",
+          "status": "passed"
         }
       ],
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
+            "intent_id": "intent:branch_01M91S8G000000000000000001",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
+            "intent_id": "intent:branch_01M91S8G000000000000000001",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8SE24VG1XZWJAGPT10T78KB",
+            "detail": "trajectory:branch_01M91S8G000000000000000001",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
+            "intent_id": "intent:branch_01M91S8G000000000000000001",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8SE24VG1XZWJAGPT10T78KB",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8SE24VG1XZWJAGPT10T78KB",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8SE24VG1XZWJAGPT10T78KB": {
+          "branch_01M91S8G000000000000000001": {
             "evidence_only": true,
-            "id": "branch_01M8SE24VG1XZWJAGPT10T78KB",
-            "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
+            "id": "branch_01M91S8G000000000000000001",
+            "intent_id": "intent:branch_01M91S8G000000000000000001",
             "steps": [
               {
-                "action": "verify",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/unit/plugins/knowledge_tests.rs",
-                  "All 14 knowledge tests passed. The same 32 predeclared Local RPC cases improved from 19 to 22 exact sets. Only the three explicit no-term queries changed, and all mandate IDs were identical."
+                  "Verified cargo fmt --check, cargo clippy --all-targets -- -D warnings (0 warnings), integration suites (cloud_admin_boundary, doc_alignment 6/6, release_dependency_policy 5/5, workspace_gc_storage_2034_2035 10/10, cloud_resilience_2163 10/10, cloud_cutover_2176, cloud_projection_publish 4/4, interop_conformance 13/13), and unit suites (cloud_workspace_tests 6/6, workspace_tests 42/42, validate_tests 63/63, knowledge_tests 14/14)."
                 ],
                 "proof_refs": [
-                  "knowledge-unit-tests",
-                  "candidate-32-cases",
-                  "cargo-fmt",
-                  "typed-plan-comparison"
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "cloud_admin_boundary",
+                  "doc_alignment",
+                  "release_dependency_policy",
+                  "workspace_gc_storage_2034_2035",
+                  "cloud_resilience_2163",
+                  "cloud_cutover_2176",
+                  "cloud_projection_publish",
+                  "interop_conformance",
+                  "core_cloud_workspace_tests",
+                  "core_workspace_tests",
+                  "core_validate_tests",
+                  "plugins_knowledge_tests"
                 ],
                 "scope": [
-                  "context-retrieval-baseline"
+                  "src/,tests/,docs/,Cargo.toml,Cargo.lock,MODULE.bazel.lock,.decapod/managed/specs/"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "All 14 prior knowledge unit tests and the 32-case differential evaluation were recorded on PR #2087. Authored behavior and regression bytes are unchanged and fresh hosted proof is required."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "context-retrieval-baseline"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "context-retrieval-baseline"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -1657,28 +1407,19 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "All 14 knowledge tests passed. The same 32 predeclared Local RPC cases improved from 19 to 22 exact sets. Only the three explicit no-term queries changed, and all mandate IDs were identical.",
-        "All 14 prior knowledge unit tests and the 32-case differential evaluation were recorded on PR #2087. Authored behavior and regression bytes are unchanged and fresh hosted proof is required.",
-        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
+        "Verified cargo fmt --check, cargo clippy --all-targets -- -D warnings (0 warnings), integration suites (cloud_admin_boundary, doc_alignment 6/6, release_dependency_policy 5/5, workspace_gc_storage_2034_2035 10/10, cloud_resilience_2163 10/10, cloud_cutover_2176, cloud_projection_publish 4/4, interop_conformance 13/13), and unit suites (cloud_workspace_tests 6/6, workspace_tests 42/42, validate_tests 63/63, knowledge_tests 14/14)."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8SE24QQ0SD9X8DQ7M5GKH2A",
-      "modified_files": [
-        "src/decapod/plugins/knowledge.rs",
-        "tests/unit/plugins/knowledge_tests.rs"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
-      ],
+      "intent_id": "intent:branch_01M91S8G000000000000000001",
+      "modified_files": [],
       "repo_scope": [
-        "context-retrieval-baseline"
+        "src/,tests/,docs/,Cargo.toml,Cargo.lock,MODULE.bazel.lock,.decapod/managed/specs/"
       ],
-      "run_id": "branch_01M8SE24VG1XZWJAGPT10T78KB",
+      "run_id": "branch_01M91S8G000000000000000001",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8sdxsde9qwq22",
+      "task_id": "feat_01m91g72kqkpm07s",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
