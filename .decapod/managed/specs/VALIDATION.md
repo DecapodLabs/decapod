@@ -16,6 +16,13 @@ and the retained response body.
 
 # Validation
 
+## Managed resource claim diagnostics
+
+The Cloud CLI regression submits a claim with a confirmed named-resource
+blocker and observes the scoped diagnostic through the executable. It
+reads the original open task from the same authorized repository afterward
+and checks for a Local task-store shadow.
+
 ## Nested checkout admission (#2122)
 
 `nested_commands_keep_the_checkout_authoring_boundary` exercises CLI
@@ -2991,7 +2998,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768`
+- Repository signal fingerprint: `ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
