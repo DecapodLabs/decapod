@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964",
+    "accepted_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,49 +1056,146 @@
     }
   },
   "change": {
-    "id": "change_01M92F1J88S7YKCTZQG8KEBG6P",
-    "base_commit": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964",
+    "id": "change_01M90ERR7S0HH94FE0XPR5W8ZT",
+    "base_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2207-macos-bazel-exec-tools": {
-      "statement": "The normal macOS Bazel entrypoint loads both thiserror proc-macro libraries and builds Decapod in the sandbox without appending the execution setting to the application Rust action.",
-      "falsifier": "The scoped build still fails to load the Rust proc macro, or Bazel applies the new execution override to the application compile.",
+    "claim-2163-classification": {
+      "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
+      "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
+      "status": "open"
+    },
+    "claim-2163-continuity": {
+      "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+      "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
+      "status": "open"
+    },
+    "issue-2163-unknown-mutation-readback": {
+      "statement": "An uncertain Cloud mutation preserves the authoritative readback requirement when the adapter also reports maintenance or transient service unavailability.",
+      "falsifier": "A dispatched write or schema operation classified uncertain by Dactyl returns a retryable or maintenance response without readback.",
       "status": "supported",
       "proof_refs": [
-        ".config/build/bazelrc"
+        "tests/cloud_resilience_2163.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2207-macos-bazel-scope",
-      "summary": "Record the macOS Bazel build repair scope",
-      "input_digest": "sha256:d81ab5a28636da0fcc18e3069e54a843a35b10348fc9a89e6f97dcbb49305435"
+      "id": "cp-2163-00-init",
+      "summary": "Initialize workstream governance journal for #2163 on v0.173.9",
+      "input_digest": "sha256:797d55fb5f69bf70231f38c0bad24011deed666815b59c58695c9cb6dbd06d13",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     },
     {
-      "id": "issue-2207-accepted-v01742-merge",
-      "summary": "Integrate v0.174.2 and retain the reviewed macOS Bazel setup",
-      "input_digest": "sha256:af0da270fbb23d5b53a40a417ad76b0de287cdbdf70bbeb11b93596657258980"
+      "id": "cp-2163-28-final",
+      "summary": "Complete #2163 cloud resilience implementation, tests, docs, v0.173.9 managed projections, and spec reviews",
+      "input_digest": "sha256:25d6c7de070e12b3c105fee10387db10fca8d8c46bb7eac69070b755d1626e33",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     },
     {
-      "id": "issue-2207-reviewed-v01742",
-      "summary": "Record reviews for macOS Bazel Rust tools",
-      "input_digest": "sha256:08f48c38b775970929d1101f237da4dfd36e44e159fdbd5c3e0daffe1284728a"
+      "id": "cp-2163-29-merge-2134",
+      "summary": "Integrate origin/master 74011cad4 (#2134) into #2163 branch",
+      "input_digest": "sha256:f29b02b9bc4a88126f2e3c55dca156ad731a92443f6bfe8ae8e98d0f70910252",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     },
     {
-      "id": "issue-2207-accepted-v01743-merge",
-      "summary": "Integrate signed v0.174.3 and retain the reviewed Apple Silicon build option",
-      "input_digest": "sha256:64daf6c674ad1ce2e6290fc8ca1da3fbd617786508fbaddbe3414c73ea2a57e6"
+      "id": "cp-2163-final-post2134",
+      "summary": "Re-verified spec reviews and final #2163 checkpoint after #2134 merge",
+      "input_digest": "sha256:0688d953830826de27d55e9084ed1dfe719a09de13079444e323b975ce95b943",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     },
     {
-      "id": "issue-2207-reviewed-v01743",
-      "summary": "Record v0.174.3 reviews for the macOS Bazel build fix",
-      "input_digest": "sha256:6635a4c2f7590d88aec2a21d04379ffe79598a8cb5e3367ca59e59f4d7c3390f"
+      "id": "cp-2163-40-merge-v017310",
+      "summary": "Integrate origin/master b3dc52a09 (v0.173.10) into #2163 branch",
+      "input_digest": "sha256:e38d8958d0bd95ebbbd5624e579987abfe708015d4d79179a58c37b55685c48f",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
+    },
+    {
+      "id": "cp-2163-final-v017310",
+      "summary": "Re-verified spec reviews and final #2163 checkpoint for v0.173.10",
+      "input_digest": "sha256:51fe2ccaccb52b2fe2904f216fffe0cdec18a1466dee06a683743fbdda092ae9",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
+    },
+    {
+      "id": "cp-2163-final-supabase-green",
+      "summary": "Verified propodus_contract, release_dependency_policy, cloud_supabase_boundary, and cloud_resilience_2163 with supabase-cloud feature",
+      "input_digest": "sha256:2e52219457b169c00c8e7b6493f503b042af6fb6fe08eafe22a22ee1a027df12",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
+    },
+    {
+      "id": "cp-2163-75-merge-2077",
+      "summary": "Integrate origin/master cc8659cca (#2077) into #2163 branch",
+      "input_digest": "sha256:471a882fa1d22eb83102fcb2112d9da9f7061617fefb37affbaa7dd57bbcc94b",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
+    },
+    {
+      "id": "cp-2163-final-post2077",
+      "summary": "Re-verified spec reviews and checkpoint after #2077 merge",
+      "input_digest": "sha256:9e5602ee7e09fa5df4342813ac1f355354bede7611f701a7d23cad792d9f56ce",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
+    },
+    {
+      "id": "2182-accepted-v01742-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:3645675e2257c294371520b40974f6dc10465dbdaaf06c406b43ec27de1c49cf"
+    },
+    {
+      "id": "issue-2163-readback-scope-v01742",
+      "summary": "Record the uncertain Cloud mutation reconciliation proof",
+      "input_digest": "sha256:2bd2c11d2887ded3173f6218615cd2d36da8fb4b066467a67b87d3c974b4e4a2"
+    },
+    {
+      "id": "issue-2163-reviewed-v01742",
+      "summary": "Record the Cloud resilience specification reviews",
+      "input_digest": "sha256:ce5d21eef1ab1863fcdce5674365597c0c64039f589c5d4422e9add5e9257a7b"
+    },
+    {
+      "id": "2182-accepted-v01743-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:61838b827ab942c9016122c3a672910b3ebc28208a479cb69ddc23cf519d1263"
+    },
+    {
+      "id": "issue-2163-composition-v01743",
+      "summary": "Record Cloud resilience against accepted task resource handling",
+      "input_digest": "sha256:5eec15af7e220ee7294288342e59f766be9136085fee7bddbe4092d95c549f2e"
+    },
+    {
+      "id": "issue-2163-reviewed-v01743",
+      "summary": "Record the Cloud resilience specification reviews",
+      "input_digest": "sha256:972497dd608c970a244c5698b95004d868fafc8be30fafe5050f5fa22532852d"
+    },
+    {
+      "id": "issue-2163-accepted-v01744-merge",
+      "summary": "Integrate the signed release and retain the reviewed Cloud resilience changes",
+      "input_digest": "sha256:a48fabc8dac1f55e4550606facd5881804f7efafea31bf61256c3213950d1319"
+    },
+    {
+      "id": "issue-2163-reviewed-v01744",
+      "summary": "Record Cloud resilience reviews on v0.174.4",
+      "input_digest": "sha256:35e01cb84b85ce46bb6a313416f2bbe3666b4a2b47fcf100ade52b030fcb8fbb"
     }
   ],
   "intents": {
-    "intent:change_01M92F1J88S7YKCTZQG8KEBG6P": {
+    "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1108,14 +1205,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+      "id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Restore sandboxed Bazel Rust builds on Apple Silicon (#2207)\n\nDylib loading fails with mis-aligned LINKEDIT under the pinned compiler. Verify macOS exec-only Rust tool build configuration and Linux scope.",
-      "refined_intent": "Restore sandboxed Bazel Rust builds on Apple Silicon (#2207)\n\nDylib loading fails with mis-aligned LINKEDIT under the pinned compiler. Verify macOS exec-only Rust tool build configuration and Linux scope.",
+      "raw_intent": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
+      "refined_intent": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1127,217 +1224,59 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment. | Restore sandboxed Bazel Rust builds on Apple Silicon | Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "336d40c07b7c1f21c63b5e3a4d8c95bf97482964"
-        }
-      ],
       "human_questions": [],
-      "intent": "Use the macOS Bazel configuration to keep debug sections for Rust tools compiled for the execution platform. Scope the workaround to the confirmed loader failure.",
-      "original_request": "Deliver a scoped engineering repair for GitHub #2207 with dedicated file commits, verified GitHub Actions, and normal deployment.",
+      "intent": "Bump dactyl-db to 0.25.0, wire bounded ServiceOutcomeClass/ReadRetryPolicy/UncertainOutcome diagnostics across CLI and RPC, preserve Cloud enrollment and sessions across temporary unavailability with zero silent local SQLite fallback, add tests/cloud_resilience_2163.rs, and update docs and living specs.",
       "phases": [],
       "proof_hooks": [
-        "Local Apple Silicon Bazel build and aquery confirm the workaround. Linux hosted Actions verify the normal build."
+        "cargo test --test cloud_resilience_2163",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The macOS compiler flag only affects build-time Rust libraries.",
-          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
-          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
+          "reason": "The reviewed Cloud client and Dactyl transport retain their existing service-recovery architecture.",
+          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bazel targets and the CLI retain their existing interfaces.",
-          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
-          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
+          "reason": "The prior reviewed typed Cloud errors and direct recovery command contracts are preserved.",
+          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The normal Bazel sandbox remains active and all GitHub proof obligations apply.",
-          "reviewed_code_fingerprint": "a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5",
-          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
+          "reason": "The prior fail-closed write and schema handling, readback requirement, and tenant custody proofs remain in force.",
+          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Restore sandboxed Bazel Rust builds on Apple Silicon",
+      "title": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
       "todo_ids": [
-        "fend_01m92et8ncyknv69"
+        "code_01m90emg7pwast3y"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796461897Z"
+      "updated_at": "1796469547Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c510dcc7345bc92d321fb663d4da07192c89a842a10ef7a0e86ba05e8a0e6409",
+      "artifact_hash": "sha256:2e8ee1bfcbcf25af7c206a45dabbdfd4a86c786c1cbaa32463848771885c51ce",
       "checks": [
         {
-          "name": "macos-bazel-rust-tools",
+          "name": "accepted-resource-claim-composition",
+          "status": "passed"
+        },
+        {
+          "name": "transient-mutation-readback",
           "status": "passed"
         }
       ],
@@ -1346,48 +1285,72 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M92F1JCAS4VT15YPXHEFA2P3",
+            "detail": "trajectory:branch_01M90ERRDBBF4MGQ72S93R9SQ1",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M92F1JCAS4VT15YPXHEFA2P3": {
+          "branch_01M90ERRDBBF4MGQ72S93R9SQ1": {
             "evidence_only": true,
-            "id": "branch_01M92F1JCAS4VT15YPXHEFA2P3",
-            "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+            "id": "branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".config/build/bazelrc",
-                  ".decapod/config.toml",
-                  "Pinned Rust 1.96.1 fails to load the stripped proc macro with a LINKEDIT alignment error. Bazel built and ran the CLI with a macOS exec-only setting. Action inspection confirmed the override on both thiserror proc-macro tool versions and its absence from the app compile."
+                  "src/decapod/core/cloud_client.rs",
+                  "tests/cloud_resilience_2163.rs",
+                  "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base."
                 ],
                 "proof_refs": [
-                  "macos-bazel-rust-tools"
+                  "transient-mutation-readback"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Cargo.toml",
+                  "Cargo.lock",
+                  "The combined #2135 and #2182 source passed fourteen Cloud tests. Exact v0.174.3 composition changed only release package metadata among the seventeen candidate material files. The reviewed inventory retains all 114 paths with only Cargo.lock and Cargo.toml changed."
+                ],
+                "proof_refs": [
+                  "accepted-resource-claim-composition"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1397,13 +1360,16 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Pinned Rust 1.96.1 fails to load the stripped proc macro with a LINKEDIT alignment error. Bazel built and ran the CLI with a macOS exec-only setting. Action inspection confirmed the override on both thiserror proc-macro tool versions and its absence from the app compile."
+        "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base.",
+        "The combined #2135 and #2182 source passed fourteen Cloud tests. Exact v0.174.3 composition changed only release package metadata among the seventeen candidate material files. The reviewed inventory retains all 114 paths with only Cargo.lock and Cargo.toml changed."
       ],
       "inspected_files": [
-        ".config/build/bazelrc",
-        ".decapod/config.toml"
+        "Cargo.lock",
+        "Cargo.toml",
+        "src/decapod/core/cloud_client.rs",
+        "tests/cloud_resilience_2163.rs"
       ],
-      "intent_id": "intent:change_01M92F1J88S7YKCTZQG8KEBG6P",
+      "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1411,10 +1377,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M92F1JCAS4VT15YPXHEFA2P3",
+      "run_id": "branch_01M90ERRDBBF4MGQ72S93R9SQ1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01m92et8ncyknv69",
+      "task_id": "code_01m90emg7pwast3y",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
