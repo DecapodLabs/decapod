@@ -1133,6 +1133,11 @@
       "id": "chk-108-post2206-reviews",
       "summary": "chore(governance): bind canonical spec reviews for DPoP fix and v0.174.2",
       "input_digest": "sha256:49dccce5a6751238a354901fb2ab684cf9e560e644da456289d06761a84cb444"
+    },
+    {
+      "id": "chk-120-routed-uuid-reviews",
+      "summary": "chore(governance): bind canonical spec reviews after routed UUID custody fix",
+      "input_digest": "sha256:438fcc6c530e52b171e8c8804af1263d42254b65c1ce42c862b15998be9ff6f4"
     }
   ],
   "intents": {
@@ -1176,23 +1181,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified DPoP routed StorageContext binding in cloud_workspace and v0.174.2 alignment.",
-          "reviewed_code_fingerprint": "20e64e7dc36cdb3429d96f93a08aa584bdfbb7fa6974135cd900ef68753120b6",
+          "reason": "Verified routed UUID project compatibility in cloud_workspace custody checks.",
+          "reviewed_code_fingerprint": "7833776da4110e04b99b301518ffee03a310a84f350e4ea0e8d4632816774334",
           "spec_material_hash": "d12de2d4952c5194f1345e5801b803f612560d12cbd24050354b1856253fcb53"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified cloud_client::connect hosted todo store interface and generic cloud projection publish contract.",
-          "reviewed_code_fingerprint": "20e64e7dc36cdb3429d96f93a08aa584bdfbb7fa6974135cd900ef68753120b6",
+          "reason": "Verified cloud_workspace routed project matching and generic projection publish interfaces.",
+          "reviewed_code_fingerprint": "7833776da4110e04b99b301518ffee03a310a84f350e4ea0e8d4632816774334",
           "spec_material_hash": "3a83852b7e6ba169b7e88fb902dfd5162d1b587d723b41b3abe66e797d01997b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified DPoP proof signer preservation, non-cutover Local fail-closed guard, and v0.174.2 pin.",
-          "reviewed_code_fingerprint": "20e64e7dc36cdb3429d96f93a08aa584bdfbb7fa6974135cd900ef68753120b6",
-          "spec_material_hash": "2ac868996ea644ffd1de9712c48b21e5d3e1e6eeb1173a68cc39b2c7e8c3805b"
+          "reason": "Verified routed UUID project admission while rejecting foreign slugs and cross-project rebinds.",
+          "reviewed_code_fingerprint": "7833776da4110e04b99b301518ffee03a310a84f350e4ea0e8d4632816774334",
+          "spec_material_hash": "a48ae30a7c5b0b42899158c6b075fd462566217a82e3f94aac154978153544ad"
         }
       ],
       "state": "APPROVED",
@@ -1203,7 +1208,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796455817Z"
+      "updated_at": "1796457239Z"
     },
     "trajectory": {
       "active_boundaries": [
