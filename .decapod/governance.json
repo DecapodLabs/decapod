@@ -1066,6 +1066,11 @@
       "id": "issue-2174-hosted-plan",
       "summary": "Record the bounded concurrency hosted-proof plan",
       "input_digest": "sha256:df9cd09369afbf04cda3faba071ad82ac458deef154aa5a4f37716851e8ed3ae"
+    },
+    {
+      "id": "issue-2174-hosted-spec-reviews",
+      "summary": "Record reviews for hosted concurrency qualification",
+      "input_digest": "sha256:3eae3e0a138247330b3dac546ed7a284a7259728d1c392983f835626c393b3ba"
     }
   ],
   "intents": {
@@ -1255,6 +1260,29 @@
         "The accepted planner selects Gatling on the candidate and the candidate planner selects all Gatling shards from a model-only diff. Exact hosted jobs report the five cases."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing Local model and CLI cases run under the additional authenticated Gatling route.",
+          "reviewed_code_fingerprint": "3b77791a9bed063f6be23aaef2c565b2afc202d988f0c74f8ccff9146f3fc06f",
+          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The standalone Cargo target and public CLI commands keep their existing contracts.",
+          "reviewed_code_fingerprint": "3b77791a9bed063f6be23aaef2c565b2afc202d988f0c74f8ccff9146f3fc06f",
+          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing required workflow gates and isolation boundaries remain in force while the candidate adds named tests.",
+          "reviewed_code_fingerprint": "3b77791a9bed063f6be23aaef2c565b2afc202d988f0c74f8ccff9146f3fc06f",
+          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Run concurrency qualification in hosted Gatling shards",
@@ -1263,7 +1291,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796439800Z"
+      "updated_at": "1796440088Z"
     },
     "trajectory": {
       "active_boundaries": [
