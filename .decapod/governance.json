@@ -1187,6 +1187,11 @@
       "id": "issue-2163-accepted-v01744-merge",
       "summary": "Integrate the signed release and retain the reviewed Cloud resilience changes",
       "input_digest": "sha256:a48fabc8dac1f55e4550606facd5881804f7efafea31bf61256c3213950d1319"
+    },
+    {
+      "id": "issue-2163-reviewed-v01744",
+      "summary": "Record Cloud resilience reviews on v0.174.4",
+      "input_digest": "sha256:35e01cb84b85ce46bb6a313416f2bbe3666b4a2b47fcf100ade52b030fcb8fbb"
     }
   ],
   "intents": {
@@ -1229,25 +1234,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Cloud transport distinguishes independent readback, authorization refusal, and bounded safe reads.",
-          "reviewed_code_fingerprint": "535245b8f0a5deb56d53818fc4812cfa5f9715c63765425a5fb95b7fe5c11f22",
-          "spec_material_hash": "87188837f3b0b54aaeee803ccd9a05902b8b5f537b13cafe087976bbb3a42179"
+          "reason": "The reviewed Cloud client and Dactyl transport retain their existing service-recovery architecture.",
+          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "CLI and RPC retain the authoritative readback signal for uncertain mutations during transient service conditions.",
-          "reviewed_code_fingerprint": "535245b8f0a5deb56d53818fc4812cfa5f9715c63765425a5fb95b7fe5c11f22",
-          "spec_material_hash": "858fea3d7820c0d6cd5ee7505ef0ddc501dc7a214c7e77a06ba9285f422528b4"
+          "reason": "The prior reviewed typed Cloud errors and direct recovery command contracts are preserved.",
+          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "An ambiguous operation preserves its existing custody and never allows automatic mutation replay.",
-          "reviewed_code_fingerprint": "535245b8f0a5deb56d53818fc4812cfa5f9715c63765425a5fb95b7fe5c11f22",
-          "spec_material_hash": "deffdac0ed774fb774c6820bf189274257011d222b821225352aa6b190f47ec6"
+          "reason": "The prior fail-closed write and schema handling, readback requirement, and tenant custody proofs remain in force.",
+          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
       "state": "APPROVED",
@@ -1258,7 +1263,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796461416Z"
+      "updated_at": "1796469547Z"
     },
     "trajectory": {
       "active_boundaries": [
