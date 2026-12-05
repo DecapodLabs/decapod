@@ -30,6 +30,7 @@
   - `StaleFenceBypass`: catches `FencedCustody` when a superseded generation commits after `AuthorizedTakeoverOrRevoke`.
   - `OverConservativeLivenessDeadlock`: catches `ConditionalLiveness` when a crash-latched uncertainty permanently blocks eligible retirement after recovery.
   - Every minimal counterexample trace deterministically reproduces the failure on its broken variant and passes safely on the clean model.
+- The existing hosted Gatling build also includes the five cases. The integration planner selects the Gatling shards for changes to the model file. The standalone Cargo target remains available for focused runs. The model’s finite deduplication window is an exploration bound. Local broker replay uses the durable request journal.
 - **Production-linked deterministic Rust/SQLite regressions**:
   - `prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`: exercises real `decapod` CLI + `group_broker` (`DECAPOD_GROUP_BROKER_REQUEST_ID`) against `.decapod/data/decapod.db` (`tasks` and `request_dedupe`), confirming exact replay without duplicate rows and `BROKER_DEDUPE_PAYLOAD_MISMATCH` refusal on altered payloads.
   - `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`: exercises real `todo::claim_task_with_lease`, real 1-second authoritative expiry, peer reclaim to `lease_generation = 2`, structured `conflict` rejection of delayed stale `renew_claim_lease` and `update_status` (`stale_task_revision`), and read-only historical `get_task` / `events` readback.

@@ -1102,6 +1102,14 @@
       "id": "chk-44-spec-reviews",
       "summary": "chore(governance): record INTERFACES, ARCHITECTURE, and SECURITY spec reviews (#2214)",
       "input_digest": "sha256:162f38bc4c793905aa59f625c63ba17672562ebcaa282cd3a8ea1657a3f85e1d"
+    },
+    {
+      "id": "chk-45-merge-2209",
+      "summary": "chore(merge): integrate origin/master 13ac0c3f7 (#2209)",
+      "input_digest": "sha256:62694b48e6477557cd5c93403a77debf2879c873c101885d28c2e502ffbd0a77",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     }
   ],
   "intents": {
