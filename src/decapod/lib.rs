@@ -4743,9 +4743,9 @@ pub fn run() -> Result<(), error::DecapodError> {
             if local_storage_startup && workspace_file_operation {
                 migration::guard_legacy_todo_before_checkpointing(&store_root)?;
             }
-            // A workspace status or artifact checkpoint uses read-only custody
-            // verification and workspace files. Schema maintenance and presence
-            // would make either operation wait for unrelated SQLite writers.
+            // Workspace inspection and file-backed governance use read-only custody
+            // verification. Schema maintenance and presence would make these
+            // operations wait for unrelated SQLite writers.
             let startup_writes = local_storage_startup
                 && !is_storage_independent_command(&cli.command)
                 && !workspace_file_operation;
@@ -4982,6 +4982,8 @@ fn is_workspace_file_operation(
         }) | Command::Govern(GovernCli {
             command: GovernCommand::Artifacts(ArtifactsCli {
                 command: ArtifactsCommand::Checkpoint { .. },
+            }) | GovernCommand::Plan(PlanCli {
+                command: PlanCommand::ReviewSpec { .. },
             }),
         })
     ) || matches!(command, Command::Rpc(_))
