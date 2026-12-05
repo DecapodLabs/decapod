@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "accepted_commit": "9d2ae1de544b10330e136fcd35b7b43f5f29bae5",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,518 +1046,50 @@
     }
   },
   "change": {
-    "id": "change_01M8S6CHBPTHCQDZ5SEF386RKD",
-    "base_commit": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4",
+    "id": "change_2191_agents_substrate",
+    "base_commit": "9d2ae1de544b10330e136fcd35b7b43f5f29bae5",
     "target_base": "origin/master"
   },
   "claims": {
-    "local-context-effective-bound": {
-      "statement": "Local advisory context refreshes by the next in-scope effective boundary while preserving existing expiry and advisory authority.",
-      "falsifier": "The packet can be valid past an applicable pending decision start, or an out-of-scope decision affects its data or deadline.",
-      "status": "supported",
+    "claim:issue-2191-agents-shared-substrate": {
+      "statement": "Canonical template_agents() communicates Decapod's shared-substrate consultation value under the managed contract while keeping UTF-8 bytes, word count, and rendered lines at or below the accepted origin/master baseline and preserving all commands, Golden Rules, invariants, validator anchors, and entrypoint integrity gates.",
+      "falsifier": "Rendered AGENTS.md exceeds baseline UTF-8 byte/word/line budgets, drops any bash block/Golden Rule/invariant/validator anchor/contract phrase, fails previous_prompt_safety_template migration or entrypoint integrity tests, or fails full exact-candidate decapod validate.",
+      "status": "open",
       "proof_refs": [
-        "tests/unit/plugins/knowledge_tests.rs"
+        "src/decapod/core/assets.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/unit/core/entrypoint_integrity_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "2051-context-deadline-1",
-      "summary": "Bound Local context freshness by effective decision windows",
-      "input_digest": "sha256:cec33476028deb28f10de0cadc5785e6bb44b4a61d57ea2350918e63699370b0",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-deadline-2",
-      "summary": "Verify context refresh at scoped temporal transitions",
-      "input_digest": "sha256:26086120b6e30f93f4ba9c7144c8d992bd21c62a703e45b4b3e764c981d66d6c",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-deadline-3",
-      "summary": "Record the Local context freshness intent",
-      "input_digest": "sha256:5a0bdf6b189d1cd13d4cc07f32ddf1af06b690fec65547394cba8fe01910d538",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-deadline-4",
-      "summary": "Describe the effective bounds used in Local context",
-      "input_digest": "sha256:f23227815d4ffffd6947178696f92230314e732333499ff76918a3ceb1bfd906",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-deadline-5",
-      "summary": "Specify the Local context temporal freshness bound",
-      "input_digest": "sha256:2f9e724c3706a83bc15ebe5703a666a17a0a996eacf78b11b8e017521f218045",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-ARCHITECTURE.md",
-      "summary": "Attest ARCHITECTURE.md for Local context deadlines",
-      "input_digest": "sha256:c2704c2938007d53b8623623e5b47397500190d41cbda9fc8567ec6c4d24024a",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-INTENT.md",
-      "summary": "Attest INTENT.md for Local context deadlines",
-      "input_digest": "sha256:55cc3f10f8a73dd3d393ff626f977c510b2100f1dac579e2d96ea9b2aa10b55c",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-INTERFACES.md",
-      "summary": "Attest INTERFACES.md for Local context deadlines",
-      "input_digest": "sha256:2c1d24c2a5f646d9d39cc317c53163af58ccef9cfc810adc41257ff8a2263af5",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-OPERATIONS.md",
-      "summary": "Attest OPERATIONS.md for Local context deadlines",
-      "input_digest": "sha256:35557b6af5e3570181345b1c7a140a13afa56b425909694e315df9794220daa7",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-README.md",
-      "summary": "Attest README.md for Local context deadlines",
-      "input_digest": "sha256:f10449c0752f6218dea02c0899a0e12c9f5b88c3253aa9ba513bdfb74f1532eb",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-SECURITY.md",
-      "summary": "Attest SECURITY.md for Local context deadlines",
-      "input_digest": "sha256:9697176d4e688e6f0818e764db54d980dd817f2dca3a53d773cf3a2493e10dd7",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-SEMANTICS.md",
-      "summary": "Attest SEMANTICS.md for Local context deadlines",
-      "input_digest": "sha256:217b8bf4e9d824e1c70254c26258f29957b5f275117650215290fbcf6f3a542d",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-VALIDATION.md",
-      "summary": "Attest VALIDATION.md for Local context deadlines",
-      "input_digest": "sha256:1b8b821c28bda13f701d3b45c8124cbdb01bfe21b61f1ac36e2f89989e6e9a71",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-projected-.manifest.json",
-      "summary": "Attest .manifest.json for Local context deadlines",
-      "input_digest": "sha256:cf576c7896000d97ac2925d9025878ee03dac3f6a2693c5103145aaceab97be6",
-      "proof_refs": [
-        "https://github.com/DecapodLabs/decapod/issues/2051"
-      ]
-    },
-    {
-      "id": "2051-context-deadline-proof",
-      "summary": "Record verification of scoped effective decision deadlines",
-      "input_digest": "sha256:5e135cc03033e55c809604c1fd10d49998c98e481aa3f09f878a4b901c249998",
-      "proof_refs": [
-        "tests/unit/plugins/knowledge_tests.rs"
-      ]
-    },
-    {
-      "id": "issue-2051-accepted-master-2061",
-      "summary": "Integrate accepted GitHub provider behavior with the Local temporal context repair",
-      "input_digest": "sha256:0f5059a455a4adf69b8bcd1ad596832a6443883fd8efd4fa7ab90e9da6dad2ee"
-    },
-    {
-      "id": "issue-2051-current-temporal-proof",
-      "summary": "Record Local effective-time and typed-conflict verification against current master",
-      "input_digest": "sha256:41420386b025f88aaf4fdf9fcda5f2759649733c7c220452f8236e2f3b6abe54"
-    },
-    {
-      "id": "issue-2051-accepted-master-2082",
-      "summary": "Incorporate the accepted task-branch topic fix and preserve candidate material",
-      "input_digest": "sha256:7c23b1907fde0ceb352feb5093f24a505d280a076d3fc44e22e131f49929f476"
-    },
-    {
-      "id": "issue-2051-review-after-2082",
-      "summary": "Review the candidate against the approved current master",
-      "input_digest": "sha256:a0c1a4e35ce4ece60ed885d63160423a01b86efe92d2d01e6f92692451e99648"
-    },
-    {
-      "id": "2092-v01713-accepted-merge",
-      "summary": "Reconcile typed advisory-context expiry with accepted v0.171.3",
-      "input_digest": "sha256:445caf7d034a2a48bf6116cd1a6f4debb54a936615d0b5c192d9e5a47c37f972"
-    },
-    {
-      "id": "2092-v01713-material-01",
-      "summary": "Review v0.171.3 proof sources for typed advisory-context expiry",
-      "input_digest": "sha256:2b80d55b8a11cce1692c5521434b820f7b9bf34e8e52fa46edf1c1064de64c70"
-    },
-    {
-      "id": "2092-v01713-material-02",
-      "summary": "Refresh the validation contract snapshot for v0.171.3",
-      "input_digest": "sha256:b4ba4514bbde690af7c123c1b5670baced62d34b02a30f413db407c1c9b9eaaa"
-    },
-    {
-      "id": "2092-v01713-material-03",
-      "summary": "Refresh the managed Dockerfile for v0.171.3",
-      "input_digest": "sha256:0b587950ebf5895bd50e6963c490faba27ae533f26d4ed58f60736136ef33da1"
-    },
-    {
-      "id": "2092-v01713-material-04",
-      "summary": "Refresh the architecture contract snapshot",
-      "input_digest": "sha256:197761ba8a913e0b7d8cab9907b4099da2db877cf4fb025e63b47cf1bb4083c0"
-    },
-    {
-      "id": "2092-v01713-material-05",
-      "summary": "Refresh the intent contract snapshot",
-      "input_digest": "sha256:6123ddb7bc24a2d293a8db11c7e99ae5c7a509c8590133f7243d3e29f2542361"
-    },
-    {
-      "id": "2092-v01713-material-06",
-      "summary": "Refresh the interfaces contract snapshot",
-      "input_digest": "sha256:c6d92aba88725b57a6ed2b4206903e23f23f70e772b1dfd1d9cad7cda494a149"
-    },
-    {
-      "id": "2092-v01713-material-07",
-      "summary": "Refresh the operations contract snapshot",
-      "input_digest": "sha256:1079040598ba1550e83564dc832a864b8d1f6bb1261acdec57af24d7a773b591"
-    },
-    {
-      "id": "2092-v01713-material-08",
-      "summary": "Refresh the specification overview snapshot",
-      "input_digest": "sha256:b0b50ab21df1916a0cb281d8a3d167ac9c485260115ac30f24c74883844af201"
-    },
-    {
-      "id": "2092-v01713-material-09",
-      "summary": "Refresh the security contract snapshot",
-      "input_digest": "sha256:e809fd052e7264fc24cd6708b6a5c9bc602d07a7654e2b1dee44c3e73c7ef57d"
-    },
-    {
-      "id": "2092-v01713-material-10",
-      "summary": "Refresh the semantics contract snapshot",
-      "input_digest": "sha256:22afbf2f387bf71e4ba61ff0b8a94e8172ba05bf0840a3a11c3126c4c35bb49b"
-    },
-    {
-      "id": "2092-v01713-material-11",
-      "summary": "Refresh the managed specification manifest for v0.171.3",
-      "input_digest": "sha256:2c7d623af7c7769e00040cf7d005d82c9fd747c65e3b0c35127e761894650d66"
-    },
-    {
-      "id": "2092-accepted-2098-merge",
-      "summary": "Integrate accepted Local knowledge custody evidence into PR #2092",
-      "input_digest": "sha256:1850571d8c297c7a7136b52baec3d6a4b8d693b47aa8246df96ab67ffc9f63f4"
-    },
-    {
-      "id": "2092-accepted-2098-material-01",
-      "summary": "Refresh .manifest.json for accepted Local knowledge custody",
-      "input_digest": "sha256:4c5c8d9c54c2bad9391464e6ddd7c9498fa2c4437d3ebb54718d0eb08d948c14"
-    },
-    {
-      "id": "2092-accepted-2098-material-02",
-      "summary": "Refresh ARCHITECTURE.md for accepted Local knowledge custody",
-      "input_digest": "sha256:4a7d651a22bb1dd59afe315ac304be3317ebd708ddc6531797d19ad92bb0ac40"
-    },
-    {
-      "id": "2092-accepted-2098-material-03",
-      "summary": "Refresh INTENT.md for accepted Local knowledge custody",
-      "input_digest": "sha256:5cf2ab2bcae1827263ff047796745e7cd61e3b410d6a3478358cf0015acdf4b8"
-    },
-    {
-      "id": "2092-accepted-2098-material-04",
-      "summary": "Refresh INTERFACES.md for accepted Local knowledge custody",
-      "input_digest": "sha256:066f9b40d92fe8b01133eb13dfba24277e7bfd2ee7f2f9c4bb8d22e64f3e6c05"
-    },
-    {
-      "id": "2092-accepted-2098-material-05",
-      "summary": "Refresh OPERATIONS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:c4364f13f69eadb1c71010eebf594cf10ce44a928be11038ba6375208aa9279c"
-    },
-    {
-      "id": "2092-accepted-2098-material-06",
-      "summary": "Refresh README.md for accepted Local knowledge custody",
-      "input_digest": "sha256:46a4f761fc6a65506e32f498d6d08e854f6478dc09836fe43d5ac4ad820bb44a"
-    },
-    {
-      "id": "2092-accepted-2098-material-07",
-      "summary": "Refresh SECURITY.md for accepted Local knowledge custody",
-      "input_digest": "sha256:15d02120291372e1e4d6d85370cc250056e0e59faf182dc75e8d93bdaf73aa4e"
-    },
-    {
-      "id": "2092-accepted-2098-material-08",
-      "summary": "Refresh SEMANTICS.md for accepted Local knowledge custody",
-      "input_digest": "sha256:7c5a51ae1ed7fb77d4524cf62e2e4f6250cbc0e29964a4385ae4e00cba5ae9b7"
-    },
-    {
-      "id": "2092-accepted-2098-material-09",
-      "summary": "Refresh VALIDATION.md for accepted Local knowledge custody",
-      "input_digest": "sha256:17676c4b411a32356f990a1c3a9d3e9de61c85c9c7f32c175c374bf4c1a4cc47"
-    },
-    {
-      "id": "2092-accepted-2120-merge",
-      "summary": "Integrate current v0.171.7 and reconcile the Local advisory context temporal spec projections",
-      "input_digest": "sha256:57ffd62157260ea4876298a35df052931155b4db456bff9b97098c7a54b801be"
-    },
-    {
-      "id": "2092-accepted-2120-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.171.7",
-      "input_digest": "sha256:191233604e673f20c51e97f261f10c62f3099c21d38c5a17b24b822326cdb663"
-    },
-    {
-      "id": "2092-accepted-2120-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.171.7",
-      "input_digest": "sha256:19673dc6b806ac612b863da2b3d11f21c3a8ffb4048f9c0efcf2ecca287bb425"
-    },
-    {
-      "id": "2092-accepted-2120-projection-03",
-      "summary": "Refresh INTENT.md for v0.171.7",
-      "input_digest": "sha256:ba090d3936270acb9dd61a50b8f3cd382cfb0d6229fae00426e69ce1b3feab3c"
-    },
-    {
-      "id": "2092-accepted-2120-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.171.7",
-      "input_digest": "sha256:e38dd133f205420ca34043f09881a284b27a8f4bcebed5433ab78598e47c2ce3"
-    },
-    {
-      "id": "2092-accepted-2120-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.171.7",
-      "input_digest": "sha256:690d6e2990a2d46e58018a4afd4714564111d7008f56e7c5dcbd0343330eea53"
-    },
-    {
-      "id": "2092-accepted-2120-projection-06",
-      "summary": "Refresh README.md for v0.171.7",
-      "input_digest": "sha256:5863cc28850551bed7724a4e8bc00989a6179f19fab38f007e243842d1495c9b"
-    },
-    {
-      "id": "2092-accepted-2120-projection-07",
-      "summary": "Refresh SECURITY.md for v0.171.7",
-      "input_digest": "sha256:1c43cebc3d736c1f1c629ff16fb4f5d9daa717bfc94b69fecd9b517832fab001"
-    },
-    {
-      "id": "2092-accepted-2120-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.171.7",
-      "input_digest": "sha256:1e0011b5eefc5fc579648fb46c826e026a3269c997dab20bad7a0d7ab2c5bf68"
-    },
-    {
-      "id": "2092-accepted-2120-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.171.7",
-      "input_digest": "sha256:e36a3d2a63753efa9a8451bdd674446438ef06e67e31e634ccc923fcc90c3e73"
-    },
-    {
-      "id": "2092-accepted-2120-projection-10",
-      "summary": "Refresh .manifest.json for v0.171.7",
-      "input_digest": "sha256:c84b1ae36aee24174ca84ff0d74092633c6fca631ab46b685cd7b7e2616a80b8"
-    },
-    {
-      "id": "2092-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:f0eba30bafa7315ced64ced75920fd13a794c3d2b7136677d8054df8a6c865a2"
-    },
-    {
-      "id": "2092-accepted-2095-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:39901934ea9547b0fcfba7acf5dac7dae31c1c1539b35337f466bf54c67f605b"
-    },
-    {
-      "id": "2092-accepted-2095-projection-02",
-      "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:3ab088334dab69b04579049f49916444dc49b400c21146ced6daf3185d2ca728"
-    },
-    {
-      "id": "2092-accepted-2095-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:e8009c9fcdf3db10a7c7c90e5efca1ce30fe2db686e6f6c6098b45f52c33f371"
-    },
-    {
-      "id": "2092-accepted-2095-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:80dc67071afac852042ff2f270b66e2789b4277320d75b1dba4b26141cb6f642"
-    },
-    {
-      "id": "2092-accepted-2095-projection-05",
-      "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:d0a2e278d5c9c2330f919e063e9e0b04dab0ab793b651cb68eb25146891875b3"
-    },
-    {
-      "id": "2092-accepted-2095-projection-06",
-      "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:a4aebabd729fc7fbee4e0ccf0b3bc05f29f4e8029ff51fcb19db37eb22117546"
-    },
-    {
-      "id": "2092-accepted-2095-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:a9f79cfa486396ee1966a169e2f000bb7374546f24a1fff5497652746b193605"
-    },
-    {
-      "id": "2092-accepted-2095-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:e1560c33a1e60d6d0a053bd3596d52213bc73e3527e178b233bfbb12e7dad89c"
-    },
-    {
-      "id": "2092-accepted-2095-projection-09",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:8e18cfddbba9099ebf8e2200c61a75f508341a7852c1fecee7efcb9cc5ea2a88"
-    },
-    {
-      "id": "2092-accepted-2157-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:5410595b3b91d4d07b04d9c9be586566b81449ae62b723c53e2ec62bccb62651"
-    },
-    {
-      "id": "2092-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:ff5f09f1d92963effa1e6c0f3edc3cbda31f990561068f94513637851a813ef6"
-    },
-    {
-      "id": "2092-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:971fec7b8a8705eac891029b3f7fb8a1db6bd17b7364b5dc7d09c8f81326848b"
-    },
-    {
-      "id": "2092-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:d172b6934cfe8d921791fb4dea325a8f334c4627aa0f2c90938fd3af5c16cd92"
-    },
-    {
-      "id": "2092-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:4208f954d5c95ffa9f66ca162cddb8264518441c7805e12e0546ba1820da81e4"
-    },
-    {
-      "id": "2092-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:7ca01006f8299de642bbc9fef0225da142c07820a9ad91b979c1f8bd541d8840"
-    },
-    {
-      "id": "2092-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:6cab2628e3f2a87af25896dcb8b8fbc4c5ebeea5ef06be353e203532e02a38a9"
-    },
-    {
-      "id": "2092-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:e6eb21275d90ad5a7eb76b9028dcb32be0df1b34d8a964c6fbbc1fcfba76b835"
-    },
-    {
-      "id": "2092-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:99bc2ec68e0bb4b56ca3aff36e01b30255cd264f11fc2d37ce6e55f0fc0e8852"
-    },
-    {
-      "id": "2092-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:7e930395387610983bbd4c8eed93fa8bf6541f596b65e36228d7e9c4d0955f6b"
-    },
-    {
-      "id": "2092-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:fdfa355be414a6ff3b3c204d5c8f01cb564f1858d265c0c2be9c3d60feddc424"
-    },
-    {
-      "id": "2092-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the accepted contract entries and the reviewed source patch",
-      "input_digest": "sha256:8353251fb651e8f9bd9e6e6152a084897d2bbd9fd52d8d600a897e1bdb602fe3"
-    },
-    {
-      "id": "2092-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:764a62694fa08ee7a3312c085e38135925897d1d03bd7e1d7a0b4a22627491ce"
-    },
-    {
-      "id": "2092-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:4d8cadba2cdbd580c0e1ad5d90b745695a577e096ab99cf83f5ae366ed71ed7d"
-    },
-    {
-      "id": "2092-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:cac99e636ad4ba1f59e434e1401e03a7a002015ac65df9a2528fa414e9692bbc"
-    },
-    {
-      "id": "2092-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:dcbe2f7b8f8129052869f57f62ebd8e9d58aef1f48581d7ffc3f6c9d7c136ed0"
-    },
-    {
-      "id": "2092-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:f3c4ce57110c9f6024f464dd43f5755f75520984ccf7600cf9dc62763886ca1e"
-    },
-    {
-      "id": "2092-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:667b2199aca742f8547fdf99c6fbad2450ba085dd9613127841e5fa0d42421a6"
-    },
-    {
-      "id": "2092-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:206cddbdcff240f7d4b38854bf9648cb5438025316d06a6334f9de233fdf6fdf"
-    },
-    {
-      "id": "2092-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:eba6f7614dffe2f6a3ec0446f7e0ae38094b100ba7e00108f15eefacd2e6762d"
-    },
-    {
-      "id": "2092-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:34004d7deb992b844c88eb143c3afdd8e0300c75334b21327a674cf7f55b5671"
-    },
-    {
-      "id": "2092-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:c3245c8b9ab695bfbb6e50ca96fb731519cd2c44aed312fd5f4be23e2bacb901"
-    },
-    {
-      "id": "2092-accepted-v017316-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:486deb07213b06d53475b3b081d3b104dcfb5dc163aaf60d1fcf48f769364f67"
-    },
-    {
-      "id": "2092-accepted-v017316-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:5d3434c0d5970e5bcf86156eca0bc1adde03cf86760e9a8bacc5a7fbf9739b6e"
+      "id": "2191-init-governance",
+      "summary": "Initialize PR governance plan, trajectory, and claim for #2191",
+      "input_digest": "sha256:9fc17454ff2174cfe3b3f9f0bb3c95aa91dbdbcccfbd36503159ef2d185e0301"
     }
   ],
   "intents": {
-    "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD": {
+    "intent:run_2191_agents_substrate": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Bounded editorial update to canonical AGENTS.md template only; no new subsystem, model dependency, policy relaxation, or unrequested convergence mix-ins; never mutate root checkout."
       ],
       "constraints": [
-        "src/decapod/plugins/knowledge.rs",
-        "tests/unit/plugins/knowledge_tests.rs",
-        ".decapod/"
+        "src/decapod/core/assets.rs",
+        "AGENTS.md",
+        ".decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+      "id": "intent:run_2191_agents_substrate",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Bound local context freshness by the next decision window\n\nAddress a slice of #2051 by stopping a Local advisory knowledge packet at the next applicable federation effective boundary as well as existing TTL. Reuse existing context and canonical times. Preserve active authority and scope.",
-      "refined_intent": "Bound local context freshness by the next decision window\n\nAddress a slice of #2051 by stopping a Local advisory knowledge packet at the next applicable federation effective boundary as well as existing TTL. Reuse existing context and canonical times. Preserve active authority and scope.",
+      "raw_intent": "Implement DecapodLabs/decapod#2191 encouraging shared-substrate consultation in managed AGENTS.md within existing size and authority boundaries.",
+      "refined_intent": "Update src/decapod/core/assets.rs::template_agents() and previous_prompt_safety_template(), regenerate AGENTS.md and release-bound entrypoints via built v0.173.17 binary, update living specs materially, commit 1 file per commit with Decapod-Checkpoint trailers, and pass full decapod validate.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1569,412 +1101,63 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051. | Bound Local context freshness by the next effective decision | Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051. | Bound Local context freshness by the next effective decision | Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051. | Bound Local context freshness by the next effective decision | Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051. | Bound Local context freshness by the next effective decision | Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051. | Bound Local context freshness by the next effective decision | Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051. | Bound Local context freshness by the next effective decision | Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051. | Bound Local context freshness by the next effective decision | Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "7a1838141a6d9a0379c7e9da7d7e4b7e6466f8b4"
-        }
-      ],
       "human_questions": [],
-      "intent": "Include future in-scope federation effective starts and ends in the existing knowledge context deadline. Keep established scopes, source checks and advisory authority. This is a bounded part of issue 2051.",
-      "original_request": "Close DecapodLabs/decapod issues through verified dedicated file commits, ordinary PR review and merge, and deployment. Skip Buildkite tests and track new breakages. Address temporal context review in issue #2051.",
+      "intent": "Update canonical template_agents() in src/decapod/core/assets.rs per DecapodLabs/decapod#2191 (preserving all obligations, commands, twelve Golden Rules, invariants, validator anchors, and byte/word/line budgets while keeping peer participation scoped to the managed contract and persistence scoped to Decapod-recorded contributions), regenerate release-owned entrypoints through the supported lifecycle, update living specs, and pass full exact-candidate decapod validate.",
       "phases": [],
       "proof_hooks": [
-        "typed_decision_window_caps_advisory_context_freshness"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Context resolution evaluates decision effectiveness and expiry at the requested reference time.",
-          "reviewed_code_fingerprint": "a3838902d7e38c6bc974f4dda19cfa7f3ec4520bebb4fdac7d30ad4b596db116",
-          "spec_material_hash": "3291e4ec04956e1d0db60b02dae67b7f9d12518a01b41980675388c748065b84"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Advisory packets expose the earliest relevant validity transition for cached context.",
-          "reviewed_code_fingerprint": "a3838902d7e38c6bc974f4dda19cfa7f3ec4520bebb4fdac7d30ad4b596db116",
-          "spec_material_hash": "e98e4638ed875ea777ae8660bd2302356e0a6d254cf01cbb9cbdd9d8e8f13efb"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Time-window evaluation retains existing scope, visibility and authority checks.",
-          "reviewed_code_fingerprint": "a3838902d7e38c6bc974f4dda19cfa7f3ec4520bebb4fdac7d30ad4b596db116",
-          "spec_material_hash": "785323e855d3676473f6edc2f026df3da089f0764f3d9b0f220f827a70341d6f"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Bound Local context freshness by the next effective decision",
+      "title": "Implement #2191 shared-substrate consultation in managed AGENTS.md",
       "todo_ids": [
-        "cicd_01m8s699pvwpt1zs"
+        "feat_01m91n0xn60bsmrh"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796421758Z"
+      "updated_at": "1796429104Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Bounded editorial update to canonical AGENTS.md template only; no new subsystem, model dependency, policy relaxation, or unrequested convergence mix-ins; never mutate root checkout."
       ],
-      "artifact_hash": "sha256:e2372333fe53c333f77ed350f7ad80596aab10bc8bb00b8b76b727f1ada4c433",
-      "checks": [
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "current_local_effective_transition",
-          "status": "passed"
-        },
-        {
-          "name": "current_local_typed_conflict",
-          "status": "passed"
-        },
-        {
-          "name": "existing-typed-conflict",
-          "status": "passed"
-        },
-        {
-          "name": "local-temporal-window",
-          "status": "passed"
-        }
-      ],
-      "completion_claim": "Local advisory validity takes the next in-scope effective boundary or TTL. The test excludes an unrelated earlier boundary, checks UTC-offset parsing and preserves conflict and advisory authority. Historical decision selection outside this scoped deadline remains open.",
-      "current_phase": "verification",
+      "artifact_hash": "sha256:ef667ed009f20f836b2cdfbefcf749aecb21a82e9fad85e3d11c9239bf7880a7",
+      "checks": [],
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+            "intent_id": "intent:run_2191_agents_substrate",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+            "intent_id": "intent:run_2191_agents_substrate",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8S6CHKREJY93QDK6Z302192",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M8S6CHKREJY93QDK6Z302192": {
-            "evidence_only": true,
-            "id": "branch_01M8S6CHKREJY93QDK6Z302192",
-            "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
-            "steps": [
-              {
-                "action": "execution",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/unit/plugins/knowledge_tests.rs",
-                  "https://github.com/DecapodLabs/decapod/issues/2051"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/unit/plugins/knowledge_tests.rs"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "tests/unit/plugins/knowledge_tests.rs"
-                ],
-                "proof_refs": [
-                  "local-temporal-window",
-                  "existing-typed-conflict"
-                ],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/unit/plugins/knowledge_tests.rs"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [],
-                "proof_refs": [
-                  "current_local_effective_transition",
-                  "current_local_typed_conflict",
-                  "cargo_fmt"
-                ],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/unit/plugins/knowledge_tests.rs"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "PR #2092 records focused Local temporal controls and prior exact native proof. The authored source and tests are unchanged after this merge."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/unit/plugins/knowledge_tests.rs"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  ".decapod/",
-                  "src/decapod/plugins/knowledge.rs",
-                  "tests/unit/plugins/knowledge_tests.rs"
-                ],
-                "sequence": 8,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [
-        "Integrated the accepted Local knowledge custody regression. Compared every authored branch file against its previous commit and compared accepted configuration and the Local regression against master.",
-        "PR #2092 records focused Local temporal controls and prior exact native proof. The authored source and tests are unchanged after this merge.",
-        "https://github.com/DecapodLabs/decapod/issues/2051",
-        "tests/unit/plugins/knowledge_tests.rs"
-      ],
-      "inspected_files": [
-        "src/decapod/plugins/knowledge.rs",
-        "tests/unit/plugins/knowledge_tests.rs"
-      ],
-      "intent_id": "intent:change_01M8S6CHBPTHCQDZ5SEF386RKD",
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:run_2191_agents_substrate",
       "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Run exact hosted proof against the accepted source",
-        "deterministic-local-regression",
-        "independently-released-controller"
-      ],
       "repo_scope": [
-        ".decapod/",
-        "src/decapod/plugins/knowledge.rs",
-        "tests/unit/plugins/knowledge_tests.rs"
+        ".decapod/managed/specs/",
+        "AGENTS.md",
+        "src/decapod/core/assets.rs"
       ],
-      "run_id": "branch_01M8S6CHKREJY93QDK6Z302192",
+      "run_id": "run_2191_agents_substrate",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8s699pvwpt1zs",
+      "task_id": "feat_01m91n0xn60bsmrh",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
