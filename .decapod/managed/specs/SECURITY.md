@@ -1,3 +1,21 @@
+## Independent qualification of composed concurrency safety invariants (#2174)
+
+- **Five independently checked invariants (`tests/concurrency_state_machine_2174.rs`)**: Verifies `NoAcknowledgedLoss` (acknowledged effects and retained evidence survive within declared retention windows), `NoDuplicateEffect` (logical `request_id` deduplication rejects mutated payloads with `BROKER_DEDUPE_PAYLOAD_MISMATCH` and prevents second execution after ack loss or finite dedupe eviction), `FencedCustody` (superseded or revoked generations fail closed at the actual mutation boundary while read-only historical receipt inspection grants zero write authority), `SafeReclamation` (rechecking generation, custody, live dependencies, uncertain effects, and directory inode identity at the effect boundary while preserving `git clone --no-local` isolation), and `ConditionalLiveness` (progress after transient service/dependency recovery under bounded fair reconciliation).
+- **Mandatory negative controls**: Four broken protocol variants (`ToctouPlanTimeGc`, `BlindRetryAfterAckLoss`, `StaleFenceBypass`, `OverConservativeLivenessDeadlock`) prove the checker independently detects composed races missed by isolated single-step tests and produces deterministic replayable traces.
+
+## Bounded memory and fail-closed blob streaming (`native_proof`)
+
+Every stage of `prepare_snapshot()` in `src/decapod/core/native_proof/snapshot.rs`
+(source material hashing, staged sensitivity scan, staged blob import, working-tree
+copy, and final detached verification) processes file and blob bytes in bounded
+64 KiB chunks. `SecretStreamScanner` retains a 256-byte tail overlap across chunks
+so secret signatures split across chunk boundaries are still rejected.
+`bounded_stream_stdout` requires true `StreamDrain::Eof` before completing,
+`prepare_snapshot()` flushes staged files, deletes temporary staged output on any
+stream/scan/write error, and checks `git hash-object` OID equality against the
+frozen index entry so truncated or failing `git cat-file blob` streams fail closed
+without leaving partial files in the snapshot.
+
 ## Exact review readback (#2054)
 
 The review observation binds GitHub's reported decision to the existing PR
@@ -1680,8 +1698,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1725,7 +1743,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `c5cdb9e1120de5302948ff7618c9e7e5d5ffdfaea73582dd2a5e6af572b0d97d`
+- Repository signal fingerprint: `0d6a6f8690575eaee89c47f83887886c28051911c9fca512a826074fc777c4a2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
