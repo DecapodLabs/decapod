@@ -1085,6 +1085,11 @@
       "id": "issue-2110-accepted-v01743-merge",
       "summary": "Integrate signed v0.174.3 and retain the reviewed Local authoring contention repair",
       "input_digest": "sha256:71f49aa1d4ec5099c07f03caecd53302d06709fbcb788cf21becd08956de88c1"
+    },
+    {
+      "id": "issue-2110-reviewed-v01743",
+      "summary": "Record native Local contention repair reviews",
+      "input_digest": "sha256:45dcbffc0786bc8678a80cba2e31ca4ff3434b089a820da463ea5ea22698d7fd"
     }
   ],
   "intents": {
@@ -1269,25 +1274,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Local checkpoint and status maintain custody while avoiding unrelated writes.",
-          "reviewed_code_fingerprint": "26821223062997218c043bfe9e191ca928f76f3336bb328b0c990d792b1defb8",
-          "spec_material_hash": "85b1c5c06ffd2e4292a77d250453dfa04730869bf1f4060dbda4eac54e219e54"
+          "reason": "The same Local storage and custody model provides the startup read.",
+          "reviewed_code_fingerprint": "1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53",
+          "spec_material_hash": "65d437886ba6811c86a89d5b1849822fcae4319ec8f2b30a978869cf6fef784d"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The client receives a typed retryable authoring read refusal and can reuse the checkpoint ID.",
-          "reviewed_code_fingerprint": "26821223062997218c043bfe9e191ca928f76f3336bb328b0c990d792b1defb8",
-          "spec_material_hash": "e94e80c9c2322fda9b90e92576914009eaaaee0210332b45568c536c72a44dce"
+          "reason": "The same existing checkpoint and workspace contracts report the typed contention outcome.",
+          "reviewed_code_fingerprint": "1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53",
+          "spec_material_hash": "5dc7531a5a1d283ce3dd07e323989083366e6ee2f8d94d01ee3c67b7639a298f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Canonical Local custody and the staged source identity remain in force.",
-          "reviewed_code_fingerprint": "26821223062997218c043bfe9e191ca928f76f3336bb328b0c990d792b1defb8",
-          "spec_material_hash": "21f62b578dd9999e64dbbecacef7d8406147856724f27b69b2d7c10c4b761627"
+          "reason": "Read contention still refuses blocked custody and performs no writes to staged material.",
+          "reviewed_code_fingerprint": "1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53",
+          "spec_material_hash": "70384164dccc0c0bc2253f0a7204bf4e44193428e479c445ac5f18d64a98318a"
         }
       ],
       "state": "APPROVED",
@@ -1298,7 +1303,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796447802Z"
+      "updated_at": "1796464039Z"
     },
     "trajectory": {
       "active_boundaries": [
