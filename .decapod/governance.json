@@ -1188,6 +1188,11 @@
       "id": "chk-195-post2182-reviews",
       "summary": "chore(governance): bind canonical spec reviews after #2182 integration",
       "input_digest": "sha256:3d07bda00c770bf330fa750874a942db4ae564e31730f99dd30a9b737fa87838"
+    },
+    {
+      "id": "chk-196-integrate-2219",
+      "summary": "chore(merge): integrate origin/master v0.175.0 (#2219)",
+      "input_digest": "sha256:f3e672fd2201580d9e2f2b4aa256a0379ee0caf77e7e5d46884a319d77fc088f"
     }
   ],
   "intents": {
