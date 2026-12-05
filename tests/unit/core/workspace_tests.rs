@@ -121,7 +121,7 @@ fn stale_workspace_dirty_check_collapses_untracked_directories() {
 }
 
 #[test]
-fn current_workspace_is_reported_as_preserved_during_prune() {
+fn prune_inventory_preserves_current_unpublished_and_unknown_workspaces() {
     let tmp = tempdir().expect("tempdir");
     let main = tmp.path().join("main");
     std::fs::create_dir_all(&main).expect("create main repo");
@@ -151,6 +151,23 @@ fn current_workspace_is_reported_as_preserved_during_prune() {
         ],
     );
 
+    let unpublished = workspace.with_file_name("unpublished workspace");
+    git(
+        &main,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/unpublished-workspace",
+            unpublished.to_str().expect("unpublished path"),
+        ],
+    );
+    std::fs::write(unpublished.join("README.md"), "unpublished\n").expect("write update");
+    git(&unpublished, &["commit", "-am", "unpublished edit"]);
+
+    let unknown = workspace.with_file_name("unknown-workspace");
+    std::fs::create_dir(&unknown).expect("create unknown workspace");
+
     let report = prune_workspaces_report_with_process_dir(&main, true, Some(&workspace))
         .expect("prune report");
     assert!(workspace.exists(), "current workspace must be preserved");
@@ -163,11 +180,23 @@ fn current_workspace_is_reported_as_preserved_during_prune() {
         "current workspace must be visible in the prune report: {report:?}"
     );
     assert!(
-        report
-            .pruned
-            .iter()
-            .all(|candidate| candidate.reason != "current_workspace")
+        unpublished.is_dir()
+            && report
+                .skipped
+                .iter()
+                .all(|candidate| !candidate.path.ends_with("unpublished workspace")),
+        "registered unpublished workspace must not be misclassified: {report:?}"
     );
+    assert!(unknown.is_dir());
+    assert!(
+        report
+            .skipped
+            .iter()
+            .any(|candidate| candidate.path.ends_with("unknown-workspace")
+                && candidate.reason == "unregistered_workspace"),
+        "unknown workspace must be preserved: {report:?}"
+    );
+    assert!(report.pruned.is_empty(), "no fixture workspace is eligible");
 }
 
 #[test]
@@ -891,6 +920,60 @@ fn isolation_repo() -> tempfile::TempDir {
     git(repo.path(), &["add", "."]);
     git(repo.path(), &["commit", "-qm", "base"]);
     repo
+}
+
+#[test]
+fn worktree_disk_floor_uses_the_committed_base_and_preserves_existing_worktrees() {
+    let repo = isolation_repo();
+    let root = repo.path();
+    let config_path = root.join(".decapod/config.toml");
+    let write_floor = |bytes| {
+        let mut config = crate::cli::DecapodProjectConfig::default();
+        config.workspace.min_free_bytes = Some(bytes);
+        std::fs::write(&config_path, toml::to_string(&config).unwrap()).unwrap();
+    };
+    write_floor(1);
+    git(root, &["add", ".decapod/config.toml"]);
+    git(root, &["commit", "-qm", "Allow an existing worktree"]);
+    let existing = create_worktree(root, "agent/existing", "test", "one", "master").unwrap();
+    assert!(existing.0.join("tracked.txt").is_file());
+
+    write_floor(i64::MAX as u64);
+    git(root, &["add", ".decapod/config.toml"]);
+    git(
+        root,
+        &[
+            "commit",
+            "-qm",
+            "Accept a floor above the fixture filesystem",
+        ],
+    );
+    write_floor(1);
+
+    let reused = create_worktree(root, "agent/existing", "test", "one", "master").unwrap();
+    assert_eq!(reused, (existing.0, None));
+    let error = create_worktree(root, "agent/new", "test", "two", "master").unwrap_err();
+    assert!(
+        error.to_string().contains("WORKSPACE_DISK_SPACE_LOW"),
+        "{error}"
+    );
+    assert!(!git_ref_exists(root, "refs/heads/agent/new"));
+    assert!(!root.join(".decapod/workspaces/test-two-agent-new").exists());
+
+    let error = require_worktree_disk_headroom(root, &root.join("missing"), "master").unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("WORKSPACE_DISK_SPACE_UNAVAILABLE"),
+        "{error}"
+    );
+    git(root, &["add", ".decapod/config.toml"]);
+    git(
+        root,
+        &["commit", "-qm", "Accept a floor the fixture can meet"],
+    );
+    let new = create_worktree(root, "agent/new", "test", "two", "master").unwrap();
+    assert!(new.0.join("tracked.txt").is_file());
 }
 
 #[test]

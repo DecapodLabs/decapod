@@ -209,6 +209,12 @@ rpc_catalog![
         description: "Publish workspace branch (gated by validation and awareness)",
     },
     OpMeta {
+        op: "todo.claim",
+        read_only: false,
+        session_required: true,
+        description: "Claim a TODO exclusively as the authenticated agent",
+    },
+    OpMeta {
         op: "context.resolve",
         read_only: true,
         session_required: false,
@@ -567,6 +573,42 @@ rpc_catalog![
         read_only: true,
         session_required: false,
         description: "Evaluate a bounded executable counterexample artifact against exact candidate/base/policy bindings without self-authorizing completion (#2010)",
+    },
+    OpMeta {
+        op: "action.admit",
+        read_only: false,
+        session_required: false,
+        description: "Evaluate a versioned harness-independent pre-action admission request against kernel-derived policy/custody with durable daemonless replay protection in decapod.db (#2031)",
+    },
+    OpMeta {
+        op: "action.execute_confined",
+        read_only: false,
+        session_required: false,
+        description: "Execute a previously admitted action strictly through a kernel-controlled isolation boundary (rootless OCI container or atomic host-mediated workspace wrapper), verify live runtime flags, and persist a non-forgeable KernelExecutionWitness in decapod.db (#2031)",
+    },
+    OpMeta {
+        op: "action.reconcile",
+        read_only: false,
+        session_required: false,
+        description: "Reconcile a persisted kernel admission decision against live custody, mandatory kernel-persisted execution witness, independent kernel filesystem/Git readback, and atomic single-winner concurrency control (#2031)",
+    },
+    OpMeta {
+        op: "action.matrix",
+        read_only: true,
+        session_required: false,
+        description: "Return the versioned host enforcement conformance matrix separating observed isolation, host-mediated wrappers, cooperative hooks, simulated profiles, and unsupported boundaries (#2031, #1964)",
+    },
+    OpMeta {
+        op: "action.status",
+        read_only: true,
+        session_required: false,
+        description: "Return accepted security enforcement profile, durable flow taint, causal execution witnesses, and readiness blockers for the current workspace (#2145)",
+    },
+    OpMeta {
+        op: "action.audit",
+        read_only: true,
+        session_required: false,
+        description: "Evaluate the four-question Intent, Custody, Trajectory, and Proof composite invariant against current repository state (#2047, #2145)",
     },
     OpMeta {
         op: "cloud.orgs",
