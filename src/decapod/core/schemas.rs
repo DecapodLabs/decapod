@@ -131,6 +131,9 @@ pub const HEALTH_DB_SCHEMA_PROOF_EVENTS: &str = "
         FOREIGN KEY(claim_id) REFERENCES claims(id)
     )
 ";
+pub const HEALTH_DB_SCHEMA_INDEX_PROOF_CLAIM: &str =
+    "CREATE INDEX IF NOT EXISTS idx_proof_events_claim_id ON proof_events(claim_id)";
+
 pub const HEALTH_DB_SCHEMA_HEALTH_CACHE: &str = "
     CREATE TABLE IF NOT EXISTS health_cache (
         claim_id TEXT PRIMARY KEY,
