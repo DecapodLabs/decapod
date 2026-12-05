@@ -1235,6 +1235,11 @@
       "id": "dactyl-current-merge-a6473d36b",
       "summary": "Bind the Dactyl connector to the current accepted workspace code",
       "input_digest": "sha256:44a44371d1b4829d97a7b7ce94576a556be9747293e10ccd8f187d2170db7419"
+    },
+    {
+      "id": "dactyl-current-a6473d36b-docs-ARCHITECTURE",
+      "summary": "Retain published Dactyl connector guidance in ARCHITECTURE",
+      "input_digest": "sha256:31245ee47536b054d55d3ea3ce4470f3e0ce42b03ba7d8136aa4107b48bbf4cb"
     }
   ],
   "intents": {
