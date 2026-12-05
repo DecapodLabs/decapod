@@ -1188,14 +1188,31 @@ mod request_failure_tests {
         let temp = tempfile::tempdir().unwrap();
         let git = temp.path().join("fake-git");
         let gh = temp.path().join("fake-gh");
-        std::fs::write(&git, "#!/bin/sh\nexit 0\n").unwrap();
-        std::fs::write(
+        let write_executable = |path: &Path, script: &str| {
+            // Keep the writable descriptor out of the parallel test process so
+            // concurrent child launches cannot make this fixture fail with ETXTBSY.
+            let status = std::process::Command::new("/bin/sh")
+                .args([
+                    "-c",
+                    r#"printf '%s' "$1" > "$2""#,
+                    "write-executable-fixture",
+                ])
+                .arg(script)
+                .arg(path)
+                .status()
+                .expect("write executable fixture");
+            assert!(
+                status.success(),
+                "write fixture {}: {status}",
+                path.display()
+            );
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+        };
+        write_executable(&git, "#!/bin/sh\nexit 0\n");
+        write_executable(
             &gh,
             "#!/bin/sh\nsleep 0.05\ncase \"$*\" in *'/artifacts/2/'*) echo fail >&2; exit 22;; esac\nprintf 'ok-%s' \"$*\"\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git, gh, None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())
