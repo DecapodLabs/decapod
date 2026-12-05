@@ -679,3 +679,118 @@ fn custody_reconcile_and_live_check_distinguish_native_task_version_from_task_re
         "unexpected live drift error: {live_drift}"
     );
 }
+
+#[test]
+fn routed_uuid_project_matches_checkout_identity_while_foreign_slug_and_rebind_fail_closed() {
+    let checkout_slug = "example/cloud-repo";
+    let routed_uuid = "00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002";
+    let other_uuid = "00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000099";
+
+    assert!(cloud_project_matches_checkout_identity(
+        checkout_slug,
+        checkout_slug
+    ));
+    assert!(cloud_project_matches_checkout_identity(
+        routed_uuid,
+        checkout_slug
+    ));
+    assert!(!cloud_project_matches_checkout_identity("", checkout_slug));
+    assert!(!cloud_project_matches_checkout_identity(
+        "other-org/other-repo",
+        checkout_slug
+    ));
+    assert!(!cloud_project_matches_checkout_identity(
+        "not-a-uuid/00000000-0000-4000-8000-000000000002",
+        checkout_slug
+    ));
+    assert!(!cloud_project_matches_checkout_identity(
+        "00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002/extra",
+        checkout_slug
+    ));
+
+    // Binding custody under a routed <org_uuid>/<repo_uuid> succeeds, and attempting
+    // to rebind the same worktree under a different routed UUID still fails closed.
+    struct EchoUuidTransport {
+        expires_at: String,
+    }
+    impl ProofControlTransport for EchoUuidTransport {
+        fn write_control(
+            &self,
+            _op_name: &str,
+            payload: &JsonValue,
+        ) -> Result<JsonValue, CloudControlError> {
+            Ok(json!({
+                "version": 1,
+                "profile": "candidate-acceptance-v1",
+                "status": "custody_bound",
+                "operation_id": payload["operation_id"],
+                "project_id": payload["project_id"],
+                "task_id": payload["task_id"],
+                "workspace_id": payload["workspace_id"],
+                "custody_id": payload["custody_id"],
+                "task_revision": 1,
+                "fencing_generation": 1,
+                "authority_generation": 1,
+                "expires_at": self.expires_at,
+            }))
+        }
+
+        fn read_control(
+            &self,
+            _op_name: &str,
+            payload: &JsonValue,
+        ) -> Result<JsonValue, CloudControlError> {
+            Ok(json!({
+                "version": 1,
+                "profile": "candidate-acceptance-v1",
+                "status": "custody_current",
+                "project_id": payload["project_id"],
+                "task_id": payload["task_id"],
+                "workspace_id": payload["workspace_id"],
+                "custody_id": payload["custody_id"],
+                "task_revision": 1,
+                "fencing_generation": 1,
+                "authority_generation": 1,
+                "expires_at": self.expires_at,
+            }))
+        }
+    }
+
+    let tmp = tempdir().unwrap();
+    let main_root = tmp.path().join("repo");
+    let wt = main_root.join(".decapod/workspaces/wt-routed-uuid");
+    fs::create_dir_all(&wt).unwrap();
+    let store = CloudCustodyStore::at(tmp.path().join("custody-store"));
+    let future = crate::core::time::format_rfc3339_nanos(
+        time::OffsetDateTime::now_utc() + time::Duration::hours(1),
+    )
+    .unwrap();
+    let transport = EchoUuidTransport { expires_at: future };
+    let mut params = CloudCustodyBindParams {
+        origin: "https://service.example".into(),
+        project_id: routed_uuid.into(),
+        task_id: "feat_01uuid".into(),
+        task_title: "Routed UUID custody bind".into(),
+        native_task_version: 2,
+        workspace_id: "ws_uuid_1".into(),
+        worktree_path: wt.clone(),
+        branch: "agent/agy-w2/feat_01uuid-routed".into(),
+        actor: "agy-w2".into(),
+        ttl_seconds: 900,
+        invocation_id: None,
+        container_expected: false,
+    };
+    let (record, _) = custody_bind_or_reconcile(&transport, &store, &main_root, &params)
+        .expect("routed UUID custody bind must succeed");
+    assert_eq!(record.project_id, routed_uuid);
+
+    params.project_id = other_uuid.into();
+    let rebind_err = custody_bind_or_reconcile(&transport, &store, &main_root, &params)
+        .expect_err("rebind against a different routed UUID must fail closed");
+    assert!(
+        rebind_err
+            .to_string()
+            .contains("CLOUD_CUSTODY_CHECKOUT_MISMATCH"),
+        "unexpected rebind error: {rebind_err}"
+    );
+}
