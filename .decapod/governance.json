@@ -1121,24 +1121,24 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented single materiality evaluator, anti-falsification mechanical guards, and authored spec section retrieval pipeline in ARCHITECTURE.md",
-          "reviewed_code_fingerprint": "2f2b87fa6511fc67a86db95f7e98e74c60c8d10b0c2d0cd1292e650e187d8f28",
-          "reviewed_diff_fingerprint": "adf63f7149638efea1f9d9636598d9cc97b97b4c5d4318d41db61a483a2f31eb",
+          "reviewed_code_fingerprint": "2f094f050b725608be677fa418eb7f25f167b14140ce0ec386a9b38af508b16f",
+          "reviewed_diff_fingerprint": "e8bb9f54759b268f9862d5a94a2ee74cc566d96abd5e96ec9351dbe9aaa1b3d4",
           "spec_material_hash": "211306ddb6143565567ccc54a5af14f2340f8ddb7efc12bde874c71bd9d93dd5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented SpecReview reviewed_diff_fingerprint, OPERATIONS.md reviewability, unified materiality errors, and operations/runbooks/specs capsule scopes in INTERFACES.md",
-          "reviewed_code_fingerprint": "2f2b87fa6511fc67a86db95f7e98e74c60c8d10b0c2d0cd1292e650e187d8f28",
-          "reviewed_diff_fingerprint": "adf63f7149638efea1f9d9636598d9cc97b97b4c5d4318d41db61a483a2f31eb",
+          "reviewed_code_fingerprint": "2f094f050b725608be677fa418eb7f25f167b14140ce0ec386a9b38af508b16f",
+          "reviewed_diff_fingerprint": "e8bb9f54759b268f9862d5a94a2ee74cc566d96abd5e96ec9351dbe9aaa1b3d4",
           "spec_material_hash": "f0ee556391aff723be29472ae19ada234c90f053ee1983da4cde8a556ae54caf"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Inspected security posture on v0.174.4: materiality guards fail closed against falsification and runbooks stay advisory authored repository context without expanding trust or authority",
-          "reviewed_code_fingerprint": "2f2b87fa6511fc67a86db95f7e98e74c60c8d10b0c2d0cd1292e650e187d8f28",
-          "reviewed_diff_fingerprint": "adf63f7149638efea1f9d9636598d9cc97b97b4c5d4318d41db61a483a2f31eb",
+          "reviewed_code_fingerprint": "2f094f050b725608be677fa418eb7f25f167b14140ce0ec386a9b38af508b16f",
+          "reviewed_diff_fingerprint": "e8bb9f54759b268f9862d5a94a2ee74cc566d96abd5e96ec9351dbe9aaa1b3d4",
           "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
         }
       ],
@@ -1150,7 +1150,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796471212Z"
+      "updated_at": "1796471975Z"
     },
     "trajectory": {
       "active_boundaries": [
