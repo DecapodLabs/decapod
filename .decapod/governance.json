@@ -1105,6 +1105,11 @@
       "proof_refs": [
         "tests/spec_materiality_2217.rs"
       ]
+    },
+    {
+      "id": "2217-25-merge-13ac0c3f7",
+      "summary": "Integrate origin/master (13ac0c3f7)",
+      "input_digest": "sha256:31d75e6883e1184f1ed9c3ccda95ec98e6d4b72cd898b992be79699171ec5e9a"
     }
   ],
   "intents": {
