@@ -1808,6 +1808,38 @@ pub fn list_hosted_open_tasks_for_cloud_ref_blocking(
     ))
 }
 
+fn is_uuid_hex_segment(segment: &str) -> bool {
+    segment.len() == 36
+        && segment.bytes().enumerate().all(|(i, b)| {
+            if [8, 13, 18, 23].contains(&i) {
+                b == b'-'
+            } else {
+                b.is_ascii_hexdigit()
+            }
+        })
+}
+
+pub(crate) fn is_routed_cloud_project_uuid_ref(project_id: &str) -> bool {
+    let trimmed = project_id.trim();
+    trimmed
+        .split_once('/')
+        .is_some_and(|(org, repo)| is_uuid_hex_segment(org) && is_uuid_hex_segment(repo))
+}
+
+/// Returns `true` when `project_id` is compatible with the checkout's local Git
+/// `identity_canonical_name`: either an exact match or a server-routed
+/// `<org_uuid>/<repo_uuid>` project reference. Foreign non-UUID slugs remain
+/// rejected, and authoritative routed-project equality (`routed.canonical_name == record.project_id`)
+/// is still enforced on live custody verification.
+pub(crate) fn cloud_project_matches_checkout_identity(
+    project_id: &str,
+    identity_canonical_name: &str,
+) -> bool {
+    let trimmed = project_id.trim();
+    !trimmed.is_empty()
+        && (trimmed == identity_canonical_name || is_routed_cloud_project_uuid_ref(trimmed))
+}
+
 /// Bind or verify hosted custody for an authorized Cloud workspace checkout.
 /// Returns the verified custody record + confirmed hosted tasks for governance seeding.
 pub fn admit_cloud_checkout(
@@ -1897,7 +1929,10 @@ pub fn admit_cloud_checkout(
 
     #[cfg(feature = "supabase-cloud")]
     {
-        if routed.canonical_name != identity.canonical_name {
+        if !cloud_project_matches_checkout_identity(
+            &routed.canonical_name,
+            &identity.canonical_name,
+        ) {
             return Err(DecapodError::ValidationError(format!(
                 "CLOUD_CUSTODY_PROJECT_MISMATCH: repository identity '{}' resolved to incompatible cloud project '{}'",
                 identity.canonical_name, routed.canonical_name
@@ -1975,10 +2010,19 @@ pub fn check_cloud_authoring(
 
     if is_container_relay_active() {
         let relay = RelayProofControlTransport::from_env()?;
-        if relay.project_id != identity.canonical_name {
+        if !cloud_project_matches_checkout_identity(&relay.project_id, &identity.canonical_name) {
             return Err(DecapodError::ValidationError(format!(
                 "CLOUD_CUSTODY_PROJECT_MISMATCH: container handoff project '{}' does not match checkout project '{}'",
                 relay.project_id, identity.canonical_name
+            )));
+        }
+        if let Ok(store) = CloudCustodyStore::machine()
+            && let Ok(Some(record)) = store.load(main_root, &toplevel)
+            && record.project_id != relay.project_id
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "CLOUD_CUSTODY_PROJECT_MISMATCH: container handoff project '{}' disagrees with bound custody project '{}'",
+                relay.project_id, record.project_id
             )));
         }
         let expected_rev = std::env::var(CLOUD_TASK_REVISION_ENV)
@@ -2014,7 +2058,7 @@ pub fn check_cloud_authoring(
                 toplevel.display()
             ))
         })?;
-    if record.project_id != identity.canonical_name {
+    if !cloud_project_matches_checkout_identity(&record.project_id, &identity.canonical_name) {
         return Err(DecapodError::ValidationError(format!(
             "CLOUD_CUSTODY_PROJECT_MISMATCH: checkout custody belongs to '{}' rather than '{}'",
             record.project_id, identity.canonical_name
