@@ -1,3 +1,9 @@
+## Managed resource claim diagnostics
+
+The named resource preflight uses the current Cloud repository context.
+An occupied result stops the claim before write. A later mutation still
+requires live native authorization and current resource admission.
+
 ## Independent qualification of composed concurrency safety invariants (#2174)
 
 - **Five independently checked invariants (`tests/concurrency_state_machine_2174.rs`)**: Verifies `NoAcknowledgedLoss` (acknowledged effects and retained evidence survive within declared retention windows), `NoDuplicateEffect` (logical `request_id` deduplication rejects mutated payloads with `BROKER_DEDUPE_PAYLOAD_MISMATCH` and prevents second execution after ack loss or finite dedupe eviction), `FencedCustody` (superseded or revoked generations fail closed at the actual mutation boundary while read-only historical receipt inspection grants zero write authority), `SafeReclamation` (rechecking generation, custody, live dependencies, uncertain effects, and directory inode identity at the effect boundary while preserving `git clone --no-local` isolation), and `ConditionalLiveness` (progress after transient service/dependency recovery under bounded fair reconciliation).
@@ -1698,7 +1704,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe`
+- Repository signal fingerprint: `c9a3a27c3b6ab55e3085f0ddc43716dd02b93d8a2e8c5de8ddddec458e383641`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1743,7 +1749,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `0d6a6f8690575eaee89c47f83887886c28051911c9fca512a826074fc777c4a2`
+- Repository signal fingerprint: `ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
