@@ -1,3 +1,26 @@
+## Bounded streaming Git blob preparation verification (`native_proof`)
+
+- `tests/native_proof_execution.rs` (`42/42` tests, including `preparer_streams_large_tracked_and_staged_blobs_above_git_output_limit`, `preparer_streaming_catches_secret_split_across_chunk_boundary`, `preparer_streaming_enforces_io_byte_budget_on_large_blobs`, and `preparer_streaming_fails_closed_on_truncated_or_failing_blob_read`), `cargo test --lib bounded_process` (`12/12` including `bounded_stream_stdout_bounds_chunks_and_preserves_nonzero_failure`), and `cargo test --lib native_proof` (`6/6`) verify O(64 KiB) bounded-memory streaming across `prepare_snapshot()`, 256-byte overlap secret scanning across chunk boundaries, IO byte budget enforcement, exact `hash-object` OID matching, and fail-closed scratch cleanup on truncated loose Git objects.
+
+## Bounded executable concurrency state-machine qualification (#2174)
+
+- **Test-only pure-Rust explorer (`tests/concurrency_state_machine_2174.rs`)**: Qualifies composed repository-scoped governance transitions across concurrent clients (`ClientA`, `ClientB`) and concurrent collectors (`CollectorA`, `CollectorB`) without adding external dependencies, background daemons, or runtime CLI/RPC overhead.
+- **Measured bounds, seeds, and coverage (`model_2174_clean_bounded_bfs_and_seeded_schedules_satisfy_all_five_invariants`)**:
+  - Bounded BFS (`max_depth=7`, `max_states=8000`, `max_epoch=5`, `max_ops=2`, `lease_ttl_epochs=1`, `dedupe_ttl_epochs=2`, `evidence_retention_epochs=1`, `max_retries=2`): explored `8,000` distinct states, `117,738` transitions, and `8,000` conditional liveness checks with zero invariant violations.
+  - Seeded adversarial schedule fuzzing (`base_seed=0x21740001`, `2,000` schedules x `28` steps): explored `19,126` distinct states, `56,000` transitions, and `2,000` conditional liveness checks with zero invariant violations.
+  - Non-vacuous coverage: `18/18` modeled transitions fired across the explored schedule space. A bounded sample with zero counterexamples is evidence within the declared bounds, not an unbounded universal proof.
+- **Intentionally broken negative controls (`model_2174_negative_controls_independently_catch_all_four_composed_races`)**:
+  - `ToctouPlanTimeGc`: catches `SafeReclamation` when a live dependency appears between `CollectorPlanCleanup` and `CollectorExecuteCleanup`.
+  - `BlindRetryAfterAckLoss`: catches `NoDuplicateEffect` when a client retries after `CommitMutationLoseAck` without server-side deduplication.
+  - `StaleFenceBypass`: catches `FencedCustody` when a superseded generation commits after `AuthorizedTakeoverOrRevoke`.
+  - `OverConservativeLivenessDeadlock`: catches `ConditionalLiveness` when a crash-latched uncertainty permanently blocks eligible retirement after recovery.
+  - Every minimal counterexample trace deterministically reproduces the failure on its broken variant and passes safely on the clean model.
+- **Production-linked deterministic Rust/SQLite regressions**:
+  - `prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`: exercises real `decapod` CLI + `group_broker` (`DECAPOD_GROUP_BROKER_REQUEST_ID`) against `.decapod/data/decapod.db` (`tasks` and `request_dedupe`), confirming exact replay without duplicate rows and `BROKER_DEDUPE_PAYLOAD_MISMATCH` refusal on altered payloads.
+  - `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`: exercises real `todo::claim_task_with_lease`, real 1-second authoritative expiry, peer reclaim to `lease_generation = 2`, structured `conflict` rejection of delayed stale `renew_claim_lease` and `update_status` (`stale_task_revision`), and read-only historical `get_task` / `events` readback.
+  - `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`: exercises real Git worktrees, `workspace_lifecycle::OwnedWorkspace::verify` inode-swap refusal, `git clone --no-local` object-store isolation (no alternates), and `workspace::prune_workspaces_report`.
+- **Toolchain decision (#2174)**: Keep the pure-Rust bounded executable state-machine and seeded adversarial explorer in `tests/` instead of adding an external P toolchain. It requires zero new Cargo/Bazel/CI dependencies, runs in under 100ms in standard `cargo test`, maps directly to Rust source symbols, replays minimal traces deterministically, and pairs directly with real SQLite/Git regression tests. Expand to an external checker only if future multi-node distributed consensus protocols exceed bounded in-process exploration.
+
 ## Integrated security lifecycle, Dactyl `0.23.0` transport, and assurance verification (#2145, #2031, #2032, #1964, #2047)
 
 - `tests/action_admission_2031.rs` (`lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cross_agent_continuation`, `lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real_container`, plus all 7 existing admission/replay/OCI/race/taint tests): verifies orientation surfacing (`infer orientation`, `agent.init`, `action status`), unmediated direct-edit refusal at `decapod validate`, candidate `[security]` policy downgrade refusal (`SECURITY_POLICY_DOWNGRADE`), post-witness disk tamper refusal, kernel-mediated `decapod action write` & real rootless Podman `decapod action exec` (`--network=none`, `--cap-drop=ALL`, `--read-only`), cross-agent continuation from durable state, and `oci_confined` host-downgrade refusal.
@@ -15,13 +38,6 @@ and malformed responses. The redirect fixture verifies both requested URLs
 and the retained response body.
 
 # Validation
-
-## Managed resource claim diagnostics
-
-The Cloud CLI regression submits a claim with a confirmed named-resource
-blocker and observes the scoped diagnostic through the executable. It
-reads the original open task from the same authorized repository afterward
-and checks for a Local task-store shadow.
 
 ## Nested checkout admission (#2122)
 
@@ -2991,15 +3007,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (190): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+174 more)
+- Integration test targets (191): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+175 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
