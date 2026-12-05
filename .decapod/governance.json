@@ -1075,6 +1075,11 @@
       "id": "issue-2207-macos-bazel-scope",
       "summary": "Record the macOS Bazel build repair scope",
       "input_digest": "sha256:d81ab5a28636da0fcc18e3069e54a843a35b10348fc9a89e6f97dcbb49305435"
+    },
+    {
+      "id": "issue-2207-accepted-v01742-merge",
+      "summary": "Integrate v0.174.2 and retain the reviewed macOS Bazel setup",
+      "input_digest": "sha256:af0da270fbb23d5b53a40a417ad76b0de287cdbdf70bbeb11b93596657258980"
     }
   ],
   "intents": {
