@@ -1095,6 +1095,11 @@
       "id": "cp-merge-13ac0c3f7",
       "summary": "Integrate origin/master 13ac0c3f7 (#2209)",
       "input_digest": "sha256:edcec69db96c1c541413866494eff709968c1ffa3f51fe327180e43a7051a87d"
+    },
+    {
+      "id": "cp-review-specs-13ac0c3f7",
+      "summary": "Record updated spec reviews for dc97c722 after 13ac0c3f7 merge",
+      "input_digest": "sha256:840a1c5b7342bd293426b032e088fd29aa41ae59abd7d7251ebe70d01c79c9be"
     }
   ],
   "intents": {
@@ -1138,22 +1143,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented authoring_bindings ownership_kind/external_ref, admit_external_authoring, is_admitted_isolated_workspace, and non-destructive prune/detach boundaries for #2215.",
-          "reviewed_code_fingerprint": "0146b96a3d422535e6b6f7c48ee9c9aeac51a29063965eb42083fffda9c5e140",
+          "reason": "Re-reviewed externally provisioned workspace admission architecture against merged origin/master 13ac0c3f7",
+          "reviewed_code_fingerprint": "dc97c722e372f6d235674b536d15c3958042dc77427e06e7e22658eafb99569b",
           "spec_material_hash": "64b214ad7adb37f06d2b325e08720f7de5199aa65f808e8795f84a3432494217"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented decapod workspace attach/detach CLI subcommands, WorkspaceStatus.ownership_kind, and supported vs unsupported isolation combinations for #2215.",
-          "reviewed_code_fingerprint": "0146b96a3d422535e6b6f7c48ee9c9aeac51a29063965eb42083fffda9c5e140",
+          "reason": "Re-reviewed workspace attach/detach CLI and WorkspaceStatus contracts against merged origin/master 13ac0c3f7",
+          "reviewed_code_fingerprint": "dc97c722e372f6d235674b536d15c3958042dc77427e06e7e22658eafb99569b",
           "spec_material_hash": "c4fd6e6df05f2d1e40cffcd93e2dfae2ef1cb45b735cafe50703104b60786ed1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented zero-authority external correlation IDs, identity/branch/symlink pinning, fail-closed drift/hijack refusal, and non-destructive retirement boundaries for #2215.",
-          "reviewed_code_fingerprint": "0146b96a3d422535e6b6f7c48ee9c9aeac51a29063965eb42083fffda9c5e140",
+          "reason": "Re-reviewed fail-closed external workspace identity, lease, and retirement guardrails against merged origin/master 13ac0c3f7",
+          "reviewed_code_fingerprint": "dc97c722e372f6d235674b536d15c3958042dc77427e06e7e22658eafb99569b",
           "spec_material_hash": "de46dcd32fcff1eb2bd973565576b29fe37a73c22dfffa598efc9ae899ead98c"
         }
       ],
@@ -1165,7 +1170,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796477864Z"
+      "updated_at": "1796480391Z"
     },
     "trajectory": {
       "active_boundaries": [
