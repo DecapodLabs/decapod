@@ -1185,6 +1185,11 @@
       "id": "2073-controller-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:d959954c9d6813a735195fded5793edcda43a8977c84d2ec9e05e76a937f34d4"
+    },
+    {
+      "id": "2073-controller-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:636906e5ec9f72e72bee03376924d04417b840009fe3ef79178789eb0d08bb92"
     }
   ],
   "intents": {
@@ -1228,23 +1233,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The reviewed workflow catalog admits the exact report-only scheduled docs recovery workflow.",
-          "reviewed_code_fingerprint": "2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed",
-          "spec_material_hash": "a7ae56f3df45144cbadfa7d37cd3b4e3caad271e4c15c5cb762842f417a9b5bc"
+          "reason": "The reviewed controller admits only the exact report-only scheduled docs recovery workflow.",
+          "reviewed_code_fingerprint": "d7ac1ad8105d50c4acf1f999edae881fe5c18d2c1039e6781a754a70405c5338",
+          "spec_material_hash": "fb24296f39d985d804749ff279098879f02da8247bf0b1d68f41e415d14c341f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The digest is path-bound to the scheduled docs automation workflow.",
-          "reviewed_code_fingerprint": "2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed",
-          "spec_material_hash": "553e40dcca5f0c9440762838520e7a64c9bf4a20c20018cb63c73b1b4d3e01e9"
+          "reason": "The prospective report binds its outcomes to the exact accepted checkout and matched PR or recovery patch.",
+          "reviewed_code_fingerprint": "d7ac1ad8105d50c4acf1f999edae881fe5c18d2c1039e6781a754a70405c5338",
+          "spec_material_hash": "0b09732d196bc6fbb5a03afb0863c02bd4076c2c73361d572914e33ffe43bba9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The verifier continues comparing reviewed workflow bytes at their exact path.",
-          "reviewed_code_fingerprint": "2e9dab92d80fee0a2697f10e0ede8d9edb515bdeab18192b454503963092b4ed",
-          "spec_material_hash": "137c5a2801bfd38d5c31afa0e4f7bf2ea4e328d6c417fc4b17309b08983b6027"
+          "reason": "The verifier retains exact workflow path and byte identity.",
+          "reviewed_code_fingerprint": "d7ac1ad8105d50c4acf1f999edae881fe5c18d2c1039e6781a754a70405c5338",
+          "spec_material_hash": "d41f78e69391278da631b551d883b9d09d6483b8fe840b4b3ec1ddbdd75bf109"
         }
       ],
       "state": "APPROVED",
@@ -1255,7 +1260,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796351435Z"
+      "updated_at": "1796448812Z"
     },
     "trajectory": {
       "active_boundaries": [
