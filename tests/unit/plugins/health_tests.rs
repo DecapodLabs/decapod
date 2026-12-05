@@ -274,3 +274,98 @@ fn public_health_get_and_list_use_current_proofs_and_cache_resolved_ids() {
         .unwrap();
     assert_eq!(cached_id, "proof");
 }
+
+#[test]
+fn connection_health_never_uses_a_partially_read_history() {
+    let (_dir, conn) = health_connection();
+    insert_health_claim(&conn, "proof", "label");
+    insert_health_proof(&conn, "latest", "proof", "1000Z", "pass", 500);
+
+    conn.execute(
+        "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<15000)
+         INSERT INTO proof_events SELECT 'prior-' || i, 'proof', '900Z', 'test', 'fail', 0 FROM n",
+        [],
+    )
+    .unwrap();
+
+    let health = derive_health_from_connection(&conn, "proof", 1001)
+        .unwrap()
+        .unwrap();
+    assert_eq!(health.1, HealthState::VERIFIED);
+
+    conn.execute(
+        "INSERT INTO proof_events VALUES ('corrupt', 'proof', '901Z', 'test', 'pass', 'invalid')",
+        [],
+    )
+    .unwrap();
+    assert!(matches!(
+        derive_health_from_connection(&conn, "proof", 1001),
+        Err(error::DecapodError::StorageError(
+            db::Error::InvalidColumnType(5, _, _)
+        ))
+    ));
+}
+
+#[test]
+fn claim_index_migration_replays_and_preserves_existing_proof_evidence() {
+    let dir = tempdir().unwrap();
+    let data = dir.path().join("data");
+    std::fs::create_dir(&data).unwrap();
+    let conn = db::Connection::open(health_db_path(&data)).unwrap();
+    conn.execute(schemas::HEALTH_DB_SCHEMA_CLAIMS, []).unwrap();
+    conn.execute(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS, [])
+        .unwrap();
+    insert_health_claim(&conn, "proof", "label");
+    insert_health_proof(&conn, "retained", "proof", "1000Z", "pass", 500);
+    let prior = derive_health_from_connection(&conn, "proof", 1001).unwrap();
+
+    let migrate = crate::core::migration::all_migrations()
+        .into_iter()
+        .find(|migration| migration.id == "health.proof_events.claim_index.v001")
+        .unwrap()
+        .up;
+    conn.execute(
+        "CREATE INDEX idx_proof_events_claim_id ON proof_events(ts)",
+        [],
+    )
+    .unwrap();
+    assert!(
+        migrate(dir.path())
+            .unwrap_err()
+            .to_string()
+            .contains("HEALTH_PROOF_INDEX_INVALID")
+    );
+    assert_eq!(
+        derive_health_from_connection(&conn, "proof", 1001).unwrap(),
+        prior
+    );
+
+    conn.execute("DROP INDEX idx_proof_events_claim_id", [])
+        .unwrap();
+    migrate(dir.path()).unwrap();
+    migrate(dir.path()).unwrap();
+    let index_column: String = conn
+        .query_row(
+            "SELECT name FROM pragma_index_info('idx_proof_events_claim_id')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(index_column, "claim_id");
+    assert_eq!(
+        derive_health_from_connection(&conn, "proof", 1001).unwrap(),
+        prior
+    );
+
+    let store = tempdir().unwrap();
+    initialize_health_db(store.path()).unwrap();
+    let fresh = db::Connection::open(health_db_path(store.path())).unwrap();
+    let index_column: String = fresh
+        .query_row(
+            "SELECT name FROM pragma_index_info('idx_proof_events_claim_id')",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(index_column, "claim_id");
+}
