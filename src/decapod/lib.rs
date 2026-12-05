@@ -8727,6 +8727,7 @@ pub(crate) struct ReadinessInvocation {
     snapshot_adopt: Option<String>,
     provider_artifacts: Option<std::path::PathBuf>,
     target: Option<String>,
+    agent_id: Option<String>,
 }
 
 impl ReadinessInvocation {
@@ -8944,6 +8945,7 @@ fn run_validate_command_remote(
         snapshot_adopt: cli.snapshot_adopt,
         provider_artifacts: cli.provider_artifacts,
         target: cli.target,
+        agent_id: None,
     };
     invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &invocation)?;
@@ -9009,6 +9011,7 @@ fn run_validate_command_local(
         snapshot_adopt: validate_cli.snapshot_adopt.clone(),
         provider_artifacts: validate_cli.provider_artifacts.clone(),
         target: validate_cli.target.clone(),
+        agent_id: None,
     };
     readiness_invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &readiness_invocation)?;
@@ -9486,14 +9489,6 @@ fn run_current_workbranch_readiness_with(
     workspace_root: &Path,
     invocation: &ReadinessInvocation,
 ) -> core::validation_runtime::ValidationReport {
-    run_current_workbranch_readiness_for_agent(workspace_root, invocation, None)
-}
-
-fn run_current_workbranch_readiness_for_agent(
-    workspace_root: &Path,
-    invocation: &ReadinessInvocation,
-    explicit_agent_id: Option<&str>,
-) -> core::validation_runtime::ValidationReport {
     use core::validation_runtime as runtime;
     let mut report_scope = runtime::READINESS_SCOPE;
     let result = (|| -> Result<runtime::ValidationReport, error::DecapodError> {
@@ -9575,7 +9570,9 @@ fn run_current_workbranch_readiness_for_agent(
             workspace_root,
             options.timeout,
         )?;
-        let resolved_agent_id = explicit_agent_id
+        let resolved_agent_id = invocation
+            .agent_id
+            .as_deref()
             .map(str::to_string)
             .unwrap_or_else(current_agent_id);
         if history_binding.is_some()
@@ -15068,6 +15065,7 @@ fn run_workspace_command(
                 snapshot_adopt: None,
                 provider_artifacts,
                 target: None,
+                agent_id: None,
             };
             let result =
                 workspace::publish_workspace_with_options(workspace_root, options, &invocation)?;
@@ -15508,11 +15506,12 @@ mod rpc_handlers {
                         false,
                     )?;
                     let passed = if report.fail_count == 0 {
-                        let readiness = super::run_current_workbranch_readiness_for_agent(
-                            &ws_clone,
-                            &super::ReadinessInvocation::default(),
-                            Some(&agent_clone),
-                        );
+                        let invocation = super::ReadinessInvocation {
+                            agent_id: Some(agent_clone.clone()),
+                            ..Default::default()
+                        };
+                        let readiness =
+                            super::run_current_workbranch_readiness_with(&ws_clone, &invocation);
                         readiness.ready
                     } else {
                         false
@@ -15675,6 +15674,7 @@ mod rpc_handlers {
             snapshot_adopt: None,
             provider_artifacts: params.provider_artifacts,
             target: None,
+            agent_id: Some(ctx.agent_id.to_string()),
         };
         let result = workspace::publish_workspace_with_readiness(
             ctx.project_root,
@@ -16533,6 +16533,7 @@ mod rpc_handlers {
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
             target: params.target,
+            agent_id: Some(ctx.agent_id.to_string()),
         };
         invocation.validate()?;
         ensure_session_valid_in_dir(
@@ -16541,11 +16542,7 @@ mod rpc_handlers {
             ctx.session_password,
             ctx.allow_process_session_cache,
         )?;
-        let readiness = super::run_current_workbranch_readiness_for_agent(
-            ctx.project_root,
-            &invocation,
-            Some(ctx.agent_id),
-        );
+        let readiness = super::run_current_workbranch_readiness_with(ctx.project_root, &invocation);
         let tmp_cleanup_guidance = readiness
             .ready
             .then(|| core::validate::todo_tmp_cleanup_instruction(ctx.project_root));
@@ -16596,6 +16593,7 @@ mod rpc_handlers {
             snapshot_adopt: params.snapshot_adopt,
             provider_artifacts: params.provider_artifacts,
             target: params.target,
+            agent_id: Some(ctx.agent_id.to_string()),
         };
         invocation.validate()?;
         let scope = super::ValidationScope::public_validate();
@@ -16698,11 +16696,8 @@ mod rpc_handlers {
 
         match res {
             Ok(report) if report.fail_count == 0 => {
-                let readiness = super::run_current_workbranch_readiness_for_agent(
-                    workspace_root,
-                    &invocation,
-                    Some(ctx.agent_id),
-                );
+                let readiness =
+                    super::run_current_workbranch_readiness_with(workspace_root, &invocation);
                 if !readiness.ready {
                     return Ok(error_response(
                         ctx.request.id.clone(),
