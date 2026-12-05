@@ -1030,7 +1030,7 @@ fn plan_spec_review_preserves_custody_during_local_writer_contention() {
     let review_a = |reason| review(&checkout_a, &repo.home_a, actor_a, &password_a, reason);
     let review_b = |reason| review(&checkout_b, &repo.home_b, actor_b, &password_b, reason);
     let writer =
-        decapod::core::db::Connection::open(&repo.root.join(".decapod/data/decapod.db")).unwrap();
+        decapod::core::db::Connection::open(repo.root.join(".decapod/data/decapod.db")).unwrap();
     writer
         .execute_batch("PRAGMA journal_mode = DELETE; BEGIN IMMEDIATE")
         .unwrap();
