@@ -1075,6 +1075,11 @@
       "id": "issue-2195-local-reduction-scope",
       "summary": "Record health evaluation equivalence and allocation evidence",
       "input_digest": "sha256:51aa9a4122a8847ca1cedbfec9445702e86d138a9892293d63977e2efadc7c16"
+    },
+    {
+      "id": "issue-2195-health-evaluation-reviews",
+      "summary": "Record reviews for single-pass proof health evaluation",
+      "input_digest": "sha256:1da472008ae23848fcc691ea08508951d6cf78aead52805086145364c6383e3e"
     }
   ],
   "intents": {
@@ -1277,6 +1282,29 @@
         "Compare current and candidate evaluation on deterministic mixed histories, large tied histories and permutations. Run existing health tests."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Document the single-pass reduction, validation precedence and current full-history retrieval boundary.",
+          "reviewed_code_fingerprint": "a5d3a4cafd441f857d129cd6e265304624fba6d2a04800d51f9fa0974b6db132",
+          "spec_material_hash": "1c9260122f43aacf861de59ebf55dd722a93127cc9c879adff7ed6f08a87d729"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The reducer preserves the existing function signature, health states and details.",
+          "reviewed_code_fingerprint": "a5d3a4cafd441f857d129cd6e265304624fba6d2a04800d51f9fa0974b6db132",
+          "spec_material_hash": "8f500fc75957f66ad19057f73ae8388a6d4f6acfca5cbc41872c0445b973cc65"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Cross-claim rejection, malformed evidence handling and latest verdict authority are unchanged and directly verified.",
+          "reviewed_code_fingerprint": "a5d3a4cafd441f857d129cd6e265304624fba6d2a04800d51f9fa0974b6db132",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Bound the in-memory claim proof reduction",
@@ -1285,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796456552Z"
+      "updated_at": "1796457004Z"
     },
     "trajectory": {
       "active_boundaries": [
