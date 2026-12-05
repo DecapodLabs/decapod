@@ -1065,6 +1065,11 @@
       "id": "issue-2118-v01741-scope",
       "summary": "Record the verified Local completion receipt scope",
       "input_digest": "sha256:62f3a3bc2819ca0b8720875ba13a30a647254465ebd06ccc85a37ac991677258"
+    },
+    {
+      "id": "issue-2118-v01741-spec-reviews",
+      "summary": "Record the Local completion receipt spec reviews",
+      "input_digest": "sha256:e21d02f0e9d3e1a54708487a66b305f2f750062a9a28e7c7390f61c82392fc53"
     }
   ],
   "intents": {
@@ -1247,6 +1252,29 @@
         "The exact Local broker fixture observes and replays the same typed completion refusal after yield. The independent linked-session test proves the composition preserves live peer custody."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The change reuses the existing broker outcome and canonical task storage.",
+          "reviewed_code_fingerprint": "1562a30a6b2d0623125bf0d6fc08a2266fca9c9424a10131e66667a551bed15c",
+          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The plain completion route distinguishes a terminal denial and explains the supported validated route.",
+          "reviewed_code_fingerprint": "1562a30a6b2d0623125bf0d6fc08a2266fca9c9424a10131e66667a551bed15c",
+          "spec_material_hash": "e894831299224f47e400cfc7507e8c51f111e0839b0da17d1a3d86d0bec35c9d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Missing custody continues to refuse before a task mutation.",
+          "reviewed_code_fingerprint": "1562a30a6b2d0623125bf0d6fc08a2266fca9c9424a10131e66667a551bed15c",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve the terminal Local completion receipt after yielding custody",
@@ -1255,7 +1283,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796446764Z"
+      "updated_at": "1796447373Z"
     },
     "trajectory": {
       "active_boundaries": [
