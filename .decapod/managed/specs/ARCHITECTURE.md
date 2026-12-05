@@ -2536,4 +2536,8 @@ Local session cleanup updates the assignee, exclusive lease deadline, and lease 
 The health evaluator scans retrieved proof events once and keeps fixed-size state
 for input validity, the latest numeric timestamp, tied outcomes, and the earliest
 expiry among tied passes. It applies claim and timestamp validation before using
-the latest verdict. The storage query still retrieves the complete claim history.
+the latest verdict. Direct Local connections visit proof rows through Dactyl
+under the existing result budget and return a storage error if the scan cannot
+complete. Foreground-owner connections reuse their budgeted response and feed
+its rows directly to the same evaluator. The claim ID index supports fresh and
+retained Local stores without imposing lexicographic timestamp ordering.
