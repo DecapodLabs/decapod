@@ -7,6 +7,136 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.175.0](https://github.com/DecapodLabs/decapod/compare/v0.174.4...v0.175.0) - 2026-12-05
+
+### Added
+
+- *(cli/rpc)* align CloudAuthDiagnostic failure_class and DactylError mapping across CLI and RPC ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(rpc)* distinguish resource_limit, maintenance, service_unavailable, state_conflict, and unknown_mutation_outcome ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud_todo_operation)* attach CloudFailureClass, retry_after_seconds, and readback_required diagnostics ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud_workspace)* separate read retry budget and operation-aware errors on Cloud relay ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud_proof)* wire ReadRetryPolicy on read_control and CloudResponseMetadata diagnostics ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(dactyl)* attach bounded read retry budget on managed Cloud connections ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(propodus)* parse bounded Retry-After, distinguish maintenance/limits, and bound GET retries ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud_project)* preserve read/write classification and stable request ID on unknown creation outcomes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud_admin)* thread CloudResponseMetadata into admin transport diagnostics ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud)* wire dactyl-db 0.25.0 outcome classes, metadata, ReadRetryPolicy, and session preservation ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(error)* add CloudFailureClass and compact bounded retry diagnostics ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+
+### Fixed
+
+- *(propodus)* preserve machine session phrasing in 401 authentication diagnostic ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+
+### Other
+
+- Refresh .manifest.json for v0.174.4
+- Refresh VALIDATION.md for v0.174.4
+- Refresh SEMANTICS.md for v0.174.4
+- Refresh SECURITY.md for v0.174.4
+- Refresh README.md for v0.174.4
+- Refresh OPERATIONS.md for v0.174.4
+- Refresh INTERFACES.md for v0.174.4
+- Refresh INTENT.md for v0.174.4
+- Refresh ARCHITECTURE.md for v0.174.4
+- Refresh Dockerfile.decapod for v0.174.4
+- Record Cloud resilience reviews on v0.174.4
+- Review Cloud resilience proof inputs on v0.174.4
+- Integrate signed v0.174.4
+- Refresh .manifest.json for v0.174.3
+- Refresh VALIDATION.md for v0.174.3
+- Refresh SEMANTICS.md for v0.174.3
+- Refresh SECURITY.md for v0.174.3
+- Refresh README.md for v0.174.3
+- Refresh OPERATIONS.md for v0.174.3
+- Refresh INTERFACES.md for v0.174.3
+- Refresh INTENT.md for v0.174.3
+- Refresh ARCHITECTURE.md for v0.174.3
+- Refresh Dockerfile.decapod for v0.174.3
+- Record the Cloud resilience specification reviews
+- Review Cloud resilience proof inventory on v0.174.3
+- Record Cloud resilience against accepted task resource handling
+- Integrate current signed master
+- Refresh .manifest.json for v0.174.2
+- Refresh VALIDATION.md for v0.174.2
+- Refresh SEMANTICS.md for v0.174.2
+- Refresh SECURITY.md for v0.174.2
+- Refresh README.md for v0.174.2
+- Refresh OPERATIONS.md for v0.174.2
+- Refresh INTERFACES.md for v0.174.2
+- Refresh INTENT.md for v0.174.2
+- Refresh ARCHITECTURE.md for v0.174.2
+- Refresh Dockerfile.decapod for v0.174.2
+- Record the Cloud resilience specification reviews
+- Exercise ambiguous results from transient Cloud responses
+- Preserve readback for uncertain Cloud effects
+- Review the Dactyl Cloud proof inventory on v0.174.2
+- Record the uncertain Cloud mutation reconciliation proof
+- Integrate current signed master
+- *(governance)* update spec reviews and checkpoint after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh VALIDATION.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SEMANTICS.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SECURITY.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh README.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh OPERATIONS.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTERFACES.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTENT.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh ARCHITECTURE.md after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh .manifest.json after #2077 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(merge)* integrate origin/master cc8659cca ([#2077](https://github.com/DecapodLabs/decapod/pull/2077))
+- *(governance)* update spec reviews and checkpoint after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh VALIDATION.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SEMANTICS.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SECURITY.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh README.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh OPERATIONS.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTERFACES.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTENT.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh ARCHITECTURE.md after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh .manifest.json after supabase-consumer fixes ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(release)* update dactyl-db 0.25.0 version and lockfile checksum in release_dependency_policy ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(governance)* update spec reviews and checkpoint for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh VALIDATION.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SEMANTICS.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SECURITY.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh README.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh OPERATIONS.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTERFACES.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTENT.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh ARCHITECTURE.md for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh Dockerfile.decapod for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh .manifest.json for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(config)* update reviewed_sources_digest for v0.173.10 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(merge)* integrate origin/master b3dc52a09 (v0.173.10)
+- *(governance)* update spec reviews and checkpoint after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh VALIDATION.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SEMANTICS.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SECURITY.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh README.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh OPERATIONS.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTERFACES.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh INTENT.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh ARCHITECTURE.md after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh .manifest.json after #2134 merge ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(merge)* integrate origin/master 74011cad4 ([#2134](https://github.com/DecapodLabs/decapod/pull/2134))
+- *(governance)* record spec reviews and final #2163 checkpoint on v0.173.9
+- *(managed)* refresh .manifest.json for v0.173.9 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh SEMANTICS.md attestation for v0.173.9 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(managed)* refresh README.md attestation for v0.173.9 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(specs)* update VALIDATION.md for #2163 cloud resilience and v0.173.9
+- *(specs)* update SECURITY.md for #2163 cloud resilience and v0.173.9
+- *(specs)* update OPERATIONS.md for #2163 cloud resilience and v0.173.9
+- *(specs)* update INTERFACES.md for #2163 cloud resilience and v0.173.9
+- *(specs)* update ARCHITECTURE.md for #2163 cloud resilience and v0.173.9
+- *(specs)* update INTENT.md for #2163 cloud resilience and v0.173.9
+- *(managed)* refresh Dockerfile.decapod for v0.173.9 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(config)* update reviewed_sources_digest for dactyl-db 0.25.0 on v0.173.9 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud)* add cloud_resilience_2163 integration suite ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(cloud)* document temporary Cloud unavailability, failure classes, and recovery contract ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(bazel)* sync MODULE.bazel.lock for dactyl-db 0.25.0 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(deps)* lock dactyl-db 0.25.0 for v0.173.9 ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(deps)* bump dactyl-db to =0.25.0 for cloud resilience ([#2163](https://github.com/DecapodLabs/decapod/pull/2163))
+- *(governance)* initialize #2163 workstream journal on v0.173.9
+
 ## [0.174.4](https://github.com/DecapodLabs/decapod/compare/v0.174.3...v0.174.4) - 2026-12-05
 
 ### Other
