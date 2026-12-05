@@ -1213,6 +1213,11 @@
       "id": "chk-227-integrate-2220",
       "summary": "chore(merge): integrate origin/master v0.175.1 (#2220)",
       "input_digest": "sha256:a063af3f1eae8205fda1833356cd9f58fb5e2110cb963fc113f2fef91ca0abb9"
+    },
+    {
+      "id": "chk-242-v01751-reviews",
+      "summary": "chore(governance): bind canonical spec reviews for v0.175.1",
+      "input_digest": "sha256:af73eff9c44023d830f3ee798283a201831195ba4b683ee579f7c64f54b4de35"
     }
   ],
   "intents": {
@@ -1256,22 +1261,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed ARCHITECTURE.md after #2209 integration on v0.175.0.",
-          "reviewed_code_fingerprint": "5d642535e041e12b8a6a4f5f507b84ce41367b7afad9876f5ca7cb68634476df",
+          "reason": "Refreshed ARCHITECTURE.md for v0.175.1 preserving #2209 and #2202.",
+          "reviewed_code_fingerprint": "721f2d11b7c3662817fccaebe18de35b2144435737ecf109b852d99f9a471e98",
           "spec_material_hash": "e8cad514a6d3d5bbf1ee14f44ddd74eab9e068567fb951918c49c96747c02f99"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed INTERFACES.md after #2209 integration on v0.175.0.",
-          "reviewed_code_fingerprint": "5d642535e041e12b8a6a4f5f507b84ce41367b7afad9876f5ca7cb68634476df",
+          "reason": "Refreshed INTERFACES.md for v0.175.1 preserving #2209 and #2202.",
+          "reviewed_code_fingerprint": "721f2d11b7c3662817fccaebe18de35b2144435737ecf109b852d99f9a471e98",
           "spec_material_hash": "9fa5b2b3a903a08fcb414b4faade4d8fd90db6a39e2f0e91c3cc0d31a563219e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed SECURITY.md after #2209 integration on v0.175.0.",
-          "reviewed_code_fingerprint": "5d642535e041e12b8a6a4f5f507b84ce41367b7afad9876f5ca7cb68634476df",
+          "reason": "Refreshed SECURITY.md for v0.175.1 preserving #2209 and #2202.",
+          "reviewed_code_fingerprint": "721f2d11b7c3662817fccaebe18de35b2144435737ecf109b852d99f9a471e98",
           "spec_material_hash": "97740889e78a05d2aa4eff2931c4e55cd088b35e0faa4f37dc05017cc54c1521"
         }
       ],
@@ -1283,7 +1288,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796480950Z"
+      "updated_at": "1796482386Z"
     },
     "trajectory": {
       "active_boundaries": [
