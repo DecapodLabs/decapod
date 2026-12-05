@@ -1310,6 +1310,11 @@
       "id": "dactyl-current-01743-generated-.manifest.json",
       "summary": "Refresh the released controller record in .manifest.json",
       "input_digest": "sha256:a9b8d64f62bca934d57def698c19a244bf4e06a88a247fe85982915fd394b4f1"
+    },
+    {
+      "id": "dactyl-current-01743-generated-Dockerfile.decapod",
+      "summary": "Refresh the released controller record in Dockerfile.decapod",
+      "input_digest": "sha256:bc73fc14867429589d5d31d48cdbfff327c9819186f322f8c51ebf65c93666ed"
     }
   ],
   "intents": {
