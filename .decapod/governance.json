@@ -1065,6 +1065,11 @@
       "id": "issue-2110-v01740-recovery-scope",
       "summary": "Record the verified Local contention repair scope",
       "input_digest": "sha256:02e350c34d32e7eb4a3288a658f52b8fa3092e23620c15fd572f0ed230c72cdb"
+    },
+    {
+      "id": "issue-2110-v01740-spec-reviews",
+      "summary": "Record the Local contention spec reviews",
+      "input_digest": "sha256:0637713e036b4bc8f2ee93fa7946f45867b8cca4b933de517d940995d9783e91"
     }
   ],
   "intents": {
@@ -1247,6 +1252,29 @@
         "Four claimed worktrees exercise concurrent checkpoint and status calls, exclusive reader contention, and exact-ID acknowledgement replay. The independent custody scenario still passes."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Local checkpoint and status startup avoid unrelated writes while custody remains canonical.",
+          "reviewed_code_fingerprint": "6c9a3dd65689b41e5ce846e93ba57fce1d700cf7ae4afa58094934ec3063a136",
+          "spec_material_hash": "1f0dafd648096d0fd05c9c1a7eed71ad2594a2d33a8b8204efc06a91e19e32a7"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Callers can distinguish a refused authoring read and recover the exact checkpoint identifier.",
+          "reviewed_code_fingerprint": "6c9a3dd65689b41e5ce846e93ba57fce1d700cf7ae4afa58094934ec3063a136",
+          "spec_material_hash": "c3fe04e40f42c7d5c2c9c5249b7e8584b7daa105591be2198b3d3e8c6d53c473"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Session and canonical custody checks and exact staged source identity remain in force.",
+          "reviewed_code_fingerprint": "6c9a3dd65689b41e5ce846e93ba57fce1d700cf7ae4afa58094934ec3063a136",
+          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep Local checkpoint and status custody reads safe under contention",
@@ -1255,7 +1283,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796443259Z"
+      "updated_at": "1796443383Z"
     },
     "trajectory": {
       "active_boundaries": [
