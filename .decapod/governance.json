@@ -1098,6 +1098,11 @@
       "id": "issue-2195-storage-evidence",
       "summary": "Record Local proof storage scan and migration evidence",
       "input_digest": "sha256:743295a6f81fc5b9aaa352ab0dfb9a3c4bf7012584a57c3b26f558cc86d9abd0"
+    },
+    {
+      "id": "issue-2195-storage-reviews",
+      "summary": "Record reviews for streamed Local proof history",
+      "input_digest": "sha256:0c5919a6b0c576576cc90012a898f2371afcc9047b3b583f037c1039b874cdea"
     }
   ],
   "intents": {
@@ -1305,22 +1310,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document the single-pass reduction, validation precedence and current full-history retrieval boundary.",
-          "reviewed_code_fingerprint": "a5d3a4cafd441f857d129cd6e265304624fba6d2a04800d51f9fa0974b6db132",
-          "spec_material_hash": "1c9260122f43aacf861de59ebf55dd722a93127cc9c879adff7ed6f08a87d729"
+          "reason": "Document direct Local row visitation, foreground-owner response limits and the canonical index.",
+          "reviewed_code_fingerprint": "724e076f29e98b93508697765ef6597282f7ca113a7a5f5842549efdcdcf41f9",
+          "spec_material_hash": "309d5506dbf1c7e0c7ca07938f819eaf3c008b1fcde5cb98347f148a6fa7362a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The reducer preserves the existing function signature, health states and details.",
-          "reviewed_code_fingerprint": "a5d3a4cafd441f857d129cd6e265304624fba6d2a04800d51f9fa0974b6db132",
+          "reason": "Existing health outputs and typed storage errors remain stable. Resource budget failures never produce a verdict from partial history.",
+          "reviewed_code_fingerprint": "724e076f29e98b93508697765ef6597282f7ca113a7a5f5842549efdcdcf41f9",
           "spec_material_hash": "8f500fc75957f66ad19057f73ae8388a6d4f6acfca5cbc41872c0445b973cc65"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Cross-claim rejection, malformed evidence handling and latest verdict authority are unchanged and directly verified.",
-          "reviewed_code_fingerprint": "a5d3a4cafd441f857d129cd6e265304624fba6d2a04800d51f9fa0974b6db132",
+          "reason": "The scan continues to use the existing Dactyl and owner routes and retains all claim, timestamp and trust checks.",
+          "reviewed_code_fingerprint": "724e076f29e98b93508697765ef6597282f7ca113a7a5f5842549efdcdcf41f9",
           "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
         }
       ],
@@ -1332,7 +1337,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796458142Z"
+      "updated_at": "1796458329Z"
     },
     "trajectory": {
       "active_boundaries": [
