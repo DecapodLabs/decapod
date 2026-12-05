@@ -16,8 +16,7 @@ use crate::core::project_specs::{
     LOCAL_PROJECT_SPECS_INTENT, LOCAL_PROJECT_SPECS_INTERFACES, LOCAL_PROJECT_SPECS_MANIFEST,
     LOCAL_PROJECT_SPECS_MANIFEST_SCHEMA, LOCAL_PROJECT_SPECS_OPERATIONS,
     LOCAL_PROJECT_SPECS_SECURITY, LOCAL_PROJECT_SPECS_SEMANTICS, LOCAL_PROJECT_SPECS_VALIDATION,
-    config_input_hash, hash_text, material_specs_change_between_refs,
-    material_specs_change_vs_base, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
+    config_input_hash, hash_text, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
     read_specs_manifest, repo_signal_fingerprint, spec_input_hash,
 };
 use crate::core::research_claims;
@@ -3042,7 +3041,7 @@ fn validate_material_specs_mutation_with_release_evidence(
         return Ok(());
     };
 
-    let report = if let Some((event, base, head)) = immutable {
+    let (comparison_base, head_ref_opt) = if let Some((event, base, head)) = immutable {
         let comparison_base = match crate::core::release_metadata::validation_change_base(
             repo_root, event, base, head, &base_ref,
         ) {
@@ -3052,7 +3051,7 @@ fn validate_material_specs_mutation_with_release_evidence(
                 return Ok(());
             }
         };
-        material_specs_change_between_refs(repo_root, &comparison_base, head)?
+        (comparison_base, Some(head))
     } else {
         if git_same_commit(repo_root, &base_ref, "HEAD") {
             skip(
@@ -3065,45 +3064,64 @@ fn validate_material_specs_mutation_with_release_evidence(
             );
             return Ok(());
         }
-        material_specs_change_vs_base(repo_root, &base_ref)?
+        (base_ref.clone(), None)
     };
-    if report.has_material_change {
-        note("material_specs: outcome=passed proof=authored_change", ctx);
-        pass(
-            &format!(
-                "Living specs include material authored changes versus {}: {}",
-                report.base_ref,
-                report.material_changed_paths.join(", ")
-            ),
-            ctx,
-        );
-    } else if crate::core::release_projection_drift::verify_for_validation(
-        repo_root, &base_ref, evidence,
-    )
-    .is_ok()
-    {
-        note(
-            "material_specs: outcome=passed proof=version_only_exact_projections",
-            ctx,
-        );
-        pass(
-            "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
-            ctx,
-        );
-    } else {
-        let fingerprint_only = if report.fingerprint_only_changed_paths.is_empty() {
-            "none".to_string()
-        } else {
-            report.fingerprint_only_changed_paths.join(", ")
-        };
-        fail(
-            &format!(
-                "FINGERPRINT_ONLY_SPECS: no material authored-content change under .decapod/managed/specs/*.md versus '{base_ref}'. \
-Fingerprint/attestation-only refresh is insufficient (fingerprint-only paths: {fingerprint_only}). \
-Rewrite at least one living spec to reflect this change (INTENT/ARCHITECTURE/INTERFACES/VALIDATION/SEMANTICS/OPERATIONS/SECURITY/README), then run `decapod rpc --op specs.refresh`."
-            ),
-            ctx,
-        );
+    match crate::core::project_specs::verify_spec_materiality_or_reviewed_attestation(
+        repo_root,
+        &comparison_base,
+        head_ref_opt,
+    ) {
+        Ok(verdict) => match verdict.outcome {
+            crate::core::project_specs::SpecMaterialityOutcome::MaterialAuthoredChange {
+                material_changed_paths,
+            } => {
+                note("material_specs: outcome=passed proof=authored_change", ctx);
+                pass(
+                    &format!(
+                        "Living specs include material authored changes versus {}: {}",
+                        verdict.base_ref,
+                        material_changed_paths.join(", ")
+                    ),
+                    ctx,
+                );
+            }
+            crate::core::project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested {
+                attested_paths,
+                reviewed_diff_fingerprint,
+            } => {
+                note(
+                    "material_specs: outcome=passed proof=reviewed_unchanged_attestation",
+                    ctx,
+                );
+                pass(
+                    &format!(
+                        "Living specs verified unchanged via fresh attributed reviews versus {} ({}; diff_fingerprint={})",
+                        verdict.base_ref,
+                        attested_paths.join(", "),
+                        reviewed_diff_fingerprint
+                    ),
+                    ctx,
+                );
+            }
+        },
+        Err(err) => {
+            if crate::core::release_projection_drift::verify_for_validation(
+                repo_root, &base_ref, evidence,
+            )
+            .is_ok()
+            {
+                note(
+                    "material_specs: outcome=passed proof=version_only_exact_projections",
+                    ctx,
+                );
+                pass(
+                    "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
+                    ctx,
+                );
+            } else {
+                fail(&err.to_string(), ctx);
+            }
+        }
     }
     Ok(())
 }
