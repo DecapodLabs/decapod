@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "277fd5694de3ebf522448932b3523f711f086c5e",
+    "accepted_commit": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,566 +1046,47 @@
     }
   },
   "change": {
-    "id": "change_01M8WAH62G2JNWX4MNGPDGEJTS",
-    "base_commit": "277fd5694de3ebf522448932b3523f711f086c5e",
+    "id": "change_01M92RTSHARXT7PFXD26Y5ZDPW",
+    "base_commit": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582",
     "target_base": "origin/master"
   },
   "claims": {
-    "typed-cloud-resource-claim": {
-      "statement": "A known hosted resource blocker reaches the normal CLI with its scoped conflict diagnostic and leaves the task open.",
-      "falsifier": "The normal claim path falls to a generic error despite verified occupied state or produces an additional claim effect.",
+    "issue-2213-physical-carrier-paths": {
+      "statement": "The immutable source-CI carrier test verifies physical path containment with the native macOS temporary directory.",
+      "falsifier": "The exact supported carrier fixture rejects an executor contained in a physical scratch path, accepts an executor in the subject checkout, or stops checking fixed wrapper context and exit status.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_tenancy_parity_1895.rs"
+        "tests/source_ci_profile_policy.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "typed-resource-claim-author-0",
-      "summary": "Preserve typed resource refusal in the Cloud claim path",
-      "input_digest": "sha256:894abbf918d3c9721f4a88740512cc9003f071864995c3677679132190071e3a"
-    },
-    {
-      "id": "typed-resource-claim-author-1",
-      "summary": "Prove known resource contention through the ordinary CLI",
-      "input_digest": "sha256:ba5e5328f8669f5dfc48031ad454c7a3fe7fab03ab338d71a7f68f62b74a5ba8"
-    },
-    {
-      "id": "typed-resource-claim-author-2",
-      "summary": "Describe managed resource claim diagnostics",
-      "input_digest": "sha256:84a58d4aea4744c3665a24ab87cc78dbaf69629d880fc43523791fb8667e43cd"
-    },
-    {
-      "id": "typed-resource-claim-author-3",
-      "summary": "Document the Cloud claim contention diagnostic",
-      "input_digest": "sha256:52466cbf35eda55433d0f31a9d761bfdaccd18038711c558d51b18e85226b87a"
-    },
-    {
-      "id": "typed-resource-claim-author-4",
-      "summary": "Preserve repository scope on contention",
-      "input_digest": "sha256:1666299e0d75a5506a9058d3d8a953e5ba182e96203a7ad081ea502ed32fd456"
-    },
-    {
-      "id": "typed-resource-claim-author-5",
-      "summary": "Record the ordinary claimant regression",
-      "input_digest": "sha256:bd53a03dd291b82664cce360a7cf4d5843253c250c4825e54d8f668a60e1eda0"
-    },
-    {
-      "id": "typed-resource-claim-author-6",
-      "summary": "Align the managed workspace image with the accepted release",
-      "input_digest": "sha256:4df103d394965bab22238de2327e9e6a0b44e2f0c17f69fd5f96e2965cd20bd7"
-    },
-    {
-      "id": "typed-resource-claim-author-7",
-      "summary": "Refresh managed intent attestation",
-      "input_digest": "sha256:f11612e252b47a3348501aafc9c8d681e47b52b5cb510fb03bc0a2726d6841c2"
-    },
-    {
-      "id": "typed-resource-claim-author-8",
-      "summary": "Refresh managed operations attestation",
-      "input_digest": "sha256:fb040b85e867cb9cde7900480625f1790576d75829fa0ef1a3aa6adac9955b11"
-    },
-    {
-      "id": "typed-resource-claim-author-9",
-      "summary": "Refresh managed contract map attestation",
-      "input_digest": "sha256:54b78596cc1da09c3312b8105388dc7ff1a8748cb7f2da403bcd9923dbdb2dd9"
-    },
-    {
-      "id": "typed-resource-claim-author-10",
-      "summary": "Refresh managed semantics attestation",
-      "input_digest": "sha256:921bc79b54cb330111f18417c5fc00f642c81907dd979d96f85973995343c27f"
-    },
-    {
-      "id": "typed-resource-claim-author-11",
-      "summary": "Refresh managed specification inventory",
-      "input_digest": "sha256:cf0db1426749903e144ac5887b4c33c94714ecc1393592b5491eb63291753f0f"
-    },
-    {
-      "id": "typed-resource-claim-projection-2",
-      "summary": "Refresh claim refusal proof in ARCHITECTURE.md",
-      "input_digest": "sha256:1becd5afd6dd7fc0539a8bf36a217a95c927421fd4222a15e2998a0507c57d83"
-    },
-    {
-      "id": "typed-resource-claim-projection-3",
-      "summary": "Refresh claim refusal proof in INTERFACES.md",
-      "input_digest": "sha256:6aaca889534b5a49e6d0b5654d24823af27e49f7fe9fd6c6d173113aee520b1c"
-    },
-    {
-      "id": "typed-resource-claim-projection-4",
-      "summary": "Refresh claim refusal proof in SECURITY.md",
-      "input_digest": "sha256:58c316a3d4fa56911385e23954a2bc4d666ff0a59b948b25d8ce036c9efe4f46"
-    },
-    {
-      "id": "typed-resource-claim-projection-5",
-      "summary": "Refresh claim refusal proof in VALIDATION.md",
-      "input_digest": "sha256:cda27c96f9ecf6e6f9d30d4421c334e6d8c7a26a8292801e46c9fbddee92e375"
-    },
-    {
-      "id": "typed-resource-claim-projection-7",
-      "summary": "Refresh claim refusal proof in INTENT.md",
-      "input_digest": "sha256:6a4f3f6690228e8f58fd42777e66a5e1790ec4ae52b9f2d59c96ce7afcfede98"
-    },
-    {
-      "id": "typed-resource-claim-projection-8",
-      "summary": "Refresh claim refusal proof in OPERATIONS.md",
-      "input_digest": "sha256:a04430ae62eff775f1f36ebee4eeb68cf9c9f7f98bdf287321d8f27556952cc1"
-    },
-    {
-      "id": "typed-resource-claim-projection-9",
-      "summary": "Refresh claim refusal proof in README.md",
-      "input_digest": "sha256:b6e632a66c5b7b97a0e2f183ae14a21319b0ffa4d141d79a1a9c437f566c816c"
-    },
-    {
-      "id": "typed-resource-claim-projection-10",
-      "summary": "Refresh claim refusal proof in SEMANTICS.md",
-      "input_digest": "sha256:8a1e4da0bd4832ab06db8b8c3e3727fd262ce678a28a55e480a3a78deb10d7f5"
-    },
-    {
-      "id": "typed-resource-claim-projection-11",
-      "summary": "Refresh claim refusal proof in .manifest.json",
-      "input_digest": "sha256:1cb235e6c4e0812dd37947c23d91d9ffd567c71c81dc24ef9933eb16a1d49ced"
-    },
-    {
-      "id": "typed-resource-claim-spec-reviews",
-      "summary": "Record current Cloud claim refusal spec reviews",
-      "input_digest": "sha256:ffea5cba4e588d6b5be60bbadfda813387dd5c281a40f9caabde392327694f41"
-    },
-    {
-      "id": "2135-accepted-2095-merge",
-      "summary": "Integrate the signed consumer guide and reconcile the reviewed release projection specs",
-      "input_digest": "sha256:5ca0ce4995dffe064287c568dd16274d0e73624d65964aaa08edaa150108c10e"
-    },
-    {
-      "id": "2135-accepted-2095-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.172.1",
-      "input_digest": "sha256:d6d2b89470db3572a5986871b9d5a3261923b4952951eb4c37942e4726afacd2"
-    },
-    {
-      "id": "2135-accepted-2095-projection-02",
-      "summary": "Refresh INTENT.md for v0.172.1",
-      "input_digest": "sha256:236207ec367be87f2ba0dd9940809da2f6284b3461a289295f9b771f19af3dce"
-    },
-    {
-      "id": "2135-accepted-2095-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.172.1",
-      "input_digest": "sha256:80cbe258bf719df5f255d75c54771fca431a961f7ad9df99b659c920f75b95c7"
-    },
-    {
-      "id": "2135-accepted-2095-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.172.1",
-      "input_digest": "sha256:d3620d5c1740336f2908146d18eb41f5259d23b77a19c957ef7571c79c52be2e"
-    },
-    {
-      "id": "2135-accepted-2095-projection-05",
-      "summary": "Refresh README.md for v0.172.1",
-      "input_digest": "sha256:fdf0b8781984cfcb8074de8a74f19dc9591b1c908f5b8d20e9e1d47a36179167"
-    },
-    {
-      "id": "2135-accepted-2095-projection-06",
-      "summary": "Refresh SECURITY.md for v0.172.1",
-      "input_digest": "sha256:62fa097e17e2277dbeb1ce1f2a1524b372f02a10d5a1c5b7285f418b4c6510b3"
-    },
-    {
-      "id": "2135-accepted-2095-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.172.1",
-      "input_digest": "sha256:04132cdac65be26366cd82f3ad881f9cd44b1f7ba0c3a0bfd63a7cd739ebae13"
-    },
-    {
-      "id": "2135-accepted-2095-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.172.1",
-      "input_digest": "sha256:c18dc14fac106470470a18e2af22cb318e010bd978327facedfc38d0a0f559f6"
-    },
-    {
-      "id": "2135-accepted-2095-projection-09",
-      "summary": "Refresh .manifest.json for v0.172.1",
-      "input_digest": "sha256:c443de6c4e77c2595bfd2f62ba9ca3ba68dbd56e5d9e3ce18132817ba8e32115"
-    },
-    {
-      "id": "resource-refusal-v01723-merge",
-      "summary": "Reconcile the exact resource refusal candidate with signed accepted Decapod 0.172.3",
-      "input_digest": "sha256:2bacc08a9cf3ab0ad72c9eca54bbdf47c37c90b6bd92f8f08bee4347ba50b4fd"
-    },
-    {
-      "id": "resource-refusal-v01723-dockerfile",
-      "summary": "Record the exact signed release container projection",
-      "input_digest": "sha256:b0d6edd71d2145ceb0a6dd9d1242167b29ee9882315101da5bab152ea16f8da9"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-4",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:7d74df33f3ed5854ca68090937f4ea0483955d7d8206056e8e87dcec07efe250"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-5",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:b1f4348a0b69480a3a49fe6f96f219de695e13a4523b63cd9df0f3493755aebe"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-6",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:cb12765a8f518dd3804c93fae3fdf3e570cf02cb3d3488360d70f22b448fb12e"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-7",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:f081cf874a16c2b6965de6706b3b067ed42808a1972db5e43050d49f895da900"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-8",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:d75a47191871aac30ed594425263cfdb967417faf7f4a861f42a298194901fbb"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-9",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:58ace7bf04e2ecd2a52e42da7283c395305b32c97b14fe00843b157dce7005fa"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-10",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:77def1dbc6908445358e2b82bf2a1e5db0ffb935db96dd6d0ed7ea81a4347c85"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-11",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:f7040c4278a33e0aa3f6119bb2ec4f9950db7e55b5797b46423f8c0b2d95a819"
-    },
-    {
-      "id": "resource-refusal-v01723-projection-12",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:3f6cd0b8f7d5c7f94555f60ea1d5289ee5cf06ced4f2b0f126f785868bd0fe6c"
-    },
-    {
-      "id": "post-2102-resource-merge",
-      "summary": "Integrate accepted snapshot projection preflight without changing the reviewed Cloud behavior",
-      "input_digest": "sha256:cdc403474727322ee4e1e5fc0384cc4a0d5c4adc7e6f64b50bbeda3892216052"
-    },
-    {
-      "id": "post-2102-resource-projection-4",
-      "summary": "Refresh the current-release projection for .decapod/managed/.manifest.json",
-      "input_digest": "sha256:fd995f072b05050c4a17849e505ab1150084298a8465ff3b10506115bf5de897"
-    },
-    {
-      "id": "post-2102-resource-projection-6",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:b397544a30330790f893dd57761d274edc635a68b508155cbea9566c424c368f"
-    },
-    {
-      "id": "post-2102-resource-projection-7",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:688bd5f709c6541192f5aae9c87bae625ee2b01a058a8b4cbed932d66ebe6508"
-    },
-    {
-      "id": "post-2102-resource-projection-8",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:a129302f18e60e1016780b0b114c50cf3e357b1e285281578575039de75c996e"
-    },
-    {
-      "id": "post-2102-resource-projection-9",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:c62497ce8ae40a600485a243cc7c6e7aa61db04b37e53655a990eb63b654aefa"
-    },
-    {
-      "id": "post-2102-resource-projection-10",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/README.md",
-      "input_digest": "sha256:6ead42a44b29efcd40d4d9887fb1f6703c443a0d623b6f84733b8329b28a3f5b"
-    },
-    {
-      "id": "post-2102-resource-projection-11",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:f33bf45869655a6f9dd77ae42c0ef1568dae3aad09ce11adacdd30e98757dc55"
-    },
-    {
-      "id": "post-2102-resource-projection-12",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:2eea5a9f5298e692fc2d6fd0db701d24419726d17e19c1b2cc73e5a9b11006c2"
-    },
-    {
-      "id": "post-2102-resource-projection-13",
-      "summary": "Refresh the current-release projection for .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:f0a70ffe6599e3155d1a40fce2dce66b44fddd96cdcc6f07ad3bc31ab0861262"
-    },
-    {
-      "id": "resource-refusal-v01730-merge",
-      "summary": "Reconcile the exact resource refusal candidate with signed accepted Decapod 0.173.0",
-      "input_digest": "sha256:4192c3308afa68aedf5ef2766e54a29417c2289d8a5dece7ee6293902ceab685"
-    },
-    {
-      "id": "resource-refusal-v01730-dockerfile",
-      "summary": "Record the exact signed release container projection",
-      "input_digest": "sha256:a8673f2cd93865750288083e8b5a0a57ddc4afedc869d2f9bf587cb49a3253a1"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-4",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:0975b8164cbb7a1952c71003002e5be8cfd479b27941dd9dbd4eeed77131b5c1"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-5",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:f9d093243e33d73c59ca1fab5ad6bf0ef24f12663c41bee424a7088289db9a01"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-6",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:0d666afd852aa0a4e105e8e9c8485f0c723aa7fba1e9897f88d4e83ee1c5dcc2"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-7",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:8d16d546fedbaf0760287f360c8db29849ca87c0c4d56a3de2b86f92f2ee9208"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-8",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:5c0a0e80c9db8fce7a8a0094df3541833ccf474f79ff79aea56f9b534b1b3f19"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-9",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:fe6d71515a88505dae0b59f3d8c1191f1e91b8b262738502c5be9f5f3615099d"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-10",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:3ae607c385fa000e2ce80ff5d57d4be371525c180c092c0c733edd9dc13e713b"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-11",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:3920a7d43ecc142514fa6e7f2d62e25149c50564aafe98381dab58df9da34d9c"
-    },
-    {
-      "id": "resource-refusal-v01730-projection-12",
-      "summary": "Refresh the exact resource refusal projection in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:9d57f7f2bd67b07d9490a0afe3d4b6c058106fa73e92204d9290dfd7c60f617d"
-    },
-    {
-      "id": "2135-accepted-2153-merge",
-      "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
-      "input_digest": "sha256:b43a89106ab1cf7c598f000861bc151350e4dd8bbe73daebf2b5741dc80434ce"
-    },
-    {
-      "id": "2135-accepted-2153-projection-01",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.0",
-      "input_digest": "sha256:3d654f36771a70b8bbb675ec8ba95e28bf1f519f9c8aafce89fc6681dc0990eb"
-    },
-    {
-      "id": "2135-accepted-2153-projection-02",
-      "summary": "Refresh INTENT.md for v0.173.0",
-      "input_digest": "sha256:30fa2296d540aa17c91c73e4af9582ef600a67d2ddcd8bd18a5a52b230f8feb9"
-    },
-    {
-      "id": "2135-accepted-2153-projection-03",
-      "summary": "Refresh INTERFACES.md for v0.173.0",
-      "input_digest": "sha256:833469f678b86af6f68fd8928e05ccb1743840db9f40176e66c56a3413f39a12"
-    },
-    {
-      "id": "2135-accepted-2153-projection-04",
-      "summary": "Refresh OPERATIONS.md for v0.173.0",
-      "input_digest": "sha256:802f8383e903b15f9b1e5bb01f0c772f7cdb094296eeefdff9b4eec81792eb24"
-    },
-    {
-      "id": "2135-accepted-2153-projection-05",
-      "summary": "Refresh README.md for v0.173.0",
-      "input_digest": "sha256:1706e7a074d1ad777612df4775f7b97488f72219c92ade07d463be92f2332d40"
-    },
-    {
-      "id": "2135-accepted-2153-projection-06",
-      "summary": "Refresh SECURITY.md for v0.173.0",
-      "input_digest": "sha256:8edc968afb9745e12be57dae033cdf774aeeafd2d88da0f17d31bab7c7442eaf"
-    },
-    {
-      "id": "2135-accepted-2153-projection-07",
-      "summary": "Refresh SEMANTICS.md for v0.173.0",
-      "input_digest": "sha256:e61de067e34cfb82defd9a0dabb675fff3219094553dd9665f2f2828a308e3c1"
-    },
-    {
-      "id": "2135-accepted-2153-projection-08",
-      "summary": "Refresh VALIDATION.md for v0.173.0",
-      "input_digest": "sha256:86bd3905f1731d65d9a7b51c576aca637491eba0112e142882f8d33e0de67eae"
-    },
-    {
-      "id": "2135-accepted-2153-projection-09",
-      "summary": "Refresh .manifest.json for v0.173.0",
-      "input_digest": "sha256:f83d37484860ec5aed3ff1aecd06f0bd690f9aa1fdb7feec496e3f005db836f4"
-    },
-    {
-      "id": "2135-accepted-2156-merge",
-      "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
-      "input_digest": "sha256:1278114c91d2534d76795a4274376abb91c886922051cb32f5f1c7cc9231a692"
-    },
-    {
-      "id": "2135-accepted-2157-merge",
-      "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
-      "input_digest": "sha256:ee9fabff5fdd916dcb69a5d462879d2e12a8e6b30631ec254e1a8711e4e5000b"
-    },
-    {
-      "id": "2135-accepted-2157-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.2",
-      "input_digest": "sha256:0bfa0bce57a2a6055e19411736971421086f1313e8737854f81162acd9d79af9"
-    },
-    {
-      "id": "2135-accepted-2157-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.2",
-      "input_digest": "sha256:cbb2835dec70cc5fa64b48ace2f2a23517689197278780616a92d2603d44b6ca"
-    },
-    {
-      "id": "2135-accepted-2157-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.2",
-      "input_digest": "sha256:102e08ab17e7b819bfdaaebea88d179e562296b69d5075082c4bd9dd74babe9f"
-    },
-    {
-      "id": "2135-accepted-2157-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.2",
-      "input_digest": "sha256:02911986828033d4703364feb622f18a1079a57551fb153a52f8722648708864"
-    },
-    {
-      "id": "2135-accepted-2157-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.2",
-      "input_digest": "sha256:5a968deb399e88fac7f76e15b396fb2a2a74423f84b09f963ed9856d4795cf0e"
-    },
-    {
-      "id": "2135-accepted-2157-projection-06",
-      "summary": "Refresh README.md for v0.173.2",
-      "input_digest": "sha256:61f5f42429db080c28c495a5ac68cb1898d4599f741391ac840d77a7013488b7"
-    },
-    {
-      "id": "2135-accepted-2157-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.2",
-      "input_digest": "sha256:20241ef481363a64a1b940c085c10cbbf00548f8d48c7346ef43e6ccb7c5b6f7"
-    },
-    {
-      "id": "2135-accepted-2157-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.2",
-      "input_digest": "sha256:7a67bdbad45b60a34449d9955aee809c1f5caf18a631b3fbfe9a427aea380297"
-    },
-    {
-      "id": "2135-accepted-2157-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.2",
-      "input_digest": "sha256:0c7932b16bb6c2c2114c61dd70d6e74a8c42dd31d4018f686cf94c278a7ae9b4"
-    },
-    {
-      "id": "2135-accepted-2157-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.2",
-      "input_digest": "sha256:e7a44855560337f6dba122a541f8ccf1a9962f66d098b547db1acdcc95738028"
-    },
-    {
-      "id": "2135-accepted-2162-merge",
-      "summary": "Integrate current signed master and preserve the typed Cloud refusal contract",
-      "input_digest": "sha256:ac9f30e09d5b25bf8416c71b6c5d1950e7242e31813aab66ed4a6fe16d43183a"
-    },
-    {
-      "id": "2135-accepted-2162-projection-01",
-      "summary": "Refresh Dockerfile.decapod for v0.173.3",
-      "input_digest": "sha256:bcf500a4a5e4863ef80b5a7dde427b13b82a70475db91724ff0f8423174d53e0"
-    },
-    {
-      "id": "2135-accepted-2162-projection-02",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.3",
-      "input_digest": "sha256:2711c4bd63a38179eb290ed42d1f359ddf9c76eace5886e71cb24b92fab41e97"
-    },
-    {
-      "id": "2135-accepted-2162-projection-03",
-      "summary": "Refresh INTENT.md for v0.173.3",
-      "input_digest": "sha256:918361600b561e1d9c9a13f48be33c979f736182bf60467333aa927eec79d5b6"
-    },
-    {
-      "id": "2135-accepted-2162-projection-04",
-      "summary": "Refresh INTERFACES.md for v0.173.3",
-      "input_digest": "sha256:d13496f9ae038e064491269c3dddcb1ca0726fa1b0088feb5d670c6a946721a3"
-    },
-    {
-      "id": "2135-accepted-2162-projection-05",
-      "summary": "Refresh OPERATIONS.md for v0.173.3",
-      "input_digest": "sha256:960e3fc0796d122d033a3214ec2ac8668a456ebc3f87a6e4a578edbdb3623fae"
-    },
-    {
-      "id": "2135-accepted-2162-projection-06",
-      "summary": "Refresh README.md for v0.173.3",
-      "input_digest": "sha256:19d48dd719348dc2105dffe617091a93c25977bbfc9bf5b655a1a536775e0e54"
-    },
-    {
-      "id": "2135-accepted-2162-projection-07",
-      "summary": "Refresh SECURITY.md for v0.173.3",
-      "input_digest": "sha256:6680fb1b5a3ae9c811711ee5106f33fc6a2b19ce9afddfce54f7ae99e49c3672"
-    },
-    {
-      "id": "2135-accepted-2162-projection-08",
-      "summary": "Refresh SEMANTICS.md for v0.173.3",
-      "input_digest": "sha256:f61579cb091b030f38f5e853e8096929723c1d326ec3b85c216fefe4eebdc6cc"
-    },
-    {
-      "id": "2135-accepted-2162-projection-09",
-      "summary": "Refresh VALIDATION.md for v0.173.3",
-      "input_digest": "sha256:8dd8f86cb4b381f0d6cb043e1ab3f44cbb87fdeb6e94028c1eb70599bb1f1cf0"
-    },
-    {
-      "id": "2135-accepted-2162-projection-10",
-      "summary": "Refresh .manifest.json for v0.173.3",
-      "input_digest": "sha256:54fac19a216716011bb18dcd47573fdce98c48811328d5f187e89fe4487b3e94"
-    },
-    {
-      "id": "2135-accepted-v017318-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:e152a08a36c3a3ef6ed500f7651af524af2617eadaaec73c833cad5423b3720d"
-    },
-    {
-      "id": "2135-accepted-v017318-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:4aeed85bfd4ee0c29e9e940a1e3f67c918d1f263fdf27354b0edf017487b34cd"
-    },
-    {
-      "id": "2135-accepted-v01740-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:147fc1ed9ba1a32a9d38b7c838ce6655b8ae5c13257c6b216050babf8f36d58f"
-    },
-    {
-      "id": "2135-accepted-v01740-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:2e62b94f167a5bfe67e397cb35629c75d1100934a9d75f65b2881aade8c34b83"
-    },
-    {
-      "id": "2135-accepted-v01741-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:03b2771e8d4b882036c1253078e9d4c04fdffb2bd48b273e53a4d9a80a6dade4"
-    },
-    {
-      "id": "2135-accepted-v01741-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:0f775607e86bad97bd02415419c14b7921152169087a6b4e29551420dc3f00ef"
-    },
-    {
-      "id": "2135-accepted-v01742-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:ee7321f88635b617e40f0e00a756cc6ef410d41348508f89740c574218d765f3"
-    },
-    {
-      "id": "2135-accepted-v01742-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:27bd79bd490022de52bc5476e3ec2b186879014d9eaeb4569ce8a758ba5845b3"
+      "id": "issue-2213-carrier-path-proof",
+      "summary": "Record native macOS carrier fixture evidence",
+      "input_digest": "sha256:237c68bdc7e393dd3bc7c17886a09cb065270290a9416a8c242be092f7b5aa9f"
     }
   ],
   "intents": {
-    "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS": {
+    "intent:change_01M92RTSHARXT7PFXD26Y5ZDPW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[tests/source_ci_profile_policy.rs",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
+      "id": "intent:change_01M92RTSHARXT7PFXD26Y5ZDPW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Preserve typed Cloud claim resource refusals\n\nKeep verified occupied-resource and current transport statuses through the real Cloud todo claim mapping and distinguish them from mutations or unknown effects.",
-      "refined_intent": "Preserve typed Cloud claim resource refusals\n\nKeep verified occupied-resource and current transport statuses through the real Cloud todo claim mapping and distinguish them from mutations or unknown effects.",
+      "raw_intent": "Compare physical paths in the macOS source CI carrier fixture\n\nFix the false macOS containment rejection when the fixture temporary directory uses a system alias. Keep the same inside-scratch, outside-subject and immutable executor assertions.",
+      "refined_intent": "Compare physical paths in the macOS source CI carrier fixture\n\nFix the false macOS containment rejection when the fixture temporary directory uses a system alias. Keep the same inside-scratch, outside-subject and immutable executor assertions.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1617,84 +1098,196 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Carry the existing occupied resource diagnostic and typed preflight failures through the ordinary managed todo claim. Keep current native authority and unknown-effect conditions.",
-      "phases": [],
-      "proof_hooks": [
-        "Published baseline fails the known-holder repeat in disposable native PostgreSQL, and the fixed binary preserves the typed result with one independently observed claim event."
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Cloud authority decides resource occupancy and the CLI retains the typed refusal.",
-          "reviewed_code_fingerprint": "ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b",
-          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Track observed Decapod GitHub failures and carry narrowly scoped fixes through signed file commits and exact green GitHub Actions. | Use physical paths in the source CI carrier fixture | Verify physical executor containment under the default macOS temporary directory and preserve the reviewed immutable executor and wrapper assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The claim path reports the resource and incumbent when authoritative occupancy is known.",
-          "reviewed_code_fingerprint": "ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b",
-          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Track observed Decapod GitHub failures and carry narrowly scoped fixes through signed file commits and exact green GitHub Actions. | Use physical paths in the source CI carrier fixture | Verify physical executor containment under the default macOS temporary directory and preserve the reviewed immutable executor and wrapper assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The typed refusal preserves contributor authorization and atomic acquisition enforcement.",
-          "reviewed_code_fingerprint": "ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b",
-          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Track observed Decapod GitHub failures and carry narrowly scoped fixes through signed file commits and exact green GitHub Actions. | Use physical paths in the source CI carrier fixture | Verify physical executor containment under the default macOS temporary directory and preserve the reviewed immutable executor and wrapper assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Track observed Decapod GitHub failures and carry narrowly scoped fixes through signed file commits and exact green GitHub Actions. | Use physical paths in the source CI carrier fixture | Verify physical executor containment under the default macOS temporary directory and preserve the reviewed immutable executor and wrapper assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Track observed Decapod GitHub failures and carry narrowly scoped fixes through signed file commits and exact green GitHub Actions. | Use physical paths in the source CI carrier fixture | Verify physical executor containment under the default macOS temporary directory and preserve the reviewed immutable executor and wrapper assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Track observed Decapod GitHub failures and carry narrowly scoped fixes through signed file commits and exact green GitHub Actions. | Use physical paths in the source CI carrier fixture | Verify physical executor containment under the default macOS temporary directory and preserve the reviewed immutable executor and wrapper assertions.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "a6473d36b3c893ecf36c5e8feb137f1fa98aa582"
         }
       ],
+      "human_questions": [],
+      "intent": "Verify physical executor containment under the default macOS temporary directory and preserve the reviewed immutable executor and wrapper assertions.",
+      "original_request": "Track observed Decapod GitHub failures and carry narrowly scoped fixes through signed file commits and exact green GitHub Actions.",
+      "phases": [],
+      "proof_hooks": [
+        "Run the focused native Apple Silicon policy test against the baseline and isolated test-only fix. Verify the same fixture continues to require executor custody and wrapper exit status."
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve typed Cloud resource claim refusals",
+      "title": "Use physical paths in the source CI carrier fixture",
       "todo_ids": [
-        "code_01m8wa5bqfp4efja"
+        "bugs_01m92rnyzqnwe0rt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796453641Z"
+      "updated_at": "1796463265Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:92d0b36c0ddb3e98966deee6d51974e040a21e6a369913366800872810444c72",
+      "artifact_hash": "sha256:d92ea5abe72d0831f6d676105bb10d47437f8cc07880d90e36340df5dbb6e445",
       "checks": [
         {
-          "name": "independent_native_contested_effect",
+          "name": "macos-carrier-path-boundary",
           "status": "passed"
-        },
-        {
-          "name": "ordinary_cloud_claim_typed",
-          "status": "passed"
-        },
-        {
-          "name": "published_known_holder_refusal",
-          "status": "failed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
+            "intent_id": "intent:change_01M92RTSHARXT7PFXD26Y5ZDPW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
+            "intent_id": "intent:change_01M92RTSHARXT7PFXD26Y5ZDPW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8WAH67C7R8NYRABB451ET3B",
+            "detail": "trajectory:branch_01M92RTSNDCD2JNXKABWKVPTBZ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
+            "intent_id": "intent:change_01M92RTSHARXT7PFXD26Y5ZDPW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1703,26 +1296,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8WAH67C7R8NYRABB451ET3B": {
+          "branch_01M92RTSNDCD2JNXKABWKVPTBZ": {
             "evidence_only": true,
-            "id": "branch_01M8WAH67C7R8NYRABB451ET3B",
-            "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
+            "id": "branch_01M92RTSNDCD2JNXKABWKVPTBZ",
+            "intent_id": "intent:change_01M92RTSHARXT7PFXD26Y5ZDPW",
             "steps": [
               {
-                "action": "implementation",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/dactyl_todo.rs",
-                  "tests/cloud_tenancy_parity_1895.rs",
-                  "The published predecessor returned a generic error on a repeat claim after the authoritative holder was known. The fixed CLI preserves the occupied code and scoped details while the task remains open. Three independent native fixture races and sequential conflict readbacks confirm that the recognized refusal creates no additional claim effect."
+                  "tests/source_ci_profile_policy.rs",
+                  "The native Apple Silicon carrier fixture failed against signed v0.174.3 and passed after canonicalizing both fixture directories for containment. Reviewed executor identity, wrapper arguments, and error propagation still passed."
                 ],
                 "proof_refs": [
-                  "published_known_holder_refusal",
-                  "ordinary_cloud_claim_typed",
-                  "independent_native_contested_effect"
+                  "macos-carrier-path-boundary"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/VALIDATION.md]",
+                  "allow:[tests/source_ci_profile_policy.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1734,24 +1325,24 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The published predecessor returned a generic error on a repeat claim after the authoritative holder was known. The fixed CLI preserves the occupied code and scoped details while the task remains open. Three independent native fixture races and sequential conflict readbacks confirm that the recognized refusal creates no additional claim effect."
+        "The native Apple Silicon carrier fixture failed against signed v0.174.3 and passed after canonicalizing both fixture directories for containment. Reviewed executor identity, wrapper arguments, and error propagation still passed."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8WAH62G2JNWX4MNGPDGEJTS",
-      "modified_files": [
-        "src/decapod/core/dactyl_todo.rs",
-        "tests/cloud_tenancy_parity_1895.rs"
+      "inspected_files": [
+        "tests/source_ci_profile_policy.rs"
       ],
+      "intent_id": "intent:change_01M92RTSHARXT7PFXD26Y5ZDPW",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[tests/source_ci_profile_policy.rs"
       ],
-      "run_id": "branch_01M8WAH67C7R8NYRABB451ET3B",
+      "run_id": "branch_01M92RTSNDCD2JNXKABWKVPTBZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8wa5bqfp4efja",
+      "task_id": "bugs_01m92rnyzqnwe0rt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
