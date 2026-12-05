@@ -1,3 +1,13 @@
+## Qualified native Rust library seam for agent-runtime integration (#2214)
+
+- **Single authoritative kernel boundary (`src/decapod/core/library_seam.rs`, `src/decapod/lib.rs`)**: Qualifies Decapod's existing in-process Rust library crate as an additive, backward-compatible embedding seam layered strictly over existing `init`, `session`, `todo`, `workspace`, `context`, `interop`, and `validate` owners with zero second policy engine, zero background daemon, zero `std::process::exit`, zero `std::env::set_current_dir`, and zero process-global `SESSION_P_VAL` or environment variable leakage across concurrent callers.
+- **Boundary hardening & failure semantics**:
+  - `core::library_seam::run_library_boundary` wraps public library entrypoints with `std::panic::catch_unwind` so malformed or untrusted inputs return `LIBRARY_BOUNDARY_PANIC` rather than unwinding across embedded host boundaries.
+  - `check_cancelled_pre_effect` (`CANCELLED_PRE_EFFECT`) and `check_cancelled_post_effect` (`CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED` for mutating ops) separate pre-effect cooperative cancellation from uncertain committed effects requiring authoritative state readback.
+  - `run_validation_in_process_for_library`, `todo::complete_task_for_actor`, `verify::prepare_verified_completion_with_collector`, `validate::evaluate_mandates_for_agent`, and `run_current_workbranch_readiness_for_agent` allow in-process embedded hosts (`!allow_process_session_cache`) to execute Local validation, completion, and mandate checks without spawning `std::env::current_exe()` or reading `DECAPOD_AGENT_ID` from process environment.
+  - `ensure_session_valid_in_dir` and `acquire_session_library` resolve Local caller sessions across linked worktrees via `find_governance_root(project_root)` fallback while keeping distinct repositories isolated, and `acquire_init_lock` serializes concurrent first-use `initialize_project_library` calls via an OS-temp advisory lockfile without polluting the repository tree.
+- **Explicit non-goals**: In-process library embedding does not replace the standalone `decapod` CLI, does not weaken worktree/session/proof gates, never auto-enrolls Decapod Cloud (`allow_cloud_backend = false` default), and keeps CLI-only database maintenance (`data.database.*`, `data.compact`) and hosted Cloud admin RPCs (`cloud.*`) explicitly classified as unqualified (`LIBRARY_OP_UNQUALIFIED`).
+
 ## Managed resource claim diagnostics
 
 The managed task claim reads named resource availability through the
@@ -2401,7 +2411,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (160): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+144 more)
+- Core modules (161): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+145 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2410,8 +2420,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `08707a0251d02f24fb57a275fcdbe566afeb6b24d5f2c4e179da8d4d08a50eb4`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
