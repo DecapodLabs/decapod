@@ -1070,6 +1070,11 @@
       "id": "issue-2119-v01740-spec-reviews",
       "summary": "Record the publication grant readiness spec reviews",
       "input_digest": "sha256:6f4937a6689cb561a781572c8b35736832b576df50bc7d3d6e9ed26d70fb48ca"
+    },
+    {
+      "id": "2119-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:37071769dcc5dd74e40a6ea39acf7c5819041f225d6cf34f9b4d10d0da8cf224"
     }
   ],
   "intents": {
