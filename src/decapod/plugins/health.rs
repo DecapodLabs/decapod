@@ -198,7 +198,10 @@ pub fn compute_health(
             "Proof event belongs to a different claim".to_string(),
         );
     }
-    let mut timed_events = Vec::with_capacity(events.len());
+    let mut latest_ts = i64::MIN;
+    let mut latest_failed = false;
+    let mut latest_unknown = false;
+    let mut earliest_expiry = Some(i64::MAX);
     for event in events {
         let timestamp = event.ts.strip_suffix('Z').unwrap_or(&event.ts);
         let parsed = if !timestamp.is_empty() && timestamp.bytes().all(|c| c.is_ascii_digit()) {
@@ -209,49 +212,53 @@ pub fn compute_health(
         let Some(timestamp) = parsed else {
             return (HealthState::ASSERTED, "Invalid proof timestamp".to_string());
         };
-        timed_events.push((timestamp, event));
+        if timestamp < latest_ts {
+            continue;
+        }
+        if timestamp > latest_ts {
+            latest_ts = timestamp;
+            latest_failed = false;
+            latest_unknown = false;
+            earliest_expiry = Some(i64::MAX);
+        }
+        match event.result.as_str() {
+            "fail" => latest_failed = true,
+            "pass" => {
+                let expiry = timestamp
+                    .checked_add(event.sla_seconds)
+                    .filter(|_| event.sla_seconds >= 0);
+                earliest_expiry = earliest_expiry
+                    .zip(expiry)
+                    .map(|(earliest, observed)| earliest.min(observed));
+            }
+            _ => latest_unknown = true,
+        }
     }
-    let latest_ts = timed_events.iter().map(|(ts, _)| *ts).max().unwrap();
     if latest_ts > now_secs {
         return (
             HealthState::ASSERTED,
             "Latest proof timestamp is in the future".to_string(),
         );
     }
-    let latest: Vec<&ProofEvent> = timed_events
-        .iter()
-        .filter(|(ts, _)| *ts == latest_ts)
-        .map(|(_, event)| *event)
-        .collect();
-
-    // Epoch timestamps have second resolution; event IDs do not establish
-    // insertion order. Any tied failure dominates, independent of row order.
-    if latest.iter().any(|event| event.result == "fail") {
+    // Any tied failure dominates, independent of retrieval order.
+    if latest_failed {
         return (
             HealthState::CONTRADICTED,
             format!("Latest proof failed at {latest_ts}Z"),
         );
     }
-    if latest.iter().any(|event| event.result != "pass") {
+    if latest_unknown {
         return (
             HealthState::ASSERTED,
             "Latest proof has an unknown result".to_string(),
         );
     }
-
-    let mut earliest_expiry = i64::MAX;
-    for pass in latest {
-        let Some(expiry) = latest_ts
-            .checked_add(pass.sla_seconds)
-            .filter(|_| pass.sla_seconds >= 0)
-        else {
-            return (
-                HealthState::ASSERTED,
-                "Latest proof has an invalid SLA".to_string(),
-            );
-        };
-        earliest_expiry = earliest_expiry.min(expiry);
-    }
+    let Some(earliest_expiry) = earliest_expiry else {
+        return (
+            HealthState::ASSERTED,
+            "Latest proof has an invalid SLA".to_string(),
+        );
+    };
     // All equally recent passes must still be valid. Preserve the inclusive
     // SLA boundary: a proof expires only after its expiry second.
     if now_secs > earliest_expiry {
