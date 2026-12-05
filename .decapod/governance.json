@@ -1075,6 +1075,11 @@
       "id": "issue-2196-local-persistence-scope",
       "summary": "Record proof observation failure evidence",
       "input_digest": "sha256:41439f9dc220cf683b7e0e0eabea475f319348da5bc0dd46220e3d73b3740959"
+    },
+    {
+      "id": "issue-2196-observation-reviews",
+      "summary": "Record reviews for the proof observation diagnostic",
+      "input_digest": "sha256:fca47a3fac9e97fc934a00ef1ad7ec94484ca40f1ef654033eef6c4b73592554"
     }
   ],
   "intents": {
@@ -1277,6 +1282,29 @@
         "Inject a failure confined to the health-proof projection and exercise both a passing and a failing proof through the CLI."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Proof execution already records an observation and projects it to health. The command now reports failures of that existing projection.",
+          "reviewed_code_fingerprint": "46ce16ab092a4aa33b574f306e96cf1c57f1471c7abff9fc577f4fa0b9431f7c",
+          "spec_material_hash": "b89fbb0181a98fc89d1701a7f9862be5b95e57f64795beedf4eae285b6db4360"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The command reports the run, execution verdict and separately recorded journal event when the health write fails.",
+          "reviewed_code_fingerprint": "46ce16ab092a4aa33b574f306e96cf1c57f1471c7abff9fc577f4fa0b9431f7c",
+          "spec_material_hash": "95aaa40c5397edb4889b14756a26425962554cfcf30a1913aed7068f078cc5ed"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The new diagnostic omits adapter error details and retains existing evidence custody and authority.",
+          "reviewed_code_fingerprint": "46ce16ab092a4aa33b574f306e96cf1c57f1471c7abff9fc577f4fa0b9431f7c",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Surface unrecorded Local proof observations",
@@ -1285,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796455454Z"
+      "updated_at": "1796455924Z"
     },
     "trajectory": {
       "active_boundaries": [
