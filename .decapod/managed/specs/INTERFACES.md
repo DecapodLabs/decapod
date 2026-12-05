@@ -2934,6 +2934,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
   - `SAFE_VALIDATION_SCOPES` includes `"repository_target_readiness"` and `"repository_local_git_target_readiness"`.
   - `SAFE_BLOCKER_LABELS` and `strip_error_wrappers` expose concrete `EXECUTION_STATE_CHANGED`, `EXECUTION_*_CHANGED`, `VALIDATION_HISTORY_TASK_STALE`, `VALIDATION_HISTORY_TASK_UNBOUND`, `TASK_*`, `TASK_JOURNAL_INCOMPLETE_HISTORY`, `WORKUNIT_*`, and `VALIDATION_LEASE_TTL_INSUFFICIENT` codes ahead of `READINESS_BLOCKED`, while filtering `VALIDATION_LEASE_TTL_LOW:` advisory lines on `stderr`.
   - Readiness blockers mirrored into `report.failures` (`"publication_readiness: ..."`) retain `stage = "readiness"` / `"post_validation_readiness"` and readiness scope when no non-readiness project gate failed.
+  - For an opaque `READINESS_BLOCKED` failure, recovery reads a fixed `READINESS_GATE_*` label from the same child's structured blockers. The label identifies the failed prerequisite and appears in the redacted JSON and stderr diagnostics. Recovery prefers a specific blocker code when one is available.
 - **Actionable execution-binding recovery (`src/decapod/core/trajectory/execution.rs`, `src/decapod/core/todo.rs`, `docs/agent/error-recovery.md`)**:
   - `verify_execution_binding` classifies `EXECUTION_STATE_CHANGED` into the changed dimension (`EXECUTION_POLICY_CHANGED`, `EXECUTION_TASK_CUSTODY_CHANGED`, `EXECUTION_MATERIAL_CHANGED`, `EXECUTION_PLAN_OR_INTENT_CHANGED`, `EXECUTION_GOVERNANCE_OR_TRAJECTORY_CHANGED`) and surfaces `decapod govern workunit checkpoint --task-id <id> --operation-id <id>` / `decapod govern trajectory checkpoint` so lease renewals or independent policy approvals can refresh active workunit custody without altering Git `HEAD` or historical `done` task completion timestamps.
 
@@ -2988,7 +2989,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3`
+- Repository signal fingerprint: `9e5966aeb6738bafcffff573dffdcf3081cf9283f8c9e8f5c544aa980eeafe18`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3050,7 +3051,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
+- Repository signal fingerprint: `9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
