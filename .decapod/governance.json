@@ -1070,6 +1070,11 @@
       "id": "issue-2110-v01740-spec-reviews",
       "summary": "Record the Local contention spec reviews",
       "input_digest": "sha256:0637713e036b4bc8f2ee93fa7946f45867b8cca4b933de517d940995d9783e91"
+    },
+    {
+      "id": "2110-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:652db08e614b434855fea569b21c9cfd2b4d072746f7fae8da05f095f3f23bc1"
     }
   ],
   "intents": {
