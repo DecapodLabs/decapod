@@ -1098,6 +1098,11 @@
       "id": "chk-62-integrate-master",
       "summary": "Integrate current origin/master v0.173.18",
       "input_digest": "sha256:ab6cbf78d437c85c561c0eea6317205a88d983f87596177dae57fd9531a5be17"
+    },
+    {
+      "id": "chk-75-v017318-spec-reviews",
+      "summary": "Bind canonical spec reviews to refreshed v0.173.18 specs",
+      "input_digest": "sha256:649b3bcbf142b21a16c4ad841c69dce77e45674e348be06740fab52ab535dc95"
     }
   ],
   "intents": {
@@ -1285,21 +1290,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented workspace GC/storage modules, dactyl-db 0.25.0 resilience, cutover custody and native_task_version separation, and cloud_projection preflight architecture",
-          "reviewed_code_fingerprint": "5519a9a43b557e4944a3ca2cecdc2455d24ba75625e53f326199c2ffbae434ea",
+          "reviewed_code_fingerprint": "0fdfac0d366b8e6a0a89d6d18e6e483407ef66e3ecf0c34765024033fe7928b6",
           "spec_material_hash": "d2db716642d03dc5ce2722033f4a3de9dcd77dcd1969045c5d3f84cd0b158bee"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented decapod cloud projection publish CLI, workspace gc/storage CLI and RPC, and aligned Cloud billing/resilience error contracts",
-          "reviewed_code_fingerprint": "5519a9a43b557e4944a3ca2cecdc2455d24ba75625e53f326199c2ffbae434ea",
+          "reviewed_code_fingerprint": "0fdfac0d366b8e6a0a89d6d18e6e483407ef66e3ecf0c34765024033fe7928b6",
           "spec_material_hash": "3109f430e0a747ccabcd0d393159a73aafcbbbbd440dfb9f8a30715139ce3ce6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented fail-closed projection preflight, cutover SQLite isolation, custody fence validation, and dactyl-db 0.25.0 pin",
-          "reviewed_code_fingerprint": "5519a9a43b557e4944a3ca2cecdc2455d24ba75625e53f326199c2ffbae434ea",
+          "reviewed_code_fingerprint": "0fdfac0d366b8e6a0a89d6d18e6e483407ef66e3ecf0c34765024033fe7928b6",
           "spec_material_hash": "4c5712f009d8ab129a2854cb96877e7375040d4d9b809963a5c8874d0dac5d98"
         }
       ],
@@ -1311,7 +1316,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796431243Z"
+      "updated_at": "1796431730Z"
     },
     "trajectory": {
       "active_boundaries": [
