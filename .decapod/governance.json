@@ -1065,6 +1065,11 @@
       "id": "issue-2119-v01740-scope",
       "summary": "Record the verified publication grant readiness scope",
       "input_digest": "sha256:236d878e07258c3d4e2e17f47b15824d0a782e8aeea7f0c10a6eaf7cb452d0be"
+    },
+    {
+      "id": "issue-2119-v01740-spec-reviews",
+      "summary": "Record the publication grant readiness spec reviews",
+      "input_digest": "sha256:6f4937a6689cb561a781572c8b35736832b576df50bc7d3d6e9ed26d70fb48ca"
     }
   ],
   "intents": {
@@ -1267,6 +1272,29 @@
         "The focused exact candidate regression checks that an allowed committed diff remains publishable and a scoped committed config change returns the real existing publication grant denial without representing proof execution as failed."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing publication decision is reused after exact proof authentication.",
+          "reviewed_code_fingerprint": "510ac8dda41675aa029d60dcef475ffb0983c1b8f14362a81e080e7f400bb731",
+          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The caller can distinguish the effective grant blocker from an unsuccessful proof run.",
+          "reviewed_code_fingerprint": "510ac8dda41675aa029d60dcef475ffb0983c1b8f14362a81e080e7f400bb731",
+          "spec_material_hash": "f0ab261aebc48cb18652d99fef500fa4c156d983989aebf9152aff0b2695b415"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The final publication authorization and the current proof authenticators continue to operate.",
+          "reviewed_code_fingerprint": "510ac8dda41675aa029d60dcef475ffb0983c1b8f14362a81e080e7f400bb731",
+          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Report scoped publication grant refusals in full readiness",
@@ -1275,7 +1303,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796443885Z"
+      "updated_at": "1796444030Z"
     },
     "trajectory": {
       "active_boundaries": [
