@@ -1205,6 +1205,11 @@
       "id": "dactyl-current-9d2ae1de5-projection-SEMANTICS.md",
       "summary": "Refresh reviewed Dactyl connector projections in SEMANTICS.md",
       "input_digest": "sha256:e561fe89490ec56a089834c0833467babfb6d2704d0dc33d212c0c6d9ac59fe4"
+    },
+    {
+      "id": "dactyl-current-9d2ae1de5-projection-VALIDATION.md",
+      "summary": "Refresh reviewed Dactyl connector projections in VALIDATION.md",
+      "input_digest": "sha256:d7886fc73969b22f1d00155f552b896ead12a2798fda1ee68a5ceab8047af05a"
     }
   ],
   "intents": {
