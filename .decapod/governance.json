@@ -1103,6 +1103,11 @@
       "id": "chk-66-integrate-v01740",
       "summary": "chore: integrate origin/master 1a64a6c27 (v0.174.0) and refresh projections",
       "input_digest": "sha256:a22116ab189f10d00f91919f857b4b5498a8e1efcc5d5bbb87e016dac6902f5b"
+    },
+    {
+      "id": "chk-67-integrate-v01741",
+      "summary": "chore: integrate origin/master 966fcd14f (#2199, v0.174.1)",
+      "input_digest": "sha256:50a74dc146930bc83ce1f39c7f729d442374ca24767883881078c6133c3294a8"
     }
   ],
   "intents": {
