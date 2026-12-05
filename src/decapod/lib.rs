@@ -442,7 +442,7 @@ fn bootstrap_cloud_session_interactive(
         return Ok(false);
     }
 
-    let Some(auth_url) = diag.authorization_url.clone() else {
+    let Some(auth_url) = diag.authorization_url.as_deref().map(str::to_owned) else {
         onboarding::note(&diag.message);
         onboarding::note("Run `decapod cloud login --restart` to start a fresh sign-in.");
         return Ok(false);
@@ -540,7 +540,8 @@ fn print_cloud_auth_json_if_needed(
         || std::env::var_os("DECAPOD_HEADLESS").is_some()
         || std::env::var_os("GITHUB_ACTIONS").is_some()
     {
-        println!("{}", serde_json::to_string_pretty(diagnostic).unwrap());
+        let resolved = diagnostic.clone().with_resolved_failure_class();
+        println!("{}", serde_json::to_string_pretty(&resolved).unwrap());
     }
 }
 
@@ -577,15 +578,25 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
         CloudCommand::Project {
             command:
                 CloudProjectCommand::Enroll {
-                    project_id,
+                    repository,
                     organization_id,
-                    plan_tier,
+                    provider,
+                    provider_token_stdin,
+                    request_id,
+                    plan_tier: _ignored_plan_tier,
                 },
         } => {
+            let provider_token = if provider_token_stdin {
+                Some(core::cloud_admin::read_secret_from_stdin("provider_token")?)
+            } else {
+                None
+            };
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id,
-                project_id,
-                plan_tier,
+                repository,
+                provider,
+                provider_token,
+                request_id,
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::enroll_repository(root, identity, op)
@@ -1045,9 +1056,13 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 CloudBillingCommand::Portal { organization_id } => {
                     core::cloud_admin::CloudBillingOp::Portal { organization_id }
                 }
-                CloudBillingCommand::Limits { project_id } => {
-                    core::cloud_admin::CloudBillingOp::Limits { project_id }
-                }
+                CloudBillingCommand::Limits {
+                    organization_id,
+                    project_id,
+                } => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id,
+                    project_id,
+                },
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::billing(root, identity, op)
@@ -1061,6 +1076,12 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 if let Some(project_id) = report["project_id"].as_str() {
                     println!(
                         "  project_id={project_id} spend_cap_status={} spend_cap_warning={}",
+                        report["spend_cap_status"].as_str().unwrap_or("unknown"),
+                        report["spend_cap_warning"].as_bool().unwrap_or(false),
+                    );
+                } else if let Some(org_id) = report["organization_id"].as_str() {
+                    println!(
+                        "  organization_id={org_id} spend_cap_status={} spend_cap_warning={}",
                         report["spend_cap_status"].as_str().unwrap_or("unknown"),
                         report["spend_cap_warning"].as_bool().unwrap_or(false),
                     );
@@ -1238,6 +1259,88 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 );
             }
             Ok(())
+        }
+        CloudCommand::Projection { command } => {
+            let report = run_cloud_admin_action(&format, |root, identity| {
+                run_cloud_projection_command(root, identity, command)
+            })?;
+            if format != "json" {
+                println!(
+                    "Cloud projection publish: project={} total={} published={} duplicate_idempotent={}",
+                    report["project_id"].as_str().unwrap_or("-"),
+                    report["total_units"].as_u64().unwrap_or(0),
+                    report["published"].as_u64().unwrap_or(0),
+                    report["duplicate_idempotent"].as_u64().unwrap_or(0)
+                );
+            }
+            Ok(())
+        }
+    }
+}
+
+fn run_cloud_projection_command(
+    project_root: &Path,
+    identity: &core::repo_identity::RepositoryIdentity,
+    command: CloudProjectionCommand,
+) -> Result<serde_json::Value, error::DecapodError> {
+    match command {
+        CloudProjectionCommand::Publish { file, stdin } => {
+            if file.is_some() == stdin {
+                return Err(error::DecapodError::ValidationError(
+                    "CLOUD_PROJECTION_INPUT_REQUIRED: specify exactly one of --file <path> or --stdin"
+                        .into(),
+                ));
+            }
+            let raw = if let Some(path) = file {
+                let handle = std::fs::File::open(&path).map_err(|err| {
+                    error::DecapodError::ValidationError(format!(
+                        "CLOUD_PROJECTION_INPUT_UNREADABLE: failed to open '{}': {err}",
+                        path.display()
+                    ))
+                })?;
+                core::cloud_projection::read_bounded_input(handle)?
+            } else {
+                core::cloud_projection::read_bounded_input(std::io::stdin().lock())?
+            };
+            let units = core::cloud_projection::parse_projection_input(&raw)?;
+
+            #[cfg(feature = "supabase-cloud")]
+            {
+                if !core::cloud_workspace::is_cloud_project(project_root) {
+                    return Err(error::DecapodError::ValidationError(
+                        "CLOUD_PROJECTION_BINDING_REQUIRED: repository is not configured for Decapod Cloud (`repo.backend = \"cloud\"`)"
+                            .into(),
+                    ));
+                }
+                let (transport, routed) =
+                    core::cloud_proof::DactylProofControlTransport::for_repository(
+                        project_root,
+                        identity,
+                    )?;
+                let binding = core::cloud_projection::CloudProjectionBinding {
+                    project_id: routed.canonical_name.clone(),
+                    organization_id: None,
+                };
+                let receipt = core::cloud_projection::publish_projection_units(
+                    project_root,
+                    &binding,
+                    &transport,
+                    &units,
+                )?;
+                serde_json::to_value(receipt).map_err(|err| {
+                    error::DecapodError::ValidationError(format!(
+                        "CLOUD_PROJECTION_RECEIPT_INVALID: failed to serialize receipt: {err}"
+                    ))
+                })
+            }
+            #[cfg(not(feature = "supabase-cloud"))]
+            {
+                let _ = (project_root, identity, units);
+                Err(error::DecapodError::NotImplemented(
+                    "CLOUD_CAPABILITY_DISABLED: cloud projection publication requires the supabase-cloud feature"
+                        .into(),
+                ))
+            }
         }
     }
 }
@@ -4314,7 +4417,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut config = config_from_init_with(&init_with, repo_ctx);
             if let Some(existing) = existing_config.as_ref() {
                 config.laya = existing.laya.clone();
-                config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
+                config.workspace = existing.workspace.clone();
             }
             if let Some(enabled) = init_with.laya_decisions {
                 config.laya.mode = if enabled {
@@ -5009,6 +5112,8 @@ fn is_cloud_file_only_command(
                 | WorkspaceCommand::Diagnose { .. }
                 | WorkspaceCommand::Publish { .. }
                 | WorkspaceCommand::Prune { .. }
+                | WorkspaceCommand::Gc { .. }
+                | WorkspaceCommand::Storage { .. }
         ),
         Command::Infer(infer_cli) => matches!(
             infer_cli.command,
@@ -5033,6 +5138,8 @@ fn is_cloud_file_only_command(
                     | "workspace.ensure"
                     | "workspace.publish"
                     | "todo.claim"
+                    | "workspace.gc"
+                    | "workspace.storage"
                     | "validate.run"
                     | "specs.refresh"
                     | "intent.reconcile"
@@ -5317,6 +5424,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "workspace.status"
             | "workspace.ensure"
             | "todo.claim"
+            | "workspace.gc"
+            | "workspace.storage"
             | "assurance.evaluate"
             | "mentor.obligations"
             | "context.resolve"
@@ -5439,6 +5548,8 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "validate.run"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.gc"
+            | "workspace.storage"
             | "standards.resolve"
             | "interop.manifest"
             | "interop.negotiate"
@@ -10576,6 +10687,8 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
         "agent.init"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.gc"
+            | "workspace.storage"
             | "context.resolve"
             | "context.scope"
             | "context.bindings"
@@ -14978,6 +15091,92 @@ fn run_workspace_command(
                 })
             );
         }
+        WorkspaceCommand::Gc {
+            dry_run,
+            apply,
+            before,
+            json,
+            legacy_plan,
+            include_scratch,
+            force,
+        } => {
+            let effective_dry_run = dry_run || !apply;
+            let opts = core::workspace_gc::GcOptions {
+                dry_run: effective_dry_run,
+                force,
+                allow_dirty_merged_worktree_on_force: false,
+                include_scratch,
+                legacy_plan,
+                before_date: before,
+                max_wall_clock: None,
+                max_candidates: None,
+                process_dir: std::env::current_dir().ok(),
+                trigger: "workspace.gc".to_string(),
+                cloud_custody_store: None,
+            };
+            let report = core::workspace_gc::run_gc(project_root, &opts)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Workspace GC (dry_run={}): evaluated={} reclaimed={} would_reclaim={} skipped={} physical_bytes_reclaimed={}",
+                    report.dry_run,
+                    report.evaluated_candidates,
+                    report.reclaimed.len(),
+                    report.would_reclaim.len(),
+                    report.skipped.len(),
+                    report.physical_bytes_reclaimed,
+                );
+                for item in &report.reclaimed {
+                    println!(
+                        "  reclaimed [{}] {} ({} bytes, reason={})",
+                        item.kind, item.path, item.physical_bytes, item.reason
+                    );
+                }
+                for item in &report.would_reclaim {
+                    println!(
+                        "  would_reclaim [{}] {} ({} bytes, reason={})",
+                        item.kind, item.path, item.physical_bytes, item.reason
+                    );
+                }
+                for item in &report.skipped {
+                    println!(
+                        "  preserved {} ({}: {})",
+                        item.path, item.reason, item.detail
+                    );
+                }
+                for entry in &report.legacy_plan {
+                    println!(
+                        "  legacy_unverified [{}] {} ({} bytes)",
+                        entry.detected_kind, entry.path, entry.physical_bytes
+                    );
+                }
+            }
+        }
+        WorkspaceCommand::Storage { json } => {
+            let report = core::workspace_storage::measure_repo_storage(project_root)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Workspace Storage ({} backend): physical={} apparent={} shared_cow={} reclaimable={} live={} uncertain={} amplification={:.2}x",
+                    report.backend_mode,
+                    report.totals.physical_bytes,
+                    report.totals.apparent_bytes,
+                    report.totals.shared_cow_bytes,
+                    report.totals.reclaimable_bytes,
+                    report.totals.live_bytes,
+                    report.totals.uncertain_bytes,
+                    report.amplification_ratio,
+                );
+            }
+        }
     }
 
     Ok(())
@@ -15122,6 +15321,8 @@ mod rpc_handlers {
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
         let workspace_status = workspace::get_workspace_status(ctx.project_root)?;
+        // Bounded debounced daemonless GC pass on agent.init (#2034).
+        let _ = crate::core::workspace_gc::reconcile_bounded(ctx.project_root, "agent.init", false);
         if workspace_status.git.in_worktree && workspace_status.can_work {
             ensure_session_valid_in_dir(
                 ctx.project_root,
@@ -15327,6 +15528,89 @@ mod rpc_handlers {
             details["claim"] = crate::core::trace::redact(claim.clone());
         }
         Ok(response)
+    }
+
+    pub(crate) fn handle_workspace_gc(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let apply = ctx
+            .request
+            .params
+            .get("apply")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let dry_run = ctx
+            .request
+            .params
+            .get("dry_run")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(!apply);
+        let force = ctx
+            .request
+            .params
+            .get("force")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let legacy_plan = ctx
+            .request
+            .params
+            .get("legacy_plan")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let include_scratch = ctx
+            .request
+            .params
+            .get("include_scratch")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
+        let before_date = ctx
+            .request
+            .params
+            .get("before")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let opts = crate::core::workspace_gc::GcOptions {
+            dry_run: dry_run || !apply,
+            force,
+            allow_dirty_merged_worktree_on_force: false,
+            include_scratch,
+            legacy_plan,
+            before_date,
+            max_wall_clock: None,
+            max_candidates: None,
+            process_dir: std::env::current_dir().ok(),
+            trigger: "rpc.workspace.gc".to_string(),
+            cloud_custody_store: None,
+        };
+        let report = crate::core::workspace_gc::run_gc(ctx.project_root, &opts)?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize gc report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_workspace_storage(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let report = crate::core::workspace_storage::measure_repo_storage(ctx.project_root)?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize storage report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
     }
 
     pub(crate) fn handle_workspace_ensure(
@@ -18202,7 +18486,7 @@ fn reject_argv_cloud_admin_secrets(
             let lower = k.to_ascii_lowercase();
             matches!(
                 lower.as_str(),
-                "invitation_secret" | "stepup_secret" | "secret"
+                "invitation_secret" | "stepup_secret" | "provider_token" | "secret"
             )
         })
     });
@@ -18227,6 +18511,10 @@ fn reject_argv_cloud_admin_secrets(
                     .into(),
             ))
         }
+        "cloud.enroll" if has_secret_key => Err(error::DecapodError::ValidationError(
+            "RPC SCM `provider_token` for `cloud.enroll` must be passed via `decapod rpc --stdin` JSON and is prohibited in `--params` CLI arguments."
+                .into(),
+        )),
         _ => Ok(()),
     }
 }
@@ -18453,6 +18741,7 @@ fn execute_cloud_admin_rpc(
                     organization_id: params.organization_id,
                 },
                 "limits" | "resource_limits" => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id: params.organization_id,
                     project_id: params.project_id,
                 },
                 other => {
@@ -18466,10 +18755,13 @@ fn execute_cloud_admin_rpc(
         "cloud.enroll" => {
             let params: core::rpc::CloudEnrollParams =
                 serde_json::from_value(request.params.clone()).map_err(invalid_params)?;
+            let _ = params.plan_tier;
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id: params.organization_id,
-                project_id: params.project_id,
-                plan_tier: params.plan_tier,
+                repository: params.repository.or(params.project_id),
+                provider: params.provider,
+                provider_token: params.provider_token,
+                request_id: params.request_id,
             };
             core::cloud_admin::enroll_repository(&project_root, &identity, op)
         }
@@ -18817,16 +19109,66 @@ fn classify_decapod_error_for_rpc(
         error::DecapodError::NotFound(msg) => ("not_found".to_string(), None, Some(serde_json::json!({ "resource": msg }))),
         error::DecapodError::NotImplemented(_) => ("not_implemented".to_string(), None, None),
         error::DecapodError::Config(_) => ("invalid_config".to_string(), None, None),
-        error::DecapodError::CloudAuth(diag) => (
-            cloud_auth_diagnostic_code(diag),
-            None,
-            serde_json::to_value(diag).ok(),
-        ),
+        error::DecapodError::CloudAuth(diag) => {
+            let resolved = diag.clone().with_resolved_failure_class();
+            (
+                cloud_auth_diagnostic_code(&resolved),
+                None,
+                serde_json::to_value(&resolved).ok(),
+            )
+        }
         error::DecapodError::CloudTodo(diag) => (
             "cloud_todo_failed".to_string(),
             None,
             serde_json::to_value(diag).ok(),
         ),
+        error::DecapodError::DactylError(dactyl_err)
+            if matches!(
+                dactyl_err.adapter_kind(),
+                Some(
+                    dactyl_db::AdapterErrorKind::Authentication
+                        | dactyl_db::AdapterErrorKind::Authorization
+                        | dactyl_db::AdapterErrorKind::Quota
+                        | dactyl_db::AdapterErrorKind::RateLimited
+                        | dactyl_db::AdapterErrorKind::Unavailable
+                        | dactyl_db::AdapterErrorKind::Timeout
+                        | dactyl_db::AdapterErrorKind::Transport
+                        | dactyl_db::AdapterErrorKind::Conflict
+                        | dactyl_db::AdapterErrorKind::VersionConflict
+                        | dactyl_db::AdapterErrorKind::IdempotencyConflict
+                        | dactyl_db::AdapterErrorKind::IdempotencyInProgress
+                        | dactyl_db::AdapterErrorKind::TransactionAborted
+                )
+            ) =>
+        {
+            let op_kind = if _op.starts_with("observe.")
+                || matches!(
+                    _op,
+                    "workspace.status"
+                        | "context.resolve"
+                        | "context.scope"
+                        | "context.capsule.query"
+                        | "context.bindings"
+                        | "schema.get"
+                        | "store.query"
+                        | "cloud.orgs"
+                ) {
+                dactyl_db::OperationKind::Read
+            } else {
+                dactyl_db::OperationKind::Write
+            };
+            match core::cloud_client::transport_error_ref_for_operation(dactyl_err, None, op_kind) {
+                error::DecapodError::CloudAuth(diag) => {
+                    let resolved = diag.with_resolved_failure_class();
+                    (
+                        cloud_auth_diagnostic_code(&resolved),
+                        None,
+                        serde_json::to_value(&resolved).ok(),
+                    )
+                }
+                _ => ("storage_io".to_string(), None, None),
+            }
+        }
         error::DecapodError::ValidationError(msg) => {
             let lower = msg.to_ascii_lowercase();
             let code = if lower.starts_with("invalid params:") {
@@ -19159,6 +19501,8 @@ fn dispatch_rpc_request_internal(
         "workspace.ensure" => rpc_handlers::handle_workspace_ensure(&rpc_ctx),
         "workspace.publish" => rpc_handlers::handle_workspace_publish(&rpc_ctx),
         "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
+        "workspace.gc" => rpc_handlers::handle_workspace_gc(&rpc_ctx),
+        "workspace.storage" => rpc_handlers::handle_workspace_storage(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
         "context.capsule.query" => rpc_handlers::handle_context_capsule_query(&rpc_ctx),
         "context.bundle.export" => rpc_handlers::handle_context_bundle_export(&rpc_ctx),
@@ -19758,7 +20102,7 @@ fn run_preflight_command(
             required_capsules.push("interfaces/TESTING");
             if workspace_status.git.is_protected {}
         }
-        "workspace.ensure" | "workspace.status" => {
+        "workspace.ensure" | "workspace.status" | "workspace.gc" | "workspace.storage" => {
             required_capsules.push("core/DECAPOD");
             required_capsules.push("core/PLUGINS");
         }
