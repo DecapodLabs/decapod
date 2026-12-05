@@ -119,6 +119,7 @@ pub fn from_todo_with_lease(
         crate::core::fleet_coord::claim_paths(&task.scope, &task.dir_path)
     };
 
+    let lease_expires_at = lease_expires_at.filter(|_| !task.assigned_to.is_empty());
     let lease_state = now_ts.map(|now| {
         match crate::core::fleet_coord::lease_state(lease_expires_at.as_deref(), now) {
             crate::core::fleet_coord::LeaseState::Active => "active".to_string(),

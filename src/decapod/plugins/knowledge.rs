@@ -415,6 +415,7 @@ pub fn resolve_context(
         .into_iter()
         .take(32)
         .collect();
+    let has_no_searchable_terms = query.is_some() && terms.is_empty();
     candidates.sort_by(|a, b| {
         let a_hurt = a.feedback_summary.as_ref().is_some_and(|fb| fb.hurt > 0);
         let b_hurt = b.feedback_summary.as_ref().is_some_and(|fb| fb.hurt > 0);
@@ -500,7 +501,7 @@ pub fn resolve_context(
             .split(|c: char| !c.is_alphanumeric())
             .map(str::to_lowercase)
             .collect();
-        if !terms.is_empty() && terms.is_disjoint(&words) {
+        if has_no_searchable_terms || (!terms.is_empty() && terms.is_disjoint(&words)) {
             *packet.excluded.entry("irrelevant".into()).or_default() += 1;
             continue;
         }

@@ -2449,6 +2449,11 @@ fn cleanup_session_assignments(
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
     let ts = now_iso();
+    let lifecycle = if reason == "session.expired" {
+        LeaseLifecycle::Expired
+    } else {
+        LeaseLifecycle::Released
+    };
     let selection = match checkout {
         Some(checkout) => TaskJournalSelection::CheckoutOwnedBy {
             actors: stale_agents.to_vec(),
@@ -2502,12 +2507,12 @@ fn cleanup_session_assignments(
                     let changed = conn
                         .execute(
                             "UPDATE tasks
-                             SET assigned_to = '', assigned_at = NULL, updated_at = ?1,
-                                 revision = revision + 1
-                             WHERE id = ?2
-                               AND assigned_to = ?3
+                             SET assigned_to = '', assigned_at = NULL, lease_expires_at = NULL,
+                                 lease_lifecycle = ?1, updated_at = ?2, revision = revision + 1
+                             WHERE id = ?3
+                               AND assigned_to = ?4
                                AND status NOT IN ('done', 'archived')",
-                            crate::core::db::params![ts, task_id, agent_id],
+                            crate::core::db::params![lifecycle.as_str(), ts, task_id, agent_id],
                         )
                         .map_err(error::DecapodError::StorageError)?;
                     if changed > 0 {

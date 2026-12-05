@@ -1230,6 +1230,11 @@
       "id": "dactyl-current-9d2ae1de5-current-inventory-review",
       "summary": "Record the exact current Dactyl dependency evidence",
       "input_digest": "sha256:894e03998af51540500b309b92bb5a2e797a993ea19511fe572b6d74a1fc5dd5"
+    },
+    {
+      "id": "dactyl-current-merge-a6473d36b",
+      "summary": "Bind the Dactyl connector to the current accepted workspace code",
+      "input_digest": "sha256:44a44371d1b4829d97a7b7ce94576a556be9747293e10ccd8f187d2170db7419"
     }
   ],
   "intents": {
