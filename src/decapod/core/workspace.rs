@@ -238,9 +238,8 @@ pub fn prune_stale_worktree_config(repo_root: &Path) -> Result<usize, DecapodErr
     Ok(removed)
 }
 
-/// Get workspace status
-pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
-    let checkout_root = canonical_dir(invocation_dir).and_then(|directory| {
+fn git_checkout_root(invocation_dir: &Path) -> Option<PathBuf> {
+    canonical_dir(invocation_dir).and_then(|directory| {
         // An unreadable Git marker must not fall through to an enclosing checkout.
         directory
             .ancestors()
@@ -251,9 +250,14 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
                 )
             })
             .map(Path::to_path_buf)
-    });
+    })
+}
+
+/// Get workspace status
+pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
+    let checkout_root = git_checkout_root(invocation_dir);
     let repo_root = checkout_root.as_deref().unwrap_or(invocation_dir);
-    let git = check_git_status(repo_root)?;
+    let git = check_git_status_at_root(repo_root)?;
     let container = check_container_status(repo_root)?;
 
     let mut blockers = vec![];
@@ -419,7 +423,12 @@ fn resolve_workspace_credentials_report(
     Some(policy.evaluate_report(now_secs))
 }
 
-pub(crate) fn check_git_status(repo_root: &Path) -> Result<GitStatus, DecapodError> {
+pub(crate) fn check_git_status(invocation_dir: &Path) -> Result<GitStatus, DecapodError> {
+    let checkout_root = git_checkout_root(invocation_dir);
+    check_git_status_at_root(checkout_root.as_deref().unwrap_or(invocation_dir))
+}
+
+fn check_git_status_at_root(repo_root: &Path) -> Result<GitStatus, DecapodError> {
     if !repo_root.join(".git").exists() {
         return Ok(GitStatus {
             current_branch: "none".to_string(),
