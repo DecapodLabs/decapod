@@ -3,6 +3,9 @@
 //! Converted from `dev/gatling_test.sh` (v2). Each subsystem is tested
 //! in an isolated temp directory with a git repo + `decapod init`.
 
+#[path = "concurrency_state_machine_2174.rs"]
+mod concurrency_state_machine_2174;
+
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
