@@ -1065,6 +1065,11 @@
       "id": "issue-2159-v01741-scope",
       "summary": "Record the GNU archive smoke controller scope",
       "input_digest": "sha256:ee9e626a6dbad7da981c0e2b70588b78b4e1be8b7a09b114cae67ed10181dd36"
+    },
+    {
+      "id": "issue-2159-v01741-spec-reviews",
+      "summary": "Record the GNU archive smoke controller spec reviews",
+      "input_digest": "sha256:603c24bb1654db8ceeec93e8d4786f914d0f4dd10db263e39204c28db87b2d80"
     }
   ],
   "intents": {
@@ -1249,6 +1254,29 @@
         "The path-bound next-hop test executes the released catalog planner on the present and reviewed workflow digests, preserving all current PR proof obligations and rejecting the digest on an unrelated workflow path."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The finite controller keeps the same execution and provider architecture.",
+          "reviewed_code_fingerprint": "4aaab23c5c9164f7754df45f2c890759fdb85e443c57f0f1d229bbe18c93d547",
+          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Existing user commands and PR verdicts continue to use the same interface.",
+          "reviewed_code_fingerprint": "4aaab23c5c9164f7754df45f2c890759fdb85e443c57f0f1d229bbe18c93d547",
+          "spec_material_hash": "c0511311c4feecdca7666febf986c27dede4940e3eee3840337689030c1db411"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Only the exact reviewed release workflow digest is admitted at the existing release path.",
+          "reviewed_code_fingerprint": "4aaab23c5c9164f7754df45f2c890759fdb85e443c57f0f1d229bbe18c93d547",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Admit the reviewed GNU archive smoke workflow digest",
@@ -1257,7 +1285,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796446641Z"
+      "updated_at": "1796447865Z"
     },
     "trajectory": {
       "active_boundaries": [
