@@ -1090,6 +1090,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "ckpt-2216-final-spec-reviews",
+      "summary": "Record final content-bound spec reviews for ARCHITECTURE, INTERFACES, and SECURITY (#2216)",
+      "input_digest": "sha256:826d100ad59166772112e469475f4c2a191a45d0c110c37cdd95266005b50fd1",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1130,6 +1138,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented headless session acquisition/renewal/rotation, governance-root read fallback with per-worktree isolation, and three-tier forge-independent delivery architecture (#2216)",
+          "reviewed_code_fingerprint": "bbf9acc657a99e6cf200e8c042532fbe795376609d8af65c55d1d35388833828",
+          "spec_material_hash": "1382a43a503e38e1b4214a9957e6987aba61a7a7daa687eaf0d53b2a315c3dea"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented session acquire/renew CLI/RPC contracts, DECAPOD_SESSION_NO_AUTO_ACQUIRE=1, DeliveryTier schema, and accepted-base bare remote config (#2216)",
+          "reviewed_code_fingerprint": "bbf9acc657a99e6cf200e8c042532fbe795376609d8af65c55d1d35388833828",
+          "spec_material_hash": "7859ab4bc85836a21d29962bfcc0b2fb0c26a6d10693b9dee8056e38c6af9523"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented atomic 0600 password files, argv secret refusal, runtime_credentials AST provenance proof, per-worktree session isolation, and accepted-base remote policy (#2216)",
+          "reviewed_code_fingerprint": "bbf9acc657a99e6cf200e8c042532fbe795376609d8af65c55d1d35388833828",
+          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216) on v0.175.1",
@@ -1138,7 +1169,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796483532Z"
+      "updated_at": "1796484750Z"
     },
     "trajectory": {
       "active_boundaries": [
