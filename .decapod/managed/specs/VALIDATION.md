@@ -15,7 +15,6 @@
   - `StaleFenceBypass`: catches `FencedCustody` when a superseded generation commits after `AuthorizedTakeoverOrRevoke`.
   - `OverConservativeLivenessDeadlock`: catches `ConditionalLiveness` when a crash-latched uncertainty permanently blocks eligible retirement after recovery.
   - Every minimal counterexample trace deterministically reproduces the failure on its broken variant and passes safely on the clean model.
-- The existing hosted Gatling build also includes the five cases. The integration planner selects the Gatling shards for changes to the model file. The standalone Cargo target remains available for focused runs. The model’s finite deduplication window is an exploration bound. Local broker replay uses the durable request journal.
 - **Production-linked deterministic Rust/SQLite regressions**:
   - `prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`: exercises real `decapod` CLI + `group_broker` (`DECAPOD_GROUP_BROKER_REQUEST_ID`) against `.decapod/data/decapod.db` (`tasks` and `request_dedupe`), confirming exact replay without duplicate rows and `BROKER_DEDUPE_PAYLOAD_MISMATCH` refusal on altered payloads.
   - `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`: exercises real `todo::claim_task_with_lease`, real 1-second authoritative expiry, peer reclaim to `lease_generation = 2`, structured `conflict` rejection of delayed stale `renew_claim_lease` and `update_status` (`stale_task_revision`), and read-only historical `get_task` / `events` readback.
@@ -3015,7 +3014,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `02c6e6d2e0d5fa82effa058657d7cf5c139e4ae48763fdafb95aece62c2bcbc8`
+- Repository signal fingerprint: `cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3043,3 +3042,9 @@ default repository isolation through ordinary CLI subprocesses.
 ### Local session lease reconciliation
 
 The Local regression checks the stored lease lifecycle and deadline, the typed `todo work-claim` response, and preservation of peer custody after checkout expiry. It also checks explicit release and older unassigned rows with retained deadlines.
+
+## Managed `AGENTS.md` shared-substrate editorial contract verification (#2191)
+
+- `src/decapod/core/assets.rs::validation_contract_tests::canonical_agents_template_communicates_shared_substrate_within_budgets` enforces the accepted `origin/master` size ceilings (`<= 16,164` UTF-8 bytes, `<= 2,073` whitespace-delimited words, `<= 120` rendered lines; measured candidate: 16,160 UTF-8 bytes, 2,054 words, 118 body lines / 120 rendered lines), verifies the managed-contract peer scope and Decapod-recorded persistence wording, and verifies `previous_prompt_safety_template("AGENTS.md").is_some()`.
+- `tests/entrypoint_correctness.rs::test_generated_agents_contract_stays_within_validation_line_budget` is reconciled to assert the updated living-specs continuity phrases (`Living specs carry your understanding forward: purpose, architecture and implementation.` and `Update relevant portions for narrow tasks, preserving project identity.`) without relaxing the 120-line budget or any semantic obligation; all 29 non-ignored `entrypoint_correctness` cases (including `test_root_entrypoints_match_scaffold_bodies_and_versioned_fingerprints` and `generated_entrypoints_preserve_request_context_without_waiving_coordination`) pass alongside `core::assets`, `core::entrypoint_integrity` (29/29), `core_tests` (99/99), `doc_alignment` (5/5), `obligation_ledger_tests` (12/12), `cli_contract_enforcement` (26/26), `entrypoint_validation_contracts`, `reversible_integration_removal_1704` (5/5), `init_config_behavior` (40/40), `cargo fmt --check`, and `cargo clippy --all-targets -- -D warnings`.
+- No behavioral or psychological efficacy is claimed from this editorial contract update alone; full exact-candidate `decapod validate` with configured GitHub Actions preflights remains required for publication readiness.
