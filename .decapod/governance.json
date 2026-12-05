@@ -1096,6 +1096,11 @@
       "id": "issue-2174-accepted-v01743-merge",
       "summary": "Integrate signed v0.174.3 and retain the reviewed concurrency fixtures and hosted shard selection",
       "input_digest": "sha256:db1deb03fbd19837974af4b435d27de17d795e01b496cca5ec48a7ff60d1bf49"
+    },
+    {
+      "id": "issue-2174-reviewed-v01743",
+      "summary": "Record v0.174.3 reviews for hosted concurrency fixtures",
+      "input_digest": "sha256:37119191e21be3e2657b3173985bbada8a5059aa14b5ecf9fa6a2a377f21ded0"
     }
   ],
   "intents": {
@@ -1289,23 +1294,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing Local model and CLI cases run under the additional authenticated Gatling route.",
-          "reviewed_code_fingerprint": "ed55765c9529dff75b5055ef2f9a5b64a8892ff56e419286ed9555dbd3701d93",
-          "spec_material_hash": "667640d0ec7efa43ab2d181936ecfa06c6099fbf8b5a20e045a7cac9fe2c9f4b"
+          "reason": "The concurrency check remains an isolated test target using the existing Dactyl fixture primitives.",
+          "reviewed_code_fingerprint": "f2566b1aebfaf74ad4ed5b1f85e84eb40e9a84dbbfa854bea7d15bdb7959d8d4",
+          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The standalone Cargo target and public CLI commands keep their existing contracts.",
-          "reviewed_code_fingerprint": "ed55765c9529dff75b5055ef2f9a5b64a8892ff56e419286ed9555dbd3701d93",
-          "spec_material_hash": "e44964ba759f4315573d2e91a5803c86f61ad15e88d8bdd109ec9858d7be7a84"
+          "reason": "The Gatling proof target and integration sharding remain test-only. The CLI inputs and outputs are unchanged.",
+          "reviewed_code_fingerprint": "f2566b1aebfaf74ad4ed5b1f85e84eb40e9a84dbbfa854bea7d15bdb7959d8d4",
+          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing required workflow gates and isolation boundaries remain in force while the candidate adds named tests.",
-          "reviewed_code_fingerprint": "ed55765c9529dff75b5055ef2f9a5b64a8892ff56e419286ed9555dbd3701d93",
-          "spec_material_hash": "e22d3f9f9b89c27cecf413164d14acd76dad0274eff7cc82ed68c95b5b50238d"
+          "reason": "The same bounded fault controls, isolated clone fixtures, and hosted proof requirements apply.",
+          "reviewed_code_fingerprint": "f2566b1aebfaf74ad4ed5b1f85e84eb40e9a84dbbfa854bea7d15bdb7959d8d4",
+          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
         }
       ],
       "state": "APPROVED",
@@ -1316,7 +1321,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796453679Z"
+      "updated_at": "1796462995Z"
     },
     "trajectory": {
       "active_boundaries": [
