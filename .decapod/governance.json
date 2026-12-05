@@ -1123,6 +1123,11 @@
       "proof_refs": [
         "tests/native_embedding_2214.rs"
       ]
+    },
+    {
+      "id": "chk-67-spec-reviews-v01751",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.1 (#2214)",
+      "input_digest": "sha256:798c377b77a5f508ece9f7d3e3159323b06b6d357430db9b571a2599ba27bb3d"
     }
   ],
   "intents": {
@@ -1166,22 +1171,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md against current post-#2209 code (src/decapod/core/library_seam.rs, src/decapod/lib.rs, examples/embedded_host.rs, tests/native_embedding_2214.rs): documents the additive single-kernel Rust library embedding seam, panic containment, pre/post-effect cancellation distinction, caller-isolated Local sessions, and ReadinessInvocation agent propagation.",
-          "reviewed_code_fingerprint": "015b43ebc1604575aa1cc2e15be4f7d3f2c5ce2c3a37fa401e3647c79a241a5c",
+          "reason": "Verified ARCHITECTURE.md against current v0.175.1 code (src/decapod/core/library_seam.rs, src/decapod/lib.rs, examples/embedded_host.rs, tests/native_embedding_2214.rs): documents the additive single-kernel Rust library embedding seam, panic containment, pre/post-effect cancellation distinction, caller-isolated Local sessions, and ReadinessInvocation agent propagation.",
+          "reviewed_code_fingerprint": "8614f7f6da56b96595adc49dd3289404b9e0dc1a1eb4568ebad94ffc5ad22d4a",
           "spec_material_hash": "fdefbda798fbbe998f7df2c052b5f63a4dcf7f4e6d88261c050163eeb6e0edfd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md against current post-#2209 code (src/decapod/lib.rs, src/decapod/core/library_seam.rs, src/decapod/core/rpc.rs, src/decapod/core/interop.rs): documents all qualified Rust library seam APIs, todo.add/todo.done/todo.list RPC contracts, and ReadinessInvocation explicit agent_id propagation.",
-          "reviewed_code_fingerprint": "015b43ebc1604575aa1cc2e15be4f7d3f2c5ce2c3a37fa401e3647c79a241a5c",
+          "reason": "Verified INTERFACES.md against current v0.175.1 code (src/decapod/lib.rs, src/decapod/core/library_seam.rs, src/decapod/core/rpc.rs, src/decapod/core/interop.rs): documents all qualified Rust library seam APIs, todo.add/todo.done/todo.list RPC contracts, and ReadinessInvocation explicit agent_id propagation.",
+          "reviewed_code_fingerprint": "8614f7f6da56b96595adc49dd3289404b9e0dc1a1eb4568ebad94ffc5ad22d4a",
           "spec_material_hash": "2c9deaacf8c5cdf652ba345bce58e5c8191ac708809b803ffd4dea094c35ec9f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md Section 12 host integration and caller-isolation invariants against post-#2209 src/decapod/core/library_seam.rs and src/decapod/lib.rs: existing caller-isolation, zero process-global session cache, RPC_OPS membership, session_required/worktree gates, and non-authority guarantees remain intact and are enforced by read-only discovery, Local-only init default, redacted LibrarySessionReceipt Debug, and explicit actor/agent_id propagation.",
-          "reviewed_code_fingerprint": "015b43ebc1604575aa1cc2e15be4f7d3f2c5ce2c3a37fa401e3647c79a241a5c",
+          "reason": "Reviewed SECURITY.md Section 12 host integration and caller-isolation invariants against current v0.175.1 src/decapod/core/library_seam.rs and src/decapod/lib.rs: existing caller-isolation, zero process-global session cache, RPC_OPS membership, session_required/worktree gates, and non-authority guarantees remain intact and are enforced by read-only discovery, Local-only init default, redacted LibrarySessionReceipt Debug, and explicit actor/agent_id propagation.",
+          "reviewed_code_fingerprint": "8614f7f6da56b96595adc49dd3289404b9e0dc1a1eb4568ebad94ffc5ad22d4a",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
@@ -1193,7 +1198,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796481711Z"
+      "updated_at": "1796482586Z"
     },
     "trajectory": {
       "active_boundaries": [
