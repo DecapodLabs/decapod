@@ -1105,6 +1105,11 @@
       "id": "issue-2110-accepted-v01752-merge",
       "summary": "Integrate signed v0.175.2",
       "input_digest": "sha256:66f3e6417a15e320a493a4b6a8ab485ae0f6d46c130eeb5ff1c9cd376b1f95a8"
+    },
+    {
+      "id": "issue-2204-scope",
+      "summary": "Record the Local spec review contention scope",
+      "input_digest": "sha256:d7c7cc6f2fc8945cb7fda31dd7991906738a493fc6c3182f59d28638d91aca1a"
     }
   ],
   "intents": {
@@ -1280,11 +1285,12 @@
         }
       ],
       "human_questions": [],
-      "intent": "Carry the tested existing candidate onto the signed current release. Avoid unrelated Local writes in checkpoint and workspace status startup, preserve authority checks, and return a retryable custody-read refusal before mutation.",
+      "intent": "Avoid unrelated Local writes at startup while preserving exact checkpoint replay, workspace status, and approved living-spec review authority.",
       "original_request": "Complete GitHub issue #2110 through signed one-file commits and exact GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Four claimed worktrees exercise concurrent checkpoint and status calls, exclusive reader contention, and exact-ID acknowledgement replay. The independent custody scenario still passes."
+        "Four claimed worktrees exercise checkpoint and workspace status under competing Local writers and preserve exact-ID replay.",
+        "Two claimed worktrees with approved plans review concurrently under an immediate writer, verify the exclusive writer refuses safely, and retry the exact review once."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1312,13 +1318,13 @@
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep Local checkpoint and status custody reads safe under contention",
+      "title": "Keep Local checkpoint, status, and spec review custody reads safe under contention",
       "todo_ids": [
         "code_01m8trvxvbw1fya0"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796464039Z"
+      "updated_at": "1796491179Z"
     },
     "trajectory": {
       "active_boundaries": [
