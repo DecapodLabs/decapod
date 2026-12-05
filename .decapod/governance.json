@@ -1085,6 +1085,11 @@
       "id": "cp-2215-v2-00-init-journal",
       "summary": "Start #2215 PR governance journal bound to secu_01m92vspj3bnx811",
       "input_digest": "sha256:960b6c0595ab9c0590fc23777a1ed38b3b3ab958b1b83daac176e70325e974b2"
+    },
+    {
+      "id": "cp-2215-v2-23-spec-reviews",
+      "summary": "Record spec reviews for ARCHITECTURE, INTERFACES, and SECURITY (#2215)",
+      "input_digest": "sha256:68b26aed7a4ad87e382ad11310f793ac838dce1db4e8d0bd5f9f276c5b9b9ac8"
     }
   ],
   "intents": {
@@ -1124,6 +1129,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented authoring_bindings ownership_kind/external_ref, admit_external_authoring, is_admitted_isolated_workspace, and non-destructive prune/detach boundaries for #2215.",
+          "reviewed_code_fingerprint": "0146b96a3d422535e6b6f7c48ee9c9aeac51a29063965eb42083fffda9c5e140",
+          "spec_material_hash": "64b214ad7adb37f06d2b325e08720f7de5199aa65f808e8795f84a3432494217"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented decapod workspace attach/detach CLI subcommands, WorkspaceStatus.ownership_kind, and supported vs unsupported isolation combinations for #2215.",
+          "reviewed_code_fingerprint": "0146b96a3d422535e6b6f7c48ee9c9aeac51a29063965eb42083fffda9c5e140",
+          "spec_material_hash": "c4fd6e6df05f2d1e40cffcd93e2dfae2ef1cb45b735cafe50703104b60786ed1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented zero-authority external correlation IDs, identity/branch/symlink pinning, fail-closed drift/hijack refusal, and non-destructive retirement boundaries for #2215.",
+          "reviewed_code_fingerprint": "0146b96a3d422535e6b6f7c48ee9c9aeac51a29063965eb42083fffda9c5e140",
+          "spec_material_hash": "de46dcd32fcff1eb2bd973565576b29fe37a73c22dfffa598efc9ae899ead98c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify externally provisioned workspaces without delegating governance authority (#2215)",
@@ -1132,7 +1160,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796477637Z"
+      "updated_at": "1796477864Z"
     },
     "trajectory": {
       "active_boundaries": [
