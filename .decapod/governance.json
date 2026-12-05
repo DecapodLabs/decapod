@@ -1085,6 +1085,11 @@
       "id": "2201-accepted-v01742-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:b59478dceed7583fa1471dd3b3cd45315a3d58856a49c8691cf98c885ceb9547"
+    },
+    {
+      "id": "2201-accepted-v01742-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:d0fd97c24ee67ee893a24829064f48d4fc5e4a430064e029152c0219cf222f27"
     }
   ],
   "intents": {
@@ -1272,22 +1277,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The scratch fixture resolves an operating-system alias before testing existing proof semantics.",
-          "reviewed_code_fingerprint": "5169de070ea282a3cc75c7e594dec436b5201e891d5029894a7775fc9f392f40",
-          "spec_material_hash": "e5e1fcbc2ffc1f11dd8c259e5a5f77966f3e1a3352277a79eaa5630ba60fa830"
+          "reviewed_code_fingerprint": "a4193c4bb4f5f7bc656aa82a21b0fc5a10caf019422dccc4e4ef6a8e59b11acc",
+          "spec_material_hash": "36930c09a6c24e84f95619c52dc275c5b535635924d2154b12a7a57ab34da08e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The affected test exercises the existing CLI and path contract.",
-          "reviewed_code_fingerprint": "5169de070ea282a3cc75c7e594dec436b5201e891d5029894a7775fc9f392f40",
-          "spec_material_hash": "69c95a5ba1a46c9245a0323c9afd02d59fa640bd0b691f26733a91d82b0dba5b"
+          "reviewed_code_fingerprint": "a4193c4bb4f5f7bc656aa82a21b0fc5a10caf019422dccc4e4ef6a8e59b11acc",
+          "spec_material_hash": "ac5e6bd7115191cde10bb848bdb3999ce235eaf609c843c7e41ff1b9b28dcc97"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The existing proof boundary and ownership checks remain unchanged.",
-          "reviewed_code_fingerprint": "5169de070ea282a3cc75c7e594dec436b5201e891d5029894a7775fc9f392f40",
-          "spec_material_hash": "c3c30acc7a3d5744b64825f5e92ff64a72cca4f451d90494279ba197921498a4"
+          "reviewed_code_fingerprint": "a4193c4bb4f5f7bc656aa82a21b0fc5a10caf019422dccc4e4ef6a8e59b11acc",
+          "spec_material_hash": "25c15644d81865ad3d892665504cbf00b12231e7dc0299fa308cc5840cc1ab82"
         }
       ],
       "state": "APPROVED",
@@ -1298,7 +1303,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796446722Z"
+      "updated_at": "1796453630Z"
     },
     "trajectory": {
       "active_boundaries": [
