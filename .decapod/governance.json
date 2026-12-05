@@ -1143,6 +1143,11 @@
       "id": "chk-121-integrate-2135",
       "summary": "chore(merge): integrate origin/master 0bfaf451d (#2135)",
       "input_digest": "sha256:419af963c18f4a9ff939a55bff9892980a855c1445121dc58e7d9b9737c08dac"
+    },
+    {
+      "id": "chk-135-post2135-reviews",
+      "summary": "chore(governance): bind canonical spec reviews after #2135 integration",
+      "input_digest": "sha256:4b0bc75938de9a0c3bed485a52f9ec9aa5ae004ac48b7b42e2294a5ff5d339c3"
     }
   ],
   "intents": {
@@ -1186,23 +1191,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified routed UUID project compatibility in cloud_workspace custody checks.",
-          "reviewed_code_fingerprint": "7833776da4110e04b99b301518ffee03a310a84f350e4ea0e8d4632816774334",
-          "spec_material_hash": "d12de2d4952c5194f1345e5801b803f612560d12cbd24050354b1856253fcb53"
+          "reason": "Preserved #2135 managed resource claim diagnostics alongside #2202 Cloud/workspace/projection architecture.",
+          "reviewed_code_fingerprint": "b8cf52a6d8eafd3b1d231301843f03b16c75c804a4360faac19568fbda13818e",
+          "spec_material_hash": "e8cad514a6d3d5bbf1ee14f44ddd74eab9e068567fb951918c49c96747c02f99"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified cloud_workspace routed project matching and generic projection publish interfaces.",
-          "reviewed_code_fingerprint": "7833776da4110e04b99b301518ffee03a310a84f350e4ea0e8d4632816774334",
-          "spec_material_hash": "3a83852b7e6ba169b7e88fb902dfd5162d1b587d723b41b3abe66e797d01997b"
+          "reason": "Preserved #2135 SHARED_RESOURCE_OCCUPIED diagnostics alongside #2202 interfaces.",
+          "reviewed_code_fingerprint": "b8cf52a6d8eafd3b1d231301843f03b16c75c804a4360faac19568fbda13818e",
+          "spec_material_hash": "9fa5b2b3a903a08fcb414b4faade4d8fd90db6a39e2f0e91c3cc0d31a563219e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified routed UUID project admission while rejecting foreign slugs and cross-project rebinds.",
-          "reviewed_code_fingerprint": "7833776da4110e04b99b301518ffee03a310a84f350e4ea0e8d4632816774334",
-          "spec_material_hash": "a48ae30a7c5b0b42899158c6b075fd462566217a82e3f94aac154978153544ad"
+          "reason": "Preserved #2135 preflight claim security boundary alongside #2202 DPoP and custody invariants.",
+          "reviewed_code_fingerprint": "b8cf52a6d8eafd3b1d231301843f03b16c75c804a4360faac19568fbda13818e",
+          "spec_material_hash": "97740889e78a05d2aa4eff2931c4e55cd088b35e0faa4f37dc05017cc54c1521"
         }
       ],
       "state": "APPROVED",
@@ -1213,7 +1218,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796457239Z"
+      "updated_at": "1796459563Z"
     },
     "trajectory": {
       "active_boundaries": [
