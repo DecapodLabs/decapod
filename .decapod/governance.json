@@ -1225,6 +1225,11 @@
       "id": "dactyl-current-9d2ae1de5-managed-controller",
       "summary": "Refresh the published Decapod validation controller projection",
       "input_digest": "sha256:f371ce4c0dfa1ffb9e0b40cd7a7ec8f4120730d52fc36b2c2fc49339e932147f"
+    },
+    {
+      "id": "dactyl-current-9d2ae1de5-current-inventory-review",
+      "summary": "Record the exact current Dactyl dependency evidence",
+      "input_digest": "sha256:894e03998af51540500b309b92bb5a2e797a993ea19511fe572b6d74a1fc5dd5"
     }
   ],
   "intents": {
@@ -1273,21 +1278,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "Verify the exact reviewed public dependency inventory and official controller release for the same existing data authority.",
           "reviewed_code_fingerprint": "ff1a24956befc76e595092d4e8c3f861635ede07c010e3c1be7dd44accbad779",
           "spec_material_hash": "246d213e69a0b3aa01819a886a00fe823433dbee786a61f1a249f86fc1503f21"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "Verify the exact reviewed public dependency inventory and official controller release for the same existing data authority.",
           "reviewed_code_fingerprint": "ff1a24956befc76e595092d4e8c3f861635ede07c010e3c1be7dd44accbad779",
           "spec_material_hash": "f72302aaa76d3acc3d6e0ea65759e53e3a2e76c9e77c76bd53da53182e736001"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reason": "Verify the exact reviewed public dependency inventory and official controller release for the same existing data authority.",
           "reviewed_code_fingerprint": "ff1a24956befc76e595092d4e8c3f861635ede07c010e3c1be7dd44accbad779",
           "spec_material_hash": "785323e855d3676473f6edc2f026df3da089f0764f3d9b0f220f827a70341d6f"
         }
@@ -1300,7 +1305,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796430119Z"
+      "updated_at": "1796430345Z"
     },
     "trajectory": {
       "active_boundaries": [
