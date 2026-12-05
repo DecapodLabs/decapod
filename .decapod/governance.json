@@ -1080,6 +1080,11 @@
       "id": "issue-2207-accepted-v01742-merge",
       "summary": "Integrate v0.174.2 and retain the reviewed macOS Bazel setup",
       "input_digest": "sha256:af0da270fbb23d5b53a40a417ad76b0de287cdbdf70bbeb11b93596657258980"
+    },
+    {
+      "id": "issue-2207-reviewed-v01742",
+      "summary": "Record reviews for macOS Bazel Rust tools",
+      "input_digest": "sha256:08f48c38b775970929d1101f237da4dfd36e44e159fdbd5c3e0daffe1284728a"
     }
   ],
   "intents": {
@@ -1282,6 +1287,29 @@
         "Local Apple Silicon Bazel build and aquery confirm the workaround. Linux hosted Actions verify the normal build."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The execution compiler option is build configuration and has no effect on Decapod architecture.",
+          "reviewed_code_fingerprint": "7f0982477daa5b88297ade10001ca25fb56b676bae89306ff23cd8331ef66cdf",
+          "spec_material_hash": "b89fbb0181a98fc89d1701a7f9862be5b95e57f64795beedf4eae285b6db4360"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The user-facing CLI and Bazel target interfaces keep their existing commands.",
+          "reviewed_code_fingerprint": "7f0982477daa5b88297ade10001ca25fb56b676bae89306ff23cd8331ef66cdf",
+          "spec_material_hash": "8f500fc75957f66ad19057f73ae8388a6d4f6acfca5cbc41872c0445b973cc65"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Bazel runs the same sandbox and the workflow gates remain required.",
+          "reviewed_code_fingerprint": "7f0982477daa5b88297ade10001ca25fb56b676bae89306ff23cd8331ef66cdf",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Restore sandboxed Bazel Rust builds on Apple Silicon",
@@ -1290,7 +1318,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796452995Z"
+      "updated_at": "1796453738Z"
     },
     "trajectory": {
       "active_boundaries": [
