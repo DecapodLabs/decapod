@@ -1152,6 +1152,11 @@
       "id": "issue-2163-readback-scope-v01742",
       "summary": "Record the uncertain Cloud mutation reconciliation proof",
       "input_digest": "sha256:2bd2c11d2887ded3173f6218615cd2d36da8fb4b066467a67b87d3c974b4e4a2"
+    },
+    {
+      "id": "issue-2163-reviewed-v01742",
+      "summary": "Record the Cloud resilience specification reviews",
+      "input_digest": "sha256:ce5d21eef1ab1863fcdce5674365597c0c64039f589c5d4422e9add5e9257a7b"
     }
   ],
   "intents": {
@@ -1196,23 +1201,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md after #2077 merge",
-          "reviewed_code_fingerprint": "5e6132be16717304a2c4ab4609f2f4b4a88efb94a982aae04d058860f0d5e26a",
-          "spec_material_hash": "7a6a91a5d29e4ad0e2f368ca4f80091c282918e961547587ee8fe1521bbdad7e"
+          "reason": "Cloud transport distinguishes independent readback, authorization refusal, and bounded safe reads.",
+          "reviewed_code_fingerprint": "1d6897c9040572d2ac1ef4e9ffbf2173192ea78e23d45d1831d5626b7d5b89f0",
+          "spec_material_hash": "e148b046726502d627194fc2171ddc44bcec3a7e20f93e71a6e9892408ec39ae"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md after #2077 merge",
-          "reviewed_code_fingerprint": "5e6132be16717304a2c4ab4609f2f4b4a88efb94a982aae04d058860f0d5e26a",
-          "spec_material_hash": "d79811108c723375a1f4e08f5b873e152cf708bb1a9cab2517c53d655741def7"
+          "reason": "CLI and RPC retain the authoritative readback signal for uncertain mutations during transient service conditions.",
+          "reviewed_code_fingerprint": "1d6897c9040572d2ac1ef4e9ffbf2173192ea78e23d45d1831d5626b7d5b89f0",
+          "spec_material_hash": "7d1ae3e9eae61b5129f4e53113ca67f2c1651dd337272cdd4ac10b1e8ba9d643"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md after #2077 merge",
-          "reviewed_code_fingerprint": "5e6132be16717304a2c4ab4609f2f4b4a88efb94a982aae04d058860f0d5e26a",
-          "spec_material_hash": "a981ad1db08af46325e460f15095636f30a95aadd03b39a3be4bd7f8a36ea7a8"
+          "reason": "An ambiguous operation preserves its existing custody and never allows automatic mutation replay.",
+          "reviewed_code_fingerprint": "1d6897c9040572d2ac1ef4e9ffbf2173192ea78e23d45d1831d5626b7d5b89f0",
+          "spec_material_hash": "328b152512ca45762fb174f7d7a8fb087af378d2ba80f53e220ea64b02743495"
         }
       ],
       "state": "APPROVED",
@@ -1223,7 +1228,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796394000Z"
+      "updated_at": "1796455162Z"
     },
     "trajectory": {
       "active_boundaries": [
