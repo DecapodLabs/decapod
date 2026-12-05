@@ -1,3 +1,9 @@
+## Cloud Projection Publish, Workspace GC/Storage, and Cloud Admin Alignment
+
+- **`decapod cloud projection publish --file <path> | --stdin [--format json|text]`** (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/cloud_projection.rs`): Generic Unix-pipe-friendly CLI publisher for commit-bound structural projection units. Automatically binds `version: 1` and the active repository's Cloud `project_id` (and `organization_id` when bound), verifies Git commit/tree objects and SHA-256 payload digests locally, enforces `<= 262,144`-byte payloads and `<= 393,216`-byte control envelopes, transports via `DactylProofControlTransport::for_repository` -> `propodus_structural_projection_publish_v1`, and emits a structured JSON receipt with `total_units`, `published`, `duplicate_idempotent`, and per-unit outcomes.
+- **`decapod workspace gc` / `decapod workspace storage` & RPC `workspace.gc` / `workspace.storage`** (`src/decapod/cli.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `docs/agent/{command-contracts,config-schema}.md`): Expose ledgered workspace inspection, dry-run/apply garbage collection, physical byte accounting, and capacity admission policy configuration while preserving `todo.claim` RPC parity.
+- **`decapod cloud {orgs,billing,project enroll}` & Cloud resilience error codes** (`src/decapod/core/cloud_admin.rs`, `cloud_client.rs`, `error.rs`, `docs/book/src/reference/cloud-todo-recovery.md`): Align CLI/RPC billing, enrollment, and organization seat reporting (`overage_not_enabled`, `paid_overages_disabled`, `payment_pending`, `billing_binding_required`, `live_sale_disabled`, `resource_limit`, `service_unavailable`, `maintenance`, `rate_limited`, `retryable_read`).
+
 ## Nested checkout admission (#2122)
 
 `infer orientation` and workspace-gated RPC calls use the same registered
@@ -2973,8 +2979,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `5519a9a43b557e4944a3ca2cecdc2455d24ba75625e53f326199c2ffbae434ea`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
