@@ -1170,6 +1170,11 @@
       "id": "dactyl-current-9d2ae1de5-projection-.manifest.json",
       "summary": "Refresh reviewed Dactyl connector projections in .manifest.json",
       "input_digest": "sha256:7b28b7bdfdf164c9c9301cc6e50e8b039dec7f36e9b79c9d0c7cd31b7074c1d8"
+    },
+    {
+      "id": "dactyl-current-9d2ae1de5-projection-ARCHITECTURE.md",
+      "summary": "Refresh reviewed Dactyl connector projections in ARCHITECTURE.md",
+      "input_digest": "sha256:ced9eec75097051d76d9af9ba73b99081f0d1f8c521d90dafd657f240557cd7a"
     }
   ],
   "intents": {
