@@ -3138,3 +3138,9 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+### Docs installer failure reporting
+
+Deploy Docs retries temporary HTTP and transport failures within fixed request
+and retry limits. A terminal download failure or SHA-256 mismatch reports the
+failed phase before the build. Only the verified executable enters the job path.
