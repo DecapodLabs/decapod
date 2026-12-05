@@ -1081,6 +1081,14 @@
       "proof_refs": [
         "tests/native_embedding_2214.rs"
       ]
+    },
+    {
+      "id": "chk-22-merge-origin-master",
+      "summary": "chore(merge): integrate origin/master 14303813a (#2182)",
+      "input_digest": "sha256:987646e0e1be2f847af2e27642f4f5869bac4f28817a12c9b9bb835924d8a921",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     }
   ],
   "intents": {

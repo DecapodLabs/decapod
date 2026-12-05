@@ -11,7 +11,9 @@ use crate::core::cloud_backend::{
     CloudOnboardingState, CloudOnboardingStatusResponse, CloudSession, CloudSessionExchangeRequest,
     CloudSessionExchangeResponse, CloudSessionRefreshRequest,
 };
-use crate::core::error::{CloudAuthDiagnostic, CloudAuthStatus};
+use crate::core::error::{
+    CloudAuthDiagnostic, CloudAuthErrorCode, CloudAuthStatus, CloudFailureClass,
+};
 use crate::core::repo_identity::RepositoryIdentity;
 use crate::core::storage::{Task as StorageTask, TodoStore};
 use async_trait::async_trait;
@@ -128,6 +130,21 @@ pub struct CloudDiagnosticHeaders {
     pub request_id: Option<String>,
     pub trace_id: Option<String>,
     pub status: Option<String>,
+    pub retry_after_seconds: Option<u64>,
+}
+
+/// Parse an integer `Retry-After` delay-seconds header into a bounded ceiling
+/// (`<= dactyl_db::MAX_RETRY_AFTER_SECONDS`), rejecting malformed values.
+pub fn parse_bounded_retry_after_seconds(raw: &str) -> Option<u64> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || !trimmed.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let parsed = trimmed.parse::<u64>().unwrap_or(u64::MAX);
+    if parsed == 0 {
+        return None;
+    }
+    Some(parsed.min(dactyl_db::MAX_RETRY_AFTER_SECONDS))
 }
 
 fn sanitize_diagnostic_header_value(raw: &str) -> Option<String> {
@@ -168,6 +185,7 @@ where
             "decapod-cloud-request-id" => parsed.request_id = Some(clean),
             "decapod-cloud-trace-id" => parsed.trace_id = Some(clean),
             "decapod-cloud-status" => parsed.status = Some(clean),
+            "retry-after" => parsed.retry_after_seconds = parse_bounded_retry_after_seconds(&clean),
             _ => {}
         }
     }
@@ -207,6 +225,9 @@ pub fn parse_cloud_diagnostic_header_block(raw_headers: &str) -> CloudDiagnostic
         }
         if next.status.is_some() {
             current.status = next.status;
+        }
+        if next.retry_after_seconds.is_some() {
+            current.retry_after_seconds = next.retry_after_seconds;
         }
     }
     current
@@ -592,32 +613,52 @@ fn cloud_auth_error(
 
 fn map_auth_request_error(error: PropodusClientError) -> PropodusClientError {
     match error {
-        PropodusClientError::Transport(_) => cloud_auth_error(
-            CloudAuthStatus::Offline,
-            "the cloud service could not be reached",
-            "restore network access, then rerun the original command",
+        PropodusClientError::Transport(_) => PropodusClientError::Authentication(
+            CloudAuthDiagnostic::new(
+                CloudAuthStatus::Offline,
+                "The Cloud service could not be reached. Your repository binding and saved session were preserved.",
+                "Restore network connectivity and retry the original command. Do not re-enroll or fall back to local storage.",
+            )
+            .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+            .with_failure_class(CloudFailureClass::ServiceUnavailable),
         ),
         PropodusClientError::Service {
             status: 403, code, ..
         } => {
-            let status = match code.as_str() {
-                "repository_not_authorized" => CloudAuthStatus::RepositoryDenied,
-                "identity_not_authorized" | "unauthorized_identity" => {
-                    CloudAuthStatus::UnauthorizedIdentity
-                }
-                _ => CloudAuthStatus::Unauthorized,
+            let (status, failure_class) = match code.as_str() {
+                "repository_not_authorized" => (
+                    CloudAuthStatus::RepositoryDenied,
+                    CloudFailureClass::AuthorizationDenied,
+                ),
+                "identity_not_authorized" | "unauthorized_identity" => (
+                    CloudAuthStatus::UnauthorizedIdentity,
+                    CloudFailureClass::AuthenticationRequired,
+                ),
+                _ => (
+                    CloudAuthStatus::Unauthorized,
+                    CloudFailureClass::AuthorizationDenied,
+                ),
             };
-            cloud_auth_error(
-                status,
-                "the cloud service rejected this repository session",
-                "verify GitHub authorization for this repository, then rerun the original command",
+            PropodusClientError::Authentication(
+                CloudAuthDiagnostic::new(
+                    status,
+                    "The Cloud service rejected this repository session.",
+                    "Verify repository authorization, then rerun the original command.",
+                )
+                .with_failure_class(failure_class),
             )
         }
-        PropodusClientError::Service { status, .. } if status >= 500 => cloud_auth_error(
-            CloudAuthStatus::ProviderUnavailable,
-            "the cloud service is temporarily unavailable",
-            "restore provider availability, then rerun the original command",
-        ),
+        PropodusClientError::Service { status, .. } if status >= 500 => {
+            PropodusClientError::Authentication(
+                CloudAuthDiagnostic::new(
+                    CloudAuthStatus::ProviderUnavailable,
+                    "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                    "Retry once the Cloud service recovers. Do not re-enroll, re-select the project, or fall back to local storage.",
+                )
+                .with_error_code(CloudAuthErrorCode::ServiceUnavailable)
+                .with_failure_class(CloudFailureClass::ServiceUnavailable),
+            )
+        }
         PropodusClientError::Authentication(diagnostic) => {
             PropodusClientError::Authentication(diagnostic)
         }
@@ -1375,13 +1416,67 @@ impl<T: PropodusTransport> PropodusClient<T> {
         url: &str,
         body: Option<&[u8]>,
     ) -> Result<(PropodusHttpResponse, CloudDiagnosticHeaders), PropodusClientError> {
-        let (response, headers) =
-            self.transport
-                .request_with_diagnostics(method, url, &self.credential, body)?;
-        if (200..300).contains(&response.status) {
-            return Ok((response, headers));
+        let is_safe_read = method.eq_ignore_ascii_case("GET");
+        let policy = dactyl_db::ReadRetryPolicy::bounded();
+        let max_attempts = if is_safe_read && policy.is_enabled() {
+            usize::from(policy.max_retries()).saturating_add(1)
+        } else {
+            1
+        };
+        let mut last_error: Option<PropodusClientError> = None;
+        for attempt in 0..max_attempts {
+            match self
+                .transport
+                .request_with_diagnostics(method, url, &self.credential, body)
+            {
+                Ok((response, headers)) => {
+                    if (200..300).contains(&response.status) {
+                        return Ok((response, headers));
+                    }
+                    let err =
+                        map_http_error_with_headers_and_read(response, &headers, is_safe_read);
+                    let retryable = is_safe_read
+                        && matches!(
+                            &err,
+                            PropodusClientError::Authentication(diag)
+                                if matches!(
+                                    diag.effective_failure_class(),
+                                    CloudFailureClass::RetryableRead
+                                        | CloudFailureClass::ServiceUnavailable
+                                        | CloudFailureClass::Maintenance
+                                )
+                        );
+                    if retryable && attempt + 1 < max_attempts {
+                        let wait = headers
+                            .retry_after_seconds
+                            .map(Duration::from_secs)
+                            .unwrap_or_else(|| {
+                                policy.base_delay().saturating_mul((attempt + 1) as u32)
+                            });
+                        if wait <= policy.max_delay() {
+                            thread::sleep(wait);
+                            last_error = Some(err);
+                            continue;
+                        }
+                    }
+                    return Err(err);
+                }
+                Err(err) => {
+                    if is_safe_read
+                        && matches!(err, PropodusClientError::Transport(_))
+                        && attempt + 1 < max_attempts
+                    {
+                        thread::sleep(policy.base_delay().saturating_mul((attempt + 1) as u32));
+                        last_error = Some(err);
+                        continue;
+                    }
+                    return Err(err);
+                }
+            }
         }
-        Err(map_http_error_with_headers(response, &headers))
+        Err(last_error.unwrap_or_else(|| {
+            PropodusClientError::Transport("Decapod Cloud request exhausted retry budget".into())
+        }))
     }
 }
 
@@ -1509,6 +1604,14 @@ fn map_http_error_with_headers(
     response: PropodusHttpResponse,
     headers: &CloudDiagnosticHeaders,
 ) -> PropodusClientError {
+    map_http_error_with_headers_and_read(response, headers, false)
+}
+
+fn map_http_error_with_headers_and_read(
+    response: PropodusHttpResponse,
+    headers: &CloudDiagnosticHeaders,
+    is_read: bool,
+) -> PropodusClientError {
     let envelope = serde_json::from_slice::<PropodusErrorEnvelope>(&response.body).ok();
     let (code, mut message) = envelope
         .and_then(|envelope| {
@@ -1528,6 +1631,15 @@ fn map_http_error_with_headers(
     {
         message = format!("{message} [request_id={request_id}]");
     }
+    let attach_headers = |mut diag: CloudAuthDiagnostic| {
+        if let Some(seconds) = headers.retry_after_seconds {
+            diag = diag.with_retry_after_seconds(seconds);
+        }
+        if let Some(request_id) = headers.request_id.as_deref() {
+            diag = diag.with_request_id(request_id);
+        }
+        diag.with_resolved_failure_class()
+    };
     match response.status {
         401 => {
             let status = match code.as_str() {
@@ -1538,11 +1650,14 @@ fn map_http_error_with_headers(
                 }
                 _ => CloudAuthStatus::Unauthorized,
             };
-            cloud_auth_error(
-                status,
-                "the cloud service rejected the machine session",
-                cloud_init_action("to renew the machine session, then rerun the original command"),
-            )
+            PropodusClientError::Authentication(attach_headers(
+                CloudAuthDiagnostic::new(
+                    status,
+                    "The Cloud service rejected the current machine session.",
+                    "Reauthenticate with `decapod cloud login --restart` when required, then rerun the original command.",
+                )
+                .with_failure_class(CloudFailureClass::AuthenticationRequired),
+            ))
         }
         403 => PropodusClientError::Service {
             status: response.status,
@@ -1551,11 +1666,98 @@ fn map_http_error_with_headers(
         },
         404 => PropodusClientError::NotFound(message),
         409 => PropodusClientError::Conflict(message),
-        500..=599 => cloud_auth_error(
-            CloudAuthStatus::ProviderUnavailable,
-            "the cloud service is temporarily unavailable",
-            "restore provider availability, then rerun the original command",
-        ),
+        429 => {
+            if matches!(
+                code.as_str(),
+                "quota_exceeded"
+                    | "overage_cap_exhausted"
+                    | "resource_limit"
+                    | "usage_limit_exceeded"
+                    | "capacity_limit_exceeded"
+            ) {
+                let status = if code == "overage_cap_exhausted" {
+                    CloudAuthStatus::OverageCapExhausted
+                } else {
+                    CloudAuthStatus::QuotaExceeded
+                };
+                return PropodusClientError::Authentication(attach_headers(
+                    CloudAuthDiagnostic::new(
+                        status,
+                        "The Cloud service declined this request because a repository or organization resource limit was reached.",
+                        "Do not blindly retry. Review capacity or account management settings in Cloud Admin before trying again.",
+                    )
+                    .with_error_code(CloudAuthErrorCode::ResourceLimit)
+                    .with_failure_class(CloudFailureClass::ResourceLimit),
+                ));
+            }
+            let retry_hint = headers
+                .retry_after_seconds
+                .map(|s| format!(" Wait at least {s}s before retrying."))
+                .unwrap_or_default();
+            let failure_class = if is_read {
+                CloudFailureClass::RetryableRead
+            } else {
+                CloudFailureClass::ServiceUnavailable
+            };
+            PropodusClientError::Authentication(attach_headers(
+                CloudAuthDiagnostic::new(
+                    CloudAuthStatus::ProviderUnavailable,
+                    "The Cloud service temporarily rate-limited this request. Your repository binding and saved session were preserved.",
+                    format!(
+                        "Retry after the bounded rate-limit window.{retry_hint} Do not re-enroll or fall back to local storage."
+                    ),
+                )
+                .with_error_code(CloudAuthErrorCode::RateLimited)
+                .with_failure_class(failure_class),
+            ))
+        }
+        500..=599 => {
+            let retry_hint = headers
+                .retry_after_seconds
+                .map(|s| format!(" Wait at least {s}s before retrying."))
+                .unwrap_or_default();
+            let is_maintenance = matches!(
+                code.as_str(),
+                "maintenance" | "service_maintenance" | "scheduled_maintenance"
+            );
+            let (error_code, failure_class, summary, next_action) = if is_maintenance {
+                (
+                    CloudAuthErrorCode::Maintenance,
+                    CloudFailureClass::Maintenance,
+                    "The Cloud service is temporarily unavailable for maintenance. Your repository binding and saved session were preserved.",
+                    format!(
+                        "Wait for maintenance to finish, then rerun the original command.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                    ),
+                )
+            } else if is_read {
+                (
+                    CloudAuthErrorCode::RetryableRead,
+                    CloudFailureClass::RetryableRead,
+                    "The Cloud service is temporarily unavailable for this read request. Your repository binding and saved session were preserved.",
+                    format!(
+                        "Safe read retry is allowed once the service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                    ),
+                )
+            } else {
+                (
+                    CloudAuthErrorCode::ServiceUnavailable,
+                    CloudFailureClass::ServiceUnavailable,
+                    "The Cloud service is temporarily unavailable. Your repository binding and saved session were preserved.",
+                    format!(
+                        "Retry once the Cloud service recovers.{retry_hint} Do not re-enroll, re-select the project, or fall back to local storage."
+                    ),
+                )
+            };
+            PropodusClientError::Authentication(attach_headers(
+                CloudAuthDiagnostic::new(
+                    CloudAuthStatus::ProviderUnavailable,
+                    summary,
+                    next_action,
+                )
+                .with_error_code(error_code)
+                .with_failure_class(failure_class),
+            ))
+        }
         _ => PropodusClientError::Service {
             status: response.status,
             code,
