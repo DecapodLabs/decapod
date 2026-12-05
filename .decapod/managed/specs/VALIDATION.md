@@ -39,6 +39,13 @@ and the retained response body.
 
 # Validation
 
+## Managed resource claim diagnostics
+
+The Cloud CLI regression submits a claim with a confirmed named-resource
+blocker and observes the scoped diagnostic through the executable. It
+reads the original open task from the same authorized repository afterward
+and checks for a Local task-store shadow.
+
 ## Nested checkout admission (#2122)
 
 `nested_commands_keep_the_checkout_authoring_boundary` exercises CLI
@@ -3014,7 +3021,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `208cd48edde553204cd8735a657e34408a4e6fd5f109045aafa0fab952d31769`
+- Repository signal fingerprint: `ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3039,10 +3046,12 @@ default repository isolation through ordinary CLI subprocesses.
 - `tests/action_admission_2031.rs` verifies: (1) core Invariants 1, 2, and 3 including `GHSA-w5fx-fh39-j5rw` cwd/symlink confinement, `#2032` tainted egress denial, remote publication forge-protection gating, and single-variable custody-generation rotation; (2) compiled `decapod rpc` provenance qualification proving caller-supplied `policy`, forged `operator_override`, forged `decision`, fabricated `host_observation`, unmediated host writes, fabricated OCI metadata, and real external decoy OCI containers can never produce authoritative admission or `governed_ready = true`; (3) durable daemonless nonce replay across separate OS processes via `decapod.db::request_dedupe`, live `decapod todo release` + `claim` + `renew` lease-generation rotation, and 4-way concurrent OS-process reconciliation race serialization (`concurrent_reconciliation_serializes_atomically_with_single_winner`) yielding exactly one winner; (4) real kernel-witnessed `action.execute_confined` positive and negative controls across atomic host-mediated writes (`observed_host_mediated`) and live rootless `podman`/`docker` OCI containers (`observed_oci_isolation` with live runtime `inspect` verification, TOCTOU pre-launch mismatch refusal, pre-exec drift refusal, post-exec unmediated tamper refusal, and `/proc/net/route` + `--read-only` isolation probes), alongside cooperative hook + `sh -c` and direct raw `git commit` bypasses; and (5) `#2032` durable cross-restart/handoff worktree taint propagation (`durable_provenance_aware_egress_2032_survives_restart_handoff_and_allows_narrow_db_override`), target-fingerprinted live DB override narrowing, and offline false-positive recovery.
 - `tests/security_guarantee_assurance_1964.rs` verifies `docs/security-assurance-matrix.md` coverage (`#2031`, `#2032`, `#2130`, `#2047`, `action.execute_confined`, `KernelExecutionWitness`, `DurableFlowTaintRecord`) and drift guards across `README.md`, `SECURITY.md`, `docs/security-assurance-matrix.md`, `docs/publication-admission-acceptance.md`, and `bindings/typescript/README.md` (zero unqualified absolutes and zero em-dashes), executes `#2047` four-question cross-epoch negative/positive controls, and enforces isolated single-fault mutation checks `RULE-ADMISSION-CWD-012`, `RULE-ADMISSION-TOCTOU-013`, `RULE-ADMISSION-ENFORCEMENT-014`, `RULE-FOUR-QUESTION-EPOCH-015`, `RULE-ADMISSION-PROVENANCE-016`, and `RULE-ADMISSION-WITNESS-017` against `src/decapod/core/action_admission.rs`.
 
-### Independent Cloud consumer and library proof
-
-GitHub Actions records the offline Cloud fixture results separately from the full feature-enabled Rust library suite. The existing required Tests (core) check still requires the library result. Both jobs upload independent measured evidence tied to the same candidate.
-
 ### Local session lease reconciliation
 
 The Local regression checks the stored lease lifecycle and deadline, the typed `todo work-claim` response, and preservation of peer custody after checkout expiry. It also checks explicit release and older unassigned rows with retained deadlines.
+
+## Managed `AGENTS.md` shared-substrate editorial contract verification (#2191)
+
+- `src/decapod/core/assets.rs::validation_contract_tests::canonical_agents_template_communicates_shared_substrate_within_budgets` enforces the accepted `origin/master` size ceilings (`<= 16,164` UTF-8 bytes, `<= 2,073` whitespace-delimited words, `<= 120` rendered lines; measured candidate: 16,160 UTF-8 bytes, 2,054 words, 118 body lines / 120 rendered lines), verifies the managed-contract peer scope and Decapod-recorded persistence wording, and verifies `previous_prompt_safety_template("AGENTS.md").is_some()`.
+- `tests/entrypoint_correctness.rs::test_generated_agents_contract_stays_within_validation_line_budget` is reconciled to assert the updated living-specs continuity phrases (`Living specs carry your understanding forward: purpose, architecture and implementation.` and `Update relevant portions for narrow tasks, preserving project identity.`) without relaxing the 120-line budget or any semantic obligation; all 29 non-ignored `entrypoint_correctness` cases (including `test_root_entrypoints_match_scaffold_bodies_and_versioned_fingerprints` and `generated_entrypoints_preserve_request_context_without_waiving_coordination`) pass alongside `core::assets`, `core::entrypoint_integrity` (29/29), `core_tests` (99/99), `doc_alignment` (5/5), `obligation_ledger_tests` (12/12), `cli_contract_enforcement` (26/26), `entrypoint_validation_contracts`, `reversible_integration_removal_1704` (5/5), `init_config_behavior` (40/40), `cargo fmt --check`, and `cargo clippy --all-targets -- -D warnings`.
+- No behavioral or psychological efficacy is claimed from this editorial contract update alone; full exact-candidate `decapod validate` with configured GitHub Actions preflights remains required for publication readiness.

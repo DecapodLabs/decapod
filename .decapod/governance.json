@@ -1081,6 +1081,11 @@
       "id": "2084-accepted-v01741-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
       "input_digest": "sha256:86f387433989c146ec6efdabb3aad13b86757539597bdaf2c8e84ee08af04ee3"
+    },
+    {
+      "id": "issue-2084-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed independent consumer and library jobs",
+      "input_digest": "sha256:ee2b981c733be8dbede6aa28178c48d2d54d7f7a9c317b09298421b84e5b5feb"
     }
   ],
   "intents": {
