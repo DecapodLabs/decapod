@@ -1670,7 +1670,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b`
+- Repository signal fingerprint: `ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1763,3 +1763,7 @@ guidance to pursue complementary work under its own claim.
 A successful GitHub publication tells the caller when the verified pull request
 is still a draft, so the caller can identify the next delivery step from the
 publication result.
+
+### Cloud account commands
+
+Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
