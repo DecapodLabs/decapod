@@ -224,7 +224,7 @@ fn watcher_audit_gate_observes_canonical_sqlite_event() {
     )
     .expect("append canonical watcher event");
     let ctx = ValidationContext::new();
-    validate_watcher_audit(&store, &ctx).expect("watcher audit gate");
+    validate_watcher_audit(&store, &ctx, false).expect("watcher audit gate");
     assert_eq!(ctx.warn_count.load(Ordering::Relaxed), 0);
     assert_eq!(ctx.pass_count.load(Ordering::Relaxed), 1);
     assert!(!dir.path().join("watcher.events.jsonl").exists());
@@ -286,7 +286,7 @@ fn empty_task_projection_does_not_claim_missing_canonical_evidence() {
         .expect("create empty task projection");
 
     let ctx = ValidationContext::new();
-    validate_control_plane_contract(&store, &ctx).expect("control plane gate");
+    validate_control_plane_contract(&store, &ctx, false).expect("control plane gate");
     assert_eq!(ctx.fail_count.load(Ordering::Relaxed), 0);
 }
 
@@ -1792,7 +1792,7 @@ fn obligation_gate_rechecks_open_cached_completion_attempts() {
     );
 
     let ctx = ValidationContext::new();
-    super::validate_obligations(&store, &ctx).unwrap();
+    super::validate_obligations(&store, &ctx, false).unwrap();
     assert_eq!(ctx.fail_count.load(Ordering::Relaxed), 1);
     assert_eq!(ctx.pass_count.load(Ordering::Relaxed), 0);
 }
@@ -1819,7 +1819,7 @@ fn obligation_gate_accepts_fresh_evidence_and_ignores_unrelated_open_backlog() {
     .unwrap();
 
     let ctx = ValidationContext::new();
-    super::validate_obligations(&store, &ctx).unwrap();
+    super::validate_obligations(&store, &ctx, false).unwrap();
     assert_eq!(ctx.fail_count.load(Ordering::Relaxed), 0);
     assert_eq!(ctx.pass_count.load(Ordering::Relaxed), 1);
     assert!(
@@ -1839,13 +1839,13 @@ fn obligation_gate_rejects_transitively_incomplete_completion_attempt() {
     complete_obligation(&store, &root, "parent-state-commit").unwrap();
 
     let ctx = ValidationContext::new();
-    super::validate_obligations(&store, &ctx).unwrap();
+    super::validate_obligations(&store, &ctx, false).unwrap();
     assert_eq!(ctx.fail_count.load(Ordering::Relaxed), 1);
     assert_eq!(ctx.pass_count.load(Ordering::Relaxed), 0);
 
     complete_obligation(&store, &leaf, "leaf-state-commit").unwrap();
     let recovered = ValidationContext::new();
-    super::validate_obligations(&store, &recovered).unwrap();
+    super::validate_obligations(&store, &recovered, false).unwrap();
     assert_eq!(recovered.fail_count.load(Ordering::Relaxed), 0);
     assert_eq!(recovered.pass_count.load(Ordering::Relaxed), 1);
 }
@@ -1864,7 +1864,7 @@ fn obligation_gate_rechecks_legacy_met_without_a_completion_commit() {
             .unwrap();
     }
     let ctx = ValidationContext::new();
-    super::validate_obligations(&store, &ctx).unwrap();
+    super::validate_obligations(&store, &ctx, false).unwrap();
     assert_eq!(ctx.fail_count.load(Ordering::Relaxed), 1);
     assert_eq!(ctx.pass_count.load(Ordering::Relaxed), 0);
 }
@@ -1886,7 +1886,7 @@ fn obligation_gate_rejects_legacy_blank_commit_as_a_failed_attempt() {
         .unwrap();
     }
     let ctx = ValidationContext::new();
-    super::validate_obligations(&store, &ctx).unwrap();
+    super::validate_obligations(&store, &ctx, false).unwrap();
     assert_eq!(ctx.fail_count.load(Ordering::Relaxed), 1);
     assert_eq!(ctx.pass_count.load(Ordering::Relaxed), 0);
 }
@@ -1906,7 +1906,7 @@ fn obligation_gate_does_not_turn_malformed_requirements_into_a_pass() {
         .unwrap();
     }
     let ctx = ValidationContext::new();
-    assert!(super::validate_obligations(&store, &ctx).is_err());
+    assert!(super::validate_obligations(&store, &ctx, false).is_err());
     assert_eq!(ctx.pass_count.load(Ordering::Relaxed), 0);
 }
 
@@ -1936,7 +1936,7 @@ fn obligation_gate_ignores_malformed_backlog_until_completion_or_dependency_requ
         assert!(list_obligations(&store).is_err());
         assert!(validate_obligation_graph(&store).is_err());
         let unrelated = ValidationContext::new();
-        super::validate_obligations(&store, &unrelated).unwrap();
+        super::validate_obligations(&store, &unrelated, false).unwrap();
         assert_eq!(unrelated.fail_count.load(Ordering::Relaxed), 0);
         assert_eq!(unrelated.pass_count.load(Ordering::Relaxed), 1);
 
@@ -1947,7 +1947,7 @@ fn obligation_gate_ignores_malformed_backlog_until_completion_or_dependency_requ
         };
         complete_obligation(&store, attempted, "new-state-commit").unwrap();
         let required = ValidationContext::new();
-        assert!(super::validate_obligations(&store, &required).is_err());
+        assert!(super::validate_obligations(&store, &required, false).is_err());
         assert_eq!(required.pass_count.load(Ordering::Relaxed), 0);
     }
 }
