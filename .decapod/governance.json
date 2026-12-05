@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9d2ae1de544b10330e136fcd35b7b43f5f29bae5",
+    "accepted_commit": "815904edc5d6fd935bbd9a4d12453a93acc60c75",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -139,6 +139,16 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "Implement issue1628 client slice: logical project backend, all managed discovery/auth/account/data transport through Dactyl, repository/project/origin-bound private custody with serialized refresh and crash recovery, honest server-confirmed readiness, explicit account denial/action requirements, headless continuation and no cloud-to-SQLite fallback. Preserve local independence and existing governed publication/release dependency gates.",
+        "status": "open"
+      },
+      "claim:claim:issue-2191-agents-shared-substrate": {
+        "falsifier": "Rendered AGENTS.md exceeds baseline UTF-8 byte/word/line budgets, drops any bash block/Golden Rule/invariant/validator anchor/contract phrase, fails previous_prompt_safety_template migration or entrypoint integrity tests, or fails full exact-candidate decapod validate.",
+        "proof_refs": [
+          "src/decapod/core/assets.rs",
+          "tests/entrypoint_correctness.rs",
+          "tests/unit/core/entrypoint_integrity_tests.rs"
+        ],
+        "statement": "Canonical template_agents() communicates Decapod's shared-substrate consultation value under the managed contract while keeping UTF-8 bytes, word count, and rendered lines at or below the accepted origin/master baseline and preserving all commands, Golden Rules, invariants, validator anchors, and entrypoint integrity gates.",
         "status": "open"
       },
       "claim:claim:recovery-aptitude": {
@@ -1046,105 +1056,46 @@
     }
   },
   "change": {
-    "id": "change_2191_agents_substrate",
-    "base_commit": "9d2ae1de544b10330e136fcd35b7b43f5f29bae5",
+    "id": "change_01M92JE06CQ0XYENG4BVQZ9TS3",
+    "base_commit": "815904edc5d6fd935bbd9a4d12453a93acc60c75",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:issue-2191-agents-shared-substrate": {
-      "statement": "Canonical template_agents() communicates Decapod's shared-substrate consultation value under the managed contract while keeping UTF-8 bytes, word count, and rendered lines at or below the accepted origin/master baseline and preserving all commands, Golden Rules, invariants, validator anchors, and entrypoint integrity gates.",
-      "falsifier": "Rendered AGENTS.md exceeds baseline UTF-8 byte/word/line budgets, drops any bash block/Golden Rule/invariant/validator anchor/contract phrase, fails previous_prompt_safety_template migration or entrypoint integrity tests, or fails full exact-candidate decapod validate.",
-      "status": "open",
+    "issue-2195-single-pass-health-evaluation": {
+      "statement": "Evaluating an already retrieved proof history preserves its health state and uses fixed auxiliary storage as the history grows.",
+      "falsifier": "Any reference comparator mismatch, tied verdict or expiry regression, or auxiliary storage growing with the number of supplied proof events.",
+      "status": "supported",
       "proof_refs": [
-        "src/decapod/core/assets.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/unit/core/entrypoint_integrity_tests.rs"
+        "tests/plugins/health.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "2191-init-governance",
-      "summary": "Initialize PR governance plan, trajectory, and claim for #2191",
-      "input_digest": "sha256:9fc17454ff2174cfe3b3f9f0bb3c95aa91dbdbcccfbd36503159ef2d185e0301"
-    },
-    {
-      "id": "2191-final-governance",
-      "summary": "Record spec reviews and trajectory evidence for #2191",
-      "input_digest": "sha256:2ee614cd2ba03a7f899c05ef25be1a32d04c632df880a490b0cc2f2ab228fb63"
-    },
-    {
-      "id": "2191-merge-master-983e46d6c",
-      "summary": "Integrate current signed master (983e46d6c)",
-      "input_digest": "sha256:f45096e984ea07790d7ef0b88d1ec3be75595c8c2b1b6ff087decedd1a2c1302"
-    },
-    {
-      "id": "2191-postmerge-governance",
-      "summary": "Record post-merge spec reviews for #2191 against 983e46d6c",
-      "input_digest": "sha256:401ba7e66913d6dbc3d0c35113a468e265f70cae7de717ff762e267a319df530"
-    },
-    {
-      "id": "2191-merge-master-54097bd66",
-      "summary": "Integrate current signed master (54097bd66, v0.173.18)",
-      "input_digest": "sha256:6bc887da25f5c3fcf8616684e50e89f55a50476be1e60942fb24a881641b9679"
-    },
-    {
-      "id": "2191-v017318-governance",
-      "summary": "Record spec reviews for #2191 against v0.173.18 (54097bd66)",
-      "input_digest": "sha256:1544d68d4acda9d44359c710166cba5fbe8c88db7b8226787251fd572d58f2b5"
-    },
-    {
-      "id": "2191-merge-master-1a64a6c27",
-      "summary": "Integrate current signed master (1a64a6c27, v0.174.0)",
-      "input_digest": "sha256:7bb12fd1a06b54d289112789d0a18e6db64f00c62bddcd17c4a6adbe5430112f"
-    },
-    {
-      "id": "2191-v01740-governance",
-      "summary": "Record spec reviews for #2191 against v0.174.0 (1a64a6c27)",
-      "input_digest": "sha256:eb1befb39b24dae257d0faaf10ffdb0eeba2c4a960c6d2d936971b332d9bfb43"
-    },
-    {
-      "id": "2191-merge-master-af045f5e8",
-      "summary": "Integrate current signed master (af045f5e8)",
-      "input_digest": "sha256:f4f9c1c1ed4b61bc2a7cb73fe47df3b298bb131246501a49d3da02af01174c34"
-    },
-    {
-      "id": "2191-af045f5e8-governance",
-      "summary": "Record spec reviews for #2191 against af045f5e8 (v0.174.0)",
-      "input_digest": "sha256:750023c1a95b36aa0c20600c8816c237bc0354b5ddef98036b310843a8159d7e"
-    },
-    {
-      "id": "2191-merge-master-966fcd14f",
-      "summary": "Integrate current signed master (966fcd14f, v0.174.1)",
-      "input_digest": "sha256:cad4d10f928a01b39a9672881d663a25ce05fe6cd776785adc4c8074b7c803de"
-    },
-    {
-      "id": "2191-v01741-governance",
-      "summary": "Record spec reviews for #2191 against v0.174.1 (966fcd14f)",
-      "input_digest": "sha256:fcfbde8ad04b34e9c64be946d4003110ba683877db8fa4b39d05f3aeb30f3255"
+      "id": "issue-2195-local-reduction-scope",
+      "summary": "Record health evaluation equivalence and allocation evidence",
+      "input_digest": "sha256:51aa9a4122a8847ca1cedbfec9445702e86d138a9892293d63977e2efadc7c16"
     }
   ],
   "intents": {
-    "intent:run_2191_agents_substrate": {
+    "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Bounded editorial update to canonical AGENTS.md template only; no new subsystem, model dependency, policy relaxation, or unrequested convergence mix-ins; never mutate root checkout."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core/assets.rs",
-        "AGENTS.md",
-        ".decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_2191_agents_substrate",
+      "id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement DecapodLabs/decapod#2191 encouraging shared-substrate consultation in managed AGENTS.md within existing size and authority boundaries.",
-      "refined_intent": "Update src/decapod/core/assets.rs::template_agents() and previous_prompt_safety_template(), regenerate AGENTS.md and release-bound entrypoints via built v0.173.17 binary, update living specs materially, commit 1 file per commit with Decapod-Checkpoint trailers, and pass full decapod validate.",
+      "raw_intent": "Bound the in-memory claim proof reduction (#2195)\n\nReduce proof observations once with fixed auxiliary state. Retain numeric time, failure dominance, all tied passes, malformed and mismatched observations, and inclusive expirations.",
+      "refined_intent": "Bound the in-memory claim proof reduction (#2195)\n\nReduce proof observations once with fixed auxiliary state. Retain numeric time, failure dominance, all tied passes, malformed and mismatched observations, and inclusive expirations.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1156,111 +1107,216 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Update canonical template_agents() in src/decapod/core/assets.rs per DecapodLabs/decapod#2191 (preserving all obligations, commands, twelve Golden Rules, invariants, validator anchors, and byte/word/line budgets while keeping peer participation scoped to the managed contract and persistence scoped to Decapod-recorded contributions), regenerate release-owned entrypoints through the supported lifecycle, update living specs, and pass full exact-candidate decapod validate.",
-      "phases": [],
-      "proof_hooks": [
-        "decapod validate"
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #2191 canonical template_agents() shared-substrate update, bounded prompt-safety migration helper, and harness entrypoint parity for v0.174.1.",
-          "reviewed_code_fingerprint": "cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3",
-          "spec_material_hash": "b89fbb0181a98fc89d1701a7f9862be5b95e57f64795beedf4eae285b6db4360"
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof. | Bound the in-memory claim proof reduction | Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "815904edc5d6fd935bbd9a4d12453a93acc60c75"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2191 managed AGENTS.md contract surface, size budgets, and regeneration lifecycle for v0.174.1.",
-          "reviewed_code_fingerprint": "cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3",
-          "spec_material_hash": "8f500fc75957f66ad19057f73ae8388a6d4f6acfca5cbc41872c0445b973cc65"
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof. | Bound the in-memory claim proof reduction | Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "815904edc5d6fd935bbd9a4d12453a93acc60c75"
         },
         {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries, prompt-safety gate, and authority model preserved unchanged by #2191 for v0.174.1.",
-          "reviewed_code_fingerprint": "cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3",
-          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof. | Bound the in-memory claim proof reduction | Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "815904edc5d6fd935bbd9a4d12453a93acc60c75"
+        },
+        {
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof. | Bound the in-memory claim proof reduction | Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "815904edc5d6fd935bbd9a4d12453a93acc60c75"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof. | Bound the in-memory claim proof reduction | Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "815904edc5d6fd935bbd9a4d12453a93acc60c75"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof. | Bound the in-memory claim proof reduction | Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "815904edc5d6fd935bbd9a4d12453a93acc60c75"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof. | Bound the in-memory claim proof reduction | Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "815904edc5d6fd935bbd9a4d12453a93acc60c75"
         }
       ],
+      "human_questions": [],
+      "intent": "Discard temporary event arrays during proof-derived health evaluation while preserving exact current evidence semantics and storage compatibility.",
+      "original_request": "Deliver a scoped component of GitHub #2195 with dedicated signed file commits and required Actions proof.",
+      "phases": [],
+      "proof_hooks": [
+        "Compare current and candidate evaluation on deterministic mixed histories, large tied histories and permutations. Run existing health tests."
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement #2191 shared-substrate consultation in managed AGENTS.md",
+      "title": "Bound the in-memory claim proof reduction",
       "todo_ids": [
-        "feat_01m91n0xn60bsmrh"
+        "code_01m92jaxzay5k6j8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796446333Z"
+      "updated_at": "1796456552Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Bounded editorial update to canonical AGENTS.md template only; no new subsystem, model dependency, policy relaxation, or unrequested convergence mix-ins; never mutate root checkout."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b9d252f3da5691f4e491fc0ab26cb1c84ccbb1d439aa148163dfce667bcc56a4",
+      "artifact_hash": "sha256:ddfec730fa631a50cffb06363b6f1f5b4c22f00dc231fecf325c1c3e19f6d7ca",
       "checks": [
         {
-          "name": "cargo_clippy_all_targets",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_cli_contract_enforcement",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_core_assets",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_core_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_entrypoint_correctness",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_entrypoint_integrity",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_init_config_behavior",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_obligation_ledger",
+          "name": "health-reduction-equivalence",
           "status": "passed"
         }
       ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_2191_agents_substrate",
+            "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_2191_agents_substrate",
+            "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_2191_agents_substrate",
+            "detail": "trajectory:branch_01M92JE0AA4P1X3QZ668T4J98Q",
             "event_id": "event:4",
-            "intent_id": "intent:run_2191_agents_substrate",
+            "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1269,49 +1325,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_2191_agents_substrate": {
+          "branch_01M92JE0AA4P1X3QZ668T4J98Q": {
             "evidence_only": true,
-            "id": "run_2191_agents_substrate",
-            "intent_id": "intent:run_2191_agents_substrate",
+            "id": "branch_01M92JE0AA4P1X3QZ668T4J98Q",
+            "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/assets.rs",
-                  "src/decapod/core/entrypoint_integrity/history.rs",
-                  "tests/entrypoint_correctness.rs",
-                  "tests/cli_contract_enforcement.rs",
-                  "tests/doc_alignment.rs",
-                  "src/decapod/core/assets.rs",
-                  "tests/entrypoint_correctness.rs",
-                  "AGENTS.md",
-                  "CLAUDE.md",
-                  "GEMINI.md",
-                  "CODEX.md",
-                  ".decapod/managed/Dockerfile.decapod",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  ".decapod/managed/.manifest.json",
-                  "Measured AGENTS.md template body: 16160 UTF-8 bytes (<=16164 baseline), 2054 words (<=2073 baseline), 118 body lines / 120 rendered lines (<=120 budget); all local Rust format, clippy, unit, and integration suites passed; full exact-candidate decapod validate next."
+                  "src/decapod/plugins/health.rs",
+                  "tests/plugins/health.rs",
+                  "All sixteen health target tests passed. Twenty thousand deterministic exact reference comparisons matched. The reducer allocated 50 versus 502162 cumulative bytes per 15000-event evaluation over 31 paired trials after the rows were constructed. Storage retrieval and index measurements remain separate."
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "cargo_clippy_all_targets",
-                  "cargo_test_core_assets",
-                  "cargo_test_entrypoint_integrity",
-                  "cargo_test_entrypoint_correctness",
-                  "cargo_test_doc_alignment",
-                  "cargo_test_obligation_ledger",
-                  "cargo_test_cli_contract_enforcement",
-                  "cargo_test_core_tests",
-                  "cargo_test_init_config_behavior"
+                  "health-reduction-equivalence"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/",
-                  "AGENTS.md",
-                  "src/decapod/core/assets.rs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1321,39 +1352,26 @@
         }
       },
       "declared_commands": [],
+      "destination": "pull request",
       "evidence": [
-        "Measured AGENTS.md template body: 16160 UTF-8 bytes (<=16164 baseline), 2054 words (<=2073 baseline), 118 body lines / 120 rendered lines (<=120 budget); all local Rust format, clippy, unit, and integration suites passed; full exact-candidate decapod validate next."
+        "All sixteen health target tests passed. Twenty thousand deterministic exact reference comparisons matched. The reducer allocated 50 versus 502162 cumulative bytes per 15000-event evaluation over 31 paired trials after the rows were constructed. Storage retrieval and index measurements remain separate."
       ],
       "inspected_files": [
-        "src/decapod/core/assets.rs",
-        "src/decapod/core/entrypoint_integrity/history.rs",
-        "tests/cli_contract_enforcement.rs",
-        "tests/doc_alignment.rs",
-        "tests/entrypoint_correctness.rs"
+        "src/decapod/plugins/health.rs",
+        "tests/plugins/health.rs"
       ],
-      "intent_id": "intent:run_2191_agents_substrate",
-      "modified_files": [
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "AGENTS.md",
-        "CLAUDE.md",
-        "CODEX.md",
-        "GEMINI.md",
-        "src/decapod/core/assets.rs",
-        "tests/entrypoint_correctness.rs"
+      "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/",
-        "AGENTS.md",
-        "src/decapod/core/assets.rs"
+        "root"
       ],
-      "run_id": "run_2191_agents_substrate",
+      "run_id": "branch_01M92JE0AA4P1X3QZ668T4J98Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m91n0xn60bsmrh",
+      "task_id": "code_01m92jaxzay5k6j8",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
