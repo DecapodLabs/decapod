@@ -1068,6 +1068,14 @@
       "proof_refs": [
         "tests/plugins/health.rs"
       ]
+    },
+    "issue-2195-stream-local-proof-evidence": {
+      "statement": "Local proof evaluation visits the full budgeted history with one live row at a time, and the Local claim index upgrades retained stores idempotently without changing evidence.",
+      "falsifier": "The resolver uses an incomplete result, consumes a growing owned row collection in the direct Local driver, changes a reference verdict, modifies retained proof evidence, or accepts an incorrectly defined claim index.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/plugins/health_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1085,6 +1093,11 @@
       "id": "issue-2195-storage-plan",
       "summary": "Scope streaming and indexing of Local proof evidence",
       "input_digest": "sha256:f714527207da280f2b5a39d5d35f7b72748fcd549d782477f72c430fc0ba3acd"
+    },
+    {
+      "id": "issue-2195-storage-evidence",
+      "summary": "Record Local proof storage scan and migration evidence",
+      "input_digest": "sha256:743295a6f81fc5b9aaa352ab0dfb9a3c4bf7012584a57c3b26f558cc86d9abd0"
     }
   ],
   "intents": {
@@ -1325,10 +1338,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ddfec730fa631a50cffb06363b6f1f5b4c22f00dc231fecf325c1c3e19f6d7ca",
+      "artifact_hash": "sha256:5bf0255cd45ee19a45e6971e87bba13e5432729baa5231a5ea984eaf4bad6b2b",
       "checks": [
         {
           "name": "health-reduction-equivalence",
+          "status": "passed"
+        },
+        {
+          "name": "health-storage-scan-and-migration",
           "status": "passed"
         }
       ],
@@ -1353,10 +1370,17 @@
             "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M92JE0AA4P1X3QZ668T4J98Q",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M92JE0AA4P1X3QZ668T4J98Q": {
@@ -1380,6 +1404,26 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/dactyl_db.rs",
+                  "src/decapod/core/migration.rs",
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/plugins/health.rs",
+                  "tests/unit/plugins/health_tests.rs",
+                  "Ten private and sixteen public tests passed, including fresh and retained Local stores, retry, wrong index and invalid row refusal. Twenty thousand exact reducer comparisons passed. On a synthetic 15000-row query through pinned Dactyl the visitor reduced peak live Rust allocations from 7387250 bytes to 740. Owner transport retains its single budgeted response."
+                ],
+                "proof_refs": [
+                  "health-storage-scan-and-migration"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1388,11 +1432,16 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All sixteen health target tests passed. Twenty thousand deterministic exact reference comparisons matched. The reducer allocated 50 versus 502162 cumulative bytes per 15000-event evaluation over 31 paired trials after the rows were constructed. Storage retrieval and index measurements remain separate."
+        "All sixteen health target tests passed. Twenty thousand deterministic exact reference comparisons matched. The reducer allocated 50 versus 502162 cumulative bytes per 15000-event evaluation over 31 paired trials after the rows were constructed. Storage retrieval and index measurements remain separate.",
+        "Ten private and sixteen public tests passed, including fresh and retained Local stores, retry, wrong index and invalid row refusal. Twenty thousand exact reducer comparisons passed. On a synthetic 15000-row query through pinned Dactyl the visitor reduced peak live Rust allocations from 7387250 bytes to 740. Owner transport retains its single budgeted response."
       ],
       "inspected_files": [
+        "src/decapod/core/dactyl_db.rs",
+        "src/decapod/core/migration.rs",
+        "src/decapod/core/schemas.rs",
         "src/decapod/plugins/health.rs",
-        "tests/plugins/health.rs"
+        "tests/plugins/health.rs",
+        "tests/unit/plugins/health_tests.rs"
       ],
       "intent_id": "intent:change_01M92JE06CQ0XYENG4BVQZ9TS3",
       "modified_files": [],
