@@ -302,7 +302,10 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
                 ) {
                     can_work = false;
                     let msg = reason.to_string();
-                    let resolve_hint = if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
+                    let resolve_hint = if msg.contains("AUTHORING_READ_CONTENTION") {
+                        "Retry workspace status when the Local datastore becomes available."
+                            .to_string()
+                    } else if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
                         "Cloud task profiles do not infer host checkout bindings; switch to a local task custody profile or run read-only cloud inspection.".to_string()
                     } else if msg.contains("AUTHORING_ACTOR_REQUIRED") {
                         "Set explicit agent identity (`DECAPOD_AGENT_ID`) matching the task lease owner, then run `decapod workspace ensure`.".to_string()
@@ -416,7 +419,7 @@ fn resolve_workspace_credentials_report(
     Some(policy.evaluate_report(now_secs))
 }
 
-fn check_git_status(repo_root: &Path) -> Result<GitStatus, DecapodError> {
+pub(crate) fn check_git_status(repo_root: &Path) -> Result<GitStatus, DecapodError> {
     if !repo_root.join(".git").exists() {
         return Ok(GitStatus {
             current_branch: "none".to_string(),
