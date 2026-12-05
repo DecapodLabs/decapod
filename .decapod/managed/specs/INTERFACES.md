@@ -1,3 +1,18 @@
+## Test-only concurrency qualification interface (#2174)
+
+- **Verification entrypoint**: `cargo test --test concurrency_state_machine_2174` runs both the pure-Rust bounded BFS/seeded-schedule state-machine qualification tests (`model_2174_clean_bounded_bfs_and_seeded_schedules_satisfy_all_five_invariants`, `model_2174_negative_controls_independently_catch_all_four_composed_races`) and the three deterministic Rust/SQLite production regressions (`prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`, `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`, `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`).
+- **No runtime surface expansion**: Introduces no new CLI commands, RPC operations, configuration keys, background daemons, or external dependencies; exercises existing `decapod` CLI (`DECAPOD_GROUP_BROKER_REQUEST_ID`), `todo`, `workspace_lifecycle`, and `workspace::prune_workspaces_report` contracts directly.
+
+## Bounded process streaming interfaces (`native_proof`)
+
+`src/decapod/core/bounded_process.rs` adds `StreamLimits`, `StreamCapture`, and
+`BoundedCommand::bounded_stream_stdout` for chunked stdout consumption with
+bounded stderr capture and cancellation/timeout enforcement.
+`src/decapod/core/native_proof.rs` exposes `Budget::git_stream_stdout` so
+`prepare_snapshot()` streams Git blob payloads against `max_io_bytes` and
+`max_snapshot_bytes` rather than failing on the 16 MiB `git_output_limit`. No
+CLI, RPC, or external wire contract changes are introduced.
+
 ## Nested checkout admission (#2122)
 
 `infer orientation` and workspace-gated RPC calls use the same registered
@@ -2973,8 +2988,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
