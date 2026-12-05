@@ -7,6 +7,91 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.174.1](https://github.com/DecapodLabs/decapod/compare/v0.174.0...v0.174.1) - 2026-12-05
+
+### Other
+
+- Refresh .manifest.json for v0.174.0
+- Refresh VALIDATION.md for v0.174.0
+- Refresh SEMANTICS.md for v0.174.0
+- Refresh SECURITY.md for v0.174.0
+- Refresh README.md for v0.174.0
+- Refresh OPERATIONS.md for v0.174.0
+- Refresh INTERFACES.md for v0.174.0
+- Refresh INTENT.md for v0.174.0
+- Refresh ARCHITECTURE.md for v0.174.0
+- Refresh Dockerfile.decapod for v0.174.0
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.18
+- Refresh VALIDATION.md for v0.173.18
+- Refresh SEMANTICS.md for v0.173.18
+- Refresh SECURITY.md for v0.173.18
+- Refresh README.md for v0.173.18
+- Refresh OPERATIONS.md for v0.173.18
+- Refresh INTERFACES.md for v0.173.18
+- Refresh INTENT.md for v0.173.18
+- Refresh ARCHITECTURE.md for v0.173.18
+- Refresh Dockerfile.decapod for v0.173.18
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.17
+- Refresh VALIDATION.md for v0.173.17
+- Refresh SEMANTICS.md for v0.173.17
+- Refresh SECURITY.md for v0.173.17
+- Refresh README.md for v0.173.17
+- Refresh OPERATIONS.md for v0.173.17
+- Refresh INTERFACES.md for v0.173.17
+- Refresh INTENT.md for v0.173.17
+- Refresh ARCHITECTURE.md for v0.173.17
+- Refresh Dockerfile.decapod for v0.173.17
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.16
+- Refresh VALIDATION.md for v0.173.16
+- Refresh SEMANTICS.md for v0.173.16
+- Refresh SECURITY.md for v0.173.16
+- Refresh README.md for v0.173.16
+- Refresh OPERATIONS.md for v0.173.16
+- Refresh INTERFACES.md for v0.173.16
+- Refresh INTENT.md for v0.173.16
+- Refresh ARCHITECTURE.md for v0.173.16
+- Refresh Dockerfile.decapod for v0.173.16
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.15
+- Refresh VALIDATION.md for v0.173.15
+- Refresh SEMANTICS.md for v0.173.15
+- Refresh SECURITY.md for v0.173.15
+- Refresh README.md for v0.173.15
+- Refresh OPERATIONS.md for v0.173.15
+- Refresh INTERFACES.md for v0.173.15
+- Refresh INTENT.md for v0.173.15
+- Refresh ARCHITECTURE.md for v0.173.15
+- Refresh Dockerfile.decapod for v0.173.15
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.14
+- Refresh VALIDATION.md for v0.173.14
+- Refresh SEMANTICS.md for v0.173.14
+- Refresh SECURITY.md for v0.173.14
+- Refresh README.md for v0.173.14
+- Refresh OPERATIONS.md for v0.173.14
+- Refresh INTERFACES.md for v0.173.14
+- Refresh INTENT.md for v0.173.14
+- Refresh ARCHITECTURE.md for v0.173.14
+- Refresh Dockerfile.decapod for v0.173.14
+- Record the Local lease reconciliation spec reviews
+- Document regressions for expired and revoked leases
+- Document lease readbacks for unassigned tasks
+- Describe the session cleanup lease transition
+- Document the Local session lease outcome
+- Cover historical work claims with orphaned deadlines
+- Verify persisted lease transitions during session cleanup
+- Omit stale deadlines on unassigned work claims
+- Clear Local lease metadata during session cleanup
+- Record the scoped Local session lease repair
+
 ## [0.174.0](https://github.com/DecapodLabs/decapod/compare/v0.173.18...v0.174.0) - 2026-12-05
 
 ### Added
