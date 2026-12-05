@@ -115,6 +115,11 @@ pub enum CloudAuthErrorCode {
     RepositoryNotApproved,
     SeatAvailableForAssignment,
     RepositoryAccessDenied,
+    OverageNotEnabled,
+    PaidOveragesDisabled,
+    PaymentPending,
+    BillingBindingRequired,
+    LiveSaleDisabled,
 }
 
 impl CloudAuthErrorCode {
@@ -183,6 +188,11 @@ impl CloudAuthErrorCode {
             Self::RepositoryNotApproved => "repository_not_approved",
             Self::SeatAvailableForAssignment => "seat_available_for_assignment",
             Self::RepositoryAccessDenied => "repository_access_denied",
+            Self::OverageNotEnabled => "overage_not_enabled",
+            Self::PaidOveragesDisabled => "paid_overages_disabled",
+            Self::PaymentPending => "payment_pending",
+            Self::BillingBindingRequired => "billing_binding_required",
+            Self::LiveSaleDisabled => "live_sale_disabled",
         }
     }
 
@@ -251,6 +261,11 @@ impl CloudAuthErrorCode {
             "repository_not_approved" => Some(Self::RepositoryNotApproved),
             "seat_available_for_assignment" => Some(Self::SeatAvailableForAssignment),
             "repository_access_denied" => Some(Self::RepositoryAccessDenied),
+            "overage_not_enabled" => Some(Self::OverageNotEnabled),
+            "paid_overages_disabled" => Some(Self::PaidOveragesDisabled),
+            "payment_pending" => Some(Self::PaymentPending),
+            "billing_binding_required" => Some(Self::BillingBindingRequired),
+            "live_sale_disabled" => Some(Self::LiveSaleDisabled),
             _ => None,
         }
     }
