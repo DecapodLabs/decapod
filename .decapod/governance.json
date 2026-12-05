@@ -1245,6 +1245,11 @@
       "id": "dactyl-current-a6473d36b-docs-INTERFACES",
       "summary": "Retain published Dactyl connector guidance in INTERFACES",
       "input_digest": "sha256:8dfda5c1339b6c3fe6a2b13a5c7d162bf750910bdaa1fafe25fcaf7d281fd4d8"
+    },
+    {
+      "id": "dactyl-current-a6473d36b-docs-VALIDATION",
+      "summary": "Retain published Dactyl connector guidance in VALIDATION",
+      "input_digest": "sha256:d3639f2c750f5b9220fb662f21cf9013f3f063e9b4d8f587b24000b38e8fb1b2"
     }
   ],
   "intents": {
