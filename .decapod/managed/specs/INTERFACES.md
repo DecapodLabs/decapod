@@ -3097,3 +3097,7 @@ still participates in the existing task-binding checks.
 ### Local session lease reconciliation
 
 For an unassigned task, `todo work-claim` omits an orphaned lease deadline and reports an unspecified lease state. It preserves active and expired deadline observations on tasks with an assignee.
+
+### Effective Local checkout custody horizon
+
+The read-only `workspace diagnose --json` response includes the observed usable deadline for an authenticated, actively claimed Local checkout. The earlier of its current session and canonical task lease supplies the observation. Missing or stale custody is still subject to the existing live authorization path.
