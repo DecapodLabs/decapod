@@ -1102,6 +1102,11 @@
       "id": "2191-v01740-governance",
       "summary": "Record spec reviews for #2191 against v0.174.0 (1a64a6c27)",
       "input_digest": "sha256:eb1befb39b24dae257d0faaf10ffdb0eeba2c4a960c6d2d936971b332d9bfb43"
+    },
+    {
+      "id": "2191-merge-master-af045f5e8",
+      "summary": "Integrate current signed master (af045f5e8)",
+      "input_digest": "sha256:f4f9c1c1ed4b61bc2a7cb73fe47df3b298bb131246501a49d3da02af01174c34"
     }
   ],
   "intents": {
