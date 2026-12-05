@@ -1115,6 +1115,11 @@
       "id": "2083-accepted-v01740-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:070591af077a8a9afc1e0e612579f02c72ad4a0a061bf8db06622df1b76edffb"
+    },
+    {
+      "id": "2083-accepted-v01740-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:1b512e1326c5691b14172b1606b8a5c625346e8d808aa42a2d517d54693d6214"
     }
   ],
   "intents": {
@@ -1330,22 +1335,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Local cleanup clears the lease deadline in the same ownership mutation.",
-          "reviewed_code_fingerprint": "6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26",
-          "spec_material_hash": "e30c73fb381dc34adb93fafa88955d58417f40d33b4a0d753cfe56baddc6b44e"
+          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
+          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Local claim readback omits the stale lease deadline for ownerless rows.",
-          "reviewed_code_fingerprint": "6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26",
-          "spec_material_hash": "b5394f6058314543d0e9d10cac2df5c9e5c5558093a95dd39458d309831945dd"
+          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
+          "spec_material_hash": "c0511311c4feecdca7666febf986c27dede4940e3eee3840337689030c1db411"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Cleanup preserves scoped expiry, actor-wide revocation, peer claims and existing proof authority.",
-          "reviewed_code_fingerprint": "6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26",
-          "spec_material_hash": "35485a685ddc1a7bf2cb1abbe1a3a63a330b088509030e735e44f54880c3ff05"
+          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
         }
       ],
       "state": "APPROVED",
@@ -1356,7 +1361,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796431866Z"
+      "updated_at": "1796438851Z"
     },
     "trajectory": {
       "active_boundaries": [
