@@ -1067,6 +1067,11 @@
       "id": "2191-init-governance",
       "summary": "Initialize PR governance plan, trajectory, and claim for #2191",
       "input_digest": "sha256:9fc17454ff2174cfe3b3f9f0bb3c95aa91dbdbcccfbd36503159ef2d185e0301"
+    },
+    {
+      "id": "2191-final-governance",
+      "summary": "Record spec reviews and trajectory evidence for #2191",
+      "input_digest": "sha256:2ee614cd2ba03a7f899c05ef25be1a32d04c632df880a490b0cc2f2ab228fb63"
     }
   ],
   "intents": {
@@ -1108,6 +1113,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2191 canonical template_agents() shared-substrate update, bounded prompt-safety migration helper, and harness entrypoint parity.",
+          "reviewed_code_fingerprint": "6e8a95c1e21b44229a733c792b84b9af9d4f6248f7494a23e7267f90dda226d8",
+          "spec_material_hash": "7c683256f36480ca1264af202a757d5743127c658fe831c6dde18b74afa216fd"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #2191 managed AGENTS.md contract surface, size budgets, and regeneration lifecycle.",
+          "reviewed_code_fingerprint": "6e8a95c1e21b44229a733c792b84b9af9d4f6248f7494a23e7267f90dda226d8",
+          "spec_material_hash": "3647c3529dc55f3e2bb03cf3c9fca0017471a451595ada0def780428177a4665"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Security boundaries, prompt-safety gate, and authority model preserved unchanged by #2191; only generated attestation refreshed.",
+          "reviewed_code_fingerprint": "6e8a95c1e21b44229a733c792b84b9af9d4f6248f7494a23e7267f90dda226d8",
+          "spec_material_hash": "785323e855d3676473f6edc2f026df3da089f0764f3d9b0f220f827a70341d6f"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement #2191 shared-substrate consultation in managed AGENTS.md",
@@ -1116,14 +1144,55 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796429104Z"
+      "updated_at": "1796429340Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Bounded editorial update to canonical AGENTS.md template only; no new subsystem, model dependency, policy relaxation, or unrequested convergence mix-ins; never mutate root checkout."
       ],
-      "artifact_hash": "sha256:ef667ed009f20f836b2cdfbefcf749aecb21a82e9fad85e3d11c9239bf7880a7",
-      "checks": [],
+      "artifact_hash": "sha256:b9d252f3da5691f4e491fc0ab26cb1c84ccbb1d439aa148163dfce667bcc56a4",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_cli_contract_enforcement",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_core_assets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_core_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_entrypoint_correctness",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_entrypoint_integrity",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_init_config_behavior",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_obligation_ledger",
+          "status": "passed"
+        }
+      ],
       "custody": {
         "events": [
           {
@@ -1137,18 +1206,95 @@
             "intent_id": "intent:run_2191_agents_substrate",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run_2191_agents_substrate",
+            "event_id": "event:4",
+            "intent_id": "intent:run_2191_agents_substrate",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run_2191_agents_substrate": {
+            "evidence_only": true,
+            "id": "run_2191_agents_substrate",
+            "intent_id": "intent:run_2191_agents_substrate",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/entrypoint_integrity/history.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "tests/cli_contract_enforcement.rs",
+                  "tests/doc_alignment.rs",
+                  "src/decapod/core/assets.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "AGENTS.md",
+                  "CLAUDE.md",
+                  "GEMINI.md",
+                  "CODEX.md",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/.manifest.json",
+                  "Measured AGENTS.md template body: 16160 UTF-8 bytes (<=16164 baseline), 2054 words (<=2073 baseline), 118 body lines / 120 rendered lines (<=120 budget); all local Rust format, clippy, unit, and integration suites passed; full exact-candidate decapod validate next."
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cargo_test_core_assets",
+                  "cargo_test_entrypoint_integrity",
+                  "cargo_test_entrypoint_correctness",
+                  "cargo_test_doc_alignment",
+                  "cargo_test_obligation_ledger",
+                  "cargo_test_cli_contract_enforcement",
+                  "cargo_test_core_tests",
+                  "cargo_test_init_config_behavior"
+                ],
+                "scope": [
+                  ".decapod/managed/specs/",
+                  "AGENTS.md",
+                  "src/decapod/core/assets.rs"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "Measured AGENTS.md template body: 16160 UTF-8 bytes (<=16164 baseline), 2054 words (<=2073 baseline), 118 body lines / 120 rendered lines (<=120 budget); all local Rust format, clippy, unit, and integration suites passed; full exact-candidate decapod validate next."
+      ],
+      "inspected_files": [
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/entrypoint_integrity/history.rs",
+        "tests/cli_contract_enforcement.rs",
+        "tests/doc_alignment.rs",
+        "tests/entrypoint_correctness.rs"
+      ],
       "intent_id": "intent:run_2191_agents_substrate",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CODEX.md",
+        "GEMINI.md",
+        "src/decapod/core/assets.rs",
+        "tests/entrypoint_correctness.rs"
+      ],
       "repo_scope": [
         ".decapod/managed/specs/",
         "AGENTS.md",
