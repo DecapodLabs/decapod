@@ -1090,6 +1090,11 @@
       "id": "2201-accepted-v01742-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
       "input_digest": "sha256:d0fd97c24ee67ee893a24829064f48d4fc5e4a430064e029152c0219cf222f27"
+    },
+    {
+      "id": "issue-2201-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed native proof fixture change",
+      "input_digest": "sha256:4de49f291d4f7a5e7ae49ba5d706d4c46a8b406acc6c34ef0bae2f24fe71ecb2"
     }
   ],
   "intents": {
