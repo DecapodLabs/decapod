@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
+    "accepted_commit": "a9ebe414f914538f377720b5ac3a4d81db0fd7bc",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -118,6 +118,16 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-2163-classification": {
+        "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
+        "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
+        "status": "open"
+      },
+      "claim:claim-2163-continuity": {
+        "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
+        "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1056,163 +1066,51 @@
     }
   },
   "change": {
-    "id": "change_01M90ERR7S0HH94FE0XPR5W8ZT",
-    "base_commit": "a7d22748fc7f923a9758ce83d573bf529b34bf2e",
+    "id": "pr-2216-headless-forge-interop",
+    "base_commit": "a9ebe414f914538f377720b5ac3a4d81db0fd7bc",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-2163-classification": {
-      "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
-      "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
-      "status": "open"
-    },
-    "claim-2163-continuity": {
-      "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
-      "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
-      "status": "open"
-    },
-    "issue-2163-unknown-mutation-readback": {
-      "statement": "An uncertain Cloud mutation preserves the authoritative readback requirement when the adapter also reports maintenance or transient service unavailability.",
-      "falsifier": "A dispatched write or schema operation classified uncertain by Dactyl returns a retryable or maintenance response without readback.",
-      "status": "supported",
+    "claim-2216-headless-forge-delivery": {
+      "statement": "Non-TTY headless session acquisition/renewal/rotation with DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 and three-tier forge-independent delivery (local_verified, git_published, forge_admitted) operate with zero plaintext secret leakage and verify pure-Git remote publication without requiring gh.",
+      "falsifier": "Any plaintext password appears in stdout/stderr/JSON/argv, expired/revoked/missing credentials auto-acquire under DECAPOD_SESSION_NO_AUTO_ACQUIRE=1, candidate-only bare remote opt-in or diverged remote refs succeed, or non-GitHub publication claims forge_admitted=true/pr_verified=true.",
+      "status": "open",
       "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
+        "tests/capability_contract_drift.rs",
+        "tests/headless_forge_interop_2216.rs",
+        "tests/interop_conformance.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-2163-00-init",
-      "summary": "Initialize workstream governance journal for #2163 on v0.173.9",
-      "input_digest": "sha256:797d55fb5f69bf70231f38c0bad24011deed666815b59c58695c9cb6dbd06d13",
+      "id": "ckpt-2216-00-init",
+      "summary": "Initialize #2216 workstream governance journal on v0.175.0",
+      "input_digest": "sha256:3b89332dee5b8217cd1b0f5b3fc4f4850b94bf8e629a29bfb75d78a479dae758",
       "proof_refs": [
         ".decapod/governance.json"
       ]
-    },
-    {
-      "id": "cp-2163-28-final",
-      "summary": "Complete #2163 cloud resilience implementation, tests, docs, v0.173.9 managed projections, and spec reviews",
-      "input_digest": "sha256:25d6c7de070e12b3c105fee10387db10fca8d8c46bb7eac69070b755d1626e33",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-29-merge-2134",
-      "summary": "Integrate origin/master 74011cad4 (#2134) into #2163 branch",
-      "input_digest": "sha256:f29b02b9bc4a88126f2e3c55dca156ad731a92443f6bfe8ae8e98d0f70910252",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-post2134",
-      "summary": "Re-verified spec reviews and final #2163 checkpoint after #2134 merge",
-      "input_digest": "sha256:0688d953830826de27d55e9084ed1dfe719a09de13079444e323b975ce95b943",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-40-merge-v017310",
-      "summary": "Integrate origin/master b3dc52a09 (v0.173.10) into #2163 branch",
-      "input_digest": "sha256:e38d8958d0bd95ebbbd5624e579987abfe708015d4d79179a58c37b55685c48f",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-v017310",
-      "summary": "Re-verified spec reviews and final #2163 checkpoint for v0.173.10",
-      "input_digest": "sha256:51fe2ccaccb52b2fe2904f216fffe0cdec18a1466dee06a683743fbdda092ae9",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-supabase-green",
-      "summary": "Verified propodus_contract, release_dependency_policy, cloud_supabase_boundary, and cloud_resilience_2163 with supabase-cloud feature",
-      "input_digest": "sha256:2e52219457b169c00c8e7b6493f503b042af6fb6fe08eafe22a22ee1a027df12",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-75-merge-2077",
-      "summary": "Integrate origin/master cc8659cca (#2077) into #2163 branch",
-      "input_digest": "sha256:471a882fa1d22eb83102fcb2112d9da9f7061617fefb37affbaa7dd57bbcc94b",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "cp-2163-final-post2077",
-      "summary": "Re-verified spec reviews and checkpoint after #2077 merge",
-      "input_digest": "sha256:9e5602ee7e09fa5df4342813ac1f355354bede7611f701a7d23cad792d9f56ce",
-      "proof_refs": [
-        "tests/cloud_resilience_2163.rs"
-      ]
-    },
-    {
-      "id": "2182-accepted-v01742-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:3645675e2257c294371520b40974f6dc10465dbdaaf06c406b43ec27de1c49cf"
-    },
-    {
-      "id": "issue-2163-readback-scope-v01742",
-      "summary": "Record the uncertain Cloud mutation reconciliation proof",
-      "input_digest": "sha256:2bd2c11d2887ded3173f6218615cd2d36da8fb4b066467a67b87d3c974b4e4a2"
-    },
-    {
-      "id": "issue-2163-reviewed-v01742",
-      "summary": "Record the Cloud resilience specification reviews",
-      "input_digest": "sha256:ce5d21eef1ab1863fcdce5674365597c0c64039f589c5d4422e9add5e9257a7b"
-    },
-    {
-      "id": "2182-accepted-v01743-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:61838b827ab942c9016122c3a672910b3ebc28208a479cb69ddc23cf519d1263"
-    },
-    {
-      "id": "issue-2163-composition-v01743",
-      "summary": "Record Cloud resilience against accepted task resource handling",
-      "input_digest": "sha256:5eec15af7e220ee7294288342e59f766be9136085fee7bddbe4092d95c549f2e"
-    },
-    {
-      "id": "issue-2163-reviewed-v01743",
-      "summary": "Record the Cloud resilience specification reviews",
-      "input_digest": "sha256:972497dd608c970a244c5698b95004d868fafc8be30fafe5050f5fa22532852d"
-    },
-    {
-      "id": "issue-2163-accepted-v01744-merge",
-      "summary": "Integrate the signed release and retain the reviewed Cloud resilience changes",
-      "input_digest": "sha256:a48fabc8dac1f55e4550606facd5881804f7efafea31bf61256c3213950d1319"
-    },
-    {
-      "id": "issue-2163-reviewed-v01744",
-      "summary": "Record Cloud resilience reviews on v0.174.4",
-      "input_digest": "sha256:35e01cb84b85ce46bb6a313416f2bbe3666b4a2b47fcf100ade52b030fcb8fbb"
     }
   ],
   "intents": {
-    "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT": {
+    "intent:run_2216_headless_forge": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive backward-compatible CLI/RPC/workspace/validate changes; zero plaintext secrets in argv/stdout/JSON; accepted-base bare remote opt-in only"
       ],
       "constraints": [
-        "root"
+        "src/decapod/,tests/headless_forge_interop_2216.rs,tests/unit/core/validation_history_integration_tests.rs,docs/agent/command-contracts.md,.decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+      "id": "intent:run_2216_headless_forge",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
-      "refined_intent": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
+      "raw_intent": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216)",
+      "refined_intent": "Implement headless session acquisition/renewal/rotation, DECAPOD_SESSION_NO_AUTO_ACQUIRE=1, RPC parity, and three-tier forge-independent delivery (local_verified, git_published, forge_admitted)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1225,132 +1123,135 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Bump dactyl-db to 0.25.0, wire bounded ServiceOutcomeClass/ReadRetryPolicy/UncertainOutcome diagnostics across CLI and RPC, preserve Cloud enrollment and sessions across temporary unavailability with zero silent local SQLite fallback, add tests/cloud_resilience_2163.rs, and update docs and living specs.",
+      "intent": "Add non-TTY/headless session acquisition (--password-stdin, --password-file, --format json), authenticated session renewal/rotation (session renew, --rotate), DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 strict guard, governance-root session scoping, RPC session.acquire/session.renew parity, and three-tier forge-independent delivery qualification (local_verified, git_published, forge_admitted) with comprehensive conformance tests.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test cloud_resilience_2163",
+        "cargo test --test headless_forge_interop_2216",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The reviewed Cloud client and Dactyl transport retain their existing service-recovery architecture.",
-          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
-          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
+          "reason": "Documented headless session lifecycle, governance-root session scoping, and three-tier forge-independent delivery qualification (#2216)",
+          "reviewed_code_fingerprint": "d4b1736b6b9ce4a76565ebee6e9ec97866348a97617f0102b7838c50a9958146",
+          "spec_material_hash": "1382a43a503e38e1b4214a9957e6987aba61a7a7daa687eaf0d53b2a315c3dea"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The prior reviewed typed Cloud errors and direct recovery command contracts are preserved.",
-          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
-          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
+          "reason": "Documented session acquire/renew CLI/RPC contracts, DECAPOD_SESSION_NO_AUTO_ACQUIRE=1, DeliveryTier schema, and repo delivery_remote_url/allow_local_git_delivery_remote config (#2216)",
+          "reviewed_code_fingerprint": "d4b1736b6b9ce4a76565ebee6e9ec97866348a97617f0102b7838c50a9958146",
+          "spec_material_hash": "7859ab4bc85836a21d29962bfcc0b2fb0c26a6d10693b9dee8056e38c6af9523"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The prior fail-closed write and schema handling, readback requirement, and tenant custody proofs remain in force.",
-          "reviewed_code_fingerprint": "39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+          "reason": "Documented atomic 0600 password files, argv secret refusal, fail-closed headless auth, accepted-base bare remote policy, and diverged-ref refusal (#2216)",
+          "reviewed_code_fingerprint": "d4b1736b6b9ce4a76565ebee6e9ec97866348a97617f0102b7838c50a9958146",
+          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Deliver DecapodLabs/decapod#2163: Preserve governed work through temporary Cloud unavailability and recovery",
+      "title": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216)",
       "todo_ids": [
-        "code_01m90emg7pwast3y"
+        "apis_01m9311a59s79ac1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796469547Z"
+      "updated_at": "1796476348Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive backward-compatible CLI/RPC/workspace/validate changes; zero plaintext secrets in argv/stdout/JSON; accepted-base bare remote opt-in only"
       ],
-      "artifact_hash": "sha256:2e8ee1bfcbcf25af7c206a45dabbdfd4a86c786c1cbaa32463848771885c51ce",
+      "artifact_hash": "sha256:a237b971da5412152e66096dd394bc9f96cfdfb01cf7b6ccb26e1e569dc5d59f",
       "checks": [
         {
-          "name": "accepted-resource-claim-composition",
+          "name": "capability_contract_drift",
           "status": "passed"
         },
         {
-          "name": "transient-mutation-readback",
+          "name": "cargo_fmt_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "headless_forge_interop_2216",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "rpc_golden_vectors",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "intent_id": "intent:run_2216_headless_forge",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "intent_id": "intent:run_2216_headless_forge",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+            "detail": "trajectory:run_2216_headless_forge",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "intent_id": "intent:run_2216_headless_forge",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M90ERRDBBF4MGQ72S93R9SQ1",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M90ERRDBBF4MGQ72S93R9SQ1": {
+          "run_2216_headless_forge": {
             "evidence_only": true,
-            "id": "branch_01M90ERRDBBF4MGQ72S93R9SQ1",
-            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "id": "run_2216_headless_forge",
+            "intent_id": "intent:run_2216_headless_forge",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/cloud_client.rs",
-                  "tests/cloud_resilience_2163.rs",
-                  "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base."
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/validation_history.rs",
+                  "src/decapod/core/validation_runtime/repository_host.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "tests/headless_forge_interop_2216.rs",
+                  "tests/unit/core/validation_history_integration_tests.rs",
+                  "docs/agent/command-contracts.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md"
                 ],
                 "proof_refs": [
-                  "transient-mutation-readback"
+                  "headless_forge_interop_2216",
+                  "interop_conformance",
+                  "capability_contract_drift",
+                  "rpc_golden_vectors",
+                  "cargo_fmt_clippy"
                 ],
                 "scope": [
-                  "root"
+                  "src/decapod/,tests/headless_forge_interop_2216.rs,tests/unit/core/validation_history_integration_tests.rs,docs/agent/command-contracts.md,.decapod/managed/specs/"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "Cargo.toml",
-                  "Cargo.lock",
-                  "The combined #2135 and #2182 source passed fourteen Cloud tests. Exact v0.174.3 composition changed only release package metadata among the seventeen candidate material files. The reviewed inventory retains all 114 paths with only Cargo.lock and Cargo.toml changed."
-                ],
-                "proof_refs": [
-                  "accepted-resource-claim-composition"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1358,29 +1259,33 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [
-        "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base.",
-        "The combined #2135 and #2182 source passed fourteen Cloud tests. Exact v0.174.3 composition changed only release package metadata among the seventeen candidate material files. The reviewed inventory retains all 114 paths with only Cargo.lock and Cargo.toml changed."
-      ],
-      "inspected_files": [
-        "Cargo.lock",
-        "Cargo.toml",
-        "src/decapod/core/cloud_client.rs",
-        "tests/cloud_resilience_2163.rs"
-      ],
-      "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:run_2216_headless_forge",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/validation_history.rs",
+        "src/decapod/core/validation_runtime/repository_host.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/lib.rs",
+        "tests/headless_forge_interop_2216.rs",
+        "tests/unit/core/validation_history_integration_tests.rs"
       ],
       "repo_scope": [
-        "root"
+        "src/decapod/,tests/headless_forge_interop_2216.rs,tests/unit/core/validation_history_integration_tests.rs,docs/agent/command-contracts.md,.decapod/managed/specs/"
       ],
-      "run_id": "branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+      "run_id": "run_2216_headless_forge",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m90emg7pwast3y",
+      "task_id": "apis_01m9311a59s79ac1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
