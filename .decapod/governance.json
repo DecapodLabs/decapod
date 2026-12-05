@@ -1210,6 +1210,11 @@
       "id": "dactyl-current-9d2ae1de5-projection-VALIDATION.md",
       "summary": "Refresh reviewed Dactyl connector projections in VALIDATION.md",
       "input_digest": "sha256:d7886fc73969b22f1d00155f552b896ead12a2798fda1ee68a5ceab8047af05a"
+    },
+    {
+      "id": "dactyl-current-9d2ae1de5-final-review",
+      "summary": "Bind the Dactyl connector review to current accepted source",
+      "input_digest": "sha256:0b6a0f50c0a528e81b0e4eca169eddca8e5772a60d691179b1e2dd7af3fec74b"
     }
   ],
   "intents": {
@@ -1258,23 +1263,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
-          "reviewed_code_fingerprint": "2c55f3d4ac8bd2c9ca8a6e24b24947be709638243d9c6c0e8afb05cc70f2710f",
-          "spec_material_hash": "b3981fc5a738f78165d15994e3a459acea1e6e6277112593395d5d558fe116c3"
+          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reviewed_code_fingerprint": "ff1a24956befc76e595092d4e8c3f861635ede07c010e3c1be7dd44accbad779",
+          "spec_material_hash": "246d213e69a0b3aa01819a886a00fe823433dbee786a61f1a249f86fc1503f21"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Record the published connector version and preserve the existing Local and authorized remote interface boundaries.",
-          "reviewed_code_fingerprint": "2c55f3d4ac8bd2c9ca8a6e24b24947be709638243d9c6c0e8afb05cc70f2710f",
-          "spec_material_hash": "38f5d849cb97768998fba2b7b40611c4c0858ef6bc3a0ebaa93bd23b2e75c5ce"
+          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reviewed_code_fingerprint": "ff1a24956befc76e595092d4e8c3f861635ede07c010e3c1be7dd44accbad779",
+          "spec_material_hash": "f72302aaa76d3acc3d6e0ea65759e53e3a2e76c9e77c76bd53da53182e736001"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The package update keeps current backend selection, scoped credentials, sender binding and governed authorization.",
-          "reviewed_code_fingerprint": "2c55f3d4ac8bd2c9ca8a6e24b24947be709638243d9c6c0e8afb05cc70f2710f",
-          "spec_material_hash": "c7afa144c064b2df607cdc9100499df92f509746f44f608523ec18e85e67184c"
+          "reason": "The same verified dependency pin preserves current workspace and Cloud authority while updating the optional database connector.",
+          "reviewed_code_fingerprint": "ff1a24956befc76e595092d4e8c3f861635ede07c010e3c1be7dd44accbad779",
+          "spec_material_hash": "785323e855d3676473f6edc2f026df3da089f0764f3d9b0f220f827a70341d6f"
         }
       ],
       "state": "APPROVED",
@@ -1285,7 +1290,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796424676Z"
+      "updated_at": "1796430119Z"
     },
     "trajectory": {
       "active_boundaries": [
