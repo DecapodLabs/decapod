@@ -1075,6 +1075,11 @@
       "id": "issue-2166-verification-rescope",
       "summary": "Record verified Cloud CLI source and scoped publication intent",
       "input_digest": "sha256:ffbb06542840f8d937e45ef4d59761605d019c179658d7378b9412b2d0491072"
+    },
+    {
+      "id": "issue-2166-rescope-review",
+      "summary": "Record the reviewed Cloud CLI specification and task grant",
+      "input_digest": "sha256:8814bb15761fb5a86744e56169b65758fcb6db1d3074503209eacaf5c6941e07"
     }
   ],
   "intents": {
@@ -1290,6 +1295,29 @@
         "Reconcile all eight previously qualified source files and the reviewed config digest byte for byte, pass the exact hosted GitHub preflight, then pass the PR Actions on the same source."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The verified specification preserves the accepted Cloud resilience, authorization and credential boundaries across CLI account operations.",
+          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "spec_material_hash": "f66ec71c8139690bcbc92daaa41473a8a3d27537bd565568716c131bf31f1002"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The verified specification preserves the accepted Cloud resilience, authorization and credential boundaries across CLI account operations.",
+          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "spec_material_hash": "c4f8ee5fff7ebab800fec70329d4694e5c883b6d1ea9013f2d7ffa2fcde8097a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The verified specification preserves the accepted Cloud resilience, authorization and credential boundaries across CLI account operations.",
+          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "spec_material_hash": "89153615e2c0605dfcc65f4d9fcf715f40869e67c0e55eae100c298a19371f4c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Deliver the verified Cloud billing and enrollment CLI contracts",
@@ -1298,7 +1326,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796493748Z"
+      "updated_at": "1796493939Z"
     },
     "trajectory": {
       "active_boundaries": [
