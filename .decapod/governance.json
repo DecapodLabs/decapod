@@ -1075,6 +1075,11 @@
       "id": "issue-2159-accepted-v01743-merge",
       "summary": "Integrate signed v0.174.3 and retain the reviewed release workflow digest",
       "input_digest": "sha256:6cde8300d12c0de9b7aef0e5df7fd233f4033c475df945522779bfb0426498da"
+    },
+    {
+      "id": "issue-2159-reviewed-v01743",
+      "summary": "Record reviews for the GNU archive smoke workflow prerequisite",
+      "input_digest": "sha256:515ffd541915f4c1c6d0102517a54c513b91b63b462ceb00300f09c450ab9e89"
     }
   ],
   "intents": {
@@ -1263,23 +1268,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The finite controller keeps the same execution and provider architecture.",
-          "reviewed_code_fingerprint": "4aaab23c5c9164f7754df45f2c890759fdb85e443c57f0f1d229bbe18c93d547",
-          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
+          "reason": "The established proof planner retains the same execution and custody architecture.",
+          "reviewed_code_fingerprint": "c3a552c407eee191e6887594a4b666f108cfe09a36eb22c069297dca85040ba4",
+          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing user commands and PR verdicts continue to use the same interface.",
-          "reviewed_code_fingerprint": "4aaab23c5c9164f7754df45f2c890759fdb85e443c57f0f1d229bbe18c93d547",
-          "spec_material_hash": "c0511311c4feecdca7666febf986c27dede4940e3eee3840337689030c1db411"
+          "reason": "The same public proof obligations and interface names remain in force.",
+          "reviewed_code_fingerprint": "c3a552c407eee191e6887594a4b666f108cfe09a36eb22c069297dca85040ba4",
+          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only the exact reviewed release workflow digest is admitted at the existing release path.",
-          "reviewed_code_fingerprint": "4aaab23c5c9164f7754df45f2c890759fdb85e443c57f0f1d229bbe18c93d547",
-          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+          "reason": "The prospective digest remains bound to the release workflow path. Every other required proof remains intact.",
+          "reviewed_code_fingerprint": "c3a552c407eee191e6887594a4b666f108cfe09a36eb22c069297dca85040ba4",
+          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
         }
       ],
       "state": "APPROVED",
@@ -1290,7 +1295,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796447865Z"
+      "updated_at": "1796463851Z"
     },
     "trajectory": {
       "active_boundaries": [
