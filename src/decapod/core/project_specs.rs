@@ -1114,6 +1114,9 @@ pub fn is_substantive_spec_review_reason(reason: &str) -> bool {
 /// True when a path belongs to operational, deployment, workflow, infra,
 /// container, script, or project configuration surfaces.
 pub(crate) fn is_operational_or_deploy_path(path: &str) -> bool {
+    if path == ".decapod/managed/Dockerfile.decapod" {
+        return false;
+    }
     let file_name = Path::new(path)
         .file_name()
         .and_then(|n| n.to_str())
@@ -1148,6 +1151,9 @@ pub(crate) fn is_operational_or_deploy_path(path: &str) -> bool {
 
 /// True when a path directly defines deployment, CI, container, or infra contracts.
 pub(crate) fn is_deployment_contract_path(path: &str) -> bool {
+    if path == ".decapod/managed/Dockerfile.decapod" {
+        return false;
+    }
     let file_name = Path::new(path)
         .file_name()
         .and_then(|n| n.to_str())
