@@ -1114,6 +1114,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "ckpt-2216-merge-2633f01f8",
+      "summary": "Merge origin/master 2633f01f8 (v0.175.2) into #2216",
+      "input_digest": "sha256:8341f55d5d41a9615a25840b9ea9ea0350ca5e65bfb495110fffe5ecc7c73759",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
