@@ -35,6 +35,56 @@ fn test_compute_health_no_events() {
 }
 
 #[test]
+fn latest_health_group_keeps_failure_priority_and_discards_older_expiry() {
+    use decapod::plugins::health::{Claim, ProofEvent};
+
+    let claim = Claim {
+        id: "fixture".into(),
+        subject: "Proof fixture".into(),
+        kind: "TODO".into(),
+        provenance: "proof".into(),
+        created_at: "0Z".into(),
+    };
+    let event = |timestamp: &str, result: &str, sla_seconds| ProofEvent {
+        event_id: timestamp.into(),
+        claim_id: claim.id.clone(),
+        ts: timestamp.into(),
+        surface: "fixture".into(),
+        result: result.into(),
+        sla_seconds,
+    };
+    let mut events = vec![
+        event("9Z", "fail", 0),
+        event("010Z", "pass", 15),
+        event("9Z", "pass", -1),
+        event("10Z", "pass", 20),
+    ];
+    for _ in 0..events.len() {
+        assert_eq!(compute_health(&claim, &events, 25).0, HealthState::VERIFIED);
+        assert_eq!(compute_health(&claim, &events, 26).0, HealthState::STALE);
+        events.rotate_left(1);
+    }
+    events.push(event("10Z", "pass", i64::MAX));
+    assert_eq!(
+        compute_health(&claim, &events, 25).1,
+        "Latest proof has an invalid SLA"
+    );
+    events.push(event("10Z", "unknown", 0));
+    assert_eq!(
+        compute_health(&claim, &events, 25).1,
+        "Latest proof has an unknown result"
+    );
+    events.push(event("10Z", "fail", 0));
+    for _ in 0..events.len() {
+        assert_eq!(
+            compute_health(&claim, &events, 25).0,
+            HealthState::CONTRADICTED
+        );
+        events.rotate_left(1);
+    }
+}
+
+#[test]
 fn test_compute_health_verified() {
     let claim = decapod::plugins::health::Claim {
         id: "test".to_string(),
