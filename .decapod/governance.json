@@ -1086,6 +1086,11 @@
       "id": "issue-2084-accepted-v01743-merge",
       "summary": "Integrate signed v0.174.3 and retain the reviewed independent consumer and library jobs",
       "input_digest": "sha256:ee2b981c733be8dbede6aa28178c48d2d54d7f7a9c317b09298421b84e5b5feb"
+    },
+    {
+      "id": "issue-2084-reviewed-v01743",
+      "summary": "Record v0.174.3 reviews for independent hosted consumer and library proof",
+      "input_digest": "sha256:3b761eed740c7b0e095d2ed6ba815e986fa2972d9272df77c851e6012b33ef8d"
     }
   ],
   "intents": {
@@ -1295,23 +1300,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The released controller already supports the exact split workflow without architectural changes.",
-          "reviewed_code_fingerprint": "208cd48edde553204cd8735a657e34408a4e6fd5f109045aafa0fab952d31769",
-          "spec_material_hash": "f5862003912faa76d6d39abc0267ec9ca864a5ddc5a98cae1162c3b0509b37ee"
+          "reason": "The accepted executor supports independently required consumer and library proof lanes.",
+          "reviewed_code_fingerprint": "39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153",
+          "spec_material_hash": "bbd383a2030eebfc49ffac2492cdb1e0463578f929d446b638cd59be58076493"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The existing required GitHub status names and CLI contracts remain in place.",
-          "reviewed_code_fingerprint": "208cd48edde553204cd8735a657e34408a4e6fd5f109045aafa0fab952d31769",
-          "spec_material_hash": "d4844441c937dbacb2adceb6ebce6505edd5c4bd0eb88a1db6d64d212c47bbfa"
+          "reason": "The GitHub aggregate and consumer status names and CLI contracts remain in place.",
+          "reviewed_code_fingerprint": "39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153",
+          "spec_material_hash": "5b7ec3002d9167d9a0f6cfcc843299f9bfd9a78d23bd4b60c124e815d60691fd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The full existing test scope and the same candidate custody remain required.",
-          "reviewed_code_fingerprint": "208cd48edde553204cd8735a657e34408a4e6fd5f109045aafa0fab952d31769",
-          "spec_material_hash": "5530a640dbf9605408162e7e51149525903c562f4979a4e8126d7b46c4d1ff6b"
+          "reason": "The full existing test scope and exact candidate custody are still required.",
+          "reviewed_code_fingerprint": "39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153",
+          "spec_material_hash": "70384164dccc0c0bc2253f0a7204bf4e44193428e479c445ac5f18d64a98318a"
         }
       ],
       "state": "APPROVED",
@@ -1322,7 +1327,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796447253Z"
+      "updated_at": "1796463644Z"
     },
     "trajectory": {
       "active_boundaries": [
