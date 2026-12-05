@@ -3079,3 +3079,11 @@ The Local regression checks the stored lease lifecycle and deadline, the typed `
   (6) concurrent human CLI and agent RPC workflows proving bounded retry volume
   and zero `.decapod/data/decapod.db` or `todo.db` creation across every
   failure and recovery path.
+
+### GNU tools for the integration custody shell fixture
+
+The executable custody fixture runs the Ubuntu workflow recipe with GNU
+`sha256sum` and `timeout`. Linux runs it by default and verifies worker
+cancellation and missing receipts. On other Unix hosts, the test reports its
+GNU tool requirement as an ignore reason. The portable custody policy cases
+still exercise artifact identity, corruption, and receipt verification.
