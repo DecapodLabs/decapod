@@ -640,6 +640,39 @@ impl<'conn> Statement<'conn> {
         Ok(Rows::new(rows))
     }
 
+    /// Visit all rows or return the decoding, transport or resource error.
+    pub(crate) fn try_for_each_row<P, F>(&self, params: P, mut visit: F) -> Result<()>
+    where
+        P: IntoParams,
+        F: FnMut(&Row<'_>) -> Result<()>,
+    {
+        let params = params.into_params();
+        match &*self.connection.driver {
+            Driver::Local(driver) => {
+                let mut result = Ok(());
+                let outcome = driver.visit_rows(&self.sql, &params, |row| {
+                    if result.is_ok() {
+                        result = visit(&Row { row });
+                    }
+                    Ok(true)
+                })?;
+                if !outcome.complete {
+                    return Err(Error::InvalidQuery);
+                }
+                return result;
+            }
+            #[cfg(unix)]
+            Driver::Owner(proxy) => {
+                // Existing foreground-owner transports deliver one budgeted
+                // response. Avoid a second owned collection in the caller.
+                for row in &proxy.read(&self.sql, &params)?.0 {
+                    visit(&Row { row })?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     pub fn query_map<P, F, T>(&mut self, params: P, f: F) -> Result<MappedRows<T>>
     where
         P: IntoParams,
