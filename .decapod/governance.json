@@ -1163,6 +1163,11 @@
       "id": "chk-151-integrate-2208",
       "summary": "chore(merge): integrate origin/master 129c01ea1 (#2208)",
       "input_digest": "sha256:5ca747814adb50e35d4547994a8c7911e9361e344a63e7234e4ec0562fb1762b"
+    },
+    {
+      "id": "chk-165-post2208-reviews",
+      "summary": "chore(governance): bind canonical spec reviews after #2208 integration",
+      "input_digest": "sha256:94739ce5fa982eab68f14828c0b9eb74652d382b406f0387e2a19d115b5ab979"
     }
   ],
   "intents": {
@@ -1206,21 +1211,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed ARCHITECTURE.md for v0.174.3 preserving #2135 and #2202.",
+          "reason": "Refreshed ARCHITECTURE.md after #2208 integration on v0.174.3.",
           "reviewed_code_fingerprint": "bbab5ae68562d6af22d57d812e658337c31150d42d3a192373b60438c38c8409",
           "spec_material_hash": "e8cad514a6d3d5bbf1ee14f44ddd74eab9e068567fb951918c49c96747c02f99"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed INTERFACES.md for v0.174.3 preserving #2135 and #2202.",
+          "reason": "Refreshed INTERFACES.md after #2208 integration on v0.174.3.",
           "reviewed_code_fingerprint": "bbab5ae68562d6af22d57d812e658337c31150d42d3a192373b60438c38c8409",
           "spec_material_hash": "9fa5b2b3a903a08fcb414b4faade4d8fd90db6a39e2f0e91c3cc0d31a563219e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed SECURITY.md for v0.174.3 preserving #2135 and #2202.",
+          "reason": "Refreshed SECURITY.md after #2208 integration on v0.174.3.",
           "reviewed_code_fingerprint": "bbab5ae68562d6af22d57d812e658337c31150d42d3a192373b60438c38c8409",
           "spec_material_hash": "97740889e78a05d2aa4eff2931c4e55cd088b35e0faa4f37dc05017cc54c1521"
         }
@@ -1233,7 +1238,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796461322Z"
+      "updated_at": "1796467872Z"
     },
     "trajectory": {
       "active_boundaries": [
