@@ -63,7 +63,7 @@ pub enum HealthCommand {
     },
     /// Show system health summary (aggregates health, policy, watcher status).
     Summary,
-    /// Show agent autonomy status based on proof history.
+    /// Show advisory actor autonomy qualification.
     Autonomy {
         #[clap(long, default_value = "decapod")]
         id: String,
@@ -525,39 +525,17 @@ pub fn get_autonomy(store: &Store, actor_id: &str) -> Result<AutonomyStatus, err
         )));
     }
 
-    // Compute autonomy from proof history
-    let all_health = get_all_health(store)?;
-    let mut success_count = 0;
-    let mut failure_count = 0;
-
-    for (_, state, _) in all_health {
-        match state {
-            HealthState::VERIFIED => success_count += 1,
-            HealthState::CONTRADICTED => failure_count += 1,
-            _ => {}
-        }
-    }
-
-    let mut reasons = Vec::new();
-    let tier = if failure_count > 0 {
-        reasons.push("Contradicted claims detected; restricted to Basic".to_string());
-        AutonomyTier::Basic
-    } else if success_count >= 5 {
-        reasons.push(format!(
-            "Verified success count ({success_count}) exceeds threshold"
-        ));
-        AutonomyTier::Verified
-    } else {
-        reasons.push("Insufficient verified history for Verified tier".to_string());
-        AutonomyTier::Basic
-    };
-
+    // Claim proof events describe repository health. They lack an independent
+    // binding to the actor, session, task, and execution that earned the result.
     Ok(AutonomyStatus {
         actor_id: actor_id.to_string(),
-        tier,
-        success_count,
-        failure_count,
-        reasons,
+        tier: AutonomyTier::Untrusted,
+        success_count: 0,
+        failure_count: 0,
+        reasons: vec![
+            "HEALTH_ACTOR_EVIDENCE_UNQUALIFIED: Independent proof is unavailable for this actor."
+                .to_string(),
+        ],
     })
 }
 
