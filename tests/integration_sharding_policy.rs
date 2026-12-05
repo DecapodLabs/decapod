@@ -65,8 +65,9 @@ fn original_changed_path_conditions_retain_every_target() {
 }
 
 #[test]
-fn completion_and_validation_changes_select_all_gatling_shards() {
+fn completion_validation_and_concurrency_changes_select_all_gatling_shards() {
     for changed in [
+        "tests/concurrency_state_machine_2174.rs",
         "src/decapod/lib.rs",
         "src/decapod/core/todo.rs",
         "src/decapod/plugins/verify.rs",

@@ -123,13 +123,13 @@ const MODEL_SOURCE_MAPPING: &[SourceMappingEntry] = &[
     },
     SourceMappingEntry {
         transition: "ServiceOutageToggle",
-        production_symbol: "Transient local lock/service unavailability and recovery boundary",
-        abstraction_boundary: "Models temporary authority/transport outage followed by recovery; permanent outage is outside liveness.",
+        production_symbol: "src/decapod/core/group_broker.rs::run_unix_broker (bounded connection recovery)",
+        abstraction_boundary: "Models transport availability as one boolean. The broker retries before connection or elects a leader within the request deadline. The model does not simulate a hosted outage.",
     },
     SourceMappingEntry {
         transition: "ExpireDedupeEntries",
-        production_symbol: "Finite broker.dedupe.db / retention window eviction",
-        abstraction_boundary: "Models bounded deduplication history; prevents assuming infinite replay cache.",
+        production_symbol: "src/decapod/core/group_broker.rs::dedupe_lookup and dedupe_store (request_dedupe in decapod.db)",
+        abstraction_boundary: "Epoch-based expiry is a model-only bound. The Local broker stores durable rows and does not implement the modeled expiry transition.",
     },
 ];
 
