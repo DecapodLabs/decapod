@@ -5888,7 +5888,7 @@ fn exclusive_lease_proof_gate_on_conn(
             "status": "conflict",
             "resolution": "proof_required",
             "message": format!(
-                "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof, or yield the lease first",
+                "Task {task_id} holds an exclusive lease ({}); complete with --validated after proof while holding custody, or use todo yield to hand off the open task",
                 lifecycle.as_str()
             ),
             "lease_lifecycle": lifecycle.as_str(),
@@ -10155,7 +10155,15 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     &task_id,
                     None,
                     &[],
-                )?;
+                )
+                .map_err(|error| match error {
+                    error::DecapodError::ValidationError(reason) => {
+                        error::DecapodError::MutationRejectedBeforeWrite(format!(
+                            "{reason}. For governed completion, use `todo done --validated` after proof while holding the task lease."
+                        ))
+                    }
+                    other => other,
+                })?;
                 if crate::plan_governance::load_plan(&project_root)?.is_some() {
                     crate::plan_governance::ensure_execute_ready(
                         crate::plan_governance::ExecuteCheckInput {
