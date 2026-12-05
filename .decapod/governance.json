@@ -1075,6 +1075,11 @@
       "id": "issue-2079-proof",
       "summary": "Record exact mdBook installer and source inventory evidence",
       "input_digest": "sha256:65537416e2bcc182e198c88cc77bff28977769a2e1d811db74b6a5ce0032e457"
+    },
+    {
+      "id": "issue-2079-reviews",
+      "summary": "Record reviews of the verified Docs installer",
+      "input_digest": "sha256:f87baa3cb8e2af64c64d1dea3978e4a1c300ad792bd3695f06adcd0c389384ea"
     }
   ],
   "intents": {
@@ -1261,6 +1266,29 @@
         "Verify successful, transient, persistent, and malformed archive cases through the exact workflow installer. Review the source input digest and run exact GitHub Actions before publication."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Record the retained mdBook version, verified archive and isolated executable staging.",
+          "reviewed_code_fingerprint": "d91e1ac675c98da497627061a9bcb919edf54b4b561edbe5cd81540cb9e3c300",
+          "spec_material_hash": "741c6c9109a0bfbb89dbc4f2c2c5e0b55f69650628776fc534682fefc801c478"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Expose terminal download and checksum errors before the book build begins.",
+          "reviewed_code_fingerprint": "d91e1ac675c98da497627061a9bcb919edf54b4b561edbe5cd81540cb9e3c300",
+          "spec_material_hash": "f6afe7dbf2a35876225d0b1633fa84ad51ea2f4741e97f73fcf53eb9f38190d9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing Pages permissions and deployment rules remain in force, with HTTPS and pinned checksum verification for the same mdBook release.",
+          "reviewed_code_fingerprint": "d91e1ac675c98da497627061a9bcb919edf54b4b561edbe5cd81540cb9e3c300",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Verify the pinned mdBook release asset before extraction",
@@ -1269,7 +1297,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796495063Z"
+      "updated_at": "1796495173Z"
     },
     "trajectory": {
       "active_boundaries": [
