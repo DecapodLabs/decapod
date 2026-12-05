@@ -3097,3 +3097,7 @@ still participates in the existing task-binding checks.
 ### Local session lease reconciliation
 
 For an unassigned task, `todo work-claim` omits an orphaned lease deadline and reports an unspecified lease state. It preserves active and expired deadline observations on tasks with an assignee.
+
+### Completion receipts after yielding Local custody
+
+Yield hands off an open task. A plain Local completion refused before writing returns the existing typed grant denial as a durable broker outcome. Validated completion continues through its separate proof and custody path.
