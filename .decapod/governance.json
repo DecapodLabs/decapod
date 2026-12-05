@@ -1098,6 +1098,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "ckpt-2216-merge-c112b3ba4",
+      "summary": "Merge origin/master c112b3ba4 (#2210) into #2216",
+      "input_digest": "sha256:2e572967a74d7c5d067907b71642f995c700f06a912f78eecc51ec94d741e48b",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
