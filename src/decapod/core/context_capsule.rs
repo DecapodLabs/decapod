@@ -253,9 +253,9 @@ fn declared_capabilities(repo_root: &Path) -> Vec<String> {
 
 fn validate_scope(scope: &str) -> Result<(), error::DecapodError> {
     match scope {
-        "core" | "interfaces" | "plugins" => Ok(()),
+        "core" | "interfaces" | "plugins" | "specs" | "operations" | "runbooks" => Ok(()),
         _ => Err(error::DecapodError::ValidationError(format!(
-            "invalid scope '{scope}': expected one of core|interfaces|plugins"
+            "invalid scope '{scope}': expected one of core|interfaces|plugins|specs|operations|runbooks"
         ))),
     }
 }
