@@ -1072,10 +1072,17 @@ pub fn ensure_execute_ready(
         } else {
             let main_root = crate::core::workspace::get_main_repo_root(input.project_root)
                 .unwrap_or_else(|_| input.project_root.to_path_buf());
-            let identity = crate::core::repo_identity::resolve_repository_identity(&main_root)?;
+            let config_root = crate::core::cloud_workspace::resolve_cloud_config_root(
+                &main_root,
+                input.project_root,
+            );
+            let identity = crate::core::repo_identity::resolve_repository_identity(config_root)
+                .or_else(|_| crate::core::repo_identity::resolve_repository_identity(&main_root))?;
             for todo_id in &candidate_todo_ids {
                 if crate::core::cloud_workspace::fetch_hosted_task_blocking(
-                    &main_root, &identity, todo_id,
+                    config_root,
+                    &identity,
+                    todo_id,
                 )?
                 .is_some()
                 {
