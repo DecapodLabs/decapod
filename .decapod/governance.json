@@ -1271,6 +1271,11 @@
       "id": "2111-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:9385d4739849fddeebe5d472c8c7770e3703e8180716a8c33f36cc59e8bd6c11"
+    },
+    {
+      "id": "2111-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:47bbf35c61373e2f83fd63115faada928ec5d90524286c0c855b074143e35376"
     }
   ],
   "intents": {
@@ -1315,23 +1320,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Temporary workflow and run metadata reads can retry once within the existing deadline.",
-          "reviewed_code_fingerprint": "0f2d8f5d9ba1d5aa9d9103599dd49a83c54b6d8e46859bdf2e7d31997fae582d",
-          "spec_material_hash": "4fa7e85db92ca9f61c0904f373a17a0cde5750ad3b8d15d2745039a651a15e46"
+          "reason": "The provider retries eligible transient GitHub workflow metadata reads within the existing bounded authorization path.",
+          "reviewed_code_fingerprint": "6f84fcf964acf2bec7c3984dd7705ad1a29aa97d0b5301a56eacf270a9b5186e",
+          "spec_material_hash": "b578f460a93c8dd471163cc20cc0cb63a768249d06903fdef4a5011219b75496"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The exact snapshot handoff remains available if authenticated proof collection stops.",
-          "reviewed_code_fingerprint": "0f2d8f5d9ba1d5aa9d9103599dd49a83c54b6d8e46859bdf2e7d31997fae582d",
-          "spec_material_hash": "6be25f47d1cb9cf781070cf101102a0fb9161149efd9399dba1470f9edcbbb60"
+          "reason": "Eligible reads can recover from transient responses. Authorization refusals and exact snapshot identity still terminate the attempt.",
+          "reviewed_code_fingerprint": "6f84fcf964acf2bec7c3984dd7705ad1a29aa97d0b5301a56eacf270a9b5186e",
+          "spec_material_hash": "f8a660b0d6db976fd3f767fc06158604c3be2181371f4180f9f06e8863ae02d2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "A retry uses the original authorization and preserves terminal access refusal and cancellation.",
-          "reviewed_code_fingerprint": "0f2d8f5d9ba1d5aa9d9103599dd49a83c54b6d8e46859bdf2e7d31997fae582d",
-          "spec_material_hash": "eb366f362adac7223b0222e9cbf9c5958956d84992134bb2147add2bdedae8ac"
+          "reason": "Each read retry reauthorizes and preserves known GitHub denials and provider identity.",
+          "reviewed_code_fingerprint": "6f84fcf964acf2bec7c3984dd7705ad1a29aa97d0b5301a56eacf270a9b5186e",
+          "spec_material_hash": "5472b3bcc356b9c5e9b61129becb31b45f91dbf93c486fb2b3a28d5d798f3111"
         }
       ],
       "state": "APPROVED",
@@ -1342,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796340578Z"
+      "updated_at": "1796449344Z"
     },
     "trajectory": {
       "active_boundaries": [
