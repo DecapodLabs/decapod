@@ -2518,3 +2518,7 @@ Authoritative admission derives `BoundaryPolicy` and live custody independently 
 ### Local session lease reconciliation
 
 Local session cleanup updates the assignee, exclusive lease deadline, and lease lifecycle in the same task-journal transaction. Checkout-scoped expiry selects the bound task with the matching lease generation.
+
+### Advisory actor evidence qualification
+
+The Health Engine derives repository claim states from their proof events. The actor autonomy response requires independently attributed evidence for the requested actor. Repository-wide results supply no actor success or failure count. An existing actor without qualifying evidence receives the conservative advisory tier and `HEALTH_ACTOR_EVIDENCE_UNQUALIFIED`. The existing actor lookup and policy admission retain their roles.
