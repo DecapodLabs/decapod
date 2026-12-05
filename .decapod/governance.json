@@ -1113,6 +1113,11 @@
       "id": "chk-80-v01741-spec-reviews",
       "summary": "chore(governance): bind canonical spec reviews to final v0.174.1 specs",
       "input_digest": "sha256:29e55737031d7aaaca7f53ab5adcc436d632fe63ce2272725dced759e25a06eb"
+    },
+    {
+      "id": "chk-81-integrate-2198",
+      "summary": "chore: integrate origin/master 336d40c07 (#2198)",
+      "input_digest": "sha256:4a6a8afd44ed47cf03d97473d4a8271369b9d674abe3643fd58bd50f66435348"
     }
   ],
   "intents": {

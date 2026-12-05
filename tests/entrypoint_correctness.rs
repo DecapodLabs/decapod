@@ -814,8 +814,12 @@ fn test_generated_agents_contract_stays_within_validation_line_budget() {
         content.lines().count() <= 120,
         "the release-bound contract must fit the existing validation line budget"
     );
-    assert!(content.contains("Living specs describe the configured project"));
-    assert!(content.contains("A narrow task updates the relevant part"));
+    assert!(content.contains(
+        "Living specs carry your understanding forward: purpose, architecture and implementation."
+    ));
+    assert!(
+        content.contains("Update relevant portions for narrow tasks, preserving project identity.")
+    );
 }
 
 #[test]
