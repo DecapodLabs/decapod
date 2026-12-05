@@ -17,6 +17,50 @@ fn test_autonomy_tier_default() {
 }
 
 #[test]
+fn repository_proofs_do_not_qualify_an_individual_actor() {
+    use decapod::core::{events, time, ulid};
+    use decapod::plugins::health::{add_claim, get_autonomy, get_health, record_proof};
+
+    let tmp = tempdir().unwrap();
+    let store = Store {
+        kind: StoreKind::User,
+        root: tmp.path().to_path_buf(),
+    };
+    initialize_health_db(&store.root).unwrap();
+    decapod::plugins::policy::initialize_policy_db(&store.root).unwrap();
+    let actors = ["fixture-author", "fixture-peer"];
+    for actor in actors {
+        events::append(
+            &store.root,
+            events::BROKER,
+            &serde_json::json!({
+                "ts": time::now_epoch_z(),
+                "event_id": ulid::new_ulid(),
+                "event_type": "fixture.custody",
+                "actor": actor,
+                "status": "success",
+            }),
+        )
+        .unwrap();
+    }
+    for index in 0..5 {
+        let claim = format!("fixture-claim-{index}");
+        add_claim(&store, &claim, "repository proof", "FACT", actors[0]).unwrap();
+        record_proof(&store, &claim, "fixture", "pass", 3600).unwrap();
+        assert_eq!(get_health(&store, &claim).unwrap().0, HealthState::VERIFIED);
+    }
+    for actor in actors {
+        let status = get_autonomy(&store, actor).unwrap();
+        assert_eq!(status.actor_id, actor);
+        assert_eq!(status.tier, AutonomyTier::Untrusted);
+        assert_eq!((status.success_count, status.failure_count), (0, 0));
+        assert!(status.reasons[0].starts_with("HEALTH_ACTOR_EVIDENCE_UNQUALIFIED:"));
+    }
+    let unknown = get_autonomy(&store, "unknown-fixture-actor").unwrap_err();
+    assert!(unknown.to_string().contains("HEALTH_ACTOR_NO_AUDIT"));
+}
+
+#[test]
 fn test_compute_health_no_events() {
     let (state, msg) = compute_health(
         &decapod::plugins::health::Claim {
