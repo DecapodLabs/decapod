@@ -1071,6 +1071,11 @@
       "id": "issue-2084-activate-reviews",
       "summary": "Record reviews for independent consumer proof",
       "input_digest": "sha256:eacfaffc112a2e46dc487e6ec4371b6a7cd8357f691a68f98b83fa963009fe69"
+    },
+    {
+      "id": "2084-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:1e1f3e2c80dd3e30385b60817b1d0bd24c01e7b96e73478184458d5caf721ec3"
     }
   ],
   "intents": {
