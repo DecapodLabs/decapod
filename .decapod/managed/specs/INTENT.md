@@ -1759,3 +1759,7 @@ guidance to pursue complementary work under its own claim.
 A successful GitHub publication tells the caller when the verified pull request
 is still a draft, so the caller can identify the next delivery step from the
 publication result.
+
+### Cloud account commands
+
+Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
