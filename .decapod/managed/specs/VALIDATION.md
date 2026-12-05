@@ -3079,3 +3079,9 @@ The Local regression checks the stored lease lifecycle and deadline, the typed `
   (6) concurrent human CLI and agent RPC workflows proving bounded retry volume
   and zero `.decapod/data/decapod.db` or `todo.db` creation across every
   failure and recovery path.
+
+### Pinned Docs installer delivery checks
+
+The installer proof covers ordinary download, transient response recovery,
+persistent server failure, and a malformed response. Each failure path checks
+the HTTP request bound and whether a binary reaches the job path.
