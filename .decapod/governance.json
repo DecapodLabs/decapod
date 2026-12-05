@@ -141,6 +141,16 @@
         "statement": "Implement issue1628 client slice: logical project backend, all managed discovery/auth/account/data transport through Dactyl, repository/project/origin-bound private custody with serialized refresh and crash recovery, honest server-confirmed readiness, explicit account denial/action requirements, headless continuation and no cloud-to-SQLite fallback. Preserve local independence and existing governed publication/release dependency gates.",
         "status": "open"
       },
+      "claim:claim:issue-2191-agents-shared-substrate": {
+        "falsifier": "Rendered AGENTS.md exceeds baseline UTF-8 byte/word/line budgets, drops any bash block/Golden Rule/invariant/validator anchor/contract phrase, fails previous_prompt_safety_template migration or entrypoint integrity tests, or fails full exact-candidate decapod validate.",
+        "proof_refs": [
+          "src/decapod/core/assets.rs",
+          "tests/entrypoint_correctness.rs",
+          "tests/unit/core/entrypoint_integrity_tests.rs"
+        ],
+        "statement": "Canonical template_agents() communicates Decapod's shared-substrate consultation value under the managed contract while keeping UTF-8 bytes, word count, and rendered lines at or below the accepted origin/master baseline and preserving all commands, Golden Rules, invariants, validator anchors, and entrypoint integrity gates.",
+        "status": "open"
+      },
       "claim:claim:recovery-aptitude": {
         "falsifier": "Unreviewed runtime or workflow changes, hand-edited generated evidence, missing current checkpoints, or a full-readiness claim based on this CI runner.",
         "proof_refs": [
@@ -1090,6 +1100,11 @@
       "id": "issue-2110-reviewed-v01743",
       "summary": "Record native Local contention repair reviews",
       "input_digest": "sha256:45dcbffc0786bc8678a80cba2e31ca4ff3434b089a820da463ea5ea22698d7fd"
+    },
+    {
+      "id": "issue-2110-accepted-v01752-merge",
+      "summary": "Integrate signed v0.175.2",
+      "input_digest": "sha256:66f3e6417a15e320a493a4b6a8ab485ae0f6d46c130eeb5ff1c9cd376b1f95a8"
     }
   ],
   "intents": {

@@ -564,7 +564,24 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
+
+### Bazel Rust tools on macOS
+
+`.config/build/bazelrc` enables the macOS configuration automatically. That configuration keeps debug sections in Rust tools compiled for Bazel execution so the dynamic loader can open procedural macro libraries despite the Mach-O alignment bug in the pinned toolchain. The application target retains its existing compiler settings and Bazel still runs actions in its sandbox.
+
+## Cloud service transition and recovery operations (#2163)
+
+During temporary Cloud unavailability or maintenance windows (`503` / `429`
+with `Retry-After` or `Decapod-Cloud-Status: maintenance`), operators and
+agents keep the committed `backend = "cloud"` repository configuration and
+existing valid sessions without re-enrolling, re-selecting projects, or falling
+back to local SQLite. Read-only operations automatically perform bounded
+jittered retries capped by `ReadRetryPolicy::bounded()` and clamped
+`Retry-After` ceilings (`<= 3600s`). Mutating operations that lose
+acknowledgements after dispatch surface `unknown_mutation_outcome` with
+`readback_required: true` and stable request/operation identities so operators
+reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-todo-recovery.md`).
