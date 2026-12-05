@@ -2535,12 +2535,13 @@ fn account_call_with_provenance(
     let response = connector
         .account_request_with_metadata(operation, body, bearer, None, None, &mut req_meta)
         .map_err(|err| {
-            crate::core::cloud_client::admin_transport_error(
+            crate::core::cloud_client::admin_transport_error_with_metadata(
                 err,
                 repo_slug,
                 mutating,
                 aal2_gated,
                 Some(bearer),
+                Some(&req_meta),
             )
         })?;
     warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
