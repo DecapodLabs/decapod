@@ -7,6 +7,143 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.174.0](https://github.com/DecapodLabs/decapod/compare/v0.173.18...v0.174.0) - 2026-12-05
+
+### Added
+
+- *(native_proof)* add Budget::git_stream_stdout for bounded Git blob streaming
+- *(bounded_process)* stream bounded stdout with strict EOF drain
+
+### Fixed
+
+- *(native_proof)* stream large Git blobs in prepare_snapshot with bounded memory
+
+### Other
+
+- *(governance)* record v0.173.18 spec reviews for consolidated PR #2187
+- *(decapod)* refresh VALIDATION.md for Decapod 0.173.18
+- *(decapod)* refresh SEMANTICS.md for Decapod 0.173.18
+- *(decapod)* refresh SECURITY.md for Decapod 0.173.18
+- *(decapod)* refresh README.md for Decapod 0.173.18
+- *(decapod)* refresh OPERATIONS.md for Decapod 0.173.18
+- *(decapod)* refresh INTERFACES.md for Decapod 0.173.18
+- *(decapod)* refresh INTENT.md for Decapod 0.173.18
+- *(decapod)* refresh ARCHITECTURE.md for Decapod 0.173.18
+- *(decapod)* refresh Dockerfile.decapod for Decapod 0.173.18
+- *(decapod)* refresh .manifest.json for Decapod 0.173.18
+- integrate accepted origin/master v0.173.18 (54097bd66)
+- *(governance)* record post-983e46d6c spec reviews for consolidated PR #2187
+- *(specs)* refresh VALIDATION.md projection after 983e46d6c merge
+- *(specs)* refresh SEMANTICS.md projection after 983e46d6c merge
+- *(specs)* refresh SECURITY.md projection after 983e46d6c merge
+- *(specs)* refresh README.md projection after 983e46d6c merge
+- *(specs)* refresh OPERATIONS.md projection after 983e46d6c merge
+- *(specs)* refresh INTERFACES.md projection after 983e46d6c merge
+- *(specs)* refresh INTENT.md projection after 983e46d6c merge
+- *(specs)* refresh ARCHITECTURE.md projection after 983e46d6c merge
+- *(specs)* refresh .manifest.json projection after 983e46d6c merge
+- integrate accepted origin/master (983e46d6c)
+- *(governance)* record v0.173.17 spec reviews for consolidated PR #2187
+- *(decapod)* refresh VALIDATION.md for Decapod 0.173.17
+- *(decapod)* refresh SEMANTICS.md for Decapod 0.173.17
+- *(decapod)* refresh SECURITY.md for Decapod 0.173.17
+- *(decapod)* refresh README.md for Decapod 0.173.17
+- *(decapod)* refresh OPERATIONS.md for Decapod 0.173.17
+- *(decapod)* refresh INTERFACES.md for Decapod 0.173.17
+- *(decapod)* refresh INTENT.md for Decapod 0.173.17
+- *(decapod)* refresh ARCHITECTURE.md for Decapod 0.173.17
+- *(decapod)* refresh Dockerfile.decapod for Decapod 0.173.17
+- *(decapod)* refresh .manifest.json for Decapod 0.173.17
+- integrate accepted origin/master v0.173.17 (9d2ae1de5)
+- *(governance)* record post-f99afa25c spec reviews for consolidated PR #2187
+- *(specs)* refresh VALIDATION.md projection after f99afa25c merge
+- *(specs)* refresh SEMANTICS.md projection after f99afa25c merge
+- *(specs)* refresh SECURITY.md projection after f99afa25c merge
+- *(specs)* refresh README.md projection after f99afa25c merge
+- *(specs)* refresh OPERATIONS.md projection after f99afa25c merge
+- *(specs)* refresh INTERFACES.md projection after f99afa25c merge
+- *(specs)* refresh INTENT.md projection after f99afa25c merge
+- *(specs)* refresh ARCHITECTURE.md projection after f99afa25c merge
+- *(specs)* refresh .manifest.json projection after f99afa25c merge
+- integrate accepted origin/master (f99afa25c)
+- *(governance)* record consolidated #2174 claim, v0.173.16 spec reviews, and verification trajectory
+- *(decapod)* refresh VALIDATION.md for Decapod 0.173.16
+- *(decapod)* refresh SEMANTICS.md for Decapod 0.173.16
+- *(decapod)* refresh SECURITY.md for Decapod 0.173.16
+- *(decapod)* refresh README.md for Decapod 0.173.16
+- *(decapod)* refresh OPERATIONS.md for Decapod 0.173.16
+- *(decapod)* refresh INTERFACES.md for Decapod 0.173.16
+- *(decapod)* refresh INTENT.md for Decapod 0.173.16
+- *(decapod)* refresh ARCHITECTURE.md for Decapod 0.173.16
+- *(decapod)* refresh Dockerfile.decapod for Decapod 0.173.16
+- *(decapod)* refresh .manifest.json for Decapod 0.173.16
+- *(specs)* document blob streaming and #2174 concurrency verification in VALIDATION.md
+- *(specs)* document composed concurrency safety invariants in SECURITY.md ([#2174](https://github.com/DecapodLabs/decapod/pull/2174))
+- *(specs)* document concurrency qualification interface in INTERFACES.md ([#2174](https://github.com/DecapodLabs/decapod/pull/2174))
+- *(specs)* document bounded executable concurrency qualification model in ARCHITECTURE.md ([#2174](https://github.com/DecapodLabs/decapod/pull/2174))
+- integrate accepted origin/master v0.173.16 (62e532506)
+- *(concurrency)* qualify composed governance transitions with bounded state-machine checks ([#2174](https://github.com/DecapodLabs/decapod/pull/2174))
+- integrate accepted origin/master v0.173.15 (b3a090003)
+- *(governance)* record v0.173.13 spec reviews for snapshot blob streaming
+- *(decapod)* refresh VALIDATION.md for Decapod 0.173.13
+- *(decapod)* refresh SEMANTICS.md for Decapod 0.173.13
+- *(decapod)* refresh SECURITY.md for Decapod 0.173.13
+- *(decapod)* refresh README.md for Decapod 0.173.13
+- *(decapod)* refresh OPERATIONS.md for Decapod 0.173.13
+- *(decapod)* refresh INTERFACES.md for Decapod 0.173.13
+- *(decapod)* refresh INTENT.md for Decapod 0.173.13
+- *(decapod)* refresh ARCHITECTURE.md for Decapod 0.173.13
+- *(decapod)* refresh Dockerfile.decapod for Decapod 0.173.13
+- *(decapod)* refresh .manifest.json for Decapod 0.173.13
+- integrate accepted origin/master v0.173.13 (681c64476)
+- *(governance)* record post-13c58d261 spec reviews for snapshot blob streaming
+- *(specs)* refresh VALIDATION.md projection after 13c58d261 merge
+- *(specs)* refresh SEMANTICS.md projection after 13c58d261 merge
+- *(specs)* refresh SECURITY.md projection after 13c58d261 merge
+- *(specs)* refresh README.md projection after 13c58d261 merge
+- *(specs)* refresh OPERATIONS.md projection after 13c58d261 merge
+- *(specs)* refresh INTERFACES.md projection after 13c58d261 merge
+- *(specs)* refresh INTENT.md projection after 13c58d261 merge
+- *(specs)* refresh ARCHITECTURE.md projection after 13c58d261 merge
+- *(specs)* refresh .manifest.json projection after 13c58d261 merge
+- integrate accepted origin/master (13c58d261)
+- *(governance)* record v0.173.12 spec reviews for snapshot blob streaming
+- *(decapod)* refresh VALIDATION.md for Decapod 0.173.12
+- *(decapod)* refresh SEMANTICS.md for Decapod 0.173.12
+- *(decapod)* refresh SECURITY.md for Decapod 0.173.12
+- *(decapod)* refresh README.md for Decapod 0.173.12
+- *(decapod)* refresh OPERATIONS.md for Decapod 0.173.12
+- *(decapod)* refresh INTERFACES.md for Decapod 0.173.12
+- *(decapod)* refresh INTENT.md for Decapod 0.173.12
+- *(decapod)* refresh ARCHITECTURE.md for Decapod 0.173.12
+- *(decapod)* refresh Dockerfile.decapod for Decapod 0.173.12
+- *(decapod)* refresh .manifest.json for Decapod 0.173.12
+- integrate accepted origin/master v0.173.12 (6c64f633a)
+- *(governance)* record post-merge spec reviews for snapshot blob streaming
+- *(specs)* refresh VALIDATION.md projection after origin/master merge
+- *(specs)* refresh SEMANTICS.md projection after origin/master merge
+- *(specs)* refresh SECURITY.md projection after origin/master merge
+- *(specs)* refresh README.md projection after origin/master merge
+- *(specs)* refresh OPERATIONS.md projection after origin/master merge
+- *(specs)* refresh INTERFACES.md projection after origin/master merge
+- *(specs)* refresh INTENT.md projection after origin/master merge
+- *(specs)* refresh ARCHITECTURE.md projection after origin/master merge
+- *(specs)* refresh .manifest.json projection after origin/master merge
+- integrate accepted origin/master (83330722d) into snapshot blob streaming
+- *(decapod)* refresh Dockerfile.decapod for Decapod 0.173.11
+- *(governance)* record spec reviews, supported claim, and local verification trajectory
+- *(specs)* refresh VALIDATION.md projection
+- *(specs)* refresh SEMANTICS.md projection
+- *(specs)* refresh README.md projection
+- *(specs)* refresh OPERATIONS.md projection
+- *(specs)* refresh INTENT.md projection
+- *(specs)* refresh .manifest.json projection
+- *(specs)* document fail-closed blob streaming guarantees in SECURITY.md
+- *(specs)* document streaming interfaces in INTERFACES.md
+- *(specs)* document bounded snapshot blob streaming in ARCHITECTURE.md
+- *(native_proof)* verify large blob streaming, overlap secret scan, budget, and truncated read fail-closed
+- *(governance)* initialize PR plan, claim, and trajectory for snapshot blob streaming
+
 ## [0.173.18](https://github.com/DecapodLabs/decapod/compare/v0.173.17...v0.173.18) - 2026-12-05
 
 ### Other

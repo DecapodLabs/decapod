@@ -1098,6 +1098,11 @@
       "id": "chk-65-integrate-2187",
       "summary": "chore: integrate origin/master 5a0fc872d (#2187) and refresh specs",
       "input_digest": "sha256:e9c6a3d5fac2eaf8e3ccd5da2482e9008481d68d52d0be16b15d150ba7217d4f"
+    },
+    {
+      "id": "chk-66-integrate-v01740",
+      "summary": "chore: integrate origin/master 1a64a6c27 (v0.174.0) and refresh projections",
+      "input_digest": "sha256:a22116ab189f10d00f91919f857b4b5498a8e1efcc5d5bbb87e016dac6902f5b"
     }
   ],
   "intents": {
@@ -1141,22 +1146,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2187 bounded snapshot streaming alongside workspace GC/storage, dactyl-db 0.25.0 resilience, cutover custody, and cloud_projection preflight",
-          "reviewed_code_fingerprint": "3b837f31d8c97701d656b2eb0582b68b05353cf57396cb751dc2d84b0d164193",
+          "reason": "Refreshed ARCHITECTURE.md for v0.174.0 preserving #2187 and consolidated Cloud/workspace/projection architecture",
+          "reviewed_code_fingerprint": "a6ce1f57daac1d6fde0a20c5909004cf275c9f7e4d0401f3780aedad9e85093c",
           "spec_material_hash": "70277369f8c50c56c8cfe7d0a86e0d12af4640c9983c1db646a69af7831c4859"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2187 interfaces alongside cloud projection publish CLI, workspace gc/storage CLI and RPC, and aligned Cloud billing/resilience contracts",
-          "reviewed_code_fingerprint": "3b837f31d8c97701d656b2eb0582b68b05353cf57396cb751dc2d84b0d164193",
+          "reason": "Refreshed INTERFACES.md for v0.174.0 preserving #2187 and consolidated Cloud/workspace/projection interfaces",
+          "reviewed_code_fingerprint": "a6ce1f57daac1d6fde0a20c5909004cf275c9f7e4d0401f3780aedad9e85093c",
           "spec_material_hash": "ce97dfaad44df2f97f1d2ec08ec95f48b5cd95c8ff742c295cfa0379b62181cb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2187 security notes alongside fail-closed projection preflight, cutover SQLite isolation, custody fence validation, and dactyl-db 0.25.0 pin",
-          "reviewed_code_fingerprint": "3b837f31d8c97701d656b2eb0582b68b05353cf57396cb751dc2d84b0d164193",
+          "reason": "Refreshed SECURITY.md for v0.174.0 preserving #2187 and consolidated Cloud/workspace/projection security invariants",
+          "reviewed_code_fingerprint": "a6ce1f57daac1d6fde0a20c5909004cf275c9f7e4d0401f3780aedad9e85093c",
           "spec_material_hash": "cc91d123d3047a7a584d539cafe27127e314a7d71389e25c55325518a1bda5cd"
         }
       ],
@@ -1168,7 +1173,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796436368Z"
+      "updated_at": "1796438609Z"
     },
     "trajectory": {
       "active_boundaries": [
