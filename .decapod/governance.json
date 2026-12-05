@@ -1145,6 +1145,11 @@
       "id": "dactyl-0250-consumer-projection-VALIDATION.md",
       "summary": "Refresh database connector guidance in VALIDATION.md",
       "input_digest": "sha256:a0e7a2798995f371616552b9a7bcd6e19713c6a3a5b8c094f6dfee4d5157b096"
+    },
+    {
+      "id": "dactyl-current-merge-9d2ae1de5",
+      "summary": "Bind the Dactyl connector to the current accepted workspace code",
+      "input_digest": "sha256:752e4e98b97749dbff23ee82cbf62db537868849da67f249e4c7a30b522747da"
     }
   ],
   "intents": {
