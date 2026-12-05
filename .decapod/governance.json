@@ -1054,12 +1054,22 @@
     "scoped-provenance-runbook-retrieval": {
       "statement": "Context capsule queries with scope operations, runbooks, or specs return only relevant authored markdown sections stripped of generated blocks with explicit spec_input_hash, repo_signal_fingerprint, path, section, and material_hash provenance while preserving legacy scope determinism.",
       "falsifier": "Scoped runbook queries include auto-generated attestation blocks, omit provenance hashes, exceed envelope limits, or alter canonical hashes for core/interfaces/plugins scopes.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/context_capsule_cli.rs",
+        "tests/context_capsule_rpc.rs",
+        "tests/context_capsule_schema.rs",
+        "tests/spec_materiality_2217.rs"
+      ]
     },
     "spec-materiality-unified-gate": {
       "statement": "All four materiality gates share one authoritative kernel evaluator admitting routine changes only via fresh substantive diff-bound unchanged-with-reason reviews while failing closed on unreviewed edits, stale reviews, and contract contradictions.",
       "falsifier": "Any gate accepts unreviewed fingerprint-only edits, stale reviews after code/base edits, or unchanged-with-reason on contract-bearing config/workflow/Dockerfile/CLI/RPC/schema diffs without resolved human decision.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs",
+        "tests/unit/core/workspace_publication_tests.rs"
+      ]
     }
   },
   "intents": {
@@ -1087,25 +1097,81 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Qualify materiality-driven living spec obligations and scoped runbook retrieval (#2217)",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented single materiality evaluator, anti-falsification mechanical guards, and authored spec section retrieval pipeline in ARCHITECTURE.md",
+          "reviewed_code_fingerprint": "39a8526fe3b40fa9c2dbc4462ff6e99f0884ab047315089dddb8885379933577",
+          "reviewed_diff_fingerprint": "7f45a05daaf27ecf83c58fbf20f4a61147bb42ea9943f43d733de5cd2865d636",
+          "spec_material_hash": "211306ddb6143565567ccc54a5af14f2340f8ddb7efc12bde874c71bd9d93dd5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented SpecReview reviewed_diff_fingerprint, OPERATIONS.md reviewability, unified materiality errors, and operations/runbooks/specs capsule scopes in INTERFACES.md",
+          "reviewed_code_fingerprint": "39a8526fe3b40fa9c2dbc4462ff6e99f0884ab047315089dddb8885379933577",
+          "reviewed_diff_fingerprint": "7f45a05daaf27ecf83c58fbf20f4a61147bb42ea9943f43d733de5cd2865d636",
+          "spec_material_hash": "f0ee556391aff723be29472ae19ada234c90f053ee1983da4cde8a556ae54caf"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Inspected security posture: materiality guards fail closed against falsification and runbooks stay advisory authored repository context without expanding trust or authority",
+          "reviewed_code_fingerprint": "39a8526fe3b40fa9c2dbc4462ff6e99f0884ab047315089dddb8885379933577",
+          "reviewed_diff_fingerprint": "7f45a05daaf27ecf83c58fbf20f4a61147bb42ea9943f43d733de5cd2865d636",
+          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
+        }
+      ],
       "state": "DRAFT",
+      "stop_conditions": [],
       "title": "Qualify materiality-driven living spec obligations and scoped runbook retrieval (#2217)",
       "todo_ids": [
         "test_01m92vsz072w37bz"
       ],
-      "updated_at": "1796466670Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1796470408Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cb483ea1ba48116e85111f23cd045aa200c0980550d9f85e08f23ddb5eed1396",
-      "checks": [],
+      "artifact_hash": "sha256:cf117485e0f9612817c9f9ea542dfd21f8c04a0df5ebb8e8abd721b59fe9d914",
+      "checks": [
+        {
+          "name": "cargo_fmt_and_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "context_capsule_suites",
+          "status": "passed"
+        },
+        {
+          "name": "publication_tests",
+          "status": "passed"
+        },
+        {
+          "name": "spec_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "spec_materiality_2217",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -1127,10 +1193,17 @@
             "intent_id": "intent:change_01M92W3Y9749YYSQ6YJ95BQ4H2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M92W3YE60BECY9W7A68YX599",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M92W3Y9749YYSQ6YJ95BQ4H2",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M92W3YE60BECY9W7A68YX599": {
@@ -1159,6 +1232,37 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/pre_build_validate.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_publication.rs",
+                  "src/decapod/core/intent_reconcile.rs",
+                  "src/decapod/core/docs.rs",
+                  "src/decapod/core/context_capsule.rs",
+                  "src/decapod/core/capsule_policy.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "tests/unit/core/workspace_publication_tests.rs",
+                  "tests/spec_materiality_2217.rs"
+                ],
+                "proof_refs": [
+                  "spec_materiality_2217",
+                  "context_capsule_suites",
+                  "spec_conformance",
+                  "publication_tests",
+                  "cargo_fmt_and_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -1180,7 +1284,21 @@
         "src/decapod/plan_governance.rs"
       ],
       "intent_id": "intent:change_01M92W3Y9749YYSQ6YJ95BQ4H2",
-      "modified_files": [],
+      "modified_files": [
+        "src/decapod/core/capsule_policy.rs",
+        "src/decapod/core/context_capsule.rs",
+        "src/decapod/core/docs.rs",
+        "src/decapod/core/intent_reconcile.rs",
+        "src/decapod/core/pre_build_validate.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_publication.rs",
+        "src/decapod/plan_governance.rs",
+        "tests/spec_materiality_2217.rs",
+        "tests/unit/core/workspace_publication_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
