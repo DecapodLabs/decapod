@@ -1095,6 +1095,11 @@
       "id": "issue-2201-accepted-v01743-merge",
       "summary": "Integrate signed v0.174.3 and retain the reviewed native proof fixture change",
       "input_digest": "sha256:4de49f291d4f7a5e7ae49ba5d706d4c46a8b406acc6c34ef0bae2f24fe71ecb2"
+    },
+    {
+      "id": "issue-2201-reviewed-v01743",
+      "summary": "Record v0.174.3 reviews for the native proof fixture fix",
+      "input_digest": "sha256:829f4ac0436690ca3af9c602b3bb6af2996f26f926c49bad34a54c4814fee2c8"
     }
   ],
   "intents": {
@@ -1281,23 +1286,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The scratch fixture resolves an operating-system alias before testing existing proof semantics.",
-          "reviewed_code_fingerprint": "a4193c4bb4f5f7bc656aa82a21b0fc5a10caf019422dccc4e4ef6a8e59b11acc",
-          "spec_material_hash": "36930c09a6c24e84f95619c52dc275c5b535635924d2154b12a7a57ab34da08e"
+          "reason": "The fixture uses the same native proof pipeline and captures the temporary root at its existing boundary.",
+          "reviewed_code_fingerprint": "019900064403dac197ac2c31b6f340075625685f3a449d085532efac974a465d",
+          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The affected test exercises the existing CLI and path contract.",
-          "reviewed_code_fingerprint": "a4193c4bb4f5f7bc656aa82a21b0fc5a10caf019422dccc4e4ef6a8e59b11acc",
-          "spec_material_hash": "ac5e6bd7115191cde10bb848bdb3999ce235eaf609c843c7e41ff1b9b28dcc97"
+          "reason": "The fixture retains the existing native proof public interface and recipe inputs.",
+          "reviewed_code_fingerprint": "019900064403dac197ac2c31b6f340075625685f3a449d085532efac974a465d",
+          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing proof boundary and ownership checks remain unchanged.",
-          "reviewed_code_fingerprint": "a4193c4bb4f5f7bc656aa82a21b0fc5a10caf019422dccc4e4ef6a8e59b11acc",
-          "spec_material_hash": "25c15644d81865ad3d892665504cbf00b12231e7dc0299fa308cc5840cc1ab82"
+          "reason": "Filesystem confinement and signed proof gates continue to apply to the fixture.",
+          "reviewed_code_fingerprint": "019900064403dac197ac2c31b6f340075625685f3a449d085532efac974a465d",
+          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
         }
       ],
       "state": "APPROVED",
@@ -1308,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796453630Z"
+      "updated_at": "1796463076Z"
     },
     "trajectory": {
       "active_boundaries": [
