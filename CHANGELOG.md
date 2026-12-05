@@ -7,6 +7,83 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.175.1](https://github.com/DecapodLabs/decapod/compare/v0.175.0...v0.175.1) - 2026-12-05
+
+### Other
+
+- Refresh .manifest.json for v0.175.0
+- Refresh VALIDATION.md for v0.175.0
+- Refresh SEMANTICS.md for v0.175.0
+- Refresh SECURITY.md for v0.175.0
+- Refresh README.md for v0.175.0
+- Refresh OPERATIONS.md for v0.175.0
+- Refresh INTERFACES.md for v0.175.0
+- Refresh INTENT.md for v0.175.0
+- Refresh ARCHITECTURE.md for v0.175.0
+- Refresh Dockerfile.decapod for v0.175.0
+- Record v0.175.0 reviews for hosted concurrency fixtures
+- Review hosted concurrency fixture inputs on v0.175.0
+- Integrate signed v0.175.0
+- Refresh .manifest.json for v0.174.3
+- Refresh VALIDATION.md for v0.174.3
+- Refresh SEMANTICS.md for v0.174.3
+- Refresh SECURITY.md for v0.174.3
+- Refresh README.md for v0.174.3
+- Refresh OPERATIONS.md for v0.174.3
+- Refresh INTERFACES.md for v0.174.3
+- Refresh INTENT.md for v0.174.3
+- Refresh ARCHITECTURE.md for v0.174.3
+- Refresh Dockerfile.decapod for v0.174.3
+- Record v0.174.3 reviews for hosted concurrency fixtures
+- Review hosted concurrency fixture inputs on v0.174.3
+- Integrate signed v0.174.3
+- Refresh .manifest.json for v0.174.2
+- Refresh VALIDATION.md for v0.174.2
+- Refresh SEMANTICS.md for v0.174.2
+- Refresh SECURITY.md for v0.174.2
+- Refresh README.md for v0.174.2
+- Refresh OPERATIONS.md for v0.174.2
+- Refresh INTERFACES.md for v0.174.2
+- Refresh INTENT.md for v0.174.2
+- Refresh ARCHITECTURE.md for v0.174.2
+- Refresh Dockerfile.decapod for v0.174.2
+- Record governance after accepted strict workbranch review
+- Review the hosted Gatling proof inventory on v0.174.2
+- Integrate current signed master
+- Declare the concurrency module in Gatling Bazel inputs
+- Refresh .manifest.json for v0.174.1
+- Refresh VALIDATION.md for v0.174.1
+- Refresh SEMANTICS.md for v0.174.1
+- Refresh SECURITY.md for v0.174.1
+- Refresh README.md for v0.174.1
+- Refresh OPERATIONS.md for v0.174.1
+- Refresh INTERFACES.md for v0.174.1
+- Refresh INTENT.md for v0.174.1
+- Refresh ARCHITECTURE.md for v0.174.1
+- Refresh Dockerfile.decapod for v0.174.1
+- Record governance after accepted strict workbranch review
+- Review the hosted Gatling proof inventory on v0.174.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.174.0
+- Refresh VALIDATION.md for v0.174.0
+- Refresh SEMANTICS.md for v0.174.0
+- Refresh SECURITY.md for v0.174.0
+- Refresh README.md for v0.174.0
+- Refresh OPERATIONS.md for v0.174.0
+- Refresh INTERFACES.md for v0.174.0
+- Refresh INTENT.md for v0.174.0
+- Refresh ARCHITECTURE.md for v0.174.0
+- Refresh Dockerfile.decapod for v0.174.0
+- Record reviews for hosted concurrency qualification
+- Document the hosted concurrency qualification path
+- Record the reviewed Gatling source inventory
+- Verify that model-only changes select every Gatling shard
+- Select Gatling when the bounded concurrency model changes
+- Declare the Gatling concurrency test source to Bazel
+- Run the bounded concurrency cases through Gatling
+- Tie model availability and retention assumptions to Local broker source
+- Record the bounded concurrency hosted-proof plan
+
 ## [0.175.0](https://github.com/DecapodLabs/decapod/compare/v0.174.4...v0.175.0) - 2026-12-05
 
 ### Added
