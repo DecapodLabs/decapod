@@ -1065,6 +1065,11 @@
       "id": "issue-2213-carrier-path-proof",
       "summary": "Record native macOS carrier fixture evidence",
       "input_digest": "sha256:237c68bdc7e393dd3bc7c17886a09cb065270290a9416a8c242be092f7b5aa9f"
+    },
+    {
+      "id": "issue-2213-v01743-reviews",
+      "summary": "Record reviews for physical source CI carrier fixture containment",
+      "input_digest": "sha256:c61c70d4cb0a5edb04da4785128a90958ebe15ea91e686bbd9e1df273dd550aa"
     }
   ],
   "intents": {
@@ -1248,6 +1253,29 @@
         "Run the focused native Apple Silicon policy test against the baseline and isolated test-only fix. Verify the same fixture continues to require executor custody and wrapper exit status."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The immutable carrier retains its existing checkout and staging boundaries.",
+          "reviewed_code_fingerprint": "c55f26cb5aa4cd4264aa279d61f1179049ce20b712e5b987417bf5f101bf5a53",
+          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The fixture continues to exercise the same wrapper arguments, completion status, and outputs.",
+          "reviewed_code_fingerprint": "c55f26cb5aa4cd4264aa279d61f1179049ce20b712e5b987417bf5f101bf5a53",
+          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Canonicalized comparison still requires physical executor containment inside scratch and outside the source subject.",
+          "reviewed_code_fingerprint": "c55f26cb5aa4cd4264aa279d61f1179049ce20b712e5b987417bf5f101bf5a53",
+          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Use physical paths in the source CI carrier fixture",
@@ -1256,7 +1284,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796463265Z"
+      "updated_at": "1796463377Z"
     },
     "trajectory": {
       "active_boundaries": [
