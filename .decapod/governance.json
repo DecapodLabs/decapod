@@ -1085,6 +1085,11 @@
       "id": "issue-2207-reviewed-v01742",
       "summary": "Record reviews for macOS Bazel Rust tools",
       "input_digest": "sha256:08f48c38b775970929d1101f237da4dfd36e44e159fdbd5c3e0daffe1284728a"
+    },
+    {
+      "id": "issue-2207-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed Apple Silicon build option",
+      "input_digest": "sha256:64daf6c674ad1ce2e6290fc8ca1da3fbd617786508fbaddbe3414c73ea2a57e6"
     }
   ],
   "intents": {
