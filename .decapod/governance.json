@@ -1093,6 +1093,11 @@
       "id": "chk-61-spec-reviews",
       "summary": "Bind canonical spec reviews to exact committed v0.173.17 specs",
       "input_digest": "sha256:4c076c1b68436bd5c47984e400d5acb0796adffdc5378de010435041be68a6cb"
+    },
+    {
+      "id": "chk-62-integrate-master",
+      "summary": "Integrate current origin/master v0.173.18",
+      "input_digest": "sha256:ab6cbf78d437c85c561c0eea6317205a88d983f87596177dae57fd9531a5be17"
     }
   ],
   "intents": {
