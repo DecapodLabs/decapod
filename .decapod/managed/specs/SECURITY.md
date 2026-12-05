@@ -1704,7 +1704,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b`
+- Repository signal fingerprint: `ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1790,3 +1790,7 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 3. **Durable daemonless replay, atomic concurrency, and custody freshness across invocations**: single-use nonces, persisted admission records, single-use execution claims, witnesses, and reconciliation receipts are stored atomically in `decapod.db::request_dedupe` via `DbBroker::with_transaction` without any daemon or separate policy database. `reconcile_action_effect_authoritative` runs lookup, witness verification, readback, and commit inside one atomic transaction so concurrent reconciliation processes serialize to exactly one winner and refuse forged decisions, replayed receipts, live custody rotation/revocation, TOCTOU digest drift, and TTL expiry.
 4. **Durable provenance-aware `#2032` flow taint without raw secret storage**: `admit_action_authoritative` persists bounded worktree-scoped sensitive/untrusted taint labels (`DurableFlowTaintRecord`) in `decapod.db::request_dedupe` and merges them prior to egress admission so process restarts, tool renames, and delayed handoffs cannot strip taint, while narrow expiring target-fingerprinted DB approvals admit exact authorized exports and offline local writes remain unaffected. Unmediated OS network sockets remain explicitly classified `unsupported` outside OCI `--network=none` or external OS confinement.
 5. **Four-question epoch coherence and provider-independent daemonless scope (`#2047`, `#2130`)**: `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects. `docs/security-assurance-matrix.md` separates agent-owned model-provider OAuth from Decapod local custody, hosted Cloud identity, and approved SCM/CI credentials without blanket no-network or no-process claims.
+
+### Cloud enrollment credential custody
+
+The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
