@@ -1115,6 +1115,11 @@
       "id": "cp-merge-c112b3ba4",
       "summary": "Integrate origin/master c112b3ba4 (#2210)",
       "input_digest": "sha256:c453c360401f2aac11b3e65953482c316cff10770479c1e78f19577e9c1ca0e8"
+    },
+    {
+      "id": "cp-review-specs-c112",
+      "summary": "Record updated spec reviews after c112b3ba4 merge",
+      "input_digest": "sha256:349a039ff69fe0952f2c180f3c750f79d83c4d41397f094175a553d6faf6ad93"
     }
   ],
   "intents": {
@@ -1158,22 +1163,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed externally provisioned workspace admission architecture against signed v0.175.1",
-          "reviewed_code_fingerprint": "c4619d14989461014b369c8df486a608e7851b4d5c698fba714a3c349190a965",
+          "reason": "Re-reviewed externally provisioned workspace admission architecture after c112b3ba4 merge",
+          "reviewed_code_fingerprint": "37e5c27785b0b10ab5f5b4d0ca99a6eb2e1bde68ce8f88d5729119d79db3ceb1",
           "spec_material_hash": "64b214ad7adb37f06d2b325e08720f7de5199aa65f808e8795f84a3432494217"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed workspace attach/detach CLI and WorkspaceStatus contracts against signed v0.175.1",
-          "reviewed_code_fingerprint": "c4619d14989461014b369c8df486a608e7851b4d5c698fba714a3c349190a965",
+          "reason": "Re-reviewed workspace attach/detach CLI and WorkspaceStatus contracts after c112b3ba4 merge",
+          "reviewed_code_fingerprint": "37e5c27785b0b10ab5f5b4d0ca99a6eb2e1bde68ce8f88d5729119d79db3ceb1",
           "spec_material_hash": "c4fd6e6df05f2d1e40cffcd93e2dfae2ef1cb45b735cafe50703104b60786ed1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed fail-closed external workspace identity, lease, and retirement guardrails against signed v0.175.1",
-          "reviewed_code_fingerprint": "c4619d14989461014b369c8df486a608e7851b4d5c698fba714a3c349190a965",
+          "reason": "Re-reviewed fail-closed external workspace identity, lease, and retirement guardrails after c112b3ba4 merge",
+          "reviewed_code_fingerprint": "37e5c27785b0b10ab5f5b4d0ca99a6eb2e1bde68ce8f88d5729119d79db3ceb1",
           "spec_material_hash": "de46dcd32fcff1eb2bd973565576b29fe37a73c22dfffa598efc9ae899ead98c"
         }
       ],
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796485490Z"
+      "updated_at": "1796485680Z"
     },
     "trajectory": {
       "active_boundaries": [
