@@ -1065,6 +1065,11 @@
       "id": "issue-2201-fresh-scope",
       "summary": "Record the scoped native proof fixture recovery",
       "input_digest": "sha256:5e2faff89b42edd9f0517dc0052c73e6abf8f2dc81ac138890aa12b4ed73d53e"
+    },
+    {
+      "id": "issue-2201-fresh-spec-reviews",
+      "summary": "Record the native proof fixture spec reviews",
+      "input_digest": "sha256:972fc10320b8c051f277484d8a30cc355f906183f7c0a5d7828fed427ecaacc4"
     }
   ],
   "intents": {
@@ -1247,6 +1252,29 @@
         "Run the 42 native proof execution tests under macOS default TMPDIR using local process inspection."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "This patch changes test fixture setup only.",
+          "reviewed_code_fingerprint": "c7fa11e5049f92683008eb8a9d28b61db88923f29d5c9e156b13492a5208d1b7",
+          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The integration target uses the existing native proof interfaces and resolves the temporary parent before fixture construction.",
+          "reviewed_code_fingerprint": "c7fa11e5049f92683008eb8a9d28b61db88923f29d5c9e156b13492a5208d1b7",
+          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Fixture setup preserves the production verifier ownership and path checks.",
+          "reviewed_code_fingerprint": "c7fa11e5049f92683008eb8a9d28b61db88923f29d5c9e156b13492a5208d1b7",
+          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Canonicalize native proof fixture temporary directories",
@@ -1255,7 +1283,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796439523Z"
+      "updated_at": "1796440045Z"
     },
     "trajectory": {
       "active_boundaries": [
