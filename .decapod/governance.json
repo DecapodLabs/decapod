@@ -1097,6 +1097,11 @@
       "proof_refs": [
         "tests/native_embedding_2214.rs"
       ]
+    },
+    {
+      "id": "chk-44-spec-reviews",
+      "summary": "chore(governance): record INTERFACES, ARCHITECTURE, and SECURITY spec reviews (#2214)",
+      "input_digest": "sha256:162f38bc4c793905aa59f625c63ba17672562ebcaa282cd3a8ea1657a3f85e1d"
     }
   ],
   "intents": {
@@ -1136,6 +1141,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified ARCHITECTURE.md against current src/decapod/core/library_seam.rs, src/decapod/lib.rs, examples/embedded_host.rs, and tests/native_embedding_2214.rs: documents the additive single-kernel Rust library embedding seam, panic containment, pre/post-effect cancellation distinction, caller-isolated Local sessions, and ReadinessInvocation agent propagation.",
+          "reviewed_code_fingerprint": "c7d1e3e4f9923888977724970a46a683728d62df9ffb29c0fc309c037eff33e6",
+          "spec_material_hash": "fdefbda798fbbe998f7df2c052b5f63a4dcf7f4e6d88261c050163eeb6e0edfd"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified INTERFACES.md against current src/decapod/lib.rs, src/decapod/core/library_seam.rs, src/decapod/core/rpc.rs, and src/decapod/core/interop.rs: documents all qualified Rust library seam APIs (discover_project_library, initialize_project_library, acquire_session_library, negotiate_library_compatibility, execute_library_rpc), todo.add/todo.done/todo.list RPC contracts, and explicit caller agent_id propagation in ReadinessInvocation without DECAPOD_AGENT_ID env leakage.",
+          "reviewed_code_fingerprint": "c7d1e3e4f9923888977724970a46a683728d62df9ffb29c0fc309c037eff33e6",
+          "spec_material_hash": "2c9deaacf8c5cdf652ba345bce58e5c8191ac708809b803ffd4dea094c35ec9f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed SECURITY.md Section 12 host integration and caller-isolation invariants against src/decapod/core/library_seam.rs and src/decapod/lib.rs: existing caller-isolation, zero process-global session cache, RPC_OPS membership, session_required/worktree gates, and non-authority guarantees remain intact and are additionally enforced by read-only discovery, Local-only init default, redacted LibrarySessionReceipt Debug, and explicit actor/agent_id propagation without DECAPOD_AGENT_ID env fallback.",
+          "reviewed_code_fingerprint": "c7d1e3e4f9923888977724970a46a683728d62df9ffb29c0fc309c037eff33e6",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify native Rust library seam for agent-runtime integration (#2214)",
@@ -1144,7 +1172,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796471039Z"
+      "updated_at": "1796481190Z"
     },
     "trajectory": {
       "active_boundaries": [
