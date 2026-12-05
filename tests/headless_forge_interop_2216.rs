@@ -1,0 +1,1426 @@
+//! Conformance suite for Decapod #2216:
+//! Non-interactive (headless/non-TTY) session governance and forge-independent
+//! three-tier delivery endpoints (`local_verified`, `git_published`, `forge_admitted`).
+
+use decapod::core::proof::ProofDef;
+use decapod::core::readiness_profile::ProfileDeclaration;
+use decapod::core::repository_profile::{
+    self, RepositoryContract, RepositoryExecution, SourceCoverage,
+};
+use decapod::core::validation_runtime as runtime;
+use serde_json::Value;
+use std::collections::BTreeMap;
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use tempfile::TempDir;
+
+const CHECK_WORKFLOW: &str = ".github/workflows/check.yml";
+
+struct CmdResult {
+    status: i32,
+    stdout: String,
+    stderr: String,
+    combined: String,
+}
+
+impl CmdResult {
+    fn success(&self) -> bool {
+        self.status == 0
+    }
+
+    fn json(&self) -> Value {
+        serde_json::from_str(self.stdout.trim()).unwrap_or_else(|e| {
+            panic!(
+                "expected JSON stdout, parse error: {e}\nstdout:\n{}\nstderr:\n{}",
+                self.stdout, self.stderr
+            )
+        })
+    }
+}
+
+fn bin() -> PathBuf {
+    PathBuf::from(env!("CARGO_BIN_EXE_decapod"))
+}
+
+fn find_in_path(binary: &str) -> PathBuf {
+    let path_var = std::env::var_os("PATH").expect("PATH must be set");
+    for dir in std::env::split_paths(&path_var) {
+        let candidate = dir.join(binary);
+        if candidate.is_file() {
+            return candidate.canonicalize().unwrap_or(candidate);
+        }
+    }
+    panic!("could not find {binary} in PATH");
+}
+
+fn git(dir: &Path, args: &[&str]) -> String {
+    let out = Command::new("git")
+        .current_dir(dir)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .args(args)
+        .output()
+        .expect("run git");
+    assert!(
+        out.status.success(),
+        "git {:?} failed in {}:\nstdout:{}\nstderr:{}",
+        args,
+        dir.display(),
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr),
+    );
+    String::from_utf8_lossy(&out.stdout).trim().to_string()
+}
+
+/// Build an isolated PATH directory containing essential POSIX/git tools
+/// with ZERO `gh` executable so tests prove non-GitHub flows never require `gh`.
+fn build_path_without_gh(root: &Path) -> String {
+    let bin_dir = root.join("no-gh-bin");
+    fs::create_dir_all(&bin_dir).expect("create no-gh-bin");
+    for tool in ["git", "cmp", "sh", "env", "test"] {
+        let real = find_in_path(tool);
+        let link = bin_dir.join(tool);
+        if !link.exists() {
+            #[cfg(unix)]
+            std::os::unix::fs::symlink(&real, &link).expect("symlink tool");
+            #[cfg(not(unix))]
+            fs::copy(&real, &link).expect("copy tool");
+        }
+    }
+    assert!(
+        !bin_dir.join("gh").exists(),
+        "gh must not exist on test PATH"
+    );
+    bin_dir.to_string_lossy().into_owned()
+}
+
+struct IsolatedEnv {
+    home: PathBuf,
+    xdg_config: PathBuf,
+    xdg_data: PathBuf,
+    xdg_state: PathBuf,
+    xdg_cache: PathBuf,
+    path_override: Option<String>,
+}
+
+impl IsolatedEnv {
+    fn new(root: &Path) -> Self {
+        let home = root.join("home");
+        let xdg_config = root.join("xdg_config");
+        let xdg_data = root.join("xdg_data");
+        let xdg_state = root.join("xdg_state");
+        let xdg_cache = root.join("xdg_cache");
+        for dir in [&home, &xdg_config, &xdg_data, &xdg_state, &xdg_cache] {
+            fs::create_dir_all(dir).expect("create isolated env dir");
+        }
+        Self {
+            home,
+            xdg_config,
+            xdg_data,
+            xdg_state,
+            xdg_cache,
+            path_override: None,
+        }
+    }
+
+    fn run(
+        &self,
+        cwd: &Path,
+        agent_id: &str,
+        password: Option<&str>,
+        stdin_bytes: Option<&[u8]>,
+        args: &[&str],
+        extra_env: &[(&str, &str)],
+    ) -> CmdResult {
+        let mut cmd = Command::new(bin());
+        cmd.current_dir(cwd);
+        for (k, _) in std::env::vars_os() {
+            let ks = k.to_string_lossy();
+            if ks.starts_with("DECAPOD_")
+                || ks.starts_with("GITHUB_")
+                || ks.starts_with("BUILDKITE")
+                || ks.starts_with("GIT_")
+            {
+                cmd.env_remove(&k);
+            }
+        }
+        cmd.env("HOME", &self.home)
+            .env("XDG_CONFIG_HOME", &self.xdg_config)
+            .env("XDG_DATA_HOME", &self.xdg_data)
+            .env("XDG_STATE_HOME", &self.xdg_state)
+            .env("XDG_CACHE_HOME", &self.xdg_cache)
+            .env("DECAPOD_AGENT_ID", agent_id)
+            .env("DECAPOD_CLAIM_AUTORUN", "0")
+            .env("GIT_TERMINAL_PROMPT", "0");
+        if let Some(p) = &self.path_override {
+            cmd.env("PATH", p);
+        }
+        if let Some(pw) = password {
+            cmd.env("DECAPOD_SESSION_PASSWORD", pw);
+        }
+        for (k, v) in extra_env {
+            cmd.env(k, v);
+        }
+        cmd.args(args);
+        cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+        if stdin_bytes.is_some() {
+            cmd.stdin(Stdio::piped());
+        } else {
+            cmd.stdin(Stdio::null());
+        }
+        let mut child = cmd.spawn().expect("spawn decapod");
+        if let Some(bytes) = stdin_bytes {
+            let mut stdin = child.stdin.take().expect("stdin pipe");
+            stdin.write_all(bytes).expect("write stdin");
+            drop(stdin);
+        }
+        let output = child.wait_with_output().expect("wait decapod");
+        let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+        let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+        let combined = format!("{stdout}\n{stderr}");
+        CmdResult {
+            status: output.status.code().unwrap_or(-1),
+            stdout,
+            stderr,
+            combined,
+        }
+    }
+}
+
+fn init_basic_repo(root: &Path, env: &IsolatedEnv) -> PathBuf {
+    let repo = root.join("repo");
+    fs::create_dir_all(&repo).expect("create repo");
+    git(&repo, &["init", "-b", "main"]);
+    git(&repo, &["config", "user.name", "Headless Agent"]);
+    git(&repo, &["config", "user.email", "headless@example.invalid"]);
+    let init = env.run(
+        &repo,
+        "headless-worker",
+        None,
+        None,
+        &["init", "--force", "--no-container-workspaces", "--no-ci"],
+        &[],
+    );
+    assert!(init.success(), "init failed:\n{}", init.combined);
+    repo
+}
+
+fn find_session_file_for_agent(env: &IsolatedEnv, repo: &Path, agent_id: &str) -> PathBuf {
+    let mut stack = vec![
+        env.home.clone(),
+        env.xdg_config.clone(),
+        env.xdg_data.clone(),
+        env.xdg_state.clone(),
+        env.xdg_cache.clone(),
+        repo.join(".decapod/managed/sessions"),
+    ];
+    while let Some(dir) = stack.pop() {
+        if !dir.is_dir() {
+            continue;
+        }
+        for entry in fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().and_then(|e| e.to_str()) == Some("json")
+                && let Ok(raw) = fs::read_to_string(&path)
+                && raw.contains(&format!("\"agent_id\": \"{agent_id}\""))
+            {
+                return path;
+            }
+        }
+    }
+    panic!("could not locate session file for agent '{agent_id}'");
+}
+
+#[test]
+fn headless_session_acquire_password_file_zero_stdout_leak() {
+    let tmp = TempDir::new().expect("tmpdir");
+    let env = IsolatedEnv::new(tmp.path());
+    let repo = init_basic_repo(tmp.path(), &env);
+    let pw_file = tmp.path().join("secrets/session.pw");
+
+    let acq = env.run(
+        &repo,
+        "worker-file",
+        None,
+        None, // Stdio::null() -> non-TTY headless invocation
+        &[
+            "session",
+            "acquire",
+            "--password-file",
+            pw_file.to_str().unwrap(),
+            "--format",
+            "json",
+        ],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(acq.success(), "session acquire failed:\n{}", acq.combined);
+    let payload = acq.json();
+    assert_eq!(payload["status"], "acquired");
+    assert_eq!(payload["agent_id"], "worker-file");
+    assert_eq!(payload["password_delivery"], "file");
+    assert!(payload["expires_at"].as_u64().unwrap_or(0) > 0);
+    assert!(
+        payload.get("password").is_none(),
+        "JSON metadata must never include plaintext password"
+    );
+
+    let password = fs::read_to_string(&pw_file).expect("read password file");
+    assert!(!password.is_empty(), "password file must be non-empty");
+    assert!(
+        !acq.stdout.contains(&password) && !acq.stderr.contains(&password),
+        "stdout/stderr leaked plaintext password!"
+    );
+    assert!(
+        !acq.stdout.contains("Password:"),
+        "stdout must suppress Password: line when --password-file is used"
+    );
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = fs::metadata(&pw_file).unwrap().permissions().mode() & 0o777;
+        assert_eq!(
+            mode, 0o600,
+            "password file must be mode 0600, got {:o}",
+            mode
+        );
+    }
+
+    // Confirm password works under strict DECAPOD_SESSION_NO_AUTO_ACQUIRE=1
+    let todo = env.run(
+        &repo,
+        "worker-file",
+        Some(&password),
+        None,
+        &[
+            "todo",
+            "add",
+            "Headless file auth check",
+            "--format",
+            "json",
+        ],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        todo.success(),
+        "authenticated todo add failed:\n{}",
+        todo.combined
+    );
+}
+
+#[test]
+fn headless_session_acquire_password_stdin_and_validation() {
+    let tmp = TempDir::new().expect("tmpdir");
+    let env = IsolatedEnv::new(tmp.path());
+    let repo = init_basic_repo(tmp.path(), &env);
+
+    // Negative: empty stdin password refused
+    let empty = env.run(
+        &repo,
+        "worker-stdin",
+        None,
+        Some(b"\n"),
+        &["session", "acquire", "--password-stdin", "--format", "json"],
+        &[],
+    );
+    assert!(
+        !empty.success(),
+        "empty stdin password must fail:\n{}",
+        empty.combined
+    );
+    assert!(
+        empty.combined.contains("INVALID_SESSION_PASSWORD"),
+        "expected INVALID_SESSION_PASSWORD, got:\n{}",
+        empty.combined
+    );
+
+    // Negative: oversized (>4096 bytes) stdin password refused
+    let oversized = vec![b'x'; 5000];
+    let big = env.run(
+        &repo,
+        "worker-stdin",
+        None,
+        Some(&oversized),
+        &["session", "acquire", "--password-stdin", "--format", "json"],
+        &[],
+    );
+    assert!(
+        !big.success(),
+        "oversized stdin password must fail:\n{}",
+        big.combined
+    );
+    assert!(
+        big.combined.contains("INVALID_SESSION_PASSWORD"),
+        "expected INVALID_SESSION_PASSWORD, got:\n{}",
+        big.combined
+    );
+
+    // Positive: caller-supplied password via stdin, zero echo
+    let secret = "caller-supplied-headless-secret-2216";
+    let acq = env.run(
+        &repo,
+        "worker-stdin",
+        None,
+        Some(format!("{secret}\n").as_bytes()),
+        &["session", "acquire", "--password-stdin", "--format", "json"],
+        &[],
+    );
+    assert!(
+        acq.success(),
+        "session acquire --password-stdin failed:\n{}",
+        acq.combined
+    );
+    let payload = acq.json();
+    assert_eq!(payload["status"], "acquired");
+    assert_eq!(payload["agent_id"], "worker-stdin");
+    assert_eq!(payload["password_delivery"], "stdin");
+    assert!(
+        !acq.stdout.contains(secret) && !acq.stderr.contains(secret),
+        "stdin password must never be echoed to stdout or stderr"
+    );
+
+    // Verify caller-supplied password authenticates under strict no-auto-acquire
+    let ok = env.run(
+        &repo,
+        "worker-stdin",
+        Some(secret),
+        None,
+        &["todo", "add", "Stdin auth check", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(ok.success(), "stdin password auth failed:\n{}", ok.combined);
+}
+
+#[test]
+fn headless_session_renew_rotate_and_fail_closed() {
+    let tmp = TempDir::new().expect("tmpdir");
+    let env = IsolatedEnv::new(tmp.path());
+    let repo = init_basic_repo(tmp.path(), &env);
+    let pw1_file = tmp.path().join("pw1");
+    let pw2_file = tmp.path().join("pw2");
+
+    let acq = env.run(
+        &repo,
+        "worker-renew",
+        None,
+        None,
+        &[
+            "session",
+            "acquire",
+            "--password-file",
+            pw1_file.to_str().unwrap(),
+            "--format",
+            "json",
+        ],
+        &[],
+    );
+    assert!(acq.success(), "acquire failed:\n{}", acq.combined);
+    let orig_expires = acq.json()["expires_at"].as_u64().unwrap();
+    let orig_token = acq.json()["token"].as_str().unwrap().to_string();
+    let pw1 = fs::read_to_string(&pw1_file).unwrap();
+
+    // Strict guard: DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 with wrong/missing password
+    // fails closed and MUST NOT clobber the on-disk session file!
+    let missing_pw = env.run(
+        &repo,
+        "worker-renew",
+        None,
+        None,
+        &["todo", "add", "Should fail without pw"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        !missing_pw.success(),
+        "missing password must fail under DECAPOD_SESSION_NO_AUTO_ACQUIRE=1"
+    );
+    assert!(
+        missing_pw.combined.contains("INVALID_SESSION")
+            && missing_pw.combined.contains("SESSION_REQUIRED"),
+        "expected INVALID_SESSION / SESSION_REQUIRED, got:\n{}",
+        missing_pw.combined
+    );
+    let session_path = find_session_file_for_agent(&env, &repo, "worker-renew");
+    let on_disk_after_missing = fs::read_to_string(&session_path).unwrap();
+    assert!(
+        on_disk_after_missing.contains(&orig_token),
+        "failed headless call must not clobber existing on-disk session"
+    );
+
+    // Renew with wrong password fails closed
+    let bad_renew = env.run(
+        &repo,
+        "worker-renew",
+        Some("wrong-password"),
+        None,
+        &["session", "renew", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(!bad_renew.success(), "wrong password renew must fail");
+    assert!(
+        bad_renew.combined.contains("INVALID_SESSION"),
+        "expected INVALID_SESSION, got:\n{}",
+        bad_renew.combined
+    );
+
+    // Renew with valid password extends TTL
+    let renewed = env.run(
+        &repo,
+        "worker-renew",
+        Some(&pw1),
+        None,
+        &["session", "renew", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(renewed.success(), "renew failed:\n{}", renewed.combined);
+    let renewed_json = renewed.json();
+    assert_eq!(renewed_json["status"], "renewed");
+    assert_eq!(renewed_json["rotated"], false);
+    assert!(
+        renewed_json["expires_at"].as_u64().unwrap() > orig_expires,
+        "renew must extend expires_at"
+    );
+
+    // Rotate atomically to pw2_file; old pw1 must be invalidated immediately!
+    let rotated = env.run(
+        &repo,
+        "worker-renew",
+        Some(&pw1),
+        None,
+        &[
+            "session",
+            "renew",
+            "--rotate",
+            "--password-file",
+            pw2_file.to_str().unwrap(),
+            "--format",
+            "json",
+        ],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(rotated.success(), "rotate failed:\n{}", rotated.combined);
+    let rot_json = rotated.json();
+    assert_eq!(rot_json["rotated"], true);
+    assert_eq!(rot_json["password_delivery"], "file");
+    let pw2 = fs::read_to_string(&pw2_file).unwrap();
+    assert_ne!(pw1, pw2, "rotated password must differ from old password");
+    assert!(
+        !rotated.stdout.contains(&pw2)
+            && !rotated.stderr.contains(&pw2)
+            && !rotated.stdout.contains(&pw1),
+        "rotate must never leak old or new password"
+    );
+
+    // Old password is now rejected
+    let old_rejected = env.run(
+        &repo,
+        "worker-renew",
+        Some(&pw1),
+        None,
+        &["todo", "add", "Old pw must fail"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        !old_rejected.success() && old_rejected.combined.contains("INVALID_SESSION"),
+        "old password must be rejected after rotation:\n{}",
+        old_rejected.combined
+    );
+
+    // New password succeeds
+    let new_ok = env.run(
+        &repo,
+        "worker-renew",
+        Some(&pw2),
+        None,
+        &["todo", "add", "New pw succeeds", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        new_ok.success(),
+        "new password failed:\n{}",
+        new_ok.combined
+    );
+
+    // Expired session fails closed with INVALID_SESSION + SESSION_EXPIRED
+    let mut rec: Value = serde_json::from_str(&fs::read_to_string(&session_path).unwrap()).unwrap();
+    rec["expires_at_epoch_secs"] = serde_json::json!(1);
+    fs::write(&session_path, serde_json::to_string_pretty(&rec).unwrap()).unwrap();
+    let expired_renew = env.run(
+        &repo,
+        "worker-renew",
+        Some(&pw2),
+        None,
+        &["session", "renew", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(!expired_renew.success(), "expired session renew must fail");
+    assert!(
+        expired_renew.combined.contains("INVALID_SESSION")
+            && expired_renew.combined.contains("SESSION_EXPIRED"),
+        "expected INVALID_SESSION + SESSION_EXPIRED, got:\n{}",
+        expired_renew.combined
+    );
+
+    // Revoked / released session fails closed with INVALID_SESSION + SESSION_REVOKED
+    let revoked_renew = env.run(
+        &repo,
+        "worker-renew",
+        Some(&pw2),
+        None,
+        &["session", "renew", "--format", "json"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(!revoked_renew.success(), "revoked session renew must fail");
+    assert!(
+        revoked_renew.combined.contains("INVALID_SESSION")
+            && revoked_renew.combined.contains("SESSION_REVOKED"),
+        "expected INVALID_SESSION + SESSION_REVOKED, got:\n{}",
+        revoked_renew.combined
+    );
+}
+
+#[test]
+fn headless_rpc_session_rejects_argv_secrets_and_passes_drift_check() {
+    let tmp = TempDir::new().expect("tmpdir");
+    let env = IsolatedEnv::new(tmp.path());
+    let repo = init_basic_repo(tmp.path(), &env);
+
+    // Passing secrets in CLI --params argv is strictly prohibited!
+    let argv_acq = env.run(
+        &repo,
+        "worker-rpc",
+        None,
+        None,
+        &[
+            "rpc",
+            "--op",
+            "session.acquire",
+            "--params",
+            r#"{"password":"never-allow-in-argv"}"#,
+        ],
+        &[],
+    );
+    assert!(!argv_acq.success(), "argv secret must be rejected");
+    assert!(
+        argv_acq.combined.contains("prohibited in `--params`"),
+        "expected argv secret rejection, got:\n{}",
+        argv_acq.combined
+    );
+
+    // Acquire via RPC --stdin + password_file, then renew via RPC --stdin
+    let pw_file = tmp.path().join("rpc-pw1");
+    let pw_file2 = tmp.path().join("rpc-pw2");
+    let acq_req = serde_json::json!({
+        "op": "session.acquire",
+        "params": { "password_file": pw_file.to_str().unwrap() }
+    })
+    .to_string();
+    let rpc_acq = env.run(
+        &repo,
+        "worker-rpc",
+        None,
+        Some(acq_req.as_bytes()),
+        &["rpc", "--stdin"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        rpc_acq.success(),
+        "rpc session.acquire failed:\n{}",
+        rpc_acq.combined
+    );
+    let pw1 = fs::read_to_string(&pw_file).unwrap();
+    assert!(!rpc_acq.stdout.contains(&pw1), "RPC stdout leaked password");
+
+    let renew_req = serde_json::json!({
+        "op": "session.renew",
+        "params": { "rotate": true, "password_file": pw_file2.to_str().unwrap() }
+    })
+    .to_string();
+    let rpc_renew = env.run(
+        &repo,
+        "worker-rpc",
+        Some(&pw1),
+        Some(renew_req.as_bytes()),
+        &["rpc", "--stdin"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        rpc_renew.success(),
+        "rpc session.renew failed:\n{}",
+        rpc_renew.combined
+    );
+    let pw2 = fs::read_to_string(&pw_file2).unwrap();
+    assert_ne!(pw1, pw2);
+    assert!(
+        !rpc_renew.stdout.contains(&pw2),
+        "RPC renew leaked password"
+    );
+
+    // Two-way drift check must pass cleanly with zero drift
+    let drift = env.run(
+        &repo,
+        "worker-rpc",
+        Some(&pw2),
+        None,
+        &["rpc", "--op", "interop.drift.check"],
+        &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+    );
+    assert!(
+        drift.success(),
+        "interop.drift.check failed:\n{}",
+        drift.combined
+    );
+    let drift_json = drift.json();
+    assert_eq!(drift_json["success"], true);
+    assert_eq!(
+        drift_json["result"]["clean"], true,
+        "interop drift detected: {}",
+        drift.stdout
+    );
+    assert_eq!(
+        drift_json["result"]["findings"].as_array().map(|a| a.len()),
+        Some(0),
+        "interop drift findings non-empty: {}",
+        drift.stdout
+    );
+}
+
+struct DeliveryFixture {
+    _tmp: TempDir,
+    env: IsolatedEnv,
+    _repo_root: PathBuf,
+    bare_origin: Option<PathBuf>,
+    worktree: PathBuf,
+    branch: String,
+    _task_id: String,
+    agent_id: String,
+    password: String,
+    run_id: String,
+}
+
+fn configure_repo_proof(
+    repo_root: &Path,
+    canonical_local_target: bool,
+    allow_local_git_delivery_remote: bool,
+    delivery_remote_url: Option<&str>,
+) {
+    let config_path = repo_root.join(".decapod/config.toml");
+    let existing = fs::read_to_string(&config_path).expect("read config.toml");
+    let mut config: toml::Value = toml::from_str(&existing).expect("parse config.toml");
+    let root_tbl = config.as_table_mut().expect("root table");
+
+    let repo_tbl = root_tbl
+        .entry("repo")
+        .or_insert_with(|| toml::Value::Table(Default::default()))
+        .as_table_mut()
+        .expect("repo table");
+    repo_tbl.insert("backend".into(), toml::Value::String("local".into()));
+    repo_tbl.insert("base_branch".into(), toml::Value::String("main".into()));
+    repo_tbl.insert("container_workspaces".into(), toml::Value::Boolean(false));
+    repo_tbl.insert(
+        "allow_local_git_delivery_remote".into(),
+        toml::Value::Boolean(allow_local_git_delivery_remote),
+    );
+    if let Some(url) = delivery_remote_url {
+        repo_tbl.insert(
+            "delivery_remote_url".into(),
+            toml::Value::String(url.to_string()),
+        );
+    } else {
+        repo_tbl.remove("delivery_remote_url");
+    }
+
+    let cmp_bin = find_in_path("cmp");
+    let cmp_str = cmp_bin.to_string_lossy().to_string();
+    let mut toolchain_files = BTreeMap::new();
+    toolchain_files.insert("cmp".to_string(), cmp_str.clone());
+
+    let commands = vec![ProofDef {
+        name: "compare-fixture".to_string(),
+        command: cmp_str.clone(),
+        args: vec!["actual.txt".to_string(), "expected.txt".to_string()],
+        description: "Verify actual.txt matches expected.txt".to_string(),
+        required: true,
+    }];
+
+    let mut executions = BTreeMap::new();
+    executions.insert(
+        "compare-fixture".to_string(),
+        RepositoryExecution {
+            program: cmp_str,
+            toolchain_files,
+            platforms: BTreeMap::new(),
+            environment: BTreeMap::new(),
+            directory: ".".to_string(),
+            timeout_seconds: 30,
+        },
+    );
+
+    let coverage = vec![SourceCoverage {
+        source: CHECK_WORKFLOW.to_string(),
+        commands: vec!["compare-fixture".to_string()],
+        ci_only: false,
+        reason: None,
+    }];
+
+    let mut contract = RepositoryContract {
+        canonical_local_target,
+        reviewed_commands_digest: String::new(),
+        source_coverage: coverage,
+        executions,
+        targets: Default::default(),
+    };
+    contract.reviewed_commands_digest =
+        repository_profile::command_contract_digest(&commands, &contract)
+            .expect("compute reviewed_commands_digest");
+
+    let sources = runtime::discover_source_inventory(
+        &runtime::Options {
+            root: repo_root.canonicalize().expect("canonicalize repo root"),
+            git: find_in_path("git"),
+            repository: "headless/fixture".to_string(),
+            base_branch: "main".to_string(),
+            accepted_base_ref: if canonical_local_target {
+                "refs/heads/main".to_string()
+            } else {
+                "refs/remotes/origin/main".to_string()
+            },
+            evidence_parent: std::env::temp_dir().canonicalize().expect("temp_dir"),
+            timeout: std::time::Duration::from_secs(60),
+            max_input_bytes: 8 * 1024 * 1024 * 1024,
+            max_files: 200_000,
+            max_output_bytes: 16 * 1024 * 1024,
+            target: None,
+        },
+        &decapod::core::bounded_process::Cancellation::default(),
+    )
+    .expect("discover source inventory");
+
+    let proof_tbl = root_tbl
+        .entry("proof")
+        .or_insert_with(|| toml::Value::Table(Default::default()))
+        .as_table_mut()
+        .expect("proof table");
+    proof_tbl.insert(
+        "validation_buildkite_preflights".into(),
+        toml::Value::Boolean(false),
+    );
+    proof_tbl.insert(
+        "commands".into(),
+        toml::Value::try_from(&commands).expect("serialize commands"),
+    );
+    proof_tbl.insert(
+        "repository_contract".into(),
+        toml::Value::try_from(&contract).expect("serialize contract"),
+    );
+    proof_tbl.insert(
+        "required_profile".into(),
+        toml::Value::try_from(&ProfileDeclaration {
+            id: repository_profile::REQUIRED_PROFILE.to_string(),
+            reviewed_sources_digest: sources.digest().expect("sources digest"),
+        })
+        .expect("serialize required_profile"),
+    );
+
+    fs::write(&config_path, toml::to_string_pretty(&config).unwrap()).expect("write config.toml");
+}
+
+impl DeliveryFixture {
+    fn new(
+        canonical_local_target: bool,
+        with_bare_origin: bool,
+        allow_local_git_delivery_remote: bool,
+        strip_gh_from_path: bool,
+    ) -> Self {
+        let tmp = TempDir::new().expect("tmpdir");
+        let mut env = IsolatedEnv::new(tmp.path());
+        if strip_gh_from_path {
+            env.path_override = Some(build_path_without_gh(tmp.path()));
+        }
+        let repo_root = tmp.path().join("repo");
+        fs::create_dir_all(&repo_root).expect("create repo");
+        git(&repo_root, &["init", "-b", "main"]);
+        git(&repo_root, &["config", "user.name", "Headless Agent"]);
+        git(
+            &repo_root,
+            &["config", "user.email", "headless@example.invalid"],
+        );
+
+        let bare_origin = if with_bare_origin {
+            let bare = tmp.path().join("origin.git");
+            fs::create_dir_all(&bare).expect("create bare origin");
+            git(&bare, &["init", "--bare", "-b", "main"]);
+            git(
+                &repo_root,
+                &["remote", "add", "origin", bare.to_str().unwrap()],
+            );
+            Some(bare)
+        } else {
+            None
+        };
+
+        let init = env.run(
+            &repo_root,
+            "headless-delivery",
+            None,
+            None,
+            &["init", "--force", "--no-container-workspaces", "--no-ci"],
+            &[],
+        );
+        assert!(init.success(), "init failed:\n{}", init.combined);
+
+        // Replace template placeholder in INTENT.md
+        let intent_path = repo_root.join(".decapod/managed/specs/INTENT.md");
+        let intent_raw = fs::read_to_string(&intent_path).expect("read INTENT.md");
+        fs::write(
+            &intent_path,
+            intent_raw.replace(
+                "Define the user-visible outcome in one paragraph.",
+                "Qualify headless governance and forge-independent three-tier delivery endpoints.",
+            ),
+        )
+        .expect("write INTENT.md");
+
+        fs::create_dir_all(repo_root.join(".github/workflows")).expect("create workflows");
+        fs::write(
+            repo_root.join(CHECK_WORKFLOW),
+            "name: Check\non: [push]\njobs:\n  compare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: cmp actual.txt expected.txt\n",
+        )
+        .expect("write workflow");
+        fs::write(repo_root.join("expected.txt"), "EXPECTED\n").expect("write expected.txt");
+        fs::write(repo_root.join("actual.txt"), "EXPECTED\n").expect("write actual.txt");
+
+        git(&repo_root, &["add", "."]);
+        git(&repo_root, &["commit", "-m", "chore: initial fixture"]);
+        if bare_origin.is_some() {
+            git(&repo_root, &["push", "-u", "origin", "main"]);
+        }
+
+        let delivery_url = bare_origin
+            .as_ref()
+            .filter(|_| allow_local_git_delivery_remote)
+            .map(|p| p.canonicalize().unwrap().to_string_lossy().into_owned());
+        configure_repo_proof(
+            &repo_root,
+            canonical_local_target,
+            allow_local_git_delivery_remote,
+            delivery_url.as_deref(),
+        );
+        git(&repo_root, &["add", ".decapod/config.toml"]);
+        git(
+            &repo_root,
+            &["commit", "-m", "chore: accept proof contract"],
+        );
+        if bare_origin.is_some() {
+            git(&repo_root, &["push", "origin", "main"]);
+        }
+
+        // Non-TTY headless session acquisition via --password-file
+        let agent_id = "headless-delivery".to_string();
+        let pw_file = tmp.path().join("delivery.pw");
+        let acq = env.run(
+            &repo_root,
+            &agent_id,
+            None,
+            None,
+            &[
+                "session",
+                "acquire",
+                "--password-file",
+                pw_file.to_str().unwrap(),
+                "--format",
+                "json",
+            ],
+            &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+        );
+        assert!(acq.success(), "session acquire failed:\n{}", acq.combined);
+        let password = fs::read_to_string(&pw_file).unwrap();
+        assert!(!acq.stdout.contains(&password));
+
+        let todo_add = env.run(
+            &repo_root,
+            &agent_id,
+            Some(&password),
+            None,
+            &[
+                "todo",
+                "add",
+                "Headless delivery qualification",
+                "--format",
+                "json",
+            ],
+            &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+        );
+        assert!(
+            todo_add.success(),
+            "todo add failed:\n{}",
+            todo_add.combined
+        );
+        let task_id = todo_add.json()["id"].as_str().unwrap().to_string();
+
+        let claim = env.run(
+            &repo_root,
+            &agent_id,
+            Some(&password),
+            None,
+            &["todo", "claim", "--id", &task_id, "--agent", &agent_id],
+            &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+        );
+        assert!(claim.success(), "todo claim failed:\n{}", claim.combined);
+
+        let branch = format!("agent/{agent_id}/{task_id}-delivery");
+        let ensure = env.run(
+            &repo_root,
+            &agent_id,
+            Some(&password),
+            None,
+            &["workspace", "ensure", "--branch", &branch],
+            &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+        );
+        assert!(
+            ensure.success(),
+            "workspace ensure failed:\n{}",
+            ensure.combined
+        );
+        let worktree = PathBuf::from(ensure.json()["worktree_path"].as_str().unwrap());
+
+        let gov_raw = fs::read_to_string(worktree.join(".decapod/governance.json"))
+            .expect("read worktree governance.json");
+        let gov_json: Value = serde_json::from_str(&gov_raw).expect("parse governance.json");
+        let run_id = gov_json["sections"]["trajectory"]["run_id"]
+            .as_str()
+            .expect("seeded trajectory run_id")
+            .to_string();
+        Self {
+            _tmp: tmp,
+            env,
+            _repo_root: repo_root,
+            bare_origin,
+            worktree,
+            branch,
+            _task_id: task_id,
+            agent_id,
+            password,
+            run_id,
+        }
+    }
+
+    fn decapod(&self, args: &[&str]) -> CmdResult {
+        self.env.run(
+            &self.worktree,
+            &self.agent_id,
+            Some(&self.password),
+            None,
+            args,
+            &[("DECAPOD_SESSION_NO_AUTO_ACQUIRE", "1")],
+        )
+    }
+
+    fn orient_and_prepare_governance(&self, marker: &str, ckpt_id: &str) {
+        let ai = self.decapod(&["rpc", "--op", "agent.init"]);
+        assert!(ai.success(), "agent.init failed:\n{}", ai.combined);
+        let cg = self.decapod(&[
+            "rpc",
+            "--op",
+            "constitution.get",
+            "--params",
+            r#"{"section":"core/DECAPOD"}"#,
+        ]);
+        assert!(cg.success(), "constitution.get failed:\n{}", cg.combined);
+        let cr = self.decapod(&["rpc", "--op", "context.resolve"]);
+        assert!(cr.success(), "context.resolve failed:\n{}", cr.combined);
+
+        // Material living-spec update + review
+        let arch_path = self.worktree.join(".decapod/managed/specs/ARCHITECTURE.md");
+        let existing = fs::read_to_string(&arch_path).unwrap();
+        fs::write(
+            &arch_path,
+            format!(
+                "{existing}\n\n## Delivery Qualification ({marker})\n\nDocumented headless forge-independent delivery proof for {marker}.\n"
+            ),
+        )
+        .unwrap();
+        let refresh = self.decapod(&["rpc", "--op", "specs.refresh"]);
+        assert!(
+            refresh.success(),
+            "specs.refresh failed:\n{}",
+            refresh.combined
+        );
+
+        let approve = self.decapod(&["govern", "plan", "approve"]);
+        assert!(
+            approve.success(),
+            "plan approve failed:\n{}",
+            approve.combined
+        );
+
+        let review = self.decapod(&[
+            "govern",
+            "plan",
+            "review-spec",
+            "--path",
+            ".decapod/managed/specs/ARCHITECTURE.md",
+            "--disposition",
+            "updated",
+            "--reason",
+            "Documented delivery tier qualification and pure-Git boundary",
+        ]);
+        assert!(review.success(), "review-spec failed:\n{}", review.combined);
+
+        let rec = self.decapod(&[
+            "govern",
+            "trajectory",
+            "record",
+            "--run-id",
+            &self.run_id,
+            "--modified-file",
+            "actual.txt",
+            "--modified-file",
+            ".decapod/managed/specs/ARCHITECTURE.md",
+            "--check",
+            "compare-fixture=passed",
+        ]);
+        assert!(rec.success(), "trajectory record failed:\n{}", rec.combined);
+
+        git(&self.worktree, &["add", "-A"]);
+        let ckpt = self.decapod(&[
+            "govern",
+            "artifacts",
+            "checkpoint",
+            "--id",
+            ckpt_id,
+            "--summary",
+            &format!("Checkpoint {marker}"),
+        ]);
+        assert!(ckpt.success(), "checkpoint failed:\n{}", ckpt.combined);
+        git(&self.worktree, &["add", ".decapod/governance.json"]);
+        git(
+            &self.worktree,
+            &["commit", "-m", &format!("feat: {marker}")],
+        );
+    }
+}
+
+#[test]
+fn tier1_local_verified_validates_and_refuses_publish() {
+    let f = DeliveryFixture::new(true, false, false, true);
+    fs::write(f.worktree.join("actual.txt"), "EXPECTED\n").unwrap();
+    f.orient_and_prepare_governance("tier1-local", "ckpt-tier1");
+
+    let val = f.decapod(&["validate", "--format", "json"]);
+    assert!(val.success(), "tier1 validate failed:\n{}", val.combined);
+    let json = val.json();
+    assert_eq!(json["delivery_tier"], "local_verified");
+    assert_eq!(json["readiness"]["scope"], "repository_local_git_readiness");
+    assert_eq!(json["readiness"]["ready"], true);
+    assert_eq!(json["publication_ready"], false);
+    assert_eq!(json["git_published"], false);
+    assert_eq!(json["forge_admitted"], false);
+
+    let pub_res = f.decapod(&[
+        "workspace",
+        "publish",
+        "--title",
+        "Tier 1 cannot publish",
+        "--description",
+        "Local proof must never fabricate remote publication",
+    ]);
+    assert!(
+        !pub_res.success(),
+        "Tier 1 workspace publish must fail:\n{}",
+        pub_res.combined
+    );
+    assert!(
+        pub_res
+            .combined
+            .contains("LOCAL_TARGET_PUBLICATION_UNSUPPORTED"),
+        "expected LOCAL_TARGET_PUBLICATION_UNSUPPORTED, got:\n{}",
+        pub_res.combined
+    );
+}
+
+#[test]
+fn tier2_git_published_disposable_bare_remote_repair_and_pure_git_publish_without_gh() {
+    // Strip `gh` completely from PATH!
+    let f = DeliveryFixture::new(false, true, true, true);
+
+    // 1. Introduce a REAL failure: actual.txt != expected.txt
+    fs::write(f.worktree.join("actual.txt"), "BROKEN\n").unwrap();
+    f.orient_and_prepare_governance("tier2-broken", "ckpt-tier2-broken");
+
+    let failed_val = f.decapod(&["validate", "--format", "json"]);
+    assert!(
+        !failed_val.success(),
+        "broken candidate MUST fail validate:\n{}",
+        failed_val.combined
+    );
+    let failed_json = failed_val.json();
+    assert_eq!(failed_json["readiness"]["ready"], false);
+    assert_eq!(failed_json["publication_ready"], false);
+
+    // 2. Repair actual.txt -> exact-candidate proof succeeds!
+    fs::write(f.worktree.join("actual.txt"), "EXPECTED\n").unwrap();
+    git(&f.worktree, &["add", "actual.txt"]);
+    let ckpt_fix = f.decapod(&[
+        "govern",
+        "artifacts",
+        "checkpoint",
+        "--id",
+        "ckpt-tier2-repair",
+        "--summary",
+        "Repair actual.txt to match expected.txt",
+    ]);
+    assert!(
+        ckpt_fix.success(),
+        "repair checkpoint failed:\n{}",
+        ckpt_fix.combined
+    );
+    git(&f.worktree, &["add", ".decapod/governance.json"]);
+    git(&f.worktree, &["commit", "-m", "fix: repair actual.txt"]);
+
+    let repaired_val = f.decapod(&["validate", "--format", "json"]);
+    assert!(
+        repaired_val.success(),
+        "repaired candidate validate failed:\n{}",
+        repaired_val.combined
+    );
+    let repaired_json = repaired_val.json();
+    assert_eq!(repaired_json["delivery_tier"], "git_published");
+    assert_eq!(repaired_json["readiness"]["ready"], true);
+    assert_eq!(repaired_json["publication_ready"], true);
+
+    // 3. Pure-Git workspace publish with NO `gh` binary on PATH!
+    let published = f.decapod(&[
+        "workspace",
+        "publish",
+        "--title",
+        "Pure Git bare remote publication",
+        "--description",
+        "Verified via pure Git readback without gh",
+    ]);
+    assert!(
+        published.success(),
+        "Tier 2 pure-Git publish failed:\n{}",
+        published.combined
+    );
+    let pub_json = published.json();
+    assert_eq!(pub_json["status"], "ok");
+    assert_eq!(pub_json["delivery_tier"], "git_published");
+    assert_eq!(pub_json["remote_verified"], true);
+    assert_eq!(pub_json["git_published"], true);
+    assert_eq!(pub_json["forge_admitted"], false);
+    assert_eq!(pub_json["pr_verified"], false);
+    assert!(pub_json["pr_url"].is_null());
+
+    // 4. Independent remote ref readback matches exact published commit
+    let head_sha = git(&f.worktree, &["rev-parse", "HEAD"]);
+    assert_eq!(pub_json["commit_hash"], head_sha);
+    let bare = f.bare_origin.as_ref().unwrap();
+    let ls = git(
+        &f.worktree,
+        &[
+            "ls-remote",
+            "--refs",
+            bare.to_str().unwrap(),
+            &format!("refs/heads/{}", f.branch),
+        ],
+    );
+    assert!(
+        ls.starts_with(&head_sha),
+        "bare remote ref must match published HEAD {head_sha}, got: {ls}"
+    );
+
+    // 5. Post-publish validate --format json verifies exact remote ref without gh
+    // and reports delivery_tier=git_published + forge PR admission N/A
+    let post_val = f.decapod(&["validate", "--format", "json"]);
+    assert!(
+        post_val.success(),
+        "post-publish validate failed:\n{}",
+        post_val.combined
+    );
+    let post_json = post_val.json();
+    assert_eq!(post_json["delivery_tier"], "git_published");
+    assert_eq!(post_json["git_published"], true);
+    assert_eq!(post_json["forge_admitted"], false);
+    assert!(
+        post_val.stdout.contains("delivery_tier=git_published")
+            && post_val
+                .stdout
+                .contains("forge PR admission N/A (non-GitHub remote)"),
+        "expected git_published + non-GitHub PR N/A message, got:\n{}",
+        post_val.combined
+    );
+}
+
+#[test]
+fn tier2_negative_controls_unconfigured_candidate_optin_stale_base_and_diverged_ref() {
+    // Negative 1: Bare remote WITHOUT explicit accepted allow_local_git_delivery_remote
+    {
+        let f = DeliveryFixture::new(false, true, false, true);
+        fs::write(f.worktree.join("actual.txt"), "EXPECTED\n").unwrap();
+        f.orient_and_prepare_governance("unconfigured-bare", "ckpt-unconfigured");
+
+        let val = f.decapod(&["validate", "--format", "json"]);
+        assert!(
+            !val.success(),
+            "unconfigured bare remote must fail validation:\n{}",
+            val.combined
+        );
+        assert!(
+            val.combined.contains("READINESS_REPOSITORY_MISSING"),
+            "expected READINESS_REPOSITORY_MISSING, got:\n{}",
+            val.combined
+        );
+
+        let pub_res = f.decapod(&["workspace", "publish", "--title", "Must refuse"]);
+        assert!(
+            !pub_res.success(),
+            "unconfigured bare remote must refuse workspace publish"
+        );
+
+        // Negative 2: Candidate-only opt-in (editing config.toml only on candidate branch)
+        let cfg_path = f.worktree.join(".decapod/config.toml");
+        let cfg = fs::read_to_string(&cfg_path).unwrap();
+        fs::write(
+            &cfg_path,
+            cfg.replace(
+                "allow_local_git_delivery_remote = false",
+                "allow_local_git_delivery_remote = true",
+            ),
+        )
+        .unwrap();
+        let refresh = f.decapod(&["rpc", "--op", "specs.refresh"]);
+        assert!(
+            refresh.success(),
+            "specs.refresh failed:\n{}",
+            refresh.combined
+        );
+        git(&f.worktree, &["add", "-A"]);
+        let ckpt = f.decapod(&[
+            "govern",
+            "artifacts",
+            "checkpoint",
+            "--id",
+            "ckpt-candidate-optin",
+            "--summary",
+            "Attempt candidate-only local delivery opt-in",
+        ]);
+        assert!(ckpt.success(), "checkpoint failed:\n{}", ckpt.combined);
+        git(&f.worktree, &["add", "-A"]);
+        git(
+            &f.worktree,
+            &["commit", "-m", "chore: candidate-only opt-in attempt"],
+        );
+        assert!(
+            git(&f.worktree, &["status", "--porcelain"]).is_empty(),
+            "worktree should be clean before candidate opt-in check"
+        );
+        let optin_val = f.decapod(&["validate", "--format", "json"]);
+        assert!(
+            !optin_val.success(),
+            "candidate-only allow_local_git_delivery_remote must fail:\n{}",
+            optin_val.combined
+        );
+        assert!(
+            optin_val
+                .combined
+                .contains("LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED"),
+            "expected LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED, got:\n{}",
+            optin_val.combined
+        );
+    }
+
+    // Negative 3 & 4: Diverged/forged remote ref AND stale accepted base
+    {
+        let f = DeliveryFixture::new(false, true, true, true);
+        fs::write(f.worktree.join("actual.txt"), "EXPECTED\n").unwrap();
+        f.orient_and_prepare_governance("tier2-neg", "ckpt-tier2-neg");
+
+        // Direct unmediated push of a different commit to the SAME remote branch!
+        let bare = f.bare_origin.as_ref().unwrap();
+        let rogue_clone = f._tmp.path().join("rogue");
+        git(
+            f._tmp.path(),
+            &[
+                "clone",
+                bare.to_str().unwrap(),
+                rogue_clone.to_str().unwrap(),
+            ],
+        );
+        git(&rogue_clone, &["config", "user.name", "Rogue"]);
+        git(
+            &rogue_clone,
+            &["config", "user.email", "rogue@example.invalid"],
+        );
+        git(&rogue_clone, &["checkout", "-b", &f.branch]);
+        fs::write(rogue_clone.join("rogue.txt"), "unmediated\n").unwrap();
+        git(&rogue_clone, &["add", "rogue.txt"]);
+        git(&rogue_clone, &["commit", "-m", "rogue direct push"]);
+        git(&rogue_clone, &["push", "origin", &f.branch]);
+
+        // Validate detects diverged/mismatched remote ref and fails closed!
+        let div_val = f.decapod(&["validate", "-v"]);
+        assert!(
+            !div_val.success(),
+            "diverged remote ref must fail validation:\n{}",
+            div_val.combined
+        );
+        assert!(
+            div_val.combined.contains("REMOTE_REF_MISMATCH"),
+            "expected REMOTE_REF_MISMATCH, got:\n{}",
+            div_val.combined
+        );
+
+        // Publish refuses diverged remote branch without force-pushing!
+        let rogue_sha = git(&rogue_clone, &["rev-parse", "HEAD"]);
+        let div_pub = f.decapod(&["workspace", "publish", "--title", "Diverged push blocked"]);
+        assert!(
+            !div_pub.success(),
+            "diverged remote branch must refuse publish"
+        );
+        assert!(
+            div_pub.combined.contains("REMOTE_BRANCH_DIVERGED")
+                || div_pub.combined.contains("REMOTE_REF_MISMATCH"),
+            "expected REMOTE_BRANCH_DIVERGED or REMOTE_REF_MISMATCH, got:\n{}",
+            div_pub.combined
+        );
+        let after_ref = git(
+            &f.worktree,
+            &[
+                "ls-remote",
+                "--refs",
+                bare.to_str().unwrap(),
+                &format!("refs/heads/{}", f.branch),
+            ],
+        );
+        assert!(
+            after_ref.starts_with(&rogue_sha),
+            "refused publish must never force-push or mutate diverged remote ref"
+        );
+
+        // Now advance bare origin's `main` branch -> stale accepted base refused!
+        git(&rogue_clone, &["checkout", "main"]);
+        fs::write(rogue_clone.join("upstream-advance.txt"), "newer base\n").unwrap();
+        git(&rogue_clone, &["add", "upstream-advance.txt"]);
+        git(&rogue_clone, &["commit", "-m", "advance accepted main"]);
+        git(&rogue_clone, &["push", "origin", "main"]);
+        // Delete rogue branch so only stale base is tested
+        git(&rogue_clone, &["push", "origin", "--delete", &f.branch]);
+
+        let stale_val = f.decapod(&["validate", "--format", "json"]);
+        assert!(
+            !stale_val.success(),
+            "stale accepted base must fail validation:\n{}",
+            stale_val.combined
+        );
+        assert!(
+            stale_val.combined.contains("STALE_ACCEPTED_BASE"),
+            "expected STALE_ACCEPTED_BASE, got:\n{}",
+            stale_val.combined
+        );
+    }
+}
