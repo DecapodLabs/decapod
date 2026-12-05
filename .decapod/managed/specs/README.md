@@ -73,7 +73,7 @@ agent documentation. The source architecture is described in
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9c0a19099a1e3a730940d96db6dc06848a84f8a37e976b70fa1ff0ed869f595a`
+- Repository signal fingerprint: `3623039c2f1eb3451c4b55f9ec1c79a3a50ec78ca510e13801dac28521834a51`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
