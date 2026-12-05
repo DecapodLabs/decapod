@@ -1060,6 +1060,14 @@
       "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
       "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
       "status": "open"
+    },
+    "issue-2163-unknown-mutation-readback": {
+      "statement": "An uncertain Cloud mutation preserves the authoritative readback requirement when the adapter also reports maintenance or transient service unavailability.",
+      "falsifier": "A dispatched write or schema operation classified uncertain by Dactyl returns a retryable or maintenance response without readback.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_resilience_2163.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1139,6 +1147,11 @@
       "id": "2182-accepted-v01742-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:3645675e2257c294371520b40974f6dc10465dbdaaf06c406b43ec27de1c49cf"
+    },
+    {
+      "id": "issue-2163-readback-scope-v01742",
+      "summary": "Record the uncertain Cloud mutation reconciliation proof",
+      "input_digest": "sha256:2bd2c11d2887ded3173f6218615cd2d36da8fb4b066467a67b87d3c974b4e4a2"
     }
   ],
   "intents": {
@@ -1216,9 +1229,14 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5319081b084241dd6c0fec3ce27fd39c3f6bca3b120664bc63d4dfe8c97f204a",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:290b263d6750a648ff51bf463f90d59126213bd8d4b5f2d13b9c16050daa38ca",
+      "checks": [
+        {
+          "name": "transient-mutation-readback",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1232,17 +1250,54 @@
             "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M90ERRDBBF4MGQ72S93R9SQ1": {
+            "evidence_only": true,
+            "id": "branch_01M90ERRDBBF4MGQ72S93R9SQ1",
+            "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/cloud_client.rs",
+                  "tests/cloud_resilience_2163.rs",
+                  "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base."
+                ],
+                "proof_refs": [
+                  "transient-mutation-readback"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "A standalone classification fixture failed against the prior code. The same dispositions keep UnknownMutationOutcome and the readback requirement with the repair. All eleven synthetic Cloud resilience tests passed against the signed v0.174.2 base."
+      ],
+      "inspected_files": [
+        "src/decapod/core/cloud_client.rs",
+        "tests/cloud_resilience_2163.rs"
+      ],
       "intent_id": "intent:change_01M90ERR7S0HH94FE0XPR5W8ZT",
       "modified_files": [],
       "next_transitions": [
