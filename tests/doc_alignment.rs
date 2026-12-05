@@ -241,9 +241,7 @@ fn test_public_docs_do_not_overclaim_protocol_or_identity_boundaries() {
 #[test]
 fn test_docs_landing_page_links_local_and_cloud_offerings() {
     let index = fs::read_to_string("docs/book/src/index.md").expect("read docs/book/src/index.md");
-    assert!(!index.contains("https://decapodlabs.ai/pricing"));
-    assert!(index.contains("reference/cloud-projects.html"));
-    assert!(index.contains("Cloud project docs"));
+    assert!(index.contains("https://decapodlabs.ai/pricing"));
     assert!(index.contains("https://decapodlabs.ai/signup"));
     assert!(index.contains("https://decapodlabs.ai/admin"));
     assert!(!index.contains("https://decapodlabs.github.io/"));
@@ -251,8 +249,10 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     assert!(index.contains("Decapod Local"));
     assert!(index.contains("Free · Offline · No signup"));
     assert!(index.contains("Decapod Cloud"));
-    assert!(!index.contains("$50/contributor/repo/mo"));
-    assert!(!index.contains("$0 surprise overages"));
+    assert!(index.contains("$50/contributor/repo/mo"));
+    assert!(index.contains("$552/yr"));
+    assert!(index.contains("$0 surprise overages"));
+    assert!(!index.contains("included ceilings capped at 80%"));
     assert!(!index.contains("Coming soon"));
     assert!(!index.contains("no public pricing or active purchase route"));
     assert!(index.contains("quickstart.html"));
@@ -262,8 +262,10 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
 
     let quickstart = fs::read_to_string("docs/book/src/quickstart.md")
         .expect("read docs/book/src/quickstart.md");
-    assert!(!quickstart.contains("https://decapodlabs.ai/pricing"));
-    assert!(!quickstart.contains("$50/contributor/repo/mo"));
+    assert!(quickstart.contains("https://decapodlabs.ai/pricing"));
+    assert!(quickstart.contains("$50/contributor/repo/mo"));
+    assert!(quickstart.contains("$552/yr"));
+    assert!(quickstart.contains("$0 surprise overages"));
     assert!(quickstart.contains("https://decapodlabs.ai/signup"));
     assert!(quickstart.contains("https://decapodlabs.ai/admin"));
 
@@ -276,19 +278,31 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     ] {
         let content = fs::read_to_string(path).expect("read book page");
         assert!(
-            !content.contains("https://decapodlabs.ai/pricing"),
-            "{path} must not link to hidden /pricing route"
+            content.contains("https://decapodlabs.ai/pricing"),
+            "{path} must link to restored /pricing route"
         );
         assert!(
-            !content.contains("$50/contributor/repo/mo"),
-            "{path} must not include hidden $50 pricing copy"
+            content.contains("$50/contributor/repo/mo"),
+            "{path} must include restored $50/contributor/repo/mo pricing copy"
+        );
+        assert!(
+            content.contains("$552/yr"),
+            "{path} must include annual $552/yr pricing copy"
+        );
+        assert!(
+            content.contains("$0 surprise overages"),
+            "{path} must include $0 surprise overages copy"
         );
     }
 
     let hbs =
         fs::read_to_string("docs/book/theme/index.hbs").expect("read docs/book/theme/index.hbs");
-    assert!(!hbs.contains("https://decapodlabs.ai/pricing"));
+    assert!(hbs.contains("https://decapodlabs.ai/cloud/"));
+    assert!(hbs.contains("https://decapodlabs.ai/pricing"));
+    assert!(hbs.contains("https://decapodlabs.ai/products.html"));
+    assert!(hbs.contains("https://decapodlabs.ai/decapod.html"));
     assert!(hbs.contains("https://decapodlabs.ai/admin"));
+    assert!(!hbs.contains("decapod-docs-chip"));
     assert!(!hbs.contains("https://decapodlabs.github.io/"));
 
     let css =
@@ -300,4 +314,69 @@ fn test_docs_landing_page_links_local_and_cloud_offerings() {
     assert!(css.contains("@media(max-width:760px)"));
     assert!(css.contains(":focus-visible"));
     assert!(css.contains("prefers-reduced-motion:reduce"));
+}
+
+#[test]
+fn test_public_docs_and_specs_commercial_confidentiality() {
+    let patterns = [
+        (
+            "provider_entitlement_ratio",
+            regex::Regex::new(
+                r"(?i)\b(?:free[- ]tier[- ]equivalent|free[- ]tier\s+baseline|supabase\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance|baseline)|cloudflare\s+(?:resource|allocation|free[- ]tier|cap|limit|allowance)|provider\s+(?:allowance|allocation|free[- ]tier|subsidy)|[0-9]{1,3}%\s+of\s+(?:our|the|a)?\s*(?:defined\s+)?(?:free[- ]tier|supabase|cloudflare|provider|upstream)\b)",
+            )
+            .unwrap(),
+        ),
+        (
+            "economic_model_disclosure",
+            regex::Regex::new(
+                r"(?i)\b(?:gross\s+margin|contribution\s+margin|profitability\s+model|marginal\s+cost|cost_basis_status|conservative_unverified|2026_12_03_econ|fixed\s+infrastructure\s+(?:cost|expenditure)|break[- ]even\s+(?:unit|threshold|cohort)|unit\s+economics)\b",
+            )
+            .unwrap(),
+        ),
+        (
+            "internal_capacity_policy",
+            regex::Regex::new(
+                r"(?i)\b(?:scaling\s+headroom|pooled\s+platform\s+infrastructure|aggregate\s+(?:capacity|entitlement)\s+ceiling|physical\s+capacity\s+(?:protection|threshold)|reserved\s+(?:provider\s+)?headroom|20%\s+headroom|80%\s+aggregate)\b",
+            )
+            .unwrap(),
+        ),
+    ];
+
+    let mut targets = Vec::new();
+    fn collect_md(dir: &str, out: &mut Vec<String>) {
+        if let Ok(entries) = fs::read_dir(dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    if let Some(s) = path.to_str() {
+                        collect_md(s, out);
+                    }
+                } else if path.extension().and_then(|e| e.to_str()) == Some("md")
+                    && let Some(s) = path.to_str()
+                {
+                    out.push(s.to_string());
+                }
+            }
+        }
+    }
+    collect_md("docs/book/src", &mut targets);
+    collect_md("docs/agent", &mut targets);
+    collect_md(".decapod/managed/specs", &mut targets);
+    targets.push("README.md".to_string());
+    targets.sort();
+
+    let mut violations = Vec::new();
+    for path in targets {
+        let content = fs::read_to_string(&path).expect("read public markdown");
+        for (label, rx) in &patterns {
+            if rx.is_match(&content) {
+                violations.push(format!("{path}:{label}"));
+            }
+        }
+    }
+    assert!(
+        violations.is_empty(),
+        "Commercial confidentiality violations in public docs/specs: {}",
+        violations.join(", ")
+    );
 }
