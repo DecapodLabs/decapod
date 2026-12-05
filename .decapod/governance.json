@@ -1065,6 +1065,11 @@
       "id": "issue-2193-v01741-actor-health-scope",
       "summary": "Record the actor health qualification scope",
       "input_digest": "sha256:dd6e97ca703b814d272bfa8e91e9ad1f6481a547d722376767789d63e4997a13"
+    },
+    {
+      "id": "issue-2193-v01741-actor-health-reviews",
+      "summary": "Record reviews for advisory actor health",
+      "input_digest": "sha256:8e81006f6b05081d9948214505bb3b0d91dee6ee205496485fee3d49d1f2c4b7"
     }
   ],
   "intents": {
@@ -1269,6 +1274,29 @@
         "Five self-reported passing health claims keep repository claim health verified. Neither the actor who reported them nor a separate active actor receives an independently qualified autonomy result."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Advisory actor health requires independently attributed proof, and repository claim health remains available.",
+          "reviewed_code_fingerprint": "1b2bca75306172c54cf19ed40cc9b6a82fd28108b9096b839d6e09313c1d1d90",
+          "spec_material_hash": "b0683f7c8440fb7adae8b5bda37cd10ff8cd9eac43f136c1d89e104b4964391b"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The existing actor response retains its fields and reports evidence missing through the advisory reason.",
+          "reviewed_code_fingerprint": "1b2bca75306172c54cf19ed40cc9b6a82fd28108b9096b839d6e09313c1d1d90",
+          "spec_material_hash": "c0511311c4feecdca7666febf986c27dede4940e3eee3840337689030c1db411"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing actor lookup and policy authorization contracts remain in force.",
+          "reviewed_code_fingerprint": "1b2bca75306172c54cf19ed40cc9b6a82fd28108b9096b839d6e09313c1d1d90",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Require qualified evidence for advisory actor health",
@@ -1277,7 +1305,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796450302Z"
+      "updated_at": "1796450651Z"
     },
     "trajectory": {
       "active_boundaries": [
