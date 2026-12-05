@@ -1,3 +1,23 @@
+## Bounded executable concurrency qualification model (#2174)
+
+- **Code-connected state machine (`tests/concurrency_state_machine_2174.rs`)**: Models the composed repository-scoped lifecycle across concurrent clients (`ClientA`, `ClientB`) and concurrent collectors (`CollectorA`, `CollectorB`) with 18 explicit transitions mapped 1-to-1 in `MODEL_SOURCE_MAPPING` to `src/decapod/core/group_broker.rs` (`dedupe_lookup`, `dedupe_store`, `BROKER_UNKNOWN`, `BROKER_DEDUPE_PAYLOAD_MISMATCH`), `src/decapod/core/todo.rs` (`claim_task_with_lease`, `renew_claim_lease`, `yield_claim_lease`, `update_status`, `get_task`), `src/decapod/core/fleet_coord.rs` (`lease_state`, `lease_allows_reclaim`), `src/decapod/core/workspace_lifecycle.rs` (`OwnedWorkspace::verify`), and `src/decapod/core/workspace.rs` (`prune_workspaces_report`).
+- **Abstraction boundaries & zero runtime overhead**: The explorer runs strictly inside `cargo test` with zero new external dependencies, zero background daemons, and zero runtime overhead for CLI/RPC paths. Discrete logical epochs approximate lease expiry, finite deduplication TTLs, and evidence retention windows; real wall-clock expiry, SQLite transactions, and filesystem inode verification are tested separately by the production-linked Rust/SQLite regression tests in the same suite.
+
+## Bounded streaming Git blob preparation (`native_proof`)
+
+`BoundedCommand::bounded_stream_stdout` in `src/decapod/core/bounded_process.rs`
+streams child stdout in bounded 64 KiB chunks under `StreamLimits` (`chunk_bytes`,
+`max_stdout_bytes`, `max_stderr_bytes`) while draining stderr in parallel and
+requiring true `StreamDrain::Eof` on process exit. `Budget::git_stream_stdout` in
+`src/decapod/core/native_proof.rs` applies the shared IO byte budget and
+cancellation handle to streaming Git reads. In
+`src/decapod/core/native_proof/snapshot.rs`, `prepare_snapshot()` streams
+`git cat-file blob` through `SecretStreamScanner` (keeping at most 64 KiB plus a
+256-byte overlap carry buffer) for staged sensitivity scans and staged blob
+imports, flushes staged output, and verifies each imported blob's `hash-object`
+OID so legitimate blobs larger than `git_output_limit` stay within O(64 KiB)
+in-memory bounds.
+
 ## Nested checkout admission (#2122)
 
 `get_workspace_status` in `src/decapod/core/workspace.rs` identifies the
@@ -2383,8 +2403,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32f4c1aa347ee086395d4f02822073a6801f3cbd8542167ea49e8db26d456440`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `fd38797b28e4d2fbb0ee022837e9471a6b9f28b3c72718f0f585a2fb4701fdfe`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2444,7 +2464,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Interactive Cloud init & sign-in walkthrough (`src/decapod/lib.rs`, `src/decapod/onboarding.rs`)**: `enrich_repo_context_interactive` surfaces `Decapod Cloud` directly alongside `Recommended` and `Customize`. In live interactive TTY sessions (`is_interactive == true`), `bootstrap_cloud_session_interactive` prints a clean sign-in card, opens the default browser (respecting `DECAPOD_NO_BROWSER` and `DECAPOD_TEST_MODE`), polls `/status` every 2 seconds up to `DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS` (default 300s), and continues cleanly into `onboarding::ready(...)` instead of aborting with raw agent JSON. Non-interactive and `--format json` invocations preserve the exact headless `OnboardingPending` contract.
 - **Origin-scoped machine identity reuse & Cloud workspace blocker (`src/decapod/core/cloud_session.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**: `SessionStore` persists an origin-scoped machine identity session (`origin-<sha256(origin)>/session.json`) in the private machine data directory so initializing a new repository reuses a valid human session for the same verified Cloud origin while keeping per-repository authorization strictly server-verified. `get_workspace_status` inspects local Cloud session readiness (`local_session_ready_for_workspace`) and emits `BlockerKind::CloudAuthRequired` (`cloud_auth_required`) when a Cloud-backed repo has no ready local session.
 - **TUI signup route-around, README Markdown stripping & baseline pre-build pass (`src/decapod/core/project_specs.rs`, `src/decapod/core/pre_build_validate.rs`)**: Preserves `CLOUD_PRICING_URL` while adding `CLOUD_SIGNUP_URL` (`https://decapodlabs.ai/signup/`) for interactive TUI copy, removes the stale `experimental` tag from `setup_review_rows`, strips inline Markdown (`**`, `__`, `` ` ``, `[label](url)`, `*`) in `strip_inline_markdown` / `readme_project_summary`, and accepts a schema-valid initial baseline `.decapod/governance.json` (where `change` is `None`) in `pre_build_validate::evaluate`.
-- Repository signal fingerprint: `3f9ab83a1561ab060c95ddfd180612e2f7b6df1ff52e2e49e4c79b71a67a8838`
+- Repository signal fingerprint: `0d6a6f8690575eaee89c47f83887886c28051911c9fca512a826074fc777c4a2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -2484,14 +2504,6 @@ until their effective start.
 ## Task scope during an upstream merge
 
 `collect_candidate_changed_files` reads the staged merge from Git. It checks prior committed changes from the common ancestor and uses the accepted target for the prospective index and working-tree differences.
-
-## Deploy Docs tool acquisition (#2079)
-
-`.github/workflows/docs.yml` downloads the pinned mdBook v0.4.40 Linux archive
-into runner scratch space with fixed connection, transfer, and retry limits.
-SHA-256 verification precedes extraction of the named executable into its
-own directory. The existing protected Pages deployment job consumes the docs
-build output.
 
 ## Atomic local task commitment
 
