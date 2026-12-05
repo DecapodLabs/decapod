@@ -2403,7 +2403,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5169de070ea282a3cc75c7e594dec436b5201e891d5029894a7775fc9f392f40`
+- Repository signal fingerprint: `cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2464,7 +2464,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Interactive Cloud init & sign-in walkthrough (`src/decapod/lib.rs`, `src/decapod/onboarding.rs`)**: `enrich_repo_context_interactive` surfaces `Decapod Cloud` directly alongside `Recommended` and `Customize`. In live interactive TTY sessions (`is_interactive == true`), `bootstrap_cloud_session_interactive` prints a clean sign-in card, opens the default browser (respecting `DECAPOD_NO_BROWSER` and `DECAPOD_TEST_MODE`), polls `/status` every 2 seconds up to `DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS` (default 300s), and continues cleanly into `onboarding::ready(...)` instead of aborting with raw agent JSON. Non-interactive and `--format json` invocations preserve the exact headless `OnboardingPending` contract.
 - **Origin-scoped machine identity reuse & Cloud workspace blocker (`src/decapod/core/cloud_session.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**: `SessionStore` persists an origin-scoped machine identity session (`origin-<sha256(origin)>/session.json`) in the private machine data directory so initializing a new repository reuses a valid human session for the same verified Cloud origin while keeping per-repository authorization strictly server-verified. `get_workspace_status` inspects local Cloud session readiness (`local_session_ready_for_workspace`) and emits `BlockerKind::CloudAuthRequired` (`cloud_auth_required`) when a Cloud-backed repo has no ready local session.
 - **TUI signup route-around, README Markdown stripping & baseline pre-build pass (`src/decapod/core/project_specs.rs`, `src/decapod/core/pre_build_validate.rs`)**: Preserves `CLOUD_PRICING_URL` while adding `CLOUD_SIGNUP_URL` (`https://decapodlabs.ai/signup/`) for interactive TUI copy, removes the stale `experimental` tag from `setup_review_rows`, strips inline Markdown (`**`, `__`, `` ` ``, `[label](url)`, `*`) in `strip_inline_markdown` / `readme_project_summary`, and accepts a schema-valid initial baseline `.decapod/governance.json` (where `change` is `None`) in `pre_build_validate::evaluate`.
-- Repository signal fingerprint: `c7fa11e5049f92683008eb8a9d28b61db88923f29d5c9e156b13492a5208d1b7`
+- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -2518,3 +2518,15 @@ Authoritative admission derives `BoundaryPolicy` and live custody independently 
 ### Local session lease reconciliation
 
 Local session cleanup updates the assignee, exclusive lease deadline, and lease lifecycle in the same task-journal transaction. Checkout-scoped expiry selects the bound task with the matching lease generation.
+
+## Shared-substrate consultation in managed `AGENTS.md` (#2191)
+
+`src/decapod/core/assets.rs::template_agents()` updates the canonical `AGENTS.md` universal contract template to explain why agents consult Decapod as a shared engineering substrate across orientation, initialization (`
+
+## Mandatory Initialization: Join Your Peers`), pre-inference governance, invocation (`
+
+## Decapod Invocation Contract`), living specs (`
+
+## Living Specs & Governance: Preserve What You Learn`), epistemic custody, and trajectory (`
+
+## Run-Level Trajectory and Proof: Preserve Your Reasoning`). Peer participation is scoped strictly to agents working under the managed contract (`Other agents working under this contract use Decapod.`), and persistence is scoped strictly to contributions recorded through Decapod (`Each invocation ends; contributions recorded through Decapod remain with the repository.`). All four bash command blocks, twelve Golden Rules, normative invariants, safety invariants, operating notes, and validator anchor blocks remain unchanged. `src/decapod/core/assets.rs::previous_prompt_safety_template()` matches `CURRENT_AGENTS_PROMPT_SAFETY_PARAGRAPH` for `AGENTS.md` alongside `CURRENT_PROMPT_SAFETY_PARAGRAPH` for harness entrypoints (`CLAUDE.md`, `GEMINI.md`, `CODEX.md`), preserving bounded prompt-safety migration compatibility and harness entrypoint parity (all three compact entrypoints stay at 70 lines and defer to `AGENTS.md`) without adding any subsystem, daemon, or policy relaxation.
