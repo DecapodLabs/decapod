@@ -1115,6 +1115,14 @@
       "id": "chk-55-spec-reviews-post2209",
       "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2209 (#2214)",
       "input_digest": "sha256:4dd3f2e72179115ad62d2818d2d7de9207b852a4d5788cf50ea3935168a76b7c"
+    },
+    {
+      "id": "chk-56-merge-v01751",
+      "summary": "chore(merge): integrate origin/master 14cdfdd4d (v0.175.1)",
+      "input_digest": "sha256:7ac30fc6755baa2746cfbd59414063ecc88492e6259ac2704d559ef41757bc86",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     }
   ],
   "intents": {
