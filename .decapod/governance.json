@@ -1270,6 +1270,11 @@
       "id": "dactyl-current-a6473d36b-projection-INTERFACES.md",
       "summary": "Refresh reviewed Dactyl connector projections in INTERFACES.md",
       "input_digest": "sha256:3cc9c1c7f07f47691af0ba991d8264adf08bd06340858733911326036021299c"
+    },
+    {
+      "id": "dactyl-current-a6473d36b-projection-OPERATIONS.md",
+      "summary": "Refresh reviewed Dactyl connector projections in OPERATIONS.md",
+      "input_digest": "sha256:6beb51b5b6eb68e56e7eb93a5a226770d3b619d3856f390dd6303c73c20d86ea"
     }
   ],
   "intents": {
