@@ -23,7 +23,7 @@ use crate::plugins::container;
 use crate::plugins::eval;
 use fancy_regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -239,7 +239,20 @@ pub fn prune_stale_worktree_config(repo_root: &Path) -> Result<usize, DecapodErr
 }
 
 /// Get workspace status
-pub fn get_workspace_status(repo_root: &Path) -> Result<WorkspaceStatus, DecapodError> {
+pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
+    let checkout_root = canonical_dir(invocation_dir).and_then(|directory| {
+        // An unreadable Git marker must not fall through to an enclosing checkout.
+        directory
+            .ancestors()
+            .find(|ancestor| {
+                !matches!(
+                    ancestor.join(".git").symlink_metadata(),
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound
+                )
+            })
+            .map(Path::to_path_buf)
+    });
+    let repo_root = checkout_root.as_deref().unwrap_or(invocation_dir);
     let git = check_git_status(repo_root)?;
     let container = check_container_status(repo_root)?;
 
@@ -1240,6 +1253,7 @@ fn create_worktree(
     let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
         .trim()
         .to_string();
+    require_worktree_disk_headroom(&main_repo, &workspaces_dir, &base_commit)?;
     let mut ownership =
         crate::core::workspace_lifecycle::reserve(&main_repo, &worktree_path, false)?;
 
@@ -1268,6 +1282,54 @@ fn create_worktree(
 
     ownership.mark_ready()?;
     Ok((worktree_path, Some(base_commit)))
+}
+
+fn require_worktree_disk_headroom(
+    repo: &Path,
+    workspace_parent: &Path,
+    base_commit: &str,
+) -> Result<(), DecapodError> {
+    use crate::core::entrypoint_integrity::history_git;
+
+    let unavailable = || {
+        DecapodError::ValidationError(
+            "WORKSPACE_DISK_POLICY_UNAVAILABLE: could not read the committed worktree disk floor"
+                .into(),
+        )
+    };
+    let declaration = format!("{base_commit}:.decapod/config.toml");
+    let config = match history_git(repo, &["show", &declaration]) {
+        Some(output) if output.status.success() => output.stdout,
+        _ => {
+            let entry = history_git(
+                repo,
+                &["ls-tree", base_commit, "--", ".decapod/config.toml"],
+            )
+            .filter(|output| output.status.success())
+            .ok_or_else(unavailable)?;
+            if entry.stdout.is_empty() {
+                return Ok(());
+            }
+            return Err(unavailable());
+        }
+    };
+    let config: crate::cli::DecapodProjectConfig =
+        toml::from_str(std::str::from_utf8(&config).map_err(|_| unavailable())?)
+            .map_err(|_| unavailable())?;
+    let Some(required) = config.workspace.min_free_bytes.filter(|&bytes| bytes > 0) else {
+        return Ok(());
+    };
+    let available = fs2::available_space(workspace_parent).map_err(|error| {
+        DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
+        ))
+    })?;
+    if available < required {
+        return Err(DecapodError::ValidationError(format!(
+            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}"
+        )));
+    }
+    Ok(())
 }
 
 fn workspace_path_collision(path: &Path, kind: &str) -> DecapodError {
@@ -3275,7 +3337,7 @@ pub(crate) fn publish_workspace_with_options(
     let (pr_url, pr_reused, mut warnings) = if let Some(slug) =
         github_repo_slug(&publication::redact_remote(&publish_remote.url))
     {
-        let (url, reused) = publication::ensure_and_verify_pr_for_target(
+        let pr = publication::ensure_and_verify_pr_for_target(
             repo_root,
             &publish_remote.url,
             &slug,
@@ -3290,7 +3352,14 @@ pub(crate) fn publish_workspace_with_options(
         .map_err(publication::after_push)?;
         // The publisher's final admission callback rechecks remote and local
         // proof; failures there quarantine the existing PR before returning.
-        (Some(url), reused, pr_admission_warnings(repo_root))
+        let mut warnings = pr_admission_warnings(repo_root);
+        if pr.draft {
+            warnings.push(format!(
+                "GitHub reports {} as a draft pull request. Mark it ready for review when appropriate.",
+                pr.url
+            ));
+        }
+        (Some(pr.url), pr.reused, warnings)
     } else {
         (
             None,
@@ -4074,12 +4143,13 @@ fn prune_workspaces_report_with_process_dir(
     }
 
     struct WorktreeInfo {
-        path: PathBuf,
         branch: Option<String>,
         head: Option<String>,
     }
 
-    let mut worktrees = Vec::new();
+    // Index the Git snapshot once instead of resolving every registered path
+    // again for each directory entry. Keep the first record for any alias.
+    let mut worktrees = HashMap::new();
     let mut current_path = None;
     let mut current_branch = None;
     let mut current_head = None;
@@ -4087,13 +4157,12 @@ fn prune_workspaces_report_with_process_dir(
     for line in String::from_utf8_lossy(&worktrees_output.stdout).lines() {
         if let Some(p) = line.strip_prefix("worktree ") {
             if let Some(path) = current_path.take() {
-                worktrees.push(WorktreeInfo {
-                    path,
+                worktrees.entry(path).or_insert(WorktreeInfo {
                     branch: current_branch.take(),
                     head: current_head.take(),
                 });
             }
-            current_path = Some(PathBuf::from(p.trim()));
+            current_path = Some(normalize_path_for_compare(Path::new(p.trim())));
         } else if let Some(b) = line.strip_prefix("branch ") {
             current_branch = Some(b.trim().to_string());
         } else if let Some(h) = line.strip_prefix("HEAD ") {
@@ -4101,8 +4170,7 @@ fn prune_workspaces_report_with_process_dir(
         }
     }
     if let Some(path) = current_path {
-        worktrees.push(WorktreeInfo {
-            path,
+        worktrees.entry(path).or_insert(WorktreeInfo {
             branch: current_branch,
             head: current_head,
         });
@@ -4116,6 +4184,19 @@ fn prune_workspaces_report_with_process_dir(
         } else {
             vec![]
         };
+
+    // Local clones are absent from Git's worktree list, but active task
+    // claims protect them even before registration and during --force.
+    let active_refs: Vec<AssignedTodoRef> = tasks
+        .iter()
+        .filter(|task| {
+            !task.assigned_to.is_empty() && !matches!(task.status.as_str(), "done" | "archived")
+        })
+        .map(|task| AssignedTodoRef {
+            id: task.id.clone(),
+            hash: task.hash.clone(),
+        })
+        .collect();
 
     let mut pruned = Vec::new();
     let mut skipped = Vec::new();
@@ -4147,25 +4228,10 @@ fn prune_workspaces_report_with_process_dir(
             .unwrap_or("")
             .to_string();
 
-        // Local clones intentionally have their own .git and are absent from
-        // git worktree list. An active claim protects them even during --force
-        // recovery and even before registration has completed.
-        let active_refs: Vec<AssignedTodoRef> = tasks
-            .iter()
-            .filter(|task| {
-                !task.assigned_to.is_empty() && !matches!(task.status.as_str(), "done" | "archived")
-            })
-            .map(|task| AssignedTodoRef {
-                id: task.id.clone(),
-                hash: task.hash.clone(),
-            })
-            .collect();
         let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
 
         // Check if registered as a worktree in git
-        let matching_wt = worktrees
-            .iter()
-            .find(|wt| normalize_path_for_compare(&wt.path) == normalized_dir);
+        let matching_wt = worktrees.get(&normalized_dir);
         let ownership = match crate::core::workspace_lifecycle::acquire(&main_repo, &dir_path) {
             Ok(owned) => owned,
             Err(error) => {

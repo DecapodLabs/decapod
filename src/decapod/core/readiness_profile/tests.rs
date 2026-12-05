@@ -349,6 +349,57 @@ fn reviewed_next_hop_ci_workflow_digest_is_admitted_without_weakening_unknown_di
 }
 
 #[test]
+fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound() {
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let original = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    let installer_digest =
+        "sha256:03c0add60a54485649b387151e9ec8a50c032fa5dcad05fb32d83a5d7a8677e2";
+    sources
+        .files
+        .insert(".github/workflows/docs.yml".into(), installer_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let updated = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(original.obligations().len(), updated.obligations().len());
+    assert!(
+        original
+            .obligations()
+            .iter()
+            .zip(updated.obligations())
+            .all(|(before, after)| before.key == after.key
+                && before.kind == after.kind
+                && before.role == after.role)
+    );
+
+    sources
+        .files
+        .insert(".github/workflows/ci.yml".into(), installer_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(rejected))
+            if rejected == ".github/workflows/ci.yml"
+    ));
+}
+
+#[test]
 fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
     let release_path = ".github/workflows/release.yml";
     let other_path = ".github/workflows/docs.yml";
@@ -389,6 +440,65 @@ fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
         ),
         Err(PlanningFailure::ControllerContractUnsupported(path)) if path == other_path
     ));
+}
+
+#[test]
+fn exact_consumer_split_workflow_admits_two_independently_required_recipes() {
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let obligation = |catalog: &RequiredCatalog, job: &str, check: &str| {
+        catalog.obligations().iter().any(|row| {
+            row.key.job == job
+                && row.key.profile == format!("{REQUIRED_PROFILE}/{check}")
+                && row.kind == CheckKind::SourceCi
+        })
+    };
+    let combined = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert!(obligation(
+        &combined,
+        "supabase-consumer",
+        "supabase-consumer"
+    ));
+    assert!(!obligation(&combined, "test-core-library", "core-library"));
+
+    sources.files.insert(
+        ".github/workflows/ci.yml".into(),
+        source::SEPARATE_CONSUMER_WORKFLOW_DIGEST.into(),
+    );
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let separate = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert!(obligation(
+        &separate,
+        "supabase-consumer",
+        "supabase-consumer-fixtures"
+    ));
+    assert!(obligation(&separate, "test-core-library", "core-library"));
+    assert!(obligation(
+        &separate,
+        "test-core-status",
+        "selective-core-status"
+    ));
+    assert!(!obligation(
+        &separate,
+        "supabase-consumer",
+        "supabase-consumer"
+    ));
+    assert_eq!(
+        separate.obligations().len(),
+        combined.obligations().len() + 1
+    );
 }
 
 #[test]
