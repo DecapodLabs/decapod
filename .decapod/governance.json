@@ -1070,6 +1070,11 @@
       "id": "issue-2201-fresh-spec-reviews",
       "summary": "Record the native proof fixture spec reviews",
       "input_digest": "sha256:972fc10320b8c051f277484d8a30cc355f906183f7c0a5d7828fed427ecaacc4"
+    },
+    {
+      "id": "2201-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:a539b26ede54a7ce7ce1cffa8abf5df0ecf491cc0b6d0cfb9e0b2f06f83ba40c"
     }
   ],
   "intents": {
