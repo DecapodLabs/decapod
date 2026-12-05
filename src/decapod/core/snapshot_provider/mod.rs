@@ -1002,6 +1002,27 @@ fn public_http_failure_after_attempts(
     io::Error::other(detail)
 }
 
+#[cfg(all(test, unix))]
+fn write_curl_fixture(path: &Path, script: &str) {
+    use std::os::unix::fs::PermissionsExt;
+
+    // Write in a child so a parallel fork of the test process cannot retain
+    // the write descriptor and prevent Linux from executing the fixture.
+    let written = Command::new("/bin/sh")
+        .args(["-c", "printf '%s' \"$1\" > \"$2\"", "write-curl-fixture"])
+        .arg(script)
+        .arg(path)
+        .output()
+        .expect("write synthetic curl fixture in child process");
+    assert!(
+        written.status.success(),
+        "write curl fixture {}: {}",
+        path.display(),
+        String::from_utf8_lossy(&written.stderr)
+    );
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+}
+
 #[cfg(test)]
 mod request_failure_tests {
     use super::*;
