@@ -1103,6 +1103,11 @@
       "id": "issue-2195-storage-reviews",
       "summary": "Record reviews for streamed Local proof history",
       "input_digest": "sha256:0c5919a6b0c576576cc90012a898f2371afcc9047b3b583f037c1039b874cdea"
+    },
+    {
+      "id": "issue-2195-storage-file-budget",
+      "summary": "Account for all seventeen reviewed proof storage paths",
+      "input_digest": "sha256:1e62902ed9c163466024defb71e582af5f2263a580654cf0937675cef4ac80f2"
     }
   ],
   "intents": {
@@ -1131,7 +1136,7 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": 16,
+        "file_touch_budget": 17,
         "forbidden_paths": []
       },
       "deferred_questions": [],
@@ -1337,7 +1342,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796458329Z"
+      "updated_at": "1796458544Z"
     },
     "trajectory": {
       "active_boundaries": [
