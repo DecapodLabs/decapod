@@ -1072,6 +1072,13 @@
       ]
     }
   },
+  "checkpoints": [
+    {
+      "id": "2217-merge-origin-master",
+      "summary": "Integrate origin/master (v0.174.4)",
+      "input_digest": "sha256:49b190582dc591ad4686ebad096088d48cbccd7021fff382206a26fad491f5c8"
+    }
+  ],
   "intents": {
     "intent:change_01M92W3Y9749YYSQ6YJ95BQ4H2": {
       "acceptance_criteria": [],
