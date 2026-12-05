@@ -9321,7 +9321,10 @@ async fn run_cloud_todo_command_with_store_async(
                     crate::core::repo_identity::resolve_repository_identity(&_project_root)
                 && let Ok((transport, routed)) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_context(
-                        &main_repo, &identity,
+                        crate::core::cloud_workspace::resolve_cloud_config_root(
+                            &main_repo, &toplevel,
+                        ),
+                        &identity,
                     )
             {
                 let live = crate::core::cloud_proof::custody_get(
@@ -9675,8 +9678,12 @@ fn cloud_heartbeat_or_renew_lease(
     }
 
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let custody_store = CloudCustodyStore::machine()?;
     let mut record = custody_store
         .find_custody_for_task(
@@ -9774,8 +9781,12 @@ fn cloud_release_custody_if_bound(
         let _ = custody_store.remove_lease_metadata(&identity.canonical_name, id);
         return Ok(());
     }
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     custody_release_or_reconcile(
         &transport,
         &custody_store,
@@ -9833,8 +9844,12 @@ fn cloud_handoff_task(
     }
     let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let custody_store = CloudCustodyStore::machine()?;
     let bound = custody_store.find_custody_for_task(
         &main_repo,
@@ -10257,6 +10272,9 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 out["verification_status"] = serde_json::json!("CLAIMED");
                 out["remediation"] = serde_json::json!(remediation);
             }
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ = crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.done", false);
+            }
             out
         }
         TodoCommand::Archive { id, id_positional } => {
@@ -10264,7 +10282,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             let current = get_task_local(root, &task_id)?.ok_or_else(|| {
                 error::DecapodError::ValidationError(format!("Task {task_id} not found"))
             })?;
-            update_status(
+            let out = update_status(
                 store,
                 &task_id,
                 current.revision,
@@ -10280,7 +10298,12 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     error::DecapodError::MutationRejectedBeforeWrite(reason)
                 }
                 other => other,
-            })?
+            })?;
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.archive", false);
+            }
+            out
         }
         TodoCommand::Comment { id, comment } => comment_task(root, id, comment)?,
         TodoCommand::Edit {
@@ -10315,14 +10338,15 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 *lease_seconds,
                 intent_anchor.clone(),
             )?;
-            let status = out
+            let claim_ok = out
                 .get("status")
                 .and_then(|v| v.as_str())
-                .unwrap_or("error");
+                .unwrap_or("error")
+                == "ok";
             let in_container = env_bool("DECAPOD_CONTAINER", false);
             let autorun_enabled = env_bool("DECAPOD_CLAIM_AUTORUN", true);
 
-            if *mode == ClaimMode::Exclusive && status == "ok" && !in_container && autorun_enabled {
+            if *mode == ClaimMode::Exclusive && claim_ok && !in_container && autorun_enabled {
                 let launch = if crate::core::group_broker::is_internal_invocation() {
                     serde_json::json!({"status": "pending", "code": "claim_container_followup"})
                 } else {
@@ -10339,6 +10363,11 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 if let Some(obj) = out.as_object_mut() {
                     obj.insert("container".to_string(), launch);
                 }
+            }
+
+            if claim_ok && let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.claim", false);
             }
 
             out

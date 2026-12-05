@@ -453,7 +453,11 @@ with `decapod govern trajectory reconcile-scope [--task-id <id>] [--run-id <id>]
 which requires the prior journal to be archived in Git (`SCOPE_RECONCILIATION_ARCHIVE_REQUIRED`),
 rejects ambiguous task or scope matches (`SCOPE_RECONCILIATION_AMBIGUOUS`), preserves
 original intent, custody events, checks, and checkpoints, resets plan approval to `DRAFT`,
-and is idempotent once canonical."#
+and is idempotent once canonical.
+
+- `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`: Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034). Defaults to dry-run unless `--apply` is specified. Verifies merge ancestry/patch-equivalence or authenticated PR merge evidence, Cloud custody resolution (fail-closed when unresolved/offline), directory identity `(dev, ino, birth/xattr)` under flock, and full uniqueness preservation (dirty state, hidden index flags `ls-files -v`, submodules, stashes, extra local refs/tags, reflog-only unique commits, ignored non-reproducible assets). `--force` never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work.
+- `decapod workspace storage [--json]`: Reports physical byte accounting (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, never following symlinks), apparent vs physical vs shared/COW bytes, storage amplification ratio, and #2035 category attribution (`git_packs`, `tracked_checkout`, `reproducible_build_outputs`, `ignored_nonreproducible`, `model_assets`, `evidence`, `decapod_state`, `shared_caches`, `container_runtime`).
+- RPC ops `workspace.gc` and `workspace.storage` expose the same contracts structurally."#
 }
 
 pub fn readiness_config_contract() -> &'static str {
@@ -833,7 +837,8 @@ fn cloud_admin_command_contract() -> &'static str {
 - **DPoP device gateway & container signer:** Operational cloud reads/writes/control RPCs auto-enroll Ed25519 device keys, retry `use_dpop_nonce` challenges, cache repository-scoped `dpc_at_`/`dpc_rt_` sidecar sessions, and route through `/functions/v1/decapod-onboarding/cloud-{query,batch,control}` with RFC 9449 DPoP proofs (or host container signer Unix socket), while human-bearer admin operations remain strictly bearer-authenticated without DPoP downgrade.
 - **Orthogonal roles & zero-seat invites (#215):** `orgs` and `admins` explicitly surface `admin` vs `paid_repo_seat_assigned` and `paid_repo_count`; `invites create` / `accept` state explicitly that workspace membership grants zero paid repository seats until an admin assigns a seat via `cloud members assign`.
 - **Secret handling:** `invites accept --secret-stdin` and `identity confirm-link --secret-stdin` read secrets strictly from stdin (zero secret CLI flags); RPC secret operations reject `--params` argv secrets and require `decapod rpc --stdin`. All secrets and URL fragments are redacted from `Debug`, stderr, error diagnostics, and RPC receipts.
-- **URL, AAL2 MFA, staged origin & post-send semantics:** `billing portal` and `project enroll` strictly enforce an `https://` origin with zero embedded userinfo/fragments/credential query parameters; privileged mutations propagate typed `mfa_step_up_required` (`MfaRequired`), `grant_revoked`/`scope_denied`, tenant lifecycle (`tenant_upgrade_required`/`tenant_upgrading`/`tenant_suspended`/`tenant_archived`), and post-send `outcome_unknown` (`OutcomeUnknown`, never blindly replayed) diagnostics, plus `billing limits` (`AccountOperation::ResourceLimits`) / `status --live` `spend_cap_warning` (including `overage_cap_exhausted`) and explicit opt-in staged `FIRST_PARTY_CLOUD_ORIGIN` (`DECAPOD_CLOUD_FIRST_PARTY_ORIGIN=1`)."#
+- **URL, AAL2 MFA, staged origin & post-send semantics:** `billing portal` and `project enroll` strictly enforce an `https://` origin with zero embedded userinfo/fragments/credential query parameters; privileged mutations propagate typed `mfa_step_up_required` (`MfaRequired`), `grant_revoked`/`scope_denied`, tenant lifecycle (`tenant_upgrade_required`/`tenant_upgrading`/`tenant_suspended`/`tenant_archived`), and post-send `outcome_unknown` (`OutcomeUnknown`, never blindly replayed) diagnostics, plus `billing limits` (`AccountOperation::ResourceLimits`) / `status --live` `spend_cap_warning` (including `overage_cap_exhausted`) and explicit opt-in staged `FIRST_PARTY_CLOUD_ORIGIN` (`DECAPOD_CLOUD_FIRST_PARTY_ORIGIN=1`).
+- **Structural projection publication (`decapod cloud projection publish`):** Accepts `--file <path>` or `--stdin` (with `--format json|text`) containing a single projection unit JSON object, a `{"units": [...]}` bundle, or a JSON array. Validates generic `schema_version` (`^[a-z0-9][a-z0-9._-]{2,127}$`), `unit_kind` (`overview|delta|component`), local Git `commit_sha`/`tree_sha` existence and match, SHA-256 `content_digest` (computing when omitted or verifying exact match when provided), per-unit payload ceiling (`<= 262,144` bytes), and bounded wire envelope ceiling (`<= 393,216` bytes) before transporting via `propodus_structural_projection_publish_v1` over the checkout's default DPoP device session. Returns a structured receipt summarizing `published` vs `duplicate_idempotent` unit outcomes."#
 }
 
 fn broker_audit_command_contract() -> &'static str {
@@ -869,15 +874,31 @@ fn backend_selection_config_contract() -> &'static str {
 }
 
 fn shared_claim_config_contract() -> &'static str {
-    r#"## Minimum disk space for new linked worktrees
+    r#"## Minimum disk space and capacity budgets for managed workspaces (#2035)
 
 Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
-that holds the managed worktree directory. Decapod reads the value from the
-exact committed base selected for the new worktree. An absent or zero value
-leaves the check disabled. A configured floor denies new allocation when the
-available bytes fall below it or the filesystem measurement is unavailable.
-Reusing an existing registered worktree does not allocate another checkout.
-The measurement is a point-in-time check. It does not reserve filesystem space.
+that holds the managed worktree or container clone directory. Decapod reads the
+value from the exact committed base selected for the new workspace. An absent or
+zero value leaves the check disabled. A configured floor denies new allocation
+when the available bytes fall below it or the filesystem measurement is
+unavailable. Reusing an existing registered worktree does not allocate another
+checkout. The measurement is a point-in-time check. It does not reserve
+filesystem space.
+
+Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
+budgets and N-agent admission:
+- `workspace.soft_free_bytes`: soft free-space threshold that triggers bounded automatic GC before admission.
+- `workspace.repo_budget_bytes`: physical byte budget across the repository and managed workspaces.
+- `workspace.workstream_budget_bytes`: physical byte budget per workstream.
+- `workspace.max_concurrent_workspaces`: concurrent active workspace cap.
+- `workspace.isolation_mode`: `auto | linked_worktree | standalone_clone | reflink_clone | trusted_alternates | sparse_worktree`.
+- `workspace.gc_debounce_seconds`: minimum interval between opportunistic bounded GC passes (bypassed under capacity pressure).
+- `workspace.override_authority`: explicit authority label required to override soft/budget capacity denials.
+
+When pressure exceeds a configured budget or floor, admission runs bounded #2034
+GC once before denying with `WORKSPACE_CAPACITY_EXCEEDED` or
+`WORKSPACE_DISK_SPACE_LOW` diagnostics carrying `reclaimable_bytes`, `live_bytes`,
+and `uncertain_bytes`.
 
 ## Invalid configuration and repair (#1771)
 

@@ -74,9 +74,9 @@ The agent preserves accepted intent, stays within explicit boundaries, maintains
 
 It establishes that required checks ran against identified repository state, produced the required evidence, and permitted the governed completion or publication transition.
 
-## How do Decapod Local and Decapod Cloud differ?
+## Is Decapod free, or what does Decapod Cloud cost?
 
-**Decapod Local** (`repo.backend = "local"`, default) is free, offline, and local-first, with no account required. **Decapod Cloud** (`repo.backend = "cloud"`) provides hosted repository-bound task custody and team coordination for organizations and repositories enrolled through [Cloud Signup](https://decapodlabs.ai/signup) and [Organization Admin](https://decapodlabs.ai/admin). See [Cloud project routing](../reference/cloud-projects.md) and [Decapod Cloud sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
+**Decapod Local** (`repo.backend = "local"`, default) is free, open source, offline, and local-first, with no account required. **Decapod Cloud** (`repo.backend = "cloud"`) costs **$50/contributor/repo/mo** or **$552/yr** prepaid annual (an 8% discount), with coding agents, subagents, worktrees, sessions, and devices included at no additional fee and **$0 surprise overages** (paid overages are disabled by default). Each `$50/month` contributor-repository subscription adds **400 MiB** of retained storage, **4 GiB** of monthly data transfer, **400,000** monthly write operations, and **800 MiB** of monthly write volume to your organization's shared capacity pool across all enrolled repositories, with additional capacity available independently as your needs grow. Compare plans and estimate organization capacity at [Decapod Cloud Pricing](https://decapodlabs.ai/pricing), create a workspace at [Cloud Signup](https://decapodlabs.ai/signup), or review [Cloud project routing](../reference/cloud-projects.md) and [Decapod Cloud sign-in and task access](../reference/propodus.md) for the exact runtime boundary.
 
 ## How do teams manage Decapod Cloud subscriptions and repository access?
 

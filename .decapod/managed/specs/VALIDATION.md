@@ -1,3 +1,9 @@
+## Consolidated Cloud Governance, Workspace Storage GC, Cutover Custody, and Projection Publish Verification
+
+- `tests/cloud_projection_publish.rs` (`4/4`): verifies single-unit publish with auto-bound `version`/`project_id`/`organization_id`, computed digest, and `393,216`-byte `ResourceBudget` wire limit; multi-unit bundle/array publish with mixed `published` and `duplicate_idempotent` receipts; preflight refusal of `> 262,144`-byte payloads before transport; and fail-closed refusal of fabricated commits, mismatched trees, mismatched digests, and invalid `schema_version` identifiers before transport.
+- `tests/unit/core/cloud_workspace_tests.rs` (`6/6`): includes `custody_reconcile_and_live_check_distinguish_native_task_version_from_task_revision`, proving initial bind, Case-2 re-ensure, and `validate_hosted_task_custody_match` succeed when `native_task_version=2` and `task_revision=1` while failing closed with `CLOUD_CUSTODY_DRIFT` on real version drift (`2 -> 3`).
+- `tests/cloud_admin_boundary.rs`, `tests/doc_alignment.rs` (`6/6`), `tests/release_dependency_policy.rs` (`5/5` for `dactyl-db = "=0.25.0"`), `tests/workspace_gc_storage_2034_2035.rs` (`10/10`), `tests/cloud_resilience_2163.rs` (`10/10`), `tests/cloud_cutover_2176.rs`, `tests/interop_conformance.rs` (`13/13`), `tests/entrypoint_correctness.rs`, `core::work_claim::tests`, `core::cloud_workspace::tests` (`6/6`), `core::workspace::tests` (`42/42`), `core::validate::tests` (`63/63`), and `plugins::knowledge::tests` (`14/14`), plus full green 5/5 GitHub Actions workflows (`CI`, `Decapod Validate`, `Documentation Sync`, `Deploy Docs`, `Constitution Sync and Validation`).
+
 ## Bounded streaming Git blob preparation verification (`native_proof`)
 
 - `tests/native_proof_execution.rs` (`42/42` tests, including `preparer_streams_large_tracked_and_staged_blobs_above_git_output_limit`, `preparer_streaming_catches_secret_split_across_chunk_boundary`, `preparer_streaming_enforces_io_byte_budget_on_large_blobs`, and `preparer_streaming_fails_closed_on_truncated_or_failing_blob_read`), `cargo test --lib bounded_process` (`12/12` including `bounded_stream_stdout_bounds_chunks_and_preserves_nonzero_failure`), and `cargo test --lib native_proof` (`6/6`) verify O(64 KiB) bounded-memory streaming across `prepare_snapshot()`, 256-byte overlap secret scanning across chunk boundaries, IO byte budget enforcement, exact `hash-object` OID matching, and fail-closed scratch cleanup on truncated loose Git objects.
@@ -3017,15 +3023,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (192): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+176 more)
+- Integration test targets (195): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+179 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `3a2a9a8a0ce05a8a181707b2840901745c72ae4ea3f03d687f87c0e28ed46654`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3058,24 +3064,3 @@ The Local regression checks the stored lease lifecycle and deadline, the typed `
 - `src/decapod/core/assets.rs::validation_contract_tests::canonical_agents_template_communicates_shared_substrate_within_budgets` enforces the accepted `origin/master` size ceilings (`<= 16,164` UTF-8 bytes, `<= 2,073` whitespace-delimited words, `<= 120` rendered lines; measured candidate: 16,160 UTF-8 bytes, 2,054 words, 118 body lines / 120 rendered lines), verifies the managed-contract peer scope and Decapod-recorded persistence wording, and verifies `previous_prompt_safety_template("AGENTS.md").is_some()`.
 - `tests/entrypoint_correctness.rs::test_generated_agents_contract_stays_within_validation_line_budget` is reconciled to assert the updated living-specs continuity phrases (`Living specs carry your understanding forward: purpose, architecture and implementation.` and `Update relevant portions for narrow tasks, preserving project identity.`) without relaxing the 120-line budget or any semantic obligation; all 29 non-ignored `entrypoint_correctness` cases (including `test_root_entrypoints_match_scaffold_bodies_and_versioned_fingerprints` and `generated_entrypoints_preserve_request_context_without_waiving_coordination`) pass alongside `core::assets`, `core::entrypoint_integrity` (29/29), `core_tests` (99/99), `doc_alignment` (5/5), `obligation_ledger_tests` (12/12), `cli_contract_enforcement` (26/26), `entrypoint_validation_contracts`, `reversible_integration_removal_1704` (5/5), `init_config_behavior` (40/40), `cargo fmt --check`, and `cargo clippy --all-targets -- -D warnings`.
 - No behavioral or psychological efficacy is claimed from this editorial contract update alone; full exact-candidate `decapod validate` with configured GitHub Actions preflights remains required for publication readiness.
-
-## Cloud resilience integration and parity verification (#2163)
-
-- `tests/cloud_resilience_2163.rs` verifies against local loopback HTTP mock
-  servers and in-process transport fixtures: (1) pre-dispatch `503` with
-  malformed, valid, and oversized `Retry-After` headers (`clamped <= 3600s`)
-  recovering safe reads under `ReadRetryPolicy::bounded()` while preserving
-  valid sessions across `Decapod-Cloud-Status: maintenance` windows without
-  enrollment/purchase prompts; (2) post-commit lost acknowledgement failing
-  closed with `unknown_mutation_outcome` (`readback_required: true`, single
-  dispatch) followed by independent authoritative readback confirming a single
-  committed effect; (3) custody lease bind/renewal lost-ack fail-closed and
-  transient `503` readback recovery via `DactylProofControlTransport`; (4)
-  revoked/stale authority (`401`/`403`) failing closed in 1 attempt without
-  retry or auto-renewal; (5) CLI `--format json` and RPC JSON parity across
-  `resource_limit`, `authorization_denied`, `authentication_required`,
-  `service_unavailable`, `maintenance`, `retryable_read`, `state_conflict`, and
-  `unknown_mutation_outcome` with zero leaked internal terms or em-dashes; and
-  (6) concurrent human CLI and agent RPC workflows proving bounded retry volume
-  and zero `.decapod/data/decapod.db` or `todo.db` creation across every
-  failure and recovery path.

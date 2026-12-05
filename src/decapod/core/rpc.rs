@@ -1001,13 +1001,21 @@ pub struct CloudBillingParams {
     pub project_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CloudEnrollParams {
     #[serde(default)]
     pub organization_id: Option<String>,
     #[serde(default)]
+    pub repository: Option<String>,
+    #[serde(default)]
     pub project_id: Option<String>,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default)]
+    pub provider_token: Option<crate::core::cloud_admin::RedactedSecret>,
+    #[serde(default)]
+    pub request_id: Option<String>,
     #[serde(default)]
     pub plan_tier: Option<String>,
 }
@@ -1651,6 +1659,21 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             Capability {
                 name: "workspace.status".to_string(),
                 description: "Check current workspace and branch status".to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.gc".to_string(),
+                description: "Inspect or reclaim verified merged workspaces and expired build scratch"
+                    .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.storage".to_string(),
+                description:
+                    "Measure physical byte accounting, storage amplification, and category breakdown"
+                        .to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
             },
@@ -2494,6 +2517,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
         || matches!(
             op,
             "workspace.status"
+                | "workspace.storage"
                 | "context.resolve"
                 | "context.scope"
                 | "context.capsule.query"

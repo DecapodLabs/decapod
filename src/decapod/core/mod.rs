@@ -28,6 +28,7 @@ pub mod cloud_dpop;
 pub mod cloud_parity_matrix;
 #[cfg(feature = "supabase-cloud")]
 pub mod cloud_project;
+pub mod cloud_projection;
 pub mod cloud_proof;
 pub mod cloud_session;
 pub mod cloud_todo_operation;
@@ -141,8 +142,12 @@ pub mod validation_rules;
 pub mod validation_runtime;
 pub mod work_claim;
 pub mod workspace;
+pub mod workspace_capacity;
 pub(crate) mod workspace_diagnostic;
+pub mod workspace_gc;
+pub mod workspace_ledger;
 pub mod workspace_lifecycle;
+pub mod workspace_storage;
 pub mod workunit;
 
 pub mod laya_runtime;

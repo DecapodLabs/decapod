@@ -322,6 +322,15 @@ pub trait ProofControlTransport {
         op_name: &str,
         payload: &JsonValue,
     ) -> Result<JsonValue, CloudControlError>;
+    fn write_control_with_max_wire_bytes(
+        &self,
+        op_name: &str,
+        payload: &JsonValue,
+        max_wire_bytes: usize,
+    ) -> Result<JsonValue, CloudControlError> {
+        let _ = max_wire_bytes;
+        self.write_control(op_name, payload)
+    }
 }
 
 /// Live `ProofControlTransport` backed by `dactyl-db 0.18.0`
@@ -346,6 +355,13 @@ impl DactylProofControlTransport {
         let (connector, routed, bearer) =
             crate::core::cloud_client::connect_control(project_root, identity)?;
         Ok((Self::new(connector, bearer), routed))
+    }
+
+    pub fn for_repository(
+        project_root: &std::path::Path,
+        identity: &crate::core::repo_identity::RepositoryIdentity,
+    ) -> Result<(Self, crate::core::repo_identity::RepositoryIdentity), DecapodError> {
+        Self::from_context(project_root, identity)
     }
 
     pub fn from_storage_context(
@@ -509,6 +525,28 @@ impl ProofControlTransport for DactylProofControlTransport {
                 None,
                 dactyl_db::OperationKind::Write,
                 dactyl_db::ResourceBudget::default(),
+                &mut req_meta,
+            )
+            .map_err(|err| {
+                map_dactyl_control_error(err, dactyl_db::OperationKind::Write, Some(&req_meta))
+            })
+    }
+
+    fn write_control_with_max_wire_bytes(
+        &self,
+        op_name: &str,
+        payload: &JsonValue,
+        max_wire_bytes: usize,
+    ) -> Result<JsonValue, CloudControlError> {
+        let mut req_meta = dactyl_db::CloudResponseMetadata::default();
+        self.connector
+            .control_request_with_metadata(
+                op_name,
+                payload,
+                Some(&self.bearer),
+                None,
+                dactyl_db::OperationKind::Write,
+                dactyl_db::ResourceBudget::default().with_max_wire_bytes(max_wire_bytes as u64),
                 &mut req_meta,
             )
             .map_err(|err| {

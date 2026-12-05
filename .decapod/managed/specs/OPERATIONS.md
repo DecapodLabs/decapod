@@ -1,5 +1,11 @@
 # Operations
 
+## Workspace Storage Convergence, Cloud Outage Recovery, and Cutover Operations (#2034, #2035, #2163, #2168, #2176)
+
+- **Workspace storage and reclamation**: Operators and agents inspect physical workspace footprint with `decapod workspace storage --format json` and reclaim verified merged worktrees and expired build scratch with `decapod workspace gc --dry-run` / `decapod workspace gc --apply`. Capacity admission automatically attempts safe reclamation before refusing a new workspace under disk pressure.
+- **Temporary Cloud unavailability recovery**: When Cloud endpoints return retryable unavailability (`503`, timeout, maintenance, rate limit), agents retain pending operation IDs and follow `docs/book/src/reference/cloud-todo-recovery.md` to reconcile rather than blindly replaying mutations or falling back to local SQLite.
+- **Local-to-Cloud cutover and projection publishing**: Cutover worktrees switching `repo.backend = "cloud"` keep local historical SQLite untouched; claimed Cloud tasks track `native_task_version` independently of fence `task_revision`; structural projection producers pipe JSON bundles into `decapod cloud projection publish --stdin --format json` using the checkout's default DPoP device session.
+
 ## Building and Auditing Documentation (`#1977`, `#1978`, `#1995`)
 
 - **Local preview build & static discovery verification**: Run `mdbook build docs/book -d /tmp/decapod-book-preview && python3 assets/tools/docs_seo.py /tmp/decapod-book-preview` (using native arm64 `mdbook 0.4.40` on Apple Silicon) to verify 31 public rendered HTML pages, versioned `src/custom.css?v=20261128-docs-ia`, self-hosted `fonts/Geist*.woff2`, `sitemap.xml`, `llms.txt`, and canonical/JSON-LD tags without polluting the Git working tree.
@@ -564,24 +570,11 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `3a2a9a8a0ce05a8a181707b2840901745c72ae4ea3f03d687f87c0e28ed46654`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
 ### Bazel Rust tools on macOS
 
 `.config/build/bazelrc` enables the macOS configuration automatically. That configuration keeps debug sections in Rust tools compiled for Bazel execution so the dynamic loader can open procedural macro libraries despite the Mach-O alignment bug in the pinned toolchain. The application target retains its existing compiler settings and Bazel still runs actions in its sandbox.
-
-## Cloud service transition and recovery operations (#2163)
-
-During temporary Cloud unavailability or maintenance windows (`503` / `429`
-with `Retry-After` or `Decapod-Cloud-Status: maintenance`), operators and
-agents keep the committed `backend = "cloud"` repository configuration and
-existing valid sessions without re-enrolling, re-selecting projects, or falling
-back to local SQLite. Read-only operations automatically perform bounded
-jittered retries capped by `ReadRetryPolicy::bounded()` and clamped
-`Retry-After` ceilings (`<= 3600s`). Mutating operations that lose
-acknowledgements after dispatch surface `unknown_mutation_outcome` with
-`readback_required: true` and stable request/operation identities so operators
-reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-todo-recovery.md`).

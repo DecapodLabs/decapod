@@ -1,3 +1,9 @@
+## Cloud Custody, Projection Preflight, and Public Confidentiality Boundaries
+
+- **Fail-closed projection publication (`src/decapod/core/cloud_projection.rs`)**: `decapod cloud projection publish` rejects unverified or fabricated Git commits, mismatched `tree_sha` values, invalid or mismatched SHA-256 `content_digest` values, invalid `schema_version` identifiers, repository binding mismatches, payloads exceeding `262,144` bytes, and wire envelopes exceeding `393,216` bytes locally across the entire batch before invoking network transport. Transport reuses the repository's ordinary DPoP-authenticated device session and never writes local SQLite state.
+- **Cutover isolation and custody fencing (`src/decapod/core/cloud_workspace.rs`, `workspace_lifecycle.rs`, `workspace_gc.rs`)**: Cloud and Local-to-Cloud cutover worktrees keep workspace leases and receipts in machine-scoped Cloud directories without opening or mutating `.decapod/data/decapod.db`. Hosted workspace task reads (`run_with_hosted_todo_store`, `list_hosted_open_tasks_for_cloud_ref_blocking`) construct `DactylTodoStore` via `cloud_client::connect` so `StorageContext` binds the routed project identity and preserves DPoP request-proof signing while non-cutover Local checkouts remain fail-closed via `BackendSelection::from_project`. Custody admission and live authoring checks (`cloud_project_matches_checkout_identity`) admit exact checkout slugs or server-routed `<org_uuid>/<repo_uuid>` project references while rejecting foreign slugs, enforcing exact `routed.canonical_name == record.project_id` equality on live checks, and refusing cross-project worktree rebinds. Custody verification validates `hosted.version == native_task_version`, active `"in_progress"` state, and exact actor match locally while verifying `(task_revision, fencing_generation)` authoritatively via `custody_get`.
+- **Dactyl `0.25.0` dependency pin (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `tests/release_dependency_policy.rs`)**: Pins crates.io `dactyl-db = "=0.25.0"` (checksum `8abca9a585a785e42d55ec20e899b494362164c1953de8c8c4894dd35ee6810c`) and preserves patched transport dependency floors.
+
 ## Managed resource claim diagnostics
 
 The named resource preflight uses the current Cloud repository context.
@@ -1704,8 +1710,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `3a2a9a8a0ce05a8a181707b2840901745c72ae4ea3f03d687f87c0e28ed46654`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1749,7 +1755,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `generated`
+- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1790,19 +1796,3 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 3. **Durable daemonless replay, atomic concurrency, and custody freshness across invocations**: single-use nonces, persisted admission records, single-use execution claims, witnesses, and reconciliation receipts are stored atomically in `decapod.db::request_dedupe` via `DbBroker::with_transaction` without any daemon or separate policy database. `reconcile_action_effect_authoritative` runs lookup, witness verification, readback, and commit inside one atomic transaction so concurrent reconciliation processes serialize to exactly one winner and refuse forged decisions, replayed receipts, live custody rotation/revocation, TOCTOU digest drift, and TTL expiry.
 4. **Durable provenance-aware `#2032` flow taint without raw secret storage**: `admit_action_authoritative` persists bounded worktree-scoped sensitive/untrusted taint labels (`DurableFlowTaintRecord`) in `decapod.db::request_dedupe` and merges them prior to egress admission so process restarts, tool renames, and delayed handoffs cannot strip taint, while narrow expiring target-fingerprinted DB approvals admit exact authorized exports and offline local writes remain unaffected. Unmediated OS network sockets remain explicitly classified `unsupported` outside OCI `--network=none` or external OS confinement.
 5. **Four-question epoch coherence and provider-independent daemonless scope (`#2047`, `#2130`)**: `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects. `docs/security-assurance-matrix.md` separates agent-owned model-provider OAuth from Decapod local custody, hosted Cloud identity, and approved SCM/CI credentials without blanket no-network or no-process claims.
-
-## Fail-closed Cloud resilience boundaries (#2163)
-
-- **No blind mutation replay or auto-renewal**: `ReadRetryPolicy::bounded()` is
-  restricted strictly to provably read-only operations
-  (`AccountOperation::is_safe_read_retry()` and `OperationKind::Read`).
-  Post-dispatch mutation or one-time refresh failures never replay automatically
-  and fail closed as `unknown_mutation_outcome` (`readback_required: true`) or
-  `RestartRequired`; revoked or expired credentials (`401`/`403`) fail closed in
-  a single attempt with zero automatic authority renewal.
-- **Zero silent local SQLite fallback**: transient Cloud outages, maintenance
-  windows, rate limits, conflicts, and lost acknowledgements preserve
-  `backend = "cloud"` and never create `.decapod/data/decapod.db` or `todo.db`.
-- **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
-  `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
-  only portable service terminology without leaking backend internals.
