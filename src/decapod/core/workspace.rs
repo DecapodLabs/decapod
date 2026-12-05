@@ -11,7 +11,6 @@ use crate::core::db;
 use crate::core::db_maintenance::{self, CapabilityDecision, DbMaintenanceCapability};
 use crate::core::entrypoint_integrity;
 use crate::core::error::DecapodError;
-use crate::core::path_policy;
 use crate::core::project_specs;
 use crate::core::research_claims;
 use crate::core::rpc::{AllowedOp, Blocker, BlockerKind};
@@ -23,7 +22,7 @@ use crate::plugins::container;
 use crate::plugins::eval;
 use fancy_regex::Regex;
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::env;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -695,7 +694,9 @@ pub(crate) fn initialize_workbranch_governance_at(
     let store_root = main.join(".decapod/data");
     // In Cloud mode, never read or create `.decapod/data/decapod.db` when seeding
     // workbranch governance; source task metadata comes from Cloud custody.
-    let tasks = if crate::core::cloud_workspace::is_cloud_project(&main) {
+    let tasks = if crate::core::cloud_workspace::is_cloud_project(repo_root)
+        || crate::core::cloud_workspace::is_cloud_project(&main)
+    {
         crate::core::cloud_workspace::hosted_tasks_for_governance_seed(&main, repo_root, agent_id)?
     } else if store_root.join("decapod.db").exists() {
         todo::list_tasks(&store_root, Some("open".into()), None, None, None, None)?
@@ -779,7 +780,14 @@ pub fn ensure_workspace(
     if todo::is_missing_or_unknown_actor(agent_id) {
         return Err(todo::authoring_actor_required_error());
     }
-    if crate::core::cloud_workspace::is_cloud_project(repo_root) {
+    let requested_base_is_cloud = config
+        .as_ref()
+        .and_then(|c| c.base_branch.as_deref())
+        .zip(get_main_repo_root(repo_root).ok())
+        .is_some_and(|(base, main)| {
+            crate::core::cloud_workspace::committed_ref_is_cloud_project(&main, base)
+        });
+    if crate::core::cloud_workspace::is_cloud_project(repo_root) || requested_base_is_cloud {
         return ensure_cloud_workspace(repo_root, config, agent_id);
     }
     let main_repo = get_main_repo_root(repo_root)?;
@@ -800,6 +808,9 @@ pub fn ensure_workspace(
             "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_SCHEMA_REPAIR_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"rerun workspace ensure after confirming .decapod/data is writable\" user_note=\"Decapod could not reconcile the canonical workspace datastore schema.\"\n{e}"
         ))
     })?;
+
+    // Best-effort bounded daemonless GC pass on workspace ensure (#2034).
+    let _ = crate::core::workspace_gc::reconcile_bounded(&main_repo, "workspace.ensure", false);
 
     let mut status = get_workspace_status(repo_root)?;
     if status.git.in_worktree
@@ -992,6 +1003,16 @@ pub fn ensure_workspace(
         crate::plugins::container::prepare_generated_container_profile(&worktree_path)?;
         let image_tag = workspace_image_tag(agent_id, branch);
         build_workspace_image(&worktree_path, &image_tag, &runtime)?;
+        let _ = crate::core::workspace_ledger::register_container_artifact(
+            &main_repo,
+            &worktree_path,
+            crate::core::workspace_ledger::ManagedResourceKind::ContainerImage,
+            ownership.invocation(),
+            &runtime,
+            &image_tag,
+            Some(branch.to_string()),
+            extract_task_ids_from_branch(branch).into_iter().next(),
+        );
 
         // Return blocker telling agent to enter container
         // We re-read status but override the blocker/container info
@@ -1033,6 +1054,8 @@ fn ensure_cloud_workspace(
         base_branch: None,
     });
     let main_repo = get_main_repo_root(repo_root)?;
+    let _ =
+        crate::core::workspace_gc::reconcile_bounded(&main_repo, "workspace.ensure.cloud", false);
     let identity = crate::core::repo_identity::resolve_repository_identity(&main_repo)?;
     let source_inventory = root_isolation(repo_root)?;
     let status = get_workspace_status(repo_root)?;
@@ -1067,8 +1090,18 @@ fn ensure_cloud_workspace(
         return Ok(ensured);
     }
 
-    let hosted_tasks =
-        crate::core::cloud_workspace::list_hosted_open_tasks_blocking(&main_repo, &identity)?;
+    let base_branch = resolve_base_branch(&main_repo, config.base_branch.as_deref());
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, repo_root);
+    let hosted_tasks = if crate::core::cloud_workspace::is_cloud_project(config_root) {
+        crate::core::cloud_workspace::list_hosted_open_tasks_blocking(config_root, &identity)?
+    } else {
+        crate::core::cloud_workspace::list_hosted_open_tasks_for_cloud_ref_blocking(
+            &main_repo,
+            &base_branch,
+            &identity,
+        )?
+    };
     let claimed_for_actor: Vec<_> = hosted_tasks
         .iter()
         .filter(|t| t.status == "in_progress" && t.assignee.as_deref() == Some(agent_id))
@@ -1100,7 +1133,6 @@ fn ensure_cloud_workspace(
         )));
     }
 
-    let base_branch = resolve_base_branch(&main_repo, config.base_branch.as_deref());
     let (worktree_path, created_base) =
         if status.git.in_worktree && is_canonical_decapod_workspace_path(repo_root) {
             if let Some(ref wt_path) = status.git.worktree_path {
@@ -1149,6 +1181,18 @@ fn ensure_cloud_workspace(
         crate::plugins::container::prepare_generated_container_profile(&worktree_path)?;
         let image_tag = workspace_image_tag(agent_id, &requested_branch);
         build_workspace_image(&worktree_path, &image_tag, &runtime)?;
+        let _ = crate::core::workspace_ledger::register_container_artifact(
+            &main_repo,
+            &worktree_path,
+            crate::core::workspace_ledger::ManagedResourceKind::ContainerImage,
+            ownership.invocation(),
+            &runtime,
+            &image_tag,
+            Some(requested_branch.clone()),
+            extract_task_ids_from_branch(&requested_branch)
+                .into_iter()
+                .next(),
+        );
 
         let mut container_status = get_workspace_status(&worktree_path)?;
         let container_command =
@@ -1253,20 +1297,37 @@ fn create_worktree(
     let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
         .trim()
         .to_string();
-    require_worktree_disk_headroom(&main_repo, &workspaces_dir, &base_commit)?;
-    let mut ownership =
-        crate::core::workspace_lifecycle::reserve(&main_repo, &worktree_path, false)?;
+    let admission = crate::core::workspace_capacity::admit_new_workspace(
+        &main_repo,
+        &workspaces_dir,
+        &base_commit,
+        false,
+        None,
+    )?;
+    let is_cloud_base = crate::core::cloud_workspace::is_cloud_project(&main_repo)
+        || crate::core::cloud_workspace::committed_ref_is_cloud_project(&main_repo, &base_commit);
+    let mut ownership = crate::core::workspace_lifecycle::reserve_with_backend(
+        &main_repo,
+        &worktree_path,
+        false,
+        is_cloud_base,
+    )?;
 
-    // git worktree add <path> -b <branch> <base-ref>
+    // git worktree add [--no-checkout] <path> -b <branch> <base-ref>
+    let use_sparse =
+        admission.isolation_mode == crate::core::workspace_ledger::IsolationMode::SparseWorktree;
     let mut args = vec![
         "-C".to_string(),
         main_repo.to_string_lossy().to_string(),
         "worktree".to_string(),
         "add".to_string(),
-        "-b".to_string(),
-        branch.to_string(),
-        worktree_path.to_string_lossy().to_string(),
     ];
+    if use_sparse {
+        args.push("--no-checkout".to_string());
+    }
+    args.push("-b".to_string());
+    args.push(branch.to_string());
+    args.push(worktree_path.to_string_lossy().to_string());
     args.push(base_commit.clone());
     let output = Command::new("git")
         .args(&args)
@@ -1280,56 +1341,52 @@ fn create_worktree(
         )));
     }
 
+    if use_sparse {
+        crate::core::workspace_capacity::configure_sparse_worktree(&worktree_path, &[])?;
+        let checkout = Command::new("git")
+            .args([
+                "-C",
+                worktree_path.to_str().unwrap_or("."),
+                "checkout",
+                branch,
+            ])
+            .bounded_output(CONTROL_TIMEOUT)
+            .map_err(DecapodError::IoError)?;
+        if !checkout.status.success() {
+            return Err(DecapodError::ValidationError(format!(
+                "WORKSPACE_CREATE_FAILED: sparse worktree checkout failed: {}",
+                String::from_utf8_lossy(&checkout.stderr).trim()
+            )));
+        }
+    }
+
     ownership.mark_ready()?;
+    let task_id = extract_task_ids_from_branch(branch).into_iter().next();
+    let _ = crate::core::workspace_ledger::register_worktree_resource(
+        &main_repo,
+        &worktree_path,
+        ownership.invocation(),
+        ownership.directory_identity(),
+        admission.isolation_mode,
+        branch,
+        &base_commit,
+        task_id,
+        Some(agent_id.to_string()),
+    );
     Ok((worktree_path, Some(base_commit)))
 }
 
+#[allow(dead_code)]
 fn require_worktree_disk_headroom(
     repo: &Path,
     workspace_parent: &Path,
     base_commit: &str,
 ) -> Result<(), DecapodError> {
-    use crate::core::entrypoint_integrity::history_git;
-
-    let unavailable = || {
-        DecapodError::ValidationError(
-            "WORKSPACE_DISK_POLICY_UNAVAILABLE: could not read the committed worktree disk floor"
-                .into(),
-        )
-    };
-    let declaration = format!("{base_commit}:.decapod/config.toml");
-    let config = match history_git(repo, &["show", &declaration]) {
-        Some(output) if output.status.success() => output.stdout,
-        _ => {
-            let entry = history_git(
-                repo,
-                &["ls-tree", base_commit, "--", ".decapod/config.toml"],
-            )
-            .filter(|output| output.status.success())
-            .ok_or_else(unavailable)?;
-            if entry.stdout.is_empty() {
-                return Ok(());
-            }
-            return Err(unavailable());
-        }
-    };
-    let config: crate::cli::DecapodProjectConfig =
-        toml::from_str(std::str::from_utf8(&config).map_err(|_| unavailable())?)
-            .map_err(|_| unavailable())?;
-    let Some(required) = config.workspace.min_free_bytes.filter(|&bytes| bytes > 0) else {
-        return Ok(());
-    };
-    let available = fs2::available_space(workspace_parent).map_err(|error| {
-        DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
-        ))
-    })?;
-    if available < required {
-        return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}"
-        )));
-    }
-    Ok(())
+    crate::core::workspace_capacity::require_worktree_disk_headroom(
+        repo,
+        workspace_parent,
+        base_commit,
+    )
 }
 
 fn workspace_path_collision(path: &Path, kind: &str) -> DecapodError {
@@ -1421,6 +1478,7 @@ fn normalize_path_for_compare(path: &Path) -> String {
         .to_string()
 }
 
+#[allow(dead_code)]
 fn process_is_inside_workspace(process_dir: Option<&Path>, workspace: &Path) -> bool {
     let Some(process_dir) = process_dir else {
         return false;
@@ -2056,6 +2114,7 @@ fn clean_branch_name(name: &str) -> &str {
     s
 }
 
+#[allow(dead_code)]
 fn is_commit_in_protected_branch(main_repo: &Path, commit_hash: &str) -> bool {
     let output = Command::new("git")
         .args([
@@ -3158,7 +3217,9 @@ pub(crate) fn publish_workspace_with_options(
     let base_branch = resolve_base_branch(repo_root, None);
     let main_repo = get_main_repo_root(repo_root)?;
     let base_integration_resource = format!("resource:integration:{base_branch}");
-    if crate::core::cloud_workspace::is_cloud_project(&main_repo) {
+    if crate::core::cloud_workspace::is_cloud_project(repo_root)
+        || crate::core::cloud_workspace::is_cloud_project(&main_repo)
+    {
         crate::core::cloud_workspace::enforce_cloud_shared_resources(
             repo_root,
             &["resource:integration", &base_integration_resource],
@@ -4103,483 +4164,10 @@ fn prune_workspaces_report_with_process_dir(
     force: bool,
     process_dir: Option<&Path>,
 ) -> Result<WorkspacePruneReport, DecapodError> {
-    let main_repo = get_main_repo_root(repo_root)?;
-    let workspaces_dir = main_repo.join(".decapod").join("workspaces");
-    if !workspaces_dir.is_dir() {
-        return Ok(WorkspacePruneReport {
-            pruned: vec![],
-            skipped: vec![],
-        });
-    }
-
-    let canonical_main = main_repo.canonicalize().map_err(DecapodError::IoError)?;
-    if workspaces_dir
-        .canonicalize()
-        .map_err(DecapodError::IoError)?
-        != canonical_main.join(".decapod").join("workspaces")
-    {
-        return Err(DecapodError::ValidationError(
-            "WORKSPACE_OWNERSHIP_UNVERIFIED: managed workspace parent resolves outside the repository; no workspaces were removed".into(),
-        ));
-    }
-
-    // 1) Parse all current git worktrees
-    let worktrees_output = Command::new("git")
-        .args([
-            "-C",
-            main_repo.to_str().unwrap_or("."),
-            "worktree",
-            "list",
-            "--porcelain",
-        ])
-        .bounded_output(CONTROL_TIMEOUT)
-        .map_err(DecapodError::IoError)?;
-
-    if !worktrees_output.status.success() {
-        return Err(DecapodError::ValidationError(format!(
-            "Failed to list git worktrees: {}",
-            String::from_utf8_lossy(&worktrees_output.stderr)
-        )));
-    }
-
-    struct WorktreeInfo {
-        branch: Option<String>,
-        head: Option<String>,
-    }
-
-    // Index the Git snapshot once instead of resolving every registered path
-    // again for each directory entry. Keep the first record for any alias.
-    let mut worktrees = HashMap::new();
-    let mut current_path = None;
-    let mut current_branch = None;
-    let mut current_head = None;
-
-    for line in String::from_utf8_lossy(&worktrees_output.stdout).lines() {
-        if let Some(p) = line.strip_prefix("worktree ") {
-            if let Some(path) = current_path.take() {
-                worktrees.entry(path).or_insert(WorktreeInfo {
-                    branch: current_branch.take(),
-                    head: current_head.take(),
-                });
-            }
-            current_path = Some(normalize_path_for_compare(Path::new(p.trim())));
-        } else if let Some(b) = line.strip_prefix("branch ") {
-            current_branch = Some(b.trim().to_string());
-        } else if let Some(h) = line.strip_prefix("HEAD ") {
-            current_head = Some(h.trim().to_string());
-        }
-    }
-    if let Some(path) = current_path {
-        worktrees.entry(path).or_insert(WorktreeInfo {
-            branch: current_branch,
-            head: current_head,
-        });
-    }
-
-    // 2) Get all tasks from todo database (skip SQLite entirely under Cloud backend)
-    let store_root = main_repo.join(".decapod").join("data");
-    let tasks =
-        if !crate::core::cloud_workspace::is_cloud_project(&main_repo) && store_root.exists() {
-            todo::list_tasks(&store_root, None, None, None, None, None)?
-        } else {
-            vec![]
-        };
-
-    // Local clones are absent from Git's worktree list, but active task
-    // claims protect them even before registration and during --force.
-    let active_refs: Vec<AssignedTodoRef> = tasks
-        .iter()
-        .filter(|task| {
-            !task.assigned_to.is_empty() && !matches!(task.status.as_str(), "done" | "archived")
-        })
-        .map(|task| AssignedTodoRef {
-            id: task.id.clone(),
-            hash: task.hash.clone(),
-        })
-        .collect();
-
-    let mut pruned = Vec::new();
-    let mut skipped = Vec::new();
-    // 3) Iterate over the directory entries under .decapod/workspaces/
-    for entry in std::fs::read_dir(&workspaces_dir).map_err(DecapodError::IoError)? {
-        let entry = entry.map_err(DecapodError::IoError)?;
-        let dir_path = entry.path();
-        if !dir_path.is_dir() {
-            continue;
-        }
-        let persisted_path =
-            path_policy::normalize_persisted_path(repo_root, &dir_path.to_string_lossy());
-
-        // Safety safeguard: never prune the workspace containing the process cwd.
-        let normalized_dir = normalize_path_for_compare(&dir_path);
-        let process_is_inside_candidate = process_is_inside_workspace(process_dir, &dir_path);
-        if process_is_inside_candidate {
-            skipped.push(SkippedWorkspace {
-                path: persisted_path.clone(),
-                reason: "current_workspace".to_string(),
-                detail: "workspace contains the current process; rerun prune from the host checkout after leaving this workspace so Git can release the branch".to_string(),
-            });
-            continue;
-        }
-
-        let dir_name = dir_path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("")
-            .to_string();
-
-        let active_claim = branch_contains_any_todo_id_or_hash(&dir_name, &active_refs);
-
-        // Check if registered as a worktree in git
-        let matching_wt = worktrees.get(&normalized_dir);
-        let ownership = match crate::core::workspace_lifecycle::acquire(&main_repo, &dir_path) {
-            Ok(owned) => owned,
-            Err(error) => {
-                skipped.push(SkippedWorkspace {
-                    path: persisted_path,
-                    reason: "workspace_lifecycle_busy".into(),
-                    detail: error.to_string(),
-                });
-                continue;
-            }
-        };
-        if active_claim {
-            // A producer-held invocation lease proves whether a container.run
-            // caller still exists. Reconcile its abandoned container separately
-            // while retaining every active-task workspace file. Interactive
-            // launch hints do not hold that lease and are not reclaimed here.
-            let recovery = ownership
-                .as_ref()
-                .filter(|owned| owned.producer_lease() && owned.container_expected())
-                .map(|owned| {
-                    owned.container_runtime().and_then(|runtime| {
-                        container_runtime::remove_workspace_containers_for_invocation(
-                            runtime,
-                            &dir_path,
-                            Some(owned.invocation()),
-                        )
-                    })
-                });
-            let detail = match recovery {
-                Some(Ok(())) => "abandoned invocation container reconciled; active task files preserved".to_string(),
-                Some(Err(error)) => format!("active task files preserved; abandoned container recovery remains blocked: {error}"),
-                None => "workspace belongs to an active task claim; release or complete the claim before pruning".to_string(),
-            };
-            skipped.push(SkippedWorkspace {
-                path: persisted_path,
-                reason: "active_claim".into(),
-                detail,
-            });
-            continue;
-        }
-        // --force relaxes cleanliness, never ownership. A name alone, an
-        // arbitrary Dockerfile, or a symlink into another checkout is not a
-        // registration. Even a full completed-task ID in the directory name
-        // is not evidence that Decapod owns the files within it.
-        if entry
-            .file_type()
-            .map_err(DecapodError::IoError)?
-            .is_symlink()
-            || (matching_wt.is_none() && ownership.is_none())
-        {
-            skipped.push(SkippedWorkspace {
-                path: persisted_path, reason: "unregistered_workspace".into(),
-                detail: "workspace ownership is unverified; --force does not authorize deleting unrelated directories. Inspect and preserve or remove this directory explicitly".into(),
-            });
-            continue;
-        }
-
-        let mut is_stale = false;
-        let mut prune_reason = String::new();
-
-        if let Some(wt) = matching_wt {
-            // Check branch existence
-            if let Some(ref_name) = &wt.branch {
-                let show_ref_out = Command::new("git")
-                    .args([
-                        "-C",
-                        main_repo.to_str().unwrap_or("."),
-                        "show-ref",
-                        "--verify",
-                        "--quiet",
-                        ref_name,
-                    ])
-                    .bounded_output(CONTROL_TIMEOUT);
-
-                let branch_exists = match show_ref_out {
-                    Ok(out) if out.status.success() => true,
-                    Ok(out) if out.status.code() == Some(1) => false,
-                    result => {
-                        let detail = match result {
-                            Ok(out) => String::from_utf8_lossy(&out.stderr).into_owned(),
-                            Err(error) => error.to_string(),
-                        };
-                        skipped.push(SkippedWorkspace {
-                            path: persisted_path.clone(),
-                            reason: "branch_status_unavailable".into(),
-                            detail: format!(
-                                "could not establish branch state; workspace preserved: {detail}"
-                            ),
-                        });
-                        continue;
-                    }
-                };
-
-                if !branch_exists {
-                    is_stale = true;
-                    prune_reason = "branch_deleted".to_string();
-                } else {
-                    // Branch exists, check matching tasks
-                    let mut matched_tasks = Vec::new();
-                    for t in &tasks {
-                        if !t.hash.is_empty() {
-                            let hash_lower = t.hash.to_lowercase();
-                            let dir_lower = dir_name.to_lowercase();
-                            let branch_lower = ref_name.to_lowercase();
-                            if dir_lower.contains(&hash_lower) || branch_lower.contains(&hash_lower)
-                            {
-                                matched_tasks.push(t);
-                            }
-                        }
-                    }
-
-                    let mut potential_stale = false;
-                    if matched_tasks.is_empty() {
-                        potential_stale = true;
-                        prune_reason = "no_matching_task".to_string();
-                    } else {
-                        // Check status of matched tasks
-                        let all_completed = matched_tasks
-                            .iter()
-                            .all(|t| t.status == "done" || t.status == "archived");
-                        let no_active_claim =
-                            matched_tasks.iter().all(|t| t.assigned_to.is_empty());
-
-                        if all_completed {
-                            potential_stale = true;
-                            prune_reason = "task_completed".to_string();
-                        } else if no_active_claim {
-                            potential_stale = true;
-                            prune_reason = "no_active_claim".to_string();
-                        }
-                    }
-
-                    if potential_stale {
-                        let is_merged = Command::new("git")
-                            .args([
-                                "-C",
-                                main_repo.to_str().unwrap_or("."),
-                                "rev-parse",
-                                ref_name,
-                            ])
-                            .bounded_output(CONTROL_TIMEOUT)
-                            .ok()
-                            .filter(|o| o.status.success())
-                            .map(|o| {
-                                let commit_hash =
-                                    String::from_utf8_lossy(&o.stdout).trim().to_string();
-                                is_commit_in_protected_branch(&main_repo, &commit_hash)
-                            })
-                            .unwrap_or(false);
-                        if is_merged {
-                            is_stale = true;
-                        }
-                    }
-                }
-            } else {
-                // No branch associated (detached HEAD) -> if no task matches it, prune it
-                let mut matched_tasks = Vec::new();
-                for t in &tasks {
-                    if !t.hash.is_empty() {
-                        let hash_lower = t.hash.to_lowercase();
-                        let dir_lower = dir_name.to_lowercase();
-                        if dir_lower.contains(&hash_lower) {
-                            matched_tasks.push(t);
-                        }
-                    }
-                }
-                let mut potential_stale = false;
-                if matched_tasks.is_empty() {
-                    potential_stale = true;
-                    prune_reason = "no_matching_task".to_string();
-                } else {
-                    let all_completed = matched_tasks
-                        .iter()
-                        .all(|t| t.status == "done" || t.status == "archived");
-                    let no_active_claim = matched_tasks.iter().all(|t| t.assigned_to.is_empty());
-                    if all_completed {
-                        potential_stale = true;
-                        prune_reason = "task_completed".to_string();
-                    } else if no_active_claim {
-                        potential_stale = true;
-                        prune_reason = "no_active_claim".to_string();
-                    }
-                }
-
-                if potential_stale {
-                    let is_merged = wt.head.as_ref().is_some_and(|commit_hash| {
-                        is_commit_in_protected_branch(&main_repo, commit_hash)
-                    });
-                    if is_merged {
-                        is_stale = true;
-                    }
-                }
-            }
-        } else {
-            // Case A: Not registered in git worktrees
-            is_stale = true;
-            prune_reason = "not_registered".to_string();
-        }
-
-        if is_stale {
-            if !force {
-                if matching_wt.is_none() {
-                    skipped.push(SkippedWorkspace {
-                        path: persisted_path.clone(),
-                        reason: "unregistered_workspace".to_string(),
-                        detail: "workspace directory is not registered with git; inspect it and rerun with --force only after preserving any needed files".to_string(),
-                    });
-                    continue;
-                }
-
-                match worktree_is_dirty(&dir_path) {
-                    Ok(true) => {
-                        skipped.push(SkippedWorkspace {
-                            path: persisted_path.clone(),
-                            reason: "dirty_workspace".to_string(),
-                            detail: "workspace contains tracked or untracked changes; preserve or review them before rerunning with --force".to_string(),
-                        });
-                        continue;
-                    }
-                    Ok(false) => {}
-                    Err(error) => {
-                        skipped.push(SkippedWorkspace {
-                            path: persisted_path.clone(),
-                            reason: "workspace_status_unavailable".to_string(),
-                            detail: format!(
-                                "could not establish that the workspace is clean: {error}; rerun after inspection or use --force deliberately"
-                            ),
-                        });
-                        continue;
-                    }
-                }
-            }
-
-            // A daemon-owned container can outlive an interrupted client.
-            // Preserve the workspace and report recovery failure rather than
-            // deleting data still mounted by a container.
-            let container_cleanup = if let Some(owned) = ownership.as_ref() {
-                if owned.container_expected() {
-                    owned.container_runtime().and_then(|runtime| {
-                        container_runtime::remove_workspace_containers_for_invocation(
-                            runtime,
-                            &dir_path,
-                            Some(owned.invocation()),
-                        )
-                    })
-                } else {
-                    Ok(())
-                }
-            } else {
-                reconcile_workspace_containers(
-                    &dir_path,
-                    Err(DecapodError::NotFound("runtime provenance absent".into())),
-                )
-            };
-            if let Err(error) = container_cleanup {
-                skipped.push(SkippedWorkspace {
-                    path: persisted_path.clone(),
-                    reason: "container_cleanup_failed".to_string(),
-                    detail: format!("workspace preserved because container cleanup could not be verified: {error}"),
-                });
-                continue;
-            }
-
-            let observed_worktree_id = observe_checkout(&dir_path).worktree_id;
-
-            // Attempt to remove git worktree if registered
-            if matching_wt.is_some() {
-                let mut args = vec!["worktree", "remove"];
-                if force {
-                    args.push("--force");
-                }
-                args.push(dir_path.to_str().unwrap_or("."));
-
-                let remove_output = Command::new("git")
-                    .args(["-C", main_repo.to_str().unwrap_or(".")])
-                    .args(&args)
-                    .bounded_output(CONTROL_TIMEOUT);
-                match remove_output {
-                    Ok(output) if output.status.success() => {}
-                    Ok(output) => {
-                        skipped.push(SkippedWorkspace {
-                            path: persisted_path.clone(),
-                            reason: "git_remove_failed".to_string(),
-                            detail: format!(
-                                "git refused worktree removal: {}; no files were deleted",
-                                String::from_utf8_lossy(&output.stderr).trim()
-                            ),
-                        });
-                        continue;
-                    }
-                    Err(error) => {
-                        skipped.push(SkippedWorkspace {
-                            path: persisted_path.clone(),
-                            reason: "git_remove_failed".to_string(),
-                            detail: format!(
-                                "could not invoke git for worktree removal: {error}; no files were deleted"
-                            ),
-                        });
-                        continue;
-                    }
-                }
-            }
-
-            if std::env::var_os("DECAPOD_VALIDATE_SKIP_CONTAINER_CLEANUP").is_none()
-                && container_runtime::container_runtime_available()
-            {
-                let _ = container_runtime::remove_workspace_images_for_path(&dir_path);
-            }
-
-            if dir_path.exists()
-                && let Some(owned) = ownership.as_ref()
-            {
-                owned.verify()?;
-            }
-            // Fallback: forcefully remove from disk if it still exists
-            if let Err(error) = std::fs::remove_dir_all(&dir_path)
-                && error.kind() != std::io::ErrorKind::NotFound
-            {
-                skipped.push(SkippedWorkspace {
-                    path: persisted_path,
-                    reason: "workspace_remove_failed".into(),
-                    detail: format!("workspace cleanup incomplete: {error}"),
-                });
-                continue;
-            }
-
-            if !observed_worktree_id.is_empty() {
-                let _ = todo::release_authoring_binding(
-                    &main_repo.join(".decapod/data"),
-                    &observed_worktree_id,
-                    &crate::current_agent_id(),
-                    "workspace.prune",
-                );
-            }
-
-            pruned.push(PrunedWorkspace {
-                path: persisted_path,
-                reason: prune_reason,
-            });
-        }
-    }
-
-    // Call prune_stale_worktree_config to scrub .git/config entries
-    let _ = prune_stale_worktree_config(repo_root);
-
-    Ok(WorkspacePruneReport { pruned, skipped })
+    crate::core::workspace_gc::prune_workspaces_report_unified(repo_root, force, process_dir)
 }
 
+#[allow(dead_code)]
 fn reconcile_workspace_containers(
     workspace: &Path,
     runtime: Result<String, DecapodError>,

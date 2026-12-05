@@ -1,3 +1,9 @@
+## Cloud Projection Publish, Workspace GC/Storage, and Cloud Admin Alignment
+
+- **`decapod cloud projection publish --file <path> | --stdin [--format json|text]`** (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/cloud_projection.rs`): Generic Unix-pipe-friendly CLI publisher for commit-bound structural projection units. Automatically binds `version: 1` and the active repository's Cloud `project_id` (and `organization_id` when bound), verifies Git commit/tree objects and SHA-256 payload digests locally, enforces `<= 262,144`-byte payloads and `<= 393,216`-byte control envelopes, transports via `DactylProofControlTransport::for_repository` -> `propodus_structural_projection_publish_v1`, and emits a structured JSON receipt with `total_units`, `published`, `duplicate_idempotent`, and per-unit outcomes.
+- **`decapod workspace gc` / `decapod workspace storage` & RPC `workspace.gc` / `workspace.storage`** (`src/decapod/cli.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `docs/agent/{command-contracts,config-schema}.md`): Expose ledgered workspace inspection, dry-run/apply garbage collection, physical byte accounting, and capacity admission policy configuration while preserving `todo.claim` RPC parity.
+- **`decapod cloud {orgs,billing,project enroll}` & Cloud resilience error codes** (`src/decapod/core/cloud_admin.rs`, `cloud_client.rs`, `error.rs`, `docs/book/src/reference/cloud-todo-recovery.md`): Align CLI/RPC billing, enrollment, and organization seat reporting (`overage_not_enabled`, `paid_overages_disabled`, `payment_pending`, `billing_binding_required`, `live_sale_disabled`, `resource_limit`, `service_unavailable`, `maintenance`, `rate_limited`, `retryable_read`).
+
 ## Managed resource claim diagnostics
 
 A confirmed preflight blocker returns `SHARED_RESOURCE_OCCUPIED` through
@@ -2995,8 +3001,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `9c0a19099a1e3a730940d96db6dc06848a84f8a37e976b70fa1ff0ed869f595a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3057,7 +3063,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 - **`core::cloud_session::SessionStore`**: Exposes `peek_state()`, `load_origin_session()`, `save_origin_session(&Session)`, and `clear_origin_session(Option<&str>)`.
 - **`core::project_specs::strip_inline_markdown` & `decapod validate --pre-build`**: Strips inline Markdown markers from README product summaries and treats freshly initialized baseline `.decapod/governance.json` files (`change: null`, valid schema) as passing `governance_document` while continuing to enforce `claims`, `plan`, and `trajectory` on active PR workbranches.
 
-- Repository signal fingerprint: `fb6bd24dde641fe693a28f2d80f687f1808f26cc96057384551408314ed2826f`
+- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

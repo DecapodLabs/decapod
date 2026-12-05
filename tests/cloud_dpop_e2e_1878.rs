@@ -239,7 +239,8 @@ impl PropodusGatewayServer {
                     "schema": "dactyl_api",
                 }),
             ),
-            "/functions/v1/decapod-onboarding/account-status" => {
+            "/functions/v1/decapod-onboarding/account-status"
+            | "/functions/v1/decapod-onboarding/account-register" => {
                 // Mirror Propodus accounts.js: reject DPoP / device tokens and DPoP proofs.
                 let is_device = auth
                     .as_deref()
@@ -903,6 +904,76 @@ fn post_login_auto_reconciles_slug_to_server_uuid_project_without_cloud_project_
         }
         other => panic!("expected Cloud route, got {other:?}"),
     }
+    assert!(!repo.join(".decapod/data/decapod.db").exists());
+    assert!(!repo.join(".decapod/data/todo.db").exists());
+}
+
+#[test]
+fn hosted_workspace_task_listing_attaches_dpop_proof_signer_for_routed_projects() {
+    let _lock = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let tmp = TempDir::new().expect("tempdir");
+    init_cloud_repo(tmp.path());
+    let repo = tmp.path().join("repo");
+    let xdg = tmp.path().join("xdg");
+    fs::create_dir_all(&xdg).unwrap();
+
+    const RESOLVED_UUID_PROJECT: &str =
+        "00000000-0000-4000-8000-000000000001/00000000-0000-4000-8000-000000000002";
+    let server = PropodusGatewayServer::start(900);
+    server.state.lock().unwrap().resolved_uuid_project_id = Some(RESOLVED_UUID_PROJECT);
+    let _env = EnvRestoreGuard::set(&[
+        ("DECAPOD_TEST_MODE", Some("1")),
+        ("DECAPOD_CLOUD_TEST_ORIGIN", Some(&server.origin)),
+        ("HOME", Some(xdg.to_str().unwrap())),
+        ("XDG_DATA_HOME", Some(xdg.to_str().unwrap())),
+        ("DECAPOD_CLOUD_AUTH_SCHEME", Some("dpop")),
+        ("DECAPOD_CONTAINER_SIGNER_SOCKET", None),
+        ("DECAPOD_AGENT_ID", Some("workspace-dpop-agent")),
+    ]);
+
+    let identity = resolve_repository_identity(&repo).expect("identity");
+    seed_human_session(&server.origin, &repo);
+
+    // 1. Ordinary Cloud checkout: workspace hosted task listing must bind StorageContext
+    //    to the routed project identity so Dactyl attaches the enrolled DPoP proof signer.
+    let tasks = decapod::core::cloud_workspace::list_hosted_open_tasks_blocking(&repo, &identity)
+        .expect("list_hosted_open_tasks_blocking must sign DPoP requests for routed project");
+    assert!(tasks.is_empty());
+
+    // 2. Cutover checkout (Local main + committed Cloud base_ref): hosted task listing
+    //    for the Cloud base ref must also bind StorageContext via cloud_client::connect
+    //    so DPoP device gateway preflight succeeds.
+    git(&repo, &["branch", "feat/cloud-base"]);
+    fs::write(
+        repo.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n[init]\ndiagram_style = \"mermaid\"\nentrypoints = []\n[repo]\nbackend = \"local\"\n",
+    )
+    .unwrap();
+    git(&repo, &["add", ".decapod/config.toml"]);
+    git(&repo, &["commit", "-m", "switch main to local"]);
+
+    let cutover_tasks =
+        decapod::core::cloud_workspace::list_hosted_open_tasks_for_cloud_ref_blocking(
+            &repo,
+            "feat/cloud-base",
+            &identity,
+        )
+        .expect("list_hosted_open_tasks_for_cloud_ref_blocking must sign DPoP requests");
+    assert!(cutover_tasks.is_empty());
+
+    let query_calls: Vec<_> = server
+        .state
+        .lock()
+        .unwrap()
+        .calls
+        .iter()
+        .filter(|c| c.path == "/functions/v1/decapod-onboarding/cloud-query")
+        .cloned()
+        .collect();
+    assert!(
+        query_calls.len() >= 2 && query_calls.iter().all(|c| c.has_dpop),
+        "expected >=2 DPoP-signed /cloud-query calls, got {query_calls:?}"
+    );
     assert!(!repo.join(".decapod/data/decapod.db").exists());
     assert!(!repo.join(".decapod/data/todo.db").exists());
 }

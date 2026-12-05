@@ -1,3 +1,11 @@
+## Consolidated Cloud Governance, Workspace Storage Convergence, and Structural Projection Publish (#2034, #2035, #2163, #2168, #2176)
+
+- **Aligned Cloud billing, enrollment, and organization administration**: Aligns `decapod cloud {billing,orgs,project enroll}` CLI and RPC surfaces with the live Cloud billing/enrollment contract, surfaces `$0` surprise-overage and live-sale diagnostics cleanly, and restores public pricing and Cloud documentation without disclosing confidential internal details.
+- **Daemonless workspace storage convergence and ledgered GC (#2034, #2035, #2168)**: Bounds long-lived local workspace growth with deterministic ledgered garbage collection (`decapod workspace gc`, `decapod workspace storage`, RPC `workspace.gc` / `workspace.storage`), capacity admission checks with automatic pre-denial reclamation, and tracked artifact preservation.
+- **Resilient Cloud governance through temporary unavailability (#2163)**: Preserves governed Cloud tasks, leases, and operation IDs across temporary Cloud unavailability (`503`, timeouts, rate limits, maintenance) using `dactyl-db = "=0.25.0"`, bounded read retries, durable pending-operation reconciliation, and fail-closed mutation semantics without silent local SQLite fallback.
+- **Governed Local-to-Cloud cutover custody and exact fence version checks (#2176)**: Allows a worktree transitioning `.decapod/config.toml` from `local` to `cloud` to run under full Cloud custody without creating or mutating historical local SQLite, and distinguishes hosted task `version` (`native_task_version`) from fence `task_revision` during custody reconciliation and live custody checks so claimed Cloud tasks never trigger false `CLOUD_CUSTODY_DRIFT`.
+- **Generic governed Cloud structural projection publish**: Exposes `decapod cloud projection publish --file <path> | --stdin` so any producer can pipe commit-bound structural projection units through Decapod's local Git verification, digest validation, and bounded-envelope preflight over the repository's default DPoP Cloud control session.
+
 ## Nested checkout admission (#2122)
 
 A task owner can work from a tracked child directory of an admitted
@@ -1662,16 +1670,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 677 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (308)
-- Core modules: 160 | Workflows: 9 | Integration targets: 191
+- Tracked significant codebase files: 686 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (302), `tests/` (312)
+- Core modules: 165 | Workflows: 9 | Integration targets: 195
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `9c0a19099a1e3a730940d96db6dc06848a84f8a37e976b70fa1ff0ed869f595a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1705,7 +1713,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `fb6bd24dde641fe693a28f2d80f687f1808f26cc96057384551408314ed2826f`
+- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login

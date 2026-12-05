@@ -1,3 +1,9 @@
+## Consolidated Cloud Governance, Workspace Storage GC, Cutover Custody, and Projection Publish Verification
+
+- `tests/cloud_projection_publish.rs` (`4/4`): verifies single-unit publish with auto-bound `version`/`project_id`/`organization_id`, computed digest, and `393,216`-byte `ResourceBudget` wire limit; multi-unit bundle/array publish with mixed `published` and `duplicate_idempotent` receipts; preflight refusal of `> 262,144`-byte payloads before transport; and fail-closed refusal of fabricated commits, mismatched trees, mismatched digests, and invalid `schema_version` identifiers before transport.
+- `tests/unit/core/cloud_workspace_tests.rs` (`6/6`): includes `custody_reconcile_and_live_check_distinguish_native_task_version_from_task_revision`, proving initial bind, Case-2 re-ensure, and `validate_hosted_task_custody_match` succeed when `native_task_version=2` and `task_revision=1` while failing closed with `CLOUD_CUSTODY_DRIFT` on real version drift (`2 -> 3`).
+- `tests/cloud_admin_boundary.rs`, `tests/doc_alignment.rs` (`6/6`), `tests/release_dependency_policy.rs` (`5/5` for `dactyl-db = "=0.25.0"`), `tests/workspace_gc_storage_2034_2035.rs` (`10/10`), `tests/cloud_resilience_2163.rs` (`10/10`), `tests/cloud_cutover_2176.rs`, `tests/interop_conformance.rs` (`13/13`), `tests/entrypoint_correctness.rs`, `core::work_claim::tests`, `core::cloud_workspace::tests` (`6/6`), `core::workspace::tests` (`42/42`), `core::validate::tests` (`63/63`), and `plugins::knowledge::tests` (`14/14`), plus full green 5/5 GitHub Actions workflows (`CI`, `Decapod Validate`, `Documentation Sync`, `Deploy Docs`, `Constitution Sync and Validation`).
+
 ## Bounded streaming Git blob preparation verification (`native_proof`)
 
 - `tests/native_proof_execution.rs` (`42/42` tests, including `preparer_streams_large_tracked_and_staged_blobs_above_git_output_limit`, `preparer_streaming_catches_secret_split_across_chunk_boundary`, `preparer_streaming_enforces_io_byte_budget_on_large_blobs`, and `preparer_streaming_fails_closed_on_truncated_or_failing_blob_read`), `cargo test --lib bounded_process` (`12/12` including `bounded_stream_stdout_bounds_chunks_and_preserves_nonzero_failure`), and `cargo test --lib native_proof` (`6/6`) verify O(64 KiB) bounded-memory streaming across `prepare_snapshot()`, 256-byte overlap secret scanning across chunk boundaries, IO byte budget enforcement, exact `hash-object` OID matching, and fail-closed scratch cleanup on truncated loose Git objects.
@@ -3014,15 +3020,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (191): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+175 more)
+- Integration test targets (195): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+179 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `9c0a19099a1e3a730940d96db6dc06848a84f8a37e976b70fa1ff0ed869f595a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

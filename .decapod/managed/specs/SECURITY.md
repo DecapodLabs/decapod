@@ -1,3 +1,9 @@
+## Cloud Custody, Projection Preflight, and Public Confidentiality Boundaries
+
+- **Fail-closed projection publication (`src/decapod/core/cloud_projection.rs`)**: `decapod cloud projection publish` rejects unverified or fabricated Git commits, mismatched `tree_sha` values, invalid or mismatched SHA-256 `content_digest` values, invalid `schema_version` identifiers, repository binding mismatches, payloads exceeding `262,144` bytes, and wire envelopes exceeding `393,216` bytes locally across the entire batch before invoking network transport. Transport reuses the repository's ordinary DPoP-authenticated device session and never writes local SQLite state.
+- **Cutover isolation and custody fencing (`src/decapod/core/cloud_workspace.rs`, `workspace_lifecycle.rs`, `workspace_gc.rs`)**: Cloud and Local-to-Cloud cutover worktrees keep workspace leases and receipts in machine-scoped Cloud directories without opening or mutating `.decapod/data/decapod.db`. Hosted workspace task reads (`run_with_hosted_todo_store`, `list_hosted_open_tasks_for_cloud_ref_blocking`) construct `DactylTodoStore` via `cloud_client::connect` so `StorageContext` binds the routed project identity and preserves DPoP request-proof signing while non-cutover Local checkouts remain fail-closed via `BackendSelection::from_project`. Custody admission and live authoring checks (`cloud_project_matches_checkout_identity`) admit exact checkout slugs or server-routed `<org_uuid>/<repo_uuid>` project references while rejecting foreign slugs, enforcing exact `routed.canonical_name == record.project_id` equality on live checks, and refusing cross-project worktree rebinds. Custody verification validates `hosted.version == native_task_version`, active `"in_progress"` state, and exact actor match locally while verifying `(task_revision, fencing_generation)` authoritatively via `custody_get`.
+- **Dactyl `0.25.0` dependency pin (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `tests/release_dependency_policy.rs`)**: Pins crates.io `dactyl-db = "=0.25.0"` (checksum `8abca9a585a785e42d55ec20e899b494362164c1953de8c8c4894dd35ee6810c`) and preserves patched transport dependency floors.
+
 ## Managed resource claim diagnostics
 
 The named resource preflight uses the current Cloud repository context.
@@ -1704,8 +1710,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a7b409341e79e3085b4a7a0f7501622f99ad876e21a6525ec8a89722f61c4eb5`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `9c0a19099a1e3a730940d96db6dc06848a84f8a37e976b70fa1ff0ed869f595a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1749,7 +1755,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `fb6bd24dde641fe693a28f2d80f687f1808f26cc96057384551408314ed2826f`
+- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
