@@ -564,7 +564,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a64dd2a70c4169fd02df773529eeb5399447518b43729f2f0d264f6de5e1862f`
+- Repository signal fingerprint: `39ef1ad4572ba8f77ad1f50125155c8a4fc906bcdc0bab12f1e56a6bf30e7adb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -572,3 +572,16 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ### Bazel Rust tools on macOS
 
 `.config/build/bazelrc` enables the macOS configuration automatically. That configuration keeps debug sections in Rust tools compiled for Bazel execution so the dynamic loader can open procedural macro libraries despite the Mach-O alignment bug in the pinned toolchain. The application target retains its existing compiler settings and Bazel still runs actions in its sandbox.
+
+## Cloud service transition and recovery operations (#2163)
+
+During temporary Cloud unavailability or maintenance windows (`503` / `429`
+with `Retry-After` or `Decapod-Cloud-Status: maintenance`), operators and
+agents keep the committed `backend = "cloud"` repository configuration and
+existing valid sessions without re-enrolling, re-selecting projects, or falling
+back to local SQLite. Read-only operations automatically perform bounded
+jittered retries capped by `ReadRetryPolicy::bounded()` and clamped
+`Retry-After` ceilings (`<= 3600s`). Mutating operations that lose
+acknowledgements after dispatch surface `unknown_mutation_outcome` with
+`readback_required: true` and stable request/operation identities so operators
+reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-todo-recovery.md`).

@@ -1070,6 +1070,13 @@
       ]
     }
   },
+  "checkpoints": [
+    {
+      "id": "cp-2215-24-merge-origin-master",
+      "summary": "Integrate origin/master 14303813a (#2182)",
+      "input_digest": "sha256:55dcae3e3864aeb1316c5763648940963cadf68fb410a992b7f18f7486d60275"
+    }
+  ],
   "intents": {
     "intent:run-2215-external-workspaces": {
       "acceptance_criteria": [],
