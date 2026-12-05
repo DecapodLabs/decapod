@@ -40,6 +40,8 @@ pub struct OrientationPacket {
     pub duty_summary: Option<crate::core::professional_defaults::DutyCompactSummary>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub delivery_endpoint: Option<crate::core::professional_defaults::ResolvedDeliveryContract>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub security: Option<crate::core::action_admission::SecurityOrientationSummary>,
 }
 
 /// The plan context agents must see before selecting an implementation path.
@@ -145,6 +147,15 @@ pub struct ToolSummary {
 // Workspace Subsystem
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkspaceStatusParams {}
+
+/// Exclusive claims use the authenticated RPC actor.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoClaimParams {
+    pub id: String,
+    pub lease_seconds: Option<u64>,
+    pub intent_anchor: Option<String>,
+}
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkspaceStatusResult {
@@ -397,6 +408,20 @@ pub struct ActionAdmitParams {
     pub require_authoritative: bool,
 }
 
+/// Parameters for kernel-witnessed confined execution (`action.execute_confined`, `#2031`).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionExecuteConfinedParams {
+    pub request: crate::core::action_admission::ActionAdmissionRequest,
+    pub execution_spec: crate::core::action_admission::ConfinedExecutionSpec,
+    /// Claimed task ID used by the kernel to re-verify live custody before launching execution.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    /// OCI image reference required when executing a WorkspaceWriteFile under oci_container_mediated_wrapper.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub oci_image: Option<String>,
+}
+
 /// Parameters for post-action effect reconciliation (`action.reconcile`, `#2031`).
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -413,6 +438,29 @@ pub struct ActionReconcileParams {
     /// Optional independently verified OCI container boundary evidence.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub oci_boundary_evidence: Option<crate::core::action_admission::OciBoundaryEvidence>,
+}
+
+/// Parameters for read-only host enforcement conformance matrix (`action.matrix`, `#2031`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionMatrixParams {}
+
+/// Parameters for read-only security boundary orientation and witness status (`action.status`, `#2145`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionStatusParams {
+    /// Optional claimed task ID for custody, flow taint, and witness binding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+}
+
+/// Parameters for read-only four-question Intent · Custody · Trajectory · Proof audit (`action.audit`, `#2047`, `#2145`).
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionAuditParams {
+    /// Optional claimed task ID for audit binding.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
 }
 
 fn default_counterexample_policy_mode() -> crate::core::counterexample::PolicyEnforcementMode {
@@ -1547,6 +1595,54 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "action.matrix".to_string(),
+                description:
+                    "Inspect the versioned host enforcement conformance matrix across observed OCI, host-mediated, cooperative, simulated, and unmediated boundaries"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.status".to_string(),
+                description:
+                    "Inspect accepted security enforcement profile, durable flow taint, causal execution witnesses, and candidate security readiness"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.admit".to_string(),
+                description:
+                    "Evaluate harness-independent pre-action admission against kernel-derived accepted policy, custody, and durable replay/taint state"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.execute_confined".to_string(),
+                description:
+                    "Execute an admitted action through a kernel-controlled rootless OCI or atomic host-mediated boundary and persist a non-forgeable KernelExecutionWitness"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "medium".to_string(),
+            },
+            Capability {
+                name: "action.reconcile".to_string(),
+                description:
+                    "Atomically reconcile a persisted admission decision, causal execution witness, and live kernel readback into an authoritative ActionEffectReceipt"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "action.audit".to_string(),
+                description:
+                    "Evaluate the four-question Intent, Custody, Trajectory, and Proof composite audit for the active candidate"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "workspace.ensure".to_string(),
                 description: "Create or enter an isolated agent workspace".to_string(),
                 stability: "stable".to_string(),
@@ -1585,6 +1681,12 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 name: "todo.manage".to_string(),
                 description: "Add, claim, list, and complete todo tasks".to_string(),
                 stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "todo.claim".to_string(),
+                description: "Attempt an authenticated exclusive TODO claim over RPC".to_string(),
+                stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
             Capability {
@@ -2072,6 +2174,7 @@ enum FailureClass {
     AuthorityRequired,
     UnknownOutcome,
     StaleState,
+    TaskClaimConflict,
     WorkspaceCustody,
     SessionCustody,
     FailedProof,
@@ -2086,6 +2189,7 @@ impl FailureClass {
             Self::AuthorityRequired => "authority_required",
             Self::UnknownOutcome => "unknown_outcome_readback_required",
             Self::StaleState => "stale_state_reread_required",
+            Self::TaskClaimConflict => "task_claim_conflict",
             Self::WorkspaceCustody => "workspace_custody_required",
             Self::SessionCustody => "session_custody_required",
             Self::FailedProof => "failed_proof_repair_required",
@@ -2100,6 +2204,7 @@ impl FailureClass {
             Self::AuthorityRequired => "principal_authority_required",
             Self::UnknownOutcome => "readback_before_retry",
             Self::StaleState => "reread_and_reconcile",
+            Self::TaskClaimConflict => "inspect_canonical_claim",
             Self::WorkspaceCustody => "acquire_isolated_worktree",
             Self::SessionCustody => "acquire_session_or_awareness",
             Self::FailedProof => "repair_and_revalidate",
@@ -2130,6 +2235,10 @@ fn contains_any(haystack_lc: &str, needles: &[&str]) -> bool {
 fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker>) -> FailureClass {
     let code_lc = code.to_ascii_lowercase();
     let msg_lc = message.to_ascii_lowercase();
+
+    if code_lc == "task_claim_conflict" {
+        return FailureClass::TaskClaimConflict;
+    }
 
     // Unknown-after-send outcomes must never recommend blind mutation replay.
     if contains_any(
@@ -2379,6 +2488,8 @@ fn is_read_only_rpc_op(op: &str) -> bool {
                 | "recovery.plan"
                 | "counterexample.evaluate"
                 | "action.matrix"
+                | "action.status"
+                | "action.audit"
                 | "cloud.orgs"
         )
 }
@@ -2491,6 +2602,12 @@ pub fn derive_failure_recovery(
                 "Fresh state read and new exact-commit validation receipt (old proof never carries forward)",
             )
         }
+        FailureClass::TaskClaimConflict => (
+            BlockerKind::Conflict,
+            "Inspect the canonical claim refusal and current TODO state before attempting another claim.",
+            Vec::new(),
+            "Current TODO ownership, scope, and dependency evidence",
+        ),
         FailureClass::WorkspaceCustody => {
             let kind = if code_lc.contains("protected") || msg_lc.contains("protected branch") {
                 BlockerKind::ProtectedBranch
@@ -2721,19 +2838,21 @@ pub fn derive_failure_recovery(
         standards: Some(standards),
     };
 
-    let single_symptom = crate::core::recovery_plan::RefusalSymptom {
-        code: code.to_string(),
-        message: safe_msg.clone(),
-        source: Some(format!("rpc.{op}")),
-        current_revision: None,
-        blocker: Some(blocker.clone()),
-    };
-    let recovery_input = crate::core::recovery_plan::build_recovery_input_from_symptoms(
-        op,
-        &[single_symptom],
-        crate::core::recovery_plan::RecoveryBinding::default(),
-    );
-    let recovery_plan = crate::core::recovery_plan::solve_minimal_recovery_plan(&recovery_input);
+    let recovery_plan = (class != FailureClass::TaskClaimConflict).then(|| {
+        let symptom = crate::core::recovery_plan::RefusalSymptom {
+            code: code.to_string(),
+            message: safe_msg.clone(),
+            source: Some(format!("rpc.{op}")),
+            current_revision: None,
+            blocker: Some(blocker.clone()),
+        };
+        let input = crate::core::recovery_plan::build_recovery_input_from_symptoms(
+            op,
+            &[symptom],
+            crate::core::recovery_plan::RecoveryBinding::default(),
+        );
+        crate::core::recovery_plan::solve_minimal_recovery_plan(&input)
+    });
 
     let details = serde_json::json!({
         "failure_class": class.as_str(),

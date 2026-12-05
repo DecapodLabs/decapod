@@ -318,6 +318,9 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ## `decapod observe`
 - **Intent:** Strictly read-only observability projections and optional authenticated loopback HTTP server
 
+## `decapod action`
+- **Intent:** Independently authorized action admission, confined execution, causal witnesses, and security readiness (#2031, #2032, #2145)
+
 # RPC Operations (Auto-generated)
 
 ### Operation: `AgentInit`
@@ -337,6 +340,12 @@ always stops at a decision gate; Decapod never force-pushes silently.
 ### Operation: `PolicyGrantExplain`
 ### Operation: `RecoveryPlan`
 ### Operation: `CounterexampleEvaluate`
+### Operation: `ActionAdmit`
+### Operation: `ActionExecuteConfined`
+### Operation: `ActionReconcile`
+### Operation: `ActionMatrix`
+### Operation: `ActionStatus`
+### Operation: `ActionAudit`
 ### Operation: `IntentReconcile`
 ### Operation: `ConstitutionMigrate`
 ### Operation: `AgentRegistryQuery`
@@ -477,6 +486,22 @@ inputs, summary, or proof references return `GOVERNANCE_CHECKPOINT_ID_CONFLICT`
 without replacing history. Record changed work with a new ID. This check runs
 under the existing governance-document lock; independent history verification
 still rejects erased or rewritten records in authored commits.
+
+For an exact one-file commit, first commit the current workstream journal with
+the usual checkpoint. Stage the single material path, then attach a checkpoint
+trailer using the same one-line text as the Git commit subject:
+
+```sh
+subject='Fix the parser edge case'
+trailer="$(decapod govern artifacts checkpoint --id parser-fix --summary "$subject" --trailer)" &&
+  git commit -m "$subject" --trailer "$trailer"
+```
+
+The trailer command leaves the canonical journal unchanged. History verification
+recomputes the full staged material digest from the commit, checks its subject,
+first parent and workstream, and verifies that exactly one material path changed.
+Use the cumulative journal checkpoint for governance changes and merges. A
+controller that supports commit trailers must run the ordinary publication gate.
 
 Historical inspection is available without task acquisition:
 `verify-checkpoints --base-branch <accepted> --head-ref <source> --target-base <target> --format json`
@@ -635,3 +660,11 @@ Resume with the same apply command after interruption; never edit its receipt to
 assert success. Responses keep `publication_ready=false` and
 `completion_proven=false`, including committed replays. See
 `docs/architecture/legacy-todo-recovery.md` for bounds and limits.
+
+## Independently Authorized Execution and Causal Witnesses (`decapod action`, `#2031`, `#2032`, `#2145`)
+
+- **Orientation & Status:** `decapod action status [--task-id <ID>] [--format json|text]` (RPC: `action.status`) inspects the accepted `[security]` enforcement profile (`cooperative`, `host_mediated`, or `oci_confined`), active durable flow taint, witnessed vs unwitnessed candidate files, and current security readiness blockers without mutating state.
+- **Host Conformance Matrix:** `decapod action matrix [--format json|text]` (RPC: `action.matrix`) emits the versioned `decapod.host-enforcement-matrix.v1` classifying `observed_oci_isolation`, `observed_host_mediated`, `cooperative_adapter_only`, `simulated_profile`, and `unmediated_bypass`.
+- **Kernel-Mediated Execution:** `decapod action write --task-id <ID> --path <REL> (--content <TEXT> | --from-file <PATH>) --purpose <TEXT>` and `decapod action exec --task-id <ID> [--image <IMG>] [--target <REL>] --purpose <TEXT> -- <ARGV...>` invoke the authoritative three-step kernel sequence (`action.admit` -> `action.execute_confined` -> `action.reconcile`) so pre-action admission, rootless OCI or atomic host-mediated execution, causal `KernelExecutionWitness` persistence, and atomic `ActionEffectReceipt` reconciliation are bound to live custody and accepted policy.
+- **Four-Question Audit:** `decapod action audit [--task-id <ID>] [--format json|text]` (RPC: `action.audit`) evaluates the composite Intent, Custody, Trajectory, and Proof invariant (`decapod.four-question-audit.v1`) against current repository state.
+- **Validation & Publication Enforcement:** Under `host_mediated` or `oci_confined`, `decapod validate` and `decapod workspace publish` fail closed whenever an authored candidate file lacks a matching authoritative reconciled causal execution witness (`SECURITY_UNWITNESSED_MUTATION`), an execution claim is left unreconciled (`SECURITY_UNRECONCILED_EXECUTION`), an adverse receipt is unremediated (`SECURITY_ADVERSE_RECEIPT`), or a candidate attempts to weaken accepted `[security]`, `[custody]`, or `[governance]` policy (`SECURITY_POLICY_DOWNGRADE`).

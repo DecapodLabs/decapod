@@ -15,6 +15,8 @@ mod source_import;
 #[allow(dead_code)]
 mod source_policy;
 
+pub(super) const GITHUB_STAGE_TIMING_FILE: &str = "github-stage-timing.json";
+
 #[derive(Debug, Clone, Copy)]
 pub enum SnapshotMode {
     /// Persist exact H/T/B/current-ref/tags for an authorized same-branch push.
@@ -24,6 +26,96 @@ pub enum SnapshotMode {
     /// Verify the externally pushed current branch, then collect exact-H proof.
     /// The real workspace branch is retained and must never be cleaned up.
     ResumeAndCollect,
+}
+
+fn release_projection_drift(
+    options: &Options,
+    budget: &RuntimeBudget<'_>,
+    project: &CurrentProject,
+    head: &str,
+    base: &str,
+) -> io::Result<Option<Blocker>> {
+    use crate::core::project_specs::LOCAL_PROJECT_SPECS_MANIFEST;
+    use crate::plugins::container::{
+        MANAGED_DOCKERFILE_REL_PATH, managed_dockerfile_matches_release,
+    };
+
+    if !project.configuration.validation_github_actions_preflights {
+        return Ok(None);
+    }
+    let entries = text(git(
+        options,
+        budget,
+        &[
+            "ls-tree",
+            "-z",
+            head,
+            "--",
+            "Cargo.toml",
+            LOCAL_PROJECT_SPECS_MANIFEST,
+            MANAGED_DOCKERFILE_REL_PATH,
+        ],
+    )?)?;
+    let tracked: BTreeMap<_, _> = entries
+        .split_terminator('\0')
+        .filter_map(|entry| entry.split_once('\t').map(|(mode, path)| (path, mode)))
+        .collect();
+    let projections = [LOCAL_PROJECT_SPECS_MANIFEST, MANAGED_DOCKERFILE_REL_PATH];
+    if !tracked.contains_key("Cargo.toml") || !projections.iter().any(|p| tracked.contains_key(p)) {
+        return Ok(None);
+    }
+    let blob = |path: &str| text(git(options, budget, &["show", &format!("{head}:{path}")])?);
+    let cargo: toml::Table = toml::from_str(&blob("Cargo.toml")?).map_err(io::Error::other)?;
+    let Some(package) = cargo.get("package").and_then(toml::Value::as_table) else {
+        return Ok(None);
+    };
+    if package.get("name").and_then(toml::Value::as_str) != Some("decapod") {
+        return Ok(None);
+    }
+    let release = package
+        .get("version")
+        .and_then(toml::Value::as_str)
+        .ok_or_else(|| invalid("Decapod package lacks a committed release version"))?;
+    let changed = &project.facts.changed_paths;
+    if changed.contains("Cargo.toml")
+        && changed.contains("Cargo.lock")
+        && changed
+            .iter()
+            .all(|path| matches!(path.as_str(), "Cargo.toml" | "Cargo.lock" | "CHANGELOG.md"))
+        && crate::core::release_metadata::classify(&options.root, "push", base, head)
+            .map_err(io::Error::other)?
+    {
+        return Ok(None);
+    }
+
+    let mut stale = Vec::new();
+    for path in projections {
+        let Some(mode) = tracked.get(path) else {
+            continue;
+        };
+        let regular = mode.starts_with("100644 blob ") || mode.starts_with("100755 blob ");
+        let matches = regular && {
+            let content = blob(path)?;
+            if path == MANAGED_DOCKERFILE_REL_PATH {
+                managed_dockerfile_matches_release(&content, release).is_ok()
+            } else {
+                serde_json::from_str::<serde_json::Value>(&content)
+                    .is_ok_and(|manifest| manifest["decapod_release"].as_str() == Some(release))
+            }
+        };
+        if !matches {
+            stale.push(path);
+        }
+    }
+    Ok((!stale.is_empty()).then(|| {
+        Blocker::new(
+            "RELEASE_PROJECTION_DRIFT",
+            format!(
+                "The committed projections in {} must match Decapod {release}. Use that release to run `decapod govern project-check --refresh-specs`, checkpoint and commit the regenerated files, then retry validation.",
+                stale.join(", ")
+            ),
+        )
+    }))
 }
 
 /// A fixed importer setup reviewed independently before candidate outcomes.
@@ -128,6 +220,7 @@ pub struct SnapshotHost<'a, R: Runner> {
     artifact_directory: Option<PathBuf>,
     buildkite_contract: Option<ReviewedBuildkiteImporter>,
     evidence_directory: Option<PathBuf>,
+    github_resume_available: bool,
     rust_worker_authorizer: Option<NativeAuthorizer<'a>>,
 }
 impl<'a, R: Runner> SnapshotHost<'a, R> {
@@ -173,6 +266,7 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             buildkite_contract: None,
             project_check: Box::new(project_check),
             evidence_directory: None,
+            github_resume_available: false,
             rust_worker_authorizer: None,
         })
     }
@@ -233,6 +327,15 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
             suite_limits(&self.options, budget)?,
             budget.cancel,
         )?;
+        if let Some(blocker) = release_projection_drift(
+            &self.options,
+            budget,
+            project,
+            &state.head_revision,
+            &state.accepted_base_revision,
+        )? {
+            return Ok(vec![blocker]);
+        }
         let actual_target = transport::accepted_target(
             &mut self.runner,
             &self.options.root,
@@ -336,10 +439,26 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     "BUILDKITE_PUBLIC_READER_REQUIRED: configure the reviewed typed public reader before collecting source proof",
                 ));
             }
+            let mut note_github_timeout = |error: &io::Error| {
+                if github
+                    && error.kind() == io::ErrorKind::TimedOut
+                    && !budget.cancellation().is_cancelled()
+                {
+                    self.github_resume_available = read_handoff(
+                        &directory.join("snapshot-handoff.json"),
+                    )
+                    .is_ok_and(|record| {
+                        serde_json::to_value(&snapshot).is_ok_and(|expected| expected == record)
+                    });
+                }
+            };
             let reader = &mut self.public_buildkite;
-            if !github {
-                eprintln!("Buildkite validation: stage=provider_terminal_wait");
-            }
+            let provider_name = if github {
+                "GitHub Actions"
+            } else {
+                "Buildkite"
+            };
+            eprintln!("{provider_name} validation: stage=provider_terminal_wait");
             let provider_started = Instant::now();
             let terminal = automatic::wait_for_source_runs(
                 &mut self.runner,
@@ -348,13 +467,14 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                 &plan,
                 Duration::from_secs(5),
                 &provider_budget,
-            )?;
+            );
             let provider_terminal_wait_ms = provider_started.elapsed().as_millis();
-            if !github {
+            if github || terminal.is_ok() {
                 eprintln!(
-                    "Buildkite validation: stage=provider_terminal_wait elapsed_ms={provider_terminal_wait_ms}"
+                    "{provider_name} validation: stage=provider_terminal_wait elapsed_ms={provider_terminal_wait_ms}"
                 );
             }
+            let terminal = terminal.inspect_err(&mut note_github_timeout)?;
             let collection_started = Instant::now();
             let collection = if github {
                 source_import::github_sources(
@@ -391,13 +511,14 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     &directory,
                     &provider_budget,
                 )
-            }?;
+            };
             let custody_collection_ms = collection_started.elapsed().as_millis();
-            if !github {
+            if github || collection.is_ok() {
                 eprintln!(
-                    "Buildkite validation: stage=custody_collection elapsed_ms={custody_collection_ms}"
+                    "{provider_name} validation: stage=custody_collection elapsed_ms={custody_collection_ms}"
                 );
             }
+            let collection = collection.inspect_err(note_github_timeout)?;
             self.verified_checks = collection.checks;
             self.github_artifacts = collection.github_artifacts;
             blockers.extend(collection.blockers);
@@ -408,15 +529,39 @@ impl<'a, R: Runner> SnapshotHost<'a, R> {
                     .is_none_or(|key| !self.verified_checks.contains_key(key))
             });
             let recheck_started = Instant::now();
-            terminal.recheck(&mut self.runner, reader, &snapshot, &plan, &provider_budget)?;
-            if !github {
+            let recheck =
+                terminal.recheck(&mut self.runner, reader, &snapshot, &plan, &provider_budget);
+            let terminal_recheck_ms = recheck_started.elapsed().as_millis();
+            if github {
+                eprintln!(
+                    "GitHub Actions validation: stage=terminal_recheck elapsed_ms={terminal_recheck_ms}"
+                );
+            }
+            recheck?;
+            if github {
+                let timing = serde_json::json!({
+                    "schema": "decapod.github-stage-timing.v1",
+                    "provider_terminal_wait_ms": provider_terminal_wait_ms,
+                    "custody_collection_ms": custody_collection_ms,
+                    "terminal_recheck_ms": terminal_recheck_ms,
+                    "source_head": snapshot.transport_head(),
+                    "accepted_base": state.accepted_base_revision,
+                    "measurement_only": true
+                });
+                let result = serde_json::to_vec_pretty(&timing)
+                    .map_err(io::Error::other)
+                    .and_then(|bytes| write_new(&directory.join(GITHUB_STAGE_TIMING_FILE), &bytes));
+                if let Err(error) = result {
+                    eprintln!("GitHub Actions validation: timing record unavailable: {error}");
+                }
+            } else {
                 write_new(
                     &directory.join("buildkite-stage-timing.json"),
                     &serde_json::to_vec_pretty(&serde_json::json!({
                         "schema": "decapod.buildkite-stage-timing.v1",
                         "provider_terminal_wait_ms": provider_terminal_wait_ms,
                         "custody_collection_ms": custody_collection_ms,
-                        "terminal_recheck_ms": recheck_started.elapsed().as_millis(),
+                        "terminal_recheck_ms": terminal_recheck_ms,
                         "source_head": snapshot.transport_head(),
                         "measurement_only": true
                     }))
@@ -492,6 +637,7 @@ impl<R: Runner> Host for SnapshotHost<'_, R> {
         project: &CurrentProject,
         budget: &RuntimeBudget<'_>,
     ) -> Result<ExecutionSelection, Vec<Blocker>> {
+        self.github_resume_available = false;
         match self.stage(project, budget) {
             Ok(blockers) if blockers.is_empty() => {
                 if self.verified_checks.len() != project.catalog.obligations().len() {
@@ -523,6 +669,10 @@ impl<R: Runner> Host for SnapshotHost<'_, R> {
             Ok(blockers) => Err(blockers),
             Err(error) => Err(vec![Blocker::new("SNAPSHOT_NOT_READY", error.to_string())]),
         }
+    }
+    fn selection_failure_guidance(&self) -> Option<ValidationGuidance> {
+        self.github_resume_available
+            .then(ValidationGuidance::for_github_snapshot_resume)
     }
     fn execute(
         &mut self,
@@ -1328,5 +1478,131 @@ mod tests {
             assert_eq!(path.metadata().unwrap().permissions().mode() & 0o777, 0o600);
         }
         check_adoption(&options, &host.repository, &path, &record);
+    }
+
+    #[test]
+    fn github_handoff_distinguishes_release_cuts_from_stale_post_release_projections() {
+        use crate::core::project_specs::LOCAL_PROJECT_SPECS_MANIFEST;
+        use crate::plugins::container::MANAGED_DOCKERFILE_REL_PATH;
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("source");
+        fs::create_dir_all(root.join(".decapod/managed")).unwrap();
+        command(&root, &["init", "-b", "work"]);
+        command(&root, &["config", "user.name", "Snapshot Test"]);
+        command(&root, &["config", "user.email", "snapshot@example.invalid"]);
+        let commit = |message: &str| {
+            command(&root, &["add", "."]);
+            command(&root, &["commit", "-m", message]);
+            command(&root, &["rev-parse", "HEAD"])
+        };
+        let write_release = |version: &str| {
+            fs::write(
+                root.join("Cargo.toml"),
+                format!("[package]\nname = \"decapod\"\nversion = \"{version}\"\n"),
+            )
+            .unwrap();
+            fs::write(
+                root.join("Cargo.lock"),
+                format!("[[package]]\nname = \"decapod\"\nversion = \"{version}\"\n"),
+            )
+            .unwrap();
+        };
+        let write_projections = |version: &str| {
+            fs::write(
+                root.join(LOCAL_PROJECT_SPECS_MANIFEST),
+                serde_json::json!({ "decapod_release": version }).to_string(),
+            )
+            .unwrap();
+            fs::write(
+                root.join(MANAGED_DOCKERFILE_REL_PATH),
+                format!(
+                    "# Generated by decapod container profile\nARG DECAPOD_IMAGE=ghcr.io/decapodlabs/decapod:v{version}-debian\nARG DECAPOD_VERSION={version}\n"
+                ),
+            )
+            .unwrap();
+        };
+        fs::write(root.join(CONFIG), "[proof]\n").unwrap();
+        fs::write(root.join(GOVERNANCE), "{}\n").unwrap();
+        fs::write(root.join("source"), "base").unwrap();
+        write_release("1.2.3");
+        write_projections("1.2.3");
+        let previous = commit("base");
+        write_release("1.2.4");
+        let release = commit("metadata-only release");
+        command(
+            &root,
+            &["update-ref", "refs/remotes/origin/master", &release],
+        );
+        let options = Options {
+            root: root.canonicalize().unwrap(),
+            git: PathBuf::from("/usr/bin/git").canonicalize().unwrap(),
+            repository: "fixture/decapod".into(),
+            base_branch: "master".into(),
+            accepted_base_ref: "refs/remotes/origin/master".into(),
+            evidence_parent: temp.path().join("evidence"),
+            timeout: Duration::from_secs(30),
+            max_input_bytes: 128 * 1024 * 1024,
+            max_files: 10_000,
+            max_output_bytes: 1024 * 1024,
+            target: None,
+        };
+        fs::create_dir(&options.evidence_parent).unwrap();
+        let runner = LocalOnly {
+            official: OfficialCli::new(
+                options.git.clone(),
+                PathBuf::from("/usr/bin/true"),
+                None,
+                |_, _| Ok(()),
+            )
+            .unwrap(),
+            base: release.clone(),
+            remote_reads: 0,
+        };
+        let mut host = SnapshotHost::new(
+            options.clone(),
+            Repository::new("fixture", "decapod").unwrap(),
+            runner,
+            SnapshotMode::PrepareForHost,
+            None,
+            None,
+            |_| Ok(ProjectPrerequisites::ProviderRequired),
+        )
+        .unwrap();
+        let cancel = Cancellation::default();
+        let budget = RuntimeBudget {
+            deadline: Instant::now() + Duration::from_secs(30),
+            cancel: &cancel,
+            max_output_bytes: 1024 * 1024,
+            bytes_left: 128 * 1024 * 1024,
+        };
+        let mut project = project(&root);
+        project.configuration.validation_github_actions_preflights = true;
+        project.configuration.validation_buildkite_preflights = false;
+        project.facts.changed_paths = BTreeSet::from(["Cargo.toml".into(), "Cargo.lock".into()]);
+        assert!(
+            release_projection_drift(&options, &budget, &project, &release, &previous)
+                .unwrap()
+                .is_none()
+        );
+
+        fs::write(root.join("source"), "ordinary candidate").unwrap();
+        let stale_head = commit("ordinary candidate");
+        project.facts.changed_paths = BTreeSet::from(["source".into()]);
+        let blockers = host.stage(&project, &budget).unwrap();
+        assert_eq!(blockers.len(), 1);
+        assert_eq!(blockers[0].code, "RELEASE_PROJECTION_DRIFT");
+        assert!(blockers[0].detail.contains(LOCAL_PROJECT_SPECS_MANIFEST));
+        assert!(blockers[0].detail.contains(MANAGED_DOCKERFILE_REL_PATH));
+        assert!(blockers[0].detail.contains("Decapod 1.2.4"));
+        assert_eq!(host.runner.remote_reads, 0);
+        assert!(host.evidence_directory().is_none());
+        assert_eq!(command(&root, &["rev-parse", "HEAD"]), stale_head);
+        assert!(command(&root, &["status", "--porcelain"]).is_empty());
+
+        write_projections("1.2.4");
+        commit("refresh release projections");
+        let blockers = host.stage(&project, &budget).unwrap();
+        assert_eq!(blockers[0].code, "SNAPSHOT_UPLOAD_PENDING");
     }
 }

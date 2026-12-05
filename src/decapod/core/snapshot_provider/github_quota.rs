@@ -273,35 +273,15 @@ mod tests {
     #[cfg(unix)]
     mod transport {
         use super::super::super::{
-            CommandSpec, PublicGithubReads, Reply, Repository, Runner, provider,
+            CommandSpec, PublicGithubReads, Reply, Repository, Runner, provider, write_curl_fixture,
         };
         use super::*;
-        use std::os::unix::fs::PermissionsExt;
 
         struct NoFallback;
         impl Runner for NoFallback {
             fn execute(&mut self, _: &CommandSpec, _: &Budget<'_>) -> Result<Reply> {
                 panic!("anonymous quota handling must not select another transport");
             }
-        }
-
-        fn write_curl_fixture(path: &std::path::Path, script: &str) {
-            // A parallel fork can inherit a writable descriptor from the test
-            // process. Write in a separate child so Linux can execute the
-            // fixture as soon as the writer exits.
-            let written = std::process::Command::new("/bin/sh")
-                .args(["-c", "printf '%s' \"$1\" > \"$2\"", "write-curl-fixture"])
-                .arg(script)
-                .arg(path)
-                .output()
-                .expect("write synthetic curl fixture in child process");
-            assert!(
-                written.status.success(),
-                "write curl fixture {}: {}",
-                path.display(),
-                String::from_utf8_lossy(&written.stderr)
-            );
-            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
         }
 
         fn fixture(

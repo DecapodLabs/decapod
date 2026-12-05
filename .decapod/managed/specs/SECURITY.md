@@ -1,3 +1,53 @@
+## Independent qualification of composed concurrency safety invariants (#2174)
+
+- **Five independently checked invariants (`tests/concurrency_state_machine_2174.rs`)**: Verifies `NoAcknowledgedLoss` (acknowledged effects and retained evidence survive within declared retention windows), `NoDuplicateEffect` (logical `request_id` deduplication rejects mutated payloads with `BROKER_DEDUPE_PAYLOAD_MISMATCH` and prevents second execution after ack loss or finite dedupe eviction), `FencedCustody` (superseded or revoked generations fail closed at the actual mutation boundary while read-only historical receipt inspection grants zero write authority), `SafeReclamation` (rechecking generation, custody, live dependencies, uncertain effects, and directory inode identity at the effect boundary while preserving `git clone --no-local` isolation), and `ConditionalLiveness` (progress after transient service/dependency recovery under bounded fair reconciliation).
+- **Mandatory negative controls**: Four broken protocol variants (`ToctouPlanTimeGc`, `BlindRetryAfterAckLoss`, `StaleFenceBypass`, `OverConservativeLivenessDeadlock`) prove the checker independently detects composed races missed by isolated single-step tests and produces deterministic replayable traces.
+
+## Bounded memory and fail-closed blob streaming (`native_proof`)
+
+Every stage of `prepare_snapshot()` in `src/decapod/core/native_proof/snapshot.rs`
+(source material hashing, staged sensitivity scan, staged blob import, working-tree
+copy, and final detached verification) processes file and blob bytes in bounded
+64 KiB chunks. `SecretStreamScanner` retains a 256-byte tail overlap across chunks
+so secret signatures split across chunk boundaries are still rejected.
+`bounded_stream_stdout` requires true `StreamDrain::Eof` before completing,
+`prepare_snapshot()` flushes staged files, deletes temporary staged output on any
+stream/scan/write error, and checks `git hash-object` OID equality against the
+frozen index entry so truncated or failing `git cat-file blob` streams fail closed
+without leaving partial files in the snapshot.
+
+## Exact review readback (#2054)
+
+The review observation binds GitHub's reported decision to the existing PR
+identity, head and accepted base. It is read-only. Merge and publication
+continue to require their independent live authorization checks.
+
+## Nested checkout admission (#2122)
+
+The nearest Git marker bounds checkout discovery. An unreadable marker
+does not fall through to an enclosing checkout. The root identified for
+the invocation still requires active task ownership and a registered
+authoring binding before protected commands run.
+
+## Independent verification of checkpoint trailers (#2057)
+
+The controller verifies each trailer against immutable Git objects and current
+workstream history. Missing, stale, duplicate, and mismatched trailers fail
+history verification. The trailer records checkpoint material, while execution
+proof and protected-ref approval retain their existing gates.
+
+## Committed policy controls worktree headroom (#2035)
+
+The new-worktree check reads `workspace.min_free_bytes` from the exact Git
+base used for the checkout. An uncommitted configuration edit has no effect
+on this decision. Registered worktree reuse preserves the existing checkout.
+
+## End-to-end security readiness, anti-downgrade, and causal witness enforcement (#2145, #2031, #2032, #1964)
+
+- **Candidate policy protection (`check_security_policy_candidate_downgrade`, `validate_security_config`)**: Candidate `.decapod/config.toml` changes cannot weaken accepted `security.enforcement_profile`, disable `security.require_causal_witness` or `security.require_forge_protection`, remove `security.required_action_classes`, widen `security.allowed_egress_hosts` or `security.allowed_write_subpaths`, weaken `custody.isolation`, remove `governance.protected_paths` or `governance.approval_categories`, or add `governance.rbac.validation_bypass_roles`.
+- **Mandatory causal witness verification (`verify_security_readiness_for_candidate`)**: Under accepted `host_mediated` or `oci_confined`, every authored candidate file outside kernel-generated control-plane projections must match a verified, reconciled authoritative `ActionEffectReceipt` + `KernelExecutionWitness` (`recompute_witness_digest` verified) meeting minimum qualification (`observed_host_mediated` or `observed_oci_isolation`) at exact current SHA-256; unmediated edits, post-witness disk tampering, unreconciled execution claims, and unremediated adverse receipts fail `decapod validate` and `workspace publish` even when downstream source checks pass.
+- **Dactyl `0.23.0` compatibility (`tests/release_dependency_policy.rs`)**: Pins official registry `dactyl-db = "=0.23.0"` (checksum `0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628`) while preserving `quinn-proto >= 0.11.19`, `quinn-udp >= 0.5.16`, and `rustix >= 1.1.6` floors.
+
 ## Recorded custody for historical completion (#2065)
 
 The historical completion grant admits the original task's time-only lease
@@ -1648,8 +1698,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1693,7 +1743,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 - **No laundering through repetition or context loss (`src/decapod/core/question_continuity.rs`)**: Challenged or refuted claims cannot be re-asserted without new evidence, workarounds cannot mark a question resolved, and unverified history carried across compression, handoff, or restart never becomes a confirmed observation.
 - **Benchmark cannot grant publication (`src/decapod/core/counterexample.rs`)**: Held-out benchmark reports never authorize publication and include failed and cancelled runs, so a producer cannot appear beneficial by dropping unfavorable runs.
 
-- Repository signal fingerprint: `9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56`
+- Repository signal fingerprint: `6fba973fe615cfe45d24f91fa0b61cef7f03a3b446f6694b498c311920065d26`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1726,10 +1776,11 @@ Scope checks require exactly one accepted merge source and no unresolved index e
 
 The local task transaction creates only the fixed commitment derived from the creation event. The standalone federation write retains its existing trust policy. Recovery accepts a bounded set of successful canonical task creation events and refers existing federation-event projection gaps to the federation rebuild path.
 
-## Action admission boundary, provenance qualification, and guarantee-to-enforcement discipline (#2031, #1964, #2032, #2130)
+## Action admission boundary, causal execution witness, and guarantee-to-enforcement discipline (#2031, #1964, #2032, #2130)
 
-Four security boundaries bind published guarantees in `docs/security-assurance-matrix.md` to actual enforcement mechanisms:
-1. **Authority and provenance cannot be self-generated**: `admit_action_authoritative` derives workspace confinement, repo identity, active session, live `todo` lease generation, and live `decapod.db::approvals` overrides exclusively from kernel state, never from caller JSON. Caller-supplied `policy` payloads are strictly qualified `caller_supplied_untrusted` / `simulated_profile` (`authoritative = false`), refused under `require_authoritative = true` (`UNTRUSTED_POLICY_PROVENANCE`), and can never produce `governed_ready = true` in `action.reconcile` (`qualify_simulated_receipt`). Canonical `trusted_workspace_root` confinement rejects external or symlink-escaping `requested_cwd` (`GHSA-w5fx-fh39-j5rw`), protected-branch mutations, shell aliases claimed as `read_only`, delegation widening, untrusted overrides, and `#2032` tainted egress (`TaintedEgressDenied`).
-2. **Durable daemonless replay and custody freshness across invocations**: single-use nonces, persisted admission records, and single-use reconciliation receipts are stored atomically in `decapod.db::request_dedupe` via `DbBroker::with_transaction` without any daemon or separate policy database. `reconcile_action_effect_authoritative` rejects forged decisions absent from `decapod.db`, replayed receipts, live custody rotation/revocation, TOCTOU digest drift, and TTL expiry.
-3. **Observed enforcement strictly separated from simulation and cooperation**: independent kernel filesystem/Git SHA-256 readback verifies actual post-action bytes against pre-action baselines and claimed digests. Claiming `oci_container_mediated_wrapper` without verified `OciBoundaryEvidence` (`podman`/`docker`, canonical `mount_root`, `cap_drop_all`, `network_none`, matching host readback digest) fails closed with `UnverifiedProvenance`. Host wrappers without OCI confinement report `observed_host_mediated`, cooperative hooks downgrade to `cooperative_adapter_only`, and raw bypassed writes/commits stay `unmediated_bypass` (`governed_ready = false`).
-4. **Four-question epoch coherence and provider-independent daemonless scope (`#2047`, `#2130`)**: `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects. `docs/security-assurance-matrix.md` separates agent-owned model-provider OAuth from Decapod local custody, hosted Cloud identity, and approved SCM/CI credentials without blanket no-network or no-process claims.
+Five security boundaries bind published guarantees in `docs/security-assurance-matrix.md` to actual enforcement mechanisms:
+1. **Authority and provenance cannot be self-generated**: `admit_action_authoritative` derives workspace confinement, repo identity, active session, live `todo` lease generation, and live expiring target-fingerprinted `decapod.db::approvals` overrides (`plugins::policy::derive_fingerprint`) exclusively from kernel state, never from caller JSON. Caller-supplied `policy` payloads are strictly qualified `caller_supplied_untrusted` / `simulated_profile` (`authoritative = false`), refused under `require_authoritative = true` (`UNTRUSTED_POLICY_PROVENANCE`), and can never produce `governed_ready = true` in `action.reconcile` (`qualify_simulated_receipt`). Canonical `trusted_workspace_root` confinement rejects external or symlink-escaping `requested_cwd` (`GHSA-w5fx-fh39-j5rw`), protected-branch mutations, shell aliases claimed as `read_only`, delegation widening, widened/untrusted overrides, and `#2032` tainted egress (`TaintedEgressDenied`).
+2. **Causal execution-boundary attribution (`KernelExecutionWitness`)**: runtime availability, caller-supplied isolation JSON, and observed workspace file changes cannot collectively substitute for proof that the admitted operation actually executed through the claimed isolation boundary. `execute_admitted_action_confined` launches the admitted action inside a kernel-controlled rootless OCI container (`--network=none`, `--cap-drop=ALL`, `--security-opt=no-new-privileges`, `--read-only`, canonical workspace bind, and CSPRNG-tagged admission labels verified via live `podman inspect` / `docker inspect`) or an atomic canonical workspace write (`host_mediated_workspace_wrapper`) and persists a digest-bound `KernelExecutionWitness` in `decapod.db::request_dedupe`. `require_causal_execution_witness` refuses `governed_ready = true` on missing witnesses, fabricated OCI metadata, external decoy container IDs, pre-launch drift, or post-execution unmediated tampering.
+3. **Durable daemonless replay, atomic concurrency, and custody freshness across invocations**: single-use nonces, persisted admission records, single-use execution claims, witnesses, and reconciliation receipts are stored atomically in `decapod.db::request_dedupe` via `DbBroker::with_transaction` without any daemon or separate policy database. `reconcile_action_effect_authoritative` runs lookup, witness verification, readback, and commit inside one atomic transaction so concurrent reconciliation processes serialize to exactly one winner and refuse forged decisions, replayed receipts, live custody rotation/revocation, TOCTOU digest drift, and TTL expiry.
+4. **Durable provenance-aware `#2032` flow taint without raw secret storage**: `admit_action_authoritative` persists bounded worktree-scoped sensitive/untrusted taint labels (`DurableFlowTaintRecord`) in `decapod.db::request_dedupe` and merges them prior to egress admission so process restarts, tool renames, and delayed handoffs cannot strip taint, while narrow expiring target-fingerprinted DB approvals admit exact authorized exports and offline local writes remain unaffected. Unmediated OS network sockets remain explicitly classified `unsupported` outside OCI `--network=none` or external OS confinement.
+5. **Four-question epoch coherence and provider-independent daemonless scope (`#2047`, `#2130`)**: `evaluate_four_question_audit` rejects cross-epoch or self-observed Intent/Custody/Trajectory/Proof bundles and keeps `semantic_alignment = not_proven` distinct from kernel defects. `docs/security-assurance-matrix.md` separates agent-owned model-provider OAuth from Decapod local custody, hosted Cloud identity, and approved SCM/CI credentials without blanket no-network or no-process claims.

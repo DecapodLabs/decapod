@@ -290,6 +290,14 @@ impl ValidationGuidance {
         }
     }
 
+    fn for_github_snapshot_resume() -> Self {
+        Self {
+            next_action: "resume_snapshot",
+            instruction: "GitHub Actions validation reached its deadline with a private snapshot handoff. Confirm the exact source and accepted target, then run decapod validate --snapshot-resume <evidence directory>/snapshot-handoff.json. If you have the raw GitHub artifact archives for this candidate, supply --provider-artifacts <directory>. The resumed validation independently verifies required provider evidence before reporting readiness.",
+            ..Self::for_outcome(false)
+        }
+    }
+
     fn for_controller_contract_unsupported() -> Self {
         Self {
             next_action: "obtain_supported_controller",
@@ -522,6 +530,9 @@ pub trait Host {
         Err(invalid("RUST_WORKER_ADAPTER_UNAVAILABLE"))
     }
     fn evidence_directory(&self) -> Option<&Path> {
+        None
+    }
+    fn selection_failure_guidance(&self) -> Option<ValidationGuidance> {
         None
     }
     /// Native execution requires the actual partial project checks. Buildkite
@@ -1556,6 +1567,8 @@ fn run(
                 .any(|b| b.detail.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"))
             {
                 report.agent_guidance = ValidationGuidance::for_human_authorization_required();
+            } else if let Some(guidance) = host.selection_failure_guidance() {
+                report.agent_guidance = guidance;
             }
             report.blockers = blockers;
             report.evidence_path = host.evidence_directory().map(Path::to_path_buf);
@@ -1596,6 +1609,15 @@ fn run(
                 &directory.join("snapshot-handoff.json"),
                 &budget.read(&handoff)?,
             )?;
+        }
+        let timing = previous.join(snapshot::GITHUB_STAGE_TIMING_FILE);
+        if project.configuration.validation_github_actions_preflights
+            && timing.is_file()
+            && let Err(error) = budget.read(&timing).and_then(|bytes| {
+                write_new(&directory.join(snapshot::GITHUB_STAGE_TIMING_FILE), &bytes)
+            })
+        {
+            eprintln!("GitHub Actions validation: timing record could not be retained: {error}");
         }
     }
     report.evidence_path = Some(directory.clone());
@@ -1878,6 +1900,41 @@ fn run(
             "LAYA_READINESS_BLOCKED",
             decision.reason.clone(),
         ));
+    }
+    let gov_store_root = super::store::find_governance_root(&options.root)
+        .join(".decapod")
+        .join("data");
+    let active_task_id = crate::plan_governance::load_plan(&options.root)
+        .ok()
+        .flatten()
+        .and_then(|p| p.todo_ids.first().cloned());
+    match super::action_admission::verify_security_readiness_for_candidate(
+        &options.root,
+        &gov_store_root,
+        active_task_id.as_deref(),
+    ) {
+        Ok(sec_report) if !sec_report.ready => {
+            report.proof_ready = false;
+            report.ready = false;
+            for sec_blocker in sec_report.blockers {
+                report.blockers.push(Blocker::new(
+                    &sec_blocker.code,
+                    format!(
+                        "{} (recovery: {})",
+                        sec_blocker.detail, sec_blocker.recovery
+                    ),
+                ));
+            }
+        }
+        Err(err) => {
+            report.proof_ready = false;
+            report.ready = false;
+            report.blockers.push(Blocker::new(
+                "SECURITY_READINESS_EVALUATION_FAILED",
+                err.to_string(),
+            ));
+        }
+        Ok(_) => {}
     }
     report.agent_guidance = ValidationGuidance::for_readiness_outcome(
         report.proof_ready,

@@ -512,3 +512,17 @@ block automatic recovery. V1 supports only empty input or exact canonical copies
 and has no automatic cancellation/supersession path. Do not remove files,
 rewrite receipt phases, replay unknown task mutations or invent a completion
 claim. A committed physical retirement still requires ordinary task validation.
+
+### `SECURITY_UNWITNESSED_MUTATION` / `SECURITY_UNRECONCILED_EXECUTION` / `SECURITY_ADVERSE_RECEIPT`
+
+Under an accepted `host_mediated` or `oci_confined` security profile, every authored candidate change must carry an authoritative, reconciled `ActionEffectReceipt` backed by a kernel-persisted `KernelExecutionWitness` in `decapod.db` matching the exact committed file SHA-256 and minimum boundary qualification.
+
+1. Run `decapod action status --task-id <id> --format json` to inspect which file(s) lack a causal witness or have an unreconciled/adverse receipt.
+2. Re-apply each unwitnessed or post-admission-mutated file through `decapod action write --task-id <id> --path <rel> --from-file <src> --purpose "..."` (or `decapod action exec` under `oci_confined`, or the three-step RPC sequence `action.admit` -> `action.execute_confined` -> `action.reconcile`).
+3. Re-checkpoint, commit the exact witnessed candidate, and rerun `decapod validate`. Do not attempt to weaken `.decapod/config.toml` or set bypass environment variables (`SECURITY_POLICY_DOWNGRADE` and `MANDATORY_DOWNGRADE_FLAG_REJECTED` always fail closed).
+
+### `SECURITY_POLICY_DOWNGRADE` / `TAINTED_EGRESS_DENIED` / `CUSTODY_GENERATION_STALE`
+
+- **`SECURITY_POLICY_DOWNGRADE`:** Restore `.decapod/config.toml` so `[security]`, `[custody]`, and `[governance]` meet or exceed accepted base policy. Policy weakening requires human review on the accepted target.
+- **`TAINTED_EGRESS_DENIED`:** Durable flow taint (`secret_input`, `untrusted_remote_content`, `credential_material`) persists across restarts, worktrees, and handoffs. Mediated network egress stays blocked unless an operator grants an explicit live target-fingerprinted approval (`decapod govern policy approve`). Local offline work remains allowed.
+- **`CUSTODY_GENERATION_STALE` / `NONCE_REPLAYED`:** Refresh live task custody (`decapod todo claim --id <id>` or `decapod todo renew --id <id>`) and issue a fresh admission request with a new nonce. Never replay a consumed admission nonce.
