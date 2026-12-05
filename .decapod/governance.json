@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
+    "accepted_commit": "9d2ae1de544b10330e136fcd35b7b43f5f29bae5",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,108 +1046,105 @@
     }
   },
   "change": {
-    "id": "change_01M918WFHXWS1XP3WK1QH4KFD1",
-    "base_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
+    "id": "change_2191_agents_substrate",
+    "base_commit": "9d2ae1de544b10330e136fcd35b7b43f5f29bae5",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2083-lease-readback": {
-      "statement": "Ending a Local session clears the persisted lease and leaves peer checkout custody intact.",
-      "falsifier": "A released task keeps a deadline or reports an active lease, or the peer loses its active lease during scoped expiry.",
-      "status": "supported",
+    "claim:issue-2191-agents-shared-substrate": {
+      "statement": "Canonical template_agents() communicates Decapod's shared-substrate consultation value under the managed contract while keeping UTF-8 bytes, word count, and rendered lines at or below the accepted origin/master baseline and preserving all commands, Golden Rules, invariants, validator anchors, and entrypoint integrity gates.",
+      "falsifier": "Rendered AGENTS.md exceeds baseline UTF-8 byte/word/line budgets, drops any bash block/Golden Rule/invariant/validator anchor/contract phrase, fails previous_prompt_safety_template migration or entrypoint integrity tests, or fails full exact-candidate decapod validate.",
+      "status": "open",
       "proof_refs": [
-        "tests/entrypoint_correctness.rs"
+        "src/decapod/core/assets.rs",
+        "tests/entrypoint_correctness.rs",
+        "tests/unit/core/entrypoint_integrity_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2083-scope",
-      "summary": "Record the scoped Local session lease repair",
-      "input_digest": "sha256:8766fb462754559fa622fd915056f18ffa03d63429c82c72791c26f3bcfd5d98"
+      "id": "2191-init-governance",
+      "summary": "Initialize PR governance plan, trajectory, and claim for #2191",
+      "input_digest": "sha256:9fc17454ff2174cfe3b3f9f0bb3c95aa91dbdbcccfbd36503159ef2d185e0301"
     },
     {
-      "id": "issue-2083-spec-reviews",
-      "summary": "Record the Local lease reconciliation spec reviews",
-      "input_digest": "sha256:7a8f0088371785231da5720cb335990b2de278146a2f5423c18c0253c3d2380b"
+      "id": "2191-final-governance",
+      "summary": "Record spec reviews and trajectory evidence for #2191",
+      "input_digest": "sha256:2ee614cd2ba03a7f899c05ef25be1a32d04c632df880a490b0cc2f2ab228fb63"
     },
     {
-      "id": "2083-accepted-v017315-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:50ffbf002c50a2683cd91c6d80984e20f691e332a7cd3ff62fbc7416c8fbd1bf"
+      "id": "2191-merge-master-983e46d6c",
+      "summary": "Integrate current signed master (983e46d6c)",
+      "input_digest": "sha256:f45096e984ea07790d7ef0b88d1ec3be75595c8c2b1b6ff087decedd1a2c1302"
     },
     {
-      "id": "2083-accepted-v017315-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:ad58ba799b06cb9844296749c970fc9c045a9ae6d6443cbe8d90f5f10db1962f"
+      "id": "2191-postmerge-governance",
+      "summary": "Record post-merge spec reviews for #2191 against 983e46d6c",
+      "input_digest": "sha256:401ba7e66913d6dbc3d0c35113a468e265f70cae7de717ff762e267a319df530"
     },
     {
-      "id": "2083-accepted-v017316-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:84cbeda718a23561f044d345fd4cc3d330e080ea8306669efba5906ed694c32e"
+      "id": "2191-merge-master-54097bd66",
+      "summary": "Integrate current signed master (54097bd66, v0.173.18)",
+      "input_digest": "sha256:6bc887da25f5c3fcf8616684e50e89f55a50476be1e60942fb24a881641b9679"
     },
     {
-      "id": "2083-accepted-v017316-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:8cfc7d05a97154698da0d696f313b65da498a91e8c4d476c56fca070b6452605"
+      "id": "2191-v017318-governance",
+      "summary": "Record spec reviews for #2191 against v0.173.18 (54097bd66)",
+      "input_digest": "sha256:1544d68d4acda9d44359c710166cba5fbe8c88db7b8226787251fd572d58f2b5"
     },
     {
-      "id": "2083-accepted-v017317-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:28cc4cc9a4bc75d895f35da50bb9dd4fb08ca882dd2b39281a512da6c34fa36c"
+      "id": "2191-merge-master-1a64a6c27",
+      "summary": "Integrate current signed master (1a64a6c27, v0.174.0)",
+      "input_digest": "sha256:7bb12fd1a06b54d289112789d0a18e6db64f00c62bddcd17c4a6adbe5430112f"
     },
     {
-      "id": "2083-accepted-v017317-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:49b857626bad95c6c29d563f8d8622c2b9e64297cb8e045f06cc50bbfb37edcb"
+      "id": "2191-v01740-governance",
+      "summary": "Record spec reviews for #2191 against v0.174.0 (1a64a6c27)",
+      "input_digest": "sha256:eb1befb39b24dae257d0faaf10ffdb0eeba2c4a960c6d2d936971b332d9bfb43"
     },
     {
-      "id": "2083-accepted-v017318-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:136adba60a1c130c4c98f68830538532d2b0bad7050a37443be202d22f32d934"
+      "id": "2191-merge-master-af045f5e8",
+      "summary": "Integrate current signed master (af045f5e8)",
+      "input_digest": "sha256:f4f9c1c1ed4b61bc2a7cb73fe47df3b298bb131246501a49d3da02af01174c34"
     },
     {
-      "id": "2083-accepted-v017318-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:046db261d97a47ca074832c5f6122f69308cb4936425863c4741a5c5a63a5070"
+      "id": "2191-af045f5e8-governance",
+      "summary": "Record spec reviews for #2191 against af045f5e8 (v0.174.0)",
+      "input_digest": "sha256:750023c1a95b36aa0c20600c8816c237bc0354b5ddef98036b310843a8159d7e"
     },
     {
-      "id": "2083-accepted-v01740-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:070591af077a8a9afc1e0e612579f02c72ad4a0a061bf8db06622df1b76edffb"
+      "id": "2191-merge-master-966fcd14f",
+      "summary": "Integrate current signed master (966fcd14f, v0.174.1)",
+      "input_digest": "sha256:cad4d10f928a01b39a9672881d663a25ce05fe6cd776785adc4c8074b7c803de"
     },
     {
-      "id": "2083-accepted-v01740-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:1b512e1326c5691b14172b1606b8a5c625346e8d808aa42a2d517d54693d6214"
+      "id": "2191-v01741-governance",
+      "summary": "Record spec reviews for #2191 against v0.174.1 (966fcd14f)",
+      "input_digest": "sha256:fcfbde8ad04b34e9c64be946d4003110ba683877db8fa4b39d05f3aeb30f3255"
     }
   ],
   "intents": {
-    "intent:change_01M918WFHXWS1XP3WK1QH4KFD1": {
+    "intent:run_2191_agents_substrate": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Bounded editorial update to canonical AGENTS.md template only; no new subsystem, model dependency, policy relaxation, or unrequested convergence mix-ins; never mutate root checkout."
       ],
       "constraints": [
-        "allow:[src/decapod/core/todo.rs",
-        "src/decapod/core/work_claim.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/unit/core/work_claim_tests.rs",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "src/decapod/core/assets.rs",
+        "AGENTS.md",
+        ".decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+      "id": "intent:run_2191_agents_substrate",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
-      "refined_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
+      "raw_intent": "Implement DecapodLabs/decapod#2191 encouraging shared-substrate consultation in managed AGENTS.md within existing size and authority boundaries.",
+      "refined_intent": "Update src/decapod/core/assets.rs::template_agents() and previous_prompt_safety_template(), regenerate AGENTS.md and release-bound entrypoints via built v0.173.17 binary, update living specs materially, commit 1 file per commit with Decapod-Checkpoint trailers, and pass full decapod validate.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1159,248 +1156,111 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
-          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:customer_flow_constraints",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
-          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:accessible_onboarding_flow",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
-          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:commercial:pricing_entitlement_consistency",
-          "evidence_kind": "failing_baseline_control",
-          "function": "commercial_org",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
-          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
-          "evidence_kind": "failing_baseline_control",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
-          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:end_to_end_signup_regression",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
-          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:signup_supportability_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        }
-      ],
       "human_questions": [],
-      "intent": "Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-      "original_request": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083.",
+      "intent": "Update canonical template_agents() in src/decapod/core/assets.rs per DecapodLabs/decapod#2191 (preserving all obligations, commands, twelve Golden Rules, invariants, validator anchors, and byte/word/line budgets while keeping peer participation scoped to the managed contract and persistence scoped to Decapod-recorded contributions), regenerate release-owned entrypoints through the supported lifecycle, update living specs, and pass full exact-candidate decapod validate.",
       "phases": [],
       "proof_hooks": [
-        "A disposable Local two-worktree fixture confirms persisted expiry, peer custody, and actor-wide explicit revocation.",
-        "The typed WorkClaim projection never reports a stale active lease on an older unassigned task. Exact GitHub Actions pass before PR publication."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Local cleanup clears the lease deadline in the same ownership mutation.",
-          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
-          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
+          "reason": "Documented #2191 canonical template_agents() shared-substrate update, bounded prompt-safety migration helper, and harness entrypoint parity for v0.174.1.",
+          "reviewed_code_fingerprint": "cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3",
+          "spec_material_hash": "b89fbb0181a98fc89d1701a7f9862be5b95e57f64795beedf4eae285b6db4360"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Local claim readback omits the stale lease deadline for ownerless rows.",
-          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
-          "spec_material_hash": "c0511311c4feecdca7666febf986c27dede4940e3eee3840337689030c1db411"
+          "reason": "Documented #2191 managed AGENTS.md contract surface, size budgets, and regeneration lifecycle for v0.174.1.",
+          "reviewed_code_fingerprint": "cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3",
+          "spec_material_hash": "8f500fc75957f66ad19057f73ae8388a6d4f6acfca5cbc41872c0445b973cc65"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Cleanup preserves scoped expiry, actor-wide revocation, peer claims and existing proof authority.",
-          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
+          "reason": "Security boundaries, prompt-safety gate, and authority model preserved unchanged by #2191 for v0.174.1.",
+          "reviewed_code_fingerprint": "cde6322afae0d8409f582bc8a852cf5f0c0d7bfb594b7764fddd9c7d9176fcc3",
           "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reconcile Local session cleanup with work-claim lease state",
+      "title": "Implement #2191 shared-substrate consultation in managed AGENTS.md",
       "todo_ids": [
-        "bugs_01m918sd5jj4d6nn"
+        "feat_01m91n0xn60bsmrh"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796438851Z"
+      "updated_at": "1796446333Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Bounded editorial update to canonical AGENTS.md template only; no new subsystem, model dependency, policy relaxation, or unrequested convergence mix-ins; never mutate root checkout."
       ],
-      "artifact_hash": "sha256:2e6e352fbbb6f309fe92063106168addac26fe61dccdad125007cb020757d267",
+      "artifact_hash": "sha256:b9d252f3da5691f4e491fc0ab26cb1c84ccbb1d439aa148163dfce667bcc56a4",
       "checks": [
         {
-          "name": "explicit-session-release",
+          "name": "cargo_clippy_all_targets",
           "status": "passed"
         },
         {
-          "name": "legacy-lease-projection",
+          "name": "cargo_fmt_check",
           "status": "passed"
         },
         {
-          "name": "scoped-session-expiry",
+          "name": "cargo_test_cli_contract_enforcement",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_core_assets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_core_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_entrypoint_correctness",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_entrypoint_integrity",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_init_config_behavior",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_obligation_ledger",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "intent_id": "intent:run_2191_agents_substrate",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "intent_id": "intent:run_2191_agents_substrate",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M918WFPHFGFBJE671QSHNHAK",
+            "detail": "trajectory:run_2191_agents_substrate",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "intent_id": "intent:run_2191_agents_substrate",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1409,33 +1269,49 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M918WFPHFGFBJE671QSHNHAK": {
+          "run_2191_agents_substrate": {
             "evidence_only": true,
-            "id": "branch_01M918WFPHFGFBJE671QSHNHAK",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "id": "run_2191_agents_substrate",
+            "intent_id": "intent:run_2191_agents_substrate",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/work_claim.rs",
-                  "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
+                  "src/decapod/core/assets.rs",
+                  "src/decapod/core/entrypoint_integrity/history.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "tests/cli_contract_enforcement.rs",
+                  "tests/doc_alignment.rs",
+                  "src/decapod/core/assets.rs",
+                  "tests/entrypoint_correctness.rs",
+                  "AGENTS.md",
+                  "CLAUDE.md",
+                  "GEMINI.md",
+                  "CODEX.md",
+                  ".decapod/managed/Dockerfile.decapod",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  ".decapod/managed/.manifest.json",
+                  "Measured AGENTS.md template body: 16160 UTF-8 bytes (<=16164 baseline), 2054 words (<=2073 baseline), 118 body lines / 120 rendered lines (<=120 budget); all local Rust format, clippy, unit, and integration suites passed; full exact-candidate decapod validate next."
                 ],
                 "proof_refs": [
-                  "legacy-lease-projection",
-                  "scoped-session-expiry",
-                  "explicit-session-release"
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "cargo_test_core_assets",
+                  "cargo_test_entrypoint_integrity",
+                  "cargo_test_entrypoint_correctness",
+                  "cargo_test_doc_alignment",
+                  "cargo_test_obligation_ledger",
+                  "cargo_test_cli_contract_enforcement",
+                  "cargo_test_core_tests",
+                  "cargo_test_init_config_behavior"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[src/decapod/core/todo.rs",
-                  "src/decapod/core/work_claim.rs",
-                  "tests/entrypoint_correctness.rs",
-                  "tests/unit/core/work_claim_tests.rs"
+                  ".decapod/managed/specs/",
+                  "AGENTS.md",
+                  "src/decapod/core/assets.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1445,33 +1321,39 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
+        "Measured AGENTS.md template body: 16160 UTF-8 bytes (<=16164 baseline), 2054 words (<=2073 baseline), 118 body lines / 120 rendered lines (<=120 budget); all local Rust format, clippy, unit, and integration suites passed; full exact-candidate decapod validate next."
       ],
       "inspected_files": [
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/work_claim.rs"
+        "src/decapod/core/assets.rs",
+        "src/decapod/core/entrypoint_integrity/history.rs",
+        "tests/cli_contract_enforcement.rs",
+        "tests/doc_alignment.rs",
+        "tests/entrypoint_correctness.rs"
       ],
-      "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "intent_id": "intent:run_2191_agents_substrate",
+      "modified_files": [
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CODEX.md",
+        "GEMINI.md",
+        "src/decapod/core/assets.rs",
+        "tests/entrypoint_correctness.rs"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/todo.rs",
-        "src/decapod/core/work_claim.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/unit/core/work_claim_tests.rs"
+        ".decapod/managed/specs/",
+        "AGENTS.md",
+        "src/decapod/core/assets.rs"
       ],
-      "run_id": "branch_01M918WFPHFGFBJE671QSHNHAK",
+      "run_id": "run_2191_agents_substrate",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m918sd5jj4d6nn",
+      "task_id": "feat_01m91n0xn60bsmrh",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
