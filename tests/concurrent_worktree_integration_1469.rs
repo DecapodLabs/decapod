@@ -930,6 +930,155 @@ fn checkpoint_and_workspace_status_preserve_custody_during_local_writer_contenti
 }
 
 #[test]
+fn plan_spec_review_preserves_custody_during_local_writer_contention() {
+    let repo = ConsumerRepo::new();
+    const SPEC: &str = ".decapod/managed/specs/ARCHITECTURE.md";
+
+    let prepare = |home: &Path, actor: &str| {
+        let task = run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &[
+                "todo",
+                "add",
+                "Review the fixture architecture",
+                "--format",
+                "json",
+            ],
+        )["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &["todo", "claim", "--id", &task, "--format", "json"],
+        );
+        let branch = format!("agent/{actor}/{task}-spec-review");
+        let workspace = run_decapod_ok(
+            &repo.root,
+            home,
+            actor,
+            &["workspace", "ensure", "--branch", &branch],
+        );
+        assert_eq!(workspace["can_work"], true, "{workspace}");
+        let checkout = PathBuf::from(workspace["worktree_path"].as_str().unwrap());
+        let session = run_decapod(&checkout, home, actor, &["session", "acquire"]);
+        assert!(
+            session.status.success(),
+            "failed to acquire the fixture session"
+        );
+        let session_output = String::from_utf8(session.stdout).unwrap();
+        let password = session_output
+            .lines()
+            .find_map(|line| line.strip_prefix("Password: "))
+            .expect("fixture session did not produce a password")
+            .to_owned();
+        run_decapod_ok(
+            &checkout,
+            home,
+            actor,
+            &[
+                "govern",
+                "plan",
+                "init",
+                "--title",
+                "Review fixture architecture",
+                "--intent",
+                "Observe the file-backed review under Local writer contention.",
+                "--todo-id",
+                &task,
+                "--affected-path",
+                SPEC,
+                "--proof-hook",
+                "Verify the concurrent review and exact retry.",
+            ],
+        );
+        run_decapod_ok(&checkout, home, actor, &["govern", "plan", "approve"]);
+        (checkout, password)
+    };
+
+    let actor_a = "spec-reviewer-a";
+    let actor_b = "spec-reviewer-b";
+    let (checkout_a, password_a) = prepare(&repo.home_a, actor_a);
+    let (checkout_b, password_b) = prepare(&repo.home_b, actor_b);
+    assert_ne!(checkout_a, checkout_b);
+
+    let review = |checkout: &Path, home: &Path, actor: &str, password: &str, reason: &str| {
+        decapod_cmd(
+            checkout,
+            home,
+            actor,
+            &[
+                "govern",
+                "plan",
+                "review-spec",
+                "--path",
+                SPEC,
+                "--disposition",
+                "unchanged-with-reason",
+                "--reason",
+                reason,
+            ],
+        )
+        .env("DECAPOD_SESSION_PASSWORD", password)
+        .bounded_output(Duration::from_secs(20))
+        .expect("execute the fixture review")
+    };
+    let review_a = |reason| review(&checkout_a, &repo.home_a, actor_a, &password_a, reason);
+    let review_b = |reason| review(&checkout_b, &repo.home_b, actor_b, &password_b, reason);
+    let writer =
+        decapod::core::db::Connection::open(&repo.root.join(".decapod/data/decapod.db")).unwrap();
+    writer
+        .execute_batch("PRAGMA journal_mode = DELETE; BEGIN IMMEDIATE")
+        .unwrap();
+    let initial_a = "The first concurrent review preserves the architecture.";
+    let initial_b = "The second concurrent review preserves the architecture.";
+    let (accepted_a, accepted_b) = std::thread::scope(|scope| {
+        let first = scope.spawn(|| review_a(initial_a));
+        let second = scope.spawn(|| review_b(initial_b));
+        (first.join().unwrap(), second.join().unwrap())
+    });
+    writer.execute_batch("ROLLBACK").unwrap();
+
+    let verify_review = |output: &Output, expected: &str| {
+        assert!(output.status.success(), "{}", combined_diag(output));
+        let plan: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        let matching: Vec<_> = plan["spec_reviews"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|entry| entry["path"] == SPEC)
+            .collect();
+        assert_eq!(matching.len(), 1, "{plan}");
+        assert_eq!(matching[0]["reason"], expected);
+    };
+    verify_review(&accepted_a, initial_a);
+    verify_review(&accepted_b, initial_b);
+
+    let governance_a = checkout_a.join(".decapod/governance.json");
+    let governance_b = checkout_b.join(".decapod/governance.json");
+    let before_a = fs::read(&governance_a).unwrap();
+    let before_b = fs::read(&governance_b).unwrap();
+    writer.execute_batch("BEGIN EXCLUSIVE").unwrap();
+    let updated_reason = "The verified review keeps the architecture intact.";
+    let blocked = review_a(updated_reason);
+    writer.execute_batch("ROLLBACK").unwrap();
+    assert!(!blocked.status.success(), "{}", combined_diag(&blocked));
+    assert!(
+        combined_diag(&blocked).contains("AUTHORING_READ_CONTENTION"),
+        "{}",
+        combined_diag(&blocked)
+    );
+    assert_eq!(fs::read(&governance_a).unwrap(), before_a);
+    let retry = review_a(updated_reason);
+    verify_review(&retry, updated_reason);
+    assert_eq!(fs::read(&governance_b).unwrap(), before_b);
+}
+
+#[test]
 fn scenario_2_clean_merge_failing_interface_and_behavior_blocks_admission_until_repaired() {
     let repo = ConsumerRepo::new();
     let base_0 = git(&repo.root, &["rev-parse", "main"]);
