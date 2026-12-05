@@ -1200,6 +1200,11 @@
       "id": "dactyl-current-9d2ae1de5-projection-SECURITY.md",
       "summary": "Refresh reviewed Dactyl connector projections in SECURITY.md",
       "input_digest": "sha256:8ce85c0fd5cd43aad718ab1a1831b2971db55120256c609d55d224c6315d9a5b"
+    },
+    {
+      "id": "dactyl-current-9d2ae1de5-projection-SEMANTICS.md",
+      "summary": "Refresh reviewed Dactyl connector projections in SEMANTICS.md",
+      "input_digest": "sha256:e561fe89490ec56a089834c0833467babfb6d2704d0dc33d212c0c6d9ac59fe4"
     }
   ],
   "intents": {
