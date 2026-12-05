@@ -5030,6 +5030,8 @@ fn is_cloud_file_only_command(
                 .or_else(|| predecoded_rpc.map(|req| req.op.as_str())),
             Some(
                 "agent.init"
+                    | "session.acquire"
+                    | "session.renew"
                     | "workspace.status"
                     | "workspace.ensure"
                     | "workspace.publish"
@@ -5315,6 +5317,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
     !matches!(
         op,
         "agent.init"
+            | "session.acquire"
+            | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
             | "todo.claim"
@@ -5426,6 +5430,7 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
     matches!(
         op,
         "agent.init"
+            | "session.acquire"
             | "context.resolve"
             | "context.scope"
             | "context.capsule.query"
@@ -6322,29 +6327,237 @@ fn ensure_session_valid() -> Result<(), error::DecapodError> {
     ensure_session_valid_in_dir(&project_root, &agent_id, supplied_p.as_deref(), true)
 }
 
+const MAX_SESSION_PASSWORD_BYTES: usize = 4096;
+
+fn session_no_auto_acquire() -> bool {
+    std::env::var("DECAPOD_SESSION_NO_AUTO_ACQUIRE")
+        .ok()
+        .map(|v| matches!(v.trim(), "1" | "true" | "TRUE" | "yes" | "YES"))
+        .unwrap_or(false)
+}
+
+fn validate_supplied_session_password(raw: &str) -> Result<String, error::DecapodError> {
+    let trimmed = raw
+        .strip_suffix('\n')
+        .unwrap_or(raw)
+        .strip_suffix('\r')
+        .unwrap_or_else(|| raw.strip_suffix('\n').unwrap_or(raw));
+    if trimmed.is_empty() {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_SESSION_PASSWORD: session password must not be empty".into(),
+        ));
+    }
+    if trimmed.len() > MAX_SESSION_PASSWORD_BYTES {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION_PASSWORD: session password exceeds maximum length of {MAX_SESSION_PASSWORD_BYTES} bytes"
+        )));
+    }
+    if trimmed.bytes().any(|b| b == 0) {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_SESSION_PASSWORD: session password must not contain NUL bytes".into(),
+        ));
+    }
+    Ok(trimmed.to_string())
+}
+
+fn read_session_password_from_stdin() -> Result<String, error::DecapodError> {
+    use std::io::Read;
+    let mut buf = Vec::new();
+    let limit = (MAX_SESSION_PASSWORD_BYTES + 4) as u64;
+    std::io::stdin()
+        .take(limit)
+        .read_to_end(&mut buf)
+        .map_err(error::DecapodError::IoError)?;
+    let raw = String::from_utf8(buf).map_err(|_| {
+        error::DecapodError::ValidationError(
+            "INVALID_SESSION_PASSWORD: session password from stdin must be valid UTF-8".into(),
+        )
+    })?;
+    validate_supplied_session_password(&raw)
+}
+
+fn write_secret_file_atomic(path: &Path, secret: &str) -> Result<(), error::DecapodError> {
+    use std::io::Write;
+    if path.as_os_str().is_empty() || path.is_dir() {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_PASSWORD_FILE: --password-file must point to a writable file path".into(),
+        ));
+    }
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    fs::create_dir_all(parent).map_err(error::DecapodError::IoError)?;
+    let nonce = generate_ephemeral_password()?;
+    let tmp_name = format!(
+        ".decapod-secret-{}-{}.tmp",
+        std::process::id(),
+        &nonce[..16]
+    );
+    let tmp_path = parent.join(tmp_name);
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let write_res = (|| -> std::io::Result<()> {
+        let mut file = opts.open(&tmp_path)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            file.set_permissions(fs::Permissions::from_mode(0o600))?;
+        }
+        file.write_all(secret.as_bytes())?;
+        file.sync_all()?;
+        Ok(())
+    })();
+    if let Err(err) = write_res {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(error::DecapodError::IoError(err));
+    }
+    if let Err(err) = fs::rename(&tmp_path, path) {
+        let _ = fs::remove_file(&tmp_path);
+        return Err(error::DecapodError::IoError(err));
+    }
+    Ok(())
+}
+
+fn read_agent_session_with_governance_fallback(
+    project_root: &Path,
+    agent_id: &str,
+) -> Result<Option<(AgentSessionRecord, PathBuf)>, error::DecapodError> {
+    if let Some(rec) = read_agent_session(project_root, agent_id)? {
+        return Ok(Some((rec, project_root.to_path_buf())));
+    }
+    let gov_root = find_governance_root(project_root);
+    if gov_root != project_root
+        && let Some(rec) = read_agent_session(&gov_root, agent_id)?
+    {
+        return Ok(Some((rec, gov_root)));
+    }
+    Ok(None)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn renew_agent_session_core(
+    project_root: &Path,
+    store_root: Option<&Path>,
+    agent_id: &str,
+    session_backend: crate::cli::BackendType,
+    current_password: Option<&str>,
+    rotate: bool,
+    password_file: Option<&Path>,
+    rotated_stdin_password: Option<String>,
+    pre_generated_stdout_password: &Option<String>,
+) -> Result<(AgentSessionRecord, &'static str), error::DecapodError> {
+    let (existing, session_root) =
+        read_agent_session_with_governance_fallback(project_root, agent_id)?.ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: SESSION_REVOKED: no active session found for agent '{agent_id}' (missing or revoked)"
+            ))
+        })?;
+    if !session_token_matches_backend(&existing.token, session_backend) {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
+        )));
+    }
+    let now = now_epoch_secs();
+    if existing.expires_at_epoch_secs <= now {
+        let _ = remove_agent_session_files(&session_root, agent_id);
+        if let Some(store) = store_root {
+            let _ =
+                cleanup_expired_session_assignments(&session_root, store, &[agent_id.to_string()]);
+        }
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: SESSION_EXPIRED: session expired for agent '{agent_id}'; re-acquire explicitly"
+        )));
+    }
+    let Some(supplied_p) = current_password else {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: SESSION_REQUIRED: explicit session password required to renew session for agent '{agent_id}'"
+        )));
+    };
+    if hash_password(supplied_p, &existing.token) != existing.password_hash {
+        return Err(error::DecapodError::ValidationError(format!(
+            "INVALID_SESSION: invalid session password for agent '{agent_id}'"
+        )));
+    }
+
+    let new_expires = now
+        .saturating_add(session_ttl_secs())
+        .max(existing.expires_at_epoch_secs.saturating_add(1));
+
+    if !rotate {
+        let updated = AgentSessionRecord {
+            expires_at_epoch_secs: new_expires,
+            ..existing
+        };
+        write_agent_session(&session_root, &updated)?;
+        return Ok((updated, "unchanged"));
+    }
+
+    let (new_p, password_delivery) = if let Some(pf) = password_file {
+        let generated = crate::generate_ephemeral_password()?;
+        write_secret_file_atomic(pf, &generated)?;
+        (generated, "file")
+    } else if let Some(p) = rotated_stdin_password {
+        (p, "stdin")
+    } else if let Some(p) = pre_generated_stdout_password.as_deref() {
+        (p.to_string(), "stdout")
+    } else {
+        let generated = crate::generate_ephemeral_password()?;
+        (generated, "stdout")
+    };
+
+    let new_token = new_session_token(session_backend);
+    let updated = AgentSessionRecord {
+        agent_id: existing.agent_id,
+        token: new_token.clone(),
+        password_hash: hash_password(&new_p, &new_token),
+        issued_at_epoch_secs: now,
+        expires_at_epoch_secs: new_expires,
+    };
+    write_agent_session(&session_root, &updated)?;
+    // Preserve constitutional awareness binding across authorized renewal/rotation
+    // if an awareness record already existed for this agent.
+    if let Ok(Some(mut awareness)) = read_awareness_record(&session_root, agent_id) {
+        awareness.session_token = Some(updated.token.clone());
+        let _ = write_awareness_record(&session_root, &awareness);
+    }
+    Ok((updated, password_delivery))
+}
+
 fn ensure_session_valid_in_dir(
     project_root: &Path,
     agent_id: &str,
     supplied_password: Option<&str>,
     allow_process_cache: bool,
 ) -> Result<(), error::DecapodError> {
+    let no_auto_acquire = session_no_auto_acquire();
+    let strict_no_auto = !allow_process_cache || no_auto_acquire;
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
     let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
-    if is_cloud {
-        let _ = cleanup_expired_sessions(project_root, None)?;
+    let expired_local_agents = if is_cloud {
+        cleanup_expired_sessions(project_root, None)?
     } else {
         core::fs_permissions::ensure_storage_dir(&store_root)
             .map_err(error::DecapodError::IoError)?;
-        let _ = cleanup_expired_sessions(project_root, Some(&store_root))?;
-    }
+        cleanup_expired_sessions(project_root, Some(&store_root))?
+    };
 
-    let session = read_agent_session(project_root, agent_id)?;
-    let Some(session) = session else {
-        if !allow_process_cache && agent_id != "unknown" {
+    let session_lookup = if expired_local_agents.iter().any(|id| id == agent_id) {
+        None
+    } else {
+        read_agent_session_with_governance_fallback(project_root, agent_id)?
+    };
+    let Some((session, session_root)) = session_lookup else {
+        if no_auto_acquire || (!allow_process_cache && agent_id != "unknown") {
             return Err(error::DecapodError::ValidationError(format!(
-                "INVALID_SESSION: no active session found for agent '{agent_id}'"
+                "INVALID_SESSION: SESSION_REQUIRED: no active session found for agent '{agent_id}'"
             )));
         }
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
@@ -6352,7 +6565,12 @@ fn ensure_session_valid_in_dir(
 
     let backend = configured_session_backend(project_root);
     if !session_token_matches_backend(&session.token, backend) {
-        let _ = remove_agent_session_files(project_root, agent_id);
+        if no_auto_acquire {
+            return Err(error::DecapodError::ValidationError(format!(
+                "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
+            )));
+        }
+        let _ = remove_agent_session_files(&session_root, agent_id);
         if !allow_process_cache && agent_id != "unknown" {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: session backend mismatch for agent '{agent_id}'"
@@ -6362,37 +6580,37 @@ fn ensure_session_valid_in_dir(
     }
 
     if session.expires_at_epoch_secs <= now_epoch_secs() {
-        let _ = remove_agent_session_files(project_root, agent_id);
+        let _ = remove_agent_session_files(&session_root, agent_id);
         if !is_cloud {
             let _ = cleanup_expired_session_assignments(
-                project_root,
+                &session_root,
                 &store_root,
                 &[agent_id.to_string()],
             );
         }
-        if !allow_process_cache && agent_id != "unknown" {
+        if no_auto_acquire || (!allow_process_cache && agent_id != "unknown") {
             return Err(error::DecapodError::ValidationError(format!(
-                "INVALID_SESSION: session expired for agent '{agent_id}'"
+                "INVALID_SESSION: SESSION_EXPIRED: session expired for agent '{agent_id}'"
             )));
         }
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
     }
 
-    if agent_id == "unknown" {
+    if agent_id == "unknown" && !strict_no_auto {
         return auto_acquire_session_with_cache(project_root, agent_id, allow_process_cache);
     }
 
     let Some(supplied_p) = supplied_password else {
-        if !allow_process_cache {
+        if strict_no_auto {
             return Err(error::DecapodError::ValidationError(format!(
-                "INVALID_SESSION: explicit session password required for library invocation by '{agent_id}'"
+                "INVALID_SESSION: SESSION_REQUIRED: explicit session password required for agent '{agent_id}'"
             )));
         }
         return auto_acquire_session_with_cache(project_root, agent_id, true);
     };
     let supplied_hash = hash_password(supplied_p, &session.token);
     if supplied_hash != session.password_hash {
-        if !allow_process_cache {
+        if strict_no_auto {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: invalid session password for agent '{agent_id}'"
             )));
@@ -6709,13 +6927,16 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
         core::fs_permissions::ensure_storage_dir(&store_root)
             .map_err(error::DecapodError::IoError)?;
     }
-    let _ = cleanup_expired_sessions(
-        &project_root,
-        (!cloud_backend).then_some(store_root.as_path()),
-    )?;
+    let is_renew = matches!(session_cli.command, SessionCommand::Renew { .. });
+    if !is_renew {
+        let _ = cleanup_expired_sessions(
+            &project_root,
+            (!cloud_backend).then_some(store_root.as_path()),
+        )?;
+    }
 
     // Check and update version on session acquire only when explicitly opted in (#1944).
-    if matches!(session_cli.command, SessionCommand::Acquire)
+    if matches!(session_cli.command, SessionCommand::Acquire { .. })
         && project_config.repo.session_auto_update
         && let Ok(true) = check_and_update_version(true)
     {
@@ -6726,18 +6947,136 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
     }
 
     match session_cli.command {
-        SessionCommand::Acquire => {
+        SessionCommand::Acquire {
+            password_stdin,
+            password_file,
+            format,
+        } => {
             let agent_id = current_agent_id();
             let session_backend = if cloud_backend {
                 crate::cli::BackendType::Cloud
             } else {
                 crate::cli::BackendType::Local
             };
-            let newly_acquired = if let Some(existing) =
-                read_agent_session(&project_root, &agent_id)?
-                && session_token_matches_backend(&existing.token, session_backend)
-                && existing.expires_at_epoch_secs > now_epoch_secs()
-            {
+            if password_stdin || password_file.is_some() {
+                let password_delivery = if password_file.is_some() {
+                    "file"
+                } else {
+                    "stdin"
+                };
+                let stdin_password = if password_stdin {
+                    Some(read_session_password_from_stdin()?)
+                } else {
+                    None
+                };
+                let existing_active =
+                    read_agent_session(&project_root, &agent_id)?.filter(|existing| {
+                        session_token_matches_backend(&existing.token, session_backend)
+                            && existing.expires_at_epoch_secs > now_epoch_secs()
+                    });
+                let acquire_outcome = if let Some(existing) = existing_active {
+                    Err(existing)
+                } else {
+                    let issued = now_epoch_secs();
+                    let expires = issued.saturating_add(session_ttl_secs());
+                    let token = new_session_token(session_backend);
+                    let chosen_p = match stdin_password {
+                        Some(p) => p,
+                        None => crate::generate_ephemeral_password()?,
+                    };
+                    let rec = AgentSessionRecord {
+                        agent_id: agent_id.clone(),
+                        token: token.clone(),
+                        password_hash: hash_password(&chosen_p, &token),
+                        issued_at_epoch_secs: issued,
+                        expires_at_epoch_secs: expires,
+                    };
+                    if let Some(ref pf) = password_file {
+                        write_secret_file_atomic(pf, &chosen_p)?;
+                    }
+                    write_agent_session(&project_root, &rec)?;
+                    clear_agent_awareness(&project_root, &agent_id)?;
+                    Ok(rec)
+                };
+
+                if cloud_backend {
+                    match ensure_project_cloud_session(&project_root) {
+                        Ok(_) => {}
+                        Err(error @ error::DecapodError::CloudAuth(_)) => {
+                            if let error::DecapodError::CloudAuth(diagnostic) = &error {
+                                print_cloud_auth_json_if_needed(diagnostic, None);
+                            }
+                            return Err(error);
+                        }
+                        Err(error) => return Err(error),
+                    }
+                }
+
+                match acquire_outcome {
+                    Ok(rec) => {
+                        if format == "json" {
+                            // NEVER include plaintext password in JSON output (#2216).
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "acquired",
+                                    "agent_id": rec.agent_id,
+                                    "token": rec.token,
+                                    "issued_at": rec.issued_at_epoch_secs,
+                                    "expires_at": rec.expires_at_epoch_secs,
+                                    "password_delivery": password_delivery,
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!("Session acquired successfully.");
+                            ::std::println!("Agent: {}", rec.agent_id);
+                            ::std::println!("Token: {}", rec.token);
+                            ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
+                            if password_file.is_some() {
+                                ::std::println!(
+                                    "Export DECAPOD_AGENT_ID='{}' before running other commands; load DECAPOD_SESSION_PASSWORD from the configured password file.",
+                                    rec.agent_id
+                                );
+                            } else {
+                                ::std::println!(
+                                    "Export DECAPOD_AGENT_ID='{}' before running other commands; use the caller-supplied DECAPOD_SESSION_PASSWORD.",
+                                    rec.agent_id
+                                );
+                            }
+                            ::std::println!("\nYou may now use other decapod commands.");
+                        }
+                    }
+                    Err(existing) => {
+                        if format == "json" {
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "already_active",
+                                    "agent_id": existing.agent_id,
+                                    "token": existing.token,
+                                    "issued_at": existing.issued_at_epoch_secs,
+                                    "expires_at": existing.expires_at_epoch_secs,
+                                    "password_delivery": password_delivery,
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        } else {
+                            ::std::println!(
+                                "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
+                            );
+                        }
+                    }
+                }
+                return Ok(());
+            }
+
+            let existing_active =
+                read_agent_session(&project_root, &agent_id)?.filter(|existing| {
+                    session_token_matches_backend(&existing.token, session_backend)
+                        && existing.expires_at_epoch_secs > now_epoch_secs()
+                });
+            let newly_acquired = if existing_active.is_some() {
                 ::std::option::Option::Some(::std::option::Option::None)
             } else {
                 let issued = now_epoch_secs();
@@ -6774,24 +7113,135 @@ fn run_session_command(session_cli: SessionCli) -> Result<(), error::DecapodErro
 
             match newly_acquired {
                 ::std::option::Option::Some(::std::option::Option::Some((rec, password))) => {
-                    ::std::println!("Session acquired successfully.");
+                    match format.as_str() {
+                        "json" => {
+                            // NEVER include plaintext password in JSON output (#2216).
+                            println!(
+                                "{}",
+                                serde_json::to_string_pretty(&serde_json::json!({
+                                    "status": "acquired",
+                                    "agent_id": rec.agent_id,
+                                    "token": rec.token,
+                                    "issued_at": rec.issued_at_epoch_secs,
+                                    "expires_at": rec.expires_at_epoch_secs,
+                                    "password_delivery": "stdout",
+                                }))
+                                .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                            );
+                        }
+                        _ => {
+                            ::std::println!("Session acquired successfully.");
+                            ::std::println!("Agent: {}", rec.agent_id);
+                            ::std::println!("Token: {}", rec.token);
+                            // The local session password is intentionally printed only
+                            // after cloud preflight succeeds; cloud diagnostics remain
+                            // stable JSON without mixing in custody secrets.
+                            ::std::println!("Password: {password}");
+                            ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
+                            ::std::println!(
+                                "Export DECAPOD_AGENT_ID='{}' before running other commands; set and export DECAPOD_SESSION_PASSWORD to the password printed above",
+                                rec.agent_id
+                            );
+                            ::std::println!("\nYou may now use other decapod commands.");
+                        }
+                    }
+                }
+                ::std::option::Option::Some(::std::option::Option::None) => {
+                    if format == "json" {
+                        let existing = existing_active.expect("checked active session");
+                        println!(
+                            "{}",
+                            serde_json::to_string_pretty(&serde_json::json!({
+                                "status": "already_active",
+                                "agent_id": existing.agent_id,
+                                "token": existing.token,
+                                "issued_at": existing.issued_at_epoch_secs,
+                                "expires_at": existing.expires_at_epoch_secs,
+                                "password_delivery": "stdout",
+                            }))
+                            .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                        );
+                    } else {
+                        ::std::println!(
+                            "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
+                        );
+                    }
+                }
+                ::std::option::Option::None => {}
+            }
+            Ok(())
+        }
+        SessionCommand::Renew {
+            password_stdin,
+            rotate,
+            password_file,
+            format,
+        } => {
+            let agent_id = current_agent_id();
+            let session_backend = if cloud_backend {
+                crate::cli::BackendType::Cloud
+            } else {
+                crate::cli::BackendType::Local
+            };
+            let env_password = std::env::var("DECAPOD_SESSION_PASSWORD").ok();
+            let (current_password, rotated_stdin_password) =
+                if rotate && password_stdin && password_file.is_none() {
+                    // When rotating with --password-stdin (without --password-file),
+                    // authenticate the current session via DECAPOD_SESSION_PASSWORD and
+                    // read the new rotated secret from stdin.
+                    let new_p = read_session_password_from_stdin()?;
+                    (env_password, Some(new_p))
+                } else if password_stdin {
+                    (Some(read_session_password_from_stdin()?), None)
+                } else {
+                    (env_password, None)
+                };
+
+            let emit_stdout_rotated = rotate && password_file.is_none() && !password_stdin;
+            let stdout_rotated = if emit_stdout_rotated {
+                let temp_p = crate::generate_ephemeral_password()?;
+                ::std::option::Option::Some(temp_p)
+            } else {
+                ::std::option::Option::None
+            };
+
+            let (rec, password_delivery) = renew_agent_session_core(
+                &project_root,
+                (!cloud_backend).then_some(store_root.as_path()),
+                &agent_id,
+                session_backend,
+                current_password.as_deref(),
+                rotate,
+                password_file.as_deref(),
+                rotated_stdin_password,
+                &stdout_rotated,
+            )?;
+
+            match format.as_str() {
+                "json" => {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&serde_json::json!({
+                            "status": "renewed",
+                            "agent_id": rec.agent_id,
+                            "token": rec.token,
+                            "issued_at": rec.issued_at_epoch_secs,
+                            "expires_at": rec.expires_at_epoch_secs,
+                            "rotated": rotate,
+                            "password_delivery": password_delivery,
+                        }))
+                        .map_err(|e| error::DecapodError::SessionError(e.to_string()))?
+                    );
+                }
+                _ => {
+                    ::std::println!("Session renewed successfully.");
                     ::std::println!("Agent: {}", rec.agent_id);
                     ::std::println!("Token: {}", rec.token);
-                    // The local session password is intentionally printed only
-                    // after cloud preflight succeeds; cloud diagnostics remain
-                    // stable JSON without mixing in custody secrets.
-                    ::std::println!("Password: {password}");
+                    if let ::std::option::Option::Some(rotated_secret) = stdout_rotated {
+                        ::std::println!("Password: {rotated_secret}");
+                    }
                     ::std::println!("ExpiresAtEpoch: {}", rec.expires_at_epoch_secs);
-                    ::std::println!(
-                        "Export DECAPOD_AGENT_ID='{}' before running other commands; set and export DECAPOD_SESSION_PASSWORD to the password printed above",
-                        rec.agent_id
-                    );
-                    ::std::println!("\nYou may now use other decapod commands.");
                 }
-                ::std::option::Option::Some(::std::option::Option::None) => ::std::println!(
-                    "Session already active for agent '{agent_id}'. Use 'decapod session status' for details."
-                ),
-                ::std::option::Option::None => {}
             }
             Ok(())
         }
@@ -9141,13 +9591,29 @@ fn run_validate_command_local(
     let tmp_cleanup_guidance = (scope.requires_publication_proof()
         && readiness.as_ref().is_some_and(|r| r.ready))
     .then(|| core::validate::todo_tmp_cleanup_instruction(workspace_root));
+    let resolved_repo = core::workspace::resolve_readiness_repository(workspace_root).ok();
     if validate_cli.format == "json" {
+        let delivery_tier = resolved_repo
+            .as_ref()
+            .map(|repo| repo.delivery_tier)
+            .unwrap_or(core::workspace::DeliveryTier::LocalVerified);
+        let forge = resolved_repo
+            .as_ref()
+            .and_then(|repo| repo.forge.as_deref());
+        let git_published = report
+            .notes
+            .iter()
+            .any(|note| note.contains("delivery_tier=git_published"));
         println!(
             "{}",
             serde_json::to_string_pretty(&serde_json::json!({
                 "status": report.status,
                 "scope": outer_scope,
+                "delivery_tier": delivery_tier,
+                "forge": forge,
                 "publication_ready": readiness.as_ref().is_some_and(|r| r.publication_ready()),
+                "git_published": git_published,
+                "forge_admitted": false,
                 "agent_guidance": scope.requires_publication_proof().then_some(guidance),
                 "readiness": readiness,
                 "tmp_cleanup_guidance": tmp_cleanup_guidance,
@@ -9675,6 +10141,13 @@ fn run_current_workbranch_readiness_with(
                 runtime::repository_host::RepositoryHost::canonical_local(
                     options.clone(),
                     root,
+                    prerequisite,
+                    authorize,
+                )?
+            } else if repository.delivery_tier == core::workspace::DeliveryTier::GitPublished {
+                runtime::repository_host::RepositoryHost::git_remote(
+                    options.clone(),
+                    repository.remote_url,
                     prerequisite,
                     authorize,
                 )?
@@ -10575,6 +11048,8 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
     matches!(
         op,
         "agent.init"
+            | "session.acquire"
+            | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
             | "context.resolve"
@@ -14960,9 +15435,12 @@ fn run_workspace_command(
                     "branch": result.branch,
                     "commit_hash": result.commit_hash,
                     "remote_url": result.remote_url,
+                    "delivery_tier": result.delivery_tier,
                     "pr_url": result.pr_url,
                     "pr_reused": result.pr_reused,
                     "remote_verified": result.remote_verified,
+                    "git_published": result.git_published,
+                    "forge_admitted": result.forge_admitted,
                     "pr_verified": result.pr_verified,
                     "warnings": result.warnings,
                 })
@@ -15117,6 +15595,166 @@ mod rpc_handlers {
     use crate::core::rpc::*;
     use crate::core::standards;
     use crate::core::workspace;
+
+    pub(crate) fn handle_session_acquire(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize, Default)]
+        struct Params {
+            #[serde(default)]
+            password: Option<String>,
+            #[serde(default)]
+            password_file: Option<std::path::PathBuf>,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+        if params.password.is_some() && params.password_file.is_some() {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: specify at most one of password or password_file".into(),
+            ));
+        }
+        let project_config = cli::DecapodProjectConfig::load(ctx.project_root)?;
+        let cloud_backend = project_config.repo.effective_backend().is_cloud();
+        let session_backend = if cloud_backend {
+            crate::cli::BackendType::Cloud
+        } else {
+            crate::cli::BackendType::Local
+        };
+        let _ = cleanup_expired_sessions(
+            ctx.project_root,
+            (!cloud_backend).then_some(ctx.store.root.as_path()),
+        )?;
+        let password_delivery = if params.password_file.is_some() {
+            "file"
+        } else if params.password.is_some() {
+            "stdin"
+        } else {
+            "stdout"
+        };
+        let sanitized_params = serde_json::json!({
+            "password_delivery": password_delivery,
+            "has_password_file": params.password_file.is_some(),
+        });
+        let existing_active =
+            read_agent_session(ctx.project_root, ctx.agent_id)?.filter(|existing| {
+                session_token_matches_backend(&existing.token, session_backend)
+                    && existing.expires_at_epoch_secs > now_epoch_secs()
+            });
+        let (status, rec) = if let Some(existing) = existing_active {
+            ("already_active", existing)
+        } else {
+            let chosen_p = match params.password {
+                Some(raw) => validate_supplied_session_password(&raw)?,
+                None => crate::generate_ephemeral_password()?,
+            };
+            let issued = now_epoch_secs();
+            let expires = issued.saturating_add(session_ttl_secs());
+            let token = new_session_token(session_backend);
+            let rec = AgentSessionRecord {
+                agent_id: ctx.agent_id.to_string(),
+                token: token.clone(),
+                password_hash: hash_password(&chosen_p, &token),
+                issued_at_epoch_secs: issued,
+                expires_at_epoch_secs: expires,
+            };
+            if let Some(ref pf) = params.password_file {
+                write_secret_file_atomic(pf, &chosen_p)?;
+            }
+            write_agent_session(ctx.project_root, &rec)?;
+            clear_agent_awareness(ctx.project_root, ctx.agent_id)?;
+            ("acquired", rec)
+        };
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            sanitized_params,
+            Some(serde_json::json!({
+                "status": status,
+                "agent_id": rec.agent_id,
+                "token": rec.token,
+                "issued_at": rec.issued_at_epoch_secs,
+                "expires_at": rec.expires_at_epoch_secs,
+                "password_delivery": password_delivery,
+            })),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_session_renew(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        #[derive(serde::Deserialize, Default)]
+        struct Params {
+            #[serde(default)]
+            rotate: bool,
+            #[serde(default)]
+            password_file: Option<std::path::PathBuf>,
+            #[serde(default)]
+            new_password: Option<String>,
+        }
+        let params: Params = serde_json::from_value(ctx.request.params.clone())
+            .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
+        if params.password_file.is_some() && !params.rotate {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: password_file requires rotate=true".into(),
+            ));
+        }
+        if params.new_password.is_some() && !params.rotate {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: new_password requires rotate=true".into(),
+            ));
+        }
+        if params.password_file.is_some() && params.new_password.is_some() {
+            return Err(error::DecapodError::ValidationError(
+                "INVALID_SESSION_OPTIONS: specify at most one of password_file or new_password"
+                    .into(),
+            ));
+        }
+        let project_config = cli::DecapodProjectConfig::load(ctx.project_root)?;
+        let cloud_backend = project_config.repo.effective_backend().is_cloud();
+        let session_backend = if cloud_backend {
+            crate::cli::BackendType::Cloud
+        } else {
+            crate::cli::BackendType::Local
+        };
+        let validated_new = params
+            .new_password
+            .as_deref()
+            .map(validate_supplied_session_password)
+            .transpose()?;
+        let (rec, password_delivery) = renew_agent_session_core(
+            ctx.project_root,
+            (!cloud_backend).then_some(ctx.store.root.as_path()),
+            ctx.agent_id,
+            session_backend,
+            ctx.session_password,
+            params.rotate,
+            params.password_file.as_deref(),
+            validated_new,
+            &None,
+        )?;
+        let sanitized_params = serde_json::json!({
+            "rotate": params.rotate,
+            "password_delivery": password_delivery,
+        });
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            sanitized_params,
+            Some(serde_json::json!({
+                "status": "renewed",
+                "agent_id": rec.agent_id,
+                "token": rec.token,
+                "issued_at": rec.issued_at_epoch_secs,
+                "expires_at": rec.expires_at_epoch_secs,
+                "rotated": params.rotate,
+                "password_delivery": password_delivery,
+            })),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
 
     pub(crate) fn handle_agent_init(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
         let _params: AgentInitParams = serde_json::from_value(ctx.request.params.clone())
@@ -15402,7 +16040,10 @@ mod rpc_handlers {
             commit_hash: result.commit_hash,
             remote_url: result.remote_url,
             pr_url: result.pr_url,
+            delivery_tier: result.delivery_tier,
             remote_verified: result.remote_verified,
+            git_published: result.git_published,
+            forge_admitted: result.forge_admitted,
             pr_verified: result.pr_verified,
             warnings: result.warnings,
         };
@@ -18767,6 +19408,26 @@ fn parse_rpc_request(cli: &RpcCli) -> Result<core::rpc::RpcRequest, error::Decap
                 .unwrap_or(serde_json::json!({}));
             reject_argv_cloud_admin_secrets(&op, &parsed)?;
             parsed
+        } else if matches!(op.as_str(), "session.acquire" | "session.renew") {
+            if cli.params.as_deref().is_some_and(|raw| {
+                raw.contains("\"password\"")
+                    || raw.contains("\"new_password\"")
+                    || raw.contains("\"current_password\"")
+                    || raw.contains("\"secret\"")
+            }) {
+                return Err(error::DecapodError::ValidationError(
+                    "RPC session secrets must be passed via `decapod rpc --stdin` JSON, `DECAPOD_SESSION_PASSWORD`, or `password_file`, and are prohibited in `--params` CLI arguments."
+                        .into(),
+                ));
+            }
+            cli.params
+                .as_ref()
+                .map(|params| core::json::unique_value(params.as_bytes()))
+                .transpose()
+                .map_err(|e| {
+                    error::DecapodError::ValidationError(format!("Invalid JSON parameters: {e}"))
+                })?
+                .unwrap_or(serde_json::json!({}))
         } else {
             cli.params
                 .as_ref()
@@ -19119,12 +19780,13 @@ fn dispatch_rpc_request_internal(
         ));
     }
 
+    let allow_session_auto_cache = allow_process_session_cache && request.op != "session.renew";
     if !rpc_op_bypasses_session(&request.op)
         && let Err(err) = ensure_session_valid_in_dir(
             project_root,
             agent_id,
             supplied_password,
-            allow_process_session_cache,
+            allow_session_auto_cache,
         )
     {
         return Err(emit_rpc_error_response(
@@ -19206,6 +19868,8 @@ fn dispatch_rpc_request_internal(
     check_cancelled(cancelled)?;
     let outcome = match request.op.as_str() {
         "agent.init" => rpc_handlers::handle_agent_init(&rpc_ctx),
+        "session.acquire" => rpc_handlers::handle_session_acquire(&rpc_ctx),
+        "session.renew" => rpc_handlers::handle_session_renew(&rpc_ctx),
         "workspace.status" => rpc_handlers::handle_workspace_status(&rpc_ctx),
         "workspace.ensure" => rpc_handlers::handle_workspace_ensure(&rpc_ctx),
         "workspace.publish" => rpc_handlers::handle_workspace_publish(&rpc_ctx),
