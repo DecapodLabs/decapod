@@ -5,6 +5,13 @@
 - **Local-to-Cloud cutover custody & version/revision separation (`cloud_workspace.rs`, `workspace_lifecycle.rs`, `workspace.rs`, `authoring.rs`, `todo.rs`, `validate.rs`, `plan_governance.rs`)**: Detects cutover worktrees and committed Cloud base branches via `resolve_cloud_config_root` / `committed_ref_is_cloud_project` and `workspace_lifecycle::reserve_with_backend`; compares `native_task_version` against `hosted.version` (via `validate_hosted_task_custody_match` and `custody_bind_or_reconcile` Case 2) while forwarding the independent `task_revision` and `fencing_generation` counters to server-side `custody_get`.
 - **Governed structural projection publication (`src/decapod/core/cloud_projection.rs`, `cloud_proof.rs`)**: Parses single unit objects, `{"units": [...]}` bundles, or JSON arrays; validates generic `schema_version`, `unit_kind`, `unit_key`, metadata bounds, SHA-256 `content_digest`, local Git commit/tree match (`git rev-parse` / `git cat-file -t`), `262,144`-byte payload ceiling, and `393,216`-byte wire envelope ceiling across the full batch before calling `ProofControlTransport::write_control_with_max_wire_bytes` on `propodus_structural_projection_publish_v1` with `ResourceBudget::default().with_max_wire_bytes(393_216)`.
 
+## Managed resource claim diagnostics
+
+The managed task claim reads named resource availability through the
+existing repository-scoped control transport. Its typed result passes
+through the TODO store to the CLI and RPC. The native write transaction
+remains authoritative for acquisition.
+
 ## Bounded executable concurrency qualification model (#2174)
 
 - **Code-connected state machine (`tests/concurrency_state_machine_2174.rs`)**: Models the composed repository-scoped lifecycle across concurrent clients (`ClientA`, `ClientB`) and concurrent collectors (`CollectorA`, `CollectorB`) with 18 explicit transitions mapped 1-to-1 in `MODEL_SOURCE_MAPPING` to `src/decapod/core/group_broker.rs` (`dedupe_lookup`, `dedupe_store`, `BROKER_UNKNOWN`, `BROKER_DEDUPE_PAYLOAD_MISMATCH`), `src/decapod/core/todo.rs` (`claim_task_with_lease`, `renew_claim_lease`, `yield_claim_lease`, `update_status`, `get_task`), `src/decapod/core/fleet_coord.rs` (`lease_state`, `lease_allows_reclaim`), `src/decapod/core/workspace_lifecycle.rs` (`OwnedWorkspace::verify`), and `src/decapod/core/workspace.rs` (`prune_workspaces_report`).

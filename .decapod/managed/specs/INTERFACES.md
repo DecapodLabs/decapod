@@ -4,6 +4,13 @@
 - **`decapod workspace gc` / `decapod workspace storage` & RPC `workspace.gc` / `workspace.storage`** (`src/decapod/cli.rs`, `src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`, `docs/agent/{command-contracts,config-schema}.md`): Expose ledgered workspace inspection, dry-run/apply garbage collection, physical byte accounting, and capacity admission policy configuration while preserving `todo.claim` RPC parity.
 - **`decapod cloud {orgs,billing,project enroll}` & Cloud resilience error codes** (`src/decapod/core/cloud_admin.rs`, `cloud_client.rs`, `error.rs`, `docs/book/src/reference/cloud-todo-recovery.md`): Align CLI/RPC billing, enrollment, and organization seat reporting (`overage_not_enabled`, `paid_overages_disabled`, `payment_pending`, `billing_binding_required`, `live_sale_disabled`, `resource_limit`, `service_unavailable`, `maintenance`, `rate_limited`, `retryable_read`).
 
+## Managed resource claim diagnostics
+
+A confirmed preflight blocker returns `SHARED_RESOURCE_OCCUPIED` through
+the ordinary Cloud task claim. The diagnostic identifies the named resource
+and current blocking task. Typed transport and authorization failures
+follow their existing recovery paths.
+
 ## Test-only concurrency qualification interface (#2174)
 
 - **Verification entrypoint**: `cargo test --test concurrency_state_machine_2174` runs both the pure-Rust bounded BFS/seeded-schedule state-machine qualification tests (`model_2174_clean_bounded_bfs_and_seeded_schedules_satisfy_all_five_invariants`, `model_2174_negative_controls_independently_catch_all_four_composed_races`) and the three deterministic Rust/SQLite production regressions (`prod_2174_ack_loss_same_request_id_dedupe_and_payload_mismatch_refusal`, `prod_2174_takeover_fences_stale_generation_while_preserving_receipt_readback`, `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`).

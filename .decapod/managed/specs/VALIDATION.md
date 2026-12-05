@@ -45,6 +45,13 @@ and the retained response body.
 
 # Validation
 
+## Managed resource claim diagnostics
+
+The Cloud CLI regression submits a claim with a confirmed named-resource
+blocker and observes the scoped diagnostic through the executable. It
+reads the original open task from the same authorized repository afterward
+and checks for a Local task-store shadow.
+
 ## Nested checkout admission (#2122)
 
 `nested_commands_keep_the_checkout_authoring_boundary` exercises CLI

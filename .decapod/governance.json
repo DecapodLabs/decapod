@@ -1138,6 +1138,11 @@
       "id": "chk-120-routed-uuid-reviews",
       "summary": "chore(governance): bind canonical spec reviews after routed UUID custody fix",
       "input_digest": "sha256:438fcc6c530e52b171e8c8804af1263d42254b65c1ce42c862b15998be9ff6f4"
+    },
+    {
+      "id": "chk-121-integrate-2135",
+      "summary": "chore(merge): integrate origin/master 0bfaf451d (#2135)",
+      "input_digest": "sha256:419af963c18f4a9ff939a55bff9892980a855c1445121dc58e7d9b9737c08dac"
     }
   ],
   "intents": {
