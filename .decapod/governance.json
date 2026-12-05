@@ -1065,6 +1065,11 @@
       "id": "issue-2083-v01741-horizon-scope",
       "summary": "Record the effective Local custody horizon scope",
       "input_digest": "sha256:c727e9ba68729e575da06de46aa86d7c2d2d0d7a3297f33595ed862c2d8b1190"
+    },
+    {
+      "id": "issue-2083-v01741-horizon-reviews",
+      "summary": "Record reviews for the Local custody horizon diagnostic",
+      "input_digest": "sha256:1f6c45b1d19bd03666257b8ca8199fba0cb2b2dd0f09105bd7d407130b964ff5"
     }
   ],
   "intents": {
@@ -1269,6 +1274,29 @@
         "The existing two-checkout Local fixture reports both session and task limiting deadlines, refuses an unauthenticated observation, and continues to preserve peer custody during expiry."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The diagnostic reuses the existing Local session and task custody owners.",
+          "reviewed_code_fingerprint": "31c7d90e9030647632ce66d558cc69a66fb6f28d1054a81e26c850bebaa546d7",
+          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Machine consumers can inspect the current Local custody expiration bound.",
+          "reviewed_code_fingerprint": "31c7d90e9030647632ce66d558cc69a66fb6f28d1054a81e26c850bebaa546d7",
+          "spec_material_hash": "343f9324aa6736b557d6f5fa74a44b9e72e8f64ecc74235c06a68d47385827d0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The diagnostic requires authenticated current checkout context and gives no write or publication authority.",
+          "reviewed_code_fingerprint": "31c7d90e9030647632ce66d558cc69a66fb6f28d1054a81e26c850bebaa546d7",
+          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Report the effective Local checkout custody horizon",
@@ -1277,7 +1305,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796447605Z"
+      "updated_at": "1796447814Z"
     },
     "trajectory": {
       "active_boundaries": [
