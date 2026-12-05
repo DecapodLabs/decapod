@@ -1070,6 +1070,11 @@
       "id": "issue-2166-cli-spec-reviews",
       "summary": "Record reviews for the Cloud CLI account operations",
       "input_digest": "sha256:961465cf0f158160f273924e3d3bd8876364da2d4ea8bc45d3fa32d1b6bc5f7f"
+    },
+    {
+      "id": "2166-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:599c20bb0f5ec869ef4d5e527ab38db6c3502430990fab22ae97eb3c37f0075d"
     }
   ],
   "intents": {
