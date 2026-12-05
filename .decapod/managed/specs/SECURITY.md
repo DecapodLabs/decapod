@@ -4,6 +4,24 @@
 - **Cutover isolation and custody fencing (`src/decapod/core/cloud_workspace.rs`, `workspace_lifecycle.rs`, `workspace_gc.rs`)**: Cloud and Local-to-Cloud cutover worktrees keep workspace leases and receipts in machine-scoped Cloud directories without opening or mutating `.decapod/data/decapod.db`. Custody verification validates `hosted.version == native_task_version`, active `"in_progress"` state, and exact actor match locally while verifying `(task_revision, fencing_generation)` authoritatively via `custody_get`.
 - **Dactyl `0.25.0` dependency pin (`Cargo.toml`, `Cargo.lock`, `MODULE.bazel.lock`, `tests/release_dependency_policy.rs`)**: Pins crates.io `dactyl-db = "=0.25.0"` (checksum `8abca9a585a785e42d55ec20e899b494362164c1953de8c8c4894dd35ee6810c`) and preserves patched transport dependency floors.
 
+## Independent qualification of composed concurrency safety invariants (#2174)
+
+- **Five independently checked invariants (`tests/concurrency_state_machine_2174.rs`)**: Verifies `NoAcknowledgedLoss` (acknowledged effects and retained evidence survive within declared retention windows), `NoDuplicateEffect` (logical `request_id` deduplication rejects mutated payloads with `BROKER_DEDUPE_PAYLOAD_MISMATCH` and prevents second execution after ack loss or finite dedupe eviction), `FencedCustody` (superseded or revoked generations fail closed at the actual mutation boundary while read-only historical receipt inspection grants zero write authority), `SafeReclamation` (rechecking generation, custody, live dependencies, uncertain effects, and directory inode identity at the effect boundary while preserving `git clone --no-local` isolation), and `ConditionalLiveness` (progress after transient service/dependency recovery under bounded fair reconciliation).
+- **Mandatory negative controls**: Four broken protocol variants (`ToctouPlanTimeGc`, `BlindRetryAfterAckLoss`, `StaleFenceBypass`, `OverConservativeLivenessDeadlock`) prove the checker independently detects composed races missed by isolated single-step tests and produces deterministic replayable traces.
+
+## Bounded memory and fail-closed blob streaming (`native_proof`)
+
+Every stage of `prepare_snapshot()` in `src/decapod/core/native_proof/snapshot.rs`
+(source material hashing, staged sensitivity scan, staged blob import, working-tree
+copy, and final detached verification) processes file and blob bytes in bounded
+64 KiB chunks. `SecretStreamScanner` retains a 256-byte tail overlap across chunks
+so secret signatures split across chunk boundaries are still rejected.
+`bounded_stream_stdout` requires true `StreamDrain::Eof` before completing,
+`prepare_snapshot()` flushes staged files, deletes temporary staged output on any
+stream/scan/write error, and checks `git hash-object` OID equality against the
+frozen index entry so truncated or failing `git cat-file blob` streams fail closed
+without leaving partial files in the snapshot.
+
 ## Exact review readback (#2054)
 
 The review observation binds GitHub's reported decision to the existing PR
@@ -1686,8 +1704,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9bce25b440fc0fd71b1f39be2e75916ece0558a4389b8dc8cc7adf1a89eb92e7`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (311 files)
+- Repository signal fingerprint: `3b837f31d8c97701d656b2eb0582b68b05353cf57396cb751dc2d84b0d164193`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
