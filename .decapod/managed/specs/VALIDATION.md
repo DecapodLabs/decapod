@@ -1,3 +1,9 @@
+## Consolidated Cloud Governance, Workspace Storage GC, Cutover Custody, and Projection Publish Verification
+
+- `tests/cloud_projection_publish.rs` (`4/4`): verifies single-unit publish with auto-bound `version`/`project_id`/`organization_id`, computed digest, and `393,216`-byte `ResourceBudget` wire limit; multi-unit bundle/array publish with mixed `published` and `duplicate_idempotent` receipts; preflight refusal of `> 262,144`-byte payloads before transport; and fail-closed refusal of fabricated commits, mismatched trees, mismatched digests, and invalid `schema_version` identifiers before transport.
+- `tests/unit/core/cloud_workspace_tests.rs` (`6/6`): includes `custody_reconcile_and_live_check_distinguish_native_task_version_from_task_revision`, proving initial bind, Case-2 re-ensure, and `validate_hosted_task_custody_match` succeed when `native_task_version=2` and `task_revision=1` while failing closed with `CLOUD_CUSTODY_DRIFT` on real version drift (`2 -> 3`).
+- `tests/cloud_admin_boundary.rs`, `tests/doc_alignment.rs` (`6/6`), `tests/release_dependency_policy.rs` (`5/5` for `dactyl-db = "=0.25.0"`), `tests/workspace_gc_storage_2034_2035.rs` (`10/10`), `tests/cloud_resilience_2163.rs` (`10/10`), `tests/cloud_cutover_2176.rs`, `tests/interop_conformance.rs` (`13/13`), `core::workspace::tests` (`42/42`), `core::validate::tests` (`63/63`), and `plugins::knowledge::tests` (`14/14`), plus `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`.
+
 ## Integrated security lifecycle, Dactyl `0.23.0` transport, and assurance verification (#2145, #2031, #2032, #1964, #2047)
 
 - `tests/action_admission_2031.rs` (`lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cross_agent_continuation`, `lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real_container`, plus all 7 existing admission/replay/OCI/race/taint tests): verifies orientation surfacing (`infer orientation`, `agent.init`, `action status`), unmediated direct-edit refusal at `decapod validate`, candidate `[security]` policy downgrade refusal (`SECURITY_POLICY_DOWNGRADE`), post-witness disk tamper refusal, kernel-mediated `decapod action write` & real rootless Podman `decapod action exec` (`--network=none`, `--cap-drop=ALL`, `--read-only`), cross-agent continuation from durable state, and `oci_confined` host-downgrade refusal.
@@ -2984,15 +2990,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (190): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+174 more)
+- Integration test targets (194): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+178 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `5519a9a43b557e4944a3ca2cecdc2455d24ba75625e53f326199c2ffbae434ea`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
