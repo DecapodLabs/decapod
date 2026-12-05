@@ -3024,7 +3024,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
+- Repository signal fingerprint: `a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3079,3 +3079,11 @@ The Local regression checks the stored lease lifecycle and deadline, the typed `
   (6) concurrent human CLI and agent RPC workflows proving bounded retry volume
   and zero `.decapod/data/decapod.db` or `todo.db` creation across every
   failure and recovery path.
+
+### GNU tools for the integration custody shell fixture
+
+The executable custody fixture runs the Ubuntu workflow recipe with GNU
+`sha256sum` and `timeout`. Linux runs it by default and verifies worker
+cancellation and missing receipts. On other Unix hosts, the test reports its
+GNU tool requirement as an ignore reason. The portable custody policy cases
+still exercise artifact identity, corruption, and receipt verification.
