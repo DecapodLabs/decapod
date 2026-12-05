@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
+    "accepted_commit": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1046,108 +1046,48 @@
     }
   },
   "change": {
-    "id": "change_01M918WFHXWS1XP3WK1QH4KFD1",
-    "base_commit": "16bbc323445e7cbfeacb3be1d1a5853f0df28657",
+    "id": "change_01M928X8TTDNCTWZGYR8CHDTVE",
+    "base_commit": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2083-lease-readback": {
-      "statement": "Ending a Local session clears the persisted lease and leaves peer checkout custody intact.",
-      "falsifier": "A released task keeps a deadline or reports an active lease, or the peer loses its active lease during scoped expiry.",
+    "issue-2159-path-bound-gnu-smoke": {
+      "statement": "The prospective GNU release smoke workflow digest is admitted at the release workflow path with all existing PR proof obligations intact.",
+      "falsifier": "The same digest is admitted at another workflow path or the existing source catalog loses an obligation.",
       "status": "supported",
       "proof_refs": [
-        "tests/entrypoint_correctness.rs"
+        "src/decapod/core/readiness_profile/tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2083-scope",
-      "summary": "Record the scoped Local session lease repair",
-      "input_digest": "sha256:8766fb462754559fa622fd915056f18ffa03d63429c82c72791c26f3bcfd5d98"
-    },
-    {
-      "id": "issue-2083-spec-reviews",
-      "summary": "Record the Local lease reconciliation spec reviews",
-      "input_digest": "sha256:7a8f0088371785231da5720cb335990b2de278146a2f5423c18c0253c3d2380b"
-    },
-    {
-      "id": "2083-accepted-v017315-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:50ffbf002c50a2683cd91c6d80984e20f691e332a7cd3ff62fbc7416c8fbd1bf"
-    },
-    {
-      "id": "2083-accepted-v017315-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:ad58ba799b06cb9844296749c970fc9c045a9ae6d6443cbe8d90f5f10db1962f"
-    },
-    {
-      "id": "2083-accepted-v017316-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:84cbeda718a23561f044d345fd4cc3d330e080ea8306669efba5906ed694c32e"
-    },
-    {
-      "id": "2083-accepted-v017316-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:8cfc7d05a97154698da0d696f313b65da498a91e8c4d476c56fca070b6452605"
-    },
-    {
-      "id": "2083-accepted-v017317-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:28cc4cc9a4bc75d895f35da50bb9dd4fb08ca882dd2b39281a512da6c34fa36c"
-    },
-    {
-      "id": "2083-accepted-v017317-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:49b857626bad95c6c29d563f8d8622c2b9e64297cb8e045f06cc50bbfb37edcb"
-    },
-    {
-      "id": "2083-accepted-v017318-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:136adba60a1c130c4c98f68830538532d2b0bad7050a37443be202d22f32d934"
-    },
-    {
-      "id": "2083-accepted-v017318-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:046db261d97a47ca074832c5f6122f69308cb4936425863c4741a5c5a63a5070"
-    },
-    {
-      "id": "2083-accepted-v01740-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:070591af077a8a9afc1e0e612579f02c72ad4a0a061bf8db06622df1b76edffb"
-    },
-    {
-      "id": "2083-accepted-v01740-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:1b512e1326c5691b14172b1606b8a5c625346e8d808aa42a2d517d54693d6214"
+      "id": "issue-2159-v01741-scope",
+      "summary": "Record the GNU archive smoke controller scope",
+      "input_digest": "sha256:ee9e626a6dbad7da981c0e2b70588b78b4e1be8b7a09b114cae67ed10181dd36"
     }
   ],
   "intents": {
-    "intent:change_01M918WFHXWS1XP3WK1QH4KFD1": {
+    "intent:change_01M928X8TTDNCTWZGYR8CHDTVE": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/todo.rs",
-        "src/decapod/core/work_claim.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/unit/core/work_claim_tests.rs",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
+        "allow:[src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
         ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+      "id": "intent:change_01M928X8TTDNCTWZGYR8CHDTVE",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
-      "refined_intent": "Clear stale Local leases when session cleanup releases a task\n\nGitHub #2083. Reconcile assignee, deadline, and lifecycle during Local session cleanup and omit stale deadlines on historic unassigned tasks. Preserve peer checkout ownership and explicit revocation.",
+      "raw_intent": "Admit the reviewed GNU archive smoke workflow digest\n\nGitHub #2159. Update the finite proof controller to admit the exact reviewed prospective GNU archive smoke workflow. Current workflows and required PR source custody remain unchanged.",
+      "refined_intent": "Admit the reviewed GNU archive smoke workflow digest\n\nGitHub #2159. Update the finite proof controller to admit the exact reviewed prospective GNU archive smoke workflow. Current workflows and required PR source custody remain unchanged.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1181,124 +1121,104 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
-          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:customer_flow_constraints",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
           "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "originating_outcome": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery. | Admit the reviewed GNU archive smoke workflow digest | Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+          "source_revision": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9"
         },
         {
-          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
-          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:accessible_onboarding_flow",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
-          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:commercial:pricing_entitlement_consistency",
-          "evidence_kind": "failing_baseline_control",
-          "function": "commercial_org",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
-          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
-          "evidence_kind": "failing_baseline_control",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
-        },
-        {
-          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
-          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "duty_id": "duty:eng:architecture_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "originating_outcome": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery. | Admit the reviewed GNU archive smoke workflow digest | Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+          "source_revision": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9"
         },
         {
-          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
-          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:signup_supportability_guidance",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery. | Admit the reviewed GNU archive smoke workflow digest | Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery. | Admit the reviewed GNU archive smoke workflow digest | Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "originating_outcome": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery. | Admit the reviewed GNU archive smoke workflow digest | Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+          "source_revision": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1312,73 +1232,41 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083. | Reconcile Local session cleanup with work-claim lease state | Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
+          "originating_outcome": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery. | Admit the reviewed GNU archive smoke workflow digest | Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "16bbc323445e7cbfeacb3be1d1a5853f0df28657"
+          "source_revision": "966fcd14f34cf6e03b22dda4c43bf06c0a21fec9"
         }
       ],
       "human_questions": [],
-      "intent": "Clear an ended Local claim’s persisted deadline and lifecycle with the assignee, and omit orphaned deadlines on older unassigned tasks. Keep peer checkout custody and explicit revocation semantics.",
-      "original_request": "Complete Decapod GitHub issues through dedicated file commits, exact GitHub Actions, and verified releases. Continue the reproduced Local lease readback work for GitHub issue #2083.",
+      "intent": "Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
+      "original_request": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery.",
       "phases": [],
       "proof_hooks": [
-        "A disposable Local two-worktree fixture confirms persisted expiry, peer custody, and actor-wide explicit revocation.",
-        "The typed WorkClaim projection never reports a stale active lease on an older unassigned task. Exact GitHub Actions pass before PR publication."
+        "The path-bound next-hop test executes the released catalog planner on the present and reviewed workflow digests, preserving all current PR proof obligations and rejecting the digest on an unrelated workflow path."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Local cleanup clears the lease deadline in the same ownership mutation.",
-          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
-          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Local claim readback omits the stale lease deadline for ownerless rows.",
-          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
-          "spec_material_hash": "c0511311c4feecdca7666febf986c27dede4940e3eee3840337689030c1db411"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Cleanup preserves scoped expiry, actor-wide revocation, peer claims and existing proof authority.",
-          "reviewed_code_fingerprint": "0d3dcd46b17836a38a281376e3e6dc3486d0b339b5d64e956338517dc994b549",
-          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reconcile Local session cleanup with work-claim lease state",
+      "title": "Admit the reviewed GNU archive smoke workflow digest",
       "todo_ids": [
-        "bugs_01m918sd5jj4d6nn"
+        "cicd_01m928npfevbk3m4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796438851Z"
+      "updated_at": "1796446641Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2e6e352fbbb6f309fe92063106168addac26fe61dccdad125007cb020757d267",
+      "artifact_hash": "sha256:2a19c4e63615d1fb5f09a49ca3cf80be9decf6d5d60b6e4ee4c100eddb6e89e0",
       "checks": [
         {
-          "name": "explicit-session-release",
-          "status": "passed"
-        },
-        {
-          "name": "legacy-lease-projection",
-          "status": "passed"
-        },
-        {
-          "name": "scoped-session-expiry",
+          "name": "reviewed-gnu-smoke-catalog-transition",
           "status": "passed"
         }
       ],
@@ -1387,20 +1275,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "intent_id": "intent:change_01M928X8TTDNCTWZGYR8CHDTVE",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "intent_id": "intent:change_01M928X8TTDNCTWZGYR8CHDTVE",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M918WFPHFGFBJE671QSHNHAK",
+            "detail": "trajectory:branch_01M928X8ZJF4E3A0GTKTF1N8HM",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "intent_id": "intent:change_01M928X8TTDNCTWZGYR8CHDTVE",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1409,33 +1297,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M918WFPHFGFBJE671QSHNHAK": {
+          "branch_01M928X8ZJF4E3A0GTKTF1N8HM": {
             "evidence_only": true,
-            "id": "branch_01M918WFPHFGFBJE671QSHNHAK",
-            "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+            "id": "branch_01M928X8ZJF4E3A0GTKTF1N8HM",
+            "intent_id": "intent:change_01M928X8TTDNCTWZGYR8CHDTVE",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/work_claim.rs",
-                  "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
+                  "src/decapod/core/readiness_profile.rs",
+                  ".github/workflows/release.yml",
+                  "The exact candidate digest was computed from the prospective workflow. All 26 release policy cases and the path-bound catalog proof passed. The workflow activation and both runtime architecture checks remain separate."
                 ],
                 "proof_refs": [
-                  "legacy-lease-projection",
-                  "scoped-session-expiry",
-                  "explicit-session-release"
+                  "reviewed-gnu-smoke-catalog-transition"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[src/decapod/core/todo.rs",
-                  "src/decapod/core/work_claim.rs",
-                  "tests/entrypoint_correctness.rs",
-                  "tests/unit/core/work_claim_tests.rs"
+                  "allow:[src/decapod/core/readiness_profile.rs",
+                  "src/decapod/core/readiness_profile/tests.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1447,31 +1328,26 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Reproduced the orphaned active lease on signed v0.173.14. A disposable patch fixture verified persisted lifecycle and deadline changes, a retained active peer lease, explicit release, and old unassigned row projections."
+        "The exact candidate digest was computed from the prospective workflow. All 26 release policy cases and the path-bound catalog proof passed. The workflow activation and both runtime architecture checks remain separate."
       ],
       "inspected_files": [
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/work_claim.rs"
+        ".github/workflows/release.yml",
+        "src/decapod/core/readiness_profile.rs"
       ],
-      "intent_id": "intent:change_01M918WFHXWS1XP3WK1QH4KFD1",
+      "intent_id": "intent:change_01M928X8TTDNCTWZGYR8CHDTVE",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/todo.rs",
-        "src/decapod/core/work_claim.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/unit/core/work_claim_tests.rs"
+        "allow:[src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
-      "run_id": "branch_01M918WFPHFGFBJE671QSHNHAK",
+      "run_id": "branch_01M928X8ZJF4E3A0GTKTF1N8HM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m918sd5jj4d6nn",
+      "task_id": "cicd_01m928npfevbk3m4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
