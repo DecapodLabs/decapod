@@ -1110,6 +1110,11 @@
       "id": "issue-2204-scope",
       "summary": "Record the Local spec review contention scope",
       "input_digest": "sha256:d7c7cc6f2fc8945cb7fda31dd7991906738a493fc6c3182f59d28638d91aca1a"
+    },
+    {
+      "id": "issue-2110-reviewed-v01752",
+      "summary": "Record native Local contention repair reviews",
+      "input_digest": "sha256:65adfafd5139a59f845a347a3174e4fc13e048c0c56939fa169ff9c540889767"
     }
   ],
   "intents": {
@@ -1298,22 +1303,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The same Local storage and custody model provides the startup read.",
-          "reviewed_code_fingerprint": "1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53",
-          "spec_material_hash": "65d437886ba6811c86a89d5b1849822fcae4319ec8f2b30a978869cf6fef784d"
+          "reviewed_code_fingerprint": "5b6f42dd53e9fc0e2c9ae177be0beb5eb6d0e1bf7fd9d52c64394b333fa9c1c0",
+          "spec_material_hash": "8178e03d779e1ec710ea0b23261d63722b7bb3ef3e3da182fe231f7dd1c6df88"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The same existing checkpoint and workspace contracts report the typed contention outcome.",
-          "reviewed_code_fingerprint": "1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53",
-          "spec_material_hash": "5dc7531a5a1d283ce3dd07e323989083366e6ee2f8d94d01ee3c67b7639a298f"
+          "reviewed_code_fingerprint": "5b6f42dd53e9fc0e2c9ae177be0beb5eb6d0e1bf7fd9d52c64394b333fa9c1c0",
+          "spec_material_hash": "9e16b8e778dc15e3d1373997ed7715fd53910e1fa9571781e9854a2d72417e26"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Read contention still refuses blocked custody and performs no writes to staged material.",
-          "reviewed_code_fingerprint": "1a071a481d857a38fc71157abd4c5abe4ec7d75e6273bafc552a145029d64c53",
-          "spec_material_hash": "70384164dccc0c0bc2253f0a7204bf4e44193428e479c445ac5f18d64a98318a"
+          "reviewed_code_fingerprint": "5b6f42dd53e9fc0e2c9ae177be0beb5eb6d0e1bf7fd9d52c64394b333fa9c1c0",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
       "state": "APPROVED",
@@ -1324,7 +1329,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796491179Z"
+      "updated_at": "1796491250Z"
     },
     "trajectory": {
       "active_boundaries": [
