@@ -1183,9 +1183,9 @@ mod cloud_admin_proofs {
                     }),
                 ),
             ),
-            // limits with overage_cap_exhausted via dactyl-db 0.19.0 AccountOperation::ResourceLimits
+            // limits by project_id -> /account-status with operation="resource_limits"
             (
-                "/resource-limits",
+                "/account-status",
                 MockReply::json(
                     200,
                     json!({
@@ -1202,6 +1202,26 @@ mod cloud_admin_proofs {
                             },
                             "metrics": []
                         }
+                    }),
+                )
+                .with_header("Decapod-Cloud-Notice", "spend cap reached"),
+            ),
+            // limits by organization_id -> /resource-limits with action="status" (direct Propodus format)
+            (
+                "/resource-limits",
+                MockReply::json(
+                    200,
+                    json!({
+                        "status": "ok",
+                        "window_month": "2026-11",
+                        "paid_overages": {
+                            "opted_in": true,
+                            "monthly_spend_cap_cents": 500,
+                            "spent_cents": 500,
+                            "remaining_spend_cents": 0,
+                            "spend_cap_status": "overage_cap_exhausted"
+                        },
+                        "metrics": []
                     }),
                 )
                 .with_header("Decapod-Cloud-Notice", "spend cap reached"),
@@ -1305,6 +1325,28 @@ mod cloud_admin_proofs {
         assert_eq!(limits_json["spend_cap_status"], "overage_cap_exhausted");
         assert_eq!(limits_json["spend_cap_warning"], true);
         assert_eq!(limits_json["warnings"][0]["value"], "spend cap reached");
+
+        let limits_org_cli = run_decapod(
+            root.path(),
+            machine.path(),
+            &server.origin,
+            &[
+                "cloud",
+                "--format",
+                "json",
+                "billing",
+                "limits",
+                "--organization-id",
+                "org-uuid-1",
+            ],
+            None,
+        );
+        assert!(limits_org_cli.status.success());
+        let limits_org_json: Value = serde_json::from_slice(&limits_org_cli.stdout).unwrap();
+        assert_eq!(limits_org_json["organization_id"], "org-uuid-1");
+        assert_eq!(limits_org_json["spend_cap_status"], "overage_cap_exhausted");
+        assert_eq!(limits_org_json["spend_cap_warning"], true);
+        assert_eq!(limits_org_json["warnings"][0]["value"], "spend cap reached");
 
         let status_live = run_decapod(
             root.path(),
@@ -1423,7 +1465,7 @@ mod cloud_admin_proofs {
         ]);
         seed_bearer(root.path(), machine.path(), &server.origin, managed::ACCESS);
 
-        // 1. RepositoryEnroll
+        // 1. RepositoryEnroll (with verified SCM token via stdin; never sends forbidden project_id/plan_tier)
         let enroll_cli = run_decapod(
             root.path(),
             machine.path(),
@@ -1436,10 +1478,11 @@ mod cloud_admin_proofs {
                 "enroll",
                 "--organization-id",
                 "org-uuid-1",
-                "--plan-tier",
-                "team",
+                "--provider",
+                "github",
+                "--provider-token-stdin",
             ],
-            None,
+            Some(b"gho_verified_scm_token_12345\n"),
         );
         assert!(
             enroll_cli.status.success(),
@@ -1450,7 +1493,7 @@ mod cloud_admin_proofs {
         assert_eq!(enroll_json["schema_version"], "decapod.cloud.enroll.v1");
         assert_eq!(enroll_json["status"], "enrolled");
 
-        // 2. ResourceLimits fallback
+        // 2. ResourceLimits legacy 404 fallback when querying by organization_id
         let limits_fallback = run_decapod(
             root.path(),
             machine.path(),
@@ -1461,6 +1504,8 @@ mod cloud_admin_proofs {
                 "json",
                 "billing",
                 "limits",
+                "--organization-id",
+                "org-uuid-1",
                 "--project-id",
                 "example/supabase-proof",
             ],
@@ -1602,19 +1647,15 @@ mod cloud_admin_proofs {
         assert_eq!(grant_diag["status"], "repository_denied");
         assert_eq!(grant_diag["error_code"], "grant_revoked");
 
-        // 9. Paid seat denial (#136)
+        // 9. Paid seat denial (#136) via `rpc --stdin` (SCM provider_token prohibited in argv)
         let seat_err = run_decapod(
             root.path(),
             machine.path(),
             &server.origin,
-            &[
-                "rpc",
-                "--op",
-                "cloud.enroll",
-                "--params",
-                r#"{"organization_id":"org-uuid-1"}"#,
-            ],
-            None,
+            &["rpc", "--stdin"],
+            Some(
+                br#"{"op":"cloud.enroll","params":{"organization_id":"org-uuid-1","provider":"github","provider_token":"gho_verified_scm_token_12345"}}"#,
+            ),
         );
         assert!(!seat_err.status.success());
         let seat_diag: Value = serde_json::from_slice(&seat_err.stdout).unwrap();
@@ -1627,6 +1668,30 @@ mod cloud_admin_proofs {
                 .find(|r| r.path.ends_with(suffix))
                 .unwrap_or_else(|| panic!("missing recorded request for {suffix}"))
         };
+        let enroll_req = req_for("/repository-enroll");
+        assert_eq!(enroll_req.body["version"], 1);
+        assert_eq!(enroll_req.body["repository"], "example/supabase-proof");
+        assert_eq!(enroll_req.body["provider"], "github");
+        assert_eq!(
+            enroll_req.body["provider_token"],
+            "gho_verified_scm_token_12345"
+        );
+        assert!(
+            enroll_req
+                .body
+                .get("request_id")
+                .and_then(Value::as_str)
+                .is_some()
+        );
+        assert!(enroll_req.body.get("project_id").is_none());
+        assert!(enroll_req.body.get("plan_tier").is_none());
+
+        let limits_req = req_for("/resource-limits");
+        assert_eq!(limits_req.body["version"], 1);
+        assert_eq!(limits_req.body["action"], "status");
+        assert_eq!(limits_req.body["organization_id"], "org-uuid-1");
+        assert!(limits_req.body.get("project_id").is_none());
+
         assert_eq!(req_for("/org-admins").body["operation"], "grant");
         assert!(req_for("/org-admins").body.get("action").is_none());
         assert_eq!(req_for("/org-recovery").body["operation"], "initiate");
@@ -1636,6 +1701,109 @@ mod cloud_admin_proofs {
         assert_eq!(req_for("/org-upgrades").body["operation"], "schedule");
         assert!(req_for("/org-upgrades").body.get("action").is_none());
 
+        assert_no_sqlite_created(root.path());
+    }
+
+    #[test]
+    fn cloud_orgs_tolerates_mfa_and_billing_binding_probe_errors_and_enroll_without_token_directs_browser()
+     {
+        let root = setup_cloud_repo();
+        let machine = TempDir::new().unwrap();
+        let server = MockServer::start_sequence(vec![
+            (
+                "/account-status",
+                MockReply::json(
+                    200,
+                    json!({
+                        "version": 1,
+                        "organizations": [
+                            {
+                                "id": "org-mfa-1",
+                                "cloud_org_id": "cloud_org_mfa",
+                                "scm_provider": "github",
+                                "scm_owner_slug": "mfa-org",
+                                "admin": true
+                            },
+                            {
+                                "id": "org-unbound-2",
+                                "cloud_org_id": "cloud_org_unbound",
+                                "scm_provider": "github",
+                                "scm_owner_slug": "unbound-org",
+                                "admin": true
+                            },
+                            {
+                                "id": "org-nosale-3",
+                                "cloud_org_id": "cloud_org_nosale",
+                                "scm_provider": "github",
+                                "scm_owner_slug": "nosale-org",
+                                "admin": true
+                            }
+                        ],
+                        "projects": [
+                            {
+                                "project_id": "mfa-org/app",
+                                "organization_id": "org-mfa-1",
+                                "backend_authorized": true
+                            }
+                        ]
+                    }),
+                ),
+            ),
+            (
+                "/billing-manage",
+                MockReply::json(403, json!({"error": {"code": "mfa_step_up_required"}})),
+            ),
+            (
+                "/billing-manage",
+                MockReply::json(403, json!({"error": {"code": "billing_binding_required"}})),
+            ),
+            (
+                "/billing-manage",
+                MockReply::json(503, json!({"error": {"code": "live_sale_disabled"}})),
+            ),
+        ]);
+        seed_bearer(root.path(), machine.path(), &server.origin, managed::ACCESS);
+
+        let orgs_out = run_decapod(
+            root.path(),
+            machine.path(),
+            &server.origin,
+            &["cloud", "--format", "json", "orgs"],
+            None,
+        );
+        assert!(
+            orgs_out.status.success(),
+            "orgs should degrade gracefully when billing probe returns MFA/binding/live_sale errors: {}",
+            String::from_utf8_lossy(&orgs_out.stderr)
+        );
+        let parsed: Value = serde_json::from_slice(&orgs_out.stdout).unwrap();
+        assert_eq!(parsed["organizations"].as_array().unwrap().len(), 3);
+        assert_eq!(parsed["organizations"][0]["paid_repo_count"], 1);
+        assert_eq!(parsed["organizations"][1]["paid_repo_count"], 0);
+        assert_eq!(parsed["organizations"][2]["paid_repo_count"], 0);
+
+        // Enroll without SCM token must NOT hit /repository-enroll and must direct to /signup/?repo=...
+        let enroll_no_tok = run_decapod(
+            root.path(),
+            machine.path(),
+            &server.origin,
+            &["cloud", "--format", "json", "project", "enroll"],
+            None,
+        );
+        assert!(!enroll_no_tok.status.success());
+        let enroll_diag: Value = serde_json::from_slice(&enroll_no_tok.stdout).unwrap();
+        assert_eq!(enroll_diag["status"], "action_required");
+        assert_eq!(
+            enroll_diag["enrollment_url"],
+            "https://decapodlabs.ai/signup/?repo=example%2Fsupabase-proof"
+        );
+        assert!(
+            server
+                .recorded()
+                .iter()
+                .all(|r| !r.path.ends_with("/repository-enroll")),
+            "missing-token enroll must not transmit invalid payload to /repository-enroll"
+        );
         assert_no_sqlite_created(root.path());
     }
 }
