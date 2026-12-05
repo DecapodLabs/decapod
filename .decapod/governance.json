@@ -1220,6 +1220,11 @@
       "id": "dactyl-current-9d2ae1de5-refreshed-inventory",
       "summary": "Bind the exact Dactyl dependency inventory to the current Decapod release",
       "input_digest": "sha256:b4e0447b493bfa7cfa8c34628f7152a21f4857ce1093550764a0a08a91759bca"
+    },
+    {
+      "id": "dactyl-current-9d2ae1de5-managed-controller",
+      "summary": "Refresh the published Decapod validation controller projection",
+      "input_digest": "sha256:f371ce4c0dfa1ffb9e0b40cd7a7ec8f4120730d52fc36b2c2fc49339e932147f"
     }
   ],
   "intents": {
