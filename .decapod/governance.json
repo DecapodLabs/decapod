@@ -1075,6 +1075,11 @@
       "id": "issue-2111-2181-proof",
       "summary": "Record exact GitHub provider and concurrent fixture evidence",
       "input_digest": "sha256:f523c8f4ad91f9dac13b4f70a529fc97878ed9cb72cecf557f432b712523f05d"
+    },
+    {
+      "id": "issue-2111-2181-reviews",
+      "summary": "Record GitHub provider retry specification reviews",
+      "input_digest": "sha256:cc6ab8f115982bf738a880e810ebbcd0e337565f1ecb0b15913c1390d53f769a"
     }
   ],
   "intents": {
@@ -1260,6 +1265,29 @@
         "Verify production retry reauthorizes and denies persistent or authoritative failures. Use the already verified macOS and repeated multiworker Linux ARM64 provider fixture and run exact GitHub Actions before publication."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Capture bounded read retry and the unchanged authority route and exact provider identity.",
+          "reviewed_code_fingerprint": "89b312e682a5354ed5ef91c6e279dc56553dd2f4291237a2929b2cc19c755002",
+          "spec_material_hash": "c5f211f3f640120954d88f63f57a4140535350ecb03f876e7e18f7bf0277cba2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Distinguish recoverable transient provider reads from terminal authentication, authorization and protocol failures.",
+          "reviewed_code_fingerprint": "89b312e682a5354ed5ef91c6e279dc56553dd2f4291237a2929b2cc19c755002",
+          "spec_material_hash": "21e0fc5696c84854e1c67c5e596bf6cf8a80f052f3ea7b1feb016b80b706a635"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Every retry reauthorizes the same bounded provider path and rejects known denials and inconsistent identities.",
+          "reviewed_code_fingerprint": "89b312e682a5354ed5ef91c6e279dc56553dd2f4291237a2929b2cc19c755002",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Recover temporary GitHub proof metadata reads",
@@ -1268,7 +1296,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796494422Z"
+      "updated_at": "1796494513Z"
     },
     "trajectory": {
       "active_boundaries": [
