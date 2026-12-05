@@ -1075,6 +1075,11 @@
       "id": "2119-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:37071769dcc5dd74e40a6ea39acf7c5819041f225d6cf34f9b4d10d0da8cf224"
+    },
+    {
+      "id": "2119-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:dfaa7e6c086e1d440607ef4035192891fa8a0e09f2c5d80150d71cb7cfe52bb7"
     }
   ],
   "intents": {
@@ -1281,23 +1286,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing publication decision is reused after exact proof authentication.",
-          "reviewed_code_fingerprint": "510ac8dda41675aa029d60dcef475ffb0983c1b8f14362a81e080e7f400bb731",
-          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+          "reason": "Full readiness reuses the existing publication decision with authenticated proof.",
+          "reviewed_code_fingerprint": "bb51cfc2fa1b891d3a167057d4e6e85566dbdf51591162bc27348a0f35d893d3",
+          "spec_material_hash": "359c09460c9f55294487032b76d05b1345aac722ae0c0168bf7d7116d1fb6b8f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The caller can distinguish the effective grant blocker from an unsuccessful proof run.",
-          "reviewed_code_fingerprint": "510ac8dda41675aa029d60dcef475ffb0983c1b8f14362a81e080e7f400bb731",
-          "spec_material_hash": "f0ab261aebc48cb18652d99fef500fa4c156d983989aebf9152aff0b2695b415"
+          "reason": "Publication grant blockers remain distinguishable from failed proof execution.",
+          "reviewed_code_fingerprint": "bb51cfc2fa1b891d3a167057d4e6e85566dbdf51591162bc27348a0f35d893d3",
+          "spec_material_hash": "f2b80215600f05dfa2dcfd4882d3bd9924ef46ee335f3d5fc8c1b162b4858b49"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The final publication authorization and the current proof authenticators continue to operate.",
-          "reviewed_code_fingerprint": "510ac8dda41675aa029d60dcef475ffb0983c1b8f14362a81e080e7f400bb731",
-          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+          "reason": "The final publication authorization still independently checks the exact candidate.",
+          "reviewed_code_fingerprint": "bb51cfc2fa1b891d3a167057d4e6e85566dbdf51591162bc27348a0f35d893d3",
+          "spec_material_hash": "8104321e749f825fde87161a17844e779d6ec3c28167dc44215a474162224fa3"
         }
       ],
       "state": "APPROVED",
@@ -1308,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796444030Z"
+      "updated_at": "1796448262Z"
     },
     "trajectory": {
       "active_boundaries": [
