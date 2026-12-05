@@ -1108,6 +1108,11 @@
       "id": "chk-67-integrate-v01741",
       "summary": "chore: integrate origin/master 966fcd14f (#2199, v0.174.1)",
       "input_digest": "sha256:50a74dc146930bc83ce1f39c7f729d442374ca24767883881078c6133c3294a8"
+    },
+    {
+      "id": "chk-80-v01741-spec-reviews",
+      "summary": "chore(governance): bind canonical spec reviews to final v0.174.1 specs",
+      "input_digest": "sha256:29e55737031d7aaaca7f53ab5adcc436d632fe63ce2272725dced759e25a06eb"
     }
   ],
   "intents": {
@@ -1151,23 +1156,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed ARCHITECTURE.md for v0.174.0 preserving #2187 and consolidated Cloud/workspace/projection architecture",
-          "reviewed_code_fingerprint": "a6ce1f57daac1d6fde0a20c5909004cf275c9f7e4d0401f3780aedad9e85093c",
-          "spec_material_hash": "70277369f8c50c56c8cfe7d0a86e0d12af4640c9983c1db646a69af7831c4859"
+          "reason": "Refreshed ARCHITECTURE.md for v0.174.1 preserving #2199 and consolidated Cloud/workspace/projection architecture",
+          "reviewed_code_fingerprint": "99a12b0079ac451f42c7eb2c183fc0869d46c9d0215289cf7c8d422018061986",
+          "spec_material_hash": "89c1e74230a94ea0720800dc46cfbe8ad78d9f1a262154edefc10c93dca93a9d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed INTERFACES.md for v0.174.0 preserving #2187 and consolidated Cloud/workspace/projection interfaces",
-          "reviewed_code_fingerprint": "a6ce1f57daac1d6fde0a20c5909004cf275c9f7e4d0401f3780aedad9e85093c",
-          "spec_material_hash": "ce97dfaad44df2f97f1d2ec08ec95f48b5cd95c8ff742c295cfa0379b62181cb"
+          "reason": "Refreshed INTERFACES.md for v0.174.1 preserving #2199 and consolidated Cloud/workspace/projection interfaces",
+          "reviewed_code_fingerprint": "99a12b0079ac451f42c7eb2c183fc0869d46c9d0215289cf7c8d422018061986",
+          "spec_material_hash": "405cc9c4b849248048c3bb4a55d5360f1dbad4f8affbca6d6490cc123567ea21"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed SECURITY.md for v0.174.0 preserving #2187 and consolidated Cloud/workspace/projection security invariants",
-          "reviewed_code_fingerprint": "a6ce1f57daac1d6fde0a20c5909004cf275c9f7e4d0401f3780aedad9e85093c",
-          "spec_material_hash": "cc91d123d3047a7a584d539cafe27127e314a7d71389e25c55325518a1bda5cd"
+          "reason": "Refreshed SECURITY.md for v0.174.1 preserving #2199 and consolidated Cloud/workspace/projection security invariants",
+          "reviewed_code_fingerprint": "99a12b0079ac451f42c7eb2c183fc0869d46c9d0215289cf7c8d422018061986",
+          "spec_material_hash": "9f9de5e935427325cc1de0214324d548b6092250d6d2db34cdb34445a440d835"
         }
       ],
       "state": "APPROVED",
@@ -1178,7 +1183,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796438609Z"
+      "updated_at": "1796450561Z"
     },
     "trajectory": {
       "active_boundaries": [
