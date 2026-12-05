@@ -1560,6 +1560,11 @@
       "id": "2135-accepted-v01740-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:147fc1ed9ba1a32a9d38b7c838ce6655b8ae5c13257c6b216050babf8f36d58f"
+    },
+    {
+      "id": "2135-accepted-v01740-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:2e62b94f167a5bfe67e397cb35629c75d1100934a9d75f65b2881aade8c34b83"
     }
   ],
   "intents": {
@@ -1604,22 +1609,22 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The Cloud authority decides resource occupancy and the CLI retains the typed refusal.",
-          "reviewed_code_fingerprint": "ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034",
-          "spec_material_hash": "338646dfb4b58ff85d42c2ecf32ec3c99ef6a73e6d3d821fddba2f93e66b5b19"
+          "reviewed_code_fingerprint": "c9a3a27c3b6ab55e3085f0ddc43716dd02b93d8a2e8c5de8ddddec458e383641",
+          "spec_material_hash": "6df02f4468449ac59d9c8f9845d9e488583fcbd64364c50b560b86d5faebcf38"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The claim path reports the resource and incumbent when authoritative occupancy is known.",
-          "reviewed_code_fingerprint": "ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034",
-          "spec_material_hash": "4446336444344af5fca9ff052ddce77ab4a8de6ff38eae51b3658a1a9001b993"
+          "reviewed_code_fingerprint": "c9a3a27c3b6ab55e3085f0ddc43716dd02b93d8a2e8c5de8ddddec458e383641",
+          "spec_material_hash": "41f3372520314bb73bf2614d1640f40d59f587803c762a4399642e5e11f0bdfd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The typed refusal preserves contributor authorization and atomic acquisition enforcement.",
-          "reviewed_code_fingerprint": "ea73bb08050590da22f225f213a907da71b85ff5251958427b4299d7cba7e034",
-          "spec_material_hash": "6d46001cd2f6ae9fcf32525c1ce6b42916c88a017c189ed42b5d634e2335dbd1"
+          "reviewed_code_fingerprint": "c9a3a27c3b6ab55e3085f0ddc43716dd02b93d8a2e8c5de8ddddec458e383641",
+          "spec_material_hash": "8792c9167d5a02adfa94383a4cb8135fb4d35bd71b99dcdbdac61de41ac37fef"
         }
       ],
       "state": "APPROVED",
@@ -1630,7 +1635,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796431880Z"
+      "updated_at": "1796438819Z"
     },
     "trajectory": {
       "active_boundaries": [
