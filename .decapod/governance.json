@@ -1072,6 +1072,11 @@
       "id": "2191-final-governance",
       "summary": "Record spec reviews and trajectory evidence for #2191",
       "input_digest": "sha256:2ee614cd2ba03a7f899c05ef25be1a32d04c632df880a490b0cc2f2ab228fb63"
+    },
+    {
+      "id": "2191-merge-master-983e46d6c",
+      "summary": "Integrate current signed master (983e46d6c)",
+      "input_digest": "sha256:f45096e984ea07790d7ef0b88d1ec3be75595c8c2b1b6ff087decedd1a2c1302"
     }
   ],
   "intents": {
