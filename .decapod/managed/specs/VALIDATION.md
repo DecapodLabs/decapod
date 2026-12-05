@@ -3079,3 +3079,9 @@ The Local regression checks the stored lease lifecycle and deadline, the typed `
   (6) concurrent human CLI and agent RPC workflows proving bounded retry volume
   and zero `.decapod/data/decapod.db` or `todo.db` creation across every
   failure and recovery path.
+
+### Provider retry and executable fixture controls
+
+Provider tests exercise successful retry, retry reauthorization, known denial,
+exact run identity, concurrent outcomes and order. Synthetic executables are
+installed atomically before concurrently issued provider requests can run them.
