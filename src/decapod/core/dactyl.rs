@@ -333,7 +333,17 @@ impl DactylBridge {
                             // Discovery is public and never receives this bearer.
                             let mut connector =
                                 dactyl_db::CloudConnector::discover(uri).map_err(|error| {
-                                    crate::core::cloud_client::transport_error_for_repository(
+                                    crate::core::cloud_client::transport_error_for_read(
+                                        error,
+                                        Some(&repository.canonical_name),
+                                    )
+                                })?;
+                            connector = connector
+                                .with_http_budget(
+                                    crate::core::cloud_client::cloud_read_retry_budget(),
+                                )
+                                .map_err(|error| {
+                                    crate::core::cloud_client::transport_error_for_read(
                                         error,
                                         Some(&repository.canonical_name),
                                     )
@@ -386,7 +396,13 @@ impl DactylBridge {
                         DecapodError::Config(format!("failed to encode storage context: {error}"))
                     })?,
                 )?;
-                Self::open_route(route, access_mode, Some(wire_context), None)
+                let budget = match context.cloud_datastore() {
+                    CloudDatastore::Managed | CloudDatastore::Supabase => {
+                        Some(crate::core::cloud_client::cloud_read_retry_budget())
+                    }
+                    CloudDatastore::Neon => None,
+                };
+                Self::open_route_with_budget(route, access_mode, Some(wire_context), None, budget)
             }
         }
     }
@@ -533,14 +549,24 @@ impl DactylBridge {
         context: Option<dactyl_db::StorageContext>,
         storage_lock: Option<StorageLock>,
     ) -> Result<Self, DecapodError> {
-        let connection = Connection::open_with_options_and_context(
-            route,
-            OpenOptions {
-                access_mode,
-                lock_timeout: DEFAULT_LOCK_TIMEOUT,
-            },
-            context,
-        )?;
+        Self::open_route_with_budget(route, access_mode, context, storage_lock, None)
+    }
+
+    fn open_route_with_budget(
+        route: dactyl_db::DatastoreRoute,
+        access_mode: AccessMode,
+        context: Option<dactyl_db::StorageContext>,
+        storage_lock: Option<StorageLock>,
+        budget: Option<dactyl_db::ResourceBudget>,
+    ) -> Result<Self, DecapodError> {
+        let options = OpenOptions {
+            access_mode,
+            lock_timeout: DEFAULT_LOCK_TIMEOUT,
+        };
+        let connection = match budget {
+            Some(budget) => Connection::open_with_budget(route, options, context, budget)?,
+            None => Connection::open_with_options_and_context(route, options, context)?,
+        };
         Ok(Self {
             connection,
             _storage_lock: storage_lock,
