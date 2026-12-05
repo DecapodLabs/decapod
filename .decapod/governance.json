@@ -1075,6 +1075,11 @@
       "id": "issue-2222-gnu-fixture-proof",
       "summary": "Record Apple Silicon and Linux custody fixture evidence",
       "input_digest": "sha256:911cd57de72c444a1255ed5fb995d5c713946d9759bfb2e858f0a40ee87a1a26"
+    },
+    {
+      "id": "issue-2222-v01752-reviews",
+      "summary": "Record reviews for the GNU integration custody fixture",
+      "input_digest": "sha256:b6ddcd2d91c708408877efa3b56d35734b7af5e7eaa4067db33dc28e0a9fcd87"
     }
   ],
   "intents": {
@@ -1154,6 +1159,29 @@
         "Run the current and corrected Apple Silicon fixture with system tools. Run the corrected executable test on offline Linux ARM64 with GNU coreutils, preserving cancellation and negative receipts."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Ubuntu workflow continues to execute the same measured shell recipe and verifier.",
+          "reviewed_code_fingerprint": "a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680",
+          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The fixture keeps the same artifacts, receipts, exit statuses and shell arguments on Linux.",
+          "reviewed_code_fingerprint": "a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680",
+          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The supported Linux fixture retains the real cancellation and missing-receipt negative assertions.",
+          "reviewed_code_fingerprint": "a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify the integration custody shell fixture on its actual toolchain",
@@ -1162,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796490251Z"
+      "updated_at": "1796490337Z"
     },
     "trajectory": {
       "active_boundaries": [
