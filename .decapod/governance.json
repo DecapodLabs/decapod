@@ -1105,6 +1105,11 @@
       "id": "cp-merge-v01751",
       "summary": "Integrate signed v0.175.1 (14cdfdd4d)",
       "input_digest": "sha256:799e84e9338b7602c33fc269b96347ed530e17b353aeb68b9964cb81081a67fb"
+    },
+    {
+      "id": "cp-review-specs-v01751",
+      "summary": "Record updated spec reviews for signed v0.175.1",
+      "input_digest": "sha256:fece784b81aac7e49390d939d33289807f19b889dd970114c402c79d820d4b6e"
     }
   ],
   "intents": {
@@ -1148,22 +1153,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed externally provisioned workspace admission architecture against merged origin/master 13ac0c3f7",
-          "reviewed_code_fingerprint": "dc97c722e372f6d235674b536d15c3958042dc77427e06e7e22658eafb99569b",
+          "reason": "Re-reviewed externally provisioned workspace admission architecture against signed v0.175.1",
+          "reviewed_code_fingerprint": "c4619d14989461014b369c8df486a608e7851b4d5c698fba714a3c349190a965",
           "spec_material_hash": "64b214ad7adb37f06d2b325e08720f7de5199aa65f808e8795f84a3432494217"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed workspace attach/detach CLI and WorkspaceStatus contracts against merged origin/master 13ac0c3f7",
-          "reviewed_code_fingerprint": "dc97c722e372f6d235674b536d15c3958042dc77427e06e7e22658eafb99569b",
+          "reason": "Re-reviewed workspace attach/detach CLI and WorkspaceStatus contracts against signed v0.175.1",
+          "reviewed_code_fingerprint": "c4619d14989461014b369c8df486a608e7851b4d5c698fba714a3c349190a965",
           "spec_material_hash": "c4fd6e6df05f2d1e40cffcd93e2dfae2ef1cb45b735cafe50703104b60786ed1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed fail-closed external workspace identity, lease, and retirement guardrails against merged origin/master 13ac0c3f7",
-          "reviewed_code_fingerprint": "dc97c722e372f6d235674b536d15c3958042dc77427e06e7e22658eafb99569b",
+          "reason": "Re-reviewed fail-closed external workspace identity, lease, and retirement guardrails against signed v0.175.1",
+          "reviewed_code_fingerprint": "c4619d14989461014b369c8df486a608e7851b4d5c698fba714a3c349190a965",
           "spec_material_hash": "de46dcd32fcff1eb2bd973565576b29fe37a73c22dfffa598efc9ae899ead98c"
         }
       ],
@@ -1175,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796480391Z"
+      "updated_at": "1796485490Z"
     },
     "trajectory": {
       "active_boundaries": [
