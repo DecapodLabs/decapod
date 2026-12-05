@@ -1071,6 +1071,11 @@
       "id": "issue-2174-hosted-spec-reviews",
       "summary": "Record reviews for hosted concurrency qualification",
       "input_digest": "sha256:3eae3e0a138247330b3dac546ed7a284a7259728d1c392983f835626c393b3ba"
+    },
+    {
+      "id": "2174-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:9d14ff69db9f62700029072b2d22714d1080cd6e4b21798599c5d91bcafe83ce"
     }
   ],
   "intents": {
