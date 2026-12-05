@@ -1157,6 +1157,11 @@
       "id": "issue-2163-reviewed-v01742",
       "summary": "Record the Cloud resilience specification reviews",
       "input_digest": "sha256:ce5d21eef1ab1863fcdce5674365597c0c64039f589c5d4422e9add5e9257a7b"
+    },
+    {
+      "id": "2182-accepted-v01743-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:61838b827ab942c9016122c3a672910b3ebc28208a479cb69ddc23cf519d1263"
     }
   ],
   "intents": {

@@ -7,6 +7,156 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.174.3](https://github.com/DecapodLabs/decapod/compare/v0.174.2...v0.174.3) - 2026-12-05
+
+### Other
+
+- Refresh .manifest.json for v0.174.2
+- Refresh VALIDATION.md for v0.174.2
+- Refresh SEMANTICS.md for v0.174.2
+- Refresh SECURITY.md for v0.174.2
+- Refresh README.md for v0.174.2
+- Refresh OPERATIONS.md for v0.174.2
+- Refresh INTERFACES.md for v0.174.2
+- Refresh INTENT.md for v0.174.2
+- Refresh ARCHITECTURE.md for v0.174.2
+- Refresh Dockerfile.decapod for v0.174.2
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.174.1
+- Refresh VALIDATION.md for v0.174.1
+- Refresh SEMANTICS.md for v0.174.1
+- Refresh SECURITY.md for v0.174.1
+- Refresh README.md for v0.174.1
+- Refresh OPERATIONS.md for v0.174.1
+- Refresh INTERFACES.md for v0.174.1
+- Refresh INTENT.md for v0.174.1
+- Refresh ARCHITECTURE.md for v0.174.1
+- Refresh Dockerfile.decapod for v0.174.1
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.174.0
+- Refresh VALIDATION.md for v0.174.0
+- Refresh SEMANTICS.md for v0.174.0
+- Refresh SECURITY.md for v0.174.0
+- Refresh README.md for v0.174.0
+- Refresh OPERATIONS.md for v0.174.0
+- Refresh INTERFACES.md for v0.174.0
+- Refresh INTENT.md for v0.174.0
+- Refresh ARCHITECTURE.md for v0.174.0
+- Refresh Dockerfile.decapod for v0.174.0
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.18
+- Refresh VALIDATION.md for v0.173.18
+- Refresh SEMANTICS.md for v0.173.18
+- Refresh SECURITY.md for v0.173.18
+- Refresh README.md for v0.173.18
+- Refresh OPERATIONS.md for v0.173.18
+- Refresh INTERFACES.md for v0.173.18
+- Refresh INTENT.md for v0.173.18
+- Refresh ARCHITECTURE.md for v0.173.18
+- Refresh Dockerfile.decapod for v0.173.18
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.0
+- Refresh VALIDATION.md for v0.173.0
+- Refresh SEMANTICS.md for v0.173.0
+- Refresh SECURITY.md for v0.173.0
+- Refresh README.md for v0.173.0
+- Refresh OPERATIONS.md for v0.173.0
+- Refresh INTERFACES.md for v0.173.0
+- Refresh INTENT.md for v0.173.0
+- Refresh ARCHITECTURE.md for v0.173.0
+- Integrate current signed master
+- Refresh the Cloud claim proof in VALIDATION.md
+- Refresh the Cloud claim proof in SEMANTICS.md
+- Refresh the Cloud claim proof in SECURITY.md
+- Refresh the Cloud claim proof in README.md
+- Refresh the Cloud claim proof in OPERATIONS.md
+- Refresh the Cloud claim proof in INTERFACES.md
+- Refresh the Cloud claim proof in INTENT.md
+- Refresh the Cloud claim proof in ARCHITECTURE.md
+- Refresh the Cloud claim proof in .manifest.json
+- Refresh the Cloud claim workspace image for 0.173.0
+- Integrate signed Decapod 0.173.0 for Cloud claim diagnostics
+- Refresh the accepted-base proof projection for .decapod/managed/specs/VALIDATION.md
+- Refresh the accepted-base proof projection for .decapod/managed/specs/SEMANTICS.md
+- Refresh the accepted-base proof projection for .decapod/managed/specs/SECURITY.md
+- Refresh the accepted-base proof projection for .decapod/managed/specs/README.md
+- Refresh the accepted-base proof projection for .decapod/managed/specs/OPERATIONS.md
+- Refresh the accepted-base proof projection for .decapod/managed/specs/INTERFACES.md
+- Refresh the accepted-base proof projection for .decapod/managed/specs/INTENT.md
+- Refresh the accepted-base proof projection for .decapod/managed/specs/ARCHITECTURE.md
+- Refresh the accepted-base proof projection for .decapod/managed/.manifest.json
+- Integrate the accepted snapshot projection preflight
+- Refresh the Cloud claim proof in VALIDATION.md
+- Refresh the Cloud claim proof in SEMANTICS.md
+- Refresh the Cloud claim proof in SECURITY.md
+- Refresh the Cloud claim proof in README.md
+- Refresh the Cloud claim proof in OPERATIONS.md
+- Refresh the Cloud claim proof in INTERFACES.md
+- Refresh the Cloud claim proof in INTENT.md
+- Refresh the Cloud claim proof in ARCHITECTURE.md
+- Refresh the Cloud claim proof in .manifest.json
+- Refresh the Cloud claim workspace image for 0.172.3
+- Integrate signed Decapod 0.172.3 for Cloud claim diagnostics
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Integrate current signed master
+- Record current Cloud claim refusal spec reviews
+- Refresh claim refusal proof in .manifest.json
+- Refresh claim refusal proof in SEMANTICS.md
+- Refresh claim refusal proof in README.md
+- Refresh claim refusal proof in OPERATIONS.md
+- Refresh claim refusal proof in INTENT.md
+- Refresh claim refusal proof in VALIDATION.md
+- Refresh claim refusal proof in SECURITY.md
+- Refresh claim refusal proof in INTERFACES.md
+- Refresh claim refusal proof in ARCHITECTURE.md
+- Refresh managed specification inventory
+- Refresh managed semantics attestation
+- Refresh managed contract map attestation
+- Refresh managed operations attestation
+- Refresh managed intent attestation
+- Align the managed workspace image with the accepted release
+- Record the ordinary claimant regression
+- Preserve repository scope on contention
+- Document the Cloud claim contention diagnostic
+- Describe managed resource claim diagnostics
+- Prove known resource contention through the ordinary CLI
+- Preserve typed resource refusal in the Cloud claim path
+
 ## [0.174.2](https://github.com/DecapodLabs/decapod/compare/v0.174.1...v0.174.2) - 2026-12-05
 
 ### Other

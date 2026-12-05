@@ -1,3 +1,10 @@
+## Managed resource claim diagnostics
+
+The managed task claim reads named resource availability through the
+existing repository-scoped control transport. Its typed result passes
+through the TODO store to the CLI and RPC. The native write transaction
+remains authoritative for acquisition.
+
 ## Bounded executable concurrency qualification model (#2174)
 
 - **Code-connected state machine (`tests/concurrency_state_machine_2174.rs`)**: Models the composed repository-scoped lifecycle across concurrent clients (`ClientA`, `ClientB`) and concurrent collectors (`CollectorA`, `CollectorB`) with 18 explicit transitions mapped 1-to-1 in `MODEL_SOURCE_MAPPING` to `src/decapod/core/group_broker.rs` (`dedupe_lookup`, `dedupe_store`, `BROKER_UNKNOWN`, `BROKER_DEDUPE_PAYLOAD_MISMATCH`), `src/decapod/core/todo.rs` (`claim_task_with_lease`, `renew_claim_lease`, `yield_claim_lease`, `update_status`, `get_task`), `src/decapod/core/fleet_coord.rs` (`lease_state`, `lease_allows_reclaim`), `src/decapod/core/workspace_lifecycle.rs` (`OwnedWorkspace::verify`), and `src/decapod/core/workspace.rs` (`prune_workspaces_report`).
@@ -2403,8 +2410,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1d6897c9040572d2ac1ef4e9ffbf2173192ea78e23d45d1831d5626b7d5b89f0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `ed81c786ba1bb317bedb3bfaae7258101d074b3b49f02ab30e0cab39a2817d5b`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2464,7 +2471,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 - **Interactive Cloud init & sign-in walkthrough (`src/decapod/lib.rs`, `src/decapod/onboarding.rs`)**: `enrich_repo_context_interactive` surfaces `Decapod Cloud` directly alongside `Recommended` and `Customize`. In live interactive TTY sessions (`is_interactive == true`), `bootstrap_cloud_session_interactive` prints a clean sign-in card, opens the default browser (respecting `DECAPOD_NO_BROWSER` and `DECAPOD_TEST_MODE`), polls `/status` every 2 seconds up to `DECAPOD_CLOUD_LOGIN_TIMEOUT_SECS` (default 300s), and continues cleanly into `onboarding::ready(...)` instead of aborting with raw agent JSON. Non-interactive and `--format json` invocations preserve the exact headless `OnboardingPending` contract.
 - **Origin-scoped machine identity reuse & Cloud workspace blocker (`src/decapod/core/cloud_session.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**: `SessionStore` persists an origin-scoped machine identity session (`origin-<sha256(origin)>/session.json`) in the private machine data directory so initializing a new repository reuses a valid human session for the same verified Cloud origin while keeping per-repository authorization strictly server-verified. `get_workspace_status` inspects local Cloud session readiness (`local_session_ready_for_workspace`) and emits `BlockerKind::CloudAuthRequired` (`cloud_auth_required`) when a Cloud-backed repo has no ready local session.
 - **TUI signup route-around, README Markdown stripping & baseline pre-build pass (`src/decapod/core/project_specs.rs`, `src/decapod/core/pre_build_validate.rs`)**: Preserves `CLOUD_PRICING_URL` while adding `CLOUD_SIGNUP_URL` (`https://decapodlabs.ai/signup/`) for interactive TUI copy, removes the stale `experimental` tag from `setup_review_rows`, strips inline Markdown (`**`, `__`, `` ` ``, `[label](url)`, `*`) in `strip_inline_markdown` / `readme_project_summary`, and accepts a schema-valid initial baseline `.decapod/governance.json` (where `change` is `None`) in `pre_build_validate::evaluate`.
-- Repository signal fingerprint: `5e6132be16717304a2c4ab4609f2f4b4a88efb94a982aae04d058860f0d5e26a`
+- Repository signal fingerprint: `fb6bd24dde641fe693a28f2d80f687f1808f26cc96057384551408314ed2826f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -2508,38 +2515,6 @@ until their effective start.
 ## Atomic local task commitment
 
 `core/todo.rs` writes the task creation event and its federation commitment through the same datastore connection and transaction. It refreshes the derived federation files after the canonical commit. The versioned recovery in `core/migration.rs` uses the original successful task creation event to materialize a missing commitment on older stores.
-
-## Cloud resilience and bounded transport outcome wiring (#2163)
-
-Decapod pins `dactyl-db = "=0.25.0"` in `Cargo.toml` and wires its bounded
-transport outcome primitives (`ServiceOutcomeClass`, `ReadRetryPolicy`,
-`MAX_RETRY_AFTER_SECONDS`, `AccountOperation::is_safe_read_retry`, and
-`CloudResponseMetadata`) across `src/decapod/core/error.rs`,
-`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_admin.rs`,
-`src/decapod/core/cloud_project.rs`, `src/decapod/core/cloud_proof.rs`,
-`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/dactyl.rs`,
-`src/decapod/core/propodus.rs`, `src/decapod/core/cloud_todo_operation.rs`,
-`src/decapod/core/rpc.rs`, and `src/decapod/lib.rs`:
-
-- `cloud_client::cloud_read_retry_budget()` configures `ResourceBudget::v1()`
-  with `ReadRetryPolicy::bounded()` for provably read-only Cloud operations on
-  `CloudConnector`, `DactylBridge::from_storage_context`,
-  `DactylProofControlTransport::read_control`, and `LiveHostCloudRelayExecutor`,
-  while mutating operations keep automatic transport retries disabled.
-- `cloud_client::transport_error_for_operation_with_metadata` and
-  `cloud_client::admin_transport_error_with_metadata` evaluate
-  `DactylError::operational_disposition_with_context` with captured
-  `CloudResponseMetadata`, propagating `CloudFailureClass`, bounded
-  `retry_after_seconds` (clamped to `1..=MAX_RETRY_AFTER_SECONDS`),
-  `request_id`, `Decapod-Cloud-Status: maintenance` detection, and
-  `readback_required` while keeping `CloudAuthDiagnostic` and
-  `cloud_todo_operation::Diagnostic` compact under Clippy's `result_large_err`
-  threshold.
-- Pre-dispatch session refresh outages (`MutationOutcome::NotAttempted`)
-  preserve the prior saved session phase in `cloud_client::acquire_for_journey`
-  so valid sessions resume automatically on recovery, whereas post-dispatch
-  failures on one-time auth exchanges and mutating operations fail closed
-  without blind replay and never create `.decapod/data/decapod.db`.
 
 ## Harness-independent action admission, causal execution witnesses & effect reconciliation (#2031, #1964, #2032)
 
