@@ -1090,6 +1090,11 @@
       "id": "2166-accepted-v01742-spec-governance",
       "summary": "Record governance after accepted strict workbranch review",
       "input_digest": "sha256:7e531445b21fe5163d5da344c0b3551709ce81a21081267a98e76871bb68cd5c"
+    },
+    {
+      "id": "issue-2166-accepted-v01743-merge",
+      "summary": "Integrate signed v0.174.3 and retain the reviewed Cloud admin CLI and command contracts",
+      "input_digest": "sha256:bd4ef8ad832860ef851740703494d604c93ae62bf3e08f5380caa4c2cc1291f6"
     }
   ],
   "intents": {
