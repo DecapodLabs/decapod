@@ -1153,6 +1153,11 @@
       "id": "chk-136-integrate-2211",
       "summary": "chore(merge): integrate origin/master v0.174.3 (#2211)",
       "input_digest": "sha256:17c239ff0ae78e432fdf6e7c56bf13a0e74024b6ca558cfb8adb6b4804e57aba"
+    },
+    {
+      "id": "chk-150-v01743-reviews",
+      "summary": "chore(governance): bind canonical spec reviews for v0.174.3",
+      "input_digest": "sha256:1c2c94d47fa881fb73a91a38d9a7036c62b25520c3bc96ecc4c93119e1505d10"
     }
   ],
   "intents": {
@@ -1196,22 +1201,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserved #2135 managed resource claim diagnostics alongside #2202 Cloud/workspace/projection architecture.",
-          "reviewed_code_fingerprint": "b8cf52a6d8eafd3b1d231301843f03b16c75c804a4360faac19568fbda13818e",
+          "reason": "Refreshed ARCHITECTURE.md for v0.174.3 preserving #2135 and #2202.",
+          "reviewed_code_fingerprint": "bbab5ae68562d6af22d57d812e658337c31150d42d3a192373b60438c38c8409",
           "spec_material_hash": "e8cad514a6d3d5bbf1ee14f44ddd74eab9e068567fb951918c49c96747c02f99"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserved #2135 SHARED_RESOURCE_OCCUPIED diagnostics alongside #2202 interfaces.",
-          "reviewed_code_fingerprint": "b8cf52a6d8eafd3b1d231301843f03b16c75c804a4360faac19568fbda13818e",
+          "reason": "Refreshed INTERFACES.md for v0.174.3 preserving #2135 and #2202.",
+          "reviewed_code_fingerprint": "bbab5ae68562d6af22d57d812e658337c31150d42d3a192373b60438c38c8409",
           "spec_material_hash": "9fa5b2b3a903a08fcb414b4faade4d8fd90db6a39e2f0e91c3cc0d31a563219e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserved #2135 preflight claim security boundary alongside #2202 DPoP and custody invariants.",
-          "reviewed_code_fingerprint": "b8cf52a6d8eafd3b1d231301843f03b16c75c804a4360faac19568fbda13818e",
+          "reason": "Refreshed SECURITY.md for v0.174.3 preserving #2135 and #2202.",
+          "reviewed_code_fingerprint": "bbab5ae68562d6af22d57d812e658337c31150d42d3a192373b60438c38c8409",
           "spec_material_hash": "97740889e78a05d2aa4eff2931c4e55cd088b35e0faa4f37dc05017cc54c1521"
         }
       ],
@@ -1223,7 +1228,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796459563Z"
+      "updated_at": "1796461322Z"
     },
     "trajectory": {
       "active_boundaries": [
