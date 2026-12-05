@@ -1100,6 +1100,11 @@
       "id": "cp-review-specs-13ac0c3f7",
       "summary": "Record updated spec reviews for dc97c722 after 13ac0c3f7 merge",
       "input_digest": "sha256:840a1c5b7342bd293426b032e088fd29aa41ae59abd7d7251ebe70d01c79c9be"
+    },
+    {
+      "id": "cp-merge-v01751",
+      "summary": "Integrate signed v0.175.1 (14cdfdd4d)",
+      "input_digest": "sha256:799e84e9338b7602c33fc269b96347ed530e17b353aeb68b9964cb81081a67fb"
     }
   ],
   "intents": {
