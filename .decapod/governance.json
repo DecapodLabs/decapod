@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
+    "accepted_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,91 +1056,50 @@
     }
   },
   "change": {
-    "id": "change_01M9225DPG88TPXKKY051DPSP7",
-    "base_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
+    "id": "change_01M93Q5HXXBA29JR4CYNBMXH6D",
+    "base_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2201-recovery-canonical-fixture": {
-      "statement": "Native proof fixtures work with the macOS default temporary directory alias.",
-      "falsifier": "A default-path fixture still disagrees with the verified canonical owned root, or a native proof case fails with local process inspection.",
+    "issue-2079-mdbook-installer": {
+      "statement": "The Docs installer verifies the pinned archive and retries bounded download failures without feeding failed responses into tar.",
+      "falsifier": "A failed HTTP response or checksum mismatch is accepted, or the loopback request count exceeds the configured retry bound.",
       "status": "supported",
       "proof_refs": [
-        "tests/native_proof_execution.rs"
+        ".github/workflows/docs.yml"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2201-fresh-scope",
-      "summary": "Record the scoped native proof fixture recovery",
-      "input_digest": "sha256:5e2faff89b42edd9f0517dc0052c73e6abf8f2dc81ac138890aa12b4ed73d53e"
-    },
-    {
-      "id": "issue-2201-fresh-spec-reviews",
-      "summary": "Record the native proof fixture spec reviews",
-      "input_digest": "sha256:972fc10320b8c051f277484d8a30cc355f906183f7c0a5d7828fed427ecaacc4"
-    },
-    {
-      "id": "2201-accepted-v01741-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:a539b26ede54a7ce7ce1cffa8abf5df0ecf491cc0b6d0cfb9e0b2f06f83ba40c"
-    },
-    {
-      "id": "2201-accepted-v01741-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:3e22601a71100a76635423eda2f82faef06ab6a320528bcbc8f22cda781d8966"
-    },
-    {
-      "id": "2201-accepted-v01742-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:b59478dceed7583fa1471dd3b3cd45315a3d58856a49c8691cf98c885ceb9547"
-    },
-    {
-      "id": "2201-accepted-v01742-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:d0fd97c24ee67ee893a24829064f48d4fc5e4a430064e029152c0219cf222f27"
-    },
-    {
-      "id": "issue-2201-accepted-v01743-merge",
-      "summary": "Integrate signed v0.174.3 and retain the reviewed native proof fixture change",
-      "input_digest": "sha256:4de49f291d4f7a5e7ae49ba5d706d4c46a8b406acc6c34ef0bae2f24fe71ecb2"
-    },
-    {
-      "id": "issue-2201-reviewed-v01743",
-      "summary": "Record v0.174.3 reviews for the native proof fixture fix",
-      "input_digest": "sha256:829f4ac0436690ca3af9c602b3bb6af2996f26f926c49bad34a54c4814fee2c8"
-    },
-    {
-      "id": "issue-2201-accepted-v01751-merge",
-      "summary": "Integrate signed v0.175.1 and retain the reviewed native proof fixture change",
-      "input_digest": "sha256:9aad7fe3826a7584223b15f4f411a4c220505a1e0db350c317e9160450c47cd1"
-    },
-    {
-      "id": "issue-2201-reviewed-v01751",
-      "summary": "Record v0.175.1 reviews for the native proof fixture fix",
-      "input_digest": "sha256:ef4f5645ac8e2d3ccc9d1870d512a4be87427116c4c9b03a4bad142a52b439f9"
+      "id": "issue-2079-proof",
+      "summary": "Record exact mdBook installer and source inventory evidence",
+      "input_digest": "sha256:65537416e2bcc182e198c88cc77bff28977769a2e1d811db74b6a5ce0032e457"
     }
   ],
   "intents": {
-    "intent:change_01M9225DPG88TPXKKY051DPSP7": {
+    "intent:change_01M93Q5HXXBA29JR4CYNBMXH6D": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "path:tests/native_proof_execution.rs"
+        "allow:[.github/workflows/docs.yml",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
+      "id": "intent:change_01M93Q5HXXBA29JR4CYNBMXH6D",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Canonicalize the native proof fixture temporary parent (#2201)\n\nPreserve native snapshot ownership checks while allowing tests to run with the macOS default temporary-directory alias.",
-      "refined_intent": "Canonicalize the native proof fixture temporary parent (#2201)\n\nPreserve native snapshot ownership checks while allowing tests to run with the macOS default temporary-directory alias.",
+      "raw_intent": "Verify the pinned mdBook download before installing it\n\nGitHub #2079. Publish the tested mdBook installer, plus the exact source inventory review required for workflow changes.",
+      "refined_intent": "Verify the pinned mdBook download before installing it\n\nGitHub #2079. Publish the tested mdBook installer, plus the exact source inventory review required for workflow changes.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1185,13 +1144,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Verify the pinned mdBook release asset before extraction | Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
         },
         {
           "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
@@ -1205,13 +1164,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Verify the pinned mdBook release asset before extraction | Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
         },
         {
           "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
@@ -1225,13 +1184,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Verify the pinned mdBook release asset before extraction | Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
         },
         {
           "acceptance_condition": "Trust/custody invariants remain verified.",
@@ -1245,13 +1204,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Verify the pinned mdBook release asset before extraction | Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
         },
         {
           "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
@@ -1265,13 +1224,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Verify the pinned mdBook release asset before extraction | Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1285,64 +1244,41 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release. | Canonicalize native proof fixture temporary directories | Create scratch and owned test fixture directories below the canonical system temporary parent.",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Verify the pinned mdBook release asset before extraction | Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
         }
       ],
       "human_questions": [],
-      "intent": "Create scratch and owned test fixture directories below the canonical system temporary parent.",
-      "original_request": "Close GitHub issue #2201 through a dedicated test file commit, exact hosted proof, and a verified release.",
+      "intent": "Keep the published mdBook version and target, retry eligible download failures in bounded time, and verify the archived binary before extracting it for the Docs workflow.",
+      "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Run the 42 native proof execution tests under macOS default TMPDIR using local process inspection."
+        "Verify successful, transient, persistent, and malformed archive cases through the exact workflow installer. Review the source input digest and run exact GitHub Actions before publication."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The fixture uses the same native proof pipeline and captures the temporary root at its existing boundary.",
-          "reviewed_code_fingerprint": "3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8",
-          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture retains the existing native proof public interface and recipe inputs.",
-          "reviewed_code_fingerprint": "3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8",
-          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Filesystem confinement and signed proof gates continue to apply to the fixture.",
-          "reviewed_code_fingerprint": "3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Canonicalize native proof fixture temporary directories",
+      "title": "Verify the pinned mdBook release asset before extraction",
       "todo_ids": [
-        "bugs_01m91zkc9bmr6j3k"
+        "docs_01m93q22vnypjgy8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796482232Z"
+      "updated_at": "1796495063Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ad0d7b81c1656ae1c4dd5ed8749e5ff2a8447861e871fc7addd099242d8e16a0",
+      "artifact_hash": "sha256:8b24169e3e1690160a4a2cd29bf55aed397329f84b8094e88367e9a7493b51bb",
       "checks": [
         {
-          "name": "native-proof-default-macos",
+          "name": "four-loopback-mdbook-installer-cases",
           "status": "passed"
         }
       ],
@@ -1351,20 +1287,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
+            "intent_id": "intent:change_01M93Q5HXXBA29JR4CYNBMXH6D",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
+            "intent_id": "intent:change_01M93Q5HXXBA29JR4CYNBMXH6D",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9225DV1PEB506S4A2C6S2W7",
+            "detail": "trajectory:branch_01M93Q5J1C0D3DAZHWD798W1HF",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
+            "intent_id": "intent:change_01M93Q5HXXBA29JR4CYNBMXH6D",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1373,23 +1309,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9225DV1PEB506S4A2C6S2W7": {
+          "branch_01M93Q5J1C0D3DAZHWD798W1HF": {
             "evidence_only": true,
-            "id": "branch_01M9225DV1PEB506S4A2C6S2W7",
-            "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
+            "id": "branch_01M93Q5J1C0D3DAZHWD798W1HF",
+            "intent_id": "intent:change_01M93Q5HXXBA29JR4CYNBMXH6D",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/native_proof_execution.rs",
-                  "All 42 tests passed with default macOS TMPDIR on the exact fixture patch and with local process inspection. The original local branch preserves the signed merge whose history lacked a checkpoint."
+                  ".github/workflows/docs.yml",
+                  "The exact workflow installer passed ordinary success (one HTTP request), transient failure (two), persistent failure (three and terminal refusal), and malformed archive (one and terminal checksum refusal). Actionlint passed."
                 ],
                 "proof_refs": [
-                  "native-proof-default-macos"
+                  "four-loopback-mdbook-installer-cases"
                 ],
                 "scope": [
-                  "path:tests/native_proof_execution.rs"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md]",
+                  "allow:[.github/workflows/docs.yml"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1401,23 +1341,27 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All 42 tests passed with default macOS TMPDIR on the exact fixture patch and with local process inspection. The original local branch preserves the signed merge whose history lacked a checkpoint."
+        "The exact workflow installer passed ordinary success (one HTTP request), transient failure (two), persistent failure (three and terminal refusal), and malformed archive (one and terminal checksum refusal). Actionlint passed."
       ],
       "inspected_files": [
-        "tests/native_proof_execution.rs"
+        ".github/workflows/docs.yml"
       ],
-      "intent_id": "intent:change_01M9225DPG88TPXKKY051DPSP7",
+      "intent_id": "intent:change_01M93Q5HXXBA29JR4CYNBMXH6D",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "path:tests/native_proof_execution.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[.github/workflows/docs.yml"
       ],
-      "run_id": "branch_01M9225DV1PEB506S4A2C6S2W7",
+      "run_id": "branch_01M93Q5J1C0D3DAZHWD798W1HF",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m91zkc9bmr6j3k",
+      "task_id": "docs_01m93q22vnypjgy8",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
