@@ -1,3 +1,10 @@
+## Consolidated Cloud Governance, Workspace Storage Convergence, and Structural Projection Publish (#2034, #2035, #2163, #2168, #2176)
+
+- **Daemonless workspace storage & ledgered GC (`src/decapod/core/workspace_{capacity,gc,ledger,storage}.rs`, `workspace.rs`, `workspace_lifecycle.rs`)**: Tracks managed worktrees, standalone clones, and build scratch in a deterministic lifecycle ledger; enforces capacity admission (`workspace_capacity::admit_new_workspace`) with automatic pre-denial GC; routes `workspace prune` through `workspace_gc::prune_workspaces_report_unified` while respecting both cutover worktree and main-repo Cloud backend checks (`is_cloud_workspace_root(repo_root) || is_cloud_workspace_root(&canonical_main)`).
+- **Cloud unavailability resilience (`dactyl-db = "=0.25.0"`, `cloud_client.rs`, `cloud_todo_operation.rs`, `cloud_project.rs`, `cloud_proof.rs`, `propodus.rs`, `dactyl.rs`, `error.rs`)**: Classifies `ResourceLimit`, `ServiceUnavailable`, `Maintenance`, `RateLimited`, and `RetryableRead` errors distinctly from authorization/conflict errors; applies bounded read retry budgets; persists pre-submit operation IDs for idempotent post-outage reconciliation without touching local SQLite.
+- **Local-to-Cloud cutover custody & version/revision separation (`cloud_workspace.rs`, `workspace_lifecycle.rs`, `workspace.rs`, `authoring.rs`, `todo.rs`, `validate.rs`, `plan_governance.rs`)**: Detects cutover worktrees and committed Cloud base branches via `resolve_cloud_config_root` / `committed_ref_is_cloud_project` and `workspace_lifecycle::reserve_with_backend`; compares `native_task_version` against `hosted.version` (via `validate_hosted_task_custody_match` and `custody_bind_or_reconcile` Case 2) while forwarding the independent `task_revision` and `fencing_generation` counters to server-side `custody_get`.
+- **Governed structural projection publication (`src/decapod/core/cloud_projection.rs`, `cloud_proof.rs`)**: Parses single unit objects, `{"units": [...]}` bundles, or JSON arrays; validates generic `schema_version`, `unit_kind`, `unit_key`, metadata bounds, SHA-256 `content_digest`, local Git commit/tree match (`git rev-parse` / `git cat-file -t`), `262,144`-byte payload ceiling, and `393,216`-byte wire envelope ceiling across the full batch before calling `ProofControlTransport::write_control_with_max_wire_bytes` on `propodus_structural_projection_publish_v1` with `ResourceBudget::default().with_max_wire_bytes(393_216)`.
+
 ## Nested checkout admission (#2122)
 
 `get_workspace_status` in `src/decapod/core/workspace.rs` identifies the
@@ -2374,7 +2381,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (160): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+144 more)
+- Core modules (165): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+149 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2383,8 +2390,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
+- Repository signal fingerprint: `5519a9a43b557e4944a3ca2cecdc2455d24ba75625e53f326199c2ffbae434ea`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (302 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
