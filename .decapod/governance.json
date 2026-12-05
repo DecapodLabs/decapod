@@ -1065,6 +1065,11 @@
       "id": "issue-2166-cli-scope",
       "summary": "Record the reviewed Cloud CLI parity scope",
       "input_digest": "sha256:4f8bf6ecf4e6abbbd34c975b47e40f763c24039d7d99960550c11e11e32088ba"
+    },
+    {
+      "id": "issue-2166-cli-spec-reviews",
+      "summary": "Record reviews for the Cloud CLI account operations",
+      "input_digest": "sha256:5d001ac9fbef280b83e5fb2f3f486c396968232b26eb08e468bbeb08f7c61d9f"
     }
   ],
   "intents": {
@@ -1279,6 +1284,29 @@
         "Validate the exact branch on current accepted source and verify all required GitHub Actions before merging."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Cloud admin routes organization limits and project status through the corresponding account operations.",
+          "reviewed_code_fingerprint": "b1205899b45b71a4602ac56819113f58de0e7a3191b227dad01a70a77de8d180",
+          "spec_material_hash": "c55e3284ad2185f35191cfe2dae2141aa9f38d8d27bd2bfd9ad80b31098dfeb9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Enrollment credentials use the existing stdin boundary, and missing credentials receive a browser signup handoff.",
+          "reviewed_code_fingerprint": "b1205899b45b71a4602ac56819113f58de0e7a3191b227dad01a70a77de8d180",
+          "spec_material_hash": "8fe7784aa9787d6e510af9e17d079791a18b2d645bfb483b2ae8eda0588cbe04"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The reviewed enrollment allowlist and typed refusals keep authentication material in the secret input and transport fields.",
+          "reviewed_code_fingerprint": "b1205899b45b71a4602ac56819113f58de0e7a3191b227dad01a70a77de8d180",
+          "spec_material_hash": "01d2ee0a5176c62957eecb2ae5d109a5c37c4212e4157b0e8ab378aed1536852"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Integrate the reviewed Cloud CLI account boundaries",
@@ -1287,7 +1315,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796440327Z"
+      "updated_at": "1796440479Z"
     },
     "trajectory": {
       "active_boundaries": [
