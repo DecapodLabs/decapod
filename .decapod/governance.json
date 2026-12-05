@@ -1131,6 +1131,11 @@
       "proof_refs": [
         "tests/spec_materiality_2217.rs"
       ]
+    },
+    {
+      "id": "2217-29-merge-c112b3ba4",
+      "summary": "Integrate origin/master (c112b3ba4)",
+      "input_digest": "sha256:467c71e6066fd79e804a9059bb23cc787c055588c1a9590727224cbc964d8d40"
     }
   ],
   "intents": {
