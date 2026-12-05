@@ -20,6 +20,7 @@ pub fn initialize_health_db(root: &Path) -> Result<(), error::DecapodError> {
     broker.with_conn(&db_path, "decapod", None, "health.init", |conn| {
         conn.execute(schemas::HEALTH_DB_SCHEMA_CLAIMS, [])?;
         conn.execute(schemas::HEALTH_DB_SCHEMA_PROOF_EVENTS, [])?;
+        conn.execute(schemas::HEALTH_DB_SCHEMA_INDEX_PROOF_CLAIM, [])?;
         conn.execute(schemas::HEALTH_DB_SCHEMA_HEALTH_CACHE, [])?;
         Ok(())
     })
@@ -178,31 +179,27 @@ pub struct ProofEvent {
     pub sla_seconds: i64,
 }
 
-pub fn compute_health(
-    claim: &Claim,
-    events: &[ProofEvent],
-    now_secs: i64,
-) -> (HealthState, String) {
-    if events.is_empty() {
-        return (
-            HealthState::ASSERTED,
-            "No proof events recorded".to_string(),
-        );
-    }
+#[derive(Default)]
+struct ProofHistory {
+    mismatched_claim: bool,
+    invalid_timestamp: bool,
+    latest: Option<LatestProofs>,
+}
 
-    // An invalid timestamp cannot be placed before or after another event.
-    // Fail closed rather than discarding it and reviving an older pass.
-    if events.iter().any(|event| event.claim_id != claim.id) {
-        return (
-            HealthState::ASSERTED,
-            "Proof event belongs to a different claim".to_string(),
-        );
-    }
-    let mut latest_ts = i64::MIN;
-    let mut latest_failed = false;
-    let mut latest_unknown = false;
-    let mut earliest_expiry = Some(i64::MAX);
-    for event in events {
+struct LatestProofs {
+    timestamp: i64,
+    failed: bool,
+    unknown: bool,
+    earliest_expiry: Option<i64>,
+}
+
+impl ProofHistory {
+    fn observe(&mut self, claim: &Claim, event: &ProofEvent) {
+        if event.claim_id != claim.id {
+            self.mismatched_claim = true;
+            return;
+        }
+        // An invalid timestamp cannot be ordered or discarded.
         let timestamp = event.ts.strip_suffix('Z').unwrap_or(&event.ts);
         let parsed = if !timestamp.is_empty() && timestamp.bytes().all(|c| c.is_ascii_digit()) {
             timestamp.parse::<i64>().ok()
@@ -210,67 +207,106 @@ pub fn compute_health(
             None
         };
         let Some(timestamp) = parsed else {
-            return (HealthState::ASSERTED, "Invalid proof timestamp".to_string());
+            self.invalid_timestamp = true;
+            return;
         };
-        if timestamp < latest_ts {
-            continue;
+        let latest = self.latest.get_or_insert(LatestProofs {
+            timestamp,
+            failed: false,
+            unknown: false,
+            earliest_expiry: Some(i64::MAX),
+        });
+        if timestamp < latest.timestamp {
+            return;
         }
-        if timestamp > latest_ts {
-            latest_ts = timestamp;
-            latest_failed = false;
-            latest_unknown = false;
-            earliest_expiry = Some(i64::MAX);
+        if timestamp > latest.timestamp {
+            *latest = LatestProofs {
+                timestamp,
+                failed: false,
+                unknown: false,
+                earliest_expiry: Some(i64::MAX),
+            };
         }
         match event.result.as_str() {
-            "fail" => latest_failed = true,
+            "fail" => latest.failed = true,
             "pass" => {
                 let expiry = timestamp
                     .checked_add(event.sla_seconds)
                     .filter(|_| event.sla_seconds >= 0);
-                earliest_expiry = earliest_expiry
+                latest.earliest_expiry = latest
+                    .earliest_expiry
                     .zip(expiry)
                     .map(|(earliest, observed)| earliest.min(observed));
             }
-            _ => latest_unknown = true,
+            _ => latest.unknown = true,
         }
     }
-    if latest_ts > now_secs {
-        return (
-            HealthState::ASSERTED,
-            "Latest proof timestamp is in the future".to_string(),
-        );
+
+    fn finish(self, now_secs: i64) -> (HealthState, String) {
+        if self.mismatched_claim {
+            return (
+                HealthState::ASSERTED,
+                "Proof event belongs to a different claim".to_string(),
+            );
+        }
+        if self.invalid_timestamp {
+            return (HealthState::ASSERTED, "Invalid proof timestamp".to_string());
+        }
+        let Some(latest) = self.latest else {
+            return (
+                HealthState::ASSERTED,
+                "No proof events recorded".to_string(),
+            );
+        };
+        let timestamp = latest.timestamp;
+        if timestamp > now_secs {
+            return (
+                HealthState::ASSERTED,
+                "Latest proof timestamp is in the future".to_string(),
+            );
+        }
+        if latest.failed {
+            return (
+                HealthState::CONTRADICTED,
+                format!("Latest proof failed at {timestamp}Z"),
+            );
+        }
+        if latest.unknown {
+            return (
+                HealthState::ASSERTED,
+                "Latest proof has an unknown result".to_string(),
+            );
+        }
+        let Some(earliest_expiry) = latest.earliest_expiry else {
+            return (
+                HealthState::ASSERTED,
+                "Latest proof has an invalid SLA".to_string(),
+            );
+        };
+        // Every tied pass must remain valid through the inclusive expiry second.
+        if now_secs > earliest_expiry {
+            return (
+                HealthState::STALE,
+                format!("Last passing proof ({timestamp}Z) expired SLA"),
+            );
+        }
+        (
+            HealthState::VERIFIED,
+            format!("Valid proof recorded at {timestamp}Z"),
+        )
     }
-    // Any tied failure dominates, independent of retrieval order.
-    if latest_failed {
-        return (
-            HealthState::CONTRADICTED,
-            format!("Latest proof failed at {latest_ts}Z"),
-        );
+}
+
+pub fn compute_health(
+    claim: &Claim,
+    events: &[ProofEvent],
+    now_secs: i64,
+) -> (HealthState, String) {
+    let mut history = ProofHistory::default();
+    for event in events {
+        history.observe(claim, event);
     }
-    if latest_unknown {
-        return (
-            HealthState::ASSERTED,
-            "Latest proof has an unknown result".to_string(),
-        );
-    }
-    let Some(earliest_expiry) = earliest_expiry else {
-        return (
-            HealthState::ASSERTED,
-            "Latest proof has an invalid SLA".to_string(),
-        );
-    };
-    // All equally recent passes must still be valid. Preserve the inclusive
-    // SLA boundary: a proof expires only after its expiry second.
-    if now_secs > earliest_expiry {
-        return (
-            HealthState::STALE,
-            format!("Last passing proof ({latest_ts}Z) expired SLA"),
-        );
-    }
-    (
-        HealthState::VERIFIED,
-        format!("Valid proof recorded at {latest_ts}Z"),
-    )
+    history.finish(now_secs)
 }
 
 fn claim_from_row(row: &db::Row<'_>) -> db::Result<Claim> {
@@ -294,22 +330,23 @@ fn derive_claim_health_from_connection(
             "Proof events table is missing".to_string(),
         ));
     }
-    let mut stmt = conn.prepare(
+    let mut history = ProofHistory::default();
+    conn.prepare(
         "SELECT event_id, claim_id, ts, surface, result, sla_seconds FROM proof_events WHERE claim_id = ?1",
-    )?;
-    let events = stmt
-        .query_map(params![claim.id], |row| {
-            Ok(ProofEvent {
-                event_id: row.get(0)?,
-                claim_id: row.get(1)?,
-                ts: row.get(2)?,
-                surface: row.get(3)?,
-                result: row.get(4)?,
-                sla_seconds: row.get(5)?,
-            })
-        })?
-        .collect::<db::Result<Vec<_>>>()?;
-    Ok(compute_health(claim, &events, now_secs))
+    )?
+    .try_for_each_row(params![claim.id], |row| {
+        let event = ProofEvent {
+            event_id: row.get(0)?,
+            claim_id: row.get(1)?,
+            ts: row.get(2)?,
+            surface: row.get(3)?,
+            result: row.get(4)?,
+            sla_seconds: row.get(5)?,
+        };
+        history.observe(claim, &event);
+        Ok(())
+    })?;
+    Ok(history.finish(now_secs))
 }
 
 /// Derive current proof authority on the caller's connection and clock.
