@@ -1662,16 +1662,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 677 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (308)
-- Core modules: 160 | Workflows: 9 | Integration targets: 191
+- Tracked significant codebase files: 678 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (309)
+- Core modules: 160 | Workflows: 9 | Integration targets: 192
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1763,3 +1763,14 @@ guidance to pursue complementary work under its own claim.
 A successful GitHub publication tells the caller when the verified pull request
 is still a draft, so the caller can identify the next delivery step from the
 publication result.
+
+## Preserve governed work through temporary Cloud unavailability and recovery (#2163)
+
+An already authorized Cloud repository preserves its committed Cloud backend,
+repository identity, and valid session state across temporary service
+unavailability, maintenance windows, and recovery. Temporary Cloud failure
+never forces new enrollment, repeat purchase, project re-selection, silent
+local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
+distinguish resource limits, authorization/authentication denials, temporary
+service unavailability and maintenance, retryable reads, state conflicts, and
+unknown mutation outcomes requiring authoritative readback.

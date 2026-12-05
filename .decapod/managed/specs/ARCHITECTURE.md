@@ -2410,8 +2410,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `39826d215b457c07572fb3fb14ce12f1f7fc4f588d9f845767c548a8a2b8e153`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `3b9bfc0e57a0d2851da41ba03d7a6fccada81bff7a2b1c6f5562df79a565e6a8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2515,6 +2515,38 @@ until their effective start.
 ## Atomic local task commitment
 
 `core/todo.rs` writes the task creation event and its federation commitment through the same datastore connection and transaction. It refreshes the derived federation files after the canonical commit. The versioned recovery in `core/migration.rs` uses the original successful task creation event to materialize a missing commitment on older stores.
+
+## Cloud resilience and bounded transport outcome wiring (#2163)
+
+Decapod pins `dactyl-db = "=0.25.0"` in `Cargo.toml` and wires its bounded
+transport outcome primitives (`ServiceOutcomeClass`, `ReadRetryPolicy`,
+`MAX_RETRY_AFTER_SECONDS`, `AccountOperation::is_safe_read_retry`, and
+`CloudResponseMetadata`) across `src/decapod/core/error.rs`,
+`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_admin.rs`,
+`src/decapod/core/cloud_project.rs`, `src/decapod/core/cloud_proof.rs`,
+`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/dactyl.rs`,
+`src/decapod/core/propodus.rs`, `src/decapod/core/cloud_todo_operation.rs`,
+`src/decapod/core/rpc.rs`, and `src/decapod/lib.rs`:
+
+- `cloud_client::cloud_read_retry_budget()` configures `ResourceBudget::v1()`
+  with `ReadRetryPolicy::bounded()` for provably read-only Cloud operations on
+  `CloudConnector`, `DactylBridge::from_storage_context`,
+  `DactylProofControlTransport::read_control`, and `LiveHostCloudRelayExecutor`,
+  while mutating operations keep automatic transport retries disabled.
+- `cloud_client::transport_error_for_operation_with_metadata` and
+  `cloud_client::admin_transport_error_with_metadata` evaluate
+  `DactylError::operational_disposition_with_context` with captured
+  `CloudResponseMetadata`, propagating `CloudFailureClass`, bounded
+  `retry_after_seconds` (clamped to `1..=MAX_RETRY_AFTER_SECONDS`),
+  `request_id`, `Decapod-Cloud-Status: maintenance` detection, and
+  `readback_required` while keeping `CloudAuthDiagnostic` and
+  `cloud_todo_operation::Diagnostic` compact under Clippy's `result_large_err`
+  threshold.
+- Pre-dispatch session refresh outages (`MutationOutcome::NotAttempted`)
+  preserve the prior saved session phase in `cloud_client::acquire_for_journey`
+  so valid sessions resume automatically on recovery, whereas post-dispatch
+  failures on one-time auth exchanges and mutating operations fail closed
+  without blind replay and never create `.decapod/data/decapod.db`.
 
 ## Harness-independent action admission, causal execution witnesses & effect reconciliation (#2031, #1964, #2032)
 

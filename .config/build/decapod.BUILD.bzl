@@ -258,7 +258,7 @@ def decapod_targets():
                 "tests/group_broker.rs",
                 "tests/validate_termination.rs",
             ] else [],
-            srcs = [path] + [
+            srcs = [path, "tests/concurrency_state_machine_2174.rs"] if path == "tests/gatling.rs" else [path] + [
                 "tests/common/consumer_readiness_fixture.rs",
                 "tests/support/cli_bin.rs",
                 "tests/support/cli_workunit_recovery.rs",
