@@ -1122,6 +1122,14 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "ckpt-2216-v1752-spec-reviews",
+      "summary": "Record post-merge spec reviews for v0.175.2 (#2216)",
+      "input_digest": "sha256:345ea5eb69cbc212cb69bd7629b70319a99ae5fc76b9d4fb40d5c3e3d46f2fe1",
+      "proof_refs": [
+        ".decapod/governance.json"
+      ]
     }
   ],
   "intents": {
@@ -1166,22 +1174,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after integrating origin/master c112b3ba4 (#2210) into #2216",
-          "reviewed_code_fingerprint": "e41b41405b391fc1eefc4b8d2bf2fbeb0328c18548ba53298574dabca58552b6",
+          "reason": "Re-verified after integrating origin/master 2633f01f8 (v0.175.2) into #2216",
+          "reviewed_code_fingerprint": "0964ff0f3801154022069d11dffb4c3b13e868ab9cefc352855744861f35dd3b",
           "spec_material_hash": "1382a43a503e38e1b4214a9957e6987aba61a7a7daa687eaf0d53b2a315c3dea"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after integrating origin/master c112b3ba4 (#2210) into #2216",
-          "reviewed_code_fingerprint": "e41b41405b391fc1eefc4b8d2bf2fbeb0328c18548ba53298574dabca58552b6",
+          "reason": "Re-verified after integrating origin/master 2633f01f8 (v0.175.2) into #2216",
+          "reviewed_code_fingerprint": "0964ff0f3801154022069d11dffb4c3b13e868ab9cefc352855744861f35dd3b",
           "spec_material_hash": "7859ab4bc85836a21d29962bfcc0b2fb0c26a6d10693b9dee8056e38c6af9523"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after integrating origin/master c112b3ba4 (#2210) into #2216",
-          "reviewed_code_fingerprint": "e41b41405b391fc1eefc4b8d2bf2fbeb0328c18548ba53298574dabca58552b6",
+          "reason": "Re-verified after integrating origin/master 2633f01f8 (v0.175.2) into #2216",
+          "reviewed_code_fingerprint": "0964ff0f3801154022069d11dffb4c3b13e868ab9cefc352855744861f35dd3b",
           "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
         }
       ],
@@ -1193,7 +1201,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796485832Z"
+      "updated_at": "1796487782Z"
     },
     "trajectory": {
       "active_boundaries": [
