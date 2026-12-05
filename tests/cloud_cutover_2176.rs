@@ -107,6 +107,7 @@ impl CutoverMockGateway {
     }
 
     fn serve(stream: &mut TcpStream, origin: &str, state: &Arc<Mutex<GatewayState>>) {
+        let _ = stream.set_nonblocking(false);
         let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
         let mut raw = Vec::new();
         let mut buf = [0u8; 4096];
