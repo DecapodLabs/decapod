@@ -1116,6 +1116,11 @@
       "id": "issue-2174-accepted-v01750-merge",
       "summary": "Integrate signed v0.175.0 and retain the reviewed concurrency fixtures and hosted shard selection",
       "input_digest": "sha256:8b56f3fa3daca276bd994988fc4cdea0abc1401695f1d5a24a339a71fc7e66a6"
+    },
+    {
+      "id": "issue-2174-reviewed-v01750",
+      "summary": "Record v0.175.0 reviews for hosted concurrency fixtures",
+      "input_digest": "sha256:dc6bd9484e04592c331714bccc96c30d7198c850b3110a3d2ebe81850b9f52f3"
     }
   ],
   "intents": {
@@ -1310,22 +1315,22 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The concurrency check remains an isolated test target using the existing Dactyl fixture primitives.",
-          "reviewed_code_fingerprint": "f2566b1aebfaf74ad4ed5b1f85e84eb40e9a84dbbfa854bea7d15bdb7959d8d4",
-          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
+          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
+          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The Gatling proof target and integration sharding remain test-only. The CLI inputs and outputs are unchanged.",
-          "reviewed_code_fingerprint": "f2566b1aebfaf74ad4ed5b1f85e84eb40e9a84dbbfa854bea7d15bdb7959d8d4",
-          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
+          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
+          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The same bounded fault controls, isolated clone fixtures, and hosted proof requirements apply.",
-          "reviewed_code_fingerprint": "f2566b1aebfaf74ad4ed5b1f85e84eb40e9a84dbbfa854bea7d15bdb7959d8d4",
-          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
+          "reviewed_code_fingerprint": "66af2c2bd729f47f9865c46add514c7b53769ea8a7b0a20e2bb5b59f791b47e8",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
       "state": "APPROVED",
@@ -1336,7 +1341,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796462995Z"
+      "updated_at": "1796475025Z"
     },
     "trajectory": {
       "active_boundaries": [
