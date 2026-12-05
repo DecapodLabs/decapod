@@ -1115,6 +1115,11 @@
       "id": "issue-2166-accepted-v01752-merge",
       "summary": "Integrate signed v0.175.2",
       "input_digest": "sha256:929c3745f596c886bce806ec7fbd609196772151ca7b2dc8f13c22bd8925a43c"
+    },
+    {
+      "id": "issue-2166-reviewed-v01752",
+      "summary": "Record v0.175.2 reviews for Cloud CLI and resilience",
+      "input_digest": "sha256:66c80f2e9adc490b5e67aa42c5fc6f9de88699b4fc0a45e131b0f20218724a53"
     }
   ],
   "intents": {
@@ -1335,23 +1340,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Cloud admin CLI and RPC continue to route through the existing Cloud adapter, with no new storage layer.",
-          "reviewed_code_fingerprint": "ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa",
-          "spec_material_hash": "6b391d91ba628e001984759129438c22d85139f1e6d05d71139e3aeb452d499a"
+          "reason": "The reviewed combination uses the existing Cloud client and Dactyl transport boundaries.",
+          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "spec_material_hash": "f66ec71c8139690bcbc92daaa41473a8a3d27537bd565568716c131bf31f1002"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The reviewed billing, organization, and enrollment CLI and generated command contracts remain byte-identical.",
-          "reviewed_code_fingerprint": "ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa",
-          "spec_material_hash": "eec708bb9d49972fb2daa9536027625aaf40a6a4591cf13987370718b8b458e9"
+          "reason": "The combination retains the typed organization CLI contracts and accepted Cloud retry and readback behavior.",
+          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "spec_material_hash": "c4f8ee5fff7ebab800fec70329d4694e5c883b6d1ea9013f2d7ffa2fcde8097a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same guarded enrollment, loopback Cloud fixtures, and hosted proof requirements apply.",
-          "reviewed_code_fingerprint": "ed80aeb877087ba08c10ed7b80b92889d136a4b9751b70df29541cea73cc89fa",
-          "spec_material_hash": "096a811323b9a8eb7323a04347320a99fdda03b8f22fb178ad71e522d97b6717"
+          "reason": "The combination retains Cloud scope and authoritative readback for uncertain mutation effects.",
+          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "spec_material_hash": "89153615e2c0605dfcc65f4d9fcf715f40869e67c0e55eae100c298a19371f4c"
         }
       ],
       "state": "APPROVED",
@@ -1362,7 +1367,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796463332Z"
+      "updated_at": "1796487973Z"
     },
     "trajectory": {
       "active_boundaries": [
