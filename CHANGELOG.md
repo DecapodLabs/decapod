@@ -7,6 +7,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.173.18](https://github.com/DecapodLabs/decapod/compare/v0.173.17...v0.173.18) - 2026-12-05
+
+### Other
+
+- Refresh .manifest.json for v0.173.17
+- Refresh VALIDATION.md for v0.173.17
+- Refresh SEMANTICS.md for v0.173.17
+- Refresh SECURITY.md for v0.173.17
+- Refresh README.md for v0.173.17
+- Refresh OPERATIONS.md for v0.173.17
+- Refresh INTERFACES.md for v0.173.17
+- Refresh INTENT.md for v0.173.17
+- Refresh ARCHITECTURE.md for v0.173.17
+- Refresh Dockerfile.decapod for v0.173.17
+- Record governance after accepted strict workbranch review
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.3
+- Refresh VALIDATION.md for v0.173.3
+- Refresh SEMANTICS.md for v0.173.3
+- Refresh SECURITY.md for v0.173.3
+- Refresh README.md for v0.173.3
+- Refresh OPERATIONS.md for v0.173.3
+- Refresh INTERFACES.md for v0.173.3
+- Refresh INTENT.md for v0.173.3
+- Refresh ARCHITECTURE.md for v0.173.3
+- Refresh Dockerfile.decapod for v0.173.3
+- Integrate current signed master
+- Refresh .manifest.json for v0.173.2
+- Refresh VALIDATION.md for v0.173.2
+- Refresh SEMANTICS.md for v0.173.2
+- Refresh SECURITY.md for v0.173.2
+- Refresh README.md for v0.173.2
+- Refresh OPERATIONS.md for v0.173.2
+- Refresh INTERFACES.md for v0.173.2
+- Refresh INTENT.md for v0.173.2
+- Refresh ARCHITECTURE.md for v0.173.2
+- Refresh Dockerfile.decapod for v0.173.2
+- Integrate current signed master
+- Refresh .manifest.json for v0.172.1
+- Refresh VALIDATION.md for v0.172.1
+- Refresh SEMANTICS.md for v0.172.1
+- Refresh SECURITY.md for v0.172.1
+- Refresh README.md for v0.172.1
+- Refresh OPERATIONS.md for v0.172.1
+- Refresh INTERFACES.md for v0.172.1
+- Refresh INTENT.md for v0.172.1
+- Refresh ARCHITECTURE.md for v0.172.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.171.7
+- Refresh VALIDATION.md for v0.171.7
+- Refresh SEMANTICS.md for v0.171.7
+- Refresh SECURITY.md for v0.171.7
+- Refresh README.md for v0.171.7
+- Refresh OPERATIONS.md for v0.171.7
+- Refresh INTERFACES.md for v0.171.7
+- Refresh INTENT.md for v0.171.7
+- Refresh ARCHITECTURE.md for v0.171.7
+- Refresh Dockerfile.decapod for v0.171.7
+- Integrate the accepted v0.171.7 baseline
+- Refresh VALIDATION.md for accepted Local knowledge custody
+- Refresh SEMANTICS.md for accepted Local knowledge custody
+- Refresh SECURITY.md for accepted Local knowledge custody
+- Refresh README.md for accepted Local knowledge custody
+- Refresh OPERATIONS.md for accepted Local knowledge custody
+- Refresh INTERFACES.md for accepted Local knowledge custody
+- Refresh INTENT.md for accepted Local knowledge custody
+- Refresh ARCHITECTURE.md for accepted Local knowledge custody
+- Refresh .manifest.json for accepted Local knowledge custody
+- Reconcile PR #2087 with accepted Local knowledge custody
+- Refresh the managed specification manifest for v0.171.3
+- Refresh the semantics contract snapshot
+- Refresh the security contract snapshot
+- Refresh the specification overview snapshot
+- Refresh the operations contract snapshot
+- Refresh the interfaces contract snapshot
+- Refresh the intent contract snapshot
+- Refresh the architecture contract snapshot
+- Refresh the managed Dockerfile for v0.171.3
+- Refresh the validation contract snapshot for v0.171.3
+- Review v0.171.3 proof sources for selective Local knowledge retrieval
+- Reconcile selective Local knowledge retrieval with accepted v0.171.3
+- Record the candidate spec review against current master
+- Reconcile the candidate with the accepted task-branch fix
+- Record exact Local retrieval spec and evidence review
+- Attest .manifest.json for Local knowledge filtering
+- Attest VALIDATION.md for Local knowledge filtering
+- Attest SEMANTICS.md for Local knowledge filtering
+- Attest SECURITY.md for Local knowledge filtering
+- Attest README.md for Local knowledge filtering
+- Attest OPERATIONS.md for Local knowledge filtering
+- Attest INTENT.md for Local knowledge filtering
+- Attest ARCHITECTURE.md for Local knowledge filtering
+- Document explicit no-term Local retrieval
+- Test explicit no-term and omitted knowledge queries
+- Keep explicit no-term knowledge queries selective
+
 ## [0.173.17](https://github.com/DecapodLabs/decapod/compare/v0.173.16...v0.173.17) - 2026-12-04
 
 ### Other

@@ -1670,7 +1670,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c5cdb9e1120de5302948ff7618c9e7e5d5ffdfaea73582dd2a5e6af572b0d97d`
+- Repository signal fingerprint: `636972f20ef6cd29b647f8aa41f32abb724b92934779b56180cc5e2c88222768`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (307 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1705,7 +1705,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `32462cb73312f69028ca1c0092a315746cec5d61f04bc7671901c6276c3c4c06`
+- Repository signal fingerprint: `0d6a6f8690575eaee89c47f83887886c28051911c9fca512a826074fc777c4a2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1741,10 +1741,6 @@ Decapod commits a local task and its original commitment together. Recovery esta
 
 A task can keep its canonical branch subject while using an ordinary
 hyphenated topic. Readiness still verifies the actual task and custody.
-
-### Local session lease reconciliation
-
-A Local task released by session expiry or explicit revocation loses its exclusive lease. Checkout-scoped expiry preserves the live claims of peer checkouts.
 
 ## Local advisory context freshness (#2051)
 

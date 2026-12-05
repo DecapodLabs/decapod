@@ -23,6 +23,30 @@ fn packet(store: &Store, root: &Path) -> KnowledgeContext {
 }
 
 #[test]
+fn explicit_queries_without_searchable_terms_keep_advisory_results_empty() {
+    let (temp, store) = fixture();
+    add_knowledge(&store, add("record", "accepted design guidance")).unwrap();
+
+    for query in ["", "?!", "an"] {
+        let context = resolve_context(&store, temp.path(), Some(query), None, &[], None).unwrap();
+        assert_eq!(
+            context.status, "no_relevant_advisory_knowledge",
+            "{query:?}"
+        );
+        assert!(context.records.is_empty(), "{query:?}");
+        assert_eq!(context.excluded.get("irrelevant"), Some(&1), "{query:?}");
+        assert_eq!(context.content_bytes, 0);
+    }
+
+    for query in [None, Some("design")] {
+        let context = resolve_context(&store, temp.path(), query, None, &[], None).unwrap();
+        assert_eq!(context.status, "advisory_knowledge_selected");
+        assert_eq!(context.records.len(), 1);
+        assert_eq!(context.records[0].id, "record");
+    }
+}
+
+#[test]
 fn fresh_session_projects_the_correction_and_preserves_rejected_history() {
     let (temp, store) = fixture();
     add_knowledge(&store, add("B", &"rejected design B ".repeat(20))).unwrap();
