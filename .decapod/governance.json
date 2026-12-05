@@ -1112,6 +1112,11 @@
       "id": "2191-af045f5e8-governance",
       "summary": "Record spec reviews for #2191 against af045f5e8 (v0.174.0)",
       "input_digest": "sha256:750023c1a95b36aa0c20600c8816c237bc0354b5ddef98036b310843a8159d7e"
+    },
+    {
+      "id": "2191-merge-master-966fcd14f",
+      "summary": "Integrate current signed master (966fcd14f, v0.174.1)",
+      "input_digest": "sha256:cad4d10f928a01b39a9672881d663a25ce05fe6cd776785adc4c8074b7c803de"
     }
   ],
   "intents": {
