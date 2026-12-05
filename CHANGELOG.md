@@ -7,6 +7,99 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.174.2](https://github.com/DecapodLabs/decapod/compare/v0.174.1...v0.174.2) - 2026-12-05
+
+### Other
+
+- Record spec reviews for #2191 against v0.174.1 (966fcd14f)
+- Refresh GEMINI.md for v0.174.1
+- Refresh CODEX.md for v0.174.1
+- Refresh CLAUDE.md for v0.174.1
+- Refresh AGENTS.md for v0.174.1
+- Refresh VALIDATION.md for v0.174.1
+- Refresh SEMANTICS.md for v0.174.1
+- Refresh SECURITY.md for v0.174.1
+- Refresh README.md for v0.174.1
+- Refresh OPERATIONS.md for v0.174.1
+- Refresh INTERFACES.md for v0.174.1
+- Refresh INTENT.md for v0.174.1
+- Refresh ARCHITECTURE.md for v0.174.1
+- Refresh Dockerfile.decapod for v0.174.1
+- Refresh .manifest.json for v0.174.1
+- Integrate current signed master (966fcd14f, v0.174.1)
+- Record spec reviews for #2191 against af045f5e8 (v0.174.0)
+- Refresh VALIDATION.md after merging origin/master (af045f5e8)
+- Refresh SEMANTICS.md after merging origin/master (af045f5e8)
+- Refresh SECURITY.md after merging origin/master (af045f5e8)
+- Refresh README.md after merging origin/master (af045f5e8)
+- Refresh OPERATIONS.md after merging origin/master (af045f5e8)
+- Refresh INTERFACES.md after merging origin/master (af045f5e8)
+- Refresh INTENT.md after merging origin/master (af045f5e8)
+- Refresh ARCHITECTURE.md after merging origin/master (af045f5e8)
+- Refresh .manifest.json after merging origin/master (af045f5e8)
+- Integrate current signed master (af045f5e8)
+- Record spec reviews for #2191 against v0.174.0 (1a64a6c27)
+- Refresh GEMINI.md for v0.174.0
+- Refresh CODEX.md for v0.174.0
+- Refresh CLAUDE.md for v0.174.0
+- Refresh AGENTS.md for v0.174.0
+- Refresh VALIDATION.md for v0.174.0
+- Refresh SEMANTICS.md for v0.174.0
+- Refresh SECURITY.md for v0.174.0
+- Refresh README.md for v0.174.0
+- Refresh OPERATIONS.md for v0.174.0
+- Refresh INTERFACES.md for v0.174.0
+- Refresh INTENT.md for v0.174.0
+- Refresh ARCHITECTURE.md for v0.174.0
+- Refresh Dockerfile.decapod for v0.174.0
+- Refresh .manifest.json for v0.174.0
+- Integrate current signed master (1a64a6c27, v0.174.0)
+- Record spec reviews for #2191 against v0.173.18 (54097bd66)
+- Refresh GEMINI.md for v0.173.18
+- Refresh CODEX.md for v0.173.18
+- Refresh CLAUDE.md for v0.173.18
+- Refresh AGENTS.md for v0.173.18
+- Refresh VALIDATION.md for v0.173.18
+- Refresh SEMANTICS.md for v0.173.18
+- Refresh SECURITY.md for v0.173.18
+- Refresh README.md for v0.173.18
+- Refresh OPERATIONS.md for v0.173.18
+- Refresh INTERFACES.md for v0.173.18
+- Refresh INTENT.md for v0.173.18
+- Refresh ARCHITECTURE.md for v0.173.18
+- Refresh Dockerfile.decapod for v0.173.18
+- Refresh .manifest.json for v0.173.18
+- Integrate current signed master (54097bd66, v0.173.18)
+- Record post-merge spec reviews for #2191 against 983e46d6c
+- Refresh VALIDATION.md after merging origin/master (983e46d6c)
+- Refresh SEMANTICS.md after merging origin/master (983e46d6c)
+- Refresh SECURITY.md after merging origin/master (983e46d6c)
+- Refresh README.md after merging origin/master (983e46d6c)
+- Refresh OPERATIONS.md after merging origin/master (983e46d6c)
+- Refresh INTERFACES.md after merging origin/master (983e46d6c)
+- Refresh INTENT.md after merging origin/master (983e46d6c)
+- Refresh ARCHITECTURE.md after merging origin/master (983e46d6c)
+- Refresh .manifest.json after merging origin/master (983e46d6c)
+- Integrate current signed master (983e46d6c)
+- Record spec reviews and trajectory evidence for #2191
+- Refresh .manifest.json for v0.173.17 ([#2191](https://github.com/DecapodLabs/decapod/pull/2191))
+- Refresh SEMANTICS.md attestation for v0.173.17
+- Refresh SECURITY.md attestation for v0.173.17
+- Refresh specs README.md attestation for v0.173.17
+- Refresh OPERATIONS.md attestation for v0.173.17
+- Refresh INTENT.md attestation for v0.173.17
+- Update VALIDATION.md for #2191 contract and test proofs
+- Update INTERFACES.md for #2191 managed AGENTS.md contract
+- Update ARCHITECTURE.md for #2191 shared-substrate AGENTS.md template
+- Refresh Dockerfile.decapod for v0.173.17
+- Regenerate CODEX.md for v0.173.17
+- Regenerate GEMINI.md for v0.173.17
+- Regenerate CLAUDE.md for v0.173.17
+- Regenerate AGENTS.md for v0.173.17 ([#2191](https://github.com/DecapodLabs/decapod/pull/2191))
+- Align entrypoint_correctness living-specs phrasing assertion with #2191
+- Update canonical AGENTS.md template for shared-substrate consultation ([#2191](https://github.com/DecapodLabs/decapod/pull/2191))
+- Initialize PR governance plan, trajectory, and claim for #2191
+
 ## [0.174.1](https://github.com/DecapodLabs/decapod/compare/v0.174.0...v0.174.1) - 2026-12-05
 
 ### Other
