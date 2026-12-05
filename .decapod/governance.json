@@ -1075,6 +1075,11 @@
       "id": "2201-accepted-v01741-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:a539b26ede54a7ce7ce1cffa8abf5df0ecf491cc0b6d0cfb9e0b2f06f83ba40c"
+    },
+    {
+      "id": "2201-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:3e22601a71100a76635423eda2f82faef06ab6a320528bcbc8f22cda781d8966"
     }
   ],
   "intents": {
@@ -1261,23 +1266,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "This patch changes test fixture setup only.",
-          "reviewed_code_fingerprint": "c7fa11e5049f92683008eb8a9d28b61db88923f29d5c9e156b13492a5208d1b7",
-          "spec_material_hash": "3ef9ad65d3ee12c3ef467884086c4439ca74bdc54b24935189bb1b5f8bf786e2"
+          "reason": "The scratch fixture resolves an operating-system alias before testing existing proof semantics.",
+          "reviewed_code_fingerprint": "5169de070ea282a3cc75c7e594dec436b5201e891d5029894a7775fc9f392f40",
+          "spec_material_hash": "e5e1fcbc2ffc1f11dd8c259e5a5f77966f3e1a3352277a79eaa5630ba60fa830"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The integration target uses the existing native proof interfaces and resolves the temporary parent before fixture construction.",
-          "reviewed_code_fingerprint": "c7fa11e5049f92683008eb8a9d28b61db88923f29d5c9e156b13492a5208d1b7",
-          "spec_material_hash": "94d0c0e5920acea73b206909a5055075ad7958553b9251d8cf918dc6f5422b8c"
+          "reason": "The affected test exercises the existing CLI and path contract.",
+          "reviewed_code_fingerprint": "5169de070ea282a3cc75c7e594dec436b5201e891d5029894a7775fc9f392f40",
+          "spec_material_hash": "69c95a5ba1a46c9245a0323c9afd02d59fa640bd0b691f26733a91d82b0dba5b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Fixture setup preserves the production verifier ownership and path checks.",
-          "reviewed_code_fingerprint": "c7fa11e5049f92683008eb8a9d28b61db88923f29d5c9e156b13492a5208d1b7",
-          "spec_material_hash": "e87eca221ea8f067cafc38bb090b0a2a3b745fc3a9dcbcaf012629254df1c593"
+          "reason": "The existing proof boundary and ownership checks remain unchanged.",
+          "reviewed_code_fingerprint": "5169de070ea282a3cc75c7e594dec436b5201e891d5029894a7775fc9f392f40",
+          "spec_material_hash": "c3c30acc7a3d5744b64825f5e92ff64a72cca4f451d90494279ba197921498a4"
         }
       ],
       "state": "APPROVED",
@@ -1288,7 +1293,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796440045Z"
+      "updated_at": "1796446722Z"
     },
     "trajectory": {
       "active_boundaries": [
