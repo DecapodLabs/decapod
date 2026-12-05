@@ -1221,6 +1221,11 @@
       "id": "2128-accepted-v01742-merge",
       "summary": "Integrate current signed master and preserve the reviewed source patch",
       "input_digest": "sha256:e9175161555f77ff4d29f88c849a6765b0969a71a4921309dfc9ca111806c5bd"
+    },
+    {
+      "id": "2128-accepted-v01742-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:c628184d740e33a071757dd768b08c3f74dac9502fc3c07b45467906a3a48a00"
     }
   ],
   "intents": {
@@ -1427,23 +1432,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing readiness report carries a fixed scoped gate.",
-          "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
-          "spec_material_hash": "4d71468a27622d6d0a10618a95174cdb8a3949325c266f3ae704533b499df6df"
+          "reason": "The readiness report carries a fixed gate label through scoped proof recovery.",
+          "reviewed_code_fingerprint": "9e5966aeb6738bafcffff573dffdcf3081cf9283f8c9e8f5c544aa980eeafe18",
+          "spec_material_hash": "8f48569688d703027c194e367a9cf8a5fa0e7351f814a04eda09235ab4d91123"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Scoped proof recovery returns the actual prerequisite or typed failure.",
-          "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
-          "spec_material_hash": "d6e7be4e97adeed646f367ca849519dbf825e81b9998337a0f4d2c9f3b82c2cc"
+          "reason": "Scoped proof recovery preserves the exit status and reports the actual prerequisite failure.",
+          "reviewed_code_fingerprint": "9e5966aeb6738bafcffff573dffdcf3081cf9283f8c9e8f5c544aa980eeafe18",
+          "spec_material_hash": "9b35ee3fd6d7a3f8415a6dc114cc7ec41d0c8a4749b3441b95a7b6eda89cc8d0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same child-output redaction and full readiness checks continue to apply.",
-          "reviewed_code_fingerprint": "9d9a5646034b783a2a21d5de4edbf68f2ce28e804d426210e151c77128d02b56",
-          "spec_material_hash": "31ebe5eabbbdcc953023766bd484bb8ac0d92891747ec92e6addd3b64ccac103"
+          "reason": "The new fixed labels preserve existing redaction and full readiness enforcement.",
+          "reviewed_code_fingerprint": "9e5966aeb6738bafcffff573dffdcf3081cf9283f8c9e8f5c544aa980eeafe18",
+          "spec_material_hash": "4a95ffc2f90fc193f4e50ec678cebd93832476f8a4a4756d397411a0a488223b"
         }
       ],
       "state": "APPROVED",
@@ -1454,7 +1459,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796271617Z"
+      "updated_at": "1796454292Z"
     },
     "trajectory": {
       "active_boundaries": [
