@@ -534,6 +534,24 @@ pub fn admit_external_authoring(
     task_id: &str,
     external_ref: Option<&str>,
 ) -> Result<AuthoringBindingInfo, error::DecapodError> {
+    admit_external_authoring_for_operation(
+        root,
+        checkout,
+        actor,
+        task_id,
+        external_ref,
+        "workspace.attach",
+    )
+}
+
+pub(crate) fn admit_external_authoring_for_operation(
+    root: &Path,
+    checkout: &Path,
+    actor: &str,
+    task_id: &str,
+    external_ref: Option<&str>,
+    operation: &str,
+) -> Result<AuthoringBindingInfo, error::DecapodError> {
     let broker = DbBroker::new(root);
     if broker.is_cloud() {
         return Err(denied_with_detail(
@@ -583,6 +601,20 @@ pub fn admit_external_authoring(
             "checkout must be a registered non-main Git worktree of this repository on a non-protected branch",
         ));
     }
+    // Check delegated authority before the binding becomes visible. The TODO
+    // stream also records scope and delegation changes on ancestor tasks.
+    let authority_event =
+        crate::core::events::latest(root, crate::core::events::TODO)?.map(|event| event.event_id);
+    crate::core::effective_grant::enforce_task_operation_if_delegated(
+        checkout,
+        root,
+        operation,
+        actor,
+        task_id,
+        None,
+        &[],
+    )?;
+
     let normalized_external_ref = external_ref
         .map(str::trim)
         .filter(|value| !value.is_empty())
@@ -627,6 +659,20 @@ pub fn admit_external_authoring(
             task_journal::check_execution_authority(conn, task_id)?;
             if !load_dependency_readiness(conn, task_id)?.is_ready() {
                 return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+            }
+
+            let current_authority_event: Option<String> = conn
+                .query_row(
+                    "SELECT event_id FROM events WHERE stream = ?1 ORDER BY seq DESC LIMIT 1",
+                    [crate::core::events::TODO],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if current_authority_event != authority_event {
+                return Err(denied_with_detail(
+                    "AUTHORING_AUTHORITY_CHANGED",
+                    "task authority changed while attaching the worktree; retry admission",
+                ));
             }
 
             // Retire only durably inactive custody on this checkout or task.
