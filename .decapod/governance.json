@@ -1060,6 +1060,16 @@
     "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2071-b88-tested-evidence": {
+      "statement": "The reviewed attempt-scoped CI carrier preserves the independent consumer and Rust library proof obligations.",
+      "falsifier": "The successor digest changes independent obligations or is authorized on a different workflow path.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2071-v01760-plan",
@@ -1070,6 +1080,11 @@
       "id": "issue-2071-v01760-reviews",
       "summary": "Record ci-controller living-spec reviews",
       "input_digest": "sha256:21db9f8e2d1f33198a9ee34db55f0b0edc5abd8ea5bb496703980b6a9df39b00"
+    },
+    {
+      "id": "issue-2071-v01760-proof",
+      "summary": "Record tested evidence for #2071",
+      "input_digest": "sha256:7e0b01e66611bfd459fb7f5dd0a583b0ba62fbece32255b61180b4aaee92593c"
     }
   ],
   "intents": {
