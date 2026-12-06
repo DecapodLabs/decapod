@@ -3151,3 +3151,7 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+## Qualify the exact attempt-scoped GitHub Actions controller
+
+The candidate workflow remains bound to the exact reviewed digest and carrier path. The release must include this controller before the independently reviewed workflow bytes are activated.
