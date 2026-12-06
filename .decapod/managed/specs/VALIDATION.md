@@ -3110,3 +3110,7 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+## Report Local proof execution and recording outcomes separately
+
+The real Local CLI proof regression passed on the integrated release source. It covers injected observation persistence and claim projection failures for actual positive and negative checks.
