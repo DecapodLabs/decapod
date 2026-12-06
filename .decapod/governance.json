@@ -1105,6 +1105,14 @@
       "proof_refs": [
         ".decapod/managed/specs/ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "cp-2235-merge-v01790",
+      "summary": "Merge origin/master (839a20520, v0.179.0) into #2235",
+      "input_digest": "sha256:19622aecebb864b79312d6562b6b3bc9497e9716f46d9d5cb29bd36577ef0386",
+      "proof_refs": [
+        "src/decapod/core/cloud_workspace.rs"
+      ]
     }
   ],
   "intents": {
