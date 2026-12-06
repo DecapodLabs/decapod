@@ -1233,6 +1233,11 @@
       "id": "issue-2236-28-pm-sec",
       "summary": "chore(managed): refresh SECURITY.md after #2243 merge (#2236)",
       "input_digest": "sha256:0abd708383a67bb016b933dacbf450137b659f8b563575dc257bdbff0ceba116"
+    },
+    {
+      "id": "issue-2236-29-pm-sem",
+      "summary": "chore(managed): refresh SEMANTICS.md after #2243 merge (#2236)",
+      "input_digest": "sha256:3daecd2c5e3f2d7a85d7e691e1ccc6fde9417ad2219e4bd247d2642d10433879"
     }
   ],
   "intents": {
