@@ -1125,6 +1125,11 @@
       "id": "issue-2110-nested-review",
       "summary": "Record reviews for read-only nested checkout detection",
       "input_digest": "sha256:3fdecc2dca547849e27de8c523717806d95c5846a404b146c487a05f17bab217"
+    },
+    {
+      "id": "issue-2110-v01753-merge",
+      "summary": "Integrate signed v0.175.3",
+      "input_digest": "sha256:a8be633e40b8f28aa19d507c5db7957849a0cb285a38d8d7487c180bf22d379a"
     }
   ],
   "intents": {
