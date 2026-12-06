@@ -1222,7 +1222,21 @@ fn cli_observe_subcommands_and_rpc_ops_end_to_end() {
         assert!(String::from_utf8_lossy(&text_out.stdout).contains("decapod.observe.v1"));
     }
 
-    // Verify all 6 observe.* RPC operations succeed sessionless and read-only
+    let project_state = || {
+        walkdir::WalkDir::new(root.join(".decapod"))
+            .into_iter()
+            .map(|entry| entry.expect("enumerate fixture state"))
+            .filter(|entry| entry.file_type().is_file())
+            .map(|entry| {
+                let path = entry.into_path();
+                let bytes = fs::read(&path).expect("read fixture state");
+                (path, bytes)
+            })
+            .collect::<BTreeMap<_, _>>()
+    };
+    let initial_state = project_state();
+
+    // Check physical state as well as the response's read-only declaration.
     for op in obs::ALLOWLISTED_OBSERVE_RPC_OPS {
         let rpc_out = Command::new(&bin)
             .current_dir(&root)
@@ -1239,7 +1253,35 @@ fn cli_observe_subcommands_and_rpc_ops_end_to_end() {
         assert_eq!(val["result"]["read_only"], true);
         assert_eq!(val["result"]["authoritative"], false);
         assert_eq!(val["result"]["schema_version"], "decapod.observe.v1");
+        assert_eq!(project_state(), initial_state, "{op} changed project state");
     }
+
+    // A checkout without a local datastore must stay cold through stdin RPC.
+    let data_dir = root.join(".decapod/data");
+    let detached_data = TempDir::new().expect("isolated fixture data");
+    fs::rename(&data_dir, detached_data.path().join("data")).unwrap();
+    let cold_state = project_state();
+    let stdin_response = http_rpc_handler_with_limits(
+        &root,
+        &bin,
+        &["rpc", "--stdin"],
+        br#"{"op":"observe.validation_plan","params":{}}"#,
+        ProcessLimits {
+            timeout: Duration::from_secs(15),
+            max_output_bytes: 2 * 1024 * 1024,
+        },
+    );
+    assert_eq!(stdin_response.status, 200);
+    let projected: serde_json::Value = serde_json::from_slice(&stdin_response.body).unwrap();
+    assert_eq!(projected["success"], true);
+    assert_eq!(projected["result"]["read_only"], true);
+    assert!(!data_dir.exists());
+    assert_eq!(
+        project_state(),
+        cold_state,
+        "stdin RPC changed project state"
+    );
+    fs::rename(detached_data.path().join("data"), &data_dir).unwrap();
 
     // Verify `decapod observe serve --bind 0.0.0.0:0 --token-stdin` fails closed on non-loopback
     let non_loopback = Command::new(&bin)
