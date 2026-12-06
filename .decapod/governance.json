@@ -1159,6 +1159,11 @@
       "id": "issue-2214-v01753-merge",
       "summary": "Integrate signed v0.175.3 for native embedding",
       "input_digest": "sha256:3ecd76c133918f1d37a83c426460810104d23c1cb854575be698f2a1cc4520fc"
+    },
+    {
+      "id": "issue-2214-v01753-plan",
+      "summary": "Record the embedded session isolation scope",
+      "input_digest": "sha256:92f9fa2ee656ce301f7c81d3daa3b03d48bd4b7bf6a855bdd03c83a4fca65d5d"
     }
   ],
   "intents": {
@@ -1192,10 +1197,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify native Rust library seam for agent-runtime integration (#2214)",
+      "intent": "Qualify the existing native embedding contract with isolated session acquisition and redacted request diagnostics. Active Local sessions require the current explicit credential across linked worktrees.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Verify one winner for competing native acquisitions, refuse credential-free replacement across worktrees, then resume using the current credential. Verify synthetic debug redaction."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1229,7 +1234,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796487950Z"
+      "updated_at": "1796521323Z"
     },
     "trajectory": {
       "active_boundaries": [
