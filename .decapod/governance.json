@@ -1060,6 +1060,16 @@
     "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2196-proof-observation-proof": {
+      "statement": "The Local CLI reports command execution separately from a failure to record its proof observation.",
+      "falsifier": "A Local command persistence error is hidden or discards the original result, or an ancillary projection failure discards an already recorded journal observation.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/gatling.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2196-v01760-plan",
@@ -1070,6 +1080,11 @@
       "id": "issue-2196-v01760-reviews",
       "summary": "Record proof-observation living-spec reviews",
       "input_digest": "sha256:7252826012a3accf00394fdc20195b0e0b186daf6fa794d0486aa29d9797501e"
+    },
+    {
+      "id": "issue-2196-v01760-proof",
+      "summary": "Record tested evidence for proof-observation",
+      "input_digest": "sha256:3806821c6ac3ecb9b7915cae95cb9957ed5d5589ea9f671eba3994c8a25f267b"
     }
   ],
   "intents": {
