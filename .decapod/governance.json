@@ -1123,6 +1123,11 @@
       "id": "issue-2236-08-integ-tests",
       "summary": "test(native-embed): add multi-actor, parity, custody, and worker isolation suite (#2236)",
       "input_digest": "sha256:65ec96e1044d90949ebf98b6b1261dc2859c48591262963e3c1ead15f19c0f3f"
+    },
+    {
+      "id": "issue-2236-09-spec-security",
+      "summary": "docs(specs): document native actor and validation worker isolation in SECURITY.md (#2236)",
+      "input_digest": "sha256:d6820e6578e70a5c88863da74126cd59156a0348066aa8f939193a8471aa813a"
     }
   ],
   "intents": {
