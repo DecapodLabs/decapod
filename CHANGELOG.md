@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.178.0](https://github.com/DecapodLabs/decapod/compare/v0.177.0...v0.178.0) - 2026-12-06
+
+### Fixed
+
+- *(test)* isolate XDG_DATA_HOME in cloud_cli_boundary for Linux CI runners ([#2234](https://github.com/DecapodLabs/decapod/pull/2234))
+- *(policy,cloud)* add legacy repo-contract bootstrap recovery ([#2231](https://github.com/DecapodLabs/decapod/pull/2231)) and fix UUID-routed Cloud DPoP custody ([#2037](https://github.com/DecapodLabs/decapod/pull/2037))
+
+### Other
+
+- *(release)* refresh v0.177.0 Dockerfile pin and spec attestations ([#2234](https://github.com/DecapodLabs/decapod/pull/2234))
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-dm-v4/code_01m94ej25vy425hy-bootstrap-and-cloud-dpop
+- Merge remote-tracking branch 'origin/master' into agent/antigravity-dm-v4/code_01m94ej25vy425hy-bootstrap-and-cloud-dpop
+- *(specs)* refresh spec attestation after cloud_cli_boundary test isolation ([#2234](https://github.com/DecapodLabs/decapod/pull/2234))
+- Merge origin/master (v0.176.0) and enforce cross-UUID Cloud custody, signer, and container relay isolation ([#2234](https://github.com/DecapodLabs/decapod/pull/2234))
+- *(specs)* refresh 0.175.4 projections and spec reviews
+- *(merge)* integrate origin/master v0.175.4 with spec reviews and checkpoint
+
 ## [0.177.0](https://github.com/DecapodLabs/decapod/compare/v0.176.0...v0.177.0) - 2026-12-06
 
 ### Other
