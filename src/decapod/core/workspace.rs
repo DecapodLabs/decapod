@@ -2608,61 +2608,30 @@ fn resolve_explicit_local_git_delivery_remote(
         Ok(canonical)
     };
 
-    if let Some(configured_url) = accepted.repo.delivery_remote_url.as_deref() {
-        if is_network_remote_url(configured_url) {
-            return Ok(None);
-        }
-        let canonical = validate_bare_target(configured_url)?;
-        let canonical_str = canonical.to_string_lossy().into_owned();
-        let name = git_remote_names(repo_root)?
-            .into_iter()
-            .find(|n| {
-                git_remote_url(repo_root, n)
-                    .and_then(|u| {
-                        PathBuf::from(u.trim().trim_start_matches("file://"))
-                            .canonicalize()
-                            .ok()
-                    })
-                    .as_ref()
-                    == Some(&canonical)
-            })
-            .unwrap_or_else(|| "origin".to_string());
-        return Ok(Some(PublishRemote {
-            name,
-            url: canonical_str,
-        }));
+    let Some(configured_url) = accepted.repo.delivery_remote_url.as_deref() else {
+        return Ok(None);
+    };
+    if is_network_remote_url(configured_url) {
+        return Ok(None);
     }
-
-    // No explicit delivery_remote_url; check configured local remotes (origin,
-    // upstream, then first) and accept ONLY a verified bare Git repository
-    // distinct from the main repository parent checkout.
-    let mut ordered = Vec::new();
-    let names = git_remote_names(repo_root)?;
-    for preferred in ["origin", "upstream"] {
-        if names.iter().any(|n| n == preferred) {
-            ordered.push(preferred.to_string());
-        }
-    }
-    for n in names {
-        if n != "origin" && n != "upstream" {
-            ordered.push(n);
-        }
-    }
-    for name in ordered {
-        let Some(url) = git_remote_url(repo_root, &name) else {
-            continue;
-        };
-        if is_network_remote_url(&url) {
-            continue;
-        }
-        if let Ok(canonical) = validate_bare_target(&url) {
-            return Ok(Some(PublishRemote {
-                name,
-                url: canonical.to_string_lossy().into_owned(),
-            }));
-        }
-    }
-    Ok(None)
+    let canonical = validate_bare_target(configured_url)?;
+    let name = git_remote_names(repo_root)?
+        .into_iter()
+        .find(|name| {
+            git_remote_url(repo_root, name)
+                .and_then(|url| {
+                    PathBuf::from(url.trim().trim_start_matches("file://"))
+                        .canonicalize()
+                        .ok()
+                })
+                .as_ref()
+                == Some(&canonical)
+        })
+        .unwrap_or_else(|| "origin".to_string());
+    Ok(Some(PublishRemote {
+        name,
+        url: canonical.to_string_lossy().into_owned(),
+    }))
 }
 
 /// Pure bounded `git ls-remote` readback for forge-independent Git remotes
