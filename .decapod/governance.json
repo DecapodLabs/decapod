@@ -1164,6 +1164,11 @@
       "id": "issue-2214-v01753-plan",
       "summary": "Record the embedded session isolation scope",
       "input_digest": "sha256:92f9fa2ee656ce301f7c81d3daa3b03d48bd4b7bf6a855bdd03c83a4fca65d5d"
+    },
+    {
+      "id": "issue-2214-v01753-reviews",
+      "summary": "Record the v0.175.3 native embedding specification reviews",
+      "input_digest": "sha256:19d04d1b8a727bf15173083d6ebee8bd55b529056acd336e87dfaf1cc640d2b9"
     }
   ],
   "intents": {
@@ -1207,23 +1212,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md against current v0.175.2 code (src/decapod/core/library_seam.rs, src/decapod/lib.rs, examples/embedded_host.rs, tests/native_embedding_2214.rs): documents the additive single-kernel Rust library embedding seam, panic containment, pre/post-effect cancellation distinction, caller-isolated Local sessions, and ReadinessInvocation agent propagation.",
-          "reviewed_code_fingerprint": "f9d474b9eb0fc56bfacb1cc8e4ee25a3618034f8a9e365cc75f6bc6ef453a76a",
+          "reason": "The native seam uses the canonical checkout identity and its existing Local credential validation.",
+          "reviewed_code_fingerprint": "2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf",
           "spec_material_hash": "fdefbda798fbbe998f7df2c052b5f63a4dcf7f4e6d88261c050163eeb6e0edfd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md against current v0.175.2 code (src/decapod/lib.rs, src/decapod/core/library_seam.rs, src/decapod/core/rpc.rs, src/decapod/core/interop.rs): documents all qualified Rust library seam APIs, todo.add/todo.done/todo.list RPC contracts, and ReadinessInvocation explicit agent_id propagation.",
-          "reviewed_code_fingerprint": "f9d474b9eb0fc56bfacb1cc8e4ee25a3618034f8a9e365cc75f6bc6ef453a76a",
+          "reason": "The reference embedding API returns typed invalid-session or contention errors and redacted diagnostic formatting.",
+          "reviewed_code_fingerprint": "2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf",
           "spec_material_hash": "2c9deaacf8c5cdf652ba345bce58e5c8191ac708809b803ffd4dea094c35ec9f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md Section 12 host integration and caller-isolation invariants against current v0.175.2 src/decapod/core/library_seam.rs and src/decapod/lib.rs: existing caller-isolation, zero process-global session cache, RPC_OPS membership, session_required/worktree gates, and non-authority guarantees remain intact and are enforced by read-only discovery, Local-only init default, redacted LibrarySessionReceipt Debug, and explicit actor/agent_id propagation.",
-          "reviewed_code_fingerprint": "f9d474b9eb0fc56bfacb1cc8e4ee25a3618034f8a9e365cc75f6bc6ef453a76a",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+          "reason": "A locked native acquisition preserves an existing scope until its caller supplies the current credential.",
+          "reviewed_code_fingerprint": "2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf",
+          "spec_material_hash": "009c278c21e978ce31f51852615a754bcc7e1708ab76728f5e84f340729ca164"
         }
       ],
       "state": "APPROVED",
@@ -1234,7 +1239,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796521323Z"
+      "updated_at": "1796521608Z"
     },
     "trajectory": {
       "active_boundaries": [
