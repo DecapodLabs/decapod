@@ -542,6 +542,10 @@ fn workflow_script(job_id: &str, step: &str) -> String {
 }
 
 #[cfg(unix)]
+#[cfg_attr(
+    not(target_os = "linux"),
+    ignore = "requires the Linux Actions runner's GNU sha256sum and timeout"
+)]
 #[test]
 fn actual_workflow_shell_custody_boundaries_use_the_real_verifier_and_fail_closed() {
     use std::os::unix::fs::PermissionsExt;

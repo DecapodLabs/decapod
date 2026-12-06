@@ -1130,6 +1130,11 @@
       "proof_refs": [
         ".decapod/governance.json"
       ]
+    },
+    {
+      "id": "issue-2216-v01753-merge",
+      "summary": "Integrate signed v0.175.3 for headless governance",
+      "input_digest": "sha256:d3daf2b2190eafd643a92bf666bf9e155125b9c1666ec1ce03e3b06eefa167ca"
     }
   ],
   "intents": {
