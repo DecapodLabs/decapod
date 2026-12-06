@@ -3151,3 +3151,7 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+### Cloud enrollment and billing outcomes
+
+Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
