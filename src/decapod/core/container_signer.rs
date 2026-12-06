@@ -514,6 +514,8 @@ fn handle_signer_connection(
     policy: &ContainerSignerPolicy,
     relay: Option<&dyn ContainerCloudRelayHandler>,
 ) -> std::io::Result<()> {
+    // Some platforms inherit the listener's nonblocking mode on accept.
+    stream.set_nonblocking(false)?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut line = String::new();
     reader.read_line(&mut line)?;
