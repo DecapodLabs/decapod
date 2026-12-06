@@ -512,6 +512,16 @@ Do not install or run the compaction candidate against the machine coordination 
   - `cursor_behind_retention_floor`: explicit bounded retention pruned events through `cursor.retention_floor_seq`; verify `cursor.retention_anchor_sha256` against the prior window and resume from the retained floor.
 - **Explicit bounded event retention:** `core/projection_budget.rs::apply_bounded_event_retention` is explicit-only and never runs implicitly on read paths. It computes a chained SHA-256 `EventRetentionAnchor` in `meta(namespace='event_retention')` inside `BEGIN IMMEDIATE` before deleting cold rows, preserves original surviving `seq` numbers, and ensures future `events::append_on_conn` calls remain strictly monotonic even after a full `keep_latest = 0` prune.
 
+## Headless agent operations and forge-independent delivery runbook (#2216)
+
+- **Non-interactive session lifecycle**:
+  - Provision a bounded local session without TTY or stdout secret printing via `decapod session acquire --password-file <private-0600-path> --format json` (or supply a secret via `--password-stdin`), then export `DECAPOD_AGENT_ID`, `DECAPOD_SESSION_PASSWORD`, and `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1` for every worker invocation across both the repository root and managed `.decapod/workspaces/*` worktrees.
+  - Extend active TTLs with `decapod session renew --format json` or rotate secrets atomically with `decapod session renew --rotate --password-file <next-path> --format json`; expired (`SESSION_EXPIRED`) or revoked (`SESSION_REVOKED`) sessions require explicit re-acquisition rather than silent auto-login.
+- **Three-tier delivery qualification**:
+  - **Tier 1 (`local_verified`)**: `canonical_local_target = true` under accepted `repo.pr-readiness.v1` validates repository-local readiness (`scope = repository_local_git_readiness`, `publication_ready = false`, `git_published = false`, `forge_admitted = false`) and refuses `workspace publish` (`LOCAL_TARGET_PUBLICATION_UNSUPPORTED`).
+  - **Tier 2 (`git_published`)**: non-GitHub Git remotes or explicitly accepted bare local Git remotes (`repo.allow_local_git_delivery_remote = true` under accepted `repo.pr-readiness.v1`) run exact-candidate `decapod validate` and pure-Git `decapod workspace publish` + independent `git ls-remote` readback without requiring `gh` on `PATH`, emitting `delivery_tier = "git_published"`, `remote_verified = true`, `git_published = true`, `forge_admitted = false`, `pr_verified = false`, and `forge PR admission N/A (non-GitHub remote)`.
+  - **Tier 3 (`forge_admitted`)**: GitHub remotes retain existing `gh` PR admission verification (`delivery_tier = "forge_admitted"`, `forge_admitted = true`, `pr_verified = true`) and reviewed CI preflights (`decapod.pr-readiness.v1`).
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -564,8 +574,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9e3aaf8f8e340436f2fcb185d786f5c1f7204d6abff4cb3c0c68bee09dfba453`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

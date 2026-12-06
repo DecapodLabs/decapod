@@ -1090,6 +1090,11 @@
       "id": "issue-2166-v01753-reviews",
       "summary": "Record scope and specification reviews against v0.175.3",
       "input_digest": "sha256:0004f47a08875e7a3d153d5464791d88d3245312c36ce3d4153a21ab324468a6"
+    },
+    {
+      "id": "issue-2166-v01760-merge",
+      "summary": "Integrate signed v0.176.0 for the 2166 workstream",
+      "input_digest": "sha256:350d76c4e2acc1a5e76bcaff6b2f4dd1fa710b7fac73fc17d8d2d2691f7083ea"
     }
   ],
   "intents": {
