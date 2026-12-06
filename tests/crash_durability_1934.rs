@@ -814,6 +814,7 @@ fn crash_1934_cloud_custody_journal_interruption_and_unknown_outcome_never_creat
                 version: 1,
                 origin: "https://propodus.example.invalid".into(),
                 project_id: "proj_1".into(),
+                repository: None,
                 task_id: "t_cloud_1".into(),
                 task_title: "Crash recovery".into(),
                 native_task_version: 1,

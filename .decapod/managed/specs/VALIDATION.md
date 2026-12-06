@@ -1,3 +1,8 @@
+## Legacy `repo.pr-readiness.v1` bootstrap & Cloud routed-identity DPoP verification (#2231, #2037)
+
+- `tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle` exercises disposable Git repositories reproducing the exact accepted `DecapodLabs/pincher` (`cargo-clippy`, `cargo-fmt`, `cargo-test`) and `DecapodLabs/amnion` (`cargo-clippy --all-targets --all-features`, `cargo-fmt`, `cargo-test`) legacy configurations (no `proof.repository_contract`, omitted `required` defaulting to `false`), confirming rejection of unauthorized bootstrap, dropped/weakened commands, `required = false`, `canonical_local_target = true`, stale digests, untrusted signers, expired approvals, and head-commit replay, alongside acceptance of exact maintainer-signed Ed25519 receipts and clean post-bootstrap ordinary PR transitions (`39/39` `core::repository_profile::tests` passed, `17/17` `core::validation_rules::tests` passed).
+- `tests/unit/core/cloud_workspace_tests.rs` (`7/7` `core::cloud_workspace::tests` passed, including `two_distinct_uuid_routed_projects_cannot_exchange_authoring_custody`, `two_distinct_uuid_routed_projects_cannot_exchange_container_relay_authority`, and `two_distinct_uuid_routed_projects_cannot_exchange_device_signer_scope`), `tests/cloud_workspace_validation_1886.rs::cli_container_relay_rejects_cross_uuid_project_substitution` (full `decapod workspace ensure --container` CLI binary over real Unix sockets with two distinct valid UUID-routed relay servers), `cargo fmt --all -- --check`, and `CLIPPY_CONF_DIR=.config cargo clippy --all-targets --all-features -- -D warnings` (0 warnings) verify cross-UUID custody, signer, and relay isolation; live verification against `DecapodLabs/darkmatter` confirmed `decapod cloud status`, `decapod cloud devices --live`, `decapod workspace ensure`, and `decapod workspace status` bind hosted DPoP custody cleanly (`device_key_present: true`, `can_work: true`, `blockers: []`).
+
 ## Bounded streaming Git blob preparation verification (`native_proof`)
 
 - `tests/native_proof_execution.rs` (`42/42` tests, including `preparer_streams_large_tracked_and_staged_blobs_above_git_output_limit`, `preparer_streaming_catches_secret_split_across_chunk_boundary`, `preparer_streaming_enforces_io_byte_budget_on_large_blobs`, and `preparer_streaming_fails_closed_on_truncated_or_failing_blob_read`), `cargo test --lib bounded_process` (`12/12` including `bounded_stream_stdout_bounds_chunks_and_preserves_nonzero_failure`), and `cargo test --lib native_proof` (`6/6`) verify O(64 KiB) bounded-memory streaming across `prepare_snapshot()`, 256-byte overlap secret scanning across chunk boundaries, IO byte budget enforcement, exact `hash-object` OID matching, and fail-closed scratch cleanup on truncated loose Git objects.
@@ -3017,15 +3022,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (192): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+176 more)
+- Integration test targets (194): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+178 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `92c95cfab64ea55c67fbe6eaec76997256a1e06138a3be409621d901f1ce875a`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3048,6 +3053,10 @@ default repository isolation through ordinary CLI subprocesses.
 
 - `tests/action_admission_2031.rs` verifies: (1) core Invariants 1, 2, and 3 including `GHSA-w5fx-fh39-j5rw` cwd/symlink confinement, `#2032` tainted egress denial, remote publication forge-protection gating, and single-variable custody-generation rotation; (2) compiled `decapod rpc` provenance qualification proving caller-supplied `policy`, forged `operator_override`, forged `decision`, fabricated `host_observation`, unmediated host writes, fabricated OCI metadata, and real external decoy OCI containers can never produce authoritative admission or `governed_ready = true`; (3) durable daemonless nonce replay across separate OS processes via `decapod.db::request_dedupe`, live `decapod todo release` + `claim` + `renew` lease-generation rotation, and 4-way concurrent OS-process reconciliation race serialization (`concurrent_reconciliation_serializes_atomically_with_single_winner`) yielding exactly one winner; (4) real kernel-witnessed `action.execute_confined` positive and negative controls across atomic host-mediated writes (`observed_host_mediated`) and live rootless `podman`/`docker` OCI containers (`observed_oci_isolation` with live runtime `inspect` verification, TOCTOU pre-launch mismatch refusal, pre-exec drift refusal, post-exec unmediated tamper refusal, and `/proc/net/route` + `--read-only` isolation probes), alongside cooperative hook + `sh -c` and direct raw `git commit` bypasses; and (5) `#2032` durable cross-restart/handoff worktree taint propagation (`durable_provenance_aware_egress_2032_survives_restart_handoff_and_allows_narrow_db_override`), target-fingerprinted live DB override narrowing, and offline false-positive recovery.
 - `tests/security_guarantee_assurance_1964.rs` verifies `docs/security-assurance-matrix.md` coverage (`#2031`, `#2032`, `#2130`, `#2047`, `action.execute_confined`, `KernelExecutionWitness`, `DurableFlowTaintRecord`) and drift guards across `README.md`, `SECURITY.md`, `docs/security-assurance-matrix.md`, `docs/publication-admission-acceptance.md`, and `bindings/typescript/README.md` (zero unqualified absolutes and zero em-dashes), executes `#2047` four-question cross-epoch negative/positive controls, and enforces isolated single-fault mutation checks `RULE-ADMISSION-CWD-012`, `RULE-ADMISSION-TOCTOU-013`, `RULE-ADMISSION-ENFORCEMENT-014`, `RULE-FOUR-QUESTION-EPOCH-015`, `RULE-ADMISSION-PROVENANCE-016`, and `RULE-ADMISSION-WITNESS-017` against `src/decapod/core/action_admission.rs`.
+
+### Independent Cloud consumer and library proof
+
+GitHub Actions records the offline Cloud fixture results separately from the full feature-enabled Rust library suite. The existing required Tests (core) check still requires the library result. Both jobs upload independent measured evidence tied to the same candidate.
 
 ### Local session lease reconciliation
 
@@ -3088,8 +3097,16 @@ cancellation and missing receipts. On other Unix hosts, the test reports its
 GNU tool requirement as an ignore reason. The portable custody policy cases
 still exercise artifact identity, corruption, and receipt verification.
 
-### Provider retry and executable fixture controls
+### Refuse unbound bare Git delivery
 
-Provider tests exercise successful retry, retry reauthorization, known denial,
-exact run identity, concurrent outcomes and order. Synthetic executables are
-installed atomically before concurrently issued provider requests can run them.
+The bare Git fixture enables delivery in accepted policy without naming an
+endpoint. Exact validation and publication refuse the unbound destination,
+and independent ref readback confirms the candidate branch was never written.
+
+### Cloud account boundary fixtures
+
+The loopback Cloud admin target covers resource limits, enrollment and signup handoff, billing and MFA outcomes, and organization readback. It checks that the Cloud fixture creates no local SQLite state.
+
+## Preserve Local authoring custody during writer contention
+
+The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.

@@ -150,6 +150,11 @@ pub enum CloudAuthErrorCode {
     Maintenance,
     RateLimited,
     RetryableRead,
+    OverageNotEnabled,
+    PaidOveragesDisabled,
+    PaymentPending,
+    BillingBindingRequired,
+    LiveSaleDisabled,
 }
 
 impl CloudAuthErrorCode {
@@ -223,6 +228,11 @@ impl CloudAuthErrorCode {
             Self::Maintenance => "maintenance",
             Self::RateLimited => "rate_limited",
             Self::RetryableRead => "retryable_read",
+            Self::OverageNotEnabled => "overage_not_enabled",
+            Self::PaidOveragesDisabled => "paid_overages_disabled",
+            Self::PaymentPending => "payment_pending",
+            Self::BillingBindingRequired => "billing_binding_required",
+            Self::LiveSaleDisabled => "live_sale_disabled",
         }
     }
 
@@ -296,6 +306,11 @@ impl CloudAuthErrorCode {
             "maintenance" => Some(Self::Maintenance),
             "rate_limited" => Some(Self::RateLimited),
             "retryable_read" => Some(Self::RetryableRead),
+            "overage_not_enabled" => Some(Self::OverageNotEnabled),
+            "paid_overages_disabled" => Some(Self::PaidOveragesDisabled),
+            "payment_pending" => Some(Self::PaymentPending),
+            "billing_binding_required" => Some(Self::BillingBindingRequired),
+            "live_sale_disabled" => Some(Self::LiveSaleDisabled),
             _ => None,
         }
     }
