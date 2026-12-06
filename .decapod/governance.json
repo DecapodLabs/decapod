@@ -1130,6 +1130,11 @@
       "id": "issue-2110-v01753-merge",
       "summary": "Integrate signed v0.175.3",
       "input_digest": "sha256:a8be633e40b8f28aa19d507c5db7957849a0cb285a38d8d7487c180bf22d379a"
+    },
+    {
+      "id": "issue-2110-v01753-reviews",
+      "summary": "Record scope and specification reviews against v0.175.3",
+      "input_digest": "sha256:bf9c73a88085bc0ade1d910388c276246e87e877cdd0f3005c51583fcb83170d"
     }
   ],
   "intents": {
@@ -1315,24 +1320,24 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Git-only check now resolves the same nearest checkout root as full workspace status, without accessing Local custody storage.",
-          "reviewed_code_fingerprint": "9e38c323a934c5198f13b851e4e4d9f7fbb9906468e28ce623fe1205d24fc0d3",
+          "reason": "The v0.175.3 spec retains the already reviewed authored ARCHITECTURE change at the same verified implementation boundary.",
+          "reviewed_code_fingerprint": "e3c26b21f8ca8646b00fb666dfe9f6f47ed20438284c07755c1ab0094fbad267",
           "spec_material_hash": "8178e03d779e1ec710ea0b23261d63722b7bb3ef3e3da182fe231f7dd1c6df88"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Commands issued below the worktree root preserve their existing authoring boundary and error semantics.",
-          "reviewed_code_fingerprint": "9e38c323a934c5198f13b851e4e4d9f7fbb9906468e28ce623fe1205d24fc0d3",
+          "reason": "The v0.175.3 spec retains the already reviewed authored INTERFACES change at the same verified implementation boundary.",
+          "reviewed_code_fingerprint": "e3c26b21f8ca8646b00fb666dfe9f6f47ed20438284c07755c1ab0094fbad267",
           "spec_material_hash": "9e16b8e778dc15e3d1373997ed7715fd53910e1fa9571781e9854a2d72417e26"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The lookup still stops at the nearest Git marker, including unreadable markers, and never borrows custody from a surrounding checkout.",
-          "reviewed_code_fingerprint": "9e38c323a934c5198f13b851e4e4d9f7fbb9906468e28ce623fe1205d24fc0d3",
+          "reason": "The reviewed scoped implementation is unchanged and the v0.175.3 release introduces no new SECURITY obligations for this change.",
+          "reviewed_code_fingerprint": "e3c26b21f8ca8646b00fb666dfe9f6f47ed20438284c07755c1ab0094fbad267",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
@@ -1344,7 +1349,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796494731Z"
+      "updated_at": "1796519981Z"
     },
     "trajectory": {
       "active_boundaries": [
