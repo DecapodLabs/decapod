@@ -1,3 +1,8 @@
+## Native `LibraryRpcRequest` `Debug` redaction contract (#2232)
+
+- **Public Rust library request contract (`src/decapod/lib.rs::LibraryRpcRequest`, `execute_library_rpc`)**: Preserves the exact public struct fields (`cwd`, `agent_id`, `session_password`, `op`, `params`, `request_id`), `Clone` derivation, and authentication/dispatch semantics of `execute_library_rpc`, while implementing `std::fmt::Debug` manually so `session_password` renders as `Some("[REDACTED]")` or `None` and `params` renders through `core::cloud_admin::redact_json_value` and `core::trace::redact`.
+- **Conformance coverage (`tests/agent_interop_conformance.rs`)**: `issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata` asserts compact (`{:?}`) and pretty (`{:#?}`) formatting preserve `cwd`, `agent_id`, `op`, `request_id`, and non-sensitive parameter fields while excluding synthetic `session_password` and credential-bearing `params` secrets.
+
 ## Legacy `repo.pr-readiness.v1` bootstrap diagnostics & Cloud device status interfaces (#2231, #2037)
 
 - **Policy transition diagnostics (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Exposes `legacy_accepted_commands_digest(accepted_commands)` and surfaces the concrete `transition_id` in `decapod.policy.accepted_repository_contract` diagnostics when an accepted `repo.pr-readiness.v1` base lacks `proof.repository_contract`. Approval continues to flow exclusively through `DECAPOD_REPO_TRANSITION_APPROVAL`, `DECAPOD_REPO_TRANSITION_DECISION_ID`, or non-CI local `policy.db` approval for scope `repo.pr-readiness.v1`.
@@ -3013,7 +3018,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c`
+- Repository signal fingerprint: `74127a09b3671771ee59352859fcda616e18c00a9f1ca50ecb4a3b2242d686de`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
