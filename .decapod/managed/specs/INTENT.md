@@ -1774,3 +1774,7 @@ local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
 distinguish resource limits, authorization/authentication denials, temporary
 service unavailability and maintenance, retryable reads, state conflicts, and
 unknown mutation outcomes requiring authoritative readback.
+
+### Cloud account commands
+
+Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
