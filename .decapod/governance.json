@@ -1157,6 +1157,11 @@
       "proof_refs": [
         "tests/spec_materiality_2217.rs"
       ]
+    },
+    {
+      "id": "issue-2217-v01760-merge",
+      "summary": "Integrate signed v0.176.0 with the verified PR source",
+      "input_digest": "sha256:e86eef798b69cc617b1516e142d8bf32c5e993f13d61fdfb0ac7820f8d3de48a"
     }
   ],
   "intents": {

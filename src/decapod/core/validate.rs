@@ -7441,7 +7441,159 @@ fn validate_git_push_pr_gate(
         }
     };
 
-    // Check remote tracking branch or origin/<branch> commit hash
+    let origin_url = std::process::Command::new("git")
+        .args(["remote", "get-url", "origin"])
+        .current_dir(repo_root)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|u| !u.is_empty());
+
+    let canonical_local_target = crate::cli::DecapodProjectConfig::load(repo_root)
+        .ok()
+        .and_then(|c| c.proof.repository_contract)
+        .is_some_and(|c| c.canonical_local_target);
+
+    let Some(origin_url) = origin_url else {
+        if canonical_local_target {
+            pass(
+                "Repository-local candidate target (delivery_tier=local_verified; git_published=false, forge_admitted=false; no remote push or forge PR admission).",
+                ctx,
+            );
+        } else {
+            warn(
+                &format!(
+                    "Workspace branch '{}' has unpushed commits or does not exist on origin. Branch pushes and iteration are allowed before preflight; hold PR creation until intent is converged, the branch is mergeable, and full `decapod validate` succeeds against the exact current candidate and accepted target.",
+                    current_branch
+                ),
+                ctx,
+            );
+        }
+        return Ok(());
+    };
+
+    if !workspace::is_github_remote_url(&origin_url) {
+        // Non-GitHub or bare Git remote: never invoke `gh`; verify exact remote
+        // ref readback against HEAD and enforce trajectory custody (#2216).
+        let remote_ref_name = format!("refs/heads/{current_branch}");
+        let ls_remote = std::process::Command::new("git")
+            .args(["ls-remote", "--refs", "--", &origin_url, &remote_ref_name])
+            .current_dir(repo_root)
+            .output();
+        let live_remote_commit = match ls_remote {
+            Ok(o) if o.status.success() => {
+                String::from_utf8_lossy(&o.stdout).lines().find_map(|line| {
+                    let (sha, r) = line.split_once('\t')?;
+                    (r == remote_ref_name).then(|| sha.trim().to_string())
+                })
+            }
+            Ok(_) | Err(_) => {
+                fail(
+                    &format!(
+                        "REMOTE_READBACK_UNAVAILABLE: failed to read exact remote ref '{}' from non-GitHub origin for branch '{}'",
+                        remote_ref_name, current_branch
+                    ),
+                    ctx,
+                );
+                return Ok(());
+            }
+        };
+
+        let tracking_ref = format!("origin/{current_branch}");
+        let tracking_commit = std::process::Command::new("git")
+            .args(["rev-parse", &tracking_ref])
+            .current_dir(repo_root)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+
+        match live_remote_commit {
+            None => {
+                if tracking_commit.as_deref() == Some(local_commit.as_str()) {
+                    fail(
+                        &format!(
+                            "REMOTE_REF_MISMATCH: local tracking ref '{}' claims HEAD {}, but live remote readback has no '{}'.",
+                            tracking_ref, local_commit, remote_ref_name
+                        ),
+                        ctx,
+                    );
+                } else {
+                    warn(
+                        &format!(
+                            "Workspace branch '{}' has unpushed commits or does not exist on origin (delivery_tier=local_verified until published; forge PR admission N/A (non-GitHub remote)). Branch pushes and iteration are allowed before preflight; hold publication until intent is converged, the branch is mergeable, and full `decapod validate` succeeds against the exact current candidate and accepted target.",
+                            current_branch
+                        ),
+                        ctx,
+                    );
+                }
+                return Ok(());
+            }
+            Some(remote_sha) if remote_sha != local_commit => {
+                let is_ancestor = std::process::Command::new("git")
+                    .args(["merge-base", "--is-ancestor", &remote_sha, &local_commit])
+                    .current_dir(repo_root)
+                    .output()
+                    .map(|o| o.status.success())
+                    .unwrap_or(false);
+                if !is_ancestor || tracking_commit.as_deref() == Some(local_commit.as_str()) {
+                    fail(
+                        &format!(
+                            "REMOTE_REF_MISMATCH: non-GitHub remote ref '{}' is at {} which diverges from or contradicts local HEAD {} (reconcile without force-pushing).",
+                            remote_ref_name, remote_sha, local_commit
+                        ),
+                        ctx,
+                    );
+                } else {
+                    warn(
+                        &format!(
+                            "Workspace branch '{}' has unpushed commits on non-GitHub remote (remote ref {} is behind local HEAD {}; forge PR admission N/A (non-GitHub remote)).",
+                            current_branch, remote_sha, local_commit
+                        ),
+                        ctx,
+                    );
+                }
+                return Ok(());
+            }
+            Some(_) => {
+                info(
+                    &format!(
+                        "delivery_tier=git_published; forge PR admission N/A (non-GitHub remote) for branch '{}'",
+                        current_branch
+                    ),
+                    ctx,
+                );
+                pass(
+                    &format!(
+                        "Workspace branch '{}' is verified on remote via exact ref readback (delivery_tier=git_published; forge PR admission N/A (non-GitHub remote)).",
+                        current_branch
+                    ),
+                    ctx,
+                );
+                match workspace::verify_trajectory_binding_for_readiness(repo_root, &current_branch)
+                {
+                    Ok(()) => pass(
+                        &format!(
+                            "Workspace branch '{}' has a verified trajectory cookie for remote publication.",
+                            current_branch
+                        ),
+                        ctx,
+                    ),
+                    Err(err) => fail(
+                        &format!(
+                            "PR_TRAJECTORY_MISSING: branch '{}' is published on remote but has no verified trajectory cookie: {}",
+                            current_branch, err
+                        ),
+                        ctx,
+                    ),
+                }
+                return Ok(());
+            }
+        }
+    }
+
+    // GitHub remote: check remote tracking branch or origin/<branch> commit hash
     let remote_ref = format!("origin/{}", current_branch);
     let remote_commit = {
         let output = std::process::Command::new("git")
@@ -7485,7 +7637,7 @@ fn validate_git_push_pr_gate(
     } else {
         pass(
             &format!(
-                "Workspace branch '{}' is pushed and matching PR exists on GitHub.",
+                "Workspace branch '{}' is pushed and matching PR exists on GitHub (delivery_tier=forge_admitted).",
                 current_branch
             ),
             ctx,
