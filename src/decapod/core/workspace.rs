@@ -264,8 +264,18 @@ pub struct ExternalWorkspaceDetachReport {
     pub worktree_preserved: bool,
 }
 
-/// Get workspace status
+/// Get workspace status using the ambient CLI actor boundary (`DECAPOD_AGENT_ID`).
 pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
+    get_workspace_status_for_agent(invocation_dir, &crate::current_agent_id())
+}
+
+/// Get workspace status for an explicit caller actor without consulting process-global
+/// `DECAPOD_AGENT_ID`. Native library and RPC paths MUST use this with an explicit
+/// verified actor (or `"unknown"` for unauthenticated discovery).
+pub fn get_workspace_status_for_agent(
+    invocation_dir: &Path,
+    agent_id: &str,
+) -> Result<WorkspaceStatus, DecapodError> {
     let symlink_aliased = has_symlink_alias(invocation_dir);
     let checkout_root = canonical_dir(invocation_dir).and_then(|directory| {
         // An unreadable Git marker must not fall through to an enclosing checkout.
@@ -355,12 +365,9 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
     if can_work && is_admitted_isolated_workspace(repo_root) {
         match get_main_repo_root(repo_root) {
             Ok(main) => {
-                if let Err(reason) = todo::check_authoring(
-                    &main.join(".decapod/data"),
-                    repo_root,
-                    &crate::current_agent_id(),
-                    false,
-                ) {
+                if let Err(reason) =
+                    todo::check_authoring(&main.join(".decapod/data"), repo_root, agent_id, false)
+                {
                     can_work = false;
                     let msg = reason.to_string();
                     let resolve_hint = if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
@@ -423,7 +430,7 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
         required_actions
             .push("Run `decapod cloud login` to authenticate Decapod Cloud access".to_string());
     }
-    let credentials = resolve_workspace_credentials_report(repo_root);
+    let credentials = resolve_workspace_credentials_report(repo_root, agent_id);
 
     Ok(WorkspaceStatus {
         can_work,
@@ -447,6 +454,7 @@ pub(crate) fn observe_pr_for_diagnostic(
 
 fn resolve_workspace_credentials_report(
     repo_root: &Path,
+    agent_id: &str,
 ) -> Option<crate::core::container_signer::WorkspaceCredentialsReport> {
     let config = crate::cli::DecapodProjectConfig::load(repo_root).ok()?;
     let creds = &config.workspace.credentials;
@@ -469,7 +477,7 @@ fn resolve_workspace_credentials_report(
     let policy = crate::core::container_signer::ContainerSignerPolicy {
         allowed_repository: repo_id,
         allowed_origin: origin,
-        allowed_agent_id: crate::current_agent_id(),
+        allowed_agent_id: agent_id.to_string(),
         credentials: creds.clone(),
         session_expires_at: 0,
         revoked: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
@@ -763,7 +771,7 @@ pub(crate) fn initialize_workbranch_governance_with_task(
     explicit_base: Option<&str>,
     created_base: Option<&str>,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status(repo_root)?;
+    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
     if !status.git.in_worktree || !status.can_work {
         return Ok(());
     }
@@ -920,7 +928,7 @@ pub fn attach_external_workspace(
         None,
     )?;
     refresh_workspace_release_surfaces(&checkout)?;
-    let workspace = get_workspace_status(&checkout)?;
+    let workspace = get_workspace_status_for_agent(&checkout, agent_id)?;
     Ok(ExternalWorkspaceAttachReport { binding, workspace })
 }
 
@@ -994,7 +1002,7 @@ pub fn ensure_workspace(
         ))
     })?;
 
-    let mut status = get_workspace_status(repo_root)?;
+    let mut status = get_workspace_status_for_agent(repo_root, agent_id)?;
     if status.git.in_worktree
         && config
             .as_ref()
@@ -1189,7 +1197,7 @@ pub fn ensure_workspace(
     // 2. Ensure container (if requested)
     if config.use_container && !status.container.in_container {
         if let Some(blocker) = container_snapshot_policy_blocker(&worktree_path) {
-            status = get_workspace_status(&worktree_path)?;
+            status = get_workspace_status_for_agent(&worktree_path, agent_id)?;
             status.can_work = false;
             status.required_actions.push(blocker.resolve_hint.clone());
             status.blockers.push(blocker);
@@ -1206,7 +1214,7 @@ pub fn ensure_workspace(
 
         // Return blocker telling agent to enter container
         // We re-read status but override the blocker/container info
-        status = get_workspace_status(&worktree_path)?;
+        status = get_workspace_status_for_agent(&worktree_path, agent_id)?;
         let container_command = container_workspace_launch_command(
             &main_repo,
             &worktree_path,
@@ -1227,7 +1235,7 @@ pub fn ensure_workspace(
     }
 
     // Return the exact pre-setup ownership inventory, including ignored paths.
-    let mut result = get_workspace_status(&worktree_path)?;
+    let mut result = get_workspace_status_for_agent(&worktree_path, agent_id)?;
     result.root_isolation = Some(source_inventory);
     Ok(result)
 }
@@ -1246,7 +1254,7 @@ fn ensure_cloud_workspace(
     let main_repo = get_main_repo_root(repo_root)?;
     let identity = crate::core::repo_identity::resolve_repository_identity(&main_repo)?;
     let source_inventory = root_isolation(repo_root)?;
-    let status = get_workspace_status(repo_root)?;
+    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
     if status.git.in_worktree
         && config
             .branch
@@ -1272,7 +1280,7 @@ fn ensure_cloud_workspace(
             None,
         )?;
         refresh_workspace_release_surfaces(repo_root)?;
-        let mut ensured = get_workspace_status(repo_root)?;
+        let mut ensured = get_workspace_status_for_agent(repo_root, agent_id)?;
         ensured.root_isolation = Some(source_inventory);
         return Ok(ensured);
     }
@@ -1360,7 +1368,7 @@ fn ensure_cloud_workspace(
         let image_tag = workspace_image_tag(agent_id, &requested_branch);
         build_workspace_image(&worktree_path, &image_tag, &runtime)?;
 
-        let mut container_status = get_workspace_status(&worktree_path)?;
+        let mut container_status = get_workspace_status_for_agent(&worktree_path, agent_id)?;
         let container_command =
             crate::core::cloud_workspace::cloud_container_workspace_launch_command(
                 &main_repo,
@@ -1383,7 +1391,7 @@ fn ensure_cloud_workspace(
         return Ok(container_status);
     }
 
-    let mut ensured = get_workspace_status(&worktree_path)?;
+    let mut ensured = get_workspace_status_for_agent(&worktree_path, agent_id)?;
     ensured.root_isolation = Some(source_inventory);
     Ok(ensured)
 }
@@ -3818,7 +3826,8 @@ pub(crate) fn publish_workspace_with_options(
     let mode = options.mode;
     crate::core::validation_runtime::require_full_readiness_environment()?;
     readiness_invocation.validate()?;
-    let status = get_workspace_status(repo_root)?;
+    let actor = readiness_invocation.resolved_agent_id();
+    let status = get_workspace_status_for_agent(repo_root, &actor)?;
 
     // 1. Must be in a worktree on an unprotected branch
     if !status.git.in_worktree {
@@ -3872,7 +3881,7 @@ pub(crate) fn publish_workspace_with_options(
     } else {
         todo::enforce_shared_resource_available(
             &main_repo.join(".decapod/data"),
-            &crate::current_agent_id(),
+            &actor,
             &["resource:integration", &base_integration_resource],
             "workspace.publish",
         )?;
@@ -3881,7 +3890,7 @@ pub(crate) fn publish_workspace_with_options(
         crate::core::effective_grant::enforce_workspace_publish_grant(
             repo_root,
             &main_repo.join(".decapod/data"),
-            &crate::current_agent_id(),
+            &actor,
             &changed_files,
         )?;
     }
@@ -4143,10 +4152,18 @@ pub fn extract_task_ids_from_branch(branch: &str) -> Vec<String> {
 /// Local authorization/ownership only. Provider-owned validation performs its
 /// material, history, spec and merge checks on the configured CI workers.
 /// Exact clean source/base identity remains enforced by the transport itself.
+#[allow(dead_code)]
 pub(crate) fn verify_readiness_transport_prerequisites(
     repo_root: &Path,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status(repo_root)?;
+    verify_readiness_transport_prerequisites_for_agent(repo_root, &crate::current_agent_id())
+}
+
+pub(crate) fn verify_readiness_transport_prerequisites_for_agent(
+    repo_root: &Path,
+    agent_id: &str,
+) -> Result<(), DecapodError> {
+    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
     if !status.git.in_worktree || status.git.is_protected {
         return Err(DecapodError::ValidationError(
             "PUBLICATION_WORKBRANCH_REQUIRED: validate readiness in the governed feature worktree"
@@ -4160,10 +4177,18 @@ pub(crate) fn verify_readiness_transport_prerequisites(
 
 /// Native readiness retains its existing full local publication verification.
 /// No receipt is written and no Git ref is changed here.
+#[allow(dead_code)]
 pub(crate) fn verify_current_publication_prerequisites(
     repo_root: &Path,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status(repo_root)?;
+    verify_current_publication_prerequisites_for_agent(repo_root, &crate::current_agent_id())
+}
+
+pub(crate) fn verify_current_publication_prerequisites_for_agent(
+    repo_root: &Path,
+    agent_id: &str,
+) -> Result<(), DecapodError> {
+    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
     if !status.git.in_worktree || status.git.is_protected {
         return Err(DecapodError::ValidationError(
             "PUBLICATION_WORKBRANCH_REQUIRED: validate readiness in the governed feature worktree"

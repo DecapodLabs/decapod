@@ -1098,6 +1098,11 @@
       "id": "issue-2236-03-valhist",
       "summary": "feat(validation-history): add capture_task_binding_with_budget_for_actor (#2236)",
       "input_digest": "sha256:4be108d8a5b85957c55467429704854f6c35accbb9bc3397de5eb894cf121da1"
+    },
+    {
+      "id": "issue-2236-04-workspace",
+      "summary": "feat(workspace): add get_workspace_status_for_agent and thread explicit actor (#2236)",
+      "input_digest": "sha256:3efb250e2587fe6ecda9ced5e57b46b8613ed29b7387f936f66f0eba58aaa66e"
     }
   ],
   "intents": {
