@@ -578,15 +578,25 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
         CloudCommand::Project {
             command:
                 CloudProjectCommand::Enroll {
-                    project_id,
+                    repository,
                     organization_id,
-                    plan_tier,
+                    provider,
+                    provider_token_stdin,
+                    request_id,
+                    plan_tier: _ignored_plan_tier,
                 },
         } => {
+            let provider_token = if provider_token_stdin {
+                Some(core::cloud_admin::read_secret_from_stdin("provider_token")?)
+            } else {
+                None
+            };
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id,
-                project_id,
-                plan_tier,
+                repository,
+                provider,
+                provider_token,
+                request_id,
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::enroll_repository(root, identity, op)
@@ -1046,9 +1056,13 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 CloudBillingCommand::Portal { organization_id } => {
                     core::cloud_admin::CloudBillingOp::Portal { organization_id }
                 }
-                CloudBillingCommand::Limits { project_id } => {
-                    core::cloud_admin::CloudBillingOp::Limits { project_id }
-                }
+                CloudBillingCommand::Limits {
+                    organization_id,
+                    project_id,
+                } => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id,
+                    project_id,
+                },
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::billing(root, identity, op)
@@ -1062,6 +1076,12 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 if let Some(project_id) = report["project_id"].as_str() {
                     println!(
                         "  project_id={project_id} spend_cap_status={} spend_cap_warning={}",
+                        report["spend_cap_status"].as_str().unwrap_or("unknown"),
+                        report["spend_cap_warning"].as_bool().unwrap_or(false),
+                    );
+                } else if let Some(org_id) = report["organization_id"].as_str() {
+                    println!(
+                        "  organization_id={org_id} spend_cap_status={} spend_cap_warning={}",
                         report["spend_cap_status"].as_str().unwrap_or("unknown"),
                         report["spend_cap_warning"].as_bool().unwrap_or(false),
                     );
@@ -18930,7 +18950,7 @@ fn reject_argv_cloud_admin_secrets(
             let lower = k.to_ascii_lowercase();
             matches!(
                 lower.as_str(),
-                "invitation_secret" | "stepup_secret" | "secret"
+                "invitation_secret" | "stepup_secret" | "provider_token" | "secret"
             )
         })
     });
@@ -18955,6 +18975,10 @@ fn reject_argv_cloud_admin_secrets(
                     .into(),
             ))
         }
+        "cloud.enroll" if has_secret_key => Err(error::DecapodError::ValidationError(
+            "RPC SCM `provider_token` for `cloud.enroll` must be passed via `decapod rpc --stdin` JSON and is prohibited in `--params` CLI arguments."
+                .into(),
+        )),
         _ => Ok(()),
     }
 }
@@ -19181,6 +19205,7 @@ fn execute_cloud_admin_rpc(
                     organization_id: params.organization_id,
                 },
                 "limits" | "resource_limits" => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id: params.organization_id,
                     project_id: params.project_id,
                 },
                 other => {
@@ -19194,10 +19219,13 @@ fn execute_cloud_admin_rpc(
         "cloud.enroll" => {
             let params: core::rpc::CloudEnrollParams =
                 serde_json::from_value(request.params.clone()).map_err(invalid_params)?;
+            let _ = params.plan_tier;
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id: params.organization_id,
-                project_id: params.project_id,
-                plan_tier: params.plan_tier,
+                repository: params.repository.or(params.project_id),
+                provider: params.provider,
+                provider_token: params.provider_token,
+                request_id: params.request_id,
             };
             core::cloud_admin::enroll_repository(&project_root, &identity, op)
         }

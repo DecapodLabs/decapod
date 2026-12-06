@@ -3013,7 +3013,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `77ce9b3df4bc9981894262a02d433a6f42488b97732aa991f44d8a2da7334f99`
+- Repository signal fingerprint: `a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3164,6 +3164,6 @@ error `details`:
 - **`WorkspaceStatus.ownership_kind` & supported vs. unsupported modes**: `decapod workspace status` reports `ownership_kind` (`"decapod_managed"` or `"externally_provisioned"`) for admitted checkouts and fails closed (`can_work: false`) for unattached external worktrees, symlink-aliased paths, detached HEAD, protected branches, and drifted branches. Supported modes: local-backend registered Git worktrees (worktree isolation, and container isolation when running inside a verified container meeting accepted `[custody].isolation`). Unsupported combinations: Cloud backend (`AUTHORING_PROFILE_UNSUPPORTED`), main repository checkout, protected refs, unregistered directories, symlink aliases, and unattached external worktrees.
 - A delegated refusal from workspace attach leaves the binding and workspace lifecycle stream unchanged. The external adoption path in workspace ensure checks the grant for workspace ensure.
 
-## Preserve Local authoring custody during writer contention
+### Cloud enrollment and billing outcomes
 
-Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
