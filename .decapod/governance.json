@@ -1065,6 +1065,11 @@
       "id": "group-delivery-scope",
       "summary": "Record scope for delivery fixes",
       "input_digest": "sha256:c3809a91cc519a59ad80d8759f56f71156c1746991f43cd5dd4ff46ebb0a6daa"
+    },
+    {
+      "id": "group-delivery-reviews",
+      "summary": "Record delivery living-spec reviews",
+      "input_digest": "sha256:0c75a9b5d559a590fba8c563c62718d5a632a304a9f077ef5c819346a9d2a9f0"
     }
   ],
   "intents": {
@@ -1253,6 +1258,29 @@
         "The mdBook installer passed four loopback cases and actionlint. The provider passed ten macOS checks and twelve Linux checks across ten eight-worker repetitions. The source-CI profile fixture passed 60 macOS and 65 Linux tests."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Keep the docs workflow bounded during transient download errors, retry only safe provider reads, and preserve portable revision parsing in the source-CI fixtures.",
+          "reviewed_code_fingerprint": "30ba1641fb7b55cc3a4a031268855d537052b6b06a1ef0d27306b3a65ca120b0",
+          "spec_material_hash": "d764c26cb2f18ad5d09335e127c28096d5d040d813aab81525aa9863f1b3bad4"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Keep the docs workflow bounded during transient download errors, retry only safe provider reads, and preserve portable revision parsing in the source-CI fixtures.",
+          "reviewed_code_fingerprint": "30ba1641fb7b55cc3a4a031268855d537052b6b06a1ef0d27306b3a65ca120b0",
+          "spec_material_hash": "38b7632fdb2da12ab4650f5d069a967c4c434ad971fa2091115b1d2aaffb5da9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing authority, trust and credential boundaries remain in force. The exercised regressions are documented in the authored validation specification.",
+          "reviewed_code_fingerprint": "30ba1641fb7b55cc3a4a031268855d537052b6b06a1ef0d27306b3a65ca120b0",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Harden GitHub Actions delivery and source-CI portability",
@@ -1261,7 +1289,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796524640Z"
+      "updated_at": "1796527656Z"
     },
     "trajectory": {
       "active_boundaries": [
