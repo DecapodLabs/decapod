@@ -1100,6 +1100,11 @@
       "id": "issue-2196-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:cfc8d92d374f235247eda74bbe60954a005211c586945c4c28ca6a07259dce2e"
+    },
+    {
+      "id": "issue-2196-v01791-scope",
+      "summary": "Record the rebased scope for issue #2196",
+      "input_digest": "sha256:5453aea1d37e18517ed9262c967175769e75172fd1f92e95c1cb9f06f7833f28"
     }
   ],
   "intents": {
@@ -1279,11 +1284,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Apply and verify the focused compatible proof observation patch on the current release base.",
+      "intent": "Return the Local proof execution result and any recorded journal ID when the health observation cannot be persisted.",
       "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
       "phases": [],
       "proof_hooks": [
-        "Run the actual Local CLI with successful and failed proof commands and injected recording errors through the existing gatling proof suite."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1317,7 +1322,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796531944Z"
+      "updated_at": "1796599261Z"
     },
     "trajectory": {
       "active_boundaries": [
