@@ -3110,3 +3110,7 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+## Host signer stream mode
+
+The native regression verifies that an explicitly nonblocking accepted stream becomes blocking. The same fixture checks that the framed response retains the existing typed invalid-request result.
