@@ -3176,3 +3176,7 @@ Cloud repository enrollment accepts an explicit provider credential through the 
 ## Preserve Local authoring custody during writer contention
 
 Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+## Expose bounded read-only claim health inspection
+
+Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod govern health list --kind <kind> --limit <count> --after <id>` for a bounded ID-ordered page. Exact IDs take precedence over aliases. The response reports exact applicable proof references, freshness and typed missingness.
