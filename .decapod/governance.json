@@ -1100,6 +1100,11 @@
       "id": "issue-2194-v01770-merge",
       "summary": "Integrate signed v0.177.0 with the verified PR source",
       "input_digest": "sha256:fdc793fb7f3fabdde91dd88e0cd826cae30bffdcdd06ed0d2707475bacaf51bd"
+    },
+    {
+      "id": "issue-2194-v01770-scope",
+      "summary": "Record integrated scope for PR #2242",
+      "input_digest": "sha256:64c64bba9122a06125d8c6af86b9cbdc070b19717a53c420cf3f828583284b56"
     }
   ],
   "intents": {
@@ -1200,11 +1205,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Add typed read-only single-claim and bounded paginated health inspection over the existing Local proof evaluator and canonical stores.",
+      "intent": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads.",
       "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
       "phases": [],
       "proof_hooks": [
-        "Run the actual CLI through exact/alias/ambiguous claims, current evidence, pagination, missingness, and read-only Local and unsupported Cloud scopes."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1238,7 +1243,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796530539Z"
+      "updated_at": "1796542164Z"
     },
     "trajectory": {
       "active_boundaries": [
