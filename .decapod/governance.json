@@ -1115,6 +1115,11 @@
       "id": "issue-2166-v01770-merge",
       "summary": "Integrate signed v0.177.0 with the verified PR source",
       "input_digest": "sha256:2989d76e67516122a48d4816bffbe0bfc59aa41044b2e5a9e613fe86c0d7dac2"
+    },
+    {
+      "id": "issue-2166-v01770-scope",
+      "summary": "Record integrated scope for PR #2243",
+      "input_digest": "sha256:cae18fd351f6dd2bc57f4bbebcf1976057b7f930a444496f00f702ad892d6047"
     }
   ],
   "intents": {
@@ -1323,11 +1328,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
+      "intent": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope.",
       "original_request": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass.",
       "phases": [],
       "proof_hooks": [
-        "Reconcile all eight previously qualified source files and the reviewed config digest byte for byte, pass the exact hosted GitHub preflight, then pass the PR Actions on the same source."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1361,7 +1366,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796530679Z"
+      "updated_at": "1796542187Z"
     },
     "trajectory": {
       "active_boundaries": [
