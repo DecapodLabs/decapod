@@ -1085,6 +1085,11 @@
       "id": "issue-2179-v01760-proof",
       "summary": "Record tested evidence for #2179",
       "input_digest": "sha256:4ede02a8c78af242d1fab30920baa2e2ecb26253d0380146dbc351f280c85c19"
+    },
+    {
+      "id": "issue-2179-v01780-merge",
+      "summary": "Integrate signed v0.178.0 with the verified PR source",
+      "input_digest": "sha256:0c36c21c0f01c95f3f2c3b3cfc683da54ac01cafa246d5a5c3a6679aa3dae8a9"
     }
   ],
   "intents": {
