@@ -1079,6 +1079,14 @@
         "tests/cloud_admin_boundary.rs"
       ]
     },
+    "issue-2166-v01780-composed-evidence": {
+      "statement": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope. The applicable focused tests passed on the composition.",
+      "falsifier": "The candidate changes route authority, treats a rejected enrollment as completed, or fails the loopback command contract.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_admin_boundary.rs"
+      ]
+    },
     "issue-2166-verified-account-contracts": {
       "statement": "Released Decapod exposes the reviewed Cloud billing, repository enrollment, and organization CLI routes while preserving the admitted Cloud resilience behavior.",
       "falsifier": "Repository enrollment dispatches without the supplied provider input, a Cloud billing route erases a typed refusal, or the accepted resilience and authorized readback contracts change.",
@@ -1143,6 +1151,11 @@
       "id": "issue-2166-v01780-scope",
       "summary": "Record integrated scope for PR #2243",
       "input_digest": "sha256:0ae2ee4ea67c1f92453150d44cf5f57a3b70ff47d52dba1aa45da073c5abce0e"
+    },
+    {
+      "id": "issue-2166-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for PR #2243",
+      "input_digest": "sha256:899cc0622979db9ecce371a6eedcb4c76891aedd3152f7858159ba3665d2d8eb"
     }
   ],
   "intents": {
@@ -1362,23 +1375,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "2af8712aa5217ad9a36a2c0eb55a5de3ded55e5e799e02d3b9be6a4b574e2f81",
-          "spec_material_hash": "1333cd79c34af505c7ae489e3f3c6f7bdc0eda6468fa4c636c44e516a1c495d8"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
+          "spec_material_hash": "46d206d1667c0fdc9496094a702eb4e90e1dc5c83c696abac311acca9177e84b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "2af8712aa5217ad9a36a2c0eb55a5de3ded55e5e799e02d3b9be6a4b574e2f81",
-          "spec_material_hash": "57e176ff229eae5d64dd4b56db686dc6047ab818656e11b2392f6f7d45d4827b"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
+          "spec_material_hash": "b8fe5b030b8d85432e1627ab2e6bcd6139fdc530558efd3d53b36aae3e9599d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "2af8712aa5217ad9a36a2c0eb55a5de3ded55e5e799e02d3b9be6a4b574e2f81",
-          "spec_material_hash": "584f6dea54407611b81ba0d0f7859e894048212e6513261ce2d164569daf5701"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
+          "spec_material_hash": "1156d576c66449ecb88823bcbae5c88a78690374b4a1a0c57cce2cc981c313e5"
         }
       ],
       "state": "APPROVED",
@@ -1389,7 +1402,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796555151Z"
+      "updated_at": "1796555838Z"
     },
     "trajectory": {
       "active_boundaries": [
