@@ -23,6 +23,7 @@ use validation_scope::ValidationScope;
 
 use cli::*;
 
+use core::observability_projections::ALLOWLISTED_OBSERVE_RPC_OPS;
 use core::{
     db, docs, docs_cli, error, flight_recorder, migration, obligation, proof, repomap, scaffold,
     state, state_commit,
@@ -4608,7 +4609,11 @@ pub fn run() -> Result<(), error::DecapodError> {
             {
                 return Err(core::cloud_backend::unavailable_error());
             }
-            let local_storage_startup = !configured_backend.is_cloud() && !cloud_todo_command;
+            let observation_rpc = predecoded_rpc_request
+                .as_ref()
+                .is_some_and(|request| ALLOWLISTED_OBSERVE_RPC_OPS.contains(&request.op.as_str()));
+            let local_storage_startup =
+                !configured_backend.is_cloud() && !cloud_todo_command && !observation_rpc;
             if local_storage_startup {
                 core::dactyl::ensure_local_sqlite_runtime()?;
             }
@@ -19676,23 +19681,25 @@ fn emit_rpc_error_response(
             rpc_err.details = Some(custom);
         }
     }
-    let trace_event = trace::TraceEvent {
-        trace_id: request.id.clone(),
-        ts: crate::core::time::now_epoch_z(),
-        actor: agent_id.to_string(),
-        op: request.op.clone(),
-        request: serde_json::to_value(&core::rpc::RpcRequest {
+    if !ALLOWLISTED_OBSERVE_RPC_OPS.contains(&request.op.as_str()) {
+        let trace_event = trace::TraceEvent {
+            trace_id: request.id.clone(),
+            ts: crate::core::time::now_epoch_z(),
+            actor: agent_id.to_string(),
             op: request.op.clone(),
-            params: safe_params,
-            id: request.id.clone(),
-            session: None,
-        })
-        .unwrap_or(serde_json::Value::Null),
-        response: core::cloud_admin::redact_json_value(
-            &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
-        ),
-    };
-    let _ = trace::append_trace(project_root, trace_event);
+            request: serde_json::to_value(&core::rpc::RpcRequest {
+                op: request.op.clone(),
+                params: safe_params,
+                id: request.id.clone(),
+                session: None,
+            })
+            .unwrap_or(serde_json::Value::Null),
+            response: core::cloud_admin::redact_json_value(
+                &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
+            ),
+        };
+        let _ = trace::append_trace(project_root, trace_event);
+    }
     if emit_stdout {
         println!("{}", serde_json::to_string_pretty(&response).unwrap());
     }
@@ -20020,19 +20027,21 @@ fn dispatch_rpc_request_internal(
         }
     };
 
-    let mut traced_request = request.clone();
-    traced_request.params = core::cloud_admin::redact_json_value(&traced_request.params);
-    let trace_event = trace::TraceEvent {
-        trace_id: request.id.clone(),
-        ts: crate::core::time::now_epoch_z(),
-        actor: agent_id.to_string(),
-        op: request.op.clone(),
-        request: serde_json::to_value(&traced_request).unwrap_or(serde_json::Value::Null),
-        response: core::cloud_admin::redact_json_value(
-            &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
-        ),
-    };
-    let _ = trace::append_trace(project_root, trace_event);
+    if !ALLOWLISTED_OBSERVE_RPC_OPS.contains(&request.op.as_str()) {
+        let mut traced_request = request.clone();
+        traced_request.params = core::cloud_admin::redact_json_value(&traced_request.params);
+        let trace_event = trace::TraceEvent {
+            trace_id: request.id.clone(),
+            ts: crate::core::time::now_epoch_z(),
+            actor: agent_id.to_string(),
+            op: request.op.clone(),
+            request: serde_json::to_value(&traced_request).unwrap_or(serde_json::Value::Null),
+            response: core::cloud_admin::redact_json_value(
+                &serde_json::to_value(&response).unwrap_or(serde_json::Value::Null),
+            ),
+        };
+        let _ = trace::append_trace(project_root, trace_event);
+    }
 
     check_cancelled(cancelled)?;
     Ok(response)
