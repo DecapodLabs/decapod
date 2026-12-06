@@ -2410,7 +2410,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `89b312e682a5354ed5ef91c6e279dc56553dd2f4291237a2929b2cc19c755002`
+- Repository signal fingerprint: `a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2569,9 +2569,3 @@ Local session cleanup updates the assignee, exclusive lease deadline, and lease 
 ## Living Specs & Governance: Preserve What You Learn`), epistemic custody, and trajectory (`
 
 ## Run-Level Trajectory and Proof: Preserve Your Reasoning`). Peer participation is scoped strictly to agents working under the managed contract (`Other agents working under this contract use Decapod.`), and persistence is scoped strictly to contributions recorded through Decapod (`Each invocation ends; contributions recorded through Decapod remain with the repository.`). All four bash command blocks, twelve Golden Rules, normative invariants, safety invariants, operating notes, and validator anchor blocks remain unchanged. `src/decapod/core/assets.rs::previous_prompt_safety_template()` matches `CURRENT_AGENTS_PROMPT_SAFETY_PARAGRAPH` for `AGENTS.md` alongside `CURRENT_PROMPT_SAFETY_PARAGRAPH` for harness entrypoints (`CLAUDE.md`, `GEMINI.md`, `CODEX.md`), preserving bounded prompt-safety migration compatibility and harness entrypoint parity (all three compact entrypoints stay at 70 lines and defer to `AGENTS.md`) without adding any subsystem, daemon, or policy relaxation.
-
-### Exact GitHub metadata read recovery
-
-The snapshot provider can retry eligible transient GitHub workflow and run
-metadata reads within a bounded budget. It reauthorizes each attempt and keeps
-the provider route, repository, expected source, run and attempt constraints.

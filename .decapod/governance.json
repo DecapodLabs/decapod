@@ -1080,6 +1080,11 @@
       "id": "issue-2111-2181-reviews",
       "summary": "Record GitHub provider retry specification reviews",
       "input_digest": "sha256:cc6ab8f115982bf738a880e810ebbcd0e337565f1ecb0b15913c1390d53f769a"
+    },
+    {
+      "id": "issue-2111-2181-v01753-merge",
+      "summary": "Integrate signed v0.175.3",
+      "input_digest": "sha256:5f929b40c00c12f44dd601fe4097d559ec59ea74fe1389fec87fe1e3ecb6a48d"
     }
   ],
   "intents": {
