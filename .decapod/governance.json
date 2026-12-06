@@ -1398,6 +1398,11 @@
       "id": "chk-2236-post2242-operations-md",
       "summary": "Refresh OPERATIONS.md attestation after merging origin/master 0d360c5e3 (#2242)",
       "input_digest": "sha256:b1bbd7d769e610442985c38f0addfaf099d603bbdcc410cbed4c4845e6babeb9"
+    },
+    {
+      "id": "chk-2236-post2242-readme-md",
+      "summary": "Refresh README.md attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:80b6ba017a80fd472c132089b45c7af86e61851c70e8bcf04dfaa254de984350"
     }
   ],
   "intents": {
