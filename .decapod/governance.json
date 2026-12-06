@@ -1388,6 +1388,11 @@
       "id": "chk-2236-post2242-intent-md",
       "summary": "Refresh INTENT.md attestation after merging origin/master 0d360c5e3 (#2242)",
       "input_digest": "sha256:990a89c5f4941c11749473bf6428a8945914c1ab459fa57acb426baad8bd9d63"
+    },
+    {
+      "id": "chk-2236-post2242-interfaces-md",
+      "summary": "Refresh INTERFACES.md attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:36da3cf1be7c32793997b61012576d26c3a6f65b9705bf56c18339ae46cc3b37"
     }
   ],
   "intents": {
@@ -1442,9 +1447,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Restored full origin/master (9510281d2) INTERFACES.md required sections and #2235/#2240 contracts alongside #2236 native actor isolation and worker error contracts.",
-          "reviewed_code_fingerprint": "754d9c3ed631abf229b161d0a47a7a1d338e56d3034e7a943ea09107f6f6255a",
-          "spec_material_hash": "26df65b3f15fab213a39a5633064751cc69ba3d12ffe25d8b81551eac8381578"
+          "reason": "Verified INTERFACES.md after merging origin/master 0d360c5e3 (#2242); preserves #2236 native actor/worker contracts, #2235/#2240/#2242 contracts, and full scaffold.",
+          "reviewed_code_fingerprint": "3eea81553dd274509a2a36a4c76d886f19e7ff627f381f004b339707bb01b663",
+          "spec_material_hash": "c9b2588adfa235016709f6d53119df73a5a7689c40f39c413ebf6b3566b38512"
         },
         {
           "disposition": "updated",
@@ -1462,7 +1467,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796600882Z"
+      "updated_at": "1796600894Z"
     },
     "trajectory": {
       "active_boundaries": [
