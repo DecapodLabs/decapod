@@ -911,15 +911,6 @@ pub fn attach_external_workspace(
 
     let binding =
         todo::admit_external_authoring(&store_root, &checkout, agent_id, task_id, external_ref)?;
-    crate::core::effective_grant::enforce_task_operation_if_delegated(
-        &checkout,
-        &store_root,
-        "workspace.attach",
-        agent_id,
-        &binding.task_id,
-        None,
-        &[],
-    )?;
     initialize_workbranch_governance_with_task(
         &checkout,
         agent_id,
@@ -1162,28 +1153,29 @@ pub fn ensure_workspace(
     {
         let ext_ref = external_task_ref();
         let ext_ref = (!ext_ref.is_empty()).then_some(ext_ref);
-        todo::admit_external_authoring(
+        todo::authoring::admit_external_authoring_for_operation(
             &store_root,
             &worktree_path,
             agent_id,
             &assigned_todos[0].id,
             ext_ref.as_deref(),
+            "workspace.ensure",
         )?;
     } else {
         todo::admit_authoring(&store_root, &worktree_path, agent_id)?;
-    }
-    if let Ok(Some(task_id)) =
-        crate::core::effective_grant::find_active_task_for_checkout(&worktree_path, &store_root)
-    {
-        crate::core::effective_grant::enforce_task_operation_if_delegated(
-            &worktree_path,
-            &store_root,
-            "workspace.ensure",
-            agent_id,
-            &task_id,
-            None,
-            &[],
-        )?;
+        if let Ok(Some(task_id)) =
+            crate::core::effective_grant::find_active_task_for_checkout(&worktree_path, &store_root)
+        {
+            crate::core::effective_grant::enforce_task_operation_if_delegated(
+                &worktree_path,
+                &store_root,
+                "workspace.ensure",
+                agent_id,
+                &task_id,
+                None,
+                &[],
+            )?;
+        }
     }
     initialize_workbranch_governance_at(
         &worktree_path,
