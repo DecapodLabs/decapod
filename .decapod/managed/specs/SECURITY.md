@@ -1824,3 +1824,14 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 - **Identity pinning and fail-closed drift detection (`admit_external_authoring`, `check_authoring`, `has_symlink_alias`)**: Attachment and every subsequent governed mutation recheck canonical `.git` common-dir `repository_id`, non-main checkout identity, non-protected branch status, non-symlinked checkout/PWD paths, explicit non-`"unknown"` actor identity, active exclusive lease ownership, monotonic `lease_generation`, execution authority, dependency readiness, and exact `(worktree_id, repository_id, branch)` binding equality. Switching branches underneath an attached worktree (`AUTHORING_BINDING_STALE`), lease expiry/release (`AUTHORING_CUSTODY_STALE`), cross-actor hijack attempts (`AUTHORING_CHECKOUT_OCCUPIED`), duplicate live task bindings (`AUTHORING_TASK_ALREADY_BOUND`), and container isolation downgrades (`CUSTODY_ISOLATION_DOWNGRADE`) all fail closed.
 - **Non-destructive retirement boundary (`prune_workspaces_report_with_process_dir`, `detach_external_authoring`)**: Decapod never owns creation or filesystem retirement of `externally_provisioned` worktrees; `workspace prune` (including `--force`) and `workspace detach` preserve external directories, Git worktrees, branches, and uncommitted files verbatim.
 - Admission verifies delegated operation authority before any binding mutation. A refusal leaves no new binding or successful binding event.
+
+### Explicit credentials for active native sessions
+
+Native callers use the current credential to resume an active Local session.
+The session acquisition lock follows the canonical repository across linked
+worktrees. Debug formatting redacts the session password and credential
+parameters before host diagnostics receive the request.
+
+### Native workspace status identity
+
+The native status response derives custody from the explicit caller with a verified session. Requests without a session can inspect checkout status without receiving authoring permission.
