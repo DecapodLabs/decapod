@@ -1418,6 +1418,11 @@
       "id": "chk-2236-post2242-validation-md",
       "summary": "Refresh VALIDATION.md attestation after merging origin/master 0d360c5e3 (#2242)",
       "input_digest": "sha256:82faaad5883dddd5256dbbf912b0fca3ed97a09388ff3456c4fec7cf13ab6c1a"
+    },
+    {
+      "id": "chk-2236-post2242--manifest-json",
+      "summary": "Refresh .manifest.json attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:53e3da2b0fd7d1ab9de0bad67d2995fd502db19d3d9020aab62936b6f066bcf8"
     }
   ],
   "intents": {
