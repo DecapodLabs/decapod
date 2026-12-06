@@ -1,3 +1,9 @@
+## Distinct Cloud `native_task_version` vs `task_revision` custody counters (#2235, Darkmatter #54)
+
+- **Independent Propodus counter separation (`src/decapod/core/cloud_workspace.rs`)**: Propodus tracks native hosted task row versions (`task.version` / `native_task_version`, `1` on `todo add`, `2` on `todo claim`) separately from custody fence revisions (`task.revision` / `fence.task_revision`, `0` initially, `1` on first `custody_bind`).
+  - `custody_bind_or_reconcile` Case 2 compares `existing.native_task_version` exclusively against `params.native_task_version` (never against `task_rev`), then calls `custody_get` with `(task_rev, fencing_gen)` and checks the returned `live` receipt matches `(task_rev, fencing_gen)`.
+  - `verify_live_cloud_authoring_binding` verifies the live fence via `custody_get` (and defense-in-depth equality on `live.task_revision` and `live.fencing_generation`) and compares `i64::from(hosted.version)` against `record.native_task_version` rather than `task_rev`, keeping first-bound Cloud worktrees (`native_task_version = 2`, `task_revision = 1`) valid while continuing to fail closed on genuine task-version or fence drift.
+
 ## Legacy `repo.pr-readiness.v1` bootstrap & UUID-routed Cloud DPoP custody (#2231, #2037)
 
 - **Legacy contract transition path (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: `verify_accepted_transition` adds a narrowly scoped branch when `accepted_contract` is `None` and `accepted_profile.id == "repo.pr-readiness.v1"`. `preserve_legacy_accepted_commands` verifies non-empty accepted commands, rejects `canonical_local_target = true`, validates `command_contract_digest`, enforces `required = true` and valid `RepositoryExecution` + `SourceCoverage` on every preserved accepted command, computes `legacy_accepted_commands_digest`, binds `repo_policy_transition_id`, and requires `evaluate_transition_approval` (shared with normal transitions). `transition_id_from_config` and `decapod.policy.accepted_repository_contract` emit the same deterministic `transition_id`.
@@ -2426,8 +2432,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2440d709dbc6a04b6715107fba9f04856a744f1d64b57be3710b18f4c0c3ec8e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2593,6 +2599,10 @@ Local session cleanup updates the assignee, exclusive lease deadline, and lease 
 - **Ownership and retirement boundary (`src/decapod/core/workspace.rs`)**: `prune_workspaces_report_with_process_dir` never deletes, runs `git worktree remove` on, or discards uncommitted changes in any worktree bound as `externally_provisioned`, emitting `reason: "externally_owned"` in `skipped` even under `--force`. `detach_external_workspace` (`detach_external_authoring`) releases only the `authoring_bindings` custody record and preserves the external checkout, branch, and working tree intact.
 - Local custody checks delegated authority before recording an external binding. The binding transaction refuses to write if the task journal changes during admission.
 
-## Keep Cloud security evidence separate from retained Local storage
+### Cloud account operation routing
 
-The security admission checker resolves the checkout and accepted backend before reading action evidence. Local readiness uses its canonical Local store. A Cloud checkout reports unavailable hosted evidence through the current capability boundary.
+The Cloud admin layer routes organization limits to the resource-limits operation and explicit project queries to account status. It normalizes direct and wrapped Cloud responses, and the organization readback preserves organization information when a billing probe requires account action.
+
+## Preserve Local authoring custody during writer contention
+
+Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
