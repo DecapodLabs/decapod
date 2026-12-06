@@ -3176,3 +3176,9 @@ Cloud repository enrollment accepts an explicit provider credential through the 
 ## Preserve Local authoring custody during writer contention
 
 Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+### Snapshot provider read failures
+
+An eligible temporary response may recover on a bounded retry. Authentication
+and authorization refusals, unexpected provider identities, and malformed or
+persistent failures retain the existing fail-closed snapshot outcome.
