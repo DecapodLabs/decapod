@@ -1086,6 +1086,14 @@
       "proof_refs": [
         "tests/health_inspection_2194.rs"
       ]
+    },
+    "issue-2194-v01780-composed-evidence": {
+      "statement": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The applicable focused tests passed on the composition.",
+      "falsifier": "A read-only invocation mutates the retained database, ignores a current proof, treats an ambiguous claim as unique, or opens retained Local storage for a configured Cloud checkout.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/health_inspection_2194.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1128,6 +1136,11 @@
       "id": "issue-2194-v01780-scope",
       "summary": "Record integrated scope for PR #2242",
       "input_digest": "sha256:c4dc3ac000d6512478c45aed3098c21c7e2c13676d46a1fb39bc3fdf8832616b"
+    },
+    {
+      "id": "issue-2194-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for PR #2242",
+      "input_digest": "sha256:319d19b6be15973e879b15ab6c20d1b0a0597ee31ba24a0603583f7aa8f891fe"
     }
   ],
   "intents": {
@@ -1239,23 +1252,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "e901242a42d572e9169c89303950bba060ac65e2cefd52775e229e5b9dfc50a0",
-          "spec_material_hash": "4693e00b2c5215bee2c3661b4b1ee83300cabb186c869f67c5aeefde9069ea75"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "8f3232a8f3e57a95b46772ddeddb5d7bee0c5bd1c2ad93cbe528f02cb009e5af",
+          "spec_material_hash": "4b199b3c9247e87a494ef5d50c0afd63748c3b5c774c6ca6180cdc6557b56f9c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "e901242a42d572e9169c89303950bba060ac65e2cefd52775e229e5b9dfc50a0",
-          "spec_material_hash": "df9c2e2946456f6f25ab06fb9130d73ecc71ed8b6e5b172efb1f6dd3a51150c9"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "8f3232a8f3e57a95b46772ddeddb5d7bee0c5bd1c2ad93cbe528f02cb009e5af",
+          "spec_material_hash": "5ca305df302528d750972a23488f76bf459cb55a1b706daa1a42c8c49459b144"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "e901242a42d572e9169c89303950bba060ac65e2cefd52775e229e5b9dfc50a0",
-          "spec_material_hash": "42ebcf59949c87a4d5c7311594ecc7229e659cb58d8393a8eb44f9f66f89ab60"
+          "reviewed_code_fingerprint": "8f3232a8f3e57a95b46772ddeddb5d7bee0c5bd1c2ad93cbe528f02cb009e5af",
+          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
         }
       ],
       "state": "APPROVED",
@@ -1266,7 +1279,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796555093Z"
+      "updated_at": "1796555460Z"
     },
     "trajectory": {
       "active_boundaries": [
