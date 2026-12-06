@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "tests/observability_projections.rs"
       ]
+    },
+    "issue-2247-v01791-composed-evidence": {
+      "statement": "Keep the existing read-only observation RPC allowlist outside Local mutation startup and trace writes. The applicable focused tests passed on the composition.",
+      "falsifier": "An observation RPC changes an existing Local datastore or creates state in a cold Local checkout.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/observability_projections.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1105,6 +1113,11 @@
       "id": "issue-2247-v01791-scope",
       "summary": "Record the rebased scope for issue #2247",
       "input_digest": "sha256:80ac12c6b37d4a66bd9fbbe74c6c2c941531b2494ba801104d7e00074c704961"
+    },
+    {
+      "id": "issue-2247-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2247",
+      "input_digest": "sha256:306a750fd9118684d327df8d2b9910cb85db4538f75ebed6d7ed284c727456ec"
     }
   ],
   "intents": {
@@ -1217,23 +1230,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document the Local subprocess observation contract and its existing response envelope.",
-          "reviewed_code_fingerprint": "f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3",
-          "spec_material_hash": "06b9ddd88e18a8facf7b2d54b25a50f02749132030db5d6365fca0c193625770"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "05218578815789a60327719d1efc944c100271d0a06b9216fa18c30589c26cba",
+          "spec_material_hash": "14511b86bb12cd068f004591d362ded5a8ed8ee3627021bd3568bd247c827c16"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the Local subprocess observation contract and its existing response envelope.",
-          "reviewed_code_fingerprint": "f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3",
-          "spec_material_hash": "d94c06f9e07b537a51b3db76a9f90857bb8994ceaf9f78d19a8eddae3e8ae4a1"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "05218578815789a60327719d1efc944c100271d0a06b9216fa18c30589c26cba",
+          "spec_material_hash": "b47c3ce864e93938f87c7ed70c4d9dde8f8c2246dab55c7bb4cfe99422903f34"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The finite allowlist removes Local startup and trace writes while retaining backend routing and repository-bounded observation handlers.",
-          "reviewed_code_fingerprint": "f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3",
-          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+          "reason": "Keep the existing read-only observation RPC allowlist outside Local mutation startup and trace writes. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "05218578815789a60327719d1efc944c100271d0a06b9216fa18c30589c26cba",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1244,7 +1257,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796596853Z"
+      "updated_at": "1796596945Z"
     },
     "trajectory": {
       "active_boundaries": [
