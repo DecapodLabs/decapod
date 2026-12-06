@@ -1173,6 +1173,11 @@
       "id": "issue-2236-18-refresh-sem",
       "summary": "chore(managed): refresh SEMANTICS.md attestations for v0.178.0 (#2236)",
       "input_digest": "sha256:051ac222d1611021e9d5a0b331a91bf2b9e2aaead224d24d7caee329d2d3a7de"
+    },
+    {
+      "id": "issue-2236-19-refresh-val",
+      "summary": "chore(managed): refresh VALIDATION.md attestations for v0.178.0 (#2236)",
+      "input_digest": "sha256:46c8d2ea52b7c4b1ac51fa483729224856370e7abaaa111b66b42324fb3abbe7"
     }
   ],
   "intents": {
