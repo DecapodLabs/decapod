@@ -1079,11 +1079,26 @@
     "base_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2257-stream-mode": {
+      "statement": "An accepted connection with inherited nonblocking mode delivers the existing framed response after normalizing its stream mode.",
+      "falsifier": "The stream retains O_NONBLOCK or the typed response changes.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/container_signer_tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2257-scope",
       "summary": "Record the container relay stream-mode scope",
       "input_digest": "sha256:f0edfdb03b67c33ba98d3acd8261a82955fb567612883fbfb5bed9dc6f68cb65"
+    },
+    {
+      "id": "issue-2257-reviews",
+      "summary": "Record the host signer stream proof and reviews",
+      "input_digest": "sha256:dee7c51a1b480aafe04d4a2ca35b033af4563ef68a6d4e52ab25732303bff8df"
     }
   ],
   "intents": {
@@ -1128,6 +1143,29 @@
         "An explicitly nonblocking connected test stream is normalized before framing, and the native relay custody positive control still completes under load."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing host signer, listener and relay architecture governs the same call boundary.",
+          "reviewed_code_fingerprint": "56f53968da69e8baa0367f6282b12cabb2aefd9516f49fef4372dbcbef000c8c",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Describe the accepted stream mode and the established framing contract.",
+          "reviewed_code_fingerprint": "56f53968da69e8baa0367f6282b12cabb2aefd9516f49fef4372dbcbef000c8c",
+          "spec_material_hash": "4722277700926b7951a13f872eef2ce2f9f3ebe3a62b9d465a03e42094a6776f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The same scoped broker retains its admission and credential checks. The transport now reads a connected stream consistently across Unix platforms.",
+          "reviewed_code_fingerprint": "56f53968da69e8baa0367f6282b12cabb2aefd9516f49fef4372dbcbef000c8c",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Normalize container relay accepted socket mode (#2257)",
@@ -1136,7 +1174,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796596420Z"
+      "updated_at": "1796597481Z"
     },
     "trajectory": {
       "active_boundaries": [
