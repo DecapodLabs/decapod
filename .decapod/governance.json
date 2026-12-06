@@ -1228,6 +1228,11 @@
       "id": "issue-2236-27-pm-readme",
       "summary": "chore(managed): refresh README.md after #2243 merge (#2236)",
       "input_digest": "sha256:07b2acae8e45933a8f187f35d4b6237a5ece50fda86702f2445aa10661aae23f"
+    },
+    {
+      "id": "issue-2236-28-pm-sec",
+      "summary": "chore(managed): refresh SECURITY.md after #2243 merge (#2236)",
+      "input_digest": "sha256:0abd708383a67bb016b933dacbf450137b659f8b563575dc257bdbff0ceba116"
     }
   ],
   "intents": {
