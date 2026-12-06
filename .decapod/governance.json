@@ -1183,6 +1183,11 @@
       "id": "issue-2236-20-refresh-manifest",
       "summary": "chore(managed): refresh specs manifest and record living-spec reviews for v0.178.0 (#2236)",
       "input_digest": "sha256:7a271c3d482e7ba78ef28fa7a18bde994f5e39be8104713695573a89eeb0f7b6"
+    },
+    {
+      "id": "issue-2236-21-dockerfile-v01780",
+      "summary": "chore(managed): refresh Dockerfile.decapod pin for v0.178.0 (#2236)",
+      "input_digest": "sha256:b6b4e63b0d7fbf956f2faa5f9e156feef1769da400f46320ca54d1c6a8015eb0"
     }
   ],
   "intents": {
