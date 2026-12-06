@@ -1138,6 +1138,11 @@
       "id": "issue-2236-11-spec-ifaces",
       "summary": "docs(specs): document native actor and worker contracts in INTERFACES.md (#2236)",
       "input_digest": "sha256:a990472096e7d1fe87801805f48d3d13401b61f5c809995b512b59ccd9ff888b"
+    },
+    {
+      "id": "issue-2236-12-refresh-arch",
+      "summary": "chore(managed): refresh ARCHITECTURE.md attestations for v0.178.0 (#2236)",
+      "input_digest": "sha256:89f2007fa3d5be2407263d71f7b73635fd0d673bff819632ac4c1b74c056588a"
     }
   ],
   "intents": {
