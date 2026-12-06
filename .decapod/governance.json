@@ -1113,6 +1113,11 @@
       "id": "issue-2236-06-lib",
       "summary": "fix(lib): remove ambient actor lookup in native RPC and isolate validation workers (#2236)",
       "input_digest": "sha256:405c4ca420c16bc85951a0cbb12520e4318ad6e03810215592bb57022575e979"
+    },
+    {
+      "id": "issue-2236-07-unit-tests",
+      "summary": "test(worker): add unit tests for validation worker env scrubbing and cancellation (#2236)",
+      "input_digest": "sha256:524e8bded860d45bae655b65944e62bdc823ef42eb5c91ec58e4a92ab5c2a742"
     }
   ],
   "intents": {
