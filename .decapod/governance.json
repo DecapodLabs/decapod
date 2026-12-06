@@ -1060,6 +1060,16 @@
     "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2194-b88-tested-evidence": {
+      "statement": "Bounded Local health inspection evaluates canonical evidence without refreshing cached health or mutating the datastore.",
+      "falsifier": "A valid inspection updates fixture storage, resolves an ambiguous claim, or accepts retained Local data as Cloud evidence.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/health_inspection_2194.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2194-v01760-plan",
@@ -1070,6 +1080,11 @@
       "id": "issue-2194-v01760-reviews",
       "summary": "Record health living-spec reviews",
       "input_digest": "sha256:6a0e16a82de428e4ca6c24ee7f8f943bcf4263959a7484887fb11679fbb348c0"
+    },
+    {
+      "id": "issue-2194-v01760-proof",
+      "summary": "Record tested evidence for #2194",
+      "input_digest": "sha256:87abbb83d7f9c0dbd3073b084e8155885942075eebe98159e07f5ecb39de107c"
     }
   ],
   "intents": {
