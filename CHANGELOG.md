@@ -7,6 +7,97 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.179.1](https://github.com/DecapodLabs/decapod/compare/v0.179.0...v0.179.1) - 2026-12-06
+
+### Other
+
+- Refresh .manifest.json for v0.179.0
+- Refresh VALIDATION.md for v0.179.0
+- Refresh SEMANTICS.md for v0.179.0
+- Refresh SECURITY.md for v0.179.0
+- Refresh README.md for v0.179.0
+- Refresh OPERATIONS.md for v0.179.0
+- Refresh INTERFACES.md for v0.179.0
+- Refresh INTENT.md for v0.179.0
+- Refresh ARCHITECTURE.md for v0.179.0
+- Refresh Dockerfile.decapod for v0.179.0
+- Record v0.179.0 reviews for PR #2240
+- Reconcile VALIDATION for signed v0.179.0
+- Reconcile INTERFACES for signed v0.179.0
+- Reconcile ARCHITECTURE for signed v0.179.0
+- Record integrated scope for PR #2240
+- Integrate signed v0.179.0 with the verified PR source
+- Refresh .manifest.json for v0.178.0
+- Refresh VALIDATION.md for v0.178.0
+- Refresh SEMANTICS.md for v0.178.0
+- Refresh SECURITY.md for v0.178.0
+- Refresh README.md for v0.178.0
+- Refresh OPERATIONS.md for v0.178.0
+- Refresh INTERFACES.md for v0.178.0
+- Refresh INTENT.md for v0.178.0
+- Refresh ARCHITECTURE.md for v0.178.0
+- Refresh Dockerfile.decapod for v0.178.0
+- Record v0.178.0 reviews for PR #2240
+- Reconcile VALIDATION for signed v0.178.0
+- Reconcile INTERFACES for signed v0.178.0
+- Reconcile ARCHITECTURE for signed v0.178.0
+- Record integrated scope for PR #2240
+- Integrate signed v0.178.0 with the verified PR source
+- Refresh .manifest.json for v0.177.0
+- Refresh VALIDATION.md for v0.177.0
+- Refresh SEMANTICS.md for v0.177.0
+- Refresh SECURITY.md for v0.177.0
+- Refresh README.md for v0.177.0
+- Refresh OPERATIONS.md for v0.177.0
+- Refresh INTERFACES.md for v0.177.0
+- Refresh INTENT.md for v0.177.0
+- Refresh ARCHITECTURE.md for v0.177.0
+- Refresh Dockerfile.decapod for v0.177.0
+- Record v0.177.0 reviews for PR #2240
+- Reconcile VALIDATION for signed v0.177.0
+- Reconcile INTERFACES for signed v0.177.0
+- Reconcile ARCHITECTURE for signed v0.177.0
+- Integrate verified lib.rs for PR #2240
+- Integrate verified workspace.rs for PR #2240
+- Record integrated scope for PR #2240
+- Integrate signed v0.177.0 with the verified PR source
+- Record the exercised contention proof claim
+- Refresh .manifest.json for v0.176.0
+- Refresh VALIDATION.md for v0.176.0
+- Refresh SEMANTICS.md for v0.176.0
+- Refresh SECURITY.md for v0.176.0
+- Refresh README.md for v0.176.0
+- Refresh OPERATIONS.md for v0.176.0
+- Refresh INTERFACES.md for v0.176.0
+- Refresh INTENT.md for v0.176.0
+- Refresh ARCHITECTURE.md for v0.176.0
+- Refresh Dockerfile.decapod for v0.176.0
+- Record v0.176.0 reviews for PR #contention
+- Reconcile VALIDATION for signed v0.176.0
+- Reconcile INTERFACES for signed v0.176.0
+- Reconcile ARCHITECTURE for signed v0.176.0
+- Integrate signed v0.176.0 for the contention workstream
+- Refresh .manifest.json for v0.175.4
+- Refresh VALIDATION.md for v0.175.4
+- Refresh SEMANTICS.md for v0.175.4
+- Refresh SECURITY.md for v0.175.4
+- Refresh README.md for v0.175.4
+- Refresh OPERATIONS.md for v0.175.4
+- Refresh INTERFACES.md for v0.175.4
+- Refresh INTENT.md for v0.175.4
+- Refresh ARCHITECTURE.md for v0.175.4
+- Refresh Dockerfile.decapod for v0.175.4
+- Record contention living-spec reviews
+- Document verified contention scenarios
+- Document contention interface behavior
+- Update architecture for contention behavior
+- Apply verified contention correction to concurrent_worktree_integration_1469.rs
+- Apply verified contention correction to lib.rs
+- Apply verified contention correction to workspace.rs
+- Apply verified contention correction to migration.rs
+- Apply verified contention correction to authoring.rs
+- Record scope for contention fixes
+
 ## [0.179.0](https://github.com/DecapodLabs/decapod/compare/v0.178.0...v0.179.0) - 2026-12-06
 
 ### Other
