@@ -3110,3 +3110,7 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+## Native release image qualification
+
+Check that the exact reviewed release workflow digest preserves the finite source obligation catalog and is rejected at other workflow paths. After workflow activation, measure native provider job times and verify both image families anonymously by release version, revision and platform.
