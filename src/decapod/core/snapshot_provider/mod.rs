@@ -1206,9 +1206,7 @@ mod request_failure_tests {
     #[cfg(unix)]
     #[test]
     fn public_curl_adapter_strips_success_headers_and_reports_quota_without_body_or_stderr() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
-        let curl = temp.path().join("synthetic-curl");
         let cancel = Cancellation::default();
         let budget = Budget::new(Duration::from_secs(3), 65536, &cancel).unwrap();
         for failed in [false, true] {
@@ -1218,10 +1216,17 @@ mod request_failure_tests {
                 "200 OK"
             };
             let exit = if failed { 22 } else { 0 };
-            std::fs::write(&curl, format!("#!/bin/sh\ncase \"$*\" in *'--dump-header - --suppress-connect-headers'*) ;; *) exit 99;; esac\nprintf 'HTTP/2 {status}\\r\\nRetry-After: 60\\r\\nX-RateLimit-Reset: 1791787200\\r\\nSet-Cookie: private-cookie\\r\\n\\r\\n{{}}'\nprintf 'private-stderr' >&2\nexit {exit}\n")).unwrap();
-            std::fs::set_permissions(&curl, std::fs::Permissions::from_mode(0o700)).unwrap();
+            let curl = temp.path().join(if failed {
+                "synthetic-curl-rate-limited"
+            } else {
+                "synthetic-curl-success"
+            });
+            let script = format!(
+                "#!/bin/sh\ncase \"$*\" in *'--dump-header - --suppress-connect-headers'*) ;; *) exit 99;; esac\nprintf 'HTTP/2 {status}\\r\\nRetry-After: 60\\r\\nX-RateLimit-Reset: 1791787200\\r\\nSet-Cookie: private-cookie\\r\\n\\r\\n{{}}'\nprintf 'private-stderr' >&2\nexit {exit}\n"
+            );
+            write_curl_fixture(&curl, &script);
             let mut runner = PublicGithubReads::new(
-                curl.clone(),
+                curl,
                 Repository::new("org", "repo").unwrap(),
                 Failed(0),
                 |spec, _| {
@@ -1236,7 +1241,7 @@ mod request_failure_tests {
             );
             if failed {
                 let message = result.unwrap_err().to_string();
-                assert!(message.contains("http_status=429"));
+                assert!(message.contains("http_status=429"), "{message}");
                 assert!(message.contains("retry_after_seconds=60"));
                 assert!(message.contains("rate_limit_reset_unix=1791787200"));
                 assert!(!message.contains("private"));
