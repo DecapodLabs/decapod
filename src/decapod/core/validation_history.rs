@@ -2087,6 +2087,15 @@ fn accepted_target_for_repository(
     repository: &workspace::ReadinessRepository,
     branch_ref: &str,
 ) -> Result<String, DecapodError> {
+    if repository.delivery_tier == workspace::DeliveryTier::GitPublished {
+        let allow_local_file = workspace::is_local_filesystem_remote_url(&repository.remote_url);
+        return workspace::read_git_remote_ref_line(
+            program,
+            &repository.remote_url,
+            branch_ref,
+            allow_local_file,
+        );
+    }
     if let Ok(public) = accepted_target(program, &repository.remote_url, branch_ref) {
         return Ok(public);
     }

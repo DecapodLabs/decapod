@@ -79,6 +79,8 @@ fn test_external_tracker_env_var_relaxation() {
     let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
         .args(["workspace", "ensure"])
         .current_dir(&worktree_dir)
+        .env("DECAPOD_AGENT_ID", "ext-tracker-agent")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
         .env("XDG_CONFIG_HOME", dir.join(".config"))
         .output()
         .expect("workspace ensure");
@@ -105,6 +107,8 @@ fn test_external_tracker_env_var_relaxation() {
     let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
         .args(["workspace", "ensure"])
         .current_dir(&worktree_dir)
+        .env("DECAPOD_AGENT_ID", "ext-tracker-agent")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
         .env("XDG_CONFIG_HOME", dir.join(".config"))
         .env("BEADS_TASK_ID", "123")
         .output()
@@ -146,16 +150,28 @@ fn test_external_tracker_config_toml_relaxation() {
         .status()
         .expect("git worktree add");
 
-    // 1. Add toggle to config.toml
+    // 1. Enable external_tracker toggle under [repo] in config.toml
     let config_path = dir.join(".decapod/config.toml");
-    let mut content = fs::read_to_string(&config_path).expect("read config");
-    content.push_str("\nexternal_tracker = true\n");
-    fs::write(&config_path, content).expect("write config");
+    let content = fs::read_to_string(&config_path).expect("read config");
+    let updated = content.replace("external_tracker = false", "external_tracker = true");
+    assert!(
+        updated.contains("external_tracker = true"),
+        "expected [repo].external_tracker key in config.toml"
+    );
+    fs::write(&config_path, updated).expect("write config");
+    // Also mirror the accepted config in the worktree checkout.
+    fs::write(
+        worktree_dir.join(".decapod/config.toml"),
+        fs::read_to_string(&config_path).expect("read updated config"),
+    )
+    .expect("write worktree config");
 
     // 2. Run - should succeed and STAY
     let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
         .args(["workspace", "ensure"])
         .current_dir(&worktree_dir)
+        .env("DECAPOD_AGENT_ID", "ext-tracker-agent")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
         .env("XDG_CONFIG_HOME", dir.join(".config"))
         .output()
         .expect("workspace ensure with config.toml");
@@ -186,6 +202,8 @@ fn test_workspace_ensure_json_orchestration_data() {
     let out = Command::new(env!("CARGO_BIN_EXE_decapod"))
         .args(["workspace", "ensure", "--container"])
         .current_dir(dir)
+        .env("DECAPOD_AGENT_ID", "ext-tracker-agent")
+        .env("DECAPOD_CLAIM_AUTORUN", "0")
         .env("XDG_CONFIG_HOME", dir.join(".config"))
         .output()
         .expect("workspace ensure --container");

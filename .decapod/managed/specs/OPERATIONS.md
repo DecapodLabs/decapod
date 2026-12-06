@@ -512,6 +512,16 @@ Do not install or run the compaction candidate against the machine coordination 
   - `cursor_behind_retention_floor`: explicit bounded retention pruned events through `cursor.retention_floor_seq`; verify `cursor.retention_anchor_sha256` against the prior window and resume from the retained floor.
 - **Explicit bounded event retention:** `core/projection_budget.rs::apply_bounded_event_retention` is explicit-only and never runs implicitly on read paths. It computes a chained SHA-256 `EventRetentionAnchor` in `meta(namespace='event_retention')` inside `BEGIN IMMEDIATE` before deleting cold rows, preserves original surviving `seq` numbers, and ensures future `events::append_on_conn` calls remain strictly monotonic even after a full `keep_latest = 0` prune.
 
+## Headless agent operations and forge-independent delivery runbook (#2216)
+
+- **Non-interactive session lifecycle**:
+  - Provision a bounded local session without TTY or stdout secret printing via `decapod session acquire --password-file <private-0600-path> --format json` (or supply a secret via `--password-stdin`), then export `DECAPOD_AGENT_ID`, `DECAPOD_SESSION_PASSWORD`, and `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1` for every worker invocation across both the repository root and managed `.decapod/workspaces/*` worktrees.
+  - Extend active TTLs with `decapod session renew --format json` or rotate secrets atomically with `decapod session renew --rotate --password-file <next-path> --format json`; expired (`SESSION_EXPIRED`) or revoked (`SESSION_REVOKED`) sessions require explicit re-acquisition rather than silent auto-login.
+- **Three-tier delivery qualification**:
+  - **Tier 1 (`local_verified`)**: `canonical_local_target = true` under accepted `repo.pr-readiness.v1` validates repository-local readiness (`scope = repository_local_git_readiness`, `publication_ready = false`, `git_published = false`, `forge_admitted = false`) and refuses `workspace publish` (`LOCAL_TARGET_PUBLICATION_UNSUPPORTED`).
+  - **Tier 2 (`git_published`)**: non-GitHub Git remotes or explicitly accepted bare local Git remotes (`repo.allow_local_git_delivery_remote = true` under accepted `repo.pr-readiness.v1`) run exact-candidate `decapod validate` and pure-Git `decapod workspace publish` + independent `git ls-remote` readback without requiring `gh` on `PATH`, emitting `delivery_tier = "git_published"`, `remote_verified = true`, `git_published = true`, `forge_admitted = false`, `pr_verified = false`, and `forge PR admission N/A (non-GitHub remote)`.
+  - **Tier 3 (`forge_admitted`)**: GitHub remotes retain existing `gh` PR admission verification (`delivery_tier = "forge_admitted"`, `forge_admitted = true`, `pr_verified = true`) and reviewed CI preflights (`decapod.pr-readiness.v1`).
+
 <!-- decapod:capability-overlay:background-processing:start -->
 
 Generated capability obligations: `background-processing` is declared for this project. These are decisions and proof requirements, not claims of implemented behavior. Resolve each against project source and tests; record unsupported or non-applicable mechanisms explicitly.
@@ -564,7 +574,24 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c3a552c407eee191e6887594a4b666f108cfe09a36eb22c069297dca85040ba4`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
+
+### Bazel Rust tools on macOS
+
+`.config/build/bazelrc` enables the macOS configuration automatically. That configuration keeps debug sections in Rust tools compiled for Bazel execution so the dynamic loader can open procedural macro libraries despite the Mach-O alignment bug in the pinned toolchain. The application target retains its existing compiler settings and Bazel still runs actions in its sandbox.
+
+## Cloud service transition and recovery operations (#2163)
+
+During temporary Cloud unavailability or maintenance windows (`503` / `429`
+with `Retry-After` or `Decapod-Cloud-Status: maintenance`), operators and
+agents keep the committed `backend = "cloud"` repository configuration and
+existing valid sessions without re-enrolling, re-selecting projects, or falling
+back to local SQLite. Read-only operations automatically perform bounded
+jittered retries capped by `ReadRetryPolicy::bounded()` and clamped
+`Retry-After` ceilings (`<= 3600s`). Mutating operations that lose
+acknowledgements after dispatch surface `unknown_mutation_outcome` with
+`readback_required: true` and stable request/operation identities so operators
+reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-todo-recovery.md`).

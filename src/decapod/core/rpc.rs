@@ -196,7 +196,13 @@ pub struct WorkspacePublishResult {
     pub remote_url: String,
     pub pr_url: Option<String>,
     #[serde(default)]
+    pub delivery_tier: crate::core::workspace::DeliveryTier,
+    #[serde(default)]
     pub remote_verified: bool,
+    #[serde(default)]
+    pub git_published: bool,
+    #[serde(default)]
+    pub forge_admitted: bool,
     #[serde(default)]
     pub pr_verified: bool,
     #[serde(default)]
@@ -1001,13 +1007,21 @@ pub struct CloudBillingParams {
     pub project_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CloudEnrollParams {
     #[serde(default)]
     pub organization_id: Option<String>,
     #[serde(default)]
+    pub repository: Option<String>,
+    #[serde(default)]
     pub project_id: Option<String>,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default)]
+    pub provider_token: Option<crate::core::cloud_admin::RedactedSecret>,
+    #[serde(default)]
+    pub request_id: Option<String>,
     #[serde(default)]
     pub plan_tier: Option<String>,
 }
@@ -1691,7 +1705,13 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "session.acquire".to_string(),
-                description: "Acquire or renew an agent session token".to_string(),
+                description: "Acquire a bounded agent session token (supports non-TTY password file or stdin without plaintext stdout leakage)".to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "session.renew".to_string(),
+                description: "Renew an active authenticated agent session TTL and optionally rotate its secret atomically".to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
             },
@@ -2171,6 +2191,7 @@ pub struct FailureRecovery {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum FailureClass {
+    ResourceLimit,
     AuthorityRequired,
     UnknownOutcome,
     StaleState,
@@ -2186,6 +2207,7 @@ enum FailureClass {
 impl FailureClass {
     const fn as_str(self) -> &'static str {
         match self {
+            Self::ResourceLimit => "resource_limit",
             Self::AuthorityRequired => "authority_required",
             Self::UnknownOutcome => "unknown_outcome_readback_required",
             Self::StaleState => "stale_state_reread_required",
@@ -2201,6 +2223,7 @@ impl FailureClass {
 
     const fn recovery_mode(self) -> &'static str {
         match self {
+            Self::ResourceLimit => "review_capacity_or_account_limits",
             Self::AuthorityRequired => "principal_authority_required",
             Self::UnknownOutcome => "readback_before_retry",
             Self::StaleState => "reread_and_reconcile",
@@ -2245,6 +2268,7 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "outcome_unknown",
+            "unknown_mutation_outcome",
             "restart_required",
             "unknown_outcome",
             "timeout_unknown_outcome",
@@ -2257,6 +2281,22 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         return FailureClass::UnknownOutcome;
     }
 
+    // Usage and capacity limits must not be blindly retried or confused with
+    // temporary service outages.
+    if contains_any(
+        &code_lc,
+        &[
+            "resource_limit",
+            "quota_exceeded",
+            "overage_cap_exhausted",
+            "seat_capacity_exceeded",
+            "repository_capacity_exhausted",
+            "repository_reservation_exhausted",
+        ],
+    ) {
+        return FailureClass::ResourceLimit;
+    }
+
     // Principal/controller-only refusals must never suggest agent.init, validate loops,
     // or permission/bypass flags. Checked before FailedProof because validation reports
     // may embed these policy transition/controller blockers in their JSON message.
@@ -2267,6 +2307,13 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "unauthorized",
+            "authorization_denied",
+            "authentication_required",
+            "auth_required",
+            "revoked",
+            "device_revoked",
+            "expired_credential",
+            "refresh_reuse_detected",
             "policy_denied",
             "human_authorization_required",
             "accepted_repository_contract_changed",
@@ -2277,7 +2324,6 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "owner_required",
             "admin_approval_required",
             "paid_seat_required",
-            "seat_capacity_exceeded",
             "mfa_step_up_required",
             "mfa_required",
             "repo_access_denied",
@@ -2338,8 +2384,11 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
         &code_lc,
         &[
             "stale",
+            "state_conflict",
+            "conflict",
             "version_conflict",
             "custody_conflict",
+            "policy_template_conflict",
             "task_advanced_during_validation",
             "publication_material_base_changed",
             "policy_snapshot_stale",
@@ -2404,6 +2453,10 @@ fn classify_failure(code: &str, message: &str, existing_blocker: Option<&Blocker
             "observe_error",
             "offline",
             "provider_unavailable",
+            "service_unavailable",
+            "maintenance",
+            "rate_limited",
+            "retryable_read",
             "storage_contention",
             "storage_io",
             "database_busy",
@@ -2509,6 +2562,12 @@ pub fn derive_failure_recovery(
     let safe_msg = bounded_redacted_text(message, 400);
 
     let (derived_kind, default_hint, allowed_next_ops, evidence_required) = match class {
+        FailureClass::ResourceLimit => (
+            BlockerKind::ValidationFailed,
+            "Usage or capacity limit reached; do not blindly retry. Review capacity or account management settings before retrying.",
+            Vec::new(),
+            "Updated capacity or account limit allocation outside automated retry",
+        ),
         FailureClass::AuthorityRequired => {
             let hint = if contains_any(&msg_lc, &["controller_contract_unsupported"]) {
                 "An independently supported validation controller is required for this repository contract; do not rerun or substitute manual builds."
@@ -2719,7 +2778,7 @@ pub fn derive_failure_recovery(
             let next_ops = if is_read_only_rpc_op(op) {
                 vec![AllowedOp {
                     op: op.to_string(),
-                    reason: "Transient read/preflight fault; safe to retry read-only operation"
+                    reason: "Temporary service or preflight interruption; safe to retry read-only operation after bounded retry window"
                         .to_string(),
                     required_params: vec![],
                 }]
@@ -2727,16 +2786,16 @@ pub fn derive_failure_recovery(
                 vec![AllowedOp {
                     op: "workspace.status".to_string(),
                     reason:
-                        "Verify repository and runtime health before re-attempting the operation"
+                        "Verify repository and service health before re-attempting the operation; existing Cloud binding and session are preserved"
                             .to_string(),
                     required_params: vec![],
                 }]
             };
             (
                 BlockerKind::ValidationFailed,
-                "Transient preflight, lock contention, or upstream availability fault; recheck status or retry read-only probe.",
+                "Temporary service unavailability, maintenance, or lock contention; committed backend and valid session are preserved. Wait for the bounded retry hint before retrying and never fall back to local SQLite or re-enroll.",
                 next_ops,
-                "Healthy read/preflight check with contention or connectivity cleared",
+                "Healthy read/preflight check after temporary service interruption or contention clears",
             )
         }
         FailureClass::InvalidInput => {

@@ -2321,6 +2321,29 @@ pub fn find_active_task_for_checkout(
             if !conn.has_table("tasks")? {
                 return Ok(None);
             }
+            // Prefer an explicit verified authoring binding by worktree_id so
+            // externally provisioned worktrees resolve their bound task even
+            // when the branch name does not embed a Decapod task ID (#2215).
+            if observed.registered
+                && !observed.worktree_id.is_empty()
+                && conn.has_table("authoring_bindings")?
+            {
+                let bound: Option<String> = conn
+                    .query_row(
+                        "SELECT task_id FROM authoring_bindings
+                         WHERE worktree_id = ?1 AND repository_id = ?2 AND branch = ?3",
+                        crate::core::db::params![
+                            observed.worktree_id.as_str(),
+                            observed.repository_id.as_str(),
+                            observed.branch.as_str()
+                        ],
+                        |r| r.get(0),
+                    )
+                    .optional()?;
+                if let Some(task_id) = bound {
+                    return Ok(Some(task_id));
+                }
+            }
             let mut stmt = conn.prepare("SELECT id, hash FROM tasks ORDER BY id LIMIT 10001")?;
             let rows =
                 stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
