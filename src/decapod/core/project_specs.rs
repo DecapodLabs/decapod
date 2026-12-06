@@ -1286,8 +1286,8 @@ fn sha256_bytes_hex(bytes: &[u8]) -> String {
     format!("{:x}", hasher.finalize())
 }
 
-/// Collect sorted non-self-referential paths changed between `base_ref` and `head_ref`
-/// (or working tree + untracked non-ignored files when `head_ref` is `None`).
+/// Collect sorted non-self-referential paths changed between the merge base
+/// and the candidate, including untracked files for a live workspace review.
 pub(crate) fn changed_paths_for_materiality(
     repo_root: &Path,
     base_ref: &str,
@@ -1295,58 +1295,98 @@ pub(crate) fn changed_paths_for_materiality(
 ) -> Result<Vec<String>, error::DecapodError> {
     let base_oid = resolve_commit_oid(repo_root, base_ref)?;
     let merge_base = resolve_merge_base(repo_root, &base_oid, head_ref)?;
-    let mut paths = std::collections::BTreeSet::new();
+    Ok(materiality_diff_entries(repo_root, &merge_base, head_ref)?
+        .into_keys()
+        .collect())
+}
 
+struct MaterialityDiffEntry {
+    base_mode: String,
+    head_mode: String,
+    base_oid: String,
+    head_oid: String,
+}
+
+fn materiality_diff_entries(
+    repo_root: &Path,
+    merge_base: &str,
+    head_ref: Option<&str>,
+) -> Result<BTreeMap<String, Option<MaterialityDiffEntry>>, error::DecapodError> {
+    let invalid_diff = || {
+        error::DecapodError::ValidationError(format!(
+            "Cannot inspect git diff against '{merge_base}'"
+        ))
+    };
     let mut diff_args = vec![
         "diff",
         "--no-renames",
         "--no-ext-diff",
         "--ignore-submodules=none",
-        "--name-only",
+        "--raw",
+        "--no-abbrev",
         "-z",
-        merge_base.as_str(),
+        merge_base,
     ];
     if let Some(head) = head_ref {
         diff_args.push(head);
     }
-    let Some(diff_out) = git_bytes(repo_root, &diff_args)? else {
-        return Err(error::DecapodError::ValidationError(format!(
-            "Cannot inspect git diff against '{base_ref}'"
-        )));
-    };
-    for raw in diff_out.split(|&b| b == 0) {
-        if raw.is_empty() {
-            continue;
-        }
-        let path = String::from_utf8_lossy(raw).into_owned();
-        if !is_self_referential_governance_or_spec_meta_path(&path) {
-            paths.insert(path);
+    let diff_out = git_bytes(repo_root, &diff_args)?.ok_or_else(invalid_diff)?;
+    let mut records = diff_out.split(|&byte| byte == 0);
+    let mut entries = BTreeMap::new();
+    while let Some(header) = records.next().filter(|record| !record.is_empty()) {
+        let path = std::str::from_utf8(records.next().ok_or_else(invalid_diff)?)
+            .map_err(|_| invalid_diff())?;
+        let header = std::str::from_utf8(header).map_err(|_| invalid_diff())?;
+        let mut fields = header
+            .strip_prefix(':')
+            .ok_or_else(invalid_diff)?
+            .split_ascii_whitespace();
+        let entry = MaterialityDiffEntry {
+            base_mode: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+            head_mode: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+            base_oid: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+            head_oid: fields.next().ok_or_else(invalid_diff)?.to_owned(),
+        };
+        if !is_self_referential_governance_or_spec_meta_path(path) {
+            entries.insert(path.to_owned(), Some(entry));
         }
     }
 
-    if head_ref.is_none()
-        && let Some(untracked) = git_bytes(
+    if head_ref.is_none() {
+        let diff_out = git_bytes(
             repo_root,
             &["ls-files", "--others", "--exclude-standard", "-z"],
         )?
-    {
-        for raw in untracked.split(|&b| b == 0) {
-            if raw.is_empty() {
-                continue;
-            }
-            let path = String::from_utf8_lossy(raw).into_owned();
-            if !is_self_referential_governance_or_spec_meta_path(&path) {
-                paths.insert(path);
+        .ok_or_else(invalid_diff)?;
+        for raw in diff_out
+            .split(|&byte| byte == 0)
+            .filter(|raw| !raw.is_empty())
+        {
+            let path = std::str::from_utf8(raw).map_err(|_| invalid_diff())?;
+            if !is_self_referential_governance_or_spec_meta_path(path) {
+                entries.entry(path.to_owned()).or_insert(None);
             }
         }
     }
-
-    Ok(paths.into_iter().collect())
+    Ok(entries)
 }
 
-/// Compute a deterministic SHA-256 fingerprint binding the exact base commit OID,
-/// canonical sorted changed paths, and base/head content digests. Any subsequent
-/// code/config/doc edit or base branch advancement changes this fingerprint.
+fn materiality_file_mode(metadata: &fs::Metadata) -> &'static str {
+    if metadata.is_symlink() {
+        return "120000";
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if metadata.permissions().mode() & 0o100 != 0 {
+            return "100755";
+        }
+    }
+    "100644"
+}
+
+/// Compute a deterministic SHA-256 fingerprint binding the exact base commit,
+/// changed paths, Git entry modes, and base/candidate content.
 pub fn compute_diff_fingerprint(
     repo_root: &Path,
     base_ref: &str,
@@ -1354,40 +1394,119 @@ pub fn compute_diff_fingerprint(
 ) -> Result<String, error::DecapodError> {
     let base_oid = resolve_commit_oid(repo_root, base_ref)?;
     let merge_base = resolve_merge_base(repo_root, &base_oid, head_ref)?;
-    let paths = changed_paths_for_materiality(repo_root, base_ref, head_ref)?;
-
+    let entries = materiality_diff_entries(repo_root, &merge_base, head_ref)?;
     let mut hasher = Sha256::new();
-    hasher.update(b"spec-review-diff-v1\n");
+    let local_root = repo_root.canonicalize()?;
+    let local_input = if head_ref.is_none() && !entries.is_empty() {
+        Some(crate::core::validation_epoch::input::BoundedEpochInput::new(&local_root)?)
+    } else {
+        None
+    };
+    hasher.update(b"spec-review-diff-v2\n");
     hasher.update(format!("base:{base_oid}\n").as_bytes());
     hasher.update(format!("merge_base:{merge_base}\n").as_bytes());
 
-    for path in paths {
-        let base_digest = match git_bytes(repo_root, &["show", &format!("{merge_base}:{path}")])? {
-            Some(bytes) => sha256_bytes_hex(&bytes),
-            None => "ABSENT".to_string(),
+    for (path, entry) in entries {
+        let base_mode = entry
+            .as_ref()
+            .map_or("000000", |entry| entry.base_mode.as_str());
+        let base_digest = match (base_mode, entry.as_ref()) {
+            ("160000", Some(entry)) => entry.base_oid.clone(),
+            ("000000", _) => "ABSENT".to_string(),
+            _ => committed_review_digest(repo_root, &merge_base, &path)?,
         };
-        let head_digest = match head_ref {
-            Some(head) => match git_bytes(repo_root, &["show", &format!("{head}:{path}")])? {
-                Some(bytes) => sha256_bytes_hex(&bytes),
-                None => "DELETED".to_string(),
-            },
-            None => {
-                let full = repo_root.join(&path);
-                if full.is_file() {
-                    let bytes = fs::read(&full).map_err(error::DecapodError::IoError)?;
-                    sha256_bytes_hex(&bytes)
-                } else {
-                    "DELETED".to_string()
-                }
+        let full = local_root.join(&path);
+        let untracked_mode = if entry.is_none() {
+            materiality_file_mode(&fs::symlink_metadata(&full)?)
+        } else {
+            "000000"
+        };
+        let head_mode = entry
+            .as_ref()
+            .map_or(untracked_mode, |entry| entry.head_mode.as_str());
+        let head_digest = match (head_mode, head_ref, entry.as_ref()) {
+            ("000000", _, _) => "ABSENT".to_string(),
+            ("160000", Some(_), Some(entry)) => entry.head_oid.clone(),
+            ("160000", None, _) => working_gitlink(repo_root, &merge_base, &path)?,
+            (_, Some(head), _) => committed_review_digest(repo_root, head, &path)?,
+            ("120000", None, _) => {
+                let target = fs::read_link(&full)?;
+                sha256_bytes_hex(target.as_os_str().as_encoded_bytes())
+            }
+            (_, None, _) => {
+                let input = local_input.as_ref().ok_or_else(|| {
+                    error::DecapodError::ValidationError("Missing live spec review input".into())
+                })?;
+                let mut file = input.open_regular_without_links(&full)?;
+                let mut hash = Sha256::new();
+                std::io::copy(&mut file, &mut hash)?;
+                format!("{:x}", hash.finalize())
             }
         };
-        if base_digest == head_digest {
+        if base_mode == head_mode && base_digest == head_digest {
             continue;
         }
-        hasher.update(format!("path:{path}\t{base_digest}\t{head_digest}\n").as_bytes());
+        hasher.update(path.as_bytes());
+        hasher.update([0]);
+        hasher.update(format!("{base_mode}:{base_digest}\n{head_mode}:{head_digest}\n").as_bytes());
     }
 
     Ok(format!("{:x}", hasher.finalize()))
+}
+
+fn working_gitlink(
+    repo_root: &Path,
+    merge_base: &str,
+    path: &str,
+) -> Result<String, error::DecapodError> {
+    let invalid = || {
+        error::DecapodError::ValidationError(format!(
+            "Cannot inspect changed Git submodule '{path}'"
+        ))
+    };
+    let observed = git_bytes(
+        repo_root,
+        &[
+            "--literal-pathspecs",
+            "diff",
+            "--no-renames",
+            "--no-ext-diff",
+            "--no-color",
+            "--submodule=short",
+            "--ignore-submodules=none",
+            "--full-index",
+            merge_base,
+            "--",
+            path,
+        ],
+    )?
+    .ok_or_else(invalid)?;
+    let text = std::str::from_utf8(&observed).map_err(|_| invalid())?;
+    let gitlink = text
+        .lines()
+        .find_map(|line| line.strip_prefix("+Subproject commit "))
+        .ok_or_else(invalid)?;
+    // Git marks a dirty checkout with a suffix. Retain it so a committed
+    // candidate cannot reuse a review of uncommitted submodule changes.
+    let oid = gitlink.strip_suffix("-dirty").unwrap_or(gitlink);
+    if !matches!(oid.len(), 40 | 64) || !oid.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(invalid());
+    }
+    Ok(gitlink.to_owned())
+}
+
+fn committed_review_digest(
+    repo_root: &Path,
+    revision: &str,
+    path: &str,
+) -> Result<String, error::DecapodError> {
+    let bytes =
+        git_bytes(repo_root, &["show", &format!("{revision}:{path}")])?.ok_or_else(|| {
+            error::DecapodError::ValidationError(format!(
+                "Cannot read changed Git entry {revision}:{path}"
+            ))
+        })?;
+    Ok(sha256_bytes_hex(&bytes))
 }
 
 /// Compute the current workspace diff fingerprint against the configured base branch
@@ -2044,10 +2163,27 @@ pub fn load_authored_spec_sections_for_scope(
         _ => return Vec::new(),
     };
 
+    use std::io::Read;
+
+    let Ok(root) = project_root.canonicalize() else {
+        return Vec::new();
+    };
+    let Ok(input) = crate::core::validation_epoch::input::BoundedEpochInput::new(&root) else {
+        return Vec::new();
+    };
     let mut sections = Vec::new();
     for spec_path in spec_paths {
-        let full = project_root.join(spec_path);
-        if let Ok(raw) = fs::read_to_string(full) {
+        let Ok(file) = input.open_regular_without_links(&root.join(spec_path)) else {
+            continue;
+        };
+        const MAX_SPEC_BYTES: u64 = 64 * 1024 * 1024;
+        let mut raw = String::new();
+        if file
+            .take(MAX_SPEC_BYTES + 1)
+            .read_to_string(&mut raw)
+            .is_ok()
+            && raw.len() as u64 <= MAX_SPEC_BYTES
+        {
             sections.extend(parse_authored_spec_sections(spec_path, &raw));
         }
     }
