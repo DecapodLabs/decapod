@@ -481,6 +481,8 @@ publication readiness; the configured exact-candidate checks still govern releas
 
 ## Read-only observability CLI, RPC, and loopback HTTP interfaces (#860, #874, #1712-#1714, #1719-#1720, #1723, #1727-#1728, #1730-#1732)
 
+The allowlisted `observe.*` RPC operations return the existing versioned observation envelope through direct arguments and `rpc --stdin`. Calls can read the current checkout without initializing Local storage or recording agent presence.
+
 - **Read-only CLI (`src/decapod/cli.rs::ObserveCli`, `src/decapod/lib.rs::run_observe_command`)**:
   - `decapod observe specs [--dir <PATH>] [--offset <N>] [--limit <N>] [--include-excerpts] [--anchor-path <REL>] [--start-line <N>] [--end-line <N>] [--format json|text]`
   - `decapod observe timeline [--dir <PATH>] [--after-seq <N>] [--limit <N>] [--stream <NAME>] [--format json|text]`
