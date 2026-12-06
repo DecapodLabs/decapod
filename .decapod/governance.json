@@ -1134,6 +1134,14 @@
       "proof_refs": [
         "tests/cloud_cli_boundary.rs"
       ]
+    },
+    {
+      "id": "cp-specs-refresh-cloud-cli-boundary",
+      "summary": "Refresh living spec codebase attestation and spec reviews after tests/cloud_cli_boundary.rs XDG_DATA_HOME isolation fix.",
+      "input_digest": "sha256:bf171c88006ace18a2b54bd5c6510a3ac3cd6cfe30de2d3feb9d06b6d07d1dd3",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs"
+      ]
     }
   ],
   "intents": {
@@ -1173,24 +1181,24 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated for cross-UUID custody/signer/relay isolation (#2234), legacy repo.pr-readiness.v1 bootstrap (#2231), and UUID-routed Cloud DPoP custody (#2037) on merged v0.176.0 projections.",
-          "reviewed_code_fingerprint": "05a6d60876b4624cd7dd28fdb04659868f339fbb0940f59d20197cbc4c3e0906",
+          "reason": "Test-only XDG_DATA_HOME isolation in tests/cloud_cli_boundary.rs does not alter kernel architecture; attestation refreshed.",
+          "reviewed_code_fingerprint": "6d50c85f7e8e3e666c8cfb1499518695bd2bf954260a764dbf2cb7e3c8d5f80b",
           "spec_material_hash": "7358806624e03ca80fe62b04321148d1461c1e1e4202748d34a1fe25454917e7"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated for cross-UUID custody/signer/relay isolation (#2234), legacy repo.pr-readiness.v1 bootstrap (#2231), and UUID-routed Cloud DPoP custody (#2037) on merged v0.176.0 projections.",
-          "reviewed_code_fingerprint": "05a6d60876b4624cd7dd28fdb04659868f339fbb0940f59d20197cbc4c3e0906",
+          "reason": "Test-only XDG_DATA_HOME isolation in tests/cloud_cli_boundary.rs does not alter CLI/RPC/Cloud interfaces; attestation refreshed.",
+          "reviewed_code_fingerprint": "6d50c85f7e8e3e666c8cfb1499518695bd2bf954260a764dbf2cb7e3c8d5f80b",
           "spec_material_hash": "1cf8a242bb65c056f37dc5b6ccd1b46598ec119190f662de4d47b7dd495a5f01"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated for cross-UUID custody/signer/relay isolation (#2234), legacy repo.pr-readiness.v1 bootstrap (#2231), and UUID-routed Cloud DPoP custody (#2037) on merged v0.176.0 projections.",
-          "reviewed_code_fingerprint": "05a6d60876b4624cd7dd28fdb04659868f339fbb0940f59d20197cbc4c3e0906",
+          "reason": "Test-only XDG_DATA_HOME isolation preserves strict STORAGE_UNSAFE_PERMISSIONS enforcement in production while isolating Linux CI tests.",
+          "reviewed_code_fingerprint": "6d50c85f7e8e3e666c8cfb1499518695bd2bf954260a764dbf2cb7e3c8d5f80b",
           "spec_material_hash": "4c80cdffcd70cd3860f97d3a6b4f8778e3982204e119325f2528c886b79b56c0"
         }
       ],
@@ -1202,7 +1210,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796531348Z"
+      "updated_at": "1796536318Z"
     },
     "trajectory": {
       "active_boundaries": [
