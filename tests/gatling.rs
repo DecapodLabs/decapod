@@ -808,6 +808,52 @@ required = true
         !success && output.contains("Required proof plan is incomplete or failed"),
         "{output}"
     );
+    let db_path = dir.join(".decapod/data/decapod.db");
+    let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+    conn.execute(
+        "CREATE TRIGGER fixture_reject_health_observation BEFORE INSERT ON proof_events
+         WHEN NEW.claim_id = 'proof.fixture-head'
+         BEGIN SELECT RAISE(ABORT, 'fixture health observation refused'); END;",
+        [],
+    )
+    .unwrap();
+    drop(conn);
+    for (reference, passed) in [
+        ("HEAD", true),
+        ("refs/heads/nonexistent-gatling-proof", false),
+    ] {
+        config["proof"]["commands"][0]["args"][2] = toml::Value::String(reference.into());
+        std::fs::write(&config_path, toml::to_string_pretty(&config).unwrap()).unwrap();
+        let (success, output) = run(&dir, &["govern", "proof", "run"]);
+        assert!(
+            !success && !output.contains("All required proofs passed"),
+            "{output}"
+        );
+        let payload = output
+            .lines()
+            .find_map(|line| {
+                line.split_once("PROOF_OBSERVATION_UNRECORDED: ")
+                    .map(|(_, json)| json)
+            })
+            .unwrap_or_else(|| panic!("missing proof observation failure: {output}"));
+        let details: serde_json::Value = serde_json::from_str(payload).unwrap();
+        let observation = &details["observations"][0];
+        assert_eq!(observation["proof_name"], "fixture-head");
+        assert_eq!(observation["executed_passed"], passed);
+        let event_id = observation["journal_event_id"].as_str().unwrap();
+        let conn = decapod::core::db::db_connect(&db_path.to_string_lossy()).unwrap();
+        let journal_event: String = conn
+            .query_row(
+                "SELECT payload FROM events WHERE stream = 'verification' AND event_id = ?1",
+                [event_id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let journal: serde_json::Value = serde_json::from_str(&journal_event).unwrap();
+        assert_eq!(journal["run_id"], details["run_id"]);
+        assert_eq!(journal["passed"], passed);
+    }
+
     // T091: proof test is a stub — expect failure
     fail(&dir, &["govern", "proof", "test", "--name", "schema-check"]);
     // T092
