@@ -2995,7 +2995,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1`
+- Repository signal fingerprint: `a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3100,10 +3100,6 @@ still participates in the existing task-binding checks.
 - `action.execute_confined` (`ActionExecuteConfinedParams`: `request`, `execution_spec: ConfinedExecutionSpec`, optional `task_id`, optional `oci_image`): verifies active custody, persisted `Allow` admission, action-class and boundary-qualification consistency, exact `compute_execution_spec_digest` TOCTOU parity, and unchanged pre-launch workspace hashes before atomically claiming the single-use execution slot in `decapod.db::request_dedupe`; executes strictly through a kernel-launched rootless OCI container (`podman`/`docker` with live `inspect` verification of `--network=none`, `--cap-drop=ALL`, `--read-only`, canonical mounts, and admission labels) or atomic canonical workspace write (`host_mediated_workspace_wrapper`); and persists a tamper-evident `KernelExecutionWitness` (`decapod.kernel-execution-witness.v1`).
 - `action.reconcile` (`ActionReconcileParams`: `request`, `observation`, optional `task_id`, optional `oci_boundary_evidence`, and optional simulated `policy`): authoritative mode (`policy` omitted) runs inside a single atomic `DbBroker::with_transaction` that verifies live custody in `decapod.db::tasks`, enforces single-winner duplicate/concurrent serialization in `decapod.db::request_dedupe`, performs independent kernel filesystem/Git SHA-256 readback, requires a matching kernel-persisted `KernelExecutionWitness` via `require_causal_execution_witness` (cross-checking optional `oci_boundary_evidence` runtime and `container_id`), and commits the single-use reconciliation marker. Caller-supplied `policy`, missing witnesses, unmediated writes, or mismatched decoy container IDs always fail closed (`governed_ready = false`).
 - `action.matrix`: returns `decapod.host-enforcement-matrix.v1` separating `enforced`, `cooperative`, `unsupported`, and `not_run` across `oci_container_mediated_wrapper`, `host_mediated_workspace_wrapper`, `host_cli_hook_adapter`, `direct_unmediated_host_tool`, and `simulated_fixture_profile`.
-
-### Cloud enrollment and billing outcomes
-
-Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
 
 ### Local session lease reconciliation
 

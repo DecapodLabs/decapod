@@ -1080,6 +1080,11 @@
       "id": "issue-2166-rescope-review",
       "summary": "Record the reviewed Cloud CLI specification and task grant",
       "input_digest": "sha256:8814bb15761fb5a86744e56169b65758fcb6db1d3074503209eacaf5c6941e07"
+    },
+    {
+      "id": "issue-2166-v01753-merge",
+      "summary": "Integrate signed v0.175.3",
+      "input_digest": "sha256:fe0f65b86194a01962aab680d012732a29d6964b3ebb753fad3eeb6715de615c"
     }
   ],
   "intents": {
