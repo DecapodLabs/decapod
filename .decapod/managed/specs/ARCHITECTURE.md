@@ -1,3 +1,8 @@
+## Legacy `repo.pr-readiness.v1` bootstrap & UUID-routed Cloud DPoP custody (#2231, #2037)
+
+- **Legacy contract transition path (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: `verify_accepted_transition` adds a narrowly scoped branch when `accepted_contract` is `None` and `accepted_profile.id == "repo.pr-readiness.v1"`. `preserve_legacy_accepted_commands` verifies non-empty accepted commands, rejects `canonical_local_target = true`, validates `command_contract_digest`, enforces `required = true` and valid `RepositoryExecution` + `SourceCoverage` on every preserved accepted command, computes `legacy_accepted_commands_digest`, binds `repo_policy_transition_id`, and requires `evaluate_transition_approval` (shared with normal transitions). `transition_id_from_config` and `decapod.policy.accepted_repository_contract` emit the same deterministic `transition_id`.
+- **Routed Cloud custody & DPoP lookup (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_session.rs`)**: `run_with_hosted_todo_store` builds `BackendRoute::cloud(routed.clone(), connector.origin())` directly from `connect_control` so `DactylBridge::from_storage_context` locates the DPoP signer under the routed project scope. `is_compatible_cloud_project_id` accepts exact slug matches and canonical `<uuid>/<uuid>` routed project pairs while continuing to reject foreign repository slugs, and `admit_cloud_checkout` verifies `primary_task.repo_id == routed.canonical_name`. `SessionGuard::device_session_repository` allows `cloud_client::{status, status_live, devices}` to inspect both routed and slug device-key scopes.
+
 ## Managed resource claim diagnostics
 
 The managed task claim reads named resource availability through the
@@ -2410,7 +2415,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36`
+- Repository signal fingerprint: `a8038c38117ccb72f16c6f52e11d20ce40bd177f61582c21c6abb9ad8f0e08fc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,8 @@
+## Legacy `repo.pr-readiness.v1` bootstrap diagnostics & Cloud device status interfaces (#2231, #2037)
+
+- **Policy transition diagnostics (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Exposes `legacy_accepted_commands_digest(accepted_commands)` and surfaces the concrete `transition_id` in `decapod.policy.accepted_repository_contract` diagnostics when an accepted `repo.pr-readiness.v1` base lacks `proof.repository_contract`. Approval continues to flow exclusively through `DECAPOD_REPO_TRANSITION_APPROVAL`, `DECAPOD_REPO_TRANSITION_DECISION_ID`, or non-CI local `policy.db` approval for scope `repo.pr-readiness.v1`.
+- **Cloud status & devices output (`src/decapod/core/cloud_client.rs`)**: `decapod cloud status`, `decapod cloud status --live`, `decapod cloud devices`, and `decapod cloud devices --live` preserve their existing JSON schemas (`decapod.cloud.session.v1`, `decapod.cloud.devices.v1`) while resolving enrolled DPoP device keys stored under routed `<org-uuid>/<project-uuid>` scopes.
+
 ## Managed resource claim diagnostics
 
 A confirmed preflight blocker returns `SHARED_RESOURCE_OCCUPIED` through
@@ -2995,7 +3000,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36`
+- Repository signal fingerprint: `a8038c38117ccb72f16c6f52e11d20ce40bd177f61582c21c6abb9ad8f0e08fc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,3 +1,8 @@
+## Legacy `repo.pr-readiness.v1` repository-contract bootstrap recovery & UUID-routed Cloud DPoP custody (#2231, #2037)
+
+- **Bootstrap recovery without circular deadlock (`#2231`)**: Repositories whose accepted base branch already declared `[proof.required_profile] id = "repo.pr-readiness.v1"` and `[[proof.commands]]` prior to `[proof.repository_contract]` (such as `DecapodLabs/pincher` and `DecapodLabs/amnion`) can now adopt an explicit reviewed `proof.repository_contract` through an independently authorized transition rather than deadlocking before approval evaluation. Recovery preserves every accepted proof command, requires explicit `required = true`, execution declarations, and source coverage, forbids `canonical_local_target` retargeting, binds a deterministic `transition_id`, and rejects unauthorized or weakened candidates.
+- **UUID-routed Cloud project DPoP custody & inspection (`#2037`, `#2041`, `#1896`)**: Hosted Cloud repositories routed to service-assigned `<org-uuid>/<project-uuid>` identities keep DPoP proof signing, hosted task reads, checkout custody binding/verification, and `decapod cloud status` / `decapod cloud devices` reporting aligned with the routed repository scope without disabling DPoP or falling back to local SQLite.
+
 ## Nested checkout admission (#2122)
 
 A task owner can work from a tracked child directory of an admitted
@@ -1670,7 +1675,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36`
+- Repository signal fingerprint: `a8038c38117ccb72f16c6f52e11d20ce40bd177f61582c21c6abb9ad8f0e08fc`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

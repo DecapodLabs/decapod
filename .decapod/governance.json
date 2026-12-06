@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
+    "accepted_commit": "00bfe105d66a83c8ed767681ad96942793cd7b4c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,94 +1056,58 @@
     }
   },
   "change": {
-    "id": "change_01M9267QGKMNW9M2K82DJWEBPA",
-    "base_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
+    "id": "change_2231_2037",
+    "base_commit": "00bfe105d66a83c8ed767681ad96942793cd7b4c",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2084-independent-fixture-proof": {
-      "statement": "The declared offline Cloud fixture and Rust library proof keep equivalent test coverage under independent GitHub jobs.",
-      "falsifier": "The named fixture recipe still includes the complete library suite, or Tests (core) can succeed when the independent library job fails.",
+    "claim-cloud-dpop-routed-2037": {
+      "statement": "UUID-routed Cloud repositories preserve DPoP proof signing in hosted todo reads, hosted workspace custody admission/verification, and cloud status/devices inspection while rejecting foreign repository slugs.",
+      "falsifier": "Hosted todo reads miss the routed DPoP signer, UUID-routed custody fails with CLOUD_CUSTODY_PROJECT_MISMATCH, or a foreign repo slug passes compatibility checks.",
       "status": "supported",
       "proof_refs": [
-        ".github/workflows/ci.yml",
-        "tests/source_ci_profile_policy.rs"
+        "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected"
+      ]
+    },
+    "claim-legacy-bootstrap-2231": {
+      "statement": "Legacy repo.pr-readiness.v1 bases without proof.repository_contract accept independently authorized bootstrap preserving all accepted proof commands while rejecting unauthorized, weakened, stale, or replayed candidates.",
+      "falsifier": "Any unauthorized, weakened, optional, local-target, stale, expired, untrusted, or replayed bootstrap passes verify_accepted_transition, or an exact maintainer-signed Pincher/Amnion bootstrap fails.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2084-activate-plan",
-      "summary": "Record the reviewed consumer proof activation",
-      "input_digest": "sha256:965da24900c67bb9394b5d4aec7de29f1b753820d5e2237ce7648aa536651b5a"
-    },
-    {
-      "id": "issue-2084-activate-reviews",
-      "summary": "Record reviews for independent consumer proof",
-      "input_digest": "sha256:eacfaffc112a2e46dc487e6ec4371b6a7cd8357f691a68f98b83fa963009fe69"
-    },
-    {
-      "id": "2084-accepted-v01741-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:1e1f3e2c80dd3e30385b60817b1d0bd24c01e7b96e73478184458d5caf721ec3"
-    },
-    {
-      "id": "2084-accepted-v01741-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:86f387433989c146ec6efdabb3aad13b86757539597bdaf2c8e84ee08af04ee3"
-    },
-    {
-      "id": "issue-2084-accepted-v01743-merge",
-      "summary": "Integrate signed v0.174.3 and retain the reviewed independent consumer and library jobs",
-      "input_digest": "sha256:ee2b981c733be8dbede6aa28178c48d2d54d7f7a9c317b09298421b84e5b5feb"
-    },
-    {
-      "id": "issue-2084-reviewed-v01743",
-      "summary": "Record v0.174.3 reviews for independent hosted consumer and library proof",
-      "input_digest": "sha256:3b761eed740c7b0e095d2ed6ba815e986fa2972d9272df77c851e6012b33ef8d"
-    },
-    {
-      "id": "issue-2084-accepted-v01752-merge",
-      "summary": "Integrate signed v0.175.2",
-      "input_digest": "sha256:740f62ce8381984401e42a8ff604a5f9243fee02ffa94e188bbcad80a7598ca0"
-    },
-    {
-      "id": "issue-2084-reviewed-v01752",
-      "summary": "Record v0.175.2 reviews for independent hosted consumer and library proof",
-      "input_digest": "sha256:41e32346d2f0f4e934d51fb90adfc3e96b88b00ee75e37f0b8b21150c5305984"
-    },
-    {
-      "id": "issue-2084-accepted-v01753-merge",
-      "summary": "Integrate signed v0.175.3",
-      "input_digest": "sha256:eb4c8bfae6b35c86f7b088bb585b90f3b4710b84db4b12d5177561b62cf82788"
-    },
-    {
-      "id": "issue-2084-reviewed-v01753",
-      "summary": "Record v0.175.3 reviews for independent hosted consumer and library proof",
-      "input_digest": "sha256:0f365ffb4f14d4903d1c92abc37e4425ede31273c96df41370391211ea4fff4a"
+      "id": "cp-bootstrap-cloud-dpop-1",
+      "summary": "Add independently authorized legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and fix UUID-routed Cloud DPoP custody (#2037)",
+      "input_digest": "sha256:d8e91bfc7aac01a2f22cfd16301e5f23d8b6ee7919f5584d5b2c74ee6d272919",
+      "proof_refs": [
+        "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected",
+        "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M9267QGKMNW9M2K82DJWEBPA": {
+    "intent:run_2231_2037": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree on origin/master; preserve all accepted checks and DPoP signing"
       ],
       "constraints": [
-        "allow:[.github/workflows/ci.yml",
-        ".decapod/config.toml",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "src/decapod/core"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9267QGKMNW9M2K82DJWEBPA",
+      "id": "intent:run_2231_2037",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Activate independent Cloud fixture and Rust library jobs\n\nGitHub #2084. Activate only the exact workflow already admitted by the released controller, re-review its one-path source inventory change, and require both exact hosted results.",
-      "refined_intent": "Activate independent Cloud fixture and Rust library jobs\n\nGitHub #2084. Activate only the exact workflow already admitted by the released controller, re-review its one-path source inventory change, and require both exact hosted results.",
+      "raw_intent": "Legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and Cloud routed-identity DPoP custody (#2037)",
+      "refined_intent": "Add narrowly scoped independently authorized legacy bootstrap path and fix UUID-routed Cloud DPoP key lookup and custody checks",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1155,226 +1119,45 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment. | Activate the reviewed Cloud consumer workflow split | Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment. | Activate the reviewed Cloud consumer workflow split | Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment. | Activate the reviewed Cloud consumer workflow split | Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment. | Activate the reviewed Cloud consumer workflow split | Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment. | Activate the reviewed Cloud consumer workflow split | Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment. | Activate the reviewed Cloud consumer workflow split | Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment. | Activate the reviewed Cloud consumer workflow split | Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
-        }
-      ],
       "human_questions": [],
-      "intent": "Run the named offline Cloud consumer fixtures independently of the full Rust library suite. Keep both required outcomes and use exactly the controller-approved workflow bytes.",
-      "original_request": "Complete GitHub #2084 with dedicated file commits, exact hosted proof and verified deployment.",
+      "intent": "Resolve legacy repo.pr-readiness.v1 repository-contract bootstrap deadlock (#2231) and UUID-routed Cloud DPoP custody/inspection defects (#2037)",
       "phases": [],
-      "proof_hooks": [
-        "The 59 platform-compatible source CI policy cases pass with the exact activated workflow and agent.init detects only the reviewed workflow input change. The Linux-only runner fixtures remain for hosted verification.",
-        "The immutable GitHub candidate produces separate consumer and library jobs and retains the required full-library dependency in Tests (core)."
-      ],
+      "proof_hooks": [],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The accepted executor supports independently required consumer and library proof lanes.",
-          "reviewed_code_fingerprint": "60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36",
-          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The GitHub aggregate and consumer status names and CLI contracts remain in place.",
-          "reviewed_code_fingerprint": "60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36",
-          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The full existing test scope and exact candidate custody are still required.",
-          "reviewed_code_fingerprint": "60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Activate the reviewed Cloud consumer workflow split",
+      "title": "Legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and Cloud routed-identity DPoP custody (#2037)",
       "todo_ids": [
-        "bugs_01m9264tndxhn41c"
+        "code_01m94ej25vy425hy"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796519223Z"
+      "updated_at": "1796521987Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree on origin/master; preserve all accepted checks and DPoP signing"
       ],
-      "artifact_hash": "sha256:bf60e8a430657dd5278983437c0eeb7c62889f90e33b008141edd686ff7c5656",
+      "artifact_hash": "sha256:326607f38e16e1873ce66a5fdf1302190a64003345e6600f4eab1a2957482c2d",
       "checks": [
         {
-          "name": "actionlint",
+          "name": "cargo-clippy-all-features",
           "status": "passed"
         },
         {
-          "name": "exact-workflow-inventory",
+          "name": "cargo-fmt",
           "status": "passed"
         },
         {
-          "name": "source-policy-macos-59-cases",
+          "name": "unit-cloud-workspace",
+          "status": "passed"
+        },
+        {
+          "name": "unit-repository-profile",
+          "status": "passed"
+        },
+        {
+          "name": "unit-validation-rules",
           "status": "passed"
         }
       ],
@@ -1383,20 +1166,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9267QGKMNW9M2K82DJWEBPA",
+            "intent_id": "intent:run_2231_2037",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9267QGKMNW9M2K82DJWEBPA",
+            "intent_id": "intent:run_2231_2037",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9267QKSATBP8XA9ZNPYG466",
+            "detail": "trajectory:run_2231_2037",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9267QGKMNW9M2K82DJWEBPA",
+            "intent_id": "intent:run_2231_2037",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1405,28 +1188,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9267QKSATBP8XA9ZNPYG466": {
+          "run_2231_2037": {
             "evidence_only": true,
-            "id": "branch_01M9267QKSATBP8XA9ZNPYG466",
-            "intent_id": "intent:change_01M9267QGKMNW9M2K82DJWEBPA",
+            "id": "run_2231_2037",
+            "intent_id": "intent:run_2231_2037",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/ci.yml",
-                  "tests/source_ci_profile_policy.rs",
-                  "Actionlint and the 59 platform-compatible source-CI policy cases pass with the reviewed split; three Linux runner fixtures are reserved for hosted verification. The released controller accepts the exact workflow bytes and its one-path inventory delta. Both hosted result classes remain required."
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_session.rs",
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/cloud_client.rs",
+                  "src/decapod/core/cloud_session.rs",
+                  "tests/unit/core/repository_profile_tests.rs",
+                  "tests/unit/core/cloud_workspace_tests.rs",
+                  "39/39 repository_profile, 4/4 cloud_workspace, 17/17 validation_rules passed; clippy 0 warnings; live Cloud custody verified on DecapodLabs/darkmatter"
                 ],
                 "proof_refs": [
-                  "source-policy-macos-59-cases",
-                  "exact-workflow-inventory",
-                  "actionlint"
+                  "cargo-fmt",
+                  "cargo-clippy-all-features",
+                  "unit-repository-profile",
+                  "unit-cloud-workspace",
+                  "unit-validation-rules"
                 ],
                 "scope": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[.github/workflows/ci.yml"
+                  "src/decapod/core"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1436,28 +1229,36 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "Actionlint and the 59 platform-compatible source-CI policy cases pass with the reviewed split; three Linux runner fixtures are reserved for hosted verification. The released controller accepts the exact workflow bytes and its one-path inventory delta. Both hosted result classes remain required."
+        "39/39 repository_profile, 4/4 cloud_workspace, 17/17 validation_rules passed; clippy 0 warnings; live Cloud custody verified on DecapodLabs/darkmatter"
       ],
       "inspected_files": [
-        ".github/workflows/ci.yml",
-        "tests/source_ci_profile_policy.rs"
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_session.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_rules.rs"
       ],
-      "intent_id": "intent:change_01M9267QGKMNW9M2K82DJWEBPA",
-      "modified_files": [],
+      "intent_id": "intent:run_2231_2037",
+      "modified_files": [
+        "src/decapod/core/cloud_client.rs",
+        "src/decapod/core/cloud_session.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_rules.rs",
+        "tests/unit/core/cloud_workspace_tests.rs",
+        "tests/unit/core/repository_profile_tests.rs"
+      ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "Run plain decapod validate for GitHub Actions source-CI proof and publish PR"
       ],
       "repo_scope": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[.github/workflows/ci.yml"
+        "src/decapod/core"
       ],
-      "run_id": "branch_01M9267QKSATBP8XA9ZNPYG466",
+      "run_id": "run_2231_2037",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9264tndxhn41c",
+      "task_id": "code_01m94ej25vy425hy",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

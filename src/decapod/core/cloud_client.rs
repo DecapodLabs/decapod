@@ -1883,22 +1883,50 @@ pub fn status(
     let origin = selected_origin()?;
     let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
     let guard = store.lock(LOCK_TIMEOUT)?;
-    Ok(local_status(project_root, identity, &origin, guard.state()))
+    let routed_repo = guard.device_session_repository().ok().flatten();
+    Ok(local_status(
+        project_root,
+        identity,
+        routed_repo.as_deref(),
+        &origin,
+        guard.state(),
+    ))
+}
+
+fn load_device_key_for_repo_or_routed(
+    origin: &str,
+    identity: &RepositoryIdentity,
+    routed_repo: Option<&str>,
+    project_root: &Path,
+) -> Option<crate::core::cloud_dpop::DeviceKeyMaterial> {
+    let mut scopes = Vec::new();
+    if let Some(routed) = routed_repo.filter(|r| !r.trim().is_empty()) {
+        scopes.push(routed);
+    }
+    if !scopes.contains(&identity.canonical_name.as_str()) {
+        scopes.push(identity.canonical_name.as_str());
+    }
+    for scope in scopes {
+        if let Some(key) =
+            crate::core::cloud_dpop::DeviceKeyStore::for_project(origin, scope, project_root)
+                .ok()
+                .and_then(|ks| ks.load().ok().flatten())
+        {
+            return Some(key);
+        }
+    }
+    None
 }
 
 fn local_status(
     project_root: &Path,
     identity: &RepositoryIdentity,
+    routed_repo: Option<&str>,
     origin: &str,
     state: &SessionState,
 ) -> serde_json::Value {
-    let device_key = crate::core::cloud_dpop::DeviceKeyStore::for_project(
-        origin,
-        &identity.canonical_name,
-        project_root,
-    )
-    .ok()
-    .and_then(|ks| ks.load().ok().flatten());
+    let device_key =
+        load_device_key_for_repo_or_routed(origin, identity, routed_repo, project_root);
     serde_json::json!({
         "schema_version": "decapod.cloud.session.v1",
         "repository": identity.canonical_name,
@@ -1979,7 +2007,13 @@ pub fn status_live(
                 "Check the selected project's usage and spend cap in Cloud Admin.",
             )
         })?;
-    let mut result = local_status(project_root, identity, &origin, state);
+    let mut result = local_status(
+        project_root,
+        identity,
+        Some(selected.canonical_name.as_str()),
+        &origin,
+        state,
+    );
     result["resource_limits"] = resources.clone();
     if let Some(spend_status) = resources
         .pointer("/paid_overages/status")
@@ -2015,16 +2049,25 @@ pub fn devices(
     let store = SessionStore::for_project(&origin, &identity.canonical_name, project_root)?;
     let guard = store.lock(LOCK_TIMEOUT)?;
     let state = guard.state();
-    let key_store = crate::core::cloud_dpop::DeviceKeyStore::for_project(
-        &origin,
-        &identity.canonical_name,
-        project_root,
-    )?;
-    let local_device = key_store.inspect(&origin, &identity.canonical_name)?;
+    let cached_routed = guard.device_session_repository().ok().flatten();
+    let mut inspected_scopes = Vec::new();
     let mut devices_list = Vec::new();
-    if let Some(entry) = &local_device {
-        devices_list.push(serde_json::json!(entry));
+    let mut push_scope_device = |scope: &str| -> Result<(), DecapodError> {
+        if scope.trim().is_empty() || inspected_scopes.iter().any(|s| s == scope) {
+            return Ok(());
+        }
+        inspected_scopes.push(scope.to_string());
+        let key_store =
+            crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, scope, project_root)?;
+        if let Some(entry) = key_store.inspect(&origin, scope)? {
+            devices_list.push(serde_json::json!(entry));
+        }
+        Ok(())
+    };
+    if let Some(routed) = cached_routed.as_deref() {
+        push_scope_device(routed)?;
     }
+    push_scope_device(&identity.canonical_name)?;
     #[cfg_attr(not(feature = "supabase-cloud"), allow(unused_mut))]
     let mut server_readiness = "not_checked";
     #[cfg_attr(not(feature = "supabase-cloud"), allow(unused_mut))]
@@ -2055,6 +2098,7 @@ pub fn devices(
         ));
         let selected =
             crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;
+        push_scope_device(&selected.canonical_name)?;
         let mut req_meta = CloudResponseMetadata::default();
         let response = connector
             .account_request_with_metadata(

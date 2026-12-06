@@ -8,7 +8,7 @@
 //! DPoP private keys remain exclusively on the host session boundary.
 
 #[cfg(feature = "supabase-cloud")]
-use crate::core::backend::{BackendRoute, BackendSelection, StorageContext};
+use crate::core::backend::{BackendRoute, StorageContext};
 use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
 use crate::core::cloud_proof::{
     CloudControlDenialKind, CloudControlError, CustodyBindReceipt, CustodyBindRequest,
@@ -1632,6 +1632,36 @@ pub fn storage_task_to_todo_task(task: &StorageTask) -> TodoTask {
     }
 }
 
+fn is_canonical_uuid(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    if bytes.len() != 36 {
+        return false;
+    }
+    for (idx, &b) in bytes.iter().enumerate() {
+        if matches!(idx, 8 | 13 | 18 | 23) {
+            if b != b'-' {
+                return false;
+            }
+        } else if !b.is_ascii_hexdigit() {
+            return false;
+        }
+    }
+    true
+}
+
+/// Cloud control-plane routing maps repository slugs (`Owner/repo`) onto
+/// service-assigned canonical UUID pairs (`<org-uuid>/<project-uuid>`).
+fn is_routed_project_uuid_pair(project_id: &str) -> bool {
+    let Some((org, proj)) = project_id.split_once('/') else {
+        return false;
+    };
+    !proj.contains('/') && is_canonical_uuid(org) && is_canonical_uuid(proj)
+}
+
+fn is_compatible_cloud_project_id(candidate: &str, repo_identity: &RepositoryIdentity) -> bool {
+    candidate == repo_identity.canonical_name || is_routed_project_uuid_pair(candidate)
+}
+
 #[cfg(feature = "supabase-cloud")]
 fn run_with_hosted_todo_store<T, F, Fut>(
     project_root: &Path,
@@ -1643,17 +1673,12 @@ where
     F: FnOnce(DactylTodoStore) -> Fut,
     Fut: std::future::Future<Output = anyhow::Result<T>>,
 {
-    let (_connector, routed, bearer) =
+    let (connector, routed, bearer) =
         crate::core::cloud_client::connect_control(project_root, identity)?;
-    let origin = crate::core::cloud_client::selected_origin()?;
-    let selection = BackendSelection::from_project(project_root)?;
-    let route = match selection.route(Some(&origin))? {
-        route @ BackendRoute::Cloud { .. } => route,
-        BackendRoute::Local { .. } => BackendRoute::Cloud {
-            repository: routed.clone(),
-            uri: origin,
-        },
-    };
+    // Bind the Dactyl storage route to the service-routed repository identity
+    // and connector origin so DPoP proof signer lookup uses the same scope as
+    // `cloud_client::connect` and `resolve_operational_session` (#2037).
+    let route = BackendRoute::cloud(routed.clone(), connector.origin())?;
     let context = StorageContext::from_route(route, Some(&bearer))?
         .with_cloud_datastore(crate::core::backend::CloudDatastore::Managed)?;
     let store = DactylTodoStore::new(context, &routed.canonical_name);
@@ -1801,10 +1826,13 @@ pub fn admit_cloud_checkout(
 
     #[cfg(feature = "supabase-cloud")]
     {
-        if routed.canonical_name != identity.canonical_name {
+        if !is_compatible_cloud_project_id(&routed.canonical_name, &identity)
+            || (!primary_task.repo_id.trim().is_empty()
+                && primary_task.repo_id != routed.canonical_name)
+        {
             return Err(DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_PROJECT_MISMATCH: repository identity '{}' resolved to incompatible cloud project '{}'",
-                identity.canonical_name, routed.canonical_name
+                "CLOUD_CUSTODY_PROJECT_MISMATCH: repository identity '{}' resolved to incompatible cloud project '{}' (task repo '{}')",
+                identity.canonical_name, routed.canonical_name, primary_task.repo_id
             )));
         }
         let store = CloudCustodyStore::machine()?;
@@ -1879,7 +1907,7 @@ pub fn check_cloud_authoring(
 
     if is_container_relay_active() {
         let relay = RelayProofControlTransport::from_env()?;
-        if relay.project_id != identity.canonical_name {
+        if !is_compatible_cloud_project_id(&relay.project_id, &identity) {
             return Err(DecapodError::ValidationError(format!(
                 "CLOUD_CUSTODY_PROJECT_MISMATCH: container handoff project '{}' does not match checkout project '{}'",
                 relay.project_id, identity.canonical_name
@@ -1918,7 +1946,7 @@ pub fn check_cloud_authoring(
                 toplevel.display()
             ))
         })?;
-    if record.project_id != identity.canonical_name {
+    if !is_compatible_cloud_project_id(&record.project_id, &identity) {
         return Err(DecapodError::ValidationError(format!(
             "CLOUD_CUSTODY_PROJECT_MISMATCH: checkout custody belongs to '{}' rather than '{}'",
             record.project_id, identity.canonical_name

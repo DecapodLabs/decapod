@@ -399,3 +399,34 @@ fn cloud_container_launch_command_contains_only_non_secret_handoff_and_no_sqlite
     assert!(!cmd.contains("decapod.db"));
     assert!(!cmd.contains("database backup"));
 }
+
+#[test]
+fn routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected() {
+    let identity = RepositoryIdentity {
+        canonical_name: "DecapodLabs/darkmatter".into(),
+        owner: "DecapodLabs".into(),
+        repository: "darkmatter".into(),
+        remote_url: "https://github.com/DecapodLabs/darkmatter.git".into(),
+    };
+    assert!(is_compatible_cloud_project_id(
+        "DecapodLabs/darkmatter",
+        &identity
+    ));
+    assert!(is_compatible_cloud_project_id(
+        "a39a9ec5-96b5-4042-9fd7-5d81c43826b6/fea1d0ab-8af7-40ed-b7e1-ab5273f992f7",
+        &identity
+    ));
+    assert!(!is_compatible_cloud_project_id(
+        "ForeignOrg/other",
+        &identity
+    ));
+    assert!(!is_compatible_cloud_project_id(
+        "a39a9ec5-96b5-4042-9fd7-5d81c43826b6/not-a-uuid",
+        &identity
+    ));
+    assert!(!is_compatible_cloud_project_id(
+        "a39a9ec5-96b5-4042-9fd7-5d81c43826b6/fea1d0ab-8af7-40ed-b7e1-ab5273f992f7/extra",
+        &identity
+    ));
+    assert!(!is_compatible_cloud_project_id("", &identity));
+}
