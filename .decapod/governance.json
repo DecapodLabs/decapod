@@ -1263,6 +1263,11 @@
       "id": "issue-2236-34-v179-intent",
       "summary": "chore(managed): refresh INTENT.md after v0.179.0 merge (#2236)",
       "input_digest": "sha256:d891d9d68e6da2ac42367b9b5a8d3414b079cf8909bb3bfe25e6c28a7927cc6c"
+    },
+    {
+      "id": "issue-2236-35-v179-ifaces",
+      "summary": "chore(managed): refresh INTERFACES.md after v0.179.0 merge (#2236)",
+      "input_digest": "sha256:ef2902ad7b947862b6c85a8ea95ef22339ae4505614c57f88a88c24ba3c6cc39"
     }
   ],
   "intents": {
