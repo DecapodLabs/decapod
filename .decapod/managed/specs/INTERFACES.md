@@ -3163,3 +3163,9 @@ error `details`:
 - **`decapod workspace detach` (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`)**: Releases only the `externally_provisioned` custody binding (`detached`, `worktree_preserved: true`) without modifying or deleting the worktree directory, Git worktree registration, branch, or uncommitted files. Refuses `decapod_managed` worktrees (`WORKSPACE_DETACH_MANAGED_REFUSED`) and refuses detaching another actor's active exclusive lease (`AUTHORING_CHECKOUT_OCCUPIED`).
 - **`WorkspaceStatus.ownership_kind` & supported vs. unsupported modes**: `decapod workspace status` reports `ownership_kind` (`"decapod_managed"` or `"externally_provisioned"`) for admitted checkouts and fails closed (`can_work: false`) for unattached external worktrees, symlink-aliased paths, detached HEAD, protected branches, and drifted branches. Supported modes: local-backend registered Git worktrees (worktree isolation, and container isolation when running inside a verified container meeting accepted `[custody].isolation`). Unsupported combinations: Cloud backend (`AUTHORING_PROFILE_UNSUPPORTED`), main repository checkout, protected refs, unregistered directories, symlink aliases, and unattached external worktrees.
 - A delegated refusal from workspace attach leaves the binding and workspace lifecycle stream unchanged. The external adoption path in workspace ensure checks the grant for workspace ensure.
+
+## Qualify the exact attempt-scoped GitHub Actions controller
+
+The candidate workflow remains bound to the exact reviewed digest and carrier path. The release must include this controller before the independently reviewed workflow bytes are activated.
+
+The reviewed successor has workflow SHA-256 `e0357e0c54524e4f9b5e8abb7c5ec3bf73d31b5ba4239abc0e5c8913c50cf186`. Its integration artifacts and current job identities use the same custody contract.
