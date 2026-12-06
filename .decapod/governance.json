@@ -1293,6 +1293,11 @@
       "id": "issue-2236-40-v179-val",
       "summary": "chore(managed): refresh VALIDATION.md after v0.179.0 merge (#2236)",
       "input_digest": "sha256:040c7b237dfdf02d3fb5e6da118967f48077d4330c6b82855cb835bb676f1331"
+    },
+    {
+      "id": "issue-2236-41-v179-manifest",
+      "summary": "chore(managed): refresh specs manifest and spec reviews after v0.179.0 merge (#2236)",
+      "input_digest": "sha256:47968866faf1cd5f9c376246cf79f19806cf0eee6c846e1f7672c43ccc4ded03"
     }
   ],
   "intents": {
@@ -1340,22 +1345,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after integrating #2243; explicit actor threading across workspace, validate, todo, broker, validation_history, and worker dispatch remains accurate.",
-          "reviewed_code_fingerprint": "d2cc7d7b10dab341917848fb868aa43e1a3e52ccf51005e99a9541164df3571d",
+          "reason": "Verified ARCHITECTURE.md after integrating origin/master v0.179.0; explicit actor threading across workspace, validate, todo, broker, validation_history, and worker dispatch remains accurate.",
+          "reviewed_code_fingerprint": "a822c7b91846602b72ea665f0d67f65c504b89614c900bb494bc3706ff2ed3d6",
           "spec_material_hash": "a9b74dd931ec56cd52e970c2fa66d10a90171014b57e8858c5df3bdcfda10757"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after integrating #2243; explicit-actor Rust APIs, native RPC error contracts, worker env contract, and #2236 qualification suites remain accurate.",
-          "reviewed_code_fingerprint": "d2cc7d7b10dab341917848fb868aa43e1a3e52ccf51005e99a9541164df3571d",
+          "reason": "Verified INTERFACES.md after integrating origin/master v0.179.0; explicit-actor Rust APIs, native RPC error contracts, worker env contract, and #2236 qualification suites remain accurate.",
+          "reviewed_code_fingerprint": "a822c7b91846602b72ea665f0d67f65c504b89614c900bb494bc3706ff2ed3d6",
           "spec_material_hash": "39df535437f21fbea7c7640d8cd8d11d4ef8b8542be44965cd675033afbca7b5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after integrating #2243; native actor isolation, session auth boundaries, broker attribution, and supervised validation worker isolation remain accurate.",
-          "reviewed_code_fingerprint": "d2cc7d7b10dab341917848fb868aa43e1a3e52ccf51005e99a9541164df3571d",
+          "reason": "Verified SECURITY.md after integrating origin/master v0.179.0; native actor isolation, session auth boundaries, broker attribution, and supervised validation worker isolation remain accurate.",
+          "reviewed_code_fingerprint": "a822c7b91846602b72ea665f0d67f65c504b89614c900bb494bc3706ff2ed3d6",
           "spec_material_hash": "b4e73854afbd559489b10f143f91f845a47578025c0f95d2d0abe9cd573af069"
         }
       ],
@@ -1367,7 +1372,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796563882Z"
+      "updated_at": "1796567191Z"
     },
     "trajectory": {
       "active_boundaries": [
