@@ -400,6 +400,50 @@ fn reviewed_next_hop_docs_workflow_digest_preserves_checks_and_stays_path_bound(
 }
 
 #[test]
+fn reviewed_native_release_images_preserve_catalog_and_are_path_bound() {
+    let release_path = ".github/workflows/release.yml";
+    let other_path = ".github/workflows/docs.yml";
+    let native_image_workflow_digest =
+        "sha256:c7e5eaf9bb51cda69060a0afd233890bfdd418afad764ba7759820e9fb58635f";
+    let executor = accepted_executor();
+    let (mut declaration, mut sources, facts) = accepted_executor_inputs();
+    let baseline = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+
+    sources
+        .files
+        .insert(release_path.into(), native_image_workflow_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    let transition = required_source_catalog_with_executor(
+        Some(&declaration),
+        &sources,
+        &facts,
+        Some(&executor),
+    )
+    .unwrap();
+    assert_eq!(catalog_shape(&transition), catalog_shape(&baseline));
+
+    sources
+        .files
+        .insert(other_path.into(), native_image_workflow_digest.into());
+    declaration.reviewed_sources_digest = sources.digest().unwrap();
+    assert!(matches!(
+        required_source_catalog_with_executor(
+            Some(&declaration),
+            &sources,
+            &facts,
+            Some(&executor),
+        ),
+        Err(PlanningFailure::ControllerContractUnsupported(path)) if path == other_path
+    ));
+}
+
+#[test]
 fn reviewed_release_host_staging_digest_preserves_catalog_and_is_path_bound() {
     let release_path = ".github/workflows/release.yml";
     let other_path = ".github/workflows/docs.yml";
