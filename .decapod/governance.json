@@ -1095,6 +1095,11 @@
       "id": "issue-2246-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:04465590d12fdd5fb0992c6683d57200e2d70d4c644ba8908b7932c49b08354d"
+    },
+    {
+      "id": "issue-2246-v01791-scope",
+      "summary": "Record the rebased scope for issue #2246",
+      "input_digest": "sha256:a1c5aedc29eb51a690a1c4758dde58ee14b5bb78df4c98fffcffdd2d580222f0"
     }
   ],
   "intents": {
@@ -1271,11 +1276,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Return the supported contributor account response in the loopback Cloud custody fixture. Preserve typed denials, authoritative repository and project custody, and no SQLite fallback.",
+      "intent": "Model the existing contributor account registration response in the Cloud custody integration fixture.",
       "original_request": "Fix GitHub issues using dedicated file commits, exact GitHub Actions and verified releases.",
       "phases": [],
       "proof_hooks": [
-        "The full Cloud custody suite passes on the isolated loopback transport, retaining worker validation, tampering and lost-acknowledgement checks."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1309,7 +1314,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796557878Z"
+      "updated_at": "1796598783Z"
     },
     "trajectory": {
       "active_boundaries": [
