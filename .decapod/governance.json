@@ -1061,6 +1061,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2108-immutable-preflight": {
+      "statement": "On signed v0.178.0, merge preflight reported the six expected conflict families without changing fixture objects, index or checked-out files.",
+      "falsifier": "Conflict classifications change, the preflight writes outside the scratch object store, or the captured Git subjects are ambiguous.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
+    },
     "issue-2108-merge-preview": {
       "statement": "Merge preflight identifies the compared commits and labels known conflict types without changing checkout or index state.",
       "falsifier": "A generated-only or authored spec conflict is mislabeled, a reviewed configuration or source conflict is lost, or the preview creates merge state.",
@@ -1140,6 +1148,11 @@
       "id": "issue-2108-v01780-accepted-merge",
       "summary": "Integrate the signed v0.178.0 master into the conflict classification candidate",
       "input_digest": "sha256:3b2ba404c72397f5d43424b07349a5cbfa9448060f1d16fa546bd0685e9aef9a"
+    },
+    {
+      "id": "issue-2108-v01780-reviewed-proof",
+      "summary": "Record isolated merge preview verification and spec review",
+      "input_digest": "sha256:e132d3b109be5c1706a8d479458d333498b24b09f652e6c4cc5dc7d418ab077c"
     }
   ],
   "intents": {
@@ -1184,23 +1197,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The read-only merge preflight classifies exact candidate reconciliation paths using existing Git and workspace primitives.",
-          "reviewed_code_fingerprint": "d1477c35744a644468080cea440b296521b70368653c451016db788a6039b0df",
-          "spec_material_hash": "c376abe4b7f3817f11e66d202d73fc50deaa48dfe7f992f4bd9f3ed7cdda4965"
+          "reason": "Preserve the immutable conflict preflight interface and document the scratch Git object store.",
+          "reviewed_code_fingerprint": "784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35",
+          "spec_material_hash": "adef04b55358e7e2eee7dc8ed7853d858b582f1df31aefe37cdcf84dd5c77f4b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The merge preview exposes the conflict paths a client needs before reconciling projections or material changes.",
-          "reviewed_code_fingerprint": "d1477c35744a644468080cea440b296521b70368653c451016db788a6039b0df",
-          "spec_material_hash": "135cbaf7943f4ff73a8f37de063cbe1a98d936c2c50f1fd68e8f55b58c109e9c"
+          "reason": "Preserve the immutable conflict preflight interface and document the scratch Git object store.",
+          "reviewed_code_fingerprint": "784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35",
+          "spec_material_hash": "b7a6419fe770b86e6ad81a5e7640578cf2d8e0655a4a2a4228a00340846310e6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The preview observes exact Git revisions and confers no new mutation authority.",
-          "reviewed_code_fingerprint": "d1477c35744a644468080cea440b296521b70368653c451016db788a6039b0df",
-          "spec_material_hash": "3d41b00d7e87ae8ecaa233da6f147800ab90c01e7de65f0c8b346fad395df19d"
+          "reason": "The preview preserves existing repository scope, bounded Git commands and publication checks.",
+          "reviewed_code_fingerprint": "784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35",
+          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
         }
       ],
       "state": "APPROVED",
@@ -1211,7 +1224,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796449711Z"
+      "updated_at": "1796563493Z"
     },
     "trajectory": {
       "active_boundaries": [
