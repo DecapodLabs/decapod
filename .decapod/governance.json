@@ -1168,6 +1168,11 @@
       "id": "issue-2108-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:787e0ee594a4e01043803952f4a557fd259eda86b8bd3912019652d21cff8a87"
+    },
+    {
+      "id": "issue-2108-v01791-scope",
+      "summary": "Record the rebased scope for issue #2108",
+      "input_digest": "sha256:278dbd50001c861a31a968a7b994b06bf6ca8ed5bdd9abc6e10e9e24109ba6fa"
     }
   ],
   "intents": {
@@ -1201,11 +1206,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Deliver a first read-only recovery step for GitHub issue #2108 through the existing merge-conflict preflight. Resolve immutable Git head and base. Report typed conflict families and distinguish managed spec projection-only changes from authored overlap using the established material spec projection. Preserve conservative failure when an immutable subject or named conflict cannot be classified. Retain independent approval and exact validation. Use focused Git fixtures for projection churn, overlapping prose and ordinary source or reviewed configuration conflicts.",
+      "intent": "Expose merge reconciliation classifications without mutating the repository working tree, index, refs, or object inventory.",
       "phases": [],
       "proof_hooks": [
-        "merge_preflight_reports_reconciliation_paths",
-        "decapod validate"
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1239,7 +1243,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796563493Z"
+      "updated_at": "1796598954Z"
     },
     "trajectory": {
       "active_boundaries": [
