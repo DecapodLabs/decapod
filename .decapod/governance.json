@@ -1187,6 +1187,11 @@
       "id": "issue-2194-after2252-reviews",
       "summary": "Record rebased reviews for PR #2242",
       "input_digest": "sha256:931d0aa8f7c98a332a3981ef5faf3ff2049ef8a2154053774e1405cf8d53b9a3"
+    },
+    {
+      "id": "issue-2194-after2253-merge",
+      "summary": "Integrate signed master after release PR #2253",
+      "input_digest": "sha256:af9b20426347fe521652f6e1ebb52d029b992495bc8ec205324524671a57f619"
     }
   ],
   "intents": {
