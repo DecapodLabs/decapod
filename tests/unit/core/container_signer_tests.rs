@@ -358,3 +358,42 @@ fn container_signer_rejects_origin_suffix_port_userinfo_fragment_and_path_smuggl
         );
     }
 }
+
+#[test]
+fn signer_reads_a_nonblocking_accepted_stream_in_blocking_mode() {
+    use std::os::fd::AsRawFd;
+
+    let (mut client, accepted) = UnixStream::pair().expect("connected signer streams");
+    accepted
+        .set_nonblocking(true)
+        .expect("listener-derived mode");
+    let observer = accepted.try_clone().expect("observe accepted stream mode");
+    client.write_all(b"{}\n").expect("send a framed request");
+
+    let policy = ContainerSignerPolicy {
+        allowed_repository: "example/relay-fixture".into(),
+        allowed_origin: "https://cloud.example.invalid".into(),
+        allowed_agent_id: "relay-fixture".into(),
+        credentials: WorkspaceCredentialsConfig::default(),
+        session_expires_at: 0,
+        revoked: Arc::new(AtomicBool::new(false)),
+        device_key_store: None,
+        access_token_digest: None,
+    };
+    handle_signer_connection(accepted, &policy, None).expect("handle signer request");
+
+    // SAFETY: observer owns an open file descriptor for the duration of fcntl.
+    let flags = unsafe { libc::fcntl(observer.as_raw_fd(), libc::F_GETFL) };
+    assert!(flags >= 0, "failed to read accepted socket flags");
+    assert_eq!(flags & libc::O_NONBLOCK, 0);
+
+    let mut response = String::new();
+    BufReader::new(client)
+        .read_line(&mut response)
+        .expect("read the framed signer denial");
+    let response: ContainerSignResponse = serde_json::from_str(&response).expect("signer response");
+    assert_eq!(
+        response.code.as_deref(),
+        Some("CONTAINER_SIGNER_INVALID_REQUEST")
+    );
+}
