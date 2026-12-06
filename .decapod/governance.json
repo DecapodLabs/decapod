@@ -120,6 +120,16 @@
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
         "status": "open"
       },
+      "claim:claim-2163-classification": {
+        "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
+        "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
+        "status": "open"
+      },
+      "claim:claim-2163-continuity": {
+        "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
+        "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1188,6 +1198,11 @@
       "id": "issue-2236-21-dockerfile-v01780",
       "summary": "chore(managed): refresh Dockerfile.decapod pin for v0.178.0 (#2236)",
       "input_digest": "sha256:b6b4e63b0d7fbf956f2faa5f9e156feef1769da400f46320ca54d1c6a8015eb0"
+    },
+    {
+      "id": "issue-2236-22-merge-master",
+      "summary": "chore(merge): integrate origin/master 24bdcd3e7 (#2243)",
+      "input_digest": "sha256:437246f78b1f6434cb212b2b745244c8d64593d7840efa7a239ed83d6ea4e84a"
     }
   ],
   "intents": {
