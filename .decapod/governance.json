@@ -1223,6 +1223,11 @@
       "id": "issue-2236-26-pm-ops",
       "summary": "chore(managed): refresh OPERATIONS.md after #2243 merge (#2236)",
       "input_digest": "sha256:9d42408250788d4186a87908106fd599048ad5bb7e7d1ce405c9481e1220e246"
+    },
+    {
+      "id": "issue-2236-27-pm-readme",
+      "summary": "chore(managed): refresh README.md after #2243 merge (#2236)",
+      "input_digest": "sha256:07b2acae8e45933a8f187f35d4b6237a5ece50fda86702f2445aa10661aae23f"
     }
   ],
   "intents": {
