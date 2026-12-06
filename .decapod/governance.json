@@ -1172,6 +1172,11 @@
       "id": "issue-2217-v01760-reviews",
       "summary": "Record v0.176.0 reviews for PR #2227",
       "input_digest": "sha256:53ee75ef828f3c80ed16642355915f25e00ff27790ebff665a40d5b79535fbef"
+    },
+    {
+      "id": "issue-2217-v01760-reviewed-diff",
+      "summary": "Bind living-spec reviews to the observed material diff",
+      "input_digest": "sha256:d2c2759248b71657330a42d7f9ca70121408b38f0ff2a65f106eae93df5792eb"
     }
   ],
   "intents": {
@@ -1215,22 +1220,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and its source to signed v0.176.0.",
+          "reason": "The authored architecture describes four distinct materiality dispositions and the bounded retrieval of the exact named project spec.",
           "reviewed_code_fingerprint": "591d92038f2a51b23aa2b497d857533b8b0957815ee401f544130aed25477ab5",
+          "reviewed_diff_fingerprint": "6131e9d56354e6b419d029d6ae801361d06dcda8c37fade6c03317cabfa0bb31",
           "spec_material_hash": "a0c3bdcedcde1306896654475d9fb5eb6756bf385ceda342762c0400296ab2cb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and its source to signed v0.176.0.",
+          "reason": "The authored interfaces describe immutable diff fingerprints for named spec review and the request-scoped project runbook resolver.",
           "reviewed_code_fingerprint": "591d92038f2a51b23aa2b497d857533b8b0957815ee401f544130aed25477ab5",
+          "reviewed_diff_fingerprint": "6131e9d56354e6b419d029d6ae801361d06dcda8c37fade6c03317cabfa0bb31",
           "spec_material_hash": "88f22661bf80432c65c61d6821ba823f49aa32ebf4efe126bb6474f73b677676"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and its source to signed v0.176.0.",
+          "reason": "The authored security spec binds Git entry mode to the reviewed material diff and rejects symlinked spec content or ancestors.",
           "reviewed_code_fingerprint": "591d92038f2a51b23aa2b497d857533b8b0957815ee401f544130aed25477ab5",
+          "reviewed_diff_fingerprint": "6131e9d56354e6b419d029d6ae801361d06dcda8c37fade6c03317cabfa0bb31",
           "spec_material_hash": "09c5955a877fe8ddf795606d8eacc9da17a52143ee4b7b1f30bd1f395d3b5081"
         }
       ],
@@ -1242,7 +1250,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796530179Z"
+      "updated_at": "1796536915Z"
     },
     "trajectory": {
       "active_boundaries": [
