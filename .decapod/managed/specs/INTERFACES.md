@@ -1,3 +1,8 @@
+## Legacy `repo.pr-readiness.v1` bootstrap diagnostics & Cloud device status interfaces (#2231, #2037)
+
+- **Policy transition diagnostics (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Exposes `legacy_accepted_commands_digest(accepted_commands)` and surfaces the concrete `transition_id` in `decapod.policy.accepted_repository_contract` diagnostics when an accepted `repo.pr-readiness.v1` base lacks `proof.repository_contract`. Approval continues to flow exclusively through `DECAPOD_REPO_TRANSITION_APPROVAL`, `DECAPOD_REPO_TRANSITION_DECISION_ID`, or non-CI local `policy.db` approval for scope `repo.pr-readiness.v1`.
+- **Cloud status, devices & container handoff interfaces (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_workspace.rs`, `src/decapod/core/container_signer.rs`)**: `decapod cloud status`, `decapod cloud status --live`, `decapod cloud devices`, and `decapod cloud devices --live` preserve their existing JSON schemas (`decapod.cloud.session.v1`, `decapod.cloud.devices.v1`) while resolving strictly the single active routed `<org-uuid>/<project-uuid>` or slug scope. Container handoff adds optional `DECAPOD_CLOUD_REPOSITORY` (`CLOUD_REPOSITORY_ENV`) alongside `DECAPOD_CLOUD_PROJECT_ID` and carries `repository: Option<String>` on `CloudCustodyRecord` and `ContainerRelayRequest` (backwards-compatible `#[serde(default)]`); `verify_live_cloud_authoring_binding` and `verify_container_relay_authoring` expose the exact authoring verification boundaries.
+
 ## Headless session CLI/RPC and forge-independent delivery interfaces (#2216)
 
 - **Session CLI (`src/decapod/cli.rs::SessionCommand`, `src/decapod/lib.rs`)**:
@@ -3008,7 +3013,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6c246d92ea5e05c71903e968d800f35efb40b92305cbe0020b673a71a244ff1b`
+- Repository signal fingerprint: `da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

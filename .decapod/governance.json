@@ -1217,6 +1217,11 @@
       "id": "issue-2214-v01770-reviews",
       "summary": "Record v0.177.0 reviews for PR #2224",
       "input_digest": "sha256:aa8c81d9357b58e0c0463105bc1afba0465da0594f3fe007cbcc4be4e334782b"
+    },
+    {
+      "id": "issue-2214-v01780-merge",
+      "summary": "Merge origin/master v0.178.0 (0f27ba589) into PR #2224, preserve authored specs and #2234 updates, refresh specs, and record v0.178.0 reviews",
+      "input_digest": "sha256:2cd53b53323944ab173d879a037f878ec1b44985a4bbf0177f52bc1e4d35816c"
     }
   ],
   "intents": {
@@ -1260,23 +1265,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "6c246d92ea5e05c71903e968d800f35efb40b92305cbe0020b673a71a244ff1b",
-          "spec_material_hash": "be9c386c8104ccf624dec34dd4bf464c84b613a7783f5b43c80569125cbf14c6"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master v0.178.0 (0f27ba589, #2234) while preserving PR #2224 native Rust library seam architecture prose and refreshed v0.178.0 codebase attestations.",
+          "reviewed_code_fingerprint": "da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31",
+          "spec_material_hash": "c35006efdf89dea55fcbe3ec36793faeac77d2b0a76eac0c87969bd94daf0bdc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "6c246d92ea5e05c71903e968d800f35efb40b92305cbe0020b673a71a244ff1b",
-          "spec_material_hash": "47c0002958c48fec884e688eae137ba221694d4a4d712e6b1727ca8ae5d19bdb"
+          "reason": "Reconciled INTERFACES.md with origin/master v0.178.0 (0f27ba589, #2234) while preserving PR #2224 native library seam & RPC catalog prose and refreshed v0.178.0 attestations.",
+          "reviewed_code_fingerprint": "da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31",
+          "spec_material_hash": "b38aa925c2afe45a1c34717a845f243925d77faf3f2dee68645236acce25d1f7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "6c246d92ea5e05c71903e968d800f35efb40b92305cbe0020b673a71a244ff1b",
-          "spec_material_hash": "8a13ed742079af132be70825e00e59d90eb6d89f7ea704ec78f2c164f24d209b"
+          "reason": "Reconciled SECURITY.md with origin/master v0.178.0 (0f27ba589, #2234) while preserving PR #2224 credential confinement & workspace status identity prose and refreshed v0.178.0 attestations.",
+          "reviewed_code_fingerprint": "da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31",
+          "spec_material_hash": "6ea03a9bd13cab1530bab0fff75552009a56f2189fe92ad869dd4e02eea531eb"
         }
       ],
       "state": "APPROVED",
@@ -1287,7 +1292,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796542061Z"
+      "updated_at": "1796555211Z"
     },
     "trajectory": {
       "active_boundaries": [
