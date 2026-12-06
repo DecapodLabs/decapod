@@ -1140,6 +1140,11 @@
       "id": "issue-2216-v01753-plan",
       "summary": "Record the accepted endpoint correction scope",
       "input_digest": "sha256:215f2124ab2062303fc12908dddf4522127a0f72bcbe3f889e1995be7d7880ab"
+    },
+    {
+      "id": "issue-2216-v01753-reviews",
+      "summary": "Record the v0.175.3 headless delivery specification reviews",
+      "input_digest": "sha256:50d4c0cc10b806def73eae85c840f1ddea742fba981aa7aa923e62c64db7eacb"
     }
   ],
   "intents": {
@@ -1183,22 +1188,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after integrating origin/master 2633f01f8 (v0.175.2) into #2216",
-          "reviewed_code_fingerprint": "0964ff0f3801154022069d11dffb4c3b13e868ab9cefc352855744861f35dd3b",
+          "reason": "The existing headless and distinct Local and Git delivery contracts are preserved. Bare proof requires the endpoint selected by accepted policy.",
+          "reviewed_code_fingerprint": "70c8b13680d33311a6c133f812e4db1a5281b45fb02c55a94518c46f31abf5f3",
           "spec_material_hash": "1382a43a503e38e1b4214a9957e6987aba61a7a7daa687eaf0d53b2a315c3dea"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after integrating origin/master 2633f01f8 (v0.175.2) into #2216",
-          "reviewed_code_fingerprint": "0964ff0f3801154022069d11dffb4c3b13e868ab9cefc352855744861f35dd3b",
+          "reason": "Existing tier and session fields remain stable. Missing accepted delivery endpoints refuse publication and cannot yield a Tier 2 receipt.",
+          "reviewed_code_fingerprint": "70c8b13680d33311a6c133f812e4db1a5281b45fb02c55a94518c46f31abf5f3",
           "spec_material_hash": "7859ab4bc85836a21d29962bfcc0b2fb0c26a6d10693b9dee8056e38c6af9523"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after integrating origin/master 2633f01f8 (v0.175.2) into #2216",
-          "reviewed_code_fingerprint": "0964ff0f3801154022069d11dffb4c3b13e868ab9cefc352855744861f35dd3b",
+          "reason": "Bare remote delivery requires a concrete accepted configuration value, and mutable workspace remotes never supply missing authority.",
+          "reviewed_code_fingerprint": "70c8b13680d33311a6c133f812e4db1a5281b45fb02c55a94518c46f31abf5f3",
           "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
         }
       ],
@@ -1210,7 +1215,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796520422Z"
+      "updated_at": "1796520661Z"
     },
     "trajectory": {
       "active_boundaries": [
