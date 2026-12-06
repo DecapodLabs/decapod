@@ -1151,6 +1151,14 @@
         "tests/cloud_cli_boundary.rs",
         "tests/external_workspace_2215.rs"
       ]
+    },
+    {
+      "id": "cp-merge-master-v01770",
+      "summary": "Synchronize #2234 with accepted base origin/master v0.177.0 (6e5db9e95) and refresh spec attestations/reviews.",
+      "input_digest": "sha256:cb98eb6d0cb951da1f8819f6fb9492711bc5fd006d6a86b0c173a297c3e9fff3",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs"
+      ]
     }
   ],
   "intents": {
@@ -1190,24 +1198,24 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/master (#2228 external workspace qualification) cleanly alongside #2234 Cloud custody and bootstrap recovery.",
-          "reviewed_code_fingerprint": "50286802f70e46607d54b5f3001203baf837631a3caf87a8355bce4335332d7d",
+          "reason": "Synchronized with origin/master v0.177.0 release cut (6e5db9e95); #2234 architecture unchanged.",
+          "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
           "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/master (#2228 external workspace attach/detach contracts) cleanly alongside #2234 legacy bootstrap recovery and UUID-routed Cloud DPoP contracts.",
-          "reviewed_code_fingerprint": "50286802f70e46607d54b5f3001203baf837631a3caf87a8355bce4335332d7d",
+          "reason": "Synchronized with origin/master v0.177.0 release cut (6e5db9e95); #2234 CLI/RPC/Cloud interfaces unchanged.",
+          "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
           "spec_material_hash": "b6a83b4d5d913afe7b77aeba4a960d6a92db3063bb564516bad980f3ddf99ec9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/master (#2228 external workspace non-delegation boundaries) cleanly alongside #2234 cross-UUID Cloud custody, signer, and container relay isolation.",
-          "reviewed_code_fingerprint": "50286802f70e46607d54b5f3001203baf837631a3caf87a8355bce4335332d7d",
+          "reason": "Synchronized with origin/master v0.177.0 release cut (6e5db9e95); #2234 cross-UUID Cloud isolation unchanged.",
+          "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
           "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
         }
       ],
@@ -1219,7 +1227,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796538876Z"
+      "updated_at": "1796541529Z"
     },
     "trajectory": {
       "active_boundaries": [
