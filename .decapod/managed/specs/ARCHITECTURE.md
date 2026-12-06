@@ -1,3 +1,14 @@
+## Non-interactive headless session governance and forge-independent three-tier delivery (#2216)
+
+- **Headless session acquisition, renewal & governance-root scoping (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**:
+  - `SessionCommand::Acquire` adds `--password-stdin`, `--password-file <path>`, and `--format json` (suppressing plaintext secrets from stdout/JSON and writing mode-`0600` files atomically via `write_secret_file_atomic`); `SessionCommand::Renew` adds authenticated TTL renewal and atomic `--rotate` (`renew_agent_session_core`) that fails closed with `INVALID_SESSION` / `SESSION_EXPIRED` / `SESSION_REVOKED` / `SESSION_REQUIRED` and never silently creates or replaces a session.
+  - `ensure_session_valid_in_dir` enforces `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1` (alongside `allow_process_session_cache == false`) so headless workers fail closed instead of calling `auto_acquire_session_with_cache`, and `session_storage_dirs` resolves canonical `find_governance_root(project_root)` ahead of linked worktree roots so sessions acquired in the repository root remain visible across managed `.decapod/workspaces/*` checkouts.
+  - RPC wires `session.acquire` (`session_required = false`) and `session.renew` (`session_required = true`, always disallowing auto-acquire) in `interop::RPC_OPS`, `rpc::static_capabilities`, and `lib.rs` dispatch, while rejecting secret fields passed via `--params` CLI argv.
+- **Three-tier forge-independent delivery qualification (`src/decapod/core/workspace.rs`, `src/decapod/core/validation_runtime/repository_host.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/core/validate.rs`)**:
+  - Introduces `workspace::DeliveryTier` (`local_verified`, `git_published`, `forge_admitted`) on `ReadinessRepository`, `PublishResult`, `WorkspacePublishResult`, and `decapod validate --format json` output, keeping `git_published` and `forge_admitted` strictly separate.
+  - `resolve_readiness_repository` and `resolve_publish_remote` admit non-GitHub network remotes and explicitly accepted bare local Git delivery remotes (`repo.allow_local_git_delivery_remote = true`, optional `repo.delivery_remote_url`) exclusively under accepted `repo.pr-readiness.v1` local proof (`git-remote:<sha256>`, `forge = None`, `delivery_tier = GitPublished`), while keeping `decapod.pr-readiness.v1` and remote CI preflights strictly bound to reviewed forge adapters and rejecting non-bare worktree parents or candidate-only opt-in.
+  - `RepositoryHost::git_remote` and `validation_history::accepted_target_for_repository` perform bounded `read_git_remote_ref_line` (`git ls-remote`) accepted-target verification without requiring `gh`, and `validate_git_push_pr_gate` restricts `check_gh_pr_exists` to GitHub remotes while enforcing live remote ref readback and `verify_trajectory_binding_for_readiness` for non-GitHub remotes.
+
 ## Managed resource claim diagnostics
 
 The managed task claim reads named resource availability through the
@@ -2410,8 +2421,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30ba1641fb7b55cc3a4a031268855d537052b6b06a1ef0d27306b3a65ca120b0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2569,7 +2580,3 @@ Local session cleanup updates the assignee, exclusive lease deadline, and lease 
 ## Living Specs & Governance: Preserve What You Learn`), epistemic custody, and trajectory (`
 
 ## Run-Level Trajectory and Proof: Preserve Your Reasoning`). Peer participation is scoped strictly to agents working under the managed contract (`Other agents working under this contract use Decapod.`), and persistence is scoped strictly to contributions recorded through Decapod (`Each invocation ends; contributions recorded through Decapod remain with the repository.`). All four bash command blocks, twelve Golden Rules, normative invariants, safety invariants, operating notes, and validator anchor blocks remain unchanged. `src/decapod/core/assets.rs::previous_prompt_safety_template()` matches `CURRENT_AGENTS_PROMPT_SAFETY_PARAGRAPH` for `AGENTS.md` alongside `CURRENT_PROMPT_SAFETY_PARAGRAPH` for harness entrypoints (`CLAUDE.md`, `GEMINI.md`, `CODEX.md`), preserving bounded prompt-safety migration compatibility and harness entrypoint parity (all three compact entrypoints stay at 70 lines and defer to `AGENTS.md`) without adding any subsystem, daemon, or policy relaxation.
-
-## Harden GitHub Actions delivery and source-CI portability
-
-Docs deployment uses a bounded mdBook download retry. Snapshot authentication retries safe GitHub metadata reads without replaying mutation requests.

@@ -7,6 +7,100 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.176.0](https://github.com/DecapodLabs/decapod/compare/v0.175.4...v0.176.0) - 2026-12-06
+
+### Other
+
+- Refresh .manifest.json for v0.175.4
+- Refresh VALIDATION.md for v0.175.4
+- Refresh SEMANTICS.md for v0.175.4
+- Refresh SECURITY.md for v0.175.4
+- Refresh README.md for v0.175.4
+- Refresh OPERATIONS.md for v0.175.4
+- Refresh INTERFACES.md for v0.175.4
+- Refresh INTENT.md for v0.175.4
+- Refresh ARCHITECTURE.md for v0.175.4
+- Refresh Dockerfile.decapod for v0.175.4
+- Record v0.175.4 reviews for PR #2223
+- Reconcile VALIDATION for signed v0.175.4
+- Reconcile SEMANTICS for signed v0.175.4
+- Reconcile SECURITY for signed v0.175.4
+- Reconcile README for signed v0.175.4
+- Reconcile OPERATIONS for signed v0.175.4
+- Reconcile INTERFACES for signed v0.175.4
+- Reconcile INTENT for signed v0.175.4
+- Reconcile ARCHITECTURE for signed v0.175.4
+- Integrate signed v0.175.4 with the verified PR source
+- Refresh .manifest.json for v0.175.3
+- Refresh VALIDATION.md for v0.175.3
+- Refresh SEMANTICS.md for v0.175.3
+- Refresh SECURITY.md for v0.175.3
+- Refresh README.md for v0.175.3
+- Refresh OPERATIONS.md for v0.175.3
+- Refresh INTERFACES.md for v0.175.3
+- Refresh INTENT.md for v0.175.3
+- Refresh ARCHITECTURE.md for v0.175.3
+- Refresh Dockerfile.decapod for v0.175.3
+- Record the v0.175.3 headless delivery specification reviews
+- Reconcile the VALIDATION contract on v0.175.3
+- Reconcile the SEMANTICS contract on v0.175.3
+- Reconcile the SECURITY contract on v0.175.3
+- Reconcile the README contract on v0.175.3
+- Reconcile the OPERATIONS contract on v0.175.3
+- Reconcile the INTERFACES contract on v0.175.3
+- Reconcile the INTENT contract on v0.175.3
+- Reconcile the ARCHITECTURE contract on v0.175.3
+- Verify that bare Git delivery refuses an unbound remote
+- Require an accepted endpoint for bare Git delivery
+- Record the accepted endpoint correction scope
+- Integrate signed v0.175.3 for headless governance
+- Record post-merge spec reviews for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/VALIDATION.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/SEMANTICS.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/SECURITY.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/README.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/OPERATIONS.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/INTERFACES.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/INTENT.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/ARCHITECTURE.md for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/.manifest.json for v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Align managed Dockerfile.decapod pin to v0.175.2 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Merge origin/master 2633f01f8 (v0.175.2) into #2216
+- Record post-merge spec reviews for c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/VALIDATION.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/SEMANTICS.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/SECURITY.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/README.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/OPERATIONS.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/INTERFACES.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/INTENT.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/specs/ARCHITECTURE.md after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Refresh .decapod/managed/.manifest.json after merging c112b3ba4 ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Merge origin/master c112b3ba4 ([#2210](https://github.com/DecapodLabs/decapod/pull/2210)) into #2216
+- Record final content-bound spec reviews for ARCHITECTURE, INTERFACES, and SECURITY ([#2216](https://github.com/DecapodLabs/decapod/pull/2216))
+- Update .decapod/managed/.manifest.json for #2216 on v0.175.1
+- Update .decapod/managed/specs/VALIDATION.md for #2216 on v0.175.1
+- Update .decapod/managed/specs/SEMANTICS.md for #2216 on v0.175.1
+- Update .decapod/managed/specs/README.md for #2216 on v0.175.1
+- Update .decapod/managed/specs/INTENT.md for #2216 on v0.175.1
+- Update .decapod/managed/specs/OPERATIONS.md for #2216 on v0.175.1
+- Update .decapod/managed/specs/SECURITY.md for #2216 on v0.175.1
+- Update .decapod/managed/specs/INTERFACES.md for #2216 on v0.175.1
+- Update .decapod/managed/specs/ARCHITECTURE.md for #2216 on v0.175.1
+- Update docs/agent/command-contracts.md for #2216 on v0.175.1
+- Update tests/headless_forge_interop_2216.rs for #2216 on v0.175.1
+- Update tests/unit/core/validation_history_integration_tests.rs for #2216 on v0.175.1
+- Update src/decapod/lib.rs for #2216 on v0.175.1
+- Update src/decapod/core/interop.rs for #2216 on v0.175.1
+- Update src/decapod/core/rpc.rs for #2216 on v0.175.1
+- Update src/decapod/core/validate.rs for #2216 on v0.175.1
+- Update src/decapod/core/validation_history.rs for #2216 on v0.175.1
+- Update src/decapod/core/validation_runtime/repository_host.rs for #2216 on v0.175.1
+- Update src/decapod/core/workspace.rs for #2216 on v0.175.1
+- Update src/decapod/cli.rs for #2216 on v0.175.1
+- Update .decapod/managed/Dockerfile.decapod for #2216 on v0.175.1
+- Initialize governance plan and claims for #2216 on v0.175.1
+
 ## [0.175.4](https://github.com/DecapodLabs/decapod/compare/v0.175.3...v0.175.4) - 2026-12-06
 
 ### Other

@@ -1070,6 +1070,11 @@
       "id": "group-delivery-reviews",
       "summary": "Record delivery living-spec reviews",
       "input_digest": "sha256:0c75a9b5d559a590fba8c563c62718d5a632a304a9f077ef5c819346a9d2a9f0"
+    },
+    {
+      "id": "issue-2079-v01760-merge",
+      "summary": "Integrate signed v0.176.0 for the delivery workstream",
+      "input_digest": "sha256:a577f11658341b6ef643cc76bc1188116f305a0342b819cd4d7b4fec19265359"
     }
   ],
   "intents": {
