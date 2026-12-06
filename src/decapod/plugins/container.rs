@@ -2306,8 +2306,29 @@ fn prepare_container_signer_server(
     if origin.is_empty() || repo_id.is_empty() {
         return Ok(None);
     }
+    let cloud_record = if is_cloud
+        && let Ok(custody_store) = crate::core::cloud_workspace::CloudCustodyStore::machine()
+        && let Ok(Some(record)) = custody_store.load(repo_root, workspace)
+    {
+        if let Some(bound_repo) = record.repository.as_deref()
+            && bound_repo != repo_id
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "CLOUD_CUSTODY_PROJECT_MISMATCH: container custody record belongs to repository '{}' rather than '{}'",
+                bound_repo, repo_id
+            )));
+        }
+        Some((custody_store, record))
+    } else {
+        None
+    };
+    let signer_scope = cloud_record
+        .as_ref()
+        .map(|(_, record)| record.project_id.clone())
+        .unwrap_or_else(|| repo_id.clone());
     let key_store =
-        crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, &repo_id, repo_root).ok();
+        crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, &signer_scope, repo_root)
+            .ok();
     let sock_name = format!(
         "signer-{}.sock",
         crate::core::ulid::new_ulid().to_lowercase()
@@ -2323,7 +2344,7 @@ fn prepare_container_signer_server(
     };
     let agent = crate::current_agent_id();
     let policy = crate::core::container_signer::ContainerSignerPolicy {
-        allowed_repository: repo_id.clone(),
+        allowed_repository: signer_scope.clone(),
         allowed_origin: origin,
         allowed_agent_id: agent,
         credentials: creds.clone(),
@@ -2337,11 +2358,10 @@ fn prepare_container_signer_server(
         std::sync::Arc<dyn crate::core::container_signer::ContainerCloudRelayHandler>,
     > = None;
     let mut handoff_envs: Vec<String> = Vec::new();
-    if is_cloud
-        && let Ok(custody_store) = crate::core::cloud_workspace::CloudCustodyStore::machine()
-        && let Ok(Some(mut record)) = custody_store.load(repo_root, workspace)
+    if let Some((custody_store, mut record)) = cloud_record
         && let Some(id) = identity
     {
+        record.repository = Some(id.canonical_name.clone());
         record.container_expected = true;
         record.container_runtime = Some(runtime.to_string());
         record.container_name = Some(spec.container_name.clone());
@@ -2359,11 +2379,13 @@ fn prepare_container_signer_server(
         let executor =
             std::sync::Arc::new(crate::core::cloud_workspace::LiveHostCloudRelayExecutor {
                 project_root: repo_root.to_path_buf(),
-                identity: id,
+                identity: id.clone(),
+                expected_project_id: Some(record.project_id.clone()),
             });
         relay = Some(std::sync::Arc::new(
             crate::core::cloud_workspace::HostCloudRelayHandler {
                 project_id: record.project_id.clone(),
+                repository: Some(id.canonical_name.clone()),
                 workspace_id: record.workspace_id.clone(),
                 worktree_path: workspace
                     .canonicalize()
@@ -2410,7 +2432,7 @@ fn prepare_container_signer_server(
         "-e".to_string(),
         format!("DECAPOD_CONTAINER_SIGNER_SOCKET={sock_str}"),
         "-e".to_string(),
-        format!("DECAPOD_CONTAINER_SIGNER_REPO={repo_id}"),
+        format!("DECAPOD_CONTAINER_SIGNER_REPO={signer_scope}"),
     ];
     spliced.extend(handoff_envs);
     spec.args.splice(insert_idx..insert_idx, spliced);

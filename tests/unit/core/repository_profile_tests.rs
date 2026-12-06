@@ -2686,4 +2686,458 @@ mod release_only_inventory_transition_tests {
             "expected cloud verification attempt in ci_local; got: {err}"
         );
     }
+
+    #[test]
+    fn legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle() {
+        use ring::signature::{Ed25519KeyPair, KeyPair};
+        use serde_json::json;
+
+        let hex =
+            |bytes: &[u8]| -> String { bytes.iter().map(|byte| format!("{byte:02x}")).collect() };
+        let maintainer = Ed25519KeyPair::from_seed_unchecked(&[21; 32]).unwrap();
+        let candidate_key = Ed25519KeyPair::from_seed_unchecked(&[22; 32]).unwrap();
+
+        let cases: Vec<(&str, Vec<ProofDef>)> = vec![
+            (
+                "pincher",
+                vec![
+                    ProofDef {
+                        name: "cargo-clippy".into(),
+                        command: "cargo".into(),
+                        args: vec![
+                            "clippy".into(),
+                            "--all-targets".into(),
+                            "--".into(),
+                            "-D".into(),
+                            "warnings".into(),
+                        ],
+                        description: String::new(),
+                        // Legacy accepted configs omitted `required`, deserializing to false.
+                        required: false,
+                    },
+                    ProofDef {
+                        name: "cargo-fmt".into(),
+                        command: "cargo".into(),
+                        args: vec!["fmt".into(), "--check".into()],
+                        description: String::new(),
+                        required: false,
+                    },
+                    ProofDef {
+                        name: "cargo-test".into(),
+                        command: "cargo".into(),
+                        args: vec!["test".into()],
+                        description: String::new(),
+                        required: false,
+                    },
+                ],
+            ),
+            (
+                "amnion",
+                vec![
+                    ProofDef {
+                        name: "cargo-clippy".into(),
+                        command: "cargo".into(),
+                        args: vec![
+                            "clippy".into(),
+                            "--all-targets".into(),
+                            "--all-features".into(),
+                            "--".into(),
+                            "-D".into(),
+                            "warnings".into(),
+                        ],
+                        description: String::new(),
+                        required: false,
+                    },
+                    ProofDef {
+                        name: "cargo-fmt".into(),
+                        command: "cargo".into(),
+                        args: vec!["fmt".into(), "--check".into()],
+                        description: String::new(),
+                        required: false,
+                    },
+                    ProofDef {
+                        name: "cargo-test".into(),
+                        command: "cargo".into(),
+                        args: vec!["test".into()],
+                        description: String::new(),
+                        required: false,
+                    },
+                ],
+            ),
+        ];
+
+        for (repo_name, legacy_commands) in cases {
+            let (dir, _prior_sha, _) = setup_dactyl_style_repo();
+            let root = dir.path();
+
+            // Write maintainer signer allowlist onto the accepted base alongside legacy config
+            // (no [proof.repository_contract], matching accepted Pincher/Amnion state).
+            fs::create_dir_all(root.join(".decapod")).unwrap();
+            fs::write(
+                root.join(".decapod/repository-policy-signers.json"),
+                serde_json::to_vec(&json!({
+                    "schema": "decapod.repository-policy-signers.v1",
+                    "keys": {"maintainer": hex(maintainer.public_key().as_ref())}
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+            let accepted_sources_digest =
+                discover_source_inventory(root).unwrap().digest().unwrap();
+            let accepted_decl = ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: accepted_sources_digest.clone(),
+            };
+            let base_sha = commit_all(root, &format!("chore({repo_name}): legacy accepted base"));
+
+            // Candidate branch adds a valid [proof.repository_contract] preserving every accepted command.
+            let candidate_commands: Vec<ProofDef> = legacy_commands
+                .iter()
+                .map(|cmd| {
+                    let mut upgraded = cmd.clone();
+                    upgraded.required = true;
+                    upgraded
+                })
+                .collect();
+            let mut executions = BTreeMap::new();
+            let mut toolchain = BTreeMap::new();
+            toolchain.insert("rustc".into(), "/usr/bin/rustc".into());
+            for cmd in &candidate_commands {
+                executions.insert(
+                    cmd.name.clone(),
+                    RepositoryExecution {
+                        program: "/usr/bin/cargo".into(),
+                        toolchain_files: toolchain.clone(),
+                        platforms: BTreeMap::new(),
+                        environment: BTreeMap::new(),
+                        directory: ".".into(),
+                        timeout_seconds: 300,
+                    },
+                );
+            }
+            let all_names: Vec<String> =
+                candidate_commands.iter().map(|c| c.name.clone()).collect();
+            let mut candidate_contract = RepositoryContract {
+                reviewed_commands_digest: String::new(),
+                canonical_local_target: false,
+                executions,
+                source_coverage: vec![
+                    SourceCoverage {
+                        source: "Cargo.toml".into(),
+                        commands: all_names.clone(),
+                        ci_only: false,
+                        reason: None,
+                    },
+                    SourceCoverage {
+                        source: "Cargo.lock".into(),
+                        commands: all_names.clone(),
+                        ci_only: false,
+                        reason: None,
+                    },
+                    SourceCoverage {
+                        source: ".github/workflows/rust-contract.yml".into(),
+                        commands: all_names.clone(),
+                        ci_only: false,
+                        reason: None,
+                    },
+                    SourceCoverage {
+                        source: "scripts/check.sh".into(),
+                        commands: all_names,
+                        ci_only: false,
+                        reason: None,
+                    },
+                ],
+                targets: BTreeMap::new(),
+            };
+            candidate_contract.reviewed_commands_digest =
+                command_contract_digest(&candidate_commands, &candidate_contract).unwrap();
+
+            // Commit candidate feature + contract proposal on work branch.
+            fs::write(root.join("src/lib.rs"), "pub fn version() -> u32 { 4 }\n").unwrap();
+            let head_sha = commit_all(
+                root,
+                &format!("feat({repo_name}): bootstrap repository contract"),
+            );
+            let candidate_sources_digest =
+                discover_source_inventory(root).unwrap().digest().unwrap();
+            let candidate_decl = ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: candidate_sources_digest.clone(),
+            };
+
+            let legacy_digest = legacy_accepted_commands_digest(&legacy_commands).unwrap();
+            let expected_transition_id = repo_policy_transition_id(
+                &base_sha,
+                &head_sha,
+                &accepted_sources_digest,
+                &candidate_sources_digest,
+                &legacy_digest,
+                &candidate_contract.reviewed_commands_digest,
+            )
+            .unwrap();
+
+            // 1. Unauthorized bootstrap (ordinary candidate self-authorization) MUST fail closed
+            //    and surface the exact deterministic transition_id.
+            for ci_local in [false, true] {
+                let err = verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &candidate_commands,
+                    None,
+                    Some(&candidate_contract),
+                    approval_input(ci_local),
+                )
+                .unwrap_err()
+                .to_string();
+                assert!(
+                    err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+                    "{repo_name} ci_local={ci_local}: {err}"
+                );
+                assert!(
+                    err.contains(&expected_transition_id),
+                    "{repo_name} expected transition_id {expected_transition_id} in: {err}"
+                );
+            }
+
+            // 2. Weakened/dropped checks, optional required=false, local-target retargeting,
+            //    uncovered commands, and stale digests MUST all be rejected.
+            let signed_envelope = |tid: &str, key: &Ed25519KeyPair, issued: i64, expiry: i64| {
+                let schema = "decapod.repository-policy-approval.v1";
+                let message =
+                    serde_json::to_vec(&(schema, "maintainer", tid, issued, expiry)).unwrap();
+                transition_approval::ApprovalInput::ci_with_signature(
+                    json!({
+                        "schema": schema,
+                        "key_id": "maintainer",
+                        "transition_id": tid,
+                        "issued_at": issued,
+                        "expires_at": expiry,
+                        "signature": hex(key.sign(&message).as_ref()),
+                    })
+                    .to_string(),
+                )
+            };
+            let now = time::OffsetDateTime::now_utc().unix_timestamp();
+
+            // 2a. Dropped accepted command
+            let mut dropped_cmds = candidate_commands.clone();
+            dropped_cmds.pop();
+            let mut dropped_contract = candidate_contract.clone();
+            dropped_contract.executions.remove("cargo-test");
+            for row in &mut dropped_contract.source_coverage {
+                row.commands.retain(|c| c != "cargo-test");
+            }
+            dropped_contract.reviewed_commands_digest =
+                command_contract_digest(&dropped_cmds, &dropped_contract).unwrap();
+            let dropped_tid = repo_policy_transition_id(
+                &base_sha,
+                &head_sha,
+                &accepted_sources_digest,
+                &candidate_sources_digest,
+                &legacy_digest,
+                &dropped_contract.reviewed_commands_digest,
+            )
+            .unwrap();
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &dropped_cmds,
+                    None,
+                    Some(&dropped_contract),
+                    signed_envelope(&dropped_tid, &maintainer, now - 10, now + 600),
+                )
+                .is_err(),
+                "{repo_name}: dropping an accepted command must fail even with a signed receipt"
+            );
+
+            // 2b. Altered command args
+            let mut weakened_cmds = candidate_commands.clone();
+            weakened_cmds[0].args.pop();
+            let mut weakened_contract = candidate_contract.clone();
+            weakened_contract.reviewed_commands_digest =
+                command_contract_digest(&weakened_cmds, &weakened_contract).unwrap();
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &weakened_cmds,
+                    None,
+                    Some(&weakened_contract),
+                    signed_envelope(&expected_transition_id, &maintainer, now - 10, now + 600),
+                )
+                .is_err(),
+                "{repo_name}: altering accepted command args must fail"
+            );
+
+            // 2c. Candidate command with required=false
+            let mut optional_cmds = candidate_commands.clone();
+            optional_cmds[2].required = false;
+            let mut optional_contract = candidate_contract.clone();
+            optional_contract.reviewed_commands_digest =
+                command_contract_digest(&optional_cmds, &optional_contract).unwrap();
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &optional_cmds,
+                    None,
+                    Some(&optional_contract),
+                    approval_input(false),
+                )
+                .is_err(),
+                "{repo_name}: required=false on candidate command must fail"
+            );
+
+            // 2d. Enabling canonical_local_target during bootstrap must fail
+            let mut local_target_contract = candidate_contract.clone();
+            local_target_contract.canonical_local_target = true;
+            local_target_contract.reviewed_commands_digest =
+                command_contract_digest(&candidate_commands, &local_target_contract).unwrap();
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &candidate_commands,
+                    None,
+                    Some(&local_target_contract),
+                    approval_input(false),
+                )
+                .is_err(),
+                "{repo_name}: canonical_local_target=true must be rejected during legacy bootstrap"
+            );
+
+            // 2e. Stale candidate command digest must fail
+            let mut stale_contract = candidate_contract.clone();
+            stale_contract.reviewed_commands_digest =
+                crate::core::readiness_evidence::digest(&"stale").unwrap();
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &candidate_commands,
+                    None,
+                    Some(&stale_contract),
+                    approval_input(false),
+                )
+                .is_err(),
+                "{repo_name}: stale command digest must fail"
+            );
+
+            // 3. Reject untrusted signer, expired receipt, and replay against a new head commit.
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &candidate_commands,
+                    None,
+                    Some(&candidate_contract),
+                    signed_envelope(&expected_transition_id, &candidate_key, now - 10, now + 600),
+                )
+                .is_err(),
+                "{repo_name}: untrusted candidate signer must fail"
+            );
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &head_sha,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &candidate_commands,
+                    None,
+                    Some(&candidate_contract),
+                    signed_envelope(&expected_transition_id, &maintainer, now - 100, now - 10),
+                )
+                .is_err(),
+                "{repo_name}: expired approval must fail"
+            );
+
+            // 4. Independently authorized maintainer-signed receipt for exact tuple MUST PASS.
+            verify_accepted_transition(
+                root,
+                &base_sha,
+                &head_sha,
+                Some(&accepted_decl),
+                Some(&candidate_decl),
+                &legacy_commands,
+                &candidate_commands,
+                None,
+                Some(&candidate_contract),
+                signed_envelope(&expected_transition_id, &maintainer, now - 10, now + 600),
+            )
+            .unwrap_or_else(|e| {
+                panic!("{repo_name}: exact maintainer-signed legacy bootstrap must pass: {e}")
+            });
+
+            // 5. Replaying that exact signed receipt on a subsequent commit MUST FAIL.
+            fs::write(root.join("src/lib.rs"), "pub fn version() -> u32 { 5 }\n").unwrap();
+            let replay_head =
+                commit_all(root, &format!("feat({repo_name}): extra unreviewed commit"));
+            assert!(
+                verify_accepted_transition(
+                    root,
+                    &base_sha,
+                    &replay_head,
+                    Some(&accepted_decl),
+                    Some(&candidate_decl),
+                    &legacy_commands,
+                    &candidate_commands,
+                    None,
+                    Some(&candidate_contract),
+                    signed_envelope(&expected_transition_id, &maintainer, now - 10, now + 600),
+                )
+                .is_err(),
+                "{repo_name}: replaying signed receipt on a different head commit must fail"
+            );
+
+            // 6. Full publication lifecycle: once the bootstrap commit is accepted as the new base,
+            //    subsequent ordinary feature PRs pass with zero transition approvals!
+            let post_bootstrap_base = head_sha.clone();
+            verify_accepted_transition(
+                root,
+                &post_bootstrap_base,
+                &replay_head,
+                Some(&candidate_decl),
+                Some(&candidate_decl),
+                &candidate_commands,
+                &candidate_commands,
+                Some(&candidate_contract),
+                Some(&candidate_contract),
+                approval_input(true),
+            )
+            .unwrap_or_else(|e| {
+                panic!("{repo_name}: post-bootstrap ordinary PR must pass without special approval: {e}")
+            });
+        }
+    }
 }

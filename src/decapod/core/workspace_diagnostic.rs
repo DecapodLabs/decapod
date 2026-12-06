@@ -309,7 +309,10 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
     let task_id = super::trajectory::load_trajectory_cookie(&root)
         .ok()
         .flatten()
-        .and_then(|t| t.task_id);
+        .and_then(|t| t.task_id)
+        .or_else(|| {
+            workspace::verified_external_authoring_binding(&root).map(|binding| binding.task_id)
+        });
     let custody = task_id
         .as_deref()
         .map(|task| todo::capture_execution_custody(&store.root, task, &actor));
@@ -339,12 +342,12 @@ pub(crate) fn inspect(root: &Path, operation: &str, pr: Option<u64>, offline: bo
         "workspace.authoring" => {
             let permitted = status.as_ref().is_some_and(|s| s.can_work)
                 && checkout.registered
-                && workspace::is_canonical_decapod_workspace_path(&root);
+                && workspace::is_admitted_isolated_workspace(&root);
             if !permitted {
                 block(
                     &mut blockers,
                     "AUTHORING_CUSTODY_REQUIRED",
-                    "decapod workspace ensure",
+                    "decapod workspace ensure (or `decapod workspace attach --task-id <task-id>` for an externally provisioned worktree)",
                 );
             }
             Some(permitted)

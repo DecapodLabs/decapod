@@ -419,6 +419,8 @@ pub struct ContainerRelayRequest {
     pub invocation_id: String,
     pub workspace_id: String,
     pub project_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
     pub task_id: String,
     pub custody_id: String,
     pub operation: ContainerRelayOperation,

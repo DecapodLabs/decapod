@@ -196,7 +196,13 @@ pub struct WorkspacePublishResult {
     pub remote_url: String,
     pub pr_url: Option<String>,
     #[serde(default)]
+    pub delivery_tier: crate::core::workspace::DeliveryTier,
+    #[serde(default)]
     pub remote_verified: bool,
+    #[serde(default)]
+    pub git_published: bool,
+    #[serde(default)]
+    pub forge_admitted: bool,
     #[serde(default)]
     pub pr_verified: bool,
     #[serde(default)]
@@ -1001,13 +1007,21 @@ pub struct CloudBillingParams {
     pub project_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CloudEnrollParams {
     #[serde(default)]
     pub organization_id: Option<String>,
     #[serde(default)]
+    pub repository: Option<String>,
+    #[serde(default)]
     pub project_id: Option<String>,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default)]
+    pub provider_token: Option<crate::core::cloud_admin::RedactedSecret>,
+    #[serde(default)]
+    pub request_id: Option<String>,
     #[serde(default)]
     pub plan_tier: Option<String>,
 }
@@ -1691,7 +1705,13 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
             },
             Capability {
                 name: "session.acquire".to_string(),
-                description: "Acquire or renew an agent session token".to_string(),
+                description: "Acquire a bounded agent session token (supports non-TTY password file or stdin without plaintext stdout leakage)".to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "session.renew".to_string(),
+                description: "Renew an active authenticated agent session TTL and optionally rotate its secret atomically".to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
             },

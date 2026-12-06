@@ -1197,6 +1197,7 @@ esac
 
     let relay_handler: Arc<dyn ContainerCloudRelayHandler> = Arc::new(HostCloudRelayHandler {
         project_id: PROJECT.to_string(),
+        repository: None,
         workspace_id: custody.workspace_id.clone(),
         worktree_path: canonical_wt.clone(),
         task_id: TASK_ID.to_string(),
@@ -1705,6 +1706,7 @@ fn accepted_cloud_workspace_ensure_non_ci_validate_policy_approve_and_container_
     let canonical_wt = wt_path.canonicalize().unwrap_or_else(|_| wt_path.clone());
     let relay_handler: Arc<dyn ContainerCloudRelayHandler> = Arc::new(HostCloudRelayHandler {
         project_id: PROJECT.to_string(),
+        repository: None,
         workspace_id: custody.workspace_id.clone(),
         worktree_path: canonical_wt,
         task_id: TASK_ID.to_string(),
@@ -1979,4 +1981,266 @@ fn accepted_cloud_workspace_publish_and_read_only_governance_rpcs_do_not_hit_not
             path.display()
         );
     }
+}
+
+#[test]
+fn cli_container_relay_rejects_cross_uuid_project_substitution() {
+    use decapod::core::cloud_workspace::{CloudRelayExecutor, HostCloudRelayHandler};
+    use decapod::core::container_signer::{
+        ContainerCloudRelayHandler, ContainerRelayOperation, ContainerSignerPolicy,
+        HostContainerSignerServer, WorkspaceCredentialsConfig,
+    };
+    use std::sync::{Arc, Mutex, atomic::AtomicBool};
+
+    const PROJ_A: &str =
+        "11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222";
+    const PROJ_B: &str =
+        "33333333-3333-4333-8333-333333333333/44444444-4444-4444-8444-444444444444";
+
+    struct CountingRelayExec {
+        calls: Arc<Mutex<Vec<String>>>,
+    }
+    impl CloudRelayExecutor for CountingRelayExec {
+        fn execute(
+            &self,
+            _operation: ContainerRelayOperation,
+            rpc_op: &str,
+            payload: &Value,
+        ) -> Result<Value, decapod::core::error::DecapodError> {
+            self.calls.lock().unwrap().push(rpc_op.to_string());
+            Ok(serde_json::json!({
+                "version": 1,
+                "profile": "candidate-acceptance-v1",
+                "status": "custody_current",
+                "project_id": payload["project_id"],
+                "task_id": payload["task_id"],
+                "workspace_id": payload["workspace_id"],
+                "custody_id": payload["custody_id"],
+                "task_revision": 2,
+                "fencing_generation": 5,
+                "authority_generation": 1,
+                "expires_at": "2099-01-01T00:00:00Z",
+            }))
+        }
+    }
+
+    let tmp = TempDir::new().unwrap();
+    let repo_a = tmp.path().join("repo-a");
+    let wt_a = repo_a.join(".decapod/workspaces/alice-cloud-todo_a");
+    fs::create_dir_all(&repo_a).unwrap();
+    let run_git = |cwd: &std::path::Path, args: &[&str]| {
+        let out = Command::new("git")
+            .args(args)
+            .current_dir(cwd)
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "git {args:?} failed: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+    };
+    run_git(&repo_a, &["init", "-b", "main"]);
+    run_git(&repo_a, &["config", "user.name", "Test"]);
+    run_git(&repo_a, &["config", "user.email", "test@example.com"]);
+    run_git(
+        &repo_a,
+        &[
+            "remote",
+            "add",
+            "origin",
+            "https://github.com/DecapodLabs/darkmatter.git",
+        ],
+    );
+    fs::create_dir_all(repo_a.join(".decapod")).unwrap();
+    fs::write(
+        repo_a.join(".decapod/config.toml"),
+        "schema_version = \"1.0.0\"\n\n[repo]\nbackend = \"cloud\"\nbase_branch = \"main\"\n",
+    )
+    .unwrap();
+    run_git(&repo_a, &["add", "."]);
+    run_git(&repo_a, &["commit", "-m", "init cloud repo a"]);
+    fs::create_dir_all(repo_a.join(".decapod/workspaces")).unwrap();
+    run_git(
+        &repo_a,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "agent/alice/todo_a-work",
+            wt_a.to_str().unwrap(),
+            "HEAD",
+        ],
+    );
+
+    let canonical_wt_a = wt_a.canonicalize().unwrap();
+    let calls_a = Arc::new(Mutex::new(Vec::new()));
+    let calls_b = Arc::new(Mutex::new(Vec::new()));
+    let sock_a = tmp.path().join("relay-a.sock");
+    let sock_b = tmp.path().join("relay-b.sock");
+    let dummy_policy = |repo: &str| ContainerSignerPolicy {
+        allowed_repository: repo.to_string(),
+        allowed_origin: "https://service.example".to_string(),
+        allowed_agent_id: "alice".to_string(),
+        credentials: WorkspaceCredentialsConfig::default(),
+        session_expires_at: 0,
+        revoked: Arc::new(AtomicBool::new(false)),
+        device_key_store: None,
+        access_token_digest: None,
+    };
+    let handler_a: Arc<dyn ContainerCloudRelayHandler> = Arc::new(HostCloudRelayHandler {
+        project_id: PROJ_A.to_string(),
+        repository: Some("DecapodLabs/darkmatter".to_string()),
+        workspace_id: "ws_a".to_string(),
+        worktree_path: canonical_wt_a.clone(),
+        task_id: "todo_a".to_string(),
+        custody_id: "custody_a".to_string(),
+        invocation_id: "inv_a".to_string(),
+        admission: None,
+        executor: Arc::new(CountingRelayExec {
+            calls: calls_a.clone(),
+        }),
+    });
+    let handler_b: Arc<dyn ContainerCloudRelayHandler> = Arc::new(HostCloudRelayHandler {
+        project_id: PROJ_B.to_string(),
+        repository: Some("DecapodLabs/other-repo".to_string()),
+        workspace_id: "ws_b".to_string(),
+        worktree_path: canonical_wt_a,
+        task_id: "todo_b".to_string(),
+        custody_id: "custody_b".to_string(),
+        invocation_id: "inv_b".to_string(),
+        admission: None,
+        executor: Arc::new(CountingRelayExec {
+            calls: calls_b.clone(),
+        }),
+    });
+    let _srv_a =
+        HostContainerSignerServer::bind_with_relay(&sock_a, dummy_policy(PROJ_A), Some(handler_a))
+            .unwrap();
+    let _srv_b =
+        HostContainerSignerServer::bind_with_relay(&sock_b, dummy_policy(PROJ_B), Some(handler_b))
+            .unwrap();
+
+    let empty_container_home = TempDir::new().unwrap();
+    let run_ensure = |sock: &std::path::Path,
+                      project_id: &str,
+                      repo_env: Option<&str>,
+                      inv: &str,
+                      ws: &str,
+                      task: &str,
+                      custody: &str| {
+        let mut cmd = Command::new(decapod_bin());
+        apply_cloud_env(
+            &mut cmd,
+            empty_container_home.path(),
+            "http://127.0.0.1:9",
+            "alice",
+        )
+        .env("DECAPOD_CONTAINER", "1")
+        .env("DECAPOD_CLOUD_CONTAINER_RELAY", "1")
+        .env("DECAPOD_CONTAINER_SIGNER_SOCKET", sock)
+        .env("DECAPOD_CLOUD_PROJECT_ID", project_id)
+        .env("DECAPOD_CLOUD_TASK_ID", task)
+        .env("DECAPOD_CLOUD_WORKSPACE_ID", ws)
+        .env("DECAPOD_CLOUD_CUSTODY_ID", custody)
+        .env("DECAPOD_CLOUD_INVOCATION_ID", inv)
+        .env("DECAPOD_CLOUD_TASK_REVISION", "2")
+        .env("DECAPOD_CLOUD_FENCING_GENERATION", "5")
+        .args(["workspace", "ensure", "--container"])
+        .current_dir(&wt_a);
+        if let Some(repo) = repo_env {
+            cmd.env("DECAPOD_CLOUD_REPOSITORY", repo);
+        } else {
+            cmd.env_remove("DECAPOD_CLOUD_REPOSITORY");
+        }
+        cmd.output().unwrap()
+    };
+
+    // Positive control: Project A + Repo A relay in Repo A checkout -> succeeds with can_work = true.
+    let ok_out = run_ensure(
+        &sock_a,
+        PROJ_A,
+        Some("DecapodLabs/darkmatter"),
+        "inv_a",
+        "ws_a",
+        "todo_a",
+        "custody_a",
+    );
+    assert!(
+        ok_out.status.success(),
+        "expected Project A container relay ensure to succeed: stderr={}\nstdout={}",
+        String::from_utf8_lossy(&ok_out.stderr),
+        String::from_utf8_lossy(&ok_out.stdout),
+    );
+    let ok: Value = serde_json::from_slice(&ok_out.stdout).unwrap();
+    assert_eq!(ok["can_work"], true, "ok={ok}");
+    assert!(!calls_a.lock().unwrap().is_empty());
+    assert_eq!(calls_b.lock().unwrap().len(), 0);
+
+    // Cross-UUID attack 1: Project B relay with Repo B env inside Repo A checkout -> fails closed.
+    let deny_1 = run_ensure(
+        &sock_b,
+        PROJ_B,
+        Some("DecapodLabs/other-repo"),
+        "inv_b",
+        "ws_b",
+        "todo_b",
+        "custody_b",
+    );
+    assert!(!deny_1.status.success(), "deny_1 unexpectedly succeeded");
+    let deny_1_msg = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&deny_1.stdout),
+        String::from_utf8_lossy(&deny_1.stderr)
+    );
+    assert!(
+        deny_1_msg.contains("CLOUD_CUSTODY_PROJECT_MISMATCH"),
+        "deny_1_msg={deny_1_msg}"
+    );
+    assert_eq!(calls_b.lock().unwrap().len(), 0);
+
+    // Cross-UUID attack 2: Project B relay with forged Repo A env -> host relay B rejects it.
+    let deny_2 = run_ensure(
+        &sock_b,
+        PROJ_B,
+        Some("DecapodLabs/darkmatter"),
+        "inv_b",
+        "ws_b",
+        "todo_b",
+        "custody_b",
+    );
+    assert!(!deny_2.status.success(), "deny_2 unexpectedly succeeded");
+    let deny_2_msg = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&deny_2.stdout),
+        String::from_utf8_lossy(&deny_2.stderr)
+    );
+    assert!(
+        deny_2_msg.contains("CLOUD_CUSTODY_PROJECT_MISMATCH")
+            || deny_2_msg.contains("CLOUD_ENTITLEMENT_DENIED"),
+        "deny_2_msg={deny_2_msg}"
+    );
+    assert_eq!(calls_b.lock().unwrap().len(), 0);
+
+    // Cross-UUID attack 3: Project B relay with omitted DECAPOD_CLOUD_REPOSITORY -> fails closed.
+    let deny_3 = run_ensure(
+        &sock_b,
+        PROJ_B,
+        None,
+        "inv_b",
+        "ws_b",
+        "todo_b",
+        "custody_b",
+    );
+    assert!(!deny_3.status.success(), "deny_3 unexpectedly succeeded");
+    let deny_3_msg = format!(
+        "{}\n{}",
+        String::from_utf8_lossy(&deny_3.stdout),
+        String::from_utf8_lossy(&deny_3.stderr)
+    );
+    assert!(
+        deny_3_msg.contains("CLOUD_CUSTODY_PROJECT_MISMATCH"),
+        "deny_3_msg={deny_3_msg}"
+    );
+    assert_eq!(calls_b.lock().unwrap().len(), 0);
 }

@@ -287,6 +287,210 @@ pub(crate) fn preserve_accepted(
     Ok(())
 }
 
+/// Canonical deterministic digest for legacy `repo.pr-readiness.v1` bases that
+/// declared `proof.commands` before `proof.repository_contract` existed (#2231).
+pub fn legacy_accepted_commands_digest(
+    accepted_commands: &[ProofDef],
+) -> Result<String, PlanningFailure> {
+    if accepted_commands.is_empty() {
+        return Err(invalid(
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy accepted proof commands are empty",
+        ));
+    }
+    super::readiness_evidence::digest(&(
+        "repo.pr-readiness.legacy-accepted-commands.v1",
+        accepted_commands,
+    ))
+    .map_err(|_| PlanningFailure::Serialization)
+}
+
+/// Validate that a candidate repository-contract bootstrap preserves every
+/// existing accepted proof command (`name`, `command`, `args`), enforces
+/// `required = true` on all candidate commands, declares valid execution and
+/// source coverage for every accepted command, refuses `canonical_local_target`
+/// downgrade/retargeting, and matches its reviewed command contract digest.
+fn preserve_legacy_accepted_commands(
+    accepted_commands: &[ProofDef],
+    candidate_commands: &[ProofDef],
+    candidate: &RepositoryContract,
+) -> Result<(), PlanningFailure> {
+    if accepted_commands.is_empty() {
+        return Err(invalid(
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: accepted repository contract is missing and no accepted proof commands exist for legacy bootstrap",
+        ));
+    }
+    if candidate.canonical_local_target {
+        return Err(invalid(
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap cannot enable canonical_local_target",
+        ));
+    }
+    if command_contract_digest(candidate_commands, candidate)? != candidate.reviewed_commands_digest
+    {
+        return Err(invalid(
+            "STALE_COMMAND_CONTRACT: review commands, execution inputs and source coverage before updating the digest",
+        ));
+    }
+    if candidate_commands.is_empty() || candidate_commands.len() > 256 {
+        return Err(invalid(
+            "a bounded nonempty required command set is mandatory",
+        ));
+    }
+    let mut candidate_names = BTreeSet::new();
+    for command in candidate_commands {
+        if command.name.trim().is_empty()
+            || command.command.trim().is_empty()
+            || !command.required
+            || !candidate_names.insert(command.name.clone())
+        {
+            return Err(invalid(
+                "commands need unique nonempty names, programs and required=true",
+            ));
+        }
+        let execution = candidate
+            .executions
+            .get(&command.name)
+            .ok_or_else(|| invalid(format!("missing execution declaration: {}", command.name)))?;
+        if (execution.directory != "." && !relative(&execution.directory))
+            || execution.timeout_seconds == 0
+            || execution.timeout_seconds > 7200
+        {
+            return Err(invalid(format!(
+                "invalid explicit execution/toolchain/budget: {}",
+                command.name
+            )));
+        }
+        if execution.platforms.is_empty() {
+            validate_execution_target(command, &execution.program, &execution.toolchain_files)?;
+        } else {
+            if !execution.program.is_empty() || !execution.toolchain_files.is_empty() {
+                return Err(invalid(format!(
+                    "mixed top-level and per-platform execution declarations are unsupported: {}",
+                    command.name
+                )));
+            }
+            for (platform_key, platform_exec) in &execution.platforms {
+                if !is_valid_platform_key(platform_key) {
+                    return Err(invalid(format!(
+                        "UNSUPPORTED_PLATFORM_KEY: unknown execution platform key {platform_key:?} for {}",
+                        command.name
+                    )));
+                }
+                validate_execution_target(
+                    command,
+                    &platform_exec.program,
+                    &platform_exec.toolchain_files,
+                )?;
+            }
+        }
+    }
+    if candidate.source_coverage.is_empty() {
+        return Err(invalid(
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap requires explicit source_coverage declarations",
+        ));
+    }
+    let mut covered_commands = BTreeSet::new();
+    for row in &candidate.source_coverage {
+        if !relative(&row.source) || row.source == ".decapod/config.toml" {
+            return Err(invalid(format!(
+                "invalid source coverage path: {}",
+                row.source
+            )));
+        }
+        if row.ci_only {
+            if !row.commands.is_empty() {
+                return Err(invalid(format!(
+                    "ci_only source coverage cannot also list local commands: {}",
+                    row.source
+                )));
+            }
+        } else {
+            if row.commands.is_empty() {
+                return Err(invalid(format!(
+                    "source coverage entry must map to at least one required command: {}",
+                    row.source
+                )));
+            }
+            for name in &row.commands {
+                if !candidate_names.contains(name) {
+                    return Err(invalid(format!(
+                        "source coverage references unknown command: {name}"
+                    )));
+                }
+                covered_commands.insert(name.as_str());
+            }
+        }
+    }
+    for accepted in accepted_commands {
+        let Some(current) = candidate_commands
+            .iter()
+            .find(|cmd| cmd.name == accepted.name)
+        else {
+            return Err(invalid(format!(
+                "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap must preserve accepted proof command {:?}",
+                accepted.name
+            )));
+        };
+        if current.command != accepted.command || current.args != accepted.args || !current.required
+        {
+            return Err(invalid(format!(
+                "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap cannot alter or weaken accepted proof command {:?}",
+                accepted.name
+            )));
+        }
+        if !covered_commands.contains(accepted.name.as_str()) {
+            return Err(invalid(format!(
+                "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap must cover accepted proof command {:?} in source_coverage",
+                accepted.name
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// Evaluate independent transition approval for an exact `transition_id`.
+fn evaluate_transition_approval(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    transition_id: &str,
+    approval: transition_approval::ApprovalInput,
+) -> Result<bool, PlanningFailure> {
+    if let Some(envelope) = approval.signed {
+        let envelope = envelope
+            .to_str()
+            .ok_or_else(|| invalid("POLICY_APPROVAL_ENVELOPE_INVALID: expected UTF-8 JSON"))?;
+        transition_approval::verify_signed(
+            checkout_root,
+            accepted_base_sha,
+            transition_id,
+            envelope.as_bytes(),
+        )
+    } else if transition_approval::cloud_backend(checkout_root, accepted_base_sha)? {
+        // Cloud decision verification authenticates directly against the remote
+        // control plane for the exact base/head/tree/transition tuple, so it
+        // applies in both local and ci_local execution without local SQLite trust.
+        match approval.cloud_decision {
+            Some(decision) => {
+                let decision = decision.to_str().ok_or_else(|| {
+                    invalid("CLOUD_POLICY_APPROVAL_DECISION_ID_INVALID: expected UTF-8 UUID")
+                })?;
+                transition_approval::verify_cloud(
+                    checkout_root,
+                    accepted_base_sha,
+                    candidate_head_sha,
+                    transition_id,
+                    decision,
+                )
+            }
+            None => Ok(false),
+        }
+    } else if approval.ci_local {
+        Ok(false)
+    } else {
+        has_active_policy_transition_approval(checkout_root, transition_id)
+    }
+}
+
 /// Canonical deterministic policy-transition approval identifier bound to the
 /// exact accepted base, candidate head, source-inventory digests, and
 /// command-contract digests under scope `"repo.pr-readiness.v1"`.
@@ -325,21 +529,27 @@ fn transition_id_from_config(
     };
     let accepted = parse(accepted)?;
     let candidate = parse(candidate)?;
-    let subject = |config: super::validation_runtime::ProofConfiguration| {
-        config
-            .required_profile
-            .filter(|profile| profile.id == REQUIRED_PROFILE)
-            .zip(config.repository_contract)
-            .ok_or_else(|| invalid("POLICY_APPROVAL_REPOSITORY_PROFILE_REQUIRED"))
+    let accepted_profile = accepted
+        .required_profile
+        .filter(|profile| profile.id == REQUIRED_PROFILE)
+        .ok_or_else(|| invalid("POLICY_APPROVAL_REPOSITORY_PROFILE_REQUIRED"))?;
+    let candidate_profile = candidate
+        .required_profile
+        .filter(|profile| profile.id == REQUIRED_PROFILE)
+        .ok_or_else(|| invalid("POLICY_APPROVAL_REPOSITORY_PROFILE_REQUIRED"))?;
+    let candidate_contract = candidate
+        .repository_contract
+        .ok_or_else(|| invalid("POLICY_APPROVAL_REPOSITORY_PROFILE_REQUIRED"))?;
+    let accepted_commands_digest = match accepted.repository_contract {
+        Some(contract) => contract.reviewed_commands_digest,
+        None => legacy_accepted_commands_digest(&accepted.commands)?,
     };
-    let (accepted_profile, accepted_contract) = subject(accepted)?;
-    let (candidate_profile, candidate_contract) = subject(candidate)?;
     repo_policy_transition_id(
         base,
         head,
         &accepted_profile.reviewed_sources_digest,
         &candidate_profile.reviewed_sources_digest,
-        &accepted_contract.reviewed_commands_digest,
+        &accepted_commands_digest,
         &candidate_contract.reviewed_commands_digest,
     )
 }
@@ -412,12 +622,46 @@ pub(crate) fn verify_accepted_transition(
             "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: another profile cannot replace accepted repository-local checks",
         ));
     };
-    let accepted = accepted_contract.ok_or_else(|| {
-        invalid("ACCEPTED_REPOSITORY_CONTRACT_CHANGED: accepted repository contract is missing")
-    })?;
     let candidate = candidate_contract.ok_or_else(|| {
         invalid("ACCEPTED_REPOSITORY_CONTRACT_CHANGED: preserve the accepted local checks, execution declarations and coverage; candidate repository_contract is missing")
     })?;
+    let Some(accepted) = accepted_contract else {
+        // Narrow, independently authorized legacy bootstrap recovery (#2231):
+        // accepted bases that declared `repo.pr-readiness.v1` and `proof.commands`
+        // prior to `proof.repository_contract` cannot publish the initial contract
+        // without an independent transition approval bound to the exact base, head,
+        // source digests, legacy accepted commands, and proposed candidate contract.
+        preserve_legacy_accepted_commands(accepted_commands, candidate_commands, candidate)?;
+        let accepted_commands_digest = legacy_accepted_commands_digest(accepted_commands)?;
+        let transition_id = repo_policy_transition_id(
+            accepted_base_sha,
+            candidate_head_sha,
+            &accepted_decl.reviewed_sources_digest,
+            &candidate_decl.reviewed_sources_digest,
+            &accepted_commands_digest,
+            &candidate.reviewed_commands_digest,
+        )?;
+        let approved = evaluate_transition_approval(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            &transition_id,
+            approval,
+        )?;
+        if approved {
+            return Ok(());
+        }
+        let changed_paths =
+            changed_inventory_paths_between(checkout_root, accepted_base_sha, candidate_head_sha);
+        return Err(invalid(format!(
+            "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: legacy repository-contract bootstrap requires an active transition approval (transition_id={transition_id}, scope={POLICY_TRANSITION_SCOPE}, base={accepted_base_sha}, head={candidate_head_sha}, sources: {} -> {}, legacy_commands: {accepted_commands_digest} -> {}, changed_paths={changed_paths:?}). Review and merge the exact diff at PR review, or supply an independently verified approval for scope `{POLICY_TRANSITION_SCOPE}` via maintainer-signed receipt in {} or authenticated Cloud decision ID in {}.",
+            accepted_decl.reviewed_sources_digest,
+            candidate_decl.reviewed_sources_digest,
+            candidate.reviewed_commands_digest,
+            transition_approval::SIGNED_APPROVAL_ENV,
+            transition_approval::CLOUD_DECISION_ENV,
+        )));
+    };
     if accepted.canonical_local_target != candidate.canonical_local_target {
         return Err(invalid(
             "ACCEPTED_REPOSITORY_CONTRACT_CHANGED: canonical_local_target cannot change through a candidate policy transition",
@@ -482,40 +726,13 @@ pub(crate) fn verify_accepted_transition(
         &accepted.reviewed_commands_digest,
         &candidate.reviewed_commands_digest,
     )?;
-    let approved = if let Some(envelope) = approval.signed {
-        let envelope = envelope
-            .to_str()
-            .ok_or_else(|| invalid("POLICY_APPROVAL_ENVELOPE_INVALID: expected UTF-8 JSON"))?;
-        transition_approval::verify_signed(
-            checkout_root,
-            accepted_base_sha,
-            &transition_id,
-            envelope.as_bytes(),
-        )?
-    } else if transition_approval::cloud_backend(checkout_root, accepted_base_sha)? {
-        // Cloud decision verification authenticates directly against the remote
-        // control plane for the exact base/head/tree/transition tuple, so it
-        // applies in both local and ci_local execution without local SQLite trust.
-        match approval.cloud_decision {
-            Some(decision) => {
-                let decision = decision.to_str().ok_or_else(|| {
-                    invalid("CLOUD_POLICY_APPROVAL_DECISION_ID_INVALID: expected UTF-8 UUID")
-                })?;
-                transition_approval::verify_cloud(
-                    checkout_root,
-                    accepted_base_sha,
-                    candidate_head_sha,
-                    &transition_id,
-                    decision,
-                )?
-            }
-            None => false,
-        }
-    } else if approval.ci_local {
-        false
-    } else {
-        has_active_policy_transition_approval(checkout_root, &transition_id)?
-    };
+    let approved = evaluate_transition_approval(
+        checkout_root,
+        accepted_base_sha,
+        candidate_head_sha,
+        &transition_id,
+        approval,
+    )?;
     if approved {
         return Ok(());
     }
