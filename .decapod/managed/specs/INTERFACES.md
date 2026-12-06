@@ -3167,3 +3167,8 @@ error `details`:
 ### Cloud enrollment and billing outcomes
 
 Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
+
+
+## Preserve Local authoring custody during writer contention
+
+Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
