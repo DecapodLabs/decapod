@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "tests/concurrent_worktree_integration_1469.rs"
       ]
+    },
+    "issue-2110-external-composition": {
+      "statement": "The Local contention path and externally attached workspace retain their existing ownership and custody behavior on the combined source.",
+      "falsifier": "A writer loses valid custody through a nested checkout path or an external checkout gains authority without a valid, current binding.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/concurrent_worktree_integration_1469.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1115,6 +1123,11 @@
       "id": "issue-2110-v01770-scope",
       "summary": "Record integrated scope for PR #2240",
       "input_digest": "sha256:e77deab5bdd04e968946bc13072faa72538556f3dba5ae0feb901de2ad51febb"
+    },
+    {
+      "id": "issue-2110-v01770-reviews",
+      "summary": "Record v0.177.0 reviews for PR #2240",
+      "input_digest": "sha256:b32347d873531bb837697ac2fa17ce805688ce58c221eb52c05683d739c78201"
     }
   ],
   "intents": {
@@ -1228,23 +1241,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and its source to signed v0.176.0.",
-          "reviewed_code_fingerprint": "930f2cac82b64f9dd5eba3841dd1979c3a53a44d3c24abe9aeb4e97aa09d19d0",
-          "spec_material_hash": "9b3698490d2764cce79b4efbaea722d233c6a66733fd2568ae3729193759b45a"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "9090e0c7128ad340cc47ce81ec4a4c6dd19e2d219f5bcc2d81f7f758c82669c8",
+          "spec_material_hash": "db9dedf41bb6ff5cc42daa89a989acb8e94af175c49adcb06e4bf9c999848243"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and its source to signed v0.176.0.",
-          "reviewed_code_fingerprint": "930f2cac82b64f9dd5eba3841dd1979c3a53a44d3c24abe9aeb4e97aa09d19d0",
-          "spec_material_hash": "ba950d450f4f85c1ce948c4f3e0be059c51dd09cfa5e7af8f1326767efccc226"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "9090e0c7128ad340cc47ce81ec4a4c6dd19e2d219f5bcc2d81f7f758c82669c8",
+          "spec_material_hash": "33e92d57317b25be22ac75545d8d8ee4241347e94d3b782746e75f993ed8d52b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The prior SECURITY guarantees remain applicable alongside the targeted source, validation and workflow corrections on signed v0.176.0.",
-          "reviewed_code_fingerprint": "930f2cac82b64f9dd5eba3841dd1979c3a53a44d3c24abe9aeb4e97aa09d19d0",
-          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+          "reason": "The accepted external workspace remains explicitly bound and subject to current custody checks. The Local contention changes use a Git-only checkout observation before those checks.",
+          "reviewed_code_fingerprint": "9090e0c7128ad340cc47ce81ec4a4c6dd19e2d219f5bcc2d81f7f758c82669c8",
+          "spec_material_hash": "42ebcf59949c87a4d5c7311594ecc7229e659cb58d8393a8eb44f9f66f89ab60"
         }
       ],
       "state": "APPROVED",
@@ -1255,7 +1268,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796541640Z"
+      "updated_at": "1796541958Z"
     },
     "trajectory": {
       "active_boundaries": [
