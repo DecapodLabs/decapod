@@ -141,6 +141,16 @@
         "statement": "Implement issue1628 client slice: logical project backend, all managed discovery/auth/account/data transport through Dactyl, repository/project/origin-bound private custody with serialized refresh and crash recovery, honest server-confirmed readiness, explicit account denial/action requirements, headless continuation and no cloud-to-SQLite fallback. Preserve local independence and existing governed publication/release dependency gates.",
         "status": "open"
       },
+      "claim:claim:issue-2191-agents-shared-substrate": {
+        "falsifier": "Rendered AGENTS.md exceeds baseline UTF-8 byte/word/line budgets, drops any bash block/Golden Rule/invariant/validator anchor/contract phrase, fails previous_prompt_safety_template migration or entrypoint integrity tests, or fails full exact-candidate decapod validate.",
+        "proof_refs": [
+          "src/decapod/core/assets.rs",
+          "tests/entrypoint_correctness.rs",
+          "tests/unit/core/entrypoint_integrity_tests.rs"
+        ],
+        "statement": "Canonical template_agents() communicates Decapod's shared-substrate consultation value under the managed contract while keeping UTF-8 bytes, word count, and rendered lines at or below the accepted origin/master baseline and preserving all commands, Golden Rules, invariants, validator anchors, and entrypoint integrity gates.",
+        "status": "open"
+      },
       "claim:claim:recovery-aptitude": {
         "falsifier": "Unreviewed runtime or workflow changes, hand-edited generated evidence, missing current checkpoints, or a full-readiness claim based on this CI runner.",
         "proof_refs": [
@@ -1070,6 +1080,11 @@
       "id": "issue-2118-v01741-spec-reviews",
       "summary": "Record the Local completion receipt spec reviews",
       "input_digest": "sha256:e21d02f0e9d3e1a54708487a66b305f2f750062a9a28e7c7390f61c82392fc53"
+    },
+    {
+      "id": "issue-2118-v01780-merge",
+      "summary": "Integrate signed v0.178.0 with the verified PR source",
+      "input_digest": "sha256:48f3ec48daafc1da644fc05a23d20d8c419234926a863002b27bd696a08e8aa3"
     }
   ],
   "intents": {
