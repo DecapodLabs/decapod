@@ -1085,6 +1085,11 @@
       "id": "issue-2118-v01780-merge",
       "summary": "Integrate signed v0.178.0 with the verified PR source",
       "input_digest": "sha256:48f3ec48daafc1da644fc05a23d20d8c419234926a863002b27bd696a08e8aa3"
+    },
+    {
+      "id": "issue-2118-v01780-scope",
+      "summary": "Record integrated scope for issue #2118",
+      "input_digest": "sha256:45a7572be8c9160347b0c14c1464e0a5a80d3823832122cd99b510c4fcb6d774"
     }
   ],
   "intents": {
@@ -1260,11 +1265,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Return a durable typed pre-write refusal for a plain Local todo completion without custody. Keep the validated completion and active lease workflow intact.",
+      "intent": "Preserve the terminal Local broker outcome when completion is refused after yielding custody. Keep verified completion and another live worktree’s custody intact.",
       "original_request": "Complete GitHub issue #2118 through signed one-file commits and exact GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "The exact Local broker fixture observes and replays the same typed completion refusal after yield. The independent linked-session test proves the composition preserves live peer custody."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1298,7 +1303,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796447373Z"
+      "updated_at": "1796556895Z"
     },
     "trajectory": {
       "active_boundaries": [
