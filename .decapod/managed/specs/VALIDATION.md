@@ -3106,3 +3106,8 @@ and independent ref readback confirms the candidate branch was never written.
 ### Cloud account boundary fixtures
 
 The loopback Cloud admin target covers resource limits, enrollment and signup handoff, billing and MFA outcomes, and organization readback. It checks that the Cloud fixture creates no local SQLite state.
+
+
+## Expose bounded read-only claim health inspection
+
+The real binary inspected a seeded Local repository, preserved the database and WAL bytes, refused an ambiguous alias and missing claim, paginated a filtered result, and refused the unsupported Cloud route before reading the retained Local store.
