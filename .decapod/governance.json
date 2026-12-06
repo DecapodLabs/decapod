@@ -1105,6 +1105,11 @@
       "id": "issue-2159-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:dde54f9b41ab16a102b8e66af788e8f82ec74d4ca863ec9ba74d512484fdca09"
+    },
+    {
+      "id": "issue-2159-v01791-scope",
+      "summary": "Record the GNU archive controller scope",
+      "input_digest": "sha256:1467a1daf48a71203820dc8a6d522fcfe944bb9f6000fb0a8a79d31758f7cc1d"
     }
   ],
   "intents": {
@@ -1282,11 +1287,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Keep ordinary PR proof identical and admit the reviewed path-bound release workflow. A future deployment independently proves the extracted archives on glibc 2.35.",
+      "intent": "Admit the exact reviewed GNU archive workflow digest only for its release workflow path. Preserve finite source recipe identity and leave activation to the following release.",
       "original_request": "Complete GitHub #2159 with dedicated file commits, exact hosted proof and verified release delivery.",
       "phases": [],
       "proof_hooks": [
-        "The path-bound next-hop test executes the released catalog planner on the present and reviewed workflow digests, preserving all current PR proof obligations and rejecting the digest on an unrelated workflow path."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1320,7 +1325,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796463851Z"
+      "updated_at": "1796596504Z"
     },
     "trajectory": {
       "active_boundaries": [
