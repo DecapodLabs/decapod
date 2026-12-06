@@ -1118,6 +1118,11 @@
       "id": "issue-2119-v01790-reviewed-proof",
       "summary": "Record the v0.179.0 grant-readiness evidence and spec reviews",
       "input_digest": "sha256:f408e999f34c3d5c7533aeb8bc7caf3d900e1b4516feed3b81ffbde61edcab7c"
+    },
+    {
+      "id": "issue-2119-after2252-merge",
+      "summary": "Integrate signed master after PR #2252",
+      "input_digest": "sha256:b128ca6fa80dabe2225d643307cf5cf51809543daa5f2943c7a092188cef2174"
     }
   ],
   "intents": {
