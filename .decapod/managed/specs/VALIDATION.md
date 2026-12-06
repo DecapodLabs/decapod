@@ -3110,3 +3110,10 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+### Source CI policy fixture portability
+
+Linux fixtures match the actual host architecture when resolving the
+platform-specific source profile. The macOS carrier fixture compares
+canonical paths for its manifests and tools so equivalent temporary paths
+resolve to the same evidence.
