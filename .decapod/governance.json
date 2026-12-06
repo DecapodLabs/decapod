@@ -1123,6 +1123,11 @@
       "id": "issue-2119-after2252-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:b128ca6fa80dabe2225d643307cf5cf51809543daa5f2943c7a092188cef2174"
+    },
+    {
+      "id": "issue-2119-after2252-scope",
+      "summary": "Record integrated scope for PR #2250",
+      "input_digest": "sha256:fbd509e1170c90ba31efe4a51bbef9f536deb52300d7bc4664857baffeef89e3"
     }
   ],
   "intents": {
@@ -1318,11 +1323,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+      "intent": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck.",
       "original_request": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "The focused exact candidate regression checks that an allowed committed diff remains publishable and a scoped committed config change returns the real existing publication grant denial without representing proof execution as failed."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1356,7 +1361,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796568920Z"
+      "updated_at": "1796593240Z"
     },
     "trajectory": {
       "active_boundaries": [
