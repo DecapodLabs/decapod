@@ -1338,6 +1338,11 @@
       "id": "issue-2236-49-v1791-sec",
       "summary": "chore(managed): refresh SECURITY.md for v0.179.1 (#2236)",
       "input_digest": "sha256:61140df76a3f37fb52845368711f6906e547f432bcf6aa74d0239b95b123f8fb"
+    },
+    {
+      "id": "issue-2236-50-v1791-sem",
+      "summary": "chore(managed): refresh SEMANTICS.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:5a862b0ab0b50b05e41c4bfc0e7f1f0d50a045828658698fcb7913d5a9b49441"
     }
   ],
   "intents": {
