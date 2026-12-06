@@ -1203,6 +1203,11 @@
       "id": "issue-2236-22-merge-master",
       "summary": "chore(merge): integrate origin/master 24bdcd3e7 (#2243)",
       "input_digest": "sha256:437246f78b1f6434cb212b2b745244c8d64593d7840efa7a239ed83d6ea4e84a"
+    },
+    {
+      "id": "issue-2236-23-pm-arch",
+      "summary": "chore(managed): refresh ARCHITECTURE.md after #2243 merge (#2236)",
+      "input_digest": "sha256:67bc827e982284a7c142cf151ca1aff00168731c7c8998e74942edb19a22b029"
     }
   ],
   "intents": {
