@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "accepted_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1066,130 +1066,79 @@
     }
   },
   "change": {
-    "id": "change_01M93NXF12MQS610RM8P89KGGH",
-    "base_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "id": "change_01M926BFME0RD7NER5FBAY07AM",
+    "base_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2166-v01770-composed-evidence": {
-      "statement": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope. The applicable focused tests passed on the composition.",
-      "falsifier": "The candidate changes route authority, treats a rejected enrollment as completed, or fails the loopback command contract.",
+    "issue-2119-publication-grant-readiness": {
+      "statement": "A path outside the task publication grant prevents a full current-workbranch readiness verdict, retaining the underlying proof status.",
+      "falsifier": "A fixture can report publication readiness despite the same candidate being refused by the publication grant, or the denial changes the execution proof from passing to failing.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
+        "tests/unit/core/effective_grant_tests.rs"
       ]
     },
-    "issue-2166-v01780-composed-evidence": {
-      "statement": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope. The applicable focused tests passed on the composition.",
-      "falsifier": "The candidate changes route authority, treats a rejected enrollment as completed, or fails the loopback command contract.",
+    "issue-2119-v01790-path-denial": {
+      "statement": "The focused regression passed against v0.179.0, preserving an executed proof while refusing publication readiness for an out-of-scope candidate path.",
+      "falsifier": "Validation advertises readiness for the denied path, discards the executed proof, or skips the publication-time grant check.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
-      ]
-    },
-    "issue-2166-verified-account-contracts": {
-      "statement": "Released Decapod exposes the reviewed Cloud billing, repository enrollment, and organization CLI routes while preserving the admitted Cloud resilience behavior.",
-      "falsifier": "Repository enrollment dispatches without the supplied provider input, a Cloud billing route erases a typed refusal, or the accepted resilience and authorized readback contracts change.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
+        "tests/unit/core/effective_grant_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2166-verification-rescope",
-      "summary": "Record verified Cloud CLI source and scoped publication intent",
-      "input_digest": "sha256:ffbb06542840f8d937e45ef4d59761605d019c179658d7378b9412b2d0491072"
+      "id": "issue-2119-v01740-scope",
+      "summary": "Record the verified publication grant readiness scope",
+      "input_digest": "sha256:236d878e07258c3d4e2e17f47b15824d0a782e8aeea7f0c10a6eaf7cb452d0be"
     },
     {
-      "id": "issue-2166-rescope-review",
-      "summary": "Record the reviewed Cloud CLI specification and task grant",
-      "input_digest": "sha256:8814bb15761fb5a86744e56169b65758fcb6db1d3074503209eacaf5c6941e07"
+      "id": "issue-2119-v01740-spec-reviews",
+      "summary": "Record the publication grant readiness spec reviews",
+      "input_digest": "sha256:6f4937a6689cb561a781572c8b35736832b576df50bc7d3d6e9ed26d70fb48ca"
     },
     {
-      "id": "issue-2166-v01753-merge",
-      "summary": "Integrate signed v0.175.3",
-      "input_digest": "sha256:fe0f65b86194a01962aab680d012732a29d6964b3ebb753fad3eeb6715de615c"
+      "id": "2119-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:37071769dcc5dd74e40a6ea39acf7c5819041f225d6cf34f9b4d10d0da8cf224"
     },
     {
-      "id": "issue-2166-v01753-reviews",
-      "summary": "Record scope and specification reviews against v0.175.3",
-      "input_digest": "sha256:0004f47a08875e7a3d153d5464791d88d3245312c36ce3d4153a21ab324468a6"
+      "id": "2119-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:dfaa7e6c086e1d440607ef4035192891fa8a0e09f2c5d80150d71cb7cfe52bb7"
     },
     {
-      "id": "issue-2166-v01760-merge",
-      "summary": "Integrate signed v0.176.0 for the 2166 workstream",
-      "input_digest": "sha256:350d76c4e2acc1a5e76bcaff6b2f4dd1fa710b7fac73fc17d8d2d2691f7083ea"
+      "id": "issue-2119-v01790-accepted-merge",
+      "summary": "Integrate signed v0.179.0 for the publication grant readiness fix",
+      "input_digest": "sha256:53ee576d2440aff4f9ee77cb7dcb4090a99aaeaea961452c0290a4a24a062b09"
     },
     {
-      "id": "issue-2166-v01760-reviews",
-      "summary": "Record v0.176.0 reviews for PR #2166",
-      "input_digest": "sha256:50b3662112eb2323018ec67a5e56f0b2eac7904fe4201f4bf23a7862c5b93941"
-    },
-    {
-      "id": "issue-2166-v01770-merge",
-      "summary": "Integrate signed v0.177.0 with the verified PR source",
-      "input_digest": "sha256:2989d76e67516122a48d4816bffbe0bfc59aa41044b2e5a9e613fe86c0d7dac2"
-    },
-    {
-      "id": "issue-2166-v01770-scope",
-      "summary": "Record integrated scope for PR #2243",
-      "input_digest": "sha256:cae18fd351f6dd2bc57f4bbebcf1976057b7f930a444496f00f702ad892d6047"
-    },
-    {
-      "id": "issue-2166-v01770-reviews",
-      "summary": "Record v0.177.0 reviews for PR #2243",
-      "input_digest": "sha256:ebfe4766135f1217bee742697f4d3d68be878f297c06fe4939a430145edbf54e"
-    },
-    {
-      "id": "issue-2166-v01780-merge",
-      "summary": "Integrate signed v0.178.0 with the verified PR source",
-      "input_digest": "sha256:56ab347fba5f03da85cc231b8edd8999cf983689349680be3148369b3e684602"
-    },
-    {
-      "id": "issue-2166-v01780-scope",
-      "summary": "Record integrated scope for PR #2243",
-      "input_digest": "sha256:0ae2ee4ea67c1f92453150d44cf5f57a3b70ff47d52dba1aa45da073c5abce0e"
-    },
-    {
-      "id": "issue-2166-v01780-reviews",
-      "summary": "Record v0.178.0 reviews for PR #2243",
-      "input_digest": "sha256:899cc0622979db9ecce371a6eedcb4c76891aedd3152f7858159ba3665d2d8eb"
+      "id": "issue-2119-v01790-reviewed-proof",
+      "summary": "Record the v0.179.0 grant-readiness evidence and spec reviews",
+      "input_digest": "sha256:f408e999f34c3d5c7533aeb8bc7caf3d900e1b4516feed3b81ffbde61edcab7c"
     }
   ],
   "intents": {
-    "intent:change_01M93NXF12MQS610RM8P89KGGH": {
+    "intent:change_01M926BFME0RD7NER5FBAY07AM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[.decapod/config.toml",
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/error.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/cloud_admin_boundary.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+      "id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the verified Cloud billing and enrollment CLI changes\n\nGitHub #2166 and #1896. Carry forward the tested Cloud CLI routing source and include the required proof source inventory review. Preserve accepted Cloud resilience, token boundaries, and commercial-copy policy.",
-      "refined_intent": "Publish the verified Cloud billing and enrollment CLI changes\n\nGitHub #2166 and #1896. Carry forward the tested Cloud CLI routing source and include the required proof source inventory review. Preserve accepted Cloud resilience, token boundaries, and commercial-copy policy.",
+      "raw_intent": "Check publication grants before reporting readiness\n\nGitHub #2119. Reuse the existing workspace publication grant check so ordinary full validation cannot report a candidate authorized to publish when its current task grant refuses a changed path.",
+      "refined_intent": "Check publication grants before reporting readiness\n\nGitHub #2119. Reuse the existing workspace publication grant check so ordinary full validation cannot report a candidate authorized to publish when its current task grant refuses a changed path.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1223,124 +1172,124 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
-          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:customer_flow_constraints",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
         },
         {
-          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
-          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:accessible_onboarding_flow",
+          "duty_id": "duty:ux:spatial_discoverability_context",
           "evidence_kind": "interactive_observation",
           "function": "design_ux",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
         },
         {
-          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
-          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:commercial:pricing_entitlement_consistency",
-          "evidence_kind": "failing_baseline_control",
-          "function": "commercial_org",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
-          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
-          "evidence_kind": "failing_baseline_control",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
-          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
         },
         {
-          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
-          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:signup_supportability_guidance",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1354,64 +1303,64 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
         }
       ],
       "human_questions": [],
-      "intent": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope.",
-      "original_request": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass.",
+      "intent": "Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+      "original_request": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
+        "The focused exact candidate regression checks that an allowed committed diff remains publishable and a scoped committed config change returns the real existing publication grant denial without representing proof execution as failed."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
+          "reason": "The readiness report reuses the existing effective grant and publication authority checks.",
+          "reviewed_code_fingerprint": "e578405fdbfea4721057596d47b89c6f095a707618a47ec84f5aef2baae5e956",
           "spec_material_hash": "46d206d1667c0fdc9496094a702eb4e90e1dc5c83c696abac311acca9177e84b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
-          "spec_material_hash": "b8fe5b030b8d85432e1627ab2e6bcd6139fdc530558efd3d53b36aae3e9599d0"
+          "reason": "Document publication readiness and the existing authority recheck.",
+          "reviewed_code_fingerprint": "e578405fdbfea4721057596d47b89c6f095a707618a47ec84f5aef2baae5e956",
+          "spec_material_hash": "44438df70b86dfdbf6f93811c6ba72b4a95cf47ac4136003d4504bd4cf032dad"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
+          "reason": "The readiness report reuses the existing effective grant and publication authority checks.",
+          "reviewed_code_fingerprint": "e578405fdbfea4721057596d47b89c6f095a707618a47ec84f5aef2baae5e956",
           "spec_material_hash": "1156d576c66449ecb88823bcbae5c88a78690374b4a1a0c57cce2cc981c313e5"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Deliver the verified Cloud billing and enrollment CLI contracts",
+      "title": "Report scoped publication grant refusals in full readiness",
       "todo_ids": [
-        "code_01m93nsrxjzfc3b4"
+        "bugs_01m8wykb7r6r6ggz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796555838Z"
+      "updated_at": "1796568920Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f3e460cc539fb8ceac8c1020b8817d8052f470d6eda03d18e3d85f7bc62d75c5",
+      "artifact_hash": "sha256:b3141743c16affec6e0695d476610a6d61b829207c7d32ce9c61f0111fe9ed9e",
       "checks": [
         {
-          "name": "prior-source-and-hosted-scope",
+          "name": "publication-grant-readiness-positive-and-negative",
           "status": "passed"
         }
       ],
@@ -1420,20 +1369,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M93NXF4ZP9RJXCN68VFX8RWG",
+            "detail": "trajectory:branch_01M926BFRC0W4S1BP8Z1YRK7CA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1442,36 +1391,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M93NXF4ZP9RJXCN68VFX8RWG": {
+          "branch_01M926BFRC0W4S1BP8Z1YRK7CA": {
             "evidence_only": true,
-            "id": "branch_01M93NXF4ZP9RJXCN68VFX8RWG",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "id": "branch_01M926BFRC0W4S1BP8Z1YRK7CA",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/cloud_admin_boundary.rs",
-                  "All five push workflows passed for ff43263c88e8632913e027fb43e574e416a20ea2, and 42 exact raw provider artifacts verified. Carry the same tested source and config bytes under the task grant that specifically includes the conditional proof input inventory review."
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "On exact signed v0.174.0 source, the regression observed an allowed committed diff, then a refused committed config path. Readiness emitted PUBLICATION_GRANT_BLOCKED with the same underlying GRANT_PATH_NOT_ALLOWED refusal and preserved proof_ready."
                 ],
                 "proof_refs": [
-                  "prior-source-and-hosted-scope"
+                  "publication-grant-readiness-positive-and-negative"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[.decapod/config.toml",
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/cloud_admin.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/error.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/lib.rs",
-                  "tests/cloud_admin_boundary.rs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1483,36 +1420,24 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "All five push workflows passed for ff43263c88e8632913e027fb43e574e416a20ea2, and 42 exact raw provider artifacts verified. Carry the same tested source and config bytes under the task grant that specifically includes the conditional proof input inventory review."
+        "On exact signed v0.174.0 source, the regression observed an allowed committed diff, then a refused committed config path. Readiness emitted PUBLICATION_GRANT_BLOCKED with the same underlying GRANT_PATH_NOT_ALLOWED refusal and preserved proof_ready."
       ],
       "inspected_files": [
-        "tests/cloud_admin_boundary.rs"
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/lib.rs"
       ],
-      "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+      "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[.decapod/config.toml",
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/error.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/cloud_admin_boundary.rs"
+        "root"
       ],
-      "run_id": "branch_01M93NXF4ZP9RJXCN68VFX8RWG",
+      "run_id": "branch_01M926BFRC0W4S1BP8Z1YRK7CA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m93nsrxjzfc3b4",
+      "task_id": "bugs_01m8wykb7r6r6ggz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

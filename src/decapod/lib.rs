@@ -10152,9 +10152,10 @@ fn run_current_workbranch_readiness_with(
             }
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             signal_guard.restore()?;
-            archive_workbranch_readiness(
+            finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
+                &current_agent_id(),
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -10190,9 +10191,10 @@ fn run_current_workbranch_readiness_with(
             };
             let mut report = runtime::validate(&options, &mut host, &cancellation);
             signal_guard.restore()?;
-            archive_workbranch_readiness(
+            finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
+                &current_agent_id(),
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -10228,9 +10230,10 @@ fn run_current_workbranch_readiness_with(
             .ok_or_else(|| error::DecapodError::ValidationError("READINESS_DEADLINE_EXCEEDED: native tool discovery exhausted the original budget".into()))?;
         let mut report = runtime::validate(&remaining_options, &mut host, &cancellation);
         signal_guard.restore()?;
-        archive_workbranch_readiness(
+        finalize_workbranch_readiness(
             &history_store,
             workspace_root,
+            &current_agent_id(),
             history_binding.as_ref(),
             &mut report,
         );
@@ -10264,6 +10267,36 @@ fn run_current_workbranch_readiness_with(
         )],
         evidence_path: None,
     })
+}
+
+fn finalize_workbranch_readiness(
+    store: &Store,
+    workspace_root: &Path,
+    actor_id: &str,
+    binding: Option<&core::validation_history::ValidationBinding>,
+    report: &mut core::validation_runtime::ValidationReport,
+) {
+    if report.publication_ready() {
+        let grant =
+            plan_governance::collect_candidate_changed_files(workspace_root).and_then(|paths| {
+                core::effective_grant::enforce_workspace_publish_grant(
+                    workspace_root,
+                    &store.root,
+                    actor_id,
+                    &paths,
+                )
+            });
+        if let Err(error) = grant {
+            report.ready = false;
+            report.agent_guidance =
+                core::validation_runtime::ValidationGuidance::for_outcome(false);
+            report.blockers.push(core::validation_runtime::Blocker::new(
+                "PUBLICATION_GRANT_BLOCKED",
+                error.to_string(),
+            ));
+        }
+    }
+    archive_workbranch_readiness(store, workspace_root, binding, report);
 }
 
 fn archive_workbranch_readiness(
