@@ -1,3 +1,8 @@
+## Legacy repository-contract bootstrap & Cloud routed-identity custody boundaries (#2231, #2037)
+
+- **Strict anti-downgrade & independent approval on legacy bootstrap (`src/decapod/core/repository_profile.rs`)**: Legacy bootstrap never auto-approves, never permits candidate self-authorization, rejects `canonical_local_target = true`, rejects dropped or modified accepted proof commands or `required = false`, rejects stale `reviewed_commands_digest`, rejects missing execution or source-coverage entries, and binds the approval `transition_id` to `(accepted_base_sha, candidate_head_sha, accepted_sources_digest, candidate_sources_digest, legacy_accepted_commands_digest, candidate_commands_digest)` so replayed, expired, untrusted, or stale approvals fail closed.
+- **No DPoP bypass or cross-UUID project substitution (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/container_signer.rs`, `src/decapod/plugins/container.rs`, `src/decapod/core/cloud_client.rs`)**: `run_with_hosted_todo_store` preserves sender-constrained DPoP request signing via `dactyl-db` without weakening preflight enforcement. Two distinct, syntactically valid UUID-routed projects cannot exchange authoring custody, device signer scope, or container relay authority: `verify_live_cloud_authoring_binding` enforces `record.repository == identity`, `routed == record.project_id`, and non-empty `hosted.repo_id == routed`; `verify_container_relay_authoring` and `HostCloudRelayHandler::validate_request_scope` reject mismatched, forged, or omitted `repository`/`project_id` bindings before reaching the executor; `LiveHostCloudRelayExecutor` verifies live `routed == expected_project_id`; `ContainerSignerPolicy` binds `allowed_repository` and `DeviceKeyStore` strictly to the single routed `project_id`; and `cloud_client` refuses cross-scope device-key fallback or mixing.
+
 ## Headless credential confinement and forge-independent delivery trust boundaries (#2216)
 
 - **Zero plaintext secret leakage and fail-closed headless authentication**:
@@ -1715,7 +1720,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9090e0c7128ad340cc47ce81ec4a4c6dd19e2d219f5bcc2d81f7f758c82669c8`
+- Repository signal fingerprint: `e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

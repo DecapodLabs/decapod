@@ -1876,6 +1876,7 @@ fn multi_org_cloud_tenancy_parity_and_no_sqlite_fallback() {
         &CloudCustodyBindParams {
             origin: gw.origin.clone(),
             project_id: REPO_1A.to_string(),
+            repository: None,
             task_id: task_1a_id.clone(),
             task_title: "Org1 RepoA shared task".to_string(),
             native_task_version: i64::from(winners[0].version),
