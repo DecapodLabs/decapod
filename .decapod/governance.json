@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "src/decapod/core/snapshot_provider/mod.rs"
       ]
+    },
+    "issue-2111-v01791-composed-evidence": {
+      "statement": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures. The applicable focused tests passed on the composition.",
+      "falsifier": "The read retry bypasses authorization or snapshot identity checks, retries a known denial, or the Linux test runner receives ETXTBSY launching the synthetic CLI.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1110,6 +1118,11 @@
       "id": "issue-2111-v01791-scope",
       "summary": "Record the rebased scope for issue #2111",
       "input_digest": "sha256:247a79b3407322a0a7d4000c919b3a9c85b14b853af00f449c1a92474614901f"
+    },
+    {
+      "id": "issue-2111-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2111",
+      "input_digest": "sha256:7ed62b324e484c6a0a52066e13cae42a5f447d18ef106073362acc577f8a1744"
     }
   ],
   "intents": {
@@ -1299,23 +1312,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The v0.175.3 spec retains the already reviewed authored ARCHITECTURE change at the same verified implementation boundary.",
-          "reviewed_code_fingerprint": "92c95cfab64ea55c67fbe6eaec76997256a1e06138a3be409621d901f1ce875a",
-          "spec_material_hash": "c5f211f3f640120954d88f63f57a4140535350ecb03f876e7e18f7bf0277cba2"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "7193e1461efeecd0834fe9d54dfa43d041941f0d0d11bf894f5b7b2f6b782b28",
+          "spec_material_hash": "d4e9359edfdf2387f73150237d8452d38775164fa486369c7805a41c23dd9c1c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The v0.175.3 spec retains the already reviewed authored INTERFACES change at the same verified implementation boundary.",
-          "reviewed_code_fingerprint": "92c95cfab64ea55c67fbe6eaec76997256a1e06138a3be409621d901f1ce875a",
-          "spec_material_hash": "21e0fc5696c84854e1c67c5e596bf6cf8a80f052f3ea7b1feb016b80b706a635"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "7193e1461efeecd0834fe9d54dfa43d041941f0d0d11bf894f5b7b2f6b782b28",
+          "spec_material_hash": "1609c32cb92e00e7c7ec74f0c57f8a7798afd58aaf438a57e738904ab04ef3bb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The reviewed scoped implementation is unchanged and the v0.175.3 release introduces no new SECURITY obligations for this change.",
-          "reviewed_code_fingerprint": "92c95cfab64ea55c67fbe6eaec76997256a1e06138a3be409621d901f1ce875a",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+          "reason": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "7193e1461efeecd0834fe9d54dfa43d041941f0d0d11bf894f5b7b2f6b782b28",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1326,7 +1339,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796598494Z"
+      "updated_at": "1796598547Z"
     },
     "trajectory": {
       "active_boundaries": [
