@@ -3176,3 +3176,7 @@ Cloud repository enrollment accepts an explicit provider credential through the 
 ## Preserve Local authoring custody during writer contention
 
 Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+### Completion receipts after yielding Local custody
+
+Yield hands off an open task. A plain Local completion refused before writing returns the existing typed grant denial as a durable broker outcome. Validated completion continues through its separate proof and custody path.
