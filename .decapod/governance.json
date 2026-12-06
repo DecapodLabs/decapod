@@ -1212,6 +1212,11 @@
       "id": "issue-2217-24bdcd3e7-merge",
       "summary": "Merge origin/master 24bdcd3e7 (PR #2243) into PR #2227, preserve #2243 and #2217 living specs, refresh v0.178.0 projections, and record reviews",
       "input_digest": "sha256:65ccb3f4e00475145283ea4494c7d48c8f13fb44f8af46e33ead18cbc2469858"
+    },
+    {
+      "id": "issue-2217-24bdcd3e7-reviews",
+      "summary": "Record PR #2227 diff-fingerprint-bound spec reviews for origin/master 24bdcd3e7",
+      "input_digest": "sha256:07d71da78f7d0ad6637d1aa8d185659a4f03bc6a677bc425d88864bfd06ed544"
     }
   ],
   "intents": {
@@ -1257,6 +1262,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Reconciled ARCHITECTURE.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 materiality-driven living spec architecture prose and refreshed v0.178.0 codebase attestations.",
           "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
+          "reviewed_diff_fingerprint": "dfa2494e136164e2b21d227556f5b6ef2d2ca7aab90c62fe5777bb54b5e4f87c",
           "spec_material_hash": "1846fc41a808fb563e5345ca1f91e4797dace5f9ff39a903fe4e713610a307c7"
         },
         {
@@ -1264,6 +1270,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Reconciled INTERFACES.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 SpecReview & scoped runbook retrieval prose and refreshed v0.178.0 attestations.",
           "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
+          "reviewed_diff_fingerprint": "dfa2494e136164e2b21d227556f5b6ef2d2ca7aab90c62fe5777bb54b5e4f87c",
           "spec_material_hash": "7c8c276484f1435d1e4508a7c1b5f2557324cbfb01fb269c382dfc8c86d52ac3"
         },
         {
@@ -1271,6 +1278,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reconciled SECURITY.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 scoped living-spec retrieval & Git mode binding prose and refreshed v0.178.0 attestations.",
           "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
+          "reviewed_diff_fingerprint": "dfa2494e136164e2b21d227556f5b6ef2d2ca7aab90c62fe5777bb54b5e4f87c",
           "spec_material_hash": "36afa9c103580c0acfe49b4ac413ebbb040af0b9212f80b5b07fd9ce93c56e5e"
         }
       ],
@@ -1282,7 +1290,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796563952Z"
+      "updated_at": "1796565551Z"
     },
     "trajectory": {
       "active_boundaries": [
