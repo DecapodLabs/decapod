@@ -1086,6 +1086,14 @@
       "proof_refs": [
         "test:merge_preflight_reports_reconciliation_paths"
       ]
+    },
+    "issue-2108-v01791-composed-evidence": {
+      "statement": "Expose merge reconciliation classifications without mutating the repository working tree, index, refs, or object inventory. The applicable focused tests passed on the composition.",
+      "falsifier": "Preflight misclassifies generated, authored, governance or configuration conflicts, or changes the original repository Git state.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/workspace_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1173,6 +1181,11 @@
       "id": "issue-2108-v01791-scope",
       "summary": "Record the rebased scope for issue #2108",
       "input_digest": "sha256:278dbd50001c861a31a968a7b994b06bf6ca8ed5bdd9abc6e10e9e24109ba6fa"
+    },
+    {
+      "id": "issue-2108-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2108",
+      "input_digest": "sha256:77ba5bd7a979fa6a54995f21ecb1d2e4f406b387a5e90a84322b9133ba612bb1"
     }
   ],
   "intents": {
@@ -1216,23 +1229,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserve the immutable conflict preflight interface and document the scratch Git object store.",
-          "reviewed_code_fingerprint": "784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35",
-          "spec_material_hash": "adef04b55358e7e2eee7dc8ed7853d858b582f1df31aefe37cdcf84dd5c77f4b"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "a154145cd9268ed3cee37df7b759e4ea8bb77e100e24688d108193ebd35f7904",
+          "spec_material_hash": "11441f082831c682e57cdd2eda0af5cc0ec38b3fec76d0ff46de6616df1ccc08"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserve the immutable conflict preflight interface and document the scratch Git object store.",
-          "reviewed_code_fingerprint": "784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35",
-          "spec_material_hash": "b7a6419fe770b86e6ad81a5e7640578cf2d8e0655a4a2a4228a00340846310e6"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "a154145cd9268ed3cee37df7b759e4ea8bb77e100e24688d108193ebd35f7904",
+          "spec_material_hash": "7e653849d26336bc11327c3907f522d7e58615799c6d3cde82a2b9950cbab8eb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The preview preserves existing repository scope, bounded Git commands and publication checks.",
-          "reviewed_code_fingerprint": "784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35",
-          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+          "reason": "Expose merge reconciliation classifications without mutating the repository working tree, index, refs, or object inventory. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "a154145cd9268ed3cee37df7b759e4ea8bb77e100e24688d108193ebd35f7904",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1243,7 +1256,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796598954Z"
+      "updated_at": "1796598997Z"
     },
     "trajectory": {
       "active_boundaries": [
