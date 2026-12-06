@@ -1358,6 +1358,11 @@
       "id": "chk-2236-restore-architecture-spec",
       "summary": "Restore full ARCHITECTURE.md scaffold and master history alongside #2236 explicit actor threading prose",
       "input_digest": "sha256:3289a16938530fe163e48447659a82f910b5613598c9c5fa099214e580115e88"
+    },
+    {
+      "id": "chk-2236-restore-interfaces-spec",
+      "summary": "Restore full INTERFACES.md required sections and master history alongside #2236 contracts",
+      "input_digest": "sha256:7fdab7291abffa395fd90af97c8f3f384900d23f593397797e646b1157f23298"
     }
   ],
   "intents": {
@@ -1412,9 +1417,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md on signed v0.179.1; preserves both #2236 explicit-actor/worker interfaces and #2235/#2240 interface contracts.",
+          "reason": "Restored full origin/master (9510281d2) INTERFACES.md required sections and #2235/#2240 contracts alongside #2236 native actor isolation and worker error contracts.",
           "reviewed_code_fingerprint": "754d9c3ed631abf229b161d0a47a7a1d338e56d3034e7a943ea09107f6f6255a",
-          "spec_material_hash": "9bf3e83c09f981ecd78be3ed13dbc9c3b2502394cf48f8db704e1a95d4e60d21"
+          "spec_material_hash": "26df65b3f15fab213a39a5633064751cc69ba3d12ffe25d8b81551eac8381578"
         },
         {
           "disposition": "updated",
@@ -1432,7 +1437,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796598087Z"
+      "updated_at": "1796598097Z"
     },
     "trajectory": {
       "active_boundaries": [
