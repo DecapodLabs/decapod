@@ -1071,6 +1071,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2212-2213-after2253-composed-evidence": {
+      "statement": "Keep source CI policy fixtures portable while preserving platform rejection and canonical executor custody. The applicable focused tests passed on the composition.",
+      "falsifier": "Native Linux ARM64 bypasses architecture rejection or Apple Silicon treats a lexical alias as different from the physical fixture directory.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
     "issue-2212-2213-portable-source-fixtures": {
       "statement": "Source CI policy fixtures select the real Linux architecture and compare canonical paths on macOS.",
       "falsifier": "ARM64 uses the x86-64 test profile or macOS fails solely because a temporary-directory alias changes the lexical path.",
@@ -1100,6 +1108,11 @@
       "id": "issue-2212-2213-after2253-scope",
       "summary": "Record integrated scope for issues #2212 and #2213",
       "input_digest": "sha256:6dc18974562a5a3f9986a879533034e74bbb419f8d1fbef99d9160ce33d1c488"
+    },
+    {
+      "id": "issue-2212-2213-after2253-reviews",
+      "summary": "Record rebased reviews for issues #2212 and #2213",
+      "input_digest": "sha256:0fc43d311f25155bc97b5ea27956488b482e70c8e60470b47b6c216ddcd0c704"
     }
   ],
   "intents": {
@@ -1287,23 +1300,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The source executor fixtures use the platform selected by the existing host profile.",
-          "reviewed_code_fingerprint": "710e17ef9e69e5e3682eba9a7195f236656d2f2ea4de47d2b85fa505f8b63a24",
-          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
+          "reason": "Keep source CI policy fixtures portable while preserving platform rejection and canonical executor custody. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "e8997f20e13385b527d3a624ae929225c5455831609dc999aedf92e65a1cad36",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Fixture comparisons use canonical paths for the existing manifest and tool identities.",
-          "reviewed_code_fingerprint": "710e17ef9e69e5e3682eba9a7195f236656d2f2ea4de47d2b85fa505f8b63a24",
-          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
+          "reason": "Keep source CI policy fixtures portable while preserving platform rejection and canonical executor custody. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "e8997f20e13385b527d3a624ae929225c5455831609dc999aedf92e65a1cad36",
+          "spec_material_hash": "b104ae06b9308db306955c91bb7175979af8668e9a95fcea54e6872a8d9a3436"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Canonical path comparisons retain the expected artifact and tool identity checks.",
-          "reviewed_code_fingerprint": "710e17ef9e69e5e3682eba9a7195f236656d2f2ea4de47d2b85fa505f8b63a24",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+          "reason": "Keep source CI policy fixtures portable while preserving platform rejection and canonical executor custody. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "e8997f20e13385b527d3a624ae929225c5455831609dc999aedf92e65a1cad36",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1314,7 +1327,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796596571Z"
+      "updated_at": "1796596630Z"
     },
     "trajectory": {
       "active_boundaries": [
