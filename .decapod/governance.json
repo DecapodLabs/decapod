@@ -1187,6 +1187,11 @@
       "id": "issue-2217-v01770-scope",
       "summary": "Record integrated scope for PR #2227",
       "input_digest": "sha256:7457f6bb3465763c1b6c3a7234cd9c4af49e0edcd5a62f76617da47bed4625f1"
+    },
+    {
+      "id": "issue-2217-v01770-reviews",
+      "summary": "Record v0.177.0 reviews for PR #2227",
+      "input_digest": "sha256:a3a768dbef810b8bab6022b14ce28c6b68879ece3b35fd2685a8fd6e9f863534"
     }
   ],
   "intents": {
@@ -1230,23 +1235,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The authored architecture describes four distinct materiality dispositions and the bounded retrieval of the exact named project spec.",
-          "reviewed_code_fingerprint": "591d92038f2a51b23aa2b497d857533b8b0957815ee401f544130aed25477ab5",
-          "spec_material_hash": "a0c3bdcedcde1306896654475d9fb5eb6756bf385ceda342762c0400296ab2cb"
+          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "49d8b6fa528aa6f6de028e66e4a50f6fcf7b73c6d80409a75aa92446b0a34249",
+          "reviewed_diff_fingerprint": "e2bed2abfd3cbe892efbe7fe62e8de58372d404651d415516889750ee54710d8",
+          "spec_material_hash": "a2595b1d1ac4edea47e5c569825eb23321dfdaef4bf44fce11086c201a2a427b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The authored interfaces describe immutable diff fingerprints for named spec review and the request-scoped project runbook resolver.",
-          "reviewed_code_fingerprint": "591d92038f2a51b23aa2b497d857533b8b0957815ee401f544130aed25477ab5",
-          "spec_material_hash": "88f22661bf80432c65c61d6821ba823f49aa32ebf4efe126bb6474f73b677676"
+          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "49d8b6fa528aa6f6de028e66e4a50f6fcf7b73c6d80409a75aa92446b0a34249",
+          "reviewed_diff_fingerprint": "e2bed2abfd3cbe892efbe7fe62e8de58372d404651d415516889750ee54710d8",
+          "spec_material_hash": "87b865c7bf6cae63d3594beaab785b56cb6b566a2dd982eb6305da0eb689659e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The authored security spec binds Git entry mode to the reviewed material diff and rejects symlinked spec content or ancestors.",
-          "reviewed_code_fingerprint": "591d92038f2a51b23aa2b497d857533b8b0957815ee401f544130aed25477ab5",
-          "spec_material_hash": "09c5955a877fe8ddf795606d8eacc9da17a52143ee4b7b1f30bd1f395d3b5081"
+          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "49d8b6fa528aa6f6de028e66e4a50f6fcf7b73c6d80409a75aa92446b0a34249",
+          "reviewed_diff_fingerprint": "e2bed2abfd3cbe892efbe7fe62e8de58372d404651d415516889750ee54710d8",
+          "spec_material_hash": "b5cfc13b3beccde8278e596977041643f9308642b95eb07cf0804ffdd616afc5"
         }
       ],
       "state": "APPROVED",
@@ -1257,7 +1265,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796541690Z"
+      "updated_at": "1796541986Z"
     },
     "trajectory": {
       "active_boundaries": [
