@@ -1068,6 +1068,14 @@
       "proof_refs": [
         "tests/cloud_security_evidence_2179.rs"
       ]
+    },
+    "issue-2179-v01780-composed-evidence": {
+      "statement": "Keep Cloud security validation out of retained Local storage. Report unavailable hosted action evidence and fail closed when the profile requires authoritative witnesses. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud readiness opens a Local shadow, mandatory hosted evidence is reported as satisfied, or the established Local action-evidence reader changes.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_security_evidence_2179.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1095,6 +1103,11 @@
       "id": "issue-2179-v01780-scope",
       "summary": "Record integrated scope for issue #2179",
       "input_digest": "sha256:66389e1ec0946562576bc4a17cb478d64b3e2bb0130f55635a2c51ab2e91285d"
+    },
+    {
+      "id": "issue-2179-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for issue #2179",
+      "input_digest": "sha256:4a551a7a13dcd1a9f162e7c4ab296bd953309c5f57c8fd4136fa72a98fc22c32"
     }
   ],
   "intents": {
@@ -1307,23 +1320,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The security admission checker resolves the checkout and accepted backend before reading action evidence. Local readiness uses its canonical Local store. A Cloud checkout reports unavailable hosted evidence through the current capability boundary.",
-          "reviewed_code_fingerprint": "17b87373d6e5aeeecef1aa8e0c0ebd79fdb5c50f39cce0034a380c545294e2c8",
-          "spec_material_hash": "92e8c41bbd3a36e85c9952ccf2b6ae33bd11f1c622e595102af4f6a542ca4552"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "2440d709dbc6a04b6715107fba9f04856a744f1d64b57be3710b18f4c0c3ec8e",
+          "spec_material_hash": "efa764a37d0d594a54b0d50a31822b580e467555a0a8557a5ce69fd6f91ca51a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The security admission checker resolves the checkout and accepted backend before reading action evidence. Local readiness uses its canonical Local store. A Cloud checkout reports unavailable hosted evidence through the current capability boundary.",
-          "reviewed_code_fingerprint": "17b87373d6e5aeeecef1aa8e0c0ebd79fdb5c50f39cce0034a380c545294e2c8",
-          "spec_material_hash": "80df0823501542147573d1c3cdd037cf225ec32959fc732d4469f5540be03e83"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "2440d709dbc6a04b6715107fba9f04856a744f1d64b57be3710b18f4c0c3ec8e",
+          "spec_material_hash": "b95bd17e5face964f8a256a5d59700276bb64db186acbd482e7faf2ad03525cd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.",
-          "reviewed_code_fingerprint": "17b87373d6e5aeeecef1aa8e0c0ebd79fdb5c50f39cce0034a380c545294e2c8",
-          "spec_material_hash": "1366812d6cd3d9568c6be9ddf0f2df7847b2f9117524a007a410234af88fc401"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "2440d709dbc6a04b6715107fba9f04856a744f1d64b57be3710b18f4c0c3ec8e",
+          "spec_material_hash": "ae5f5bf5a96421d89b91e0a383da6e40ec6fb656222e935a8363f69c28e7bd97"
         }
       ],
       "state": "APPROVED",
@@ -1334,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796557754Z"
+      "updated_at": "1796557910Z"
     },
     "trajectory": {
       "active_boundaries": [
