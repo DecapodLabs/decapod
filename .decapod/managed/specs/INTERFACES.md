@@ -3151,3 +3151,7 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+## Expose bounded read-only claim health inspection
+
+Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod govern health list --kind <kind> --limit <count> --after <id>` for a bounded ID-ordered page. Exact IDs take precedence over aliases. The response reports exact applicable proof references, freshness and typed missingness.
