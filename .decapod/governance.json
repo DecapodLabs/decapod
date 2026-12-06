@@ -1202,6 +1202,11 @@
       "id": "issue-2217-v01780-scope",
       "summary": "Record integrated scope for PR #2227",
       "input_digest": "sha256:98c50f38524550cebeb8c98c9214ddd0743f701e92790a5d8798b73ac256e109"
+    },
+    {
+      "id": "issue-2217-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for PR #2227",
+      "input_digest": "sha256:300aa6694da46abbbdf72e484f0a02068f1775009a722fd4587bba71c223dd15"
     }
   ],
   "intents": {
@@ -1245,23 +1250,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "49d8b6fa528aa6f6de028e66e4a50f6fcf7b73c6d80409a75aa92446b0a34249",
-          "spec_material_hash": "a2595b1d1ac4edea47e5c569825eb23321dfdaef4bf44fce11086c201a2a427b"
+          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "674d3edc24487648b0b17e65e3ad4f384a230734da53f795c52c5b0df671aa45",
+          "reviewed_diff_fingerprint": "f7d002f1dc207b65c6a6dc17218e50c9ecc6ee77503f33e259325227cdaa8e34",
+          "spec_material_hash": "2de5e04d1c475167e71a00c33847db820783a6af7246014c449f36fe24e4e78c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "49d8b6fa528aa6f6de028e66e4a50f6fcf7b73c6d80409a75aa92446b0a34249",
-          "spec_material_hash": "87b865c7bf6cae63d3594beaab785b56cb6b566a2dd982eb6305da0eb689659e"
+          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "674d3edc24487648b0b17e65e3ad4f384a230734da53f795c52c5b0df671aa45",
+          "reviewed_diff_fingerprint": "f7d002f1dc207b65c6a6dc17218e50c9ecc6ee77503f33e259325227cdaa8e34",
+          "spec_material_hash": "ecf43828d553525528fbf10d3b50b4c14e831a59c75855deca50d591cf254b3c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.177.0.",
-          "reviewed_code_fingerprint": "49d8b6fa528aa6f6de028e66e4a50f6fcf7b73c6d80409a75aa92446b0a34249",
-          "spec_material_hash": "b5cfc13b3beccde8278e596977041643f9308642b95eb07cf0804ffdd616afc5"
+          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "674d3edc24487648b0b17e65e3ad4f384a230734da53f795c52c5b0df671aa45",
+          "reviewed_diff_fingerprint": "f7d002f1dc207b65c6a6dc17218e50c9ecc6ee77503f33e259325227cdaa8e34",
+          "spec_material_hash": "a620a32ef61b2521a570b35b8313b15a0061204a2c592bd28e937e7bba43fcb1"
         }
       ],
       "state": "APPROVED",
@@ -1272,7 +1280,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796554995Z"
+      "updated_at": "1796555519Z"
     },
     "trajectory": {
       "active_boundaries": [
