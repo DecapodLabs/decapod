@@ -120,6 +120,16 @@
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
         "status": "open"
       },
+      "claim:claim-2163-classification": {
+        "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
+        "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
+        "status": "open"
+      },
+      "claim:claim-2163-continuity": {
+        "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
+        "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1096,6 +1106,15 @@
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md"
       ]
+    },
+    {
+      "id": "cp-2232-08-merge-origin-master",
+      "summary": "Merge origin/master (24bdcd3e7, PR #2243) and refresh spec attestations (#2232)",
+      "input_digest": "sha256:1a30dab8139b156538b79c7f25a9975a5f2cbf8aa28f0d48372539e23236d909",
+      "proof_refs": [
+        "src/decapod/lib.rs",
+        "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
+      ]
     }
   ],
   "intents": {
@@ -1142,23 +1161,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or module topology changes in #2232; LibraryRpcRequest Debug redaction is scoped to SECURITY.md and INTERFACES.md.",
-          "reviewed_code_fingerprint": "74127a09b3671771ee59352859fcda616e18c00a9f1ca50ecb4a3b2242d686de",
-          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
+          "reason": "No architectural changes in #2232; preserved merged origin/master (PR #2243) architecture prose.",
+          "reviewed_code_fingerprint": "66b8486f87912c5607edb4fef0a8d75d6d3a67f11b167a0b712676c5333d8554",
+          "spec_material_hash": "46d206d1667c0fdc9496094a702eb4e90e1dc5c83c696abac311acca9177e84b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #2232 LibraryRpcRequest Debug contract, unchanged public fields/Clone/execute_library_rpc contract, and conformance test coverage.",
-          "reviewed_code_fingerprint": "74127a09b3671771ee59352859fcda616e18c00a9f1ca50ecb4a3b2242d686de",
-          "spec_material_hash": "b79cf5c0c925b8873d9e13a993c527360e31de6d7d203c132ad3214d5f4f0127"
+          "reason": "Verified #2232 LibraryRpcRequest Debug contract prose alongside merged PR #2243 Cloud CLI/RPC prose.",
+          "reviewed_code_fingerprint": "66b8486f87912c5607edb4fef0a8d75d6d3a67f11b167a0b712676c5333d8554",
+          "spec_material_hash": "6251e1a90108397bece7539c95627af241cd08abbfab72cc5bb4e52462a034c7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #2232 manual Debug credential redaction on LibraryRpcRequest and synthetic-only regression coverage.",
-          "reviewed_code_fingerprint": "74127a09b3671771ee59352859fcda616e18c00a9f1ca50ecb4a3b2242d686de",
-          "spec_material_hash": "5269cd2ed3f368aa2791b786db96739a4c11ba17d01cd64bf18ab16c80dc35ea"
+          "reason": "Verified #2232 LibraryRpcRequest Debug redaction prose alongside merged PR #2243 Cloud billing/enrollment prose.",
+          "reviewed_code_fingerprint": "66b8486f87912c5607edb4fef0a8d75d6d3a67f11b167a0b712676c5333d8554",
+          "spec_material_hash": "f07f47e27be06918a34efd3da6dc28eac4f1cbd3891607d61f6f54c5df5b70df"
         }
       ],
       "state": "APPROVED",
@@ -1169,7 +1188,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796557118Z"
+      "updated_at": "1796563729Z"
     },
     "trajectory": {
       "active_boundaries": [
