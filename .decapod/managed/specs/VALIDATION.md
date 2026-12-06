@@ -3102,3 +3102,7 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
+
+## Cloud custody loopback registration
+
+The hosted custody fixture handles both contributor account registration and account status before verifying workspace custody, relay isolation, and lost acknowledgements.
