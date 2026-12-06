@@ -1383,6 +1383,11 @@
       "id": "chk-2236-post2242-architecture-md",
       "summary": "Refresh ARCHITECTURE.md attestation after merging origin/master 0d360c5e3 (#2242)",
       "input_digest": "sha256:c7fbaeb8ed9199373fd22c073bab6ef3242efc670b77f9c45f95d98de412a8c2"
+    },
+    {
+      "id": "chk-2236-post2242-intent-md",
+      "summary": "Refresh INTENT.md attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:990a89c5f4941c11749473bf6428a8945914c1ab459fa57acb426baad8bd9d63"
     }
   ],
   "intents": {
