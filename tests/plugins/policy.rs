@@ -727,3 +727,285 @@ fn riskmap_verify_recommends_supported_cli_command_when_missing() {
         String::from_utf8_lossy(&help.stderr)
     );
 }
+
+#[test]
+fn policy_approve_separates_executing_principal_from_human_actor_attribution_2256() {
+    use decapod::core::db::Connection;
+    use decapod::core::todo::initialize_todo_db;
+    use decapod::plugins::policy::{
+        PolicyCli, PolicyCommand, approve_action_as_with_expiry, check_approval, policy_db_path,
+        revoke_approval_as, run_policy_cli_as,
+    };
+
+    let tmp = tempdir().unwrap();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: tmp.path().to_path_buf(),
+    };
+    initialize_todo_db(&store.root).unwrap();
+    initialize_policy_db(&store.root).unwrap();
+
+    let transition_id = "b".repeat(64);
+    let scope = "repo.pr-readiness.v1";
+
+    // 1. Authenticated core-trust executing principal ("operator") succeeds even when
+    //    human attribution (--actor "alexhraber") is a distinct non-core label.
+    run_policy_cli_as(
+        &store,
+        PolicyCli {
+            command: PolicyCommand::Approve {
+                id: transition_id.clone(),
+                actor: "alexhraber".to_string(),
+                scope: scope.to_string(),
+                expires_in_seconds: 900,
+            },
+        },
+        "operator",
+    )
+    .expect("core-trust executing principal with distinct --actor attribution must succeed");
+
+    assert!(check_approval(&store, &transition_id, None, scope).unwrap());
+
+    // Persisted approval row must attribute the approving human ("alexhraber").
+    let conn = Connection::open(policy_db_path(&store.root)).unwrap();
+    let (approval_id, persisted_actor): (String, String) = conn
+        .query_row(
+            "SELECT approval_id, actor FROM approvals WHERE scope = ?1",
+            [scope],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(persisted_actor, "alexhraber");
+
+    // Broker audit trail in SQLite must record the authenticated executing principal
+    // ("operator"), NOT the human attribution label ("alexhraber").
+    let mut stmt = conn
+        .prepare("SELECT actor, payload FROM events WHERE stream = 'broker'")
+        .unwrap();
+    let rows: Vec<(String, String)> = stmt
+        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+        .unwrap()
+        .map(|r| r.unwrap())
+        .collect();
+    let approve_actors: Vec<String> = rows
+        .into_iter()
+        .filter_map(|(ev_actor, raw)| {
+            let val = serde_json::from_str::<serde_json::Value>(&raw).ok()?;
+            (val.get("op").and_then(|v| v.as_str()) == Some("policy.approve")).then_some(ev_actor)
+        })
+        .collect();
+    assert!(
+        !approve_actors.is_empty(),
+        "expected SQLite broker audit entries for policy.approve"
+    );
+    assert!(
+        approve_actors.iter().all(|a| a == "operator"),
+        "broker audit log must record executing principal 'operator', not --actor attribution: {approve_actors:?}"
+    );
+
+    // 2. Unprivileged executing principal MUST remain rejected fail-closed even when
+    //    supplying `--actor operator` (attribution never elevates executing authority).
+    let unpriv_err = run_policy_cli_as(
+        &store,
+        PolicyCli {
+            command: PolicyCommand::Approve {
+                id: "c".repeat(64),
+                actor: "operator".to_string(),
+                scope: scope.to_string(),
+                expires_in_seconds: 900,
+            },
+        },
+        "antigravity",
+    )
+    .expect_err("basic caller must never elevate via --actor operator")
+    .to_string();
+    assert!(
+        unpriv_err.contains("policy.control"),
+        "expected policy.control denial: {unpriv_err}"
+    );
+    assert!(
+        unpriv_err.contains("DECAPOD_AGENT_ID=operator") && unpriv_err.contains("--actor"),
+        "policy.control denial must include required operator identity context (#2255): {unpriv_err}"
+    );
+
+    // 3. Direct persistence helper enforces the same separation and fails closed for
+    //    unprivileged executing principals even with privileged approved_by.
+    let direct_err = approve_action_as_with_expiry(
+        &store,
+        &"d".repeat(64),
+        None,
+        "antigravity",
+        "operator",
+        scope,
+        None,
+    )
+    .expect_err("direct persistence must enforce trust on executing_principal, not approved_by")
+    .to_string();
+    assert!(
+        direct_err.contains("policy.control") && direct_err.contains("DECAPOD_AGENT_ID=operator"),
+        "direct persistence denial must preserve operator identity guidance: {direct_err}"
+    );
+
+    // 4. Revocation executes under the authenticated executing principal and invalidates the approval.
+    assert!(revoke_approval_as(&store, &approval_id, "operator").unwrap());
+    assert!(!check_approval(&store, &transition_id, None, scope).unwrap());
+}
+
+#[test]
+fn human_authorization_recovery_instructions_include_operator_identity_context_2255() {
+    use decapod::core::recovery_plan::{
+        RecoveryBinding, RefusalSymptom, build_recovery_input_from_symptoms,
+    };
+    use decapod::core::validation_rules::{RuleId, RuleRegistry};
+    use std::path::PathBuf;
+    use std::process::Command;
+
+    // 1. Validation rule remediation for accepted_repository_contract includes operator identity context
+    //    without telling agents to self-run `decapod govern policy approve`.
+    let mut registry = RuleRegistry::new();
+    let resolved = registry
+        .get_rule(&RuleId::new("decapod.policy.accepted_repository_contract"))
+        .expect("accepted_repository_contract rule must exist");
+    let steps_joined = resolved.rule.remediation.required_steps.join("\n");
+    assert!(
+        steps_joined.contains("DECAPOD_AGENT_ID=operator")
+            && steps_joined.contains("--actor <maintainer>"),
+        "validation rule remediation must state core-trust operator identity context distinct from --actor: {steps_joined}"
+    );
+    assert!(
+        !steps_joined.contains("decapod govern policy approve"),
+        "validation rule remediation must not instruct agents to self-run policy approve"
+    );
+
+    // 2. Minimal recovery plan human-authority candidate op declares operator identity context.
+    let binding = RecoveryBinding {
+        task_id: None,
+        repo_id: Some("repo-1".to_string()),
+        actor_id: Some("antigravity".to_string()),
+        plan_revision: None,
+        policy_revision: Some("rev-1".to_string()),
+        lease_generation: None,
+        candidate_sha: Some("b".repeat(40)),
+        target_base_sha: Some("a".repeat(40)),
+        binding_digest: String::new(),
+        invalidated_by: vec![],
+    }
+    .finalized(false);
+    let derived = build_recovery_input_from_symptoms(
+        "validate.run",
+        &[RefusalSymptom {
+            code: "ACCEPTED_REPOSITORY_CONTRACT_CHANGED".to_string(),
+            message: "Requires human transition authorization".to_string(),
+            source: Some("decapod.policy.transition".to_string()),
+            current_revision: None,
+            blocker: None,
+        }],
+        binding,
+    );
+    let human_op = derived
+        .candidates
+        .iter()
+        .find(|op| op.op == "govern.policy.approve")
+        .expect("expected govern.policy.approve candidate op");
+    assert!(
+        human_op.reason.contains("DECAPOD_AGENT_ID=operator")
+            && human_op.reason.contains("--actor"),
+        "recovery candidate op reason must specify operator identity context: {}",
+        human_op.reason
+    );
+    assert!(
+        human_op.required_params.iter().any(|p| p == "operator_identity")
+            && human_op.required_params.iter().any(|p| p == "actor"),
+        "recovery candidate op required_params must include operator_identity and actor: {:?}",
+        human_op.required_params
+    );
+
+    // 3. CLI `govern policy eval` and `govern policy approve` end-to-end check.
+    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
+    let tmp = tempdir().unwrap();
+    let root = tmp.path();
+    let home = root.join(".home");
+    std::fs::create_dir_all(&home).unwrap();
+
+    let run_as = |agent_id: &str, args: &[&str]| {
+        let mut cmd = Command::new(&bin);
+        cmd.current_dir(root);
+        for (k, _) in std::env::vars_os() {
+            let name = k.to_string_lossy();
+            if name.starts_with("DECAPOD_") || name.starts_with("GIT_") {
+                cmd.env_remove(k);
+            }
+        }
+        cmd.env("HOME", &home)
+            .env("XDG_CONFIG_HOME", home.join("config"))
+            .env("XDG_DATA_HOME", home.join("data"))
+            .env("DECAPOD_AGENT_ID", agent_id)
+            .args(args)
+            .output()
+            .expect("execute decapod")
+    };
+
+    let init = run_as(
+        "operator",
+        &["init", "--no-git", "--no-ci", "--no-container-workspaces"],
+    );
+    assert!(
+        init.status.success(),
+        "init failed: {}",
+        String::from_utf8_lossy(&init.stderr)
+    );
+
+    let eval = run_as("policy-test", &["govern", "policy", "eval", "--command", "todo.archive"]);
+    assert!(eval.status.success());
+    let eval_stdout = String::from_utf8_lossy(&eval.stdout);
+    assert!(
+        eval_stdout.contains("DECAPOD_AGENT_ID=operator decapod govern policy approve")
+            && eval_stdout.contains("--actor <maintainer>"),
+        "policy eval approval hint must include operator identity context: {eval_stdout}"
+    );
+
+    let tid = "a".repeat(64);
+    let approve_ok = run_as(
+        "operator",
+        &[
+            "govern",
+            "policy",
+            "approve",
+            "--id",
+            &tid,
+            "--scope",
+            "repo.pr-readiness.v1",
+            "--actor",
+            "alexhraber",
+        ],
+    );
+    assert!(
+        approve_ok.status.success(),
+        "operator approval with distinct --actor must succeed: stderr={}",
+        String::from_utf8_lossy(&approve_ok.stderr)
+    );
+
+    let approve_denied = run_as(
+        "policy-test",
+        &[
+            "govern",
+            "policy",
+            "approve",
+            "--id",
+            &tid,
+            "--scope",
+            "repo.pr-readiness.v1",
+            "--actor",
+            "operator",
+        ],
+    );
+    assert!(
+        !approve_denied.status.success(),
+        "non-core agent must remain denied even with --actor operator"
+    );
+    let denied_stderr = String::from_utf8_lossy(&approve_denied.stderr);
+    assert!(
+        denied_stderr.contains("DECAPOD_AGENT_ID=operator") && denied_stderr.contains("--actor"),
+        "CLI denial must explain required operator identity context: {denied_stderr}"
+    );
+}
