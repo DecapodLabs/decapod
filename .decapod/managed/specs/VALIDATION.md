@@ -3029,7 +3029,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `940e1cd1879122db63ed8838aa1fbade25510182609fc74c68556d8acdef336d`
+- Repository signal fingerprint: `a570684c2765199c9bd40a0aaad2b26fcde5a9f4a031ef9fa4beec2f2ce2d72c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3106,3 +3106,7 @@ and independent ref readback confirms the candidate branch was never written.
 ### Cloud account boundary fixtures
 
 The loopback Cloud admin target covers resource limits, enrollment and signup handoff, billing and MFA outcomes, and organization readback. It checks that the Cloud fixture creates no local SQLite state.
+
+## Preserve Local authoring custody during writer contention
+
+The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.

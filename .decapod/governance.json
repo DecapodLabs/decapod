@@ -1121,6 +1121,14 @@
       "proof_refs": [
         ".decapod/managed/Dockerfile.decapod"
       ]
+    },
+    {
+      "id": "cp-2235-merge-53e94f586",
+      "summary": "Merge origin/master (53e94f586, PR #2240) into #2235",
+      "input_digest": "sha256:6673038bca22a7cce0387d9b7d42f7e0b0fc97e1453739f880beacb556405d60",
+      "proof_refs": [
+        "src/decapod/core/cloud_workspace.rs"
+      ]
     }
   ],
   "intents": {
