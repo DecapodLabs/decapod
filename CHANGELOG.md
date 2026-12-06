@@ -7,6 +7,112 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.179.0](https://github.com/DecapodLabs/decapod/compare/v0.178.0...v0.179.0) - 2026-12-06
+
+### Other
+
+- Refresh .manifest.json for v0.178.0
+- Refresh VALIDATION.md for v0.178.0
+- Refresh SEMANTICS.md for v0.178.0
+- Refresh SECURITY.md for v0.178.0
+- Refresh README.md for v0.178.0
+- Refresh OPERATIONS.md for v0.178.0
+- Refresh INTERFACES.md for v0.178.0
+- Refresh INTENT.md for v0.178.0
+- Refresh ARCHITECTURE.md for v0.178.0
+- Refresh Dockerfile.decapod for v0.178.0
+- Record v0.178.0 reviews for PR #2243
+- Reconcile VALIDATION for signed v0.178.0
+- Reconcile SECURITY for signed v0.178.0
+- Reconcile INTERFACES for signed v0.178.0
+- Reconcile INTENT for signed v0.178.0
+- Reconcile ARCHITECTURE for signed v0.178.0
+- Integrate verified cloud_client.rs for PR #2243
+- Record the reviewed Cloud CLI inventory on the accepted release
+- Record integrated scope for PR #2243
+- Integrate signed v0.178.0 with the verified PR source
+- Refresh .manifest.json for v0.177.0
+- Refresh VALIDATION.md for v0.177.0
+- Refresh SEMANTICS.md for v0.177.0
+- Refresh SECURITY.md for v0.177.0
+- Refresh README.md for v0.177.0
+- Refresh OPERATIONS.md for v0.177.0
+- Refresh INTERFACES.md for v0.177.0
+- Refresh INTENT.md for v0.177.0
+- Refresh ARCHITECTURE.md for v0.177.0
+- Refresh Dockerfile.decapod for v0.177.0
+- Record v0.177.0 reviews for PR #2243
+- Reconcile VALIDATION for signed v0.177.0
+- Reconcile SECURITY for signed v0.177.0
+- Reconcile INTERFACES for signed v0.177.0
+- Reconcile INTENT for signed v0.177.0
+- Reconcile ARCHITECTURE for signed v0.177.0
+- Record the reviewed Cloud CLI inventory on the accepted release
+- Record integrated scope for PR #2243
+- Integrate signed v0.177.0 with the verified PR source
+- Refresh .manifest.json for v0.176.0
+- Refresh VALIDATION.md for v0.176.0
+- Refresh SEMANTICS.md for v0.176.0
+- Refresh SECURITY.md for v0.176.0
+- Refresh README.md for v0.176.0
+- Refresh OPERATIONS.md for v0.176.0
+- Refresh INTERFACES.md for v0.176.0
+- Refresh INTENT.md for v0.176.0
+- Refresh ARCHITECTURE.md for v0.176.0
+- Refresh Dockerfile.decapod for v0.176.0
+- Record v0.176.0 reviews for PR #2166
+- Reconcile VALIDATION for signed v0.176.0
+- Reconcile SECURITY for signed v0.176.0
+- Reconcile INTERFACES for signed v0.176.0
+- Reconcile INTENT for signed v0.176.0
+- Reconcile ARCHITECTURE for signed v0.176.0
+- Review exact GitHub Actions source inventory on v0.176.0
+- Integrate signed v0.176.0 for the 2166 workstream
+- Refresh .manifest.json for v0.175.3
+- Refresh VALIDATION.md for v0.175.3
+- Refresh SEMANTICS.md for v0.175.3
+- Refresh SECURITY.md for v0.175.3
+- Refresh README.md for v0.175.3
+- Refresh OPERATIONS.md for v0.175.3
+- Refresh INTERFACES.md for v0.175.3
+- Refresh INTENT.md for v0.175.3
+- Refresh ARCHITECTURE.md for v0.175.3
+- Refresh Dockerfile.decapod for v0.175.3
+- Record scope and specification reviews against v0.175.3
+- Reapply the reviewed VALIDATION content on v0.175.3
+- Reapply the reviewed SECURITY content on v0.175.3
+- Reapply the reviewed INTERFACES content on v0.175.3
+- Reapply the reviewed INTENT content on v0.175.3
+- Reapply the reviewed ARCHITECTURE content on v0.175.3
+- Review the v0.175.3 proof input inventory
+- Integrate signed v0.175.3
+- Refresh .manifest.json for the scoped Cloud CLI candidate
+- Refresh VALIDATION.md for the scoped Cloud CLI candidate
+- Refresh SEMANTICS.md for the scoped Cloud CLI candidate
+- Refresh SECURITY.md for the scoped Cloud CLI candidate
+- Refresh README.md for the scoped Cloud CLI candidate
+- Refresh OPERATIONS.md for the scoped Cloud CLI candidate
+- Refresh INTERFACES.md for the scoped Cloud CLI candidate
+- Refresh INTENT.md for the scoped Cloud CLI candidate
+- Refresh ARCHITECTURE.md for the scoped Cloud CLI candidate
+- Refresh Dockerfile.decapod for the scoped Cloud CLI candidate
+- Record the reviewed Cloud CLI specification and task grant
+- Preserve the verified Cloud CLI specification in VALIDATION.md
+- Preserve the verified Cloud CLI specification in SECURITY.md
+- Preserve the verified Cloud CLI specification in INTERFACES.md
+- Preserve the verified Cloud CLI specification in INTENT.md
+- Preserve the verified Cloud CLI specification in ARCHITECTURE.md
+- Carry reviewed Cloud CLI changes in cloud_admin_boundary.rs
+- Carry reviewed Cloud CLI changes in lib.rs
+- Carry reviewed Cloud CLI changes in rpc.rs
+- Carry reviewed Cloud CLI changes in error.rs
+- Carry reviewed Cloud CLI changes in cloud_client.rs
+- Carry reviewed Cloud CLI changes in cloud_admin.rs
+- Carry reviewed Cloud CLI changes in cli.rs
+- Carry reviewed Cloud CLI changes in command-contracts.md
+- Review the exact Cloud CLI proof source inventory
+- Record verified Cloud CLI source and scoped publication intent
+
 ## [0.178.0](https://github.com/DecapodLabs/decapod/compare/v0.177.0...v0.178.0) - 2026-12-06
 
 ### Fixed

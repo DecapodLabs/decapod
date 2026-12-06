@@ -1248,6 +1248,11 @@
       "id": "issue-2236-31-pm-manifest",
       "summary": "chore(managed): refresh specs manifest and post-merge spec reviews (#2236)",
       "input_digest": "sha256:212cd3f4ea739c6f044fd2f79b6b961f8cd587d95030b951ff8ab5ae4b14a8dd"
+    },
+    {
+      "id": "issue-2236-32-merge-v01790",
+      "summary": "chore(merge): integrate origin/master 839a20520 (v0.179.0)",
+      "input_digest": "sha256:866f3d0642fb018d0f0ccb4b0de5246a53cad81ef894f02476342c9281630b48"
     }
   ],
   "intents": {
