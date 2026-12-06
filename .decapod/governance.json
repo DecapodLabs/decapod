@@ -1145,6 +1145,11 @@
       "id": "issue-2216-v01753-reviews",
       "summary": "Record the v0.175.3 headless delivery specification reviews",
       "input_digest": "sha256:50d4c0cc10b806def73eae85c840f1ddea742fba981aa7aa923e62c64db7eacb"
+    },
+    {
+      "id": "issue-2216-v01754-merge",
+      "summary": "Integrate signed v0.175.4 with the verified PR source",
+      "input_digest": "sha256:2e2f48d9e1053934153de08409e1c8b810e011830a59a58eb548985bb2701faf"
     }
   ],
   "intents": {
