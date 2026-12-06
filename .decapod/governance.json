@@ -1075,6 +1075,11 @@
       "id": "issue-2212-2213-proof",
       "summary": "Record paired Linux ARM64 and macOS source CI fixture evidence",
       "input_digest": "sha256:77f376c55a6646fadcfe1ac1593bddf15fd690c86cc1b81af97a436fde3bdb7e"
+    },
+    {
+      "id": "issue-2212-2213-reviews",
+      "summary": "Record source CI portability specification reviews",
+      "input_digest": "sha256:e3c220cd80c3bf54e5f4c8fc20597ca29c4d513140b9a8118a310ad8a4304e13"
     }
   ],
   "intents": {
@@ -1258,6 +1263,29 @@
         "Preserve the exact profile assertion and canonical manifest and tool paths. Check paired Linux ARM64 and repeated macOS fixture evidence."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The source executor fixtures use the platform selected by the existing host profile.",
+          "reviewed_code_fingerprint": "710e17ef9e69e5e3682eba9a7195f236656d2f2ea4de47d2b85fa505f8b63a24",
+          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Fixture comparisons use canonical paths for the existing manifest and tool identities.",
+          "reviewed_code_fingerprint": "710e17ef9e69e5e3682eba9a7195f236656d2f2ea4de47d2b85fa505f8b63a24",
+          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Canonical path comparisons retain the expected artifact and tool identity checks.",
+          "reviewed_code_fingerprint": "710e17ef9e69e5e3682eba9a7195f236656d2f2ea4de47d2b85fa505f8b63a24",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify source CI policy fixtures on ARM64 and macOS",
@@ -1266,7 +1294,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796521149Z"
+      "updated_at": "1796521364Z"
     },
     "trajectory": {
       "active_boundaries": [
