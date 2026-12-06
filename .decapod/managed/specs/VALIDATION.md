@@ -3102,3 +3102,7 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+The linked-checkout fixture preserves retained Local bytes across Cloud cutover and requires hosted evidence for mandatory execution witnesses. The existing Local action admission suite covers the Local checks.
