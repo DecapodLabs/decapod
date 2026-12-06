@@ -186,7 +186,8 @@ impl CloudControlServer {
                     "schema": "dactyl_api",
                 }),
             ),
-            "/functions/v1/decapod-onboarding/account-status" => (
+            "/functions/v1/decapod-onboarding/account-status"
+            | "/functions/v1/decapod-onboarding/account-register" => (
                 200,
                 json!({
                     "version": 1,
