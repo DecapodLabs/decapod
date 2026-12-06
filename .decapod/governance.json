@@ -1080,6 +1080,11 @@
       "id": "issue-2079-reviews",
       "summary": "Record reviews of the verified Docs installer",
       "input_digest": "sha256:f87baa3cb8e2af64c64d1dea3978e4a1c300ad792bd3695f06adcd0c389384ea"
+    },
+    {
+      "id": "issue-2079-v01753-merge",
+      "summary": "Integrate signed v0.175.3",
+      "input_digest": "sha256:4d9178d46c958097dcb36e8a5bf0612edc66a76ae7e41c79d6983d2f6ea9e825"
     }
   ],
   "intents": {
