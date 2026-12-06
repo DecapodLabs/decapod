@@ -229,10 +229,13 @@ impl DriftFinding {
 }
 
 fn is_decapod_isolated_worktree(_main_root: &Path, repo_root: &Path) -> bool {
+    if crate::core::workspace::has_symlink_alias(repo_root) {
+        return false;
+    }
     let Ok(Some(toplevel)) = crate::core::workspace::git_toplevel(repo_root) else {
         return false;
     };
-    if !crate::core::workspace::is_canonical_decapod_workspace_path(&toplevel) {
+    if !crate::core::workspace::is_admitted_isolated_workspace(&toplevel) {
         return false;
     }
     match crate::core::workspace::get_workspace_status(&toplevel) {
@@ -590,6 +593,10 @@ fn validation_task_id(workspace_root: &Path) -> String {
             .next()
     {
         return sanitize_validation_task_id(&task_id);
+    }
+
+    if let Some(binding) = workspace::verified_external_authoring_binding(workspace_root) {
+        return sanitize_validation_task_id(&binding.task_id);
     }
 
     "todo-unassigned".to_string()
@@ -4207,11 +4214,18 @@ fn collect_changed_paths(
 
 /// Get current task type from workspace.
 fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::DecapodError> {
-    // Try to get from workspace status
-    if let Ok(status) = crate::core::workspace::get_workspace_status(working_root)
-        && let Some(task_id) =
-            crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch).first()
-    {
+    let resolved_task_id = crate::core::workspace::get_workspace_status(working_root)
+        .ok()
+        .and_then(|status| {
+            crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch)
+                .into_iter()
+                .next()
+        })
+        .or_else(|| {
+            crate::core::workspace::verified_external_authoring_binding(working_root)
+                .map(|binding| binding.task_id)
+        });
+    if let Some(task_id) = resolved_task_id {
         // Try to get task details from store without creating or mutating DB state
         let category = crate::core::workspace::get_main_repo_root(working_root)
             .ok()
@@ -4221,7 +4235,7 @@ fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::D
                     && store_root.join("decapod.db").is_file()
                     && !store_root.join("todo.db").exists()
                 {
-                    crate::core::todo::get_task(&store_root, task_id)
+                    crate::core::todo::get_task(&store_root, &task_id)
                         .ok()
                         .flatten()
                         .map(|task| task.category)
@@ -4231,7 +4245,7 @@ fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::D
             });
         return Ok(crate::core::validation_rules::normalize_rule_task_type(
             category.as_deref(),
-            Some(task_id),
+            Some(&task_id),
         ));
     }
     Ok(None)
@@ -6146,15 +6160,18 @@ fn validate_git_workspace_context(
     let is_isolated = is_decapod_isolated_worktree(main_root, repo_root);
 
     if is_isolated {
-        pass("Running in isolated workspace (.decapod/workspaces/)", ctx);
+        if workspace::is_canonical_decapod_workspace_path(repo_root) {
+            pass("Running in isolated workspace (.decapod/workspaces/)", ctx);
+        } else {
+            pass("Running in admitted externally provisioned workspace", ctx);
+        }
     } else if let Ok(status) = workspace::get_workspace_status(repo_root)
         && status.git.in_worktree
     {
-        if workspace::is_canonical_decapod_workspace_path(repo_root) && !status.blockers.is_empty()
-        {
-            // A canonical checkout may have lost lease or binding authority.
+        if workspace::is_admitted_isolated_workspace(repo_root) && !status.blockers.is_empty() {
+            // An admitted checkout may have lost lease or binding authority.
             // Preserve the existing owner's exact refusal and recovery instead
-            // of misclassifying an authority failure as an external directory.
+            // of misclassifying an authority failure as an unattached directory.
             for blocker in &status.blockers {
                 fail(
                     &format!("{} Recovery: {}", blocker.message, blocker.resolve_hint),
@@ -6167,10 +6184,10 @@ fn validate_git_workspace_context(
                 &auto_remediable_validation_message(
                     "workspace_context_mismatch",
                     format!(
-                        "Git reports an isolated worktree at '{}' but it is not Decapod-owned under '.decapod/workspaces/'. The host worktree detector and validation context disagree about custody.",
+                        "Git reports an isolated worktree at '{}' but it is not Decapod-owned under '.decapod/workspaces/' and is not explicitly attached via `decapod workspace attach`. The host worktree detector and validation context disagree about custody.",
                         path.display()
                     ),
-                    "Agent: run `decapod workspace status`; enter the Decapod-reported worktree or run `decapod workspace ensure`, then rerun validation.",
+                    "Agent: run `decapod workspace status`; attach this worktree with `decapod workspace attach --task-id <task-id>` or enter a Decapod-managed worktree via `decapod workspace ensure`, then rerun validation.",
                 ),
                 ctx,
             );

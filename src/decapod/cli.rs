@@ -212,6 +212,17 @@ pub(crate) enum WorkspaceCommand {
         #[clap(long)]
         force: bool,
     },
+    /// Attach an externally provisioned Git worktree into Decapod authoring custody (#2215)
+    Attach {
+        /// Actively claimed Decapod task ID to bind to this worktree
+        #[clap(long = "task-id")]
+        task_id: String,
+        /// Optional non-authoritative external correlation reference (never confers authority)
+        #[clap(long = "external-ref")]
+        external_ref: Option<String>,
+    },
+    /// Release Decapod authoring custody for an externally provisioned worktree without deleting files or branches (#2215)
+    Detach,
 }
 
 #[derive(clap::Args, Debug)]

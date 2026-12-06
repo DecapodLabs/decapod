@@ -2,6 +2,161 @@
 //! Cloud task profiles deliberately do not infer filesystem authority from paths.
 use super::*;
 
+pub const OWNERSHIP_KIND_DECAPOD_MANAGED: &str = "decapod_managed";
+pub const OWNERSHIP_KIND_EXTERNALLY_PROVISIONED: &str = "externally_provisioned";
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct AuthoringBindingInfo {
+    pub worktree_id: String,
+    pub task_id: String,
+    pub agent_id: String,
+    pub lease_generation: i64,
+    pub branch: String,
+    pub repository_id: String,
+    pub ownership_kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_ref: Option<String>,
+}
+
+fn query_binding_by_worktree_id(
+    conn: &Connection,
+    worktree_id: &str,
+) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
+    if !conn.has_table("authoring_bindings")? {
+        return Ok(None);
+    }
+    let full = conn
+        .query_row(
+            "SELECT worktree_id, task_id, agent_id, lease_generation, branch, repository_id, ownership_kind, external_ref
+             FROM authoring_bindings
+             WHERE worktree_id = ?1",
+            [worktree_id],
+            |r| {
+                Ok(AuthoringBindingInfo {
+                    worktree_id: r.get(0)?,
+                    task_id: r.get(1)?,
+                    agent_id: r.get(2)?,
+                    lease_generation: r.get(3)?,
+                    branch: r.get(4)?,
+                    repository_id: r.get(5)?,
+                    ownership_kind: r.get(6)?,
+                    external_ref: r.get(7)?,
+                })
+            },
+        )
+        .optional();
+    match full {
+        Ok(binding) => Ok(binding),
+        Err(err) if err.to_string().contains("no such column") => Ok(conn
+            .query_row(
+                "SELECT worktree_id, task_id, agent_id, lease_generation, branch, repository_id
+                 FROM authoring_bindings
+                 WHERE worktree_id = ?1",
+                [worktree_id],
+                |r| {
+                    Ok(AuthoringBindingInfo {
+                        worktree_id: r.get(0)?,
+                        task_id: r.get(1)?,
+                        agent_id: r.get(2)?,
+                        lease_generation: r.get(3)?,
+                        branch: r.get(4)?,
+                        repository_id: r.get(5)?,
+                        ownership_kind: OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
+                        external_ref: None,
+                    })
+                },
+            )
+            .optional()?),
+        Err(err) => Err(err.into()),
+    }
+}
+
+/// Read-only lookup of any authoring binding recorded for `checkout`.
+pub fn lookup_authoring_binding(
+    root: &Path,
+    checkout: &Path,
+) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
+    let broker = DbBroker::new(root);
+    if broker.is_cloud() {
+        return Ok(None);
+    }
+    if crate::core::workspace::has_symlink_alias(checkout) {
+        return Ok(None);
+    }
+    let observed = crate::core::workspace::observe_checkout(checkout);
+    if !observed.registered || observed.worktree_id.is_empty() {
+        return Ok(None);
+    }
+    let db_path = todo_db_path(root);
+    if !db_path.exists() {
+        return Ok(None);
+    }
+    let Some(path_str) = db_path.to_str() else {
+        return Ok(None);
+    };
+    let Ok(conn) = crate::core::db::db_connect_for_validate(path_str) else {
+        return Ok(None);
+    };
+    query_binding_by_worktree_id(&conn, &observed.worktree_id)
+}
+
+/// True when `checkout` has a recorded `externally_provisioned` binding in `root`.
+pub fn is_externally_provisioned_worktree(root: &Path, checkout: &Path) -> bool {
+    lookup_authoring_binding(root, checkout)
+        .ok()
+        .flatten()
+        .is_some_and(|binding| binding.ownership_kind == OWNERSHIP_KIND_EXTERNALLY_PROVISIONED)
+}
+
+/// Read-only listing of all `externally_provisioned` bindings in `root`.
+pub fn list_externally_provisioned_bindings(
+    root: &Path,
+) -> Result<Vec<AuthoringBindingInfo>, error::DecapodError> {
+    let broker = DbBroker::new(root);
+    if broker.is_cloud() {
+        return Ok(vec![]);
+    }
+    let db_path = todo_db_path(root);
+    if !db_path.exists() {
+        return Ok(vec![]);
+    }
+    let Some(path_str) = db_path.to_str() else {
+        return Ok(vec![]);
+    };
+    let Ok(conn) = crate::core::db::db_connect_for_validate(path_str) else {
+        return Ok(vec![]);
+    };
+    if !conn.has_table("authoring_bindings")? {
+        return Ok(vec![]);
+    }
+    let mut stmt = match conn.prepare(
+        "SELECT worktree_id, task_id, agent_id, lease_generation, branch, repository_id, ownership_kind, external_ref
+         FROM authoring_bindings
+         WHERE ownership_kind = ?1
+         ORDER BY worktree_id
+         LIMIT 1000",
+    ) {
+        Ok(stmt) => stmt,
+        Err(err) if err.to_string().contains("no such column") => return Ok(vec![]),
+        Err(err) => return Err(err.into()),
+    };
+    let rows = stmt
+        .query_map([OWNERSHIP_KIND_EXTERNALLY_PROVISIONED], |r| {
+            Ok(AuthoringBindingInfo {
+                worktree_id: r.get(0)?,
+                task_id: r.get(1)?,
+                agent_id: r.get(2)?,
+                lease_generation: r.get(3)?,
+                branch: r.get(4)?,
+                repository_id: r.get(5)?,
+                ownership_kind: r.get(6)?,
+                external_ref: r.get(7)?,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(rows)
+}
+
 /// Returns `true` when `actor` is missing, whitespace-only, or the `"unknown"` placeholder.
 pub(crate) fn is_missing_or_unknown_actor(actor: &str) -> bool {
     let trimmed = actor.trim();
@@ -364,6 +519,460 @@ pub fn enforce_shared_resource_available(
     Ok(())
 }
 
+/// Explicitly adopt an externally provisioned Git worktree into Decapod
+/// authoring custody for an already-claimed task owned by `actor` (#2215).
+///
+/// External IDs, branch names, and worktree locations never confer governance
+/// authority. Admission verifies canonical repository identity, non-main /
+/// non-protected checkout status, explicit authenticated actor, active
+/// exclusive lease ownership, execution authority, dependency readiness, and
+/// the one-task-one-live-worktree invariant.
+pub fn admit_external_authoring(
+    root: &Path,
+    checkout: &Path,
+    actor: &str,
+    task_id: &str,
+    external_ref: Option<&str>,
+) -> Result<AuthoringBindingInfo, error::DecapodError> {
+    admit_external_authoring_for_operation(
+        root,
+        checkout,
+        actor,
+        task_id,
+        external_ref,
+        "workspace.attach",
+    )
+}
+
+pub(crate) fn admit_external_authoring_for_operation(
+    root: &Path,
+    checkout: &Path,
+    actor: &str,
+    task_id: &str,
+    external_ref: Option<&str>,
+    operation: &str,
+) -> Result<AuthoringBindingInfo, error::DecapodError> {
+    let broker = DbBroker::new(root);
+    if broker.is_cloud() {
+        return Err(denied_with_detail(
+            "AUTHORING_PROFILE_UNSUPPORTED",
+            "cloud task profiles do not bind host-local external checkouts via local SQLite custody",
+        ));
+    }
+    if is_missing_or_unknown_actor(actor) {
+        return Err(authoring_actor_required_error());
+    }
+    let task_id = task_id.trim();
+    if task_id.is_empty() {
+        return Err(denied_with_detail(
+            "AUTHORING_TASK_REQUIRED",
+            "explicit --task-id is required to attach an externally provisioned workspace",
+        ));
+    }
+    if crate::core::workspace::has_symlink_alias(checkout) {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "symlink-aliased checkout path is refused",
+        ));
+    }
+    let observed = crate::core::workspace::observe_checkout(checkout);
+    let main = crate::core::workspace::get_main_repo_root(checkout)?;
+    let expected_store = main.join(".decapod/data");
+    let expected_git = fs::canonicalize(main.join(".git")).ok();
+    let store_matches = fs::canonicalize(root)
+        .ok()
+        .zip(fs::canonicalize(&expected_store).ok())
+        .is_some_and(|(requested, expected)| requested == expected);
+    let is_main_checkout = fs::canonicalize(checkout)
+        .ok()
+        .zip(fs::canonicalize(&main).ok())
+        .is_some_and(|(candidate, main_dir)| candidate == main_dir);
+    if !observed.registered
+        || expected_git
+            .as_ref()
+            .is_none_or(|git| git.to_string_lossy() != observed.repository_id)
+        || is_main_checkout
+        || observed.branch.is_empty()
+        || crate::core::workspace::is_branch_protected(&observed.branch)
+        || !store_matches
+    {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "checkout must be a registered non-main Git worktree of this repository on a non-protected branch",
+        ));
+    }
+    // Check delegated authority before the binding becomes visible. The TODO
+    // stream also records scope and delegation changes on ancestor tasks.
+    let authority_event =
+        crate::core::events::latest(root, crate::core::events::TODO)?.map(|event| event.event_id);
+    crate::core::effective_grant::enforce_task_operation_if_delegated(
+        checkout,
+        root,
+        operation,
+        actor,
+        task_id,
+        None,
+        &[],
+    )?;
+
+    let normalized_external_ref = external_ref
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned);
+    let now = now_iso();
+
+    broker.with_transaction(
+        &todo_db_path(root),
+        actor,
+        None,
+        "workspace.authoring.attach",
+        |conn| {
+            ensure_schema(conn)?;
+            if !conn.has_table("tasks")? {
+                return Err(denied_with_detail(
+                    "AUTHORING_EVIDENCE_UNAVAILABLE",
+                    "canonical task custody schema is absent",
+                ));
+            }
+            let task_row: Option<(String, i64, Option<String>, String, String)> = conn
+                .query_row(
+                    "SELECT assigned_to,COALESCE(lease_generation,0),lease_expires_at,COALESCE(lease_lifecycle,''),status FROM tasks WHERE id=?1",
+                    [task_id],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+                )
+                .optional()?;
+            let Some((owner, generation, expiry, lifecycle, status)) = task_row else {
+                return Err(denied_with_detail(
+                    "AUTHORING_TASK_NOT_FOUND",
+                    &format!("task '{task_id}' does not exist in canonical task custody"),
+                ));
+            };
+            if owner != actor
+                || generation <= 0
+                || !matches!(status.as_str(), "open" | "in_progress")
+                || !LeaseLifecycle::parse(Some(&lifecycle)).holds_exclusive_custody()
+                || fleet_coord::lease_state(expiry.as_deref(), &now)
+                    != fleet_coord::LeaseState::Active
+            {
+                return Err(denied("AUTHORING_CUSTODY_STALE"));
+            }
+            task_journal::check_execution_authority(conn, task_id)?;
+            if !load_dependency_readiness(conn, task_id)?.is_ready() {
+                return Err(denied("AUTHORING_DEPENDENCIES_BLOCKED"));
+            }
+
+            let current_authority_event: Option<String> = conn
+                .query_row(
+                    "SELECT event_id FROM events WHERE stream = ?1 ORDER BY seq DESC LIMIT 1",
+                    [crate::core::events::TODO],
+                    |row| row.get(0),
+                )
+                .optional()?;
+            if current_authority_event != authority_event {
+                return Err(denied_with_detail(
+                    "AUTHORING_AUTHORITY_CHANGED",
+                    "task authority changed while attaching the worktree; retry admission",
+                ));
+            }
+
+            // Retire only durably inactive custody on this checkout or task.
+            let now_epoch = parse_epoch_z(&now).unwrap_or(0) as i64;
+            let mut inactive_stmt = conn.prepare(
+                "SELECT b.worktree_id, b.task_id, b.lease_generation, b.branch, b.repository_id
+                 FROM authoring_bindings b
+                 LEFT JOIN tasks t ON t.id = b.task_id
+                 WHERE (b.worktree_id = ?1 OR b.task_id = ?2)
+                   AND (
+                       t.id IS NULL
+                       OR t.status IN ('done', 'archived')
+                       OR t.assigned_to = ''
+                       OR t.lease_lifecycle IN ('yielded', 'released', 'expired')
+                       OR t.lease_expires_at IS NULL
+                       OR t.lease_expires_at = ''
+                       OR CAST(rtrim(t.lease_expires_at, 'Z') AS INTEGER) <= ?3
+                   )
+                 ORDER BY b.worktree_id
+                 LIMIT 65",
+            )?;
+            let inactive_rows: Vec<(String, String, i64, String, String)> = inactive_stmt
+                .query_map(params![observed.worktree_id, task_id, now_epoch], |r| {
+                    Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+                })?
+                .collect::<Result<Vec<_>, _>>()?;
+            for (wt_id, retired_task_id, retired_gen, retired_branch, retired_repo) in inactive_rows
+            {
+                conn.execute(
+                    "DELETE FROM authoring_bindings WHERE worktree_id = ?1",
+                    [&wt_id],
+                )?;
+                emit_authoring_release_on_conn(
+                    conn,
+                    actor,
+                    &retired_task_id,
+                    &wt_id,
+                    &retired_branch,
+                    &retired_repo,
+                    retired_gen,
+                    "inactive_custody_retired",
+                    &now,
+                )?;
+            }
+
+            let prior = query_binding_by_worktree_id(conn, &observed.worktree_id)?;
+            if let Some(ref existing) = prior {
+                if existing.task_id != task_id {
+                    return Err(denied("AUTHORING_CHECKOUT_OCCUPIED"));
+                }
+                if existing.branch != observed.branch
+                    || existing.repository_id != observed.repository_id
+                {
+                    return Err(denied_with_detail(
+                        "AUTHORING_BINDING_STALE",
+                        "worktree identity or branch changed after attachment; detach explicitly before re-attaching",
+                    ));
+                }
+                if existing.agent_id != actor {
+                    // Actor holds the current active exclusive lease for task_id;
+                    // retire the superseded previous owner's binding on this checkout.
+                    conn.execute(
+                        "DELETE FROM authoring_bindings WHERE worktree_id = ?1",
+                        [&observed.worktree_id],
+                    )?;
+                    emit_authoring_release_on_conn(
+                        conn,
+                        actor,
+                        task_id,
+                        &observed.worktree_id,
+                        &existing.branch,
+                        &existing.repository_id,
+                        existing.lease_generation,
+                        "superseded_lease_owner",
+                        &now,
+                    )?;
+                }
+            }
+
+            let mut replaced_missing_worktree: Option<String> = None;
+            let other_task_binding: Option<(String, String, i64, String, String)> = conn
+                .query_row(
+                    "SELECT worktree_id, agent_id, lease_generation, branch, repository_id
+                     FROM authoring_bindings
+                     WHERE task_id = ?1 AND worktree_id != ?2",
+                    params![task_id, observed.worktree_id],
+                    |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+                )
+                .optional()?;
+            if let Some((other_wt_id, other_agent, other_gen, other_branch, other_repo)) =
+                other_task_binding
+            {
+                if other_agent != actor {
+                    conn.execute(
+                        "DELETE FROM authoring_bindings WHERE worktree_id = ?1",
+                        [&other_wt_id],
+                    )?;
+                    emit_authoring_release_on_conn(
+                        conn,
+                        actor,
+                        task_id,
+                        &other_wt_id,
+                        &other_branch,
+                        &other_repo,
+                        other_gen,
+                        "superseded_lease_owner",
+                        &now,
+                    )?;
+                } else if crate::core::workspace::is_registered_worktree_id(&main, &other_wt_id) {
+                    return Err(denied_with_detail(
+                        "AUTHORING_TASK_ALREADY_BOUND",
+                        &format!(
+                            "task '{task_id}' already holds a live checkout binding on branch '{other_branch}' ({other_wt_id}); one active task lease may bind at most one live worktree"
+                        ),
+                    ));
+                } else {
+                    conn.execute(
+                        "DELETE FROM authoring_bindings WHERE worktree_id = ?1",
+                        [&other_wt_id],
+                    )?;
+                    emit_authoring_release_on_conn(
+                        conn,
+                        actor,
+                        task_id,
+                        &other_wt_id,
+                        &other_branch,
+                        &other_repo,
+                        other_gen,
+                        "missing_worktree_replaced",
+                        &now,
+                    )?;
+                    replaced_missing_worktree = Some(other_wt_id);
+                }
+            }
+
+            if crate::core::workspace::observe_checkout(checkout) != observed {
+                return Err(denied("AUTHORING_CHECKOUT_CHANGED"));
+            }
+
+            let effective_external_ref = normalized_external_ref.clone().or_else(|| {
+                prior
+                    .as_ref()
+                    .filter(|existing| existing.agent_id == actor)
+                    .and_then(|existing| existing.external_ref.clone())
+            });
+            let result = AuthoringBindingInfo {
+                worktree_id: observed.worktree_id.clone(),
+                task_id: task_id.to_owned(),
+                agent_id: actor.to_owned(),
+                lease_generation: generation,
+                branch: observed.branch.clone(),
+                repository_id: observed.repository_id.clone(),
+                ownership_kind: OWNERSHIP_KIND_EXTERNALLY_PROVISIONED.to_string(),
+                external_ref: effective_external_ref.clone(),
+            };
+
+            let already_identical = prior.as_ref().is_some_and(|existing| existing == &result);
+            if !already_identical {
+                conn.execute(
+                    "INSERT INTO authoring_bindings(
+                         worktree_id, task_id, agent_id, lease_generation, branch,
+                         repository_id, updated_at, ownership_kind, external_ref
+                     )
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                     ON CONFLICT(worktree_id) DO UPDATE SET
+                         agent_id = excluded.agent_id,
+                         lease_generation = excluded.lease_generation,
+                         updated_at = excluded.updated_at,
+                         ownership_kind = excluded.ownership_kind,
+                         external_ref = excluded.external_ref",
+                    params![
+                        result.worktree_id,
+                        result.task_id,
+                        result.agent_id,
+                        result.lease_generation,
+                        result.branch,
+                        result.repository_id,
+                        now,
+                        result.ownership_kind,
+                        result.external_ref
+                    ],
+                )?;
+                let mut payload = serde_json::json!({
+                    "checkout": observed,
+                    "lease_generation": generation,
+                    "ownership_kind": OWNERSHIP_KIND_EXTERNALLY_PROVISIONED,
+                    "external_ref": effective_external_ref,
+                    "previous": prior,
+                });
+                if let Some(replaced) = replaced_missing_worktree {
+                    payload["replaced_missing_worktree"] = serde_json::json!(replaced);
+                }
+                crate::core::events::append_on_conn(
+                    conn,
+                    crate::core::events::WORKSPACE_LIFECYCLE,
+                    &serde_json::json!({
+                        "ts": now,
+                        "event_id": crate::core::ulid::new_ulid(),
+                        "event_type": "authoring.bind",
+                        "status": "success",
+                        "actor": actor,
+                        "task_id": task_id,
+                        "payload": payload,
+                    }),
+                )?;
+            }
+            Ok(result)
+        },
+    )
+}
+
+/// Release the authoring custody binding for an externally provisioned worktree
+/// without modifying or deleting the externally owned directory, git worktree,
+/// branch, or uncommitted files (#2215).
+pub fn detach_external_authoring(
+    root: &Path,
+    checkout: &Path,
+    actor: &str,
+) -> Result<Option<AuthoringBindingInfo>, error::DecapodError> {
+    let broker = DbBroker::new(root);
+    if broker.is_cloud() {
+        return Err(denied_with_detail(
+            "AUTHORING_PROFILE_UNSUPPORTED",
+            "cloud task profiles do not manage local external checkout bindings",
+        ));
+    }
+    if is_missing_or_unknown_actor(actor) {
+        return Err(authoring_actor_required_error());
+    }
+    if crate::core::workspace::has_symlink_alias(checkout) {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "symlink-aliased checkout path is refused",
+        ));
+    }
+    let observed = crate::core::workspace::observe_checkout(checkout);
+    if !observed.registered || observed.worktree_id.is_empty() {
+        return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
+    }
+    let db_path = todo_db_path(root);
+    if !db_path.exists() {
+        return Ok(None);
+    }
+    let now = now_iso();
+    broker.with_transaction(
+        &db_path,
+        actor,
+        None,
+        "workspace.authoring.detach",
+        |conn| {
+            let Some(existing) = query_binding_by_worktree_id(conn, &observed.worktree_id)? else {
+                return Ok(None);
+            };
+            if existing.ownership_kind != OWNERSHIP_KIND_EXTERNALLY_PROVISIONED {
+                return Err(denied_with_detail(
+                    "WORKSPACE_DETACH_MANAGED_REFUSED",
+                    "workspace detach applies only to externally provisioned workspaces; use `decapod todo release` or `decapod workspace prune` for Decapod-managed workspaces",
+                ));
+            }
+            if existing.agent_id != actor && conn.has_table("tasks")? {
+                let task_row: Option<(String, i64, Option<String>, String, String)> = conn
+                    .query_row(
+                        "SELECT assigned_to,COALESCE(lease_generation,0),lease_expires_at,COALESCE(lease_lifecycle,''),status FROM tasks WHERE id=?1",
+                        [&existing.task_id],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+                    )
+                    .optional()?;
+                if let Some((owner, generation, expiry, lifecycle, status)) = task_row {
+                    let other_holds_active_custody = owner == existing.agent_id
+                        && owner != actor
+                        && generation > 0
+                        && matches!(status.as_str(), "open" | "in_progress")
+                        && LeaseLifecycle::parse(Some(&lifecycle)).holds_exclusive_custody()
+                        && fleet_coord::lease_state(expiry.as_deref(), &now)
+                            == fleet_coord::LeaseState::Active;
+                    if other_holds_active_custody {
+                        return Err(denied("AUTHORING_CHECKOUT_OCCUPIED"));
+                    }
+                }
+            }
+            conn.execute(
+                "DELETE FROM authoring_bindings WHERE worktree_id = ?1",
+                [&observed.worktree_id],
+            )?;
+            emit_authoring_release_on_conn(
+                conn,
+                actor,
+                &existing.task_id,
+                &existing.worktree_id,
+                &existing.branch,
+                &existing.repository_id,
+                existing.lease_generation,
+                "workspace.detach",
+                &now,
+            )?;
+            Ok(Some(existing))
+        },
+    )
+}
+
 /// Observe the filesystem ourselves; callers cannot supply a verified identity.
 /// A successful claim alone never admits authoring. Recheck on each governed use.
 pub fn admit_authoring(
@@ -392,6 +1001,12 @@ pub fn check_authoring(
     if is_missing_or_unknown_actor(actor) {
         return Err(authoring_actor_required_error());
     }
+    if crate::core::workspace::has_symlink_alias(checkout) {
+        return Err(denied_with_detail(
+            "AUTHORING_CHECKOUT_UNVERIFIED",
+            "symlink-aliased checkout path is refused",
+        ));
+    }
     let observed = crate::core::workspace::observe_checkout(checkout);
     let main = crate::core::workspace::get_main_repo_root(checkout)?;
     let expected_store = main.join(".decapod/data");
@@ -402,12 +1017,19 @@ pub fn check_authoring(
         .ok()
         .zip(fs::canonicalize(&expected_store).ok())
         .is_some_and(|(requested, expected)| requested == expected);
+    let is_main_checkout = fs::canonicalize(checkout)
+        .ok()
+        .zip(fs::canonicalize(&main).ok())
+        .is_some_and(|(candidate, main_dir)| candidate == main_dir);
+    let is_canonical_managed =
+        crate::core::workspace::is_canonical_decapod_workspace_path(checkout);
     if !observed.registered
         || expected_git
             .as_ref()
             .is_none_or(|git| git.to_string_lossy() != observed.repository_id)
         || observed.branch.is_empty()
-        || !crate::core::workspace::is_canonical_decapod_workspace_path(checkout)
+        || crate::core::workspace::is_branch_protected(&observed.branch)
+        || is_main_checkout
         || !store_matches
     {
         return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
@@ -420,24 +1042,51 @@ pub fn check_authoring(
                 "canonical task custody schema is absent",
             ));
         }
-        // Reuse workspace branch resolution: full IDs take precedence over
-        // compact ULID prefixes. Ambiguous hashes never acquire custody.
-        let mut stmt = conn.prepare("SELECT id,hash FROM tasks ORDER BY id LIMIT 10001")?;
-        let rows = stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
-        let mut ids = Vec::new();
-        for (count, row) in rows.enumerate() {
-            if count >= 10_000 {
-                return Err(denied("AUTHORING_CUSTODY_LIMIT"));
+        let existing_binding = query_binding_by_worktree_id(conn, &observed.worktree_id)?;
+        let (task_id, ownership_kind, preserved_external_ref) = if let Some(ref binding) =
+            existing_binding
+            && binding.ownership_kind == OWNERSHIP_KIND_EXTERNALLY_PROVISIONED
+        {
+            if binding.repository_id != observed.repository_id || binding.branch != observed.branch
+            {
+                return Err(denied_with_detail(
+                    "AUTHORING_BINDING_STALE",
+                    "externally provisioned worktree identity or branch changed after attachment",
+                ));
             }
-            let (id, hash) = row?;
-            if crate::core::workspace::branch_names_task(&observed.branch, &id, &hash) {
-                ids.push(id);
+            (
+                binding.task_id.clone(),
+                OWNERSHIP_KIND_EXTERNALLY_PROVISIONED.to_string(),
+                binding.external_ref.clone(),
+            )
+        } else if is_canonical_managed {
+            // Reuse workspace branch resolution: full IDs take precedence over
+            // compact ULID prefixes. Ambiguous hashes never acquire custody.
+            let mut stmt = conn.prepare("SELECT id,hash FROM tasks ORDER BY id LIMIT 10001")?;
+            let rows =
+                stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?;
+            let mut ids = Vec::new();
+            for (count, row) in rows.enumerate() {
+                if count >= 10_000 {
+                    return Err(denied("AUTHORING_CUSTODY_LIMIT"));
+                }
+                let (id, hash) = row?;
+                if crate::core::workspace::branch_names_task(&observed.branch, &id, &hash) {
+                    ids.push(id);
+                }
             }
-        }
-        if ids.len() != 1 {
-            return Err(denied("AUTHORING_TASK_AMBIGUOUS"));
-        }
-        let task_id = &ids[0];
+            if ids.len() != 1 {
+                return Err(denied("AUTHORING_TASK_AMBIGUOUS"));
+            }
+            (
+                ids.into_iter().next().unwrap(),
+                OWNERSHIP_KIND_DECAPOD_MANAGED.to_string(),
+                None,
+            )
+        } else {
+            return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
+        };
+        let task_id = &task_id;
 
         let (owner, generation, expiry, lifecycle, status): (
             String,
@@ -605,12 +1254,17 @@ pub fn check_authoring(
         }
         if bind && bound.as_ref() != Some(&current) {
             conn.execute(
-                "INSERT INTO authoring_bindings(worktree_id,task_id,agent_id,lease_generation,branch,repository_id,updated_at)
-                 VALUES (?1,?2,?3,?4,?5,?6,?7)
+                "INSERT INTO authoring_bindings(
+                     worktree_id,task_id,agent_id,lease_generation,branch,
+                     repository_id,updated_at,ownership_kind,external_ref
+                 )
+                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9)
                  ON CONFLICT(worktree_id) DO UPDATE SET
                      agent_id=excluded.agent_id,
                      lease_generation=excluded.lease_generation,
-                     updated_at=excluded.updated_at",
+                     updated_at=excluded.updated_at,
+                     ownership_kind=excluded.ownership_kind,
+                     external_ref=excluded.external_ref",
                 params![
                     observed.worktree_id,
                     task_id,
@@ -618,7 +1272,9 @@ pub fn check_authoring(
                     generation,
                     observed.branch,
                     observed.repository_id,
-                    now
+                    now,
+                    ownership_kind,
+                    preserved_external_ref
                 ],
             )?;
             // Filesystem admission is a workspace lifecycle event, not a
