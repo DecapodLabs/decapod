@@ -1140,6 +1140,11 @@
       "id": "issue-2215-v01760-merge",
       "summary": "Integrate signed v0.176.0 with the verified PR source",
       "input_digest": "sha256:517e76b698265d7413da932fa20f4c1477e7762b4112c4b803fc3fadc10cd62e"
+    },
+    {
+      "id": "issue-2215-v01760-scope",
+      "summary": "Record integrated scope for PR #2228",
+      "input_digest": "sha256:e65b4885cf7728d1ae9e9bd8159d3e686e970548034c6eea050493ef298f4406"
     }
   ],
   "intents": {
@@ -1173,10 +1178,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify externally provisioned workspaces without delegating governance authority (#2215)",
+      "intent": "Keep external workspace admission host-local, grant-checked before binding, and non-destructive on detach and retirement.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1210,7 +1215,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796490037Z"
+      "updated_at": "1796529404Z"
     },
     "trajectory": {
       "active_boundaries": [
