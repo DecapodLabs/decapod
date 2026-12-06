@@ -1253,6 +1253,11 @@
       "id": "issue-2236-32-merge-v01790",
       "summary": "chore(merge): integrate origin/master 839a20520 (v0.179.0)",
       "input_digest": "sha256:866f3d0642fb018d0f0ccb4b0de5246a53cad81ef894f02476342c9281630b48"
+    },
+    {
+      "id": "issue-2236-33-v179-arch",
+      "summary": "chore(managed): refresh ARCHITECTURE.md after v0.179.0 merge (#2236)",
+      "input_digest": "sha256:790829537621ed9c8ae959da1869edb9d3f37c29c5f1f10ded916b85e3a6c94f"
     }
   ],
   "intents": {
