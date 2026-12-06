@@ -1148,6 +1148,11 @@
       "id": "issue-2236-13-refresh-intent",
       "summary": "chore(managed): refresh INTENT.md attestations for v0.178.0 (#2236)",
       "input_digest": "sha256:abb9bcc548422508e440de1a8b853d859ddc7d442c5a8d75fed4d10a562d5870"
+    },
+    {
+      "id": "issue-2236-14-refresh-ifaces",
+      "summary": "chore(managed): refresh INTERFACES.md attestations for v0.178.0 (#2236)",
+      "input_digest": "sha256:ed551ac2fe0efe7d0767618170fd2850f2d1c30d0ee7f9953c00d9031422a59d"
     }
   ],
   "intents": {
