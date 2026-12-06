@@ -181,6 +181,8 @@ Verified on `origin/master` (`863311461`, `v0.162.1`) inside isolated worktree `
 
 ## Read-only observability projections & authenticated HTTP transport verification (#860, #874, #1712-#1714, #1719-#1720, #1723, #1727-#1728, #1730-#1732)
 
+`tests/observability_projections.rs::cli_observe_subcommands_and_rpc_ops_end_to_end` compares fixture file bytes after each allowlisted RPC and verifies that an observation sent over standard input does not create a missing datastore.
+
 Verified on `origin/master` (`9fbf3c310`, `v0.162.0`) inside isolated worktree `agent/swarm-w6-proj/secu_01m81fz0x05nhj39-projections`:
 
 - **Unit & guard parity suites**:
