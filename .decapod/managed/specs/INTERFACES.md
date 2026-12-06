@@ -1,8 +1,15 @@
-## Externally provisioned workspace CLI and status contracts (#2215)
+## Headless session CLI/RPC and forge-independent delivery interfaces (#2216)
 
-- **`decapod workspace attach --task-id <id> [--external-ref <ref>]` (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`)**: Explicitly adopts the current externally provisioned Git worktree into Decapod authoring custody for the caller's already-claimed task without requiring `.decapod/workspaces/*` paths or embedding a task ID in the branch name. Records `ownership_kind = "externally_provisioned"` and optional non-authoritative `external_ref` correlation metadata, initializes workbranch governance for the bound task, refreshes release surfaces, and returns structured JSON (`status`, `ownership_kind`, `task_id`, `agent_id`, `lease_generation`, `branch`, `repository_id`, `worktree_id`, `external_ref`, `worktree_path`, `can_work`, `blockers`, `required_actions`).
-- **`decapod workspace detach` (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/workspace.rs`)**: Releases only the `externally_provisioned` custody binding (`detached`, `worktree_preserved: true`) without modifying or deleting the worktree directory, Git worktree registration, branch, or uncommitted files. Refuses `decapod_managed` worktrees (`WORKSPACE_DETACH_MANAGED_REFUSED`) and refuses detaching another actor's active exclusive lease (`AUTHORING_CHECKOUT_OCCUPIED`).
-- **`WorkspaceStatus.ownership_kind` & supported vs. unsupported modes**: `decapod workspace status` reports `ownership_kind` (`"decapod_managed"` or `"externally_provisioned"`) for admitted checkouts and fails closed (`can_work: false`) for unattached external worktrees, symlink-aliased paths, detached HEAD, protected branches, and drifted branches. Supported modes: local-backend registered Git worktrees (worktree isolation, and container isolation when running inside a verified container meeting accepted `[custody].isolation`). Unsupported combinations: Cloud backend (`AUTHORING_PROFILE_UNSUPPORTED`), main repository checkout, protected refs, unregistered directories, symlink aliases, and unattached external worktrees.
+- **Session CLI (`src/decapod/cli.rs::SessionCommand`, `src/decapod/lib.rs`)**:
+  - `decapod session acquire [--password-stdin | --password-file <PATH>] [--format text|json]`: emits structured JSON `{ status, agent_id, token, issued_at, expires_at, password_delivery }` (`"stdout" | "file" | "stdin"`) with zero plaintext password bytes in JSON output or `--password-file`/`--password-stdin` stdout.
+  - `decapod session renew [--password-stdin] [--rotate [--password-file <PATH>]] [--format text|json]`: extends TTL (and optionally rotates token and secret atomically) for an already authenticated caller; rejects missing (`SESSION_REQUIRED`), expired (`SESSION_EXPIRED`), revoked (`SESSION_REVOKED`), or mismatched (`INVALID_SESSION`) credentials.
+  - `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1`: disables silent `auto_acquire_session_with_cache` across CLI and RPC entrypoints.
+- **Session RPC (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - Registers `session.acquire` (`session_required = false`) and `session.renew` (`session_required = true`) with two-way `interop.drift.check` parity; rejects secret keys (`password`, `new_password`, `current_password`, `secret`) in CLI `--params` argv (requiring `decapod rpc --stdin`, `DECAPOD_SESSION_PASSWORD`, or `password_file`).
+- **Delivery tier config & output schema (`src/decapod/cli.rs::RepoContext`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**:
+  - `[repo]` adds optional `delivery_remote_url: Option<String>` and `allow_local_git_delivery_remote: bool` (default `false`), both validated against accepted base `.decapod/config.toml`.
+  - `PublishResult`, `WorkspacePublishResult`, and `decapod validate --format json` expose `delivery_tier` (`"local_verified" | "git_published" | "forge_admitted"`), `git_published`, and `forge_admitted` (never setting `forge_admitted = true` or `pr_verified = true` for non-GitHub or bare Git remotes).
+- **Conformance coverage (`tests/headless_forge_interop_2216.rs`)**: Black-box real-binary suite covering non-TTY `Stdio::null()` acquisition/renewal/rotation, `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1`, argv secret refusal, `interop.drift.check`, Tier 1 `local_verified`, Tier 2 `git_published` failed-check -> repair -> pure-Git `workspace publish` without `gh` on `PATH`, and negative controls (unconfigured bare remote, candidate-only opt-in, diverged remote ref, stale accepted base).
 
 ## Managed resource claim diagnostics
 
@@ -3001,7 +3008,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `388ca28ab1fa8d92867ce949cfdec73d5a4768a63bde7df6ce17d2081b9c0e52`
+- Repository signal fingerprint: `796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

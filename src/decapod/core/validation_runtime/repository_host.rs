@@ -12,6 +12,7 @@ pub struct RepositoryHost<'a> {
     options: Options,
     repository: Option<snapshot_provider::Repository>,
     local_target_root: Option<PathBuf>,
+    git_remote_url: Option<String>,
     remote_url: String,
     project_check: PrerequisiteCallback<'a>,
     authorize: NativeAuthorizer<'a>,
@@ -124,6 +125,41 @@ impl<'a> RepositoryHost<'a> {
             options,
             repository: Some(repository),
             local_target_root: None,
+            git_remote_url: None,
+            remote_url,
+            project_check: Box::new(project_check),
+            authorize: Box::new(authorize),
+            authorized_commands: BTreeMap::new(),
+        })
+    }
+
+    /// Forge-independent pure-Git remote target (`DeliveryTier::GitPublished`)
+    /// under accepted `repo.pr-readiness.v1` local proof (#2216). Re-verifies
+    /// the resolved remote at construction and at every accepted-target read.
+    pub(crate) fn git_remote<P, A>(
+        options: Options,
+        remote_url: String,
+        project_check: P,
+        authorize: A,
+    ) -> io::Result<Self>
+    where
+        P: FnMut(&RuntimeBudget<'_>) -> io::Result<ProjectPrerequisites> + 'a,
+        A: FnMut(NativeAction<'_>) -> io::Result<()> + 'a,
+    {
+        let resolved = crate::core::workspace::resolve_readiness_repository(&options.root)
+            .map_err(io::Error::other)?;
+        if resolved.delivery_tier != crate::core::workspace::DeliveryTier::GitPublished
+            || resolved.local_target_root.is_some()
+            || resolved.canonical_name != options.repository
+            || resolved.remote_url != remote_url
+        {
+            return Err(invalid("GIT_REMOTE_TARGET_IDENTITY_CHANGED"));
+        }
+        Ok(Self {
+            options,
+            repository: None,
+            local_target_root: None,
+            git_remote_url: Some(remote_url.clone()),
             remote_url,
             project_check: Box::new(project_check),
             authorize: Box::new(authorize),
@@ -155,6 +191,7 @@ impl<'a> RepositoryHost<'a> {
             repository: None,
             remote_url: root.to_string_lossy().into_owned(),
             local_target_root: Some(root),
+            git_remote_url: None,
             project_check: Box::new(project_check),
             authorize: Box::new(authorize),
             authorized_commands: BTreeMap::new(),
@@ -202,6 +239,33 @@ impl<'a> RepositoryHost<'a> {
                 ));
             }
             return Ok(oid);
+        }
+        if let Some(git_remote) = &self.git_remote_url {
+            let current = crate::core::workspace::resolve_readiness_repository(&self.options.root)
+                .map_err(io::Error::other)?;
+            if current.delivery_tier != crate::core::workspace::DeliveryTier::GitPublished
+                || current.local_target_root.is_some()
+                || current.canonical_name != repository
+                || current.remote_url != *git_remote
+            {
+                return Err(invalid("GIT_REMOTE_TARGET_IDENTITY_CHANGED"));
+            }
+            let allow_local_file =
+                crate::core::workspace::is_local_filesystem_remote_url(git_remote);
+            let line = crate::core::workspace::read_git_remote_ref_line(
+                &self.options.git,
+                git_remote,
+                &reference,
+                allow_local_file,
+            )
+            .map_err(io::Error::other)?;
+            budget.remaining()?;
+            let Some((oid, _)) = line.split_once('\t') else {
+                return Err(invalid(
+                    "GIT_REMOTE_TARGET_INVALID: expected exact commit identity",
+                ));
+            };
+            return Ok(oid.to_string());
         }
         // The operation above authorizes this exact read. Reuse the existing
         // transport's configured authentication and URL-rewrite guard; do not

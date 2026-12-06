@@ -1,8 +1,13 @@
-## External workspace custody and non-delegation boundaries (#2215)
+## Headless credential confinement and forge-independent delivery trust boundaries (#2216)
 
-- **Zero authority from external topology or correlation IDs (`src/decapod/core/authoring.rs`, `src/decapod/core/workspace.rs`)**: External worktree paths, custom branch names, scheduler labels, `BEADS_TASK_ID` environment variables, and `--external-ref` values correlate work only and never confer governance authority. Unattached external worktrees fail closed across `workspace status`, `govern artifacts checkpoint`, `govern plan`, `rpc`, and `validate`.
-- **Identity pinning and fail-closed drift detection (`admit_external_authoring`, `check_authoring`, `has_symlink_alias`)**: Attachment and every subsequent governed mutation recheck canonical `.git` common-dir `repository_id`, non-main checkout identity, non-protected branch status, non-symlinked checkout/PWD paths, explicit non-`"unknown"` actor identity, active exclusive lease ownership, monotonic `lease_generation`, execution authority, dependency readiness, and exact `(worktree_id, repository_id, branch)` binding equality. Switching branches underneath an attached worktree (`AUTHORING_BINDING_STALE`), lease expiry/release (`AUTHORING_CUSTODY_STALE`), cross-actor hijack attempts (`AUTHORING_CHECKOUT_OCCUPIED`), duplicate live task bindings (`AUTHORING_TASK_ALREADY_BOUND`), and container isolation downgrades (`CUSTODY_ISOLATION_DOWNGRADE`) all fail closed.
-- **Non-destructive retirement boundary (`prune_workspaces_report_with_process_dir`, `detach_external_authoring`)**: Decapod never owns creation or filesystem retirement of `externally_provisioned` worktrees; `workspace prune` (including `--force`) and `workspace detach` preserve external directories, Git worktrees, branches, and uncommitted files verbatim.
+- **Zero plaintext secret leakage and fail-closed headless authentication**:
+  - `session acquire --password-file <path>` and `session renew --rotate --password-file <path>` create a sibling temporary file with `OpenOptionsExt::mode(0o600)` on Unix before atomic `rename`, avoiding TOCTOU permission exposure and suppressing plaintext secrets from stdout, stderr, and JSON output.
+  - `--password-stdin` enforces bounded reads (`MAX_SESSION_PASSWORD_BYTES = 4096`), UTF-8 validity, non-empty content, and NUL rejection without echoing secrets. RPC rejects session secret fields passed on CLI `--params` argv so secrets never enter process tables.
+  - `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1` (and `session.renew` unconditionally) prevents silent auto-acquisition from clobbering concurrent workers' on-disk session files or inventing authority on missing, expired, or revoked credentials.
+- **Accepted-base boundary for bare/non-GitHub delivery endpoints**:
+  - Local bare Git delivery remotes require explicit accepted base policy (`repo.allow_local_git_delivery_remote = true` and matching `repo.delivery_remote_url` on both accepted base and candidate under `repo.pr-readiness.v1` local proof) and verified bare repository identity (`git rev-parse --is-bare-repository == true` and distinct from the main repository parent checkout); candidate-only opt-in fails closed with `LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED`, and unconfigured local/bare remotes fail closed with `READINESS_REPOSITORY_MISSING`.
+  - Pure-Git remote readback (`read_git_remote_ref_line`) enables only the single transport protocol required (`protocol.allow=never` plus exact `https`/`http`/`ssh`, or `file` strictly for explicitly accepted bare local delivery remotes) and never claims `forge_admitted = true`, `pr_verified = true`, or branch-protection enforcement without independently observed forge evidence.
+  - Diverged or unmediated remote refs fail closed (`REMOTE_REF_MISMATCH` / `REMOTE_BRANCH_DIVERGED`) without force-pushing, and upstream base movement invalidates readiness (`STALE_ACCEPTED_BASE`).
 
 ## Managed resource claim diagnostics
 
@@ -1710,7 +1715,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `388ca28ab1fa8d92867ce949cfdec73d5a4768a63bde7df6ce17d2081b9c0e52`
+- Repository signal fingerprint: `796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

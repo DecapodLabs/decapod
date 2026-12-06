@@ -1135,6 +1135,11 @@
       "id": "cp-review-specs-v01752",
       "summary": "Record updated spec reviews for signed v0.175.2",
       "input_digest": "sha256:b6c8956d217cb491ea398e7c154056f20282fef08bb81344d7d9033af060a825"
+    },
+    {
+      "id": "issue-2215-v01760-merge",
+      "summary": "Integrate signed v0.176.0 with the verified PR source",
+      "input_digest": "sha256:517e76b698265d7413da932fa20f4c1477e7762b4112c4b803fc3fadc10cd62e"
     }
   ],
   "intents": {
