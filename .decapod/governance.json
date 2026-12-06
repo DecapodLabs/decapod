@@ -1060,11 +1060,26 @@
     "base_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2246-v01780-fixture-proof": {
+      "statement": "The loopback contributor registration repairs the observed HTTP 404. All seven Cloud custody tests passed when combined with the #2179 guard against opening retained Local SQLite.",
+      "falsifier": "The expected registration request is rejected, the route succeeds without authorization in production, or the combined custody suite opens retained SQLite.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_workspace_validation_1886.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2246-v01780-scope",
       "summary": "Record the scoped Cloud custody fixture repair",
       "input_digest": "sha256:d85b9cadf3152eea51791d9759459d89c93a521b6559228b0e0a83f9f588f070"
+    },
+    {
+      "id": "issue-2246-v01780-reviews",
+      "summary": "Record scoped fixture verification and spec review",
+      "input_digest": "sha256:37ae8da7504cd671f91bb5347755970b3210de5967ca0cdff657673b8ca113a4"
     }
   ],
   "intents": {
@@ -1248,6 +1263,29 @@
         "The full Cloud custody suite passes on the isolated loopback transport, retaining worker validation, tampering and lost-acknowledgement checks."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The loopback fixture now models the established contributor account response. The production interface and custody rules are preserved.",
+          "reviewed_code_fingerprint": "ee4a584ebd4ce141e599c427c5bee38529589be12c63162612340981ed912f20",
+          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The loopback fixture now models the established contributor account response. The production interface and custody rules are preserved.",
+          "reviewed_code_fingerprint": "ee4a584ebd4ce141e599c427c5bee38529589be12c63162612340981ed912f20",
+          "spec_material_hash": "b6a83b4d5d913afe7b77aeba4a960d6a92db3063bb564516bad980f3ddf99ec9"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The loopback fixture now models the established contributor account response. The production interface and custody rules are preserved.",
+          "reviewed_code_fingerprint": "ee4a584ebd4ce141e599c427c5bee38529589be12c63162612340981ed912f20",
+          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Restore contributor-account coverage in the Cloud custody fixture",
@@ -1256,7 +1294,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796557626Z"
+      "updated_at": "1796557878Z"
     },
     "trajectory": {
       "active_boundaries": [
