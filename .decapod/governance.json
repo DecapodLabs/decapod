@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    "issue-2159-v01791-composed-evidence": {
+      "statement": "Admit the exact reviewed GNU archive workflow digest only for its release workflow path. Preserve finite source recipe identity and leave activation to the following release. The applicable focused tests passed on the composition.",
+      "falsifier": "The reviewed workflow changes the source recipe catalog or its digest becomes accepted for another workflow path.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1110,6 +1118,11 @@
       "id": "issue-2159-v01791-scope",
       "summary": "Record the GNU archive controller scope",
       "input_digest": "sha256:1467a1daf48a71203820dc8a6d522fcfe944bb9f6000fb0a8a79d31758f7cc1d"
+    },
+    {
+      "id": "issue-2159-v01791-reviews",
+      "summary": "Record reviews for the exact GNU archive workflow digest",
+      "input_digest": "sha256:9677808d3f485c636bd8f654f0a627b7027b889e1751c2d8702e6adc19602a73"
     }
   ],
   "intents": {
@@ -1298,23 +1311,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The established proof planner retains the same execution and custody architecture.",
-          "reviewed_code_fingerprint": "c3a552c407eee191e6887594a4b666f108cfe09a36eb22c069297dca85040ba4",
-          "spec_material_hash": "257fc2ef2bcaaad164a2156d9f1e506940eb829f2d9c040bb3dc84e7ba3b5edb"
+          "reason": "Admit the exact reviewed GNU archive workflow digest only for its release workflow path. Preserve finite source recipe identity and leave activation to the following release. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "649200eb6aa286a52383df35ef86a94cb167b7bc78d07403eafd0ee3790f256b",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The same public proof obligations and interface names remain in force.",
-          "reviewed_code_fingerprint": "c3a552c407eee191e6887594a4b666f108cfe09a36eb22c069297dca85040ba4",
-          "spec_material_hash": "10ea2338d4dc29667981b5688afb89529686530d5e8b7407a98787a500aa5de6"
+          "reason": "Admit the exact reviewed GNU archive workflow digest only for its release workflow path. Preserve finite source recipe identity and leave activation to the following release. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "649200eb6aa286a52383df35ef86a94cb167b7bc78d07403eafd0ee3790f256b",
+          "spec_material_hash": "b104ae06b9308db306955c91bb7175979af8668e9a95fcea54e6872a8d9a3436"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The prospective digest remains bound to the release workflow path. Every other required proof remains intact.",
-          "reviewed_code_fingerprint": "c3a552c407eee191e6887594a4b666f108cfe09a36eb22c069297dca85040ba4",
-          "spec_material_hash": "00358561446b950b7a9fa055ce0d107c911c82634c540100647fee4c3eb6abb6"
+          "reason": "Admit the exact reviewed GNU archive workflow digest only for its release workflow path. Preserve finite source recipe identity and leave activation to the following release. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "649200eb6aa286a52383df35ef86a94cb167b7bc78d07403eafd0ee3790f256b",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1325,7 +1338,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796596504Z"
+      "updated_at": "1796596557Z"
     },
     "trajectory": {
       "active_boundaries": [
