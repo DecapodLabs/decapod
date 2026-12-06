@@ -3176,3 +3176,7 @@ Cloud repository enrollment accepts an explicit provider credential through the 
 ## Preserve Local authoring custody during writer contention
 
 Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+## Native release image workflow admission
+
+Exact validation can admit the reviewed native image delivery workflow at `.github/workflows/release.yml` once it is activated. The workflow binds platform digests to the release tag, source revision, release run and image family, then checks the assembled amd64 and arm64 index before publication. The existing Debian and Alpine release tags retain their names.
