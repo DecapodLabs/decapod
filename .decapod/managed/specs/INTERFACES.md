@@ -3151,3 +3151,7 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
