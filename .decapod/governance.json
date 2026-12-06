@@ -1110,6 +1110,11 @@
       "id": "issue-2110-v01770-merge",
       "summary": "Integrate signed v0.177.0 with the verified PR source",
       "input_digest": "sha256:409f725dab37e8821b5ee64168fe68ba91c0c2332c0152b3c241232b5c2667ce"
+    },
+    {
+      "id": "issue-2110-v01770-scope",
+      "summary": "Record integrated scope for PR #2240",
+      "input_digest": "sha256:e77deab5bdd04e968946bc13072faa72538556f3dba5ae0feb901de2ad51febb"
     }
   ],
   "intents": {
@@ -1212,11 +1217,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Use read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact.",
+      "intent": "Preserve low-contention Local authoring checks and nested worktree discovery alongside the accepted external workspace binding. Validate both the Local writer and external ownership regressions on the exact composed source.",
       "original_request": "Resolve scoped Decapod GitHub issues, publish and merge after the exact candidate passes GitHub Actions, then deliver the release.",
       "phases": [],
       "proof_hooks": [
-        "The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1250,7 +1255,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796529486Z"
+      "updated_at": "1796541640Z"
     },
     "trajectory": {
       "active_boundaries": [
