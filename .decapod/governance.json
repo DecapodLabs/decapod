@@ -1071,6 +1071,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2217-after2252-composed-evidence": {
+      "statement": "Preserve materiality-driven review evidence and scoped runbook lookup against the signed candidate Git content and file modes. The applicable focused tests passed on the composition.",
+      "falsifier": "A changed reviewed diff is accepted, scoped retrieval escapes the requested project file, or stable routine work requires unmodified authored prose.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
     "scoped-provenance-runbook-retrieval": {
       "statement": "Context capsule queries with scope operations, runbooks, or specs return only relevant authored markdown sections stripped of generated blocks with explicit spec_input_hash, repo_signal_fingerprint, path, section, and material_hash provenance while preserving legacy scope determinism.",
       "falsifier": "Scoped runbook queries include auto-generated attestation blocks, omit provenance hashes, exceed envelope limits, or alter canonical hashes for core/interfaces/plugins scopes.",
@@ -1227,6 +1235,11 @@
       "id": "issue-2217-after2252-scope",
       "summary": "Record integrated scope for PR #2227",
       "input_digest": "sha256:7f65384f668ec000953e696da9cb2b4bfc8d695aa79cda82d5319ef20c28dd37"
+    },
+    {
+      "id": "issue-2217-after2252-reviews",
+      "summary": "Record rebased reviews for PR #2227",
+      "input_digest": "sha256:3f0e86923f3fb4b74ce2e3f7417f7060bb5385c77a6b05389e94f3f1c109527f"
     }
   ],
   "intents": {
@@ -1270,23 +1283,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled ARCHITECTURE.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 materiality-driven living spec architecture prose and refreshed v0.178.0 codebase attestations.",
-          "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
-          "spec_material_hash": "1846fc41a808fb563e5345ca1f91e4797dace5f9ff39a903fe4e713610a307c7"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.0.",
+          "reviewed_code_fingerprint": "d6724b3dcec5e507bf1ce00e4d3169e6649e5927dab9360e47efab75a1f49a24",
+          "reviewed_diff_fingerprint": "d154ba6bd5e4ad1d7c0e64fe73d71c4ccebacec5db6605f09d6f613ef5c5f557",
+          "spec_material_hash": "bb71af885772444e28eaa81e8cb96bc490646a345f5b346a6ad470fac190327a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled INTERFACES.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 SpecReview & scoped runbook retrieval prose and refreshed v0.178.0 attestations.",
-          "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
-          "spec_material_hash": "7c8c276484f1435d1e4508a7c1b5f2557324cbfb01fb269c382dfc8c86d52ac3"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.0.",
+          "reviewed_code_fingerprint": "d6724b3dcec5e507bf1ce00e4d3169e6649e5927dab9360e47efab75a1f49a24",
+          "reviewed_diff_fingerprint": "d154ba6bd5e4ad1d7c0e64fe73d71c4ccebacec5db6605f09d6f613ef5c5f557",
+          "spec_material_hash": "71512bb508a5507bd88ada25e5ab61409368b24fefad1506ed4a516061b028a5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled SECURITY.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 scoped living-spec retrieval & Git mode binding prose and refreshed v0.178.0 attestations.",
-          "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
-          "spec_material_hash": "36afa9c103580c0acfe49b4ac413ebbb040af0b9212f80b5b07fd9ce93c56e5e"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.179.0.",
+          "reviewed_code_fingerprint": "d6724b3dcec5e507bf1ce00e4d3169e6649e5927dab9360e47efab75a1f49a24",
+          "reviewed_diff_fingerprint": "d154ba6bd5e4ad1d7c0e64fe73d71c4ccebacec5db6605f09d6f613ef5c5f557",
+          "spec_material_hash": "63d85a1d69cf67a57212637b89fc869c9ffc2dd40765b92467d1b893793ab603"
         }
       ],
       "state": "APPROVED",
@@ -1297,7 +1313,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796593711Z"
+      "updated_at": "1796593882Z"
     },
     "trajectory": {
       "active_boundaries": [
