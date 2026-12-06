@@ -1108,6 +1108,11 @@
       "id": "issue-2236-05-validate",
       "summary": "feat(validate): thread explicit actor through evaluate_mandates and run_validation (#2236)",
       "input_digest": "sha256:509050dc6d5dff0401ac39c9bd443bd15223167a1c1d5ba2a1b22551d21534a3"
+    },
+    {
+      "id": "issue-2236-06-lib",
+      "summary": "fix(lib): remove ambient actor lookup in native RPC and isolate validation workers (#2236)",
+      "input_digest": "sha256:405c4ca420c16bc85951a0cbb12520e4318ad6e03810215592bb57022575e979"
     }
   ],
   "intents": {
