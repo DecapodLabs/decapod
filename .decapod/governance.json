@@ -1079,11 +1079,26 @@
     "base_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2258-exact-native-image-workflow": {
+      "statement": "The exact combined release workflow preserves the source catalog. The targeted regression rejects the digest on the docs workflow path.",
+      "falsifier": "The digest is accepted at the wrong workflow path or changes the required source proof catalog.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2258-release-images-scope",
       "summary": "Record the scoped native image workflow admission",
       "input_digest": "sha256:f1ea0691e2bc2ddc24bbfec5a809448ee825b2ddccbba500adc5090142b05ebd"
+    },
+    {
+      "id": "issue-2258-release-images-reviews",
+      "summary": "Record native image workflow reviews and proof",
+      "input_digest": "sha256:82fbff4a684ae7accb3e0087479d2ba5ffe9c3e52ad53bbb6d15ccdca48ba137"
     }
   ],
   "intents": {
@@ -1124,6 +1139,29 @@
         "Qualify the exact release YAML with syntax, receipt identity and platform index checks, then measure hosted release delivery on the activation."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The controller admits one exact release workflow digest. The source proof catalog, checkout custody and unrelated workflow controls continue to apply.",
+          "reviewed_code_fingerprint": "2d15b373c4ce8f60eaffb8582b0d14e7508204f015b1c83109a131aa5a376fed",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The controller admits one exact release workflow digest. The source proof catalog, checkout custody and unrelated workflow controls continue to apply.",
+          "reviewed_code_fingerprint": "2d15b373c4ce8f60eaffb8582b0d14e7508204f015b1c83109a131aa5a376fed",
+          "spec_material_hash": "069a39e4bf382329b29bb2aef92ca9da2a453dd0fa2e3b3a9d5b623f2f86746b"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The controller admits one exact release workflow digest. The source proof catalog, checkout custody and unrelated workflow controls continue to apply.",
+          "reviewed_code_fingerprint": "2d15b373c4ce8f60eaffb8582b0d14e7508204f015b1c83109a131aa5a376fed",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Native release image workflow admission",
@@ -1132,7 +1170,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796599644Z"
+      "updated_at": "1796599844Z"
     },
     "trajectory": {
       "active_boundaries": [
