@@ -1774,3 +1774,9 @@ local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
 distinguish resource limits, authorization/authentication denials, temporary
 service unavailability and maintenance, retryable reads, state conflicts, and
 unknown mutation outcomes requiring authoritative readback.
+
+## Recover conflict diagnostics after the accepted base advances (#2108)
+
+Independent workstreams need the exact head, target and conflict paths when
+an accepted merge changes shared governance and spec projections. The preview
+helps the task owner recover the authored work and run fresh validation.
