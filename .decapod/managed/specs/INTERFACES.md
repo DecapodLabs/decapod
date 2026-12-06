@@ -3176,3 +3176,7 @@ Cloud repository enrollment accepts an explicit provider credential through the 
 ## Preserve Local authoring custody during writer contention
 
 Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+## Host signer stream framing
+
+The host signer accepts each Unix socket connection with blocking stream reads before it decodes the newline-framed request. The accept loop keeps nonblocking polling and the request still passes the existing signer or relay admission rules.
