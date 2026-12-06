@@ -3151,3 +3151,7 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+## Report Local proof execution and recording outcomes separately
+
+A proof run reports the execution result separately if durable Local recording fails. Operators can inspect the original result and the recording error without guessing from the combined exit status.
