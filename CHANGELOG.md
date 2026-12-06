@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.175.3](https://github.com/DecapodLabs/decapod/compare/v0.175.2...v0.175.3) - 2026-12-05
+
+### Other
+
+- Refresh .manifest.json for v0.175.2
+- Refresh VALIDATION.md for v0.175.2
+- Refresh SEMANTICS.md for v0.175.2
+- Refresh SECURITY.md for v0.175.2
+- Refresh README.md for v0.175.2
+- Refresh OPERATIONS.md for v0.175.2
+- Refresh INTERFACES.md for v0.175.2
+- Refresh INTENT.md for v0.175.2
+- Refresh ARCHITECTURE.md for v0.175.2
+- Refresh Dockerfile.decapod for v0.175.2
+- Record reviews for the GNU integration custody fixture
+- Document GNU host requirements for the custody fixture
+- Mark the GNU integration custody fixture on non-Linux hosts
+- Record Apple Silicon and Linux custody fixture evidence
+
 ## [0.175.2](https://github.com/DecapodLabs/decapod/compare/v0.175.1...v0.175.2) - 2026-12-05
 
 ### Other

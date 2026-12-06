@@ -1154,6 +1154,11 @@
       "id": "chk-90-spec-reviews-v01752",
       "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.2 (#2214)",
       "input_digest": "sha256:2546f95719a4d87bb6b61fa03deb4fcdbd9f9e5a017b01e5d1855a48b2f78668"
+    },
+    {
+      "id": "issue-2214-v01753-merge",
+      "summary": "Integrate signed v0.175.3 for native embedding",
+      "input_digest": "sha256:3ecd76c133918f1d37a83c426460810104d23c1cb854575be698f2a1cc4520fc"
     }
   ],
   "intents": {
