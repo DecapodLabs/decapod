@@ -1086,6 +1086,14 @@
       "proof_refs": [
         "tests/group_broker.rs"
       ]
+    },
+    "issue-2118-v01791-composed-evidence": {
+      "statement": "Persist the typed denial receipt for Local completion after the task lease has been yielded. The applicable focused tests passed on the composition.",
+      "falsifier": "A same-request replay after yielded custody loses the terminal denial or changes the open task.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/group_broker.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1123,6 +1131,11 @@
       "id": "issue-2118-v01791-scope",
       "summary": "Record the rebased scope for issue #2118",
       "input_digest": "sha256:1ffd21394015e48aca7434feaa2d0cf5bfde5d6a7c2dd0009cda9a85628fab5b"
+    },
+    {
+      "id": "issue-2118-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2118",
+      "input_digest": "sha256:f0b0b8cb73f5b464b43b3fbdf9fd7540b05feef52dd255e77d0850c11e98af48"
     }
   ],
   "intents": {
@@ -1309,23 +1322,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserve the terminal Local broker outcome when completion is refused after yielding custody. Keep verified completion and another live worktree’s custody intact. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "955adaac112ee2de49daf4d2e7d550d2a0b69be14ab17c6e336fc6257d454329",
-          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
+          "reason": "Persist the typed denial receipt for Local completion after the task lease has been yielded. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "53ec1769adbdc61935274fe9b54f5748cf6b998a0b40a238ce7ef7d069189e9a",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "955adaac112ee2de49daf4d2e7d550d2a0b69be14ab17c6e336fc6257d454329",
-          "spec_material_hash": "bff20cf24e70ee9f0712ee9f63e1c95589b48a615d334fc5525befeb6114c7f0"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "53ec1769adbdc61935274fe9b54f5748cf6b998a0b40a238ce7ef7d069189e9a",
+          "spec_material_hash": "520a5ecccc3aa0bfda85d7c26be519a2d7569fc03baa7f4d72342e30d0ac565b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserve the terminal Local broker outcome when completion is refused after yielding custody. Keep verified completion and another live worktree’s custody intact. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "955adaac112ee2de49daf4d2e7d550d2a0b69be14ab17c6e336fc6257d454329",
-          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+          "reason": "Persist the typed denial receipt for Local completion after the task lease has been yielded. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "53ec1769adbdc61935274fe9b54f5748cf6b998a0b40a238ce7ef7d069189e9a",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1336,7 +1349,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796597225Z"
+      "updated_at": "1796597257Z"
     },
     "trajectory": {
       "active_boundaries": [
