@@ -3097,3 +3097,7 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
+
+## Report Local proof execution and recording outcomes separately
+
+The real Local CLI proof regression passed on the integrated release source. It covers injected observation persistence and claim projection failures for actual positive and negative checks.
