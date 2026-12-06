@@ -18983,7 +18983,7 @@ fn emit_rpc_error_response(
 ///
 /// Guarantees: zero `std::process::exit`, zero process-global `SESSION_P_VAL` reads/writes,
 /// zero `std::env::set_current_dir` mutations, and cooperative cancellation via `AtomicBool`.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct LibraryRpcRequest {
     pub cwd: PathBuf,
     pub agent_id: String,
@@ -18991,6 +18991,50 @@ pub struct LibraryRpcRequest {
     pub op: String,
     pub params: serde_json::Value,
     pub request_id: Option<String>,
+}
+
+impl std::fmt::Debug for LibraryRpcRequest {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("LibraryRpcRequest")
+            .field("cwd", &self.cwd)
+            .field("agent_id", &self.agent_id)
+            .field(
+                "session_password",
+                &self.session_password.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("op", &self.op)
+            .field(
+                "params",
+                &core::cloud_admin::redact_json_value(&self.params),
+            )
+            .field("request_id", &self.request_id)
+            .finish()
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn native_rpc_request_debug_redacts_credentials() {
+    let request = LibraryRpcRequest {
+        cwd: PathBuf::from("/fixture"),
+        agent_id: "diagnostic-fixture".into(),
+        session_password: Some("synthetic-session-secret".into()),
+        op: "schema.get".into(),
+        params: serde_json::json!({
+            "schema": "manifest",
+            "nested": [{"api_token": "synthetic-parameter-secret"}],
+        }),
+        request_id: Some("diagnostic-request".into()),
+    };
+
+    let rendered = format!("{request:?}");
+    assert!(rendered.contains("schema.get"));
+    assert!(rendered.contains("diagnostic-request"));
+    assert!(rendered.contains("manifest"));
+    assert!(rendered.contains("[REDACTED]"));
+    assert!(!rendered.contains("synthetic-session-secret"));
+    assert!(!rendered.contains("synthetic-parameter-secret"));
 }
 
 /// Return the compiled Decapod kernel version without invoking CLI argument parsing.
