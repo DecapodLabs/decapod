@@ -7,6 +7,78 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.175.4](https://github.com/DecapodLabs/decapod/compare/v0.175.3...v0.175.4) - 2026-12-06
+
+### Other
+
+- Refresh .manifest.json for v0.175.3
+- Refresh VALIDATION.md for v0.175.3
+- Refresh SEMANTICS.md for v0.175.3
+- Refresh SECURITY.md for v0.175.3
+- Refresh README.md for v0.175.3
+- Refresh OPERATIONS.md for v0.175.3
+- Refresh INTERFACES.md for v0.175.3
+- Refresh INTENT.md for v0.175.3
+- Refresh ARCHITECTURE.md for v0.175.3
+- Refresh Dockerfile.decapod for v0.175.3
+- Record v0.175.3 reviews for independent hosted consumer and library proof
+- Review the v0.175.3 offline fixture workflow inputs
+- Integrate signed v0.175.3
+- Refresh .manifest.json for v0.175.2
+- Refresh VALIDATION.md for v0.175.2
+- Refresh SEMANTICS.md for v0.175.2
+- Refresh SECURITY.md for v0.175.2
+- Refresh README.md for v0.175.2
+- Refresh OPERATIONS.md for v0.175.2
+- Refresh INTERFACES.md for v0.175.2
+- Refresh INTENT.md for v0.175.2
+- Refresh ARCHITECTURE.md for v0.175.2
+- Refresh Dockerfile.decapod for v0.175.2
+- Record v0.175.2 reviews for independent hosted consumer and library proof
+- Review the v0.175.2 offline fixture workflow inputs
+- Integrate signed v0.175.2
+- Refresh .manifest.json for v0.174.3
+- Refresh VALIDATION.md for v0.174.3
+- Refresh SEMANTICS.md for v0.174.3
+- Refresh SECURITY.md for v0.174.3
+- Refresh README.md for v0.174.3
+- Refresh OPERATIONS.md for v0.174.3
+- Refresh INTERFACES.md for v0.174.3
+- Refresh INTENT.md for v0.174.3
+- Refresh ARCHITECTURE.md for v0.174.3
+- Refresh Dockerfile.decapod for v0.174.3
+- Record v0.174.3 reviews for independent hosted consumer and library proof
+- Review the v0.174.3 offline fixture workflow inputs
+- Integrate signed v0.174.3
+- Refresh .manifest.json for v0.174.1
+- Refresh VALIDATION.md for v0.174.1
+- Refresh SEMANTICS.md for v0.174.1
+- Refresh SECURITY.md for v0.174.1
+- Refresh README.md for v0.174.1
+- Refresh OPERATIONS.md for v0.174.1
+- Refresh INTERFACES.md for v0.174.1
+- Refresh INTENT.md for v0.174.1
+- Refresh ARCHITECTURE.md for v0.174.1
+- Refresh Dockerfile.decapod for v0.174.1
+- Record governance after accepted strict workbranch review
+- Review the independent consumer proof inventory on v0.174.1
+- Integrate current signed master
+- Refresh .manifest.json for v0.174.0
+- Refresh VALIDATION.md for v0.174.0
+- Refresh SEMANTICS.md for v0.174.0
+- Refresh SECURITY.md for v0.174.0
+- Refresh README.md for v0.174.0
+- Refresh OPERATIONS.md for v0.174.0
+- Refresh INTERFACES.md for v0.174.0
+- Refresh INTENT.md for v0.174.0
+- Refresh ARCHITECTURE.md for v0.174.0
+- Refresh Dockerfile.decapod for v0.174.0
+- Record reviews for independent consumer proof
+- Document independent Cloud consumer and Rust library checks
+- Record the reviewed consumer workflow inventory
+- Run Cloud consumer fixtures and full library proof independently
+- Record the reviewed consumer proof activation
+
 ## [0.175.3](https://github.com/DecapodLabs/decapod/compare/v0.175.2...v0.175.3) - 2026-12-05
 
 ### Other
