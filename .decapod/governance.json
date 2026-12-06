@@ -1199,6 +1199,11 @@
       "id": "issue-2214-v01770-merge",
       "summary": "Integrate signed v0.177.0 with the verified PR source",
       "input_digest": "sha256:3581d34931ac88ab19954e851d868cb9e13c9ea44f1e8771903dccfb0fd9bbd5"
+    },
+    {
+      "id": "issue-2214-v01770-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:d69267d52f1f02e7ba9cf891187139e8882892b108f85489316856b27fd29f78"
     }
   ],
   "intents": {
@@ -1232,7 +1237,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Carry the native embedding seam and request-scoped workspace identity into the approved headless release. Preserve the accepted headless session validation and keep credential redaction and per-actor acquisition custody.",
+      "intent": "Integrate the native embedding seam with accepted external workspace custody and alias refusal. Keep credential redaction and explicit actor handling. Apply the existing synthetic curl fixture writer to the failing Linux quota test.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
@@ -1269,7 +1274,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796530302Z"
+      "updated_at": "1796541674Z"
     },
     "trajectory": {
       "active_boundaries": [
