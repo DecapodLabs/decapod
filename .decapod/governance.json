@@ -1090,6 +1090,11 @@
       "id": "issue-2071-v01780-merge",
       "summary": "Integrate signed v0.178.0 with the verified PR source",
       "input_digest": "sha256:0863dd18b904ffd7f06cb9d06a432a9bfa0fa19cf89895c3ab2ccd1dbd6ece32"
+    },
+    {
+      "id": "issue-2071-v01780-scope",
+      "summary": "Record integrated scope for issue #2071",
+      "input_digest": "sha256:25a597cfc62f809af41ee48c9980e17bd821185ff4c8eab73b00a410fe9d7188"
     }
   ],
   "intents": {
@@ -1291,11 +1296,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+      "intent": "Admit the exact reviewed integration workflow as a successor while preserving separate offline consumer and full Rust proof. Keep attempt-scoped artifact custody and bounded pinned downloads. Release the controller before later workflow activation.",
       "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
       "phases": [],
       "proof_hooks": [
-        "Compare the exact prospective workflow with the accepted split workflow, require the same obligation catalog, and preserve rejection of unreviewed digests and the wrong carrier path."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1329,7 +1334,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796530993Z"
+      "updated_at": "1796556988Z"
     },
     "trajectory": {
       "active_boundaries": [
