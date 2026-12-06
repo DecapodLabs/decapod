@@ -1095,6 +1095,11 @@
       "id": "issue-2166-v01760-merge",
       "summary": "Integrate signed v0.176.0 for the 2166 workstream",
       "input_digest": "sha256:350d76c4e2acc1a5e76bcaff6b2f4dd1fa710b7fac73fc17d8d2d2691f7083ea"
+    },
+    {
+      "id": "issue-2166-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #2166",
+      "input_digest": "sha256:50b3662112eb2323018ec67a5e56f0b2eac7904fe4201f4bf23a7862c5b93941"
     }
   ],
   "intents": {
@@ -1314,23 +1319,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The v0.175.3 spec retains the already reviewed authored ARCHITECTURE change at the same verified implementation boundary.",
-          "reviewed_code_fingerprint": "9e3aaf8f8e340436f2fcb185d786f5c1f7204d6abff4cb3c0c68bee09dfba453",
-          "spec_material_hash": "f66ec71c8139690bcbc92daaa41473a8a3d27537bd565568716c131bf31f1002"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and its source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "93181ca08df22437423eb47a763a363bdcd471bd176bb23e2727159f11a9760e",
+          "spec_material_hash": "e8725e8cd66681eff953a69ca42e5ecbbf3813a30ea914849df650b0a8f74f73"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The v0.175.3 spec retains the already reviewed authored INTERFACES change at the same verified implementation boundary.",
-          "reviewed_code_fingerprint": "9e3aaf8f8e340436f2fcb185d786f5c1f7204d6abff4cb3c0c68bee09dfba453",
-          "spec_material_hash": "c4f8ee5fff7ebab800fec70329d4694e5c883b6d1ea9013f2d7ffa2fcde8097a"
+          "reason": "Rebind the reviewed INTERFACES contract and its source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "93181ca08df22437423eb47a763a363bdcd471bd176bb23e2727159f11a9760e",
+          "spec_material_hash": "5ad7f8161e979512fe988b205cf92e894a9e7690020bc4719ab5c15a97baffd0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The v0.175.3 spec retains the already reviewed authored SECURITY change at the same verified implementation boundary.",
-          "reviewed_code_fingerprint": "9e3aaf8f8e340436f2fcb185d786f5c1f7204d6abff4cb3c0c68bee09dfba453",
-          "spec_material_hash": "89153615e2c0605dfcc65f4d9fcf715f40869e67c0e55eae100c298a19371f4c"
+          "reason": "Rebind the reviewed SECURITY contract and its source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "93181ca08df22437423eb47a763a363bdcd471bd176bb23e2727159f11a9760e",
+          "spec_material_hash": "ee6e6e2b183429419847e913c7f99f22c6076cb065693f6989434dbbf71ce1ea"
         }
       ],
       "state": "APPROVED",
@@ -1341,7 +1346,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796519707Z"
+      "updated_at": "1796530679Z"
     },
     "trajectory": {
       "active_boundaries": [
