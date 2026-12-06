@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "tests/gatling.rs"
       ]
+    },
+    "issue-2196-v01791-composed-evidence": {
+      "statement": "Return the Local proof execution result and any recorded journal ID when the health observation cannot be persisted. The applicable focused tests passed on the composition.",
+      "falsifier": "A failure to persist the Local proof observation discards the observed execution verdict, reports success, or loses the canonical journal reference.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/gatling.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1105,6 +1113,11 @@
       "id": "issue-2196-v01791-scope",
       "summary": "Record the rebased scope for issue #2196",
       "input_digest": "sha256:5453aea1d37e18517ed9262c967175769e75172fd1f92e95c1cb9f06f7833f28"
+    },
+    {
+      "id": "issue-2196-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2196",
+      "input_digest": "sha256:4fc08e2a94459fbb393be437567a23a6896c4dafb5223f4fdc554db09ccda4f8"
     }
   ],
   "intents": {
@@ -1295,23 +1308,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Local proof execution distinguishes command exit status from durable observation recording. The canonical journal remains the source for a recorded observation when claim projection fails.",
-          "reviewed_code_fingerprint": "09657d6f2219bc3b4b828ad594eacd6f95973377123a0c48abfc742449cc1b98",
-          "spec_material_hash": "2b8172ae09d88ee34aa6773586aafb4a9fa8082f08d6512c1ab4a2cdbf5aea28"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "e16a20b19dceaa1eed6643ab1632ad9c0371cb64bf1b64a8af9c617c19aace42",
+          "spec_material_hash": "01c398b600818377c0554f740285819bf3e50993df0fb8582c10cf07314c91d6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Local proof execution distinguishes command exit status from durable observation recording. The canonical journal remains the source for a recorded observation when claim projection fails.",
-          "reviewed_code_fingerprint": "09657d6f2219bc3b4b828ad594eacd6f95973377123a0c48abfc742449cc1b98",
-          "spec_material_hash": "7f9e5490d2a993d923664b4189da13dcea4ec1c7ad25fafbed7c14b11c0d3334"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "e16a20b19dceaa1eed6643ab1632ad9c0371cb64bf1b64a8af9c617c19aace42",
+          "spec_material_hash": "345ffad5e3980fee8312724e5aab11ef78dd3f104cbd64965b4076173e847973"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing Local custody, scope, accepted policy, and independent proof authority remain in force.",
-          "reviewed_code_fingerprint": "09657d6f2219bc3b4b828ad594eacd6f95973377123a0c48abfc742449cc1b98",
-          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+          "reason": "Return the Local proof execution result and any recorded journal ID when the health observation cannot be persisted. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "e16a20b19dceaa1eed6643ab1632ad9c0371cb64bf1b64a8af9c617c19aace42",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1322,7 +1335,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796599261Z"
+      "updated_at": "1796599292Z"
     },
     "trajectory": {
       "active_boundaries": [
