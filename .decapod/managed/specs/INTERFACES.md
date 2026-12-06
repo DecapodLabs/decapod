@@ -3138,3 +3138,9 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+### Snapshot provider read failures
+
+An eligible temporary response may recover on a bounded retry. Authentication
+and authorization refusals, unexpected provider identities, and malformed or
+persistent failures retain the existing fail-closed snapshot outcome.
