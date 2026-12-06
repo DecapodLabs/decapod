@@ -904,3 +904,330 @@ fn two_distinct_uuid_routed_projects_cannot_exchange_device_signer_scope() {
     assert!(store_a.load().unwrap().is_none());
     assert_eq!(store_b.load().unwrap().unwrap().jkt, key_b.jkt);
 }
+
+#[test]
+fn cloud_custody_keeps_native_task_version_distinct_from_task_revision() {
+    struct DynamicCustodyTransport {
+        writes: RefCell<Vec<JsonValue>>,
+        reads: RefCell<Vec<JsonValue>>,
+        next_read_override: RefCell<Option<Result<JsonValue, CloudControlError>>>,
+        live_task_revision: RefCell<i64>,
+        live_fencing_generation: RefCell<i64>,
+    }
+
+    impl DynamicCustodyTransport {
+        fn new(task_revision: i64, fencing_generation: i64) -> Self {
+            Self {
+                writes: RefCell::new(Vec::new()),
+                reads: RefCell::new(Vec::new()),
+                next_read_override: RefCell::new(None),
+                live_task_revision: RefCell::new(task_revision),
+                live_fencing_generation: RefCell::new(fencing_generation),
+            }
+        }
+
+        fn future_expires_at() -> String {
+            crate::core::time::format_rfc3339_nanos(
+                time::OffsetDateTime::now_utc() + time::Duration::hours(1),
+            )
+            .unwrap()
+        }
+    }
+
+    impl ProofControlTransport for DynamicCustodyTransport {
+        fn write_control(
+            &self,
+            _op_name: &str,
+            payload: &JsonValue,
+        ) -> Result<JsonValue, CloudControlError> {
+            self.writes.borrow_mut().push(payload.clone());
+            Ok(json!({
+                "version": 1,
+                "profile": "candidate-acceptance-v1",
+                "status": "custody_bound",
+                "operation_id": payload["operation_id"],
+                "project_id": payload["project_id"],
+                "task_id": payload["task_id"],
+                "workspace_id": payload["workspace_id"],
+                "custody_id": payload["custody_id"],
+                "task_revision": *self.live_task_revision.borrow(),
+                "fencing_generation": *self.live_fencing_generation.borrow(),
+                "authority_generation": 1,
+                "expires_at": Self::future_expires_at(),
+            }))
+        }
+
+        fn read_control(
+            &self,
+            _op_name: &str,
+            payload: &JsonValue,
+        ) -> Result<JsonValue, CloudControlError> {
+            self.reads.borrow_mut().push(payload.clone());
+            if let Some(overridden) = self.next_read_override.borrow_mut().take() {
+                return overridden;
+            }
+            Ok(json!({
+                "version": 1,
+                "profile": "candidate-acceptance-v1",
+                "status": "custody_current",
+                "project_id": payload["project_id"],
+                "task_id": payload["task_id"],
+                "workspace_id": payload["workspace_id"],
+                "custody_id": payload["custody_id"],
+                "task_revision": *self.live_task_revision.borrow(),
+                "fencing_generation": *self.live_fencing_generation.borrow(),
+                "authority_generation": 1,
+                "expires_at": Self::future_expires_at(),
+            }))
+        }
+    }
+
+    const PROJ_ID: &str =
+        "11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222";
+    let tmp = tempdir().unwrap();
+    let main_root = tmp.path().join("repo");
+    let wt = main_root.join(".decapod/workspaces/agent-alice-feat_01firstbind");
+    fs::create_dir_all(&wt).unwrap();
+    let store = CloudCustodyStore::at(tmp.path().join("custody"));
+
+    // Realistic first-bind counters on Propodus:
+    // - `todo add` sets task.version = 1; `todo claim` bumps task.version = 2 (`native_task_version = 2`).
+    // - First `custody_bind` sets fence.task_revision = 1 and fencing_generation = 1.
+    let transport = DynamicCustodyTransport::new(1, 1);
+    let params = CloudCustodyBindParams {
+        origin: "https://service.example".into(),
+        project_id: PROJ_ID.into(),
+        repository: Some("DecapodLabs/darkmatter".into()),
+        task_id: "feat_01firstbind".into(),
+        task_title: "First bind distinct counters".into(),
+        native_task_version: 2,
+        workspace_id: "ws_firstbind".into(),
+        worktree_path: wt.clone(),
+        branch: "agent/alice/feat_01firstbind-work".into(),
+        actor: "alice".into(),
+        ttl_seconds: 600,
+        invocation_id: Some("inv_firstbind".into()),
+        container_expected: false,
+    };
+
+    // Case 3: Initial bind persists native_task_version=2 alongside task_revision=1, fencing_generation=1.
+    let (bound, receipt) = custody_bind_or_reconcile(&transport, &store, &main_root, &params)
+        .expect("initial custody bind with native_task_version=2 and task_revision=1 must succeed");
+    assert_eq!(bound.native_task_version, 2);
+    assert_eq!(bound.task_revision, Some(1));
+    assert_eq!(bound.fencing_generation, Some(1));
+    assert_eq!(receipt.task_revision, 1);
+    assert_eq!(receipt.fencing_generation, 1);
+    assert_eq!(transport.writes.borrow().len(), 1);
+    assert_eq!(transport.reads.borrow().len(), 1);
+
+    // Case 2 re-run: Re-entering `custody_bind_or_reconcile` on an already-bound worktree
+    // with unchanged native_task_version=2 and live fence (task_revision=1, fencing_generation=1)
+    // MUST succeed without re-issuing `custody_bind`.
+    let (rebound, rebound_receipt) =
+        custody_bind_or_reconcile(&transport, &store, &main_root, &params)
+            .expect("re-running custody_bind_or_reconcile with native_task_version=2 != task_revision=1 must succeed");
+    assert_eq!(rebound.native_task_version, 2);
+    assert_eq!(rebound.task_revision, Some(1));
+    assert_eq!(rebound.fencing_generation, Some(1));
+    assert_eq!(rebound_receipt.task_revision, 1);
+    assert_eq!(rebound_receipt.fencing_generation, 1);
+    assert_eq!(
+        transport.writes.borrow().len(),
+        1,
+        "re-run must reuse bound fence without calling custody_bind again"
+    );
+    assert_eq!(transport.reads.borrow().len(), 2);
+
+    // Live authoring check with hosted.version=2, record.native_task_version=2, task_rev=1, fencing_gen=1 MUST succeed.
+    let repo_id = RepositoryIdentity {
+        canonical_name: "DecapodLabs/darkmatter".into(),
+        owner: "DecapodLabs".into(),
+        repository: "darkmatter".into(),
+        remote_url: "https://github.com/DecapodLabs/darkmatter.git".into(),
+    };
+    let routed_id = RepositoryIdentity {
+        canonical_name: PROJ_ID.into(),
+        owner: "11111111-1111-4111-8111-111111111111".into(),
+        repository: "22222222-2222-4222-8222-222222222222".into(),
+        remote_url: repo_id.remote_url.clone(),
+    };
+    let mut hosted = StorageTask {
+        id: "feat_01firstbind".into(),
+        hash: "feat_01".into(),
+        title: "First bind distinct counters".into(),
+        description: None,
+        status: "in_progress".into(),
+        priority: "medium".into(),
+        tags: vec![],
+        assignee: Some("alice".into()),
+        scope: "repo".into(),
+        category: String::new(),
+        dir_path: String::new(),
+        repo_id: PROJ_ID.into(),
+        created_at: time::OffsetDateTime::now_utc(),
+        updated_at: time::OffsetDateTime::now_utc(),
+        version: 2,
+    };
+
+    verify_live_cloud_authoring_binding(
+        &repo_id,
+        &routed_id,
+        &rebound,
+        1,
+        1,
+        "alice",
+        &transport,
+        Some(&hosted),
+    )
+    .expect(
+        "verify_live_cloud_authoring_binding with hosted.version=2 and task_rev=1 must succeed",
+    );
+
+    // Drift case A: hosted.version advances to 3 while record.native_task_version=2 -> MUST fail closed with CLOUD_CUSTODY_DRIFT.
+    let reads_before_bind_drift = transport.reads.borrow().len();
+    let mut drifted_params = params.clone();
+    drifted_params.native_task_version = 3;
+    let bind_drift_err =
+        custody_bind_or_reconcile(&transport, &store, &main_root, &drifted_params).unwrap_err();
+    let bind_drift_msg = bind_drift_err.to_string();
+    assert!(
+        bind_drift_msg.contains("CLOUD_CUSTODY_DRIFT"),
+        "expected CLOUD_CUSTODY_DRIFT, got: {bind_drift_msg}"
+    );
+    assert!(
+        bind_drift_msg.contains("version 3") && bind_drift_msg.contains("native_task_version 2"),
+        "expected native version diagnostics, got: {bind_drift_msg}"
+    );
+    assert_eq!(
+        transport.reads.borrow().len(),
+        reads_before_bind_drift,
+        "native_task_version drift must fail closed before calling custody_get"
+    );
+
+    hosted.version = 3;
+    let live_drift_err = verify_live_cloud_authoring_binding(
+        &repo_id,
+        &routed_id,
+        &rebound,
+        1,
+        1,
+        "alice",
+        &transport,
+        Some(&hosted),
+    )
+    .unwrap_err();
+    let live_drift_msg = live_drift_err.to_string();
+    assert!(
+        live_drift_msg.contains("CLOUD_CUSTODY_DRIFT"),
+        "expected CLOUD_CUSTODY_DRIFT, got: {live_drift_msg}"
+    );
+    assert!(
+        live_drift_msg.contains("version=3")
+            && live_drift_msg.contains("native_task_version=2")
+            && live_drift_msg.contains("task_revision=1"),
+        "expected clear counter diagnostics, got: {live_drift_msg}"
+    );
+
+    // Restore matching hosted.version=2 for Drift case B (stale custody fence checks).
+    hosted.version = 2;
+
+    // Drift case B1: server rejects stale task_revision / fencing_generation on custody_get.
+    *transport.next_read_override.borrow_mut() = Some(Err(CloudControlError {
+        http_status: Some(409),
+        code: "CUSTODY_FENCE_STALE".into(),
+        detail: "custody task_revision or fencing_generation is stale".into(),
+        kind: CloudControlDenialKind::Conflict,
+    }));
+    let stale_bind_err =
+        custody_bind_or_reconcile(&transport, &store, &main_root, &params).unwrap_err();
+    assert!(
+        stale_bind_err.to_string().contains("CUSTODY_FENCE_STALE")
+            || stale_bind_err
+                .to_string()
+                .contains("CLOUD_CONTROL_CONFLICT"),
+        "expected stale fence rejection on re-bind, got: {stale_bind_err}"
+    );
+
+    *transport.next_read_override.borrow_mut() = Some(Err(CloudControlError {
+        http_status: Some(409),
+        code: "CUSTODY_FENCE_STALE".into(),
+        detail: "custody task_revision or fencing_generation is stale".into(),
+        kind: CloudControlDenialKind::Conflict,
+    }));
+    let stale_live_err = verify_live_cloud_authoring_binding(
+        &repo_id,
+        &routed_id,
+        &rebound,
+        1,
+        1,
+        "alice",
+        &transport,
+        Some(&hosted),
+    )
+    .unwrap_err();
+    assert!(
+        stale_live_err.to_string().contains("CUSTODY_FENCE_STALE")
+            || stale_live_err
+                .to_string()
+                .contains("CLOUD_CONTROL_CONFLICT"),
+        "expected stale fence rejection on live authoring check, got: {stale_live_err}"
+    );
+
+    // Drift case B2: custody_get response returns mismatched task_revision or fencing_generation -> MUST fail closed.
+    *transport.live_task_revision.borrow_mut() = 2;
+    let rev_mismatch_bind =
+        custody_bind_or_reconcile(&transport, &store, &main_root, &params).unwrap_err();
+    assert!(
+        rev_mismatch_bind
+            .to_string()
+            .contains("CLOUD_CUSTODY_RECEIPT_INVALID")
+            || rev_mismatch_bind
+                .to_string()
+                .contains("CLOUD_CUSTODY_DRIFT"),
+        "expected task_revision mismatch failure on re-bind, got: {rev_mismatch_bind}"
+    );
+    let rev_mismatch_live = verify_live_cloud_authoring_binding(
+        &repo_id,
+        &routed_id,
+        &rebound,
+        1,
+        1,
+        "alice",
+        &transport,
+        Some(&hosted),
+    )
+    .unwrap_err();
+    assert!(
+        rev_mismatch_live
+            .to_string()
+            .contains("CLOUD_CUSTODY_RECEIPT_INVALID")
+            || rev_mismatch_live
+                .to_string()
+                .contains("CLOUD_CUSTODY_DRIFT"),
+        "expected task_revision mismatch failure on live authoring check, got: {rev_mismatch_live}"
+    );
+
+    *transport.live_task_revision.borrow_mut() = 1;
+    *transport.live_fencing_generation.borrow_mut() = 2;
+    let gen_mismatch_live = verify_live_cloud_authoring_binding(
+        &repo_id,
+        &routed_id,
+        &rebound,
+        1,
+        1,
+        "alice",
+        &transport,
+        Some(&hosted),
+    )
+    .unwrap_err();
+    assert!(
+        gen_mismatch_live
+            .to_string()
+            .contains("CLOUD_CUSTODY_RECEIPT_INVALID")
+            || gen_mismatch_live
+                .to_string()
+                .contains("CLOUD_CUSTODY_DRIFT"),
+        "expected fencing_generation mismatch failure on live authoring check, got: {gen_mismatch_live}"
+    );
+}
