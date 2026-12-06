@@ -86,6 +86,61 @@ fn init_plain_git_repo(dir: &Path) {
     git_ok(dir, &["commit", "-m", "initial commit"]);
 }
 
+#[test]
+fn native_acquisition_preserves_the_active_session_across_worktrees() {
+    let fixture = TempDir::new().unwrap();
+    let repo = fixture.path().join("repo");
+    fs::create_dir(&repo).unwrap();
+    init_plain_git_repo(&repo);
+    initialize_project_library(LibraryInitRequest::local(&repo), None).unwrap();
+    git_ok(&repo, &["add", "."]);
+    git_ok(&repo, &["commit", "-m", "initialize the fixture"]);
+    let worktree = fixture.path().join("worktree");
+    git_ok(
+        &repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "session-fixture",
+            worktree.to_str().unwrap(),
+        ],
+    );
+
+    let actor = "native-active-session-fixture";
+    let ready = Arc::new(Barrier::new(2));
+    let (first, second) = std::thread::scope(|threads| {
+        let repo = repo.as_path();
+        let first_ready = Arc::clone(&ready);
+        let second_ready = Arc::clone(&ready);
+        let first = threads.spawn(move || {
+            first_ready.wait();
+            acquire_session_library(repo, actor, None, None)
+        });
+        let second = threads.spawn(move || {
+            second_ready.wait();
+            acquire_session_library(repo, actor, None, None)
+        });
+        (first.join().unwrap(), second.join().unwrap())
+    });
+    let (receipt, refusal) = match (first, second) {
+        (Ok(receipt), Err(refusal)) | (Err(refusal), Ok(receipt)) => (receipt, refusal),
+        _ => panic!("exactly one credential-free caller should acquire custody"),
+    };
+    let diagnostic = refusal.to_string();
+    assert!(
+        diagnostic.contains("LIBRARY_SESSION_ACQUIRE_BUSY")
+            || diagnostic.contains("SESSION_REQUIRED")
+    );
+
+    let refusal = acquire_session_library(&worktree, actor, None, None).unwrap_err();
+    assert!(refusal.to_string().contains("SESSION_REQUIRED"));
+    let resumed =
+        acquire_session_library(&worktree, actor, Some(&receipt.session_password), None).unwrap();
+    assert!(resumed.reused);
+    assert_eq!(resumed.issued_at_epoch_secs, receipt.issued_at_epoch_secs);
+}
+
 fn run_decapod_cli(dir: &Path, args: &[&str], extra_envs: &[(&str, &str)]) -> Output {
     let mut cmd = Command::new(decapod_bin());
     cmd.current_dir(dir)
