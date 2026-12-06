@@ -1213,6 +1213,11 @@
       "id": "issue-2236-24-pm-intent",
       "summary": "chore(managed): refresh INTENT.md after #2243 merge (#2236)",
       "input_digest": "sha256:01bd7d0623ff420659ab21fe71ffbc1ed0f34893a0f66186017722d663e4b37a"
+    },
+    {
+      "id": "issue-2236-25-pm-ifaces",
+      "summary": "chore(managed): refresh INTERFACES.md after #2243 merge (#2236)",
+      "input_digest": "sha256:9d167fcf17ddd5a1c21c0e5263e478a09d389ba3fb36f9cf4c38698155b3efe3"
     }
   ],
   "intents": {
