@@ -1142,6 +1142,15 @@
       "proof_refs": [
         "tests/cloud_cli_boundary.rs"
       ]
+    },
+    {
+      "id": "cp-merge-master-2228",
+      "summary": "Merge origin/master (cb69a15cf, including #2228 external workspace custody) into #2234, preserve all living specs, refresh attestations and spec reviews.",
+      "input_digest": "sha256:052407572f5e4b049516f94411a094539fd85e6088eaecea992aba22aeb21681",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs",
+        "tests/external_workspace_2215.rs"
+      ]
     }
   ],
   "intents": {
@@ -1181,25 +1190,25 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Test-only XDG_DATA_HOME isolation in tests/cloud_cli_boundary.rs does not alter kernel architecture; attestation refreshed.",
-          "reviewed_code_fingerprint": "6d50c85f7e8e3e666c8cfb1499518695bd2bf954260a764dbf2cb7e3c8d5f80b",
-          "spec_material_hash": "7358806624e03ca80fe62b04321148d1461c1e1e4202748d34a1fe25454917e7"
+          "reason": "Merged origin/master (#2228 external workspace qualification) cleanly alongside #2234 Cloud custody and bootstrap recovery.",
+          "reviewed_code_fingerprint": "50286802f70e46607d54b5f3001203baf837631a3caf87a8355bce4335332d7d",
+          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Test-only XDG_DATA_HOME isolation in tests/cloud_cli_boundary.rs does not alter CLI/RPC/Cloud interfaces; attestation refreshed.",
-          "reviewed_code_fingerprint": "6d50c85f7e8e3e666c8cfb1499518695bd2bf954260a764dbf2cb7e3c8d5f80b",
-          "spec_material_hash": "1cf8a242bb65c056f37dc5b6ccd1b46598ec119190f662de4d47b7dd495a5f01"
+          "reason": "Merged origin/master (#2228 external workspace attach/detach contracts) cleanly alongside #2234 legacy bootstrap recovery and UUID-routed Cloud DPoP contracts.",
+          "reviewed_code_fingerprint": "50286802f70e46607d54b5f3001203baf837631a3caf87a8355bce4335332d7d",
+          "spec_material_hash": "b6a83b4d5d913afe7b77aeba4a960d6a92db3063bb564516bad980f3ddf99ec9"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Test-only XDG_DATA_HOME isolation preserves strict STORAGE_UNSAFE_PERMISSIONS enforcement in production while isolating Linux CI tests.",
-          "reviewed_code_fingerprint": "6d50c85f7e8e3e666c8cfb1499518695bd2bf954260a764dbf2cb7e3c8d5f80b",
-          "spec_material_hash": "4c80cdffcd70cd3860f97d3a6b4f8778e3982204e119325f2528c886b79b56c0"
+          "reason": "Merged origin/master (#2228 external workspace non-delegation boundaries) cleanly alongside #2234 cross-UUID Cloud custody, signer, and container relay isolation.",
+          "reviewed_code_fingerprint": "50286802f70e46607d54b5f3001203baf837631a3caf87a8355bce4335332d7d",
+          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
         }
       ],
       "state": "APPROVED",
@@ -1210,7 +1219,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796536318Z"
+      "updated_at": "1796538876Z"
     },
     "trajectory": {
       "active_boundaries": [
