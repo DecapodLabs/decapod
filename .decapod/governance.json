@@ -1169,6 +1169,11 @@
       "id": "issue-2214-v01753-reviews",
       "summary": "Record the v0.175.3 native embedding specification reviews",
       "input_digest": "sha256:19d04d1b8a727bf15173083d6ebee8bd55b529056acd336e87dfaf1cc640d2b9"
+    },
+    {
+      "id": "issue-2214-v01760-merge",
+      "summary": "Integrate signed v0.176.0 with the verified PR source",
+      "input_digest": "sha256:2721d86cc1840ee7960f73fc10ddd7081ccf88477ce06abaeb1a39b5e3e9719b"
     }
   ],
   "intents": {

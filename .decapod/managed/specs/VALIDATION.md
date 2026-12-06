@@ -1,18 +1,3 @@
-## Qualified native Rust library seam verification (#2214)
-
-- **Reproducible compatibility baseline (`origin/master` `a6473d36b`, `v0.174.3`, before edits)**:
-  - `tests/activation_conformance.rs`: `2/2` passed; `tests/agent_interop_conformance.rs`: `14/14` passed; `tests/init_reconciliation.rs`: `5/5` passed; `tests/interop_conformance.rs`: `13/13` passed (`34/34` total).
-- **Post-change verification (`cargo fmt --all -- --check`, `CLIPPY_CONF_DIR=.config cargo clippy --all-targets -- -D warnings`, `cargo build --example embedded_host`)**:
-  - Zero formatting issues, zero clippy warnings across all targets, and standalone `examples/embedded_host` builds cleanly against the `decapod` library crate.
-  - Regression parity: `activation_conformance` (`2/2`), `agent_interop_conformance` (`14/14`), `init_reconciliation` (`5/5`), `interop_conformance` (`13/13`), `advertised_rpc_sessions_match_the_actual_entry_guards` (`1/1`), `core::interop` (`25/25`), and `core::library_seam` (`3/3`) all pass with zero regressions.
-  - Conformance & parity suite (`tests/native_embedding_2214.rs`, `6/6` passed):
-    1. `standalone_binary_free_embedded_host_lifecycle_and_cold_continuation`: runs compiled `embedded_host` under a sanitized `PATH` with zero `decapod` executable on `PATH`, exercising discovery, Local init, caller-isolated session, task custody, isolated worktree, orientation/context/observation, real failed check and repair, fail-closed unverified `todo.done` (`TODO_DONE_REFUSED`), and cold continuation by a second caller (`TASK_CLAIM_CONFLICT`).
-    2. `concurrent_multi_repo_and_competing_claim_isolation`: verifies concurrent atomic first-use `initialize_project_library`, cross-repo session/DB isolation, single-winner competing `todo.claim` exclusivity, and zero process `cwd` or env bleed.
-    3. `cli_rpc_vs_native_library_decision_parity`: verifies parity across admitted ops (`interop.drift.check` `clean=true`), stale/unconfigured proof refusal, missing/wrong/revoked session refusal, uninitialized repo refusal, malformed config refusal, `CANCELLED_PRE_EFFECT` zero-write cancellation, and incompatible version/profile negotiation.
-    4. `host_security_boundary_and_negative_controls`: verifies zero writes on read-only (`0o555`), symlink-escape untrusted, `opt_out`, and `dry_run` directories, non-execution of untrusted repo hooks/Makefiles, prompt injection blocking, label/field-smuggling non-authority, and authored `AGENTS.md` preservation.
-    5. `backward_compatibility_and_mixed_version_interoperability`: verifies `decapod init` -> native library and `initialize_project_library` -> standalone `decapod` CLI + generated `AGENTS/CLAUDE/GEMINI/CODEX.md`, plus `StaleOrIncompatible` and `CloudAuthRequired` discovery.
-    6. `measured_native_vs_subprocess_ipc_overhead` (`N=15` calls on the same Local fixture): `schema.get` `0.072 ms/call` native vs `10.848 ms/call` subprocess (`151.0x`), `interop.manifest` `196.080 ms/call` native vs `1273.714 ms/call` subprocess (`6.5x`). Transport microbenchmarks measure process-spawn and IPC overhead only and never infer model reasoning or governance outcome improvements.
-
 ## Bounded streaming Git blob preparation verification (`native_proof`)
 
 - `tests/native_proof_execution.rs` (`42/42` tests, including `preparer_streams_large_tracked_and_staged_blobs_above_git_output_limit`, `preparer_streaming_catches_secret_split_across_chunk_boundary`, `preparer_streaming_enforces_io_byte_budget_on_large_blobs`, and `preparer_streaming_fails_closed_on_truncated_or_failing_blob_read`), `cargo test --lib bounded_process` (`12/12` including `bounded_stream_stdout_bounds_chunks_and_preserves_nonzero_failure`), and `cargo test --lib native_proof` (`6/6`) verify O(64 KiB) bounded-memory streaming across `prepare_snapshot()`, 256-byte overlap secret scanning across chunk boundaries, IO byte budget enforcement, exact `hash-object` OID matching, and fail-closed scratch cleanup on truncated loose Git objects.
@@ -3039,8 +3024,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (310 files)
+- Repository signal fingerprint: `796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3063,6 +3048,10 @@ default repository isolation through ordinary CLI subprocesses.
 
 - `tests/action_admission_2031.rs` verifies: (1) core Invariants 1, 2, and 3 including `GHSA-w5fx-fh39-j5rw` cwd/symlink confinement, `#2032` tainted egress denial, remote publication forge-protection gating, and single-variable custody-generation rotation; (2) compiled `decapod rpc` provenance qualification proving caller-supplied `policy`, forged `operator_override`, forged `decision`, fabricated `host_observation`, unmediated host writes, fabricated OCI metadata, and real external decoy OCI containers can never produce authoritative admission or `governed_ready = true`; (3) durable daemonless nonce replay across separate OS processes via `decapod.db::request_dedupe`, live `decapod todo release` + `claim` + `renew` lease-generation rotation, and 4-way concurrent OS-process reconciliation race serialization (`concurrent_reconciliation_serializes_atomically_with_single_winner`) yielding exactly one winner; (4) real kernel-witnessed `action.execute_confined` positive and negative controls across atomic host-mediated writes (`observed_host_mediated`) and live rootless `podman`/`docker` OCI containers (`observed_oci_isolation` with live runtime `inspect` verification, TOCTOU pre-launch mismatch refusal, pre-exec drift refusal, post-exec unmediated tamper refusal, and `/proc/net/route` + `--read-only` isolation probes), alongside cooperative hook + `sh -c` and direct raw `git commit` bypasses; and (5) `#2032` durable cross-restart/handoff worktree taint propagation (`durable_provenance_aware_egress_2032_survives_restart_handoff_and_allows_narrow_db_override`), target-fingerprinted live DB override narrowing, and offline false-positive recovery.
 - `tests/security_guarantee_assurance_1964.rs` verifies `docs/security-assurance-matrix.md` coverage (`#2031`, `#2032`, `#2130`, `#2047`, `action.execute_confined`, `KernelExecutionWitness`, `DurableFlowTaintRecord`) and drift guards across `README.md`, `SECURITY.md`, `docs/security-assurance-matrix.md`, `docs/publication-admission-acceptance.md`, and `bindings/typescript/README.md` (zero unqualified absolutes and zero em-dashes), executes `#2047` four-question cross-epoch negative/positive controls, and enforces isolated single-fault mutation checks `RULE-ADMISSION-CWD-012`, `RULE-ADMISSION-TOCTOU-013`, `RULE-ADMISSION-ENFORCEMENT-014`, `RULE-FOUR-QUESTION-EPOCH-015`, `RULE-ADMISSION-PROVENANCE-016`, and `RULE-ADMISSION-WITNESS-017` against `src/decapod/core/action_admission.rs`.
+
+### Independent Cloud consumer and library proof
+
+GitHub Actions records the offline Cloud fixture results separately from the full feature-enabled Rust library suite. The existing required Tests (core) check still requires the library result. Both jobs upload independent measured evidence tied to the same candidate.
 
 ### Local session lease reconciliation
 
@@ -3102,3 +3091,9 @@ The executable custody fixture runs the Ubuntu workflow recipe with GNU
 cancellation and missing receipts. On other Unix hosts, the test reports its
 GNU tool requirement as an ignore reason. The portable custody policy cases
 still exercise artifact identity, corruption, and receipt verification.
+
+### Refuse unbound bare Git delivery
+
+The bare Git fixture enables delivery in accepted policy without naming an
+endpoint. Exact validation and publication refuse the unbound destination,
+and independent ref readback confirms the candidate branch was never written.

@@ -1,12 +1,13 @@
-## Qualified native Rust library seam for agent-runtime integration (#2214)
+## Non-interactive headless session governance and forge-independent three-tier delivery (#2216)
 
-- **Single authoritative kernel boundary (`src/decapod/core/library_seam.rs`, `src/decapod/lib.rs`)**: Qualifies Decapod's existing in-process Rust library crate as an additive, backward-compatible embedding seam layered strictly over existing `init`, `session`, `todo`, `workspace`, `context`, `interop`, and `validate` owners with zero second policy engine, zero background daemon, zero `std::process::exit`, zero `std::env::set_current_dir`, and zero process-global `SESSION_P_VAL` or environment variable leakage across concurrent callers.
-- **Boundary hardening & failure semantics**:
-  - `core::library_seam::run_library_boundary` wraps public library entrypoints with `std::panic::catch_unwind` so malformed or untrusted inputs return `LIBRARY_BOUNDARY_PANIC` rather than unwinding across embedded host boundaries.
-  - `check_cancelled_pre_effect` (`CANCELLED_PRE_EFFECT`) and `check_cancelled_post_effect` (`CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED` for mutating ops) separate pre-effect cooperative cancellation from uncertain committed effects requiring authoritative state readback.
-  - `run_validation_in_process_for_library`, `todo::complete_task_for_actor`, `verify::prepare_verified_completion_with_collector`, `validate::evaluate_mandates_for_agent`, and `run_current_workbranch_readiness_for_agent` allow in-process embedded hosts (`!allow_process_session_cache`) to execute Local validation, completion, and mandate checks without spawning `std::env::current_exe()` or reading `DECAPOD_AGENT_ID` from process environment.
-  - `ensure_session_valid_in_dir` and `acquire_session_library` resolve Local caller sessions across linked worktrees via `find_governance_root(project_root)` fallback while keeping distinct repositories isolated, and `acquire_init_lock` serializes concurrent first-use `initialize_project_library` calls via an OS-temp advisory lockfile without polluting the repository tree.
-- **Explicit non-goals**: In-process library embedding does not replace the standalone `decapod` CLI, does not weaken worktree/session/proof gates, never auto-enrolls Decapod Cloud (`allow_cloud_backend = false` default), and keeps CLI-only database maintenance (`data.database.*`, `data.compact`) and hosted Cloud admin RPCs (`cloud.*`) explicitly classified as unqualified (`LIBRARY_OP_UNQUALIFIED`).
+- **Headless session acquisition, renewal & governance-root scoping (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**:
+  - `SessionCommand::Acquire` adds `--password-stdin`, `--password-file <path>`, and `--format json` (suppressing plaintext secrets from stdout/JSON and writing mode-`0600` files atomically via `write_secret_file_atomic`); `SessionCommand::Renew` adds authenticated TTL renewal and atomic `--rotate` (`renew_agent_session_core`) that fails closed with `INVALID_SESSION` / `SESSION_EXPIRED` / `SESSION_REVOKED` / `SESSION_REQUIRED` and never silently creates or replaces a session.
+  - `ensure_session_valid_in_dir` enforces `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1` (alongside `allow_process_session_cache == false`) so headless workers fail closed instead of calling `auto_acquire_session_with_cache`, and `session_storage_dirs` resolves canonical `find_governance_root(project_root)` ahead of linked worktree roots so sessions acquired in the repository root remain visible across managed `.decapod/workspaces/*` checkouts.
+  - RPC wires `session.acquire` (`session_required = false`) and `session.renew` (`session_required = true`, always disallowing auto-acquire) in `interop::RPC_OPS`, `rpc::static_capabilities`, and `lib.rs` dispatch, while rejecting secret fields passed via `--params` CLI argv.
+- **Three-tier forge-independent delivery qualification (`src/decapod/core/workspace.rs`, `src/decapod/core/validation_runtime/repository_host.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/core/validate.rs`)**:
+  - Introduces `workspace::DeliveryTier` (`local_verified`, `git_published`, `forge_admitted`) on `ReadinessRepository`, `PublishResult`, `WorkspacePublishResult`, and `decapod validate --format json` output, keeping `git_published` and `forge_admitted` strictly separate.
+  - `resolve_readiness_repository` and `resolve_publish_remote` admit non-GitHub network remotes and explicitly accepted bare local Git delivery remotes (`repo.allow_local_git_delivery_remote = true`, optional `repo.delivery_remote_url`) exclusively under accepted `repo.pr-readiness.v1` local proof (`git-remote:<sha256>`, `forge = None`, `delivery_tier = GitPublished`), while keeping `decapod.pr-readiness.v1` and remote CI preflights strictly bound to reviewed forge adapters and rejecting non-bare worktree parents or candidate-only opt-in.
+  - `RepositoryHost::git_remote` and `validation_history::accepted_target_for_repository` perform bounded `read_git_remote_ref_line` (`git ls-remote`) accepted-target verification without requiring `gh`, and `validate_git_push_pr_gate` restricts `check_gh_pr_exists` to GitHub remotes while enforcing live remote ref readback and `verify_trajectory_binding_for_readiness` for non-GitHub remotes.
 
 ## Managed resource claim diagnostics
 
@@ -2411,7 +2412,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (161): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+145 more)
+- Core modules (160): `action_admission`, `agent_eval`, `agent_interop`, `analyze`, `ansi`, `artifact_clarity`, `assets`, `assurance`, `atomic`, `auth`, `authoring`, `backend`, `bounded_process`, `broker`, `capabilities`, `capability_contract`, (+144 more)
 - Plugin/extension modules (25): `aptitude`, `archive`, `container`, `context`, `cron`, `decide`, `doctor`, `eval`, `federation`, `federation_ext`, `feedback`, `gatling`, (+13 more)
 - Build manifests (10): `BUILD.bazel`, `Cargo.toml`, `assets/tools/laya-native/Cargo.toml`, `bindings/typescript/native/Cargo.toml`, `bindings/typescript/package.json`, `flake.nix`, `packages/pi-decapod/package.json`, `tests/fixtures/activation_conformance/greeting/Cargo.toml`, (+2 more)
 <!-- decapod:codebase-contract:end -->
@@ -2420,8 +2421,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (310 files)
+- Repository signal fingerprint: `796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
