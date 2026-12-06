@@ -412,8 +412,8 @@ pub fn check_authoring(
     {
         return Err(denied("AUTHORING_CHECKOUT_UNVERIFIED"));
     }
-    let now = now_iso();
     let check = |conn: &Connection| -> Result<(), error::DecapodError> {
+        let now = now_iso();
         if !conn.has_table("tasks")? {
             return Err(denied_with_detail(
                 "AUTHORING_EVIDENCE_UNAVAILABLE",
@@ -669,12 +669,39 @@ pub fn check_authoring(
         let path_str = db_path
             .to_str()
             .ok_or_else(|| denied("AUTHORING_STORE_INVALID"))?;
-        let conn = crate::core::db::db_connect_for_validate(path_str).map_err(|_| {
-            denied_with_detail(
-                "AUTHORING_EVIDENCE_UNAVAILABLE",
-                "canonical task datastore could not be opened for verification",
-            )
-        })?;
-        check(&conn)
+        let timeout = std::time::Duration::from_secs(2);
+        let started = std::time::Instant::now();
+        loop {
+            let remaining = timeout.saturating_sub(started.elapsed());
+            let attempt_timeout = remaining.min(std::time::Duration::from_millis(250));
+            let result = crate::core::db::db_connect_readonly_bounded(path_str, attempt_timeout)
+                .map_err(|err| {
+                    if err.storage_failure_kind().is_contention() {
+                        err
+                    } else {
+                        denied_with_detail(
+                            "AUTHORING_EVIDENCE_UNAVAILABLE",
+                            "canonical task datastore could not be opened for verification",
+                        )
+                    }
+                })
+                .and_then(|conn| {
+                    crate::core::storage_compaction::check_read_compatibility(&conn)?;
+                    check(&conn)
+                });
+            match result {
+                Err(err) if err.storage_failure_kind().is_contention() => {
+                    let remaining = timeout.saturating_sub(started.elapsed());
+                    if remaining.is_zero() {
+                        return Err(denied_with_detail(
+                            "AUTHORING_READ_CONTENTION",
+                            "checkout custody could not be verified within 2000ms. No governed operation was admitted. Retry the same workspace status or checkpoint when the Local datastore becomes available",
+                        ));
+                    }
+                    std::thread::sleep(remaining.min(std::time::Duration::from_millis(25)));
+                }
+                result => return result,
+            }
+        }
     }
 }
