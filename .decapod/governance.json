@@ -1116,6 +1116,11 @@
       "id": "issue-2084-accepted-v01753-merge",
       "summary": "Integrate signed v0.175.3",
       "input_digest": "sha256:eb4c8bfae6b35c86f7b088bb585b90f3b4710b84db4b12d5177561b62cf82788"
+    },
+    {
+      "id": "issue-2084-reviewed-v01753",
+      "summary": "Record v0.175.3 reviews for independent hosted consumer and library proof",
+      "input_digest": "sha256:0f365ffb4f14d4903d1c92abc37e4425ede31273c96df41370391211ea4fff4a"
     }
   ],
   "intents": {
@@ -1326,21 +1331,21 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The accepted executor supports independently required consumer and library proof lanes.",
-          "reviewed_code_fingerprint": "204d356af4981b8c102218fbef341c71a55fa655d19cf67aca62c10ec2976e57",
+          "reviewed_code_fingerprint": "60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36",
           "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The GitHub aggregate and consumer status names and CLI contracts remain in place.",
-          "reviewed_code_fingerprint": "204d356af4981b8c102218fbef341c71a55fa655d19cf67aca62c10ec2976e57",
+          "reviewed_code_fingerprint": "60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36",
           "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The full existing test scope and exact candidate custody are still required.",
-          "reviewed_code_fingerprint": "204d356af4981b8c102218fbef341c71a55fa655d19cf67aca62c10ec2976e57",
+          "reviewed_code_fingerprint": "60b44d6e7bd8837ad6450e7f5a3a9a82f043c0aa40ed4cf611db7f989776ae36",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
@@ -1352,7 +1357,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796488531Z"
+      "updated_at": "1796519223Z"
     },
     "trajectory": {
       "active_boundaries": [
