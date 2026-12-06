@@ -3110,3 +3110,7 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+## Read-only Git merge preview verification
+
+The merge preflight regression checks all six conflict families after the accepted base advances. It compares the Git object inventory and index before and after the preview and confirms the working tree stays clean.
