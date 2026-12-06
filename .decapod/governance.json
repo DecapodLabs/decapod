@@ -1145,6 +1145,11 @@
       "id": "issue-2215-v01760-scope",
       "summary": "Record integrated scope for PR #2228",
       "input_digest": "sha256:e65b4885cf7728d1ae9e9bd8159d3e686e970548034c6eea050493ef298f4406"
+    },
+    {
+      "id": "issue-2215-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #2228",
+      "input_digest": "sha256:2cd4b611fe4cfaff77e3c8d00d764d7e36a228cc33274cef61addcaac15ac160"
     }
   ],
   "intents": {
@@ -1188,23 +1193,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed externally provisioned workspace admission architecture for signed v0.175.2",
-          "reviewed_code_fingerprint": "388ca28ab1fa8d92867ce949cfdec73d5a4768a63bde7df6ce17d2081b9c0e52",
-          "spec_material_hash": "64b214ad7adb37f06d2b325e08720f7de5199aa65f808e8795f84a3432494217"
+          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31",
+          "spec_material_hash": "930618327f7a0d5a9ad835b1926713db8b2dc6de4099ce2f09e0cbcda3f5fe15"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed workspace attach/detach CLI and WorkspaceStatus contracts for signed v0.175.2",
-          "reviewed_code_fingerprint": "388ca28ab1fa8d92867ce949cfdec73d5a4768a63bde7df6ce17d2081b9c0e52",
-          "spec_material_hash": "c4fd6e6df05f2d1e40cffcd93e2dfae2ef1cb45b735cafe50703104b60786ed1"
+          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31",
+          "spec_material_hash": "c32e04373ab0adf6555f925f7080e29921dd62adb9d91e47f4675cf9cae799db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed fail-closed external workspace identity, lease, and retirement guardrails for signed v0.175.2",
-          "reviewed_code_fingerprint": "388ca28ab1fa8d92867ce949cfdec73d5a4768a63bde7df6ce17d2081b9c0e52",
-          "spec_material_hash": "de46dcd32fcff1eb2bd973565576b29fe37a73c22dfffa598efc9ae899ead98c"
+          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31",
+          "spec_material_hash": "42ebcf59949c87a4d5c7311594ecc7229e659cb58d8393a8eb44f9f66f89ab60"
         }
       ],
       "state": "APPROVED",
@@ -1215,7 +1220,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796529404Z"
+      "updated_at": "1796530092Z"
     },
     "trajectory": {
       "active_boundaries": [
