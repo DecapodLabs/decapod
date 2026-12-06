@@ -1129,6 +1129,14 @@
       "proof_refs": [
         "src/decapod/core/cloud_workspace.rs"
       ]
+    },
+    {
+      "id": "cp-2235-m53e-01-arch",
+      "summary": "chore(specs): refresh ARCHITECTURE.md and spec reviews after origin/master 53e94f586 merge (#2235)",
+      "input_digest": "sha256:2ce0c89617e9a98c22b6826ae60008ac84bc29e357ea23063b7452392f445131",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
@@ -1172,22 +1180,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed ARCHITECTURE.md attestation for v0.179.0 (#2235, Darkmatter #54).",
-          "reviewed_code_fingerprint": "940e1cd1879122db63ed8838aa1fbade25510182609fc74c68556d8acdef336d",
-          "spec_material_hash": "eb5a892550883f20f54e2f82246d8b757cf4f3912e54e60053d19c44eb5f10f6"
+          "reason": "Refreshed ARCHITECTURE.md attestation after merging origin/master 53e94f586 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed INTERFACES.md attestation for v0.179.0 (#2235, Darkmatter #54).",
-          "reviewed_code_fingerprint": "940e1cd1879122db63ed8838aa1fbade25510182609fc74c68556d8acdef336d",
-          "spec_material_hash": "2da0b61c545892932f85bf79ecf3fbebae4722667fa8f2c506fdea5c66326bc1"
+          "reason": "Refreshed INTERFACES.md attestation after merging origin/master 53e94f586 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f",
+          "spec_material_hash": "b104ae06b9308db306955c91bb7175979af8668e9a95fcea54e6872a8d9a3436"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed SECURITY.md attestation for v0.179.0 (#2235, Darkmatter #54).",
-          "reviewed_code_fingerprint": "940e1cd1879122db63ed8838aa1fbade25510182609fc74c68556d8acdef336d",
+          "reason": "Refreshed SECURITY.md attestation after merging origin/master 53e94f586 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f",
           "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
@@ -1199,7 +1207,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796569201Z"
+      "updated_at": "1796572838Z"
     },
     "trajectory": {
       "active_boundaries": [
