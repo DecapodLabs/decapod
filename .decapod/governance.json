@@ -1408,6 +1408,11 @@
       "id": "chk-2236-post2242-security-md",
       "summary": "Refresh SECURITY.md attestation after merging origin/master 0d360c5e3 (#2242)",
       "input_digest": "sha256:0d77694e8088b26c2d938700df6620b6c12e1660cc74a58f964957d2b17dabc9"
+    },
+    {
+      "id": "chk-2236-post2242-semantics-md",
+      "summary": "Refresh SEMANTICS.md attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:4ab140d1adfb30749d54731f858db9c592a44fdbc03081bf314b6ee80883a37a"
     }
   ],
   "intents": {
