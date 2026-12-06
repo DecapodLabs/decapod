@@ -3097,3 +3097,7 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
+
+## Qualify the exact attempt-scoped GitHub Actions controller
+
+The prospective workflow passed Actionlint and the focused integration custody checks. The source controller fixtures verified the exact accepted successor keeps the same obligation catalog and rejects the digest at an unrelated path.
