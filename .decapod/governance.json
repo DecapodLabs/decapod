@@ -1217,6 +1217,11 @@
       "id": "issue-2217-24bdcd3e7-reviews",
       "summary": "Record PR #2227 diff-fingerprint-bound spec reviews for origin/master 24bdcd3e7",
       "input_digest": "sha256:07d71da78f7d0ad6637d1aa8d185659a4f03bc6a677bc425d88864bfd06ed544"
+    },
+    {
+      "id": "issue-2217-after2252-merge",
+      "summary": "Integrate signed master after PR #2252",
+      "input_digest": "sha256:3edaf3644da50b542adb1018993f6b4a0c9dab50f84b6ea646fec35a6eaa9836"
     }
   ],
   "intents": {
