@@ -1313,6 +1313,11 @@
       "id": "issue-2236-44-v1791-arch",
       "summary": "chore(managed): refresh ARCHITECTURE.md for v0.179.1 (#2236)",
       "input_digest": "sha256:30b7d2f6e1a04a2a5616778fe90d77a1cbdbbd6d674821d6d3b62dc4f3d573e2"
+    },
+    {
+      "id": "issue-2236-45-v1791-intent",
+      "summary": "chore(managed): refresh INTENT.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:ebb70acf7a08257768ff39b46e70db8cdeb97225f6cb3407c2ec15216d6b7086"
     }
   ],
   "intents": {
