@@ -1222,6 +1222,11 @@
       "id": "issue-2217-after2252-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:3edaf3644da50b542adb1018993f6b4a0c9dab50f84b6ea646fec35a6eaa9836"
+    },
+    {
+      "id": "issue-2217-after2252-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:7f65384f668ec000953e696da9cb2b4bfc8d695aa79cda82d5319ef20c28dd37"
     }
   ],
   "intents": {
@@ -1255,10 +1260,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Keep materiality-driven review and scoped retrieval bound to immutable candidate content, Git entry modes, and the named authored project file.",
+      "intent": "Preserve materiality-driven review evidence and scoped runbook lookup against the signed candidate Git content and file modes.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1267,7 +1272,6 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Reconciled ARCHITECTURE.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 materiality-driven living spec architecture prose and refreshed v0.178.0 codebase attestations.",
           "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
-          "reviewed_diff_fingerprint": "dfa2494e136164e2b21d227556f5b6ef2d2ca7aab90c62fe5777bb54b5e4f87c",
           "spec_material_hash": "1846fc41a808fb563e5345ca1f91e4797dace5f9ff39a903fe4e713610a307c7"
         },
         {
@@ -1275,7 +1279,6 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Reconciled INTERFACES.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 SpecReview & scoped runbook retrieval prose and refreshed v0.178.0 attestations.",
           "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
-          "reviewed_diff_fingerprint": "dfa2494e136164e2b21d227556f5b6ef2d2ca7aab90c62fe5777bb54b5e4f87c",
           "spec_material_hash": "7c8c276484f1435d1e4508a7c1b5f2557324cbfb01fb269c382dfc8c86d52ac3"
         },
         {
@@ -1283,7 +1286,6 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reconciled SECURITY.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2227 scoped living-spec retrieval & Git mode binding prose and refreshed v0.178.0 attestations.",
           "reviewed_code_fingerprint": "99083e8a1a70c7f5bce7bb913f4de82da0b866976d47a74ac38e346e00d1614d",
-          "reviewed_diff_fingerprint": "dfa2494e136164e2b21d227556f5b6ef2d2ca7aab90c62fe5777bb54b5e4f87c",
           "spec_material_hash": "36afa9c103580c0acfe49b4ac413ebbb040af0b9212f80b5b07fd9ce93c56e5e"
         }
       ],
@@ -1295,7 +1297,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796565551Z"
+      "updated_at": "1796593711Z"
     },
     "trajectory": {
       "active_boundaries": [
