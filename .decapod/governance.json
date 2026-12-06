@@ -1159,6 +1159,14 @@
       "proof_refs": [
         "tests/cloud_cli_boundary.rs"
       ]
+    },
+    {
+      "id": "cp-refresh-v01770-projections",
+      "summary": "Regenerate Decapod v0.177.0 Dockerfile.decapod pin and spec attestations (#2234).",
+      "input_digest": "sha256:33861089439951bdb6ad8811c5bd66cecf2815af048a5a9b08730ccdb78509d2",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs"
+      ]
     }
   ],
   "intents": {
@@ -1200,21 +1208,21 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Synchronized with origin/master v0.177.0 release cut (6e5db9e95); #2234 architecture unchanged.",
+          "reason": "Refreshed Dockerfile.decapod pin and spec attestations for Decapod v0.177.0.",
           "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
           "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Synchronized with origin/master v0.177.0 release cut (6e5db9e95); #2234 CLI/RPC/Cloud interfaces unchanged.",
+          "reason": "Refreshed Dockerfile.decapod pin and spec attestations for Decapod v0.177.0.",
           "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
           "spec_material_hash": "b6a83b4d5d913afe7b77aeba4a960d6a92db3063bb564516bad980f3ddf99ec9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Synchronized with origin/master v0.177.0 release cut (6e5db9e95); #2234 cross-UUID Cloud isolation unchanged.",
+          "reason": "Refreshed Dockerfile.decapod pin and spec attestations for Decapod v0.177.0.",
           "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
           "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
         }
@@ -1227,7 +1235,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796541529Z"
+      "updated_at": "1796542289Z"
     },
     "trajectory": {
       "active_boundaries": [
