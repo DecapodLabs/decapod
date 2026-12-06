@@ -3971,6 +3971,13 @@ pub fn run() -> Result<(), error::DecapodError> {
     // worktree maintenance. Decode stdin RPC before that path as well, so HTTP
     // RPC (which uses the stdin carrier) has the same read-only guarantee.
     let command = match command {
+        Command::Govern(GovernCli {
+            command: GovernCommand::Health(health_cli),
+        }) if health_cli.command.is_read_only_inspection() => {
+            let workspace = find_decapod_project_root(&std::env::current_dir()?)?;
+            let canonical_store = find_governance_root(&workspace).join(".decapod/data");
+            return health::run_health_inspection(health_cli.command, &workspace, &canonical_store);
+        }
         Command::Todo(todo_cli) if todo_cli.legacy_reconciliation_request().is_some() => {
             let request = todo_cli.legacy_reconciliation_request().ok_or_else(|| {
                 error::DecapodError::ValidationError("LEGACY_TODO_DISPATCH_INVALID".into())
