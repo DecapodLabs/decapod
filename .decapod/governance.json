@@ -1150,6 +1150,11 @@
       "id": "issue-2216-v01754-merge",
       "summary": "Integrate signed v0.175.4 with the verified PR source",
       "input_digest": "sha256:2e2f48d9e1053934153de08409e1c8b810e011830a59a58eb548985bb2701faf"
+    },
+    {
+      "id": "issue-2216-v01754-reviews",
+      "summary": "Record v0.175.4 reviews for PR #2223",
+      "input_digest": "sha256:f962098b5ec9e626c9aa9106b19bee1d1569eaa38136a8329928f9dbfe8b7c38"
     }
   ],
   "intents": {
@@ -1193,22 +1198,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing headless and distinct Local and Git delivery contracts are preserved. Bare proof requires the endpoint selected by accepted policy.",
-          "reviewed_code_fingerprint": "70c8b13680d33311a6c133f812e4db1a5281b45fb02c55a94518c46f31abf5f3",
+          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.175.4.",
+          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
           "spec_material_hash": "1382a43a503e38e1b4214a9957e6987aba61a7a7daa687eaf0d53b2a315c3dea"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing tier and session fields remain stable. Missing accepted delivery endpoints refuse publication and cannot yield a Tier 2 receipt.",
-          "reviewed_code_fingerprint": "70c8b13680d33311a6c133f812e4db1a5281b45fb02c55a94518c46f31abf5f3",
+          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.175.4.",
+          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
           "spec_material_hash": "7859ab4bc85836a21d29962bfcc0b2fb0c26a6d10693b9dee8056e38c6af9523"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bare remote delivery requires a concrete accepted configuration value, and mutable workspace remotes never supply missing authority.",
-          "reviewed_code_fingerprint": "70c8b13680d33311a6c133f812e4db1a5281b45fb02c55a94518c46f31abf5f3",
+          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.175.4.",
+          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
           "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
         }
       ],
@@ -1220,7 +1225,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796520661Z"
+      "updated_at": "1796524845Z"
     },
     "trajectory": {
       "active_boundaries": [
