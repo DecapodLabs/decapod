@@ -1078,6 +1078,14 @@
       "proof_refs": [
         "tests/cloud_workspace_validation_1886.rs"
       ]
+    },
+    "issue-2246-v01791-composed-evidence": {
+      "statement": "Model the existing contributor account registration response in the Cloud custody integration fixture. The fixture passed five serial custody tests on the signed base. All seven custody tests and the retained-SQLite guard passed when composed with the published #2179 and #2257 source heads.",
+      "falsifier": "The contributor registration mock returns an error for a valid request or custody validation no longer checks retained SQLite isolation.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_workspace_validation_1886.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1100,6 +1108,11 @@
       "id": "issue-2246-v01791-scope",
       "summary": "Record the rebased scope for issue #2246",
       "input_digest": "sha256:a1c5aedc29eb51a690a1c4758dde58ee14b5bb78df4c98fffcffdd2d580222f0"
+    },
+    {
+      "id": "issue-2246-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2246",
+      "input_digest": "sha256:348913e6ab9c2f893c7a5c1ec87ba246e5b26ae714204bceccb9598e63cee0c3"
     }
   ],
   "intents": {
@@ -1287,23 +1300,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The loopback fixture now models the established contributor account response. The production interface and custody rules are preserved.",
-          "reviewed_code_fingerprint": "ee4a584ebd4ce141e599c427c5bee38529589be12c63162612340981ed912f20",
-          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
+          "reason": "Model the existing contributor account registration response in the Cloud custody integration fixture. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "8590ad80629d424a8682c6cf760117290319b83bc91798298f083b69810aa1ec",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The loopback fixture now models the established contributor account response. The production interface and custody rules are preserved.",
-          "reviewed_code_fingerprint": "ee4a584ebd4ce141e599c427c5bee38529589be12c63162612340981ed912f20",
-          "spec_material_hash": "b6a83b4d5d913afe7b77aeba4a960d6a92db3063bb564516bad980f3ddf99ec9"
+          "reason": "Model the existing contributor account registration response in the Cloud custody integration fixture. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "8590ad80629d424a8682c6cf760117290319b83bc91798298f083b69810aa1ec",
+          "spec_material_hash": "b104ae06b9308db306955c91bb7175979af8668e9a95fcea54e6872a8d9a3436"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The loopback fixture now models the established contributor account response. The production interface and custody rules are preserved.",
-          "reviewed_code_fingerprint": "ee4a584ebd4ce141e599c427c5bee38529589be12c63162612340981ed912f20",
-          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+          "reason": "Model the existing contributor account registration response in the Cloud custody integration fixture. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "8590ad80629d424a8682c6cf760117290319b83bc91798298f083b69810aa1ec",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1314,7 +1327,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796598783Z"
+      "updated_at": "1796598827Z"
     },
     "trajectory": {
       "active_boundaries": [
