@@ -542,16 +542,21 @@ pub fn custody_bind_or_reconcile<T: ProofControlTransport>(
             return Ok((existing, live));
         }
 
-        // Case 2: Already bound checkout; require exact current fence and version.
+        // Case 2: Already bound checkout; require exact current native task
+        // version and live custody fence (`task_revision`, `fencing_generation`).
+        // `native_task_version` (`task.version`) and `task_revision`
+        // (`fence.task_revision`) are distinct Propodus counters and MUST NOT
+        // be compared for equality.
         if let (Some(task_rev), Some(fencing_gen)) =
             (existing.task_revision, existing.fencing_generation)
         {
-            if existing.native_task_version != params.native_task_version
-                || task_rev != params.native_task_version
-            {
+            if existing.native_task_version != params.native_task_version {
                 return Err(DecapodError::ValidationError(format!(
-                    "CLOUD_CUSTODY_DRIFT: hosted task '{}' version {} drifted from bound custody revision {}",
-                    params.task_id, params.native_task_version, task_rev
+                    "CLOUD_CUSTODY_DRIFT: hosted task '{}' version {} drifted from bound custody native_task_version {} (task_revision={})",
+                    params.task_id,
+                    params.native_task_version,
+                    existing.native_task_version,
+                    task_rev
                 )));
             }
             let live = custody_get(
@@ -565,6 +570,16 @@ pub fn custody_bind_or_reconcile<T: ProofControlTransport>(
                     fencing_generation: fencing_gen,
                 },
             )?;
+            if live.task_revision != task_rev || live.fencing_generation != fencing_gen {
+                return Err(DecapodError::ValidationError(format!(
+                    "CLOUD_CUSTODY_DRIFT: live custody fence (task_revision={}, fencing_generation={}) drifted from bound fence (task_revision={}, fencing_generation={}) for task '{}'",
+                    live.task_revision,
+                    live.fencing_generation,
+                    task_rev,
+                    fencing_gen,
+                    existing.task_id
+                )));
+            }
             existing.expires_at = Some(live.expires_at.clone());
             if existing.repository.is_none() && params.repository.is_some() {
                 existing.repository = params.repository.clone();
@@ -2163,7 +2178,7 @@ pub fn verify_live_cloud_authoring_binding<T: ProofControlTransport>(
             routed.canonical_name, record.project_id
         )));
     }
-    let _live = custody_get(
+    let live = custody_get(
         transport,
         &CustodyGetRequest {
             project_id: record.project_id.clone(),
@@ -2174,6 +2189,12 @@ pub fn verify_live_cloud_authoring_binding<T: ProofControlTransport>(
             fencing_generation: fencing_gen,
         },
     )?;
+    if live.task_revision != task_rev || live.fencing_generation != fencing_gen {
+        return Err(DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_DRIFT: live custody fence (task_revision={}, fencing_generation={}) drifted from bound fence (task_revision={}, fencing_generation={}) for task '{}'",
+            live.task_revision, live.fencing_generation, task_rev, fencing_gen, record.task_id
+        )));
+    }
     let hosted = hosted.ok_or_else(|| {
         DecapodError::ValidationError(format!(
             "CLOUD_CUSTODY_TASK_MISSING: hosted task '{}' no longer exists",
@@ -2191,13 +2212,22 @@ pub fn verify_live_cloud_authoring_binding<T: ProofControlTransport>(
             record.task_id, hosted.repo_id, routed.canonical_name
         )));
     }
-    if i64::from(hosted.version) != task_rev
+    // `hosted.version` tracks the native task row version (`native_task_version`),
+    // which is independent of the custody fence counter `task_rev`
+    // (`fence.task_revision`, already verified by `custody_get` above).
+    if i64::from(hosted.version) != record.native_task_version
         || hosted.status != "in_progress"
         || hosted.assignee.as_deref() != Some(actor)
     {
         return Err(DecapodError::ValidationError(format!(
-            "CLOUD_CUSTODY_DRIFT: hosted task '{}' (version={}, status={}, assignee={:?}) no longer matches bound custody (revision={}, actor={})",
-            record.task_id, hosted.version, hosted.status, hosted.assignee, task_rev, actor
+            "CLOUD_CUSTODY_DRIFT: hosted task '{}' (version={}, status={}, assignee={:?}) no longer matches bound custody (native_task_version={}, task_revision={}, actor={})",
+            record.task_id,
+            hosted.version,
+            hosted.status,
+            hosted.assignee,
+            record.native_task_version,
+            task_rev,
+            actor
         )));
     }
     Ok(())

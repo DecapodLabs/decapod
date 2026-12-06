@@ -1,3 +1,9 @@
+## Fail-closed Cloud custody counter boundaries (#2235, Darkmatter #54)
+
+- **Separate enforcement of native task version and custody fence counters (`src/decapod/core/cloud_workspace.rs`)**: Separating `native_task_version` (`task.version`) from `task_revision` (`fence.task_revision`) eliminates false `CLOUD_CUSTODY_DRIFT` lockouts on newly claimed and bound Cloud worktrees (`native_task_version = 2`, `task_revision = 1`) without relaxing any drift check:
+  - Native task mutations (e.g., `hosted.version` advancing from `2` to `3`) still fail closed with `CLOUD_CUSTODY_DRIFT` before fence reuse in `custody_bind_or_reconcile` Case 2 and during `verify_live_cloud_authoring_binding`.
+  - Stale, superseded, or mismatched custody fences (`task_revision` or `fencing_generation`) still fail closed via `custody_get` server validation and explicit receipt counter verification in both `custody_bind_or_reconcile` Case 2 and `verify_live_cloud_authoring_binding`.
+
 ## Legacy repository-contract bootstrap & Cloud routed-identity custody boundaries (#2231, #2037)
 
 - **Strict anti-downgrade & independent approval on legacy bootstrap (`src/decapod/core/repository_profile.rs`)**: Legacy bootstrap never auto-approves, never permits candidate self-authorization, rejects `canonical_local_target = true`, rejects dropped or modified accepted proof commands or `required = false`, rejects stale `reviewed_commands_digest`, rejects missing execution or source-coverage entries, and binds the approval `transition_id` to `(accepted_base_sha, candidate_head_sha, accepted_sources_digest, candidate_sources_digest, legacy_accepted_commands_digest, candidate_commands_digest)` so replayed, expired, untrusted, or stale approvals fail closed.
@@ -1720,7 +1726,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35`
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1829,3 +1835,7 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 - **Identity pinning and fail-closed drift detection (`admit_external_authoring`, `check_authoring`, `has_symlink_alias`)**: Attachment and every subsequent governed mutation recheck canonical `.git` common-dir `repository_id`, non-main checkout identity, non-protected branch status, non-symlinked checkout/PWD paths, explicit non-`"unknown"` actor identity, active exclusive lease ownership, monotonic `lease_generation`, execution authority, dependency readiness, and exact `(worktree_id, repository_id, branch)` binding equality. Switching branches underneath an attached worktree (`AUTHORING_BINDING_STALE`), lease expiry/release (`AUTHORING_CUSTODY_STALE`), cross-actor hijack attempts (`AUTHORING_CHECKOUT_OCCUPIED`), duplicate live task bindings (`AUTHORING_TASK_ALREADY_BOUND`), and container isolation downgrades (`CUSTODY_ISOLATION_DOWNGRADE`) all fail closed.
 - **Non-destructive retirement boundary (`prune_workspaces_report_with_process_dir`, `detach_external_authoring`)**: Decapod never owns creation or filesystem retirement of `externally_provisioned` worktrees; `workspace prune` (including `--force`) and `workspace detach` preserve external directories, Git worktrees, branches, and uncommitted files verbatim.
 - Admission verifies delegated operation authority before any binding mutation. A refusal leaves no new binding or successful binding event.
+
+### Cloud enrollment credential custody
+
+The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.

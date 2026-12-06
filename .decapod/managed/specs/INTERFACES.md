@@ -1,3 +1,8 @@
+## Cloud custody drift diagnostics & counter regression contract (#2235, Darkmatter #54)
+
+- **Diagnostic contract (`src/decapod/core/cloud_workspace.rs`)**: `CLOUD_CUSTODY_DRIFT` errors emitted by `custody_bind_or_reconcile` and `verify_live_cloud_authoring_binding` report the observed hosted `version` alongside both bound `native_task_version` and `task_revision`, and report live vs bound `(task_revision, fencing_generation)` on fence mismatch. No CLI flags, RPC schemas, or wire payload shapes change.
+- **Regression coverage (`tests/unit/core/cloud_workspace_tests.rs`)**: `cloud_custody_keeps_native_task_version_distinct_from_task_revision` exercises first-bind (`native_task_version = 2`, `task_revision = 1`, `fencing_generation = 1`) across initial bind, Case 2 re-bind, and `verify_live_cloud_authoring_binding`, plus negative controls for native version drift (`hosted.version = 3`), server-rejected stale fences, and mismatched `custody_get` receipt counters.
+
 ## Legacy `repo.pr-readiness.v1` bootstrap diagnostics & Cloud device status interfaces (#2231, #2037)
 
 - **Policy transition diagnostics (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Exposes `legacy_accepted_commands_digest(accepted_commands)` and surfaces the concrete `transition_id` in `decapod.policy.accepted_repository_contract` diagnostics when an accepted `repo.pr-readiness.v1` base lacks `proof.repository_contract`. Approval continues to flow exclusively through `DECAPOD_REPO_TRANSITION_APPROVAL`, `DECAPOD_REPO_TRANSITION_DECISION_ID`, or non-CI local `policy.db` approval for scope `repo.pr-readiness.v1`.
@@ -3013,7 +3018,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `784938597e069c34c6cc8f3c3589f046d651c8106156e5fcfdc87baeb2acba35`
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3164,10 +3169,10 @@ error `details`:
 - **`WorkspaceStatus.ownership_kind` & supported vs. unsupported modes**: `decapod workspace status` reports `ownership_kind` (`"decapod_managed"` or `"externally_provisioned"`) for admitted checkouts and fails closed (`can_work: false`) for unattached external worktrees, symlink-aliased paths, detached HEAD, protected branches, and drifted branches. Supported modes: local-backend registered Git worktrees (worktree isolation, and container isolation when running inside a verified container meeting accepted `[custody].isolation`). Unsupported combinations: Cloud backend (`AUTHORING_PROFILE_UNSUPPORTED`), main repository checkout, protected refs, unregistered directories, symlink aliases, and unattached external worktrees.
 - A delegated refusal from workspace attach leaves the binding and workspace lifecycle stream unchanged. The external adoption path in workspace ensure checks the grant for workspace ensure.
 
-## Merge preflight conflict diagnostics (#2108)
+### Cloud enrollment and billing outcomes
 
-The `PR_MERGE_CONFLICT` diagnostic identifies the compared commit IDs and
-the first twenty conflicting paths. It labels governance lineage, managed
-manifests, projection-only spec conflicts, authored spec review, reviewed
-configuration, and ordinary source conflicts. A capped list reports omitted
-paths. Publication still requires reconciliation, validation and review.
+Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
+
+## Preserve Local authoring custody during writer contention
+
+Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.

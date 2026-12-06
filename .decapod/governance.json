@@ -120,6 +120,16 @@
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
         "status": "open"
       },
+      "claim:claim-2163-classification": {
+        "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
+        "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
+        "status": "open"
+      },
+      "claim:claim-2163-continuity": {
+        "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
+        "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
+        "status": "open"
+      },
       "claim:claim-v0170-gha-only-publication": {
         "falsifier": "decapod validate --format json returns non-zero or publication_ready != true or exhausts GitHub quota",
         "statement": "Released Decapod v0.170.0 completes full GHA-only publication readiness validation with OfficialCli ETag/304 quota pacing and refreshed 0.170.0 surfaces",
@@ -1153,6 +1163,11 @@
       "id": "issue-2108-v01780-reviewed-proof",
       "summary": "Record isolated merge preview verification and spec review",
       "input_digest": "sha256:e132d3b109be5c1706a8d479458d333498b24b09f652e6c4cc5dc7d418ab077c"
+    },
+    {
+      "id": "issue-2108-v01791-merge",
+      "summary": "Integrate signed master after PR #2252",
+      "input_digest": "sha256:787e0ee594a4e01043803952f4a557fd259eda86b8bd3912019652d21cff8a87"
     }
   ],
   "intents": {
