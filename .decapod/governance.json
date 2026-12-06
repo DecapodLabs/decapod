@@ -1328,6 +1328,11 @@
       "id": "issue-2236-47-v1791-ops",
       "summary": "chore(managed): refresh OPERATIONS.md for v0.179.1 (#2236)",
       "input_digest": "sha256:e9515eb62370d88b56a28c76963ace35801cf49b1758f9288268fc2dc067af87"
+    },
+    {
+      "id": "issue-2236-48-v1791-readme",
+      "summary": "chore(managed): refresh README.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:736551a2b0a84a25fe194bc363b17633f94ac5db714b3849563354c8ffa683c9"
     }
   ],
   "intents": {
