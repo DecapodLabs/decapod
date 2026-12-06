@@ -265,6 +265,7 @@ fn standalone_binary_free_embedded_host_lifecycle_and_cold_continuation() {
 
     // Run standalone embedded_host binary with ZERO decapod binary on PATH.
     let host_bin = embedded_host_bin();
+    let credential_path = tmp.path().join("host-alpha.session-password");
     let out = Command::new(&host_bin)
         .args([
             "--repo",
@@ -273,6 +274,8 @@ fn standalone_binary_free_embedded_host_lifecycle_and_cold_continuation() {
             "host-alpha",
             "--mode",
             "lifecycle",
+            "--session-password-output",
+            credential_path.to_str().unwrap(),
         ])
         .env("PATH", &clean_path)
         .env_remove("DECAPOD_AGENT_ID")
@@ -338,7 +341,12 @@ fn standalone_binary_free_embedded_host_lifecycle_and_cold_continuation() {
 
     // Verify native library state readback + exact-candidate proof gate sees the
     // repaired worktree commit cleanly (no current_exe() worker crash!).
-    let alpha_session = acquire_session_library(&fixture, "host-alpha", None, None).unwrap();
+    use std::os::unix::fs::PermissionsExt;
+    let mode = fs::metadata(&credential_path).unwrap().permissions().mode();
+    assert_eq!(mode & 0o777, 0o600);
+    let credential = fs::read_to_string(&credential_path).unwrap();
+    let alpha_session =
+        acquire_session_library(&fixture, "host-alpha", Some(&credential), None).unwrap();
     let specs_refreshed = rpc(
         &worktree,
         "host-alpha",
@@ -679,6 +687,127 @@ fn concurrent_multi_repo_and_competing_claim_isolation() {
 
     // Process cwd must remain completely unchanged.
     assert_eq!(std::env::current_dir().unwrap(), original_cwd);
+}
+
+#[test]
+fn native_workspace_status_uses_explicit_authenticated_actor() {
+    const CHILD: &str = "DECAPOD_FIXTURE_NATIVE_STATUS_CHILD";
+    if std::env::var_os(CHILD).is_none() {
+        let session_dir = TempDir::new().expect("isolated child session storage");
+        let output = Command::new(std::env::current_exe().expect("test executable"))
+            .args([
+                "--exact",
+                "native_workspace_status_uses_explicit_authenticated_actor",
+            ])
+            .env(CHILD, "1")
+            .env("DECAPOD_AGENT_ID", "native-status-other")
+            .env("XDG_CONFIG_HOME", session_dir.path())
+            .env_remove("DECAPOD_SESSION_PASSWORD")
+            .output()
+            .expect("run native status test with conflicting ambient actor");
+        assert!(
+            output.status.success(),
+            "native actor isolation failed: {}\n{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        return;
+    }
+
+    let repo = TempDir::new().expect("isolated repository");
+    let root = repo.path();
+    init_plain_git_repo(root);
+    initialize_project_library(LibraryInitRequest::local(root), None).unwrap();
+    git_ok(root, &["add", "."]);
+    git_ok(root, &["commit", "-m", "Initialize native status fixture"]);
+    let owner = "native-status-owner";
+    let other = "native-status-other";
+    let owner_session = acquire_session_library(root, owner, None, None).unwrap();
+    let other_session = acquire_session_library(root, other, None, None).unwrap();
+    let password = &owner_session.session_password;
+    let added = rpc(
+        root,
+        owner,
+        Some(password),
+        "todo.add",
+        json!({"title":"Native status fixture"}),
+    )
+    .unwrap();
+    let task_id = added
+        .result
+        .as_ref()
+        .and_then(|r| r["id"].as_str())
+        .unwrap();
+    assert!(
+        rpc(
+            root,
+            owner,
+            Some(password),
+            "todo.claim",
+            json!({"id":task_id})
+        )
+        .unwrap()
+        .success
+    );
+    let ensured = rpc(
+        root,
+        owner,
+        Some(password),
+        "workspace.ensure",
+        json!({"branch":format!("agent/{owner}/{task_id}-native-status")}),
+    )
+    .unwrap();
+    let workspace = PathBuf::from(
+        ensured.result.as_ref().unwrap()["worktree_path"]
+            .as_str()
+            .unwrap(),
+    );
+
+    std::thread::scope(|threads| {
+        let granted = threads.spawn(|| {
+            rpc(
+                &workspace,
+                owner,
+                Some(password),
+                "workspace.status",
+                json!({}),
+            )
+            .unwrap()
+        });
+        let refused = threads.spawn(|| {
+            rpc(
+                &workspace,
+                other,
+                Some(&other_session.session_password),
+                "workspace.status",
+                json!({}),
+            )
+            .unwrap()
+        });
+        assert_eq!(
+            granted.join().unwrap().result.unwrap()["can_work"],
+            json!(true)
+        );
+        assert_eq!(
+            refused.join().unwrap().result.unwrap()["can_work"],
+            json!(false)
+        );
+    });
+    let discovery = rpc(&workspace, owner, None, "workspace.status", json!({})).unwrap();
+    assert_eq!(discovery.result.unwrap()["can_work"], json!(false));
+    let wrong_password = rpc(
+        &workspace,
+        owner,
+        Some(&other_session.session_password),
+        "workspace.status",
+        json!({}),
+    );
+    assert!(
+        wrong_password
+            .unwrap_err()
+            .to_string()
+            .contains("AGENT_IDENTITY_FORGED")
+    );
 }
 
 /// Test 3: CLI/RPC vs Native Library decision parity across admitted ops, stale proof,
