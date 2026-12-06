@@ -1164,6 +1164,11 @@
       "id": "issue-2194-v01790-reviews",
       "summary": "Record v0.179.0 reviews for PR #2242",
       "input_digest": "sha256:b7087657ed5800340ffad4731d7ff7a2b5e8915066a3e8c761b150abbbf02a55"
+    },
+    {
+      "id": "issue-2194-after2252-merge",
+      "summary": "Integrate signed master after PR #2252",
+      "input_digest": "sha256:86903f52b026d4c0c68502973f39ac5aba753f16838c1b1e721a604d970f9b77"
     }
   ],
   "intents": {
