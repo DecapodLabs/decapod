@@ -990,3 +990,59 @@ GENERATED_ATTESTATION_SENTINEL_MUST_NOT_LEAK_INTO_CAPSULE
         "legacy interfaces scope must stay isolated to constitution interfaces"
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn materiality_fingerprint_preserves_executable_mode_before_and_after_commit() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = TempDir::new().expect("new temporary repository");
+    let root = dir.path();
+    run_git(root, &["init", "-q", "-b", "master"]);
+    run_git(root, &["config", "user.name", "Spec Review Fixture"]);
+    run_git(root, &["config", "user.email", "fixture@example.invalid"]);
+    run_git(root, &["config", "core.filemode", "true"]);
+    let path = root.join("fixture.txt");
+    fs::write(&path, "ordinary source\n").expect("write source");
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).expect("set source mode");
+    run_git(root, &["add", "fixture.txt"]);
+    run_git(root, &["commit", "-qm", "initial source"]);
+    let base = run_git(root, &["rev-parse", "HEAD"]);
+    let initial = project_specs::compute_diff_fingerprint(root, &base, None).unwrap();
+
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).expect("change executable mode");
+    let working = project_specs::compute_diff_fingerprint(root, &base, None).unwrap();
+    assert_ne!(initial, working);
+
+    run_git(root, &["add", "fixture.txt"]);
+    run_git(root, &["commit", "-qm", "change executable mode"]);
+    let committed = project_specs::compute_diff_fingerprint(root, &base, Some("HEAD")).unwrap();
+    assert_eq!(committed, working);
+}
+
+#[cfg(unix)]
+#[test]
+fn authored_runbook_scope_reads_only_the_registered_spec_path() {
+    use std::os::unix::fs::symlink;
+
+    let dir = TempDir::new().expect("new temporary directory");
+    let root = dir.path().join("repository");
+    let path = root.join(OPERATIONS_SPEC);
+    fs::create_dir_all(path.parent().unwrap()).expect("create spec directory");
+    let contents = "## Startup\n\nStart the fixture service.\n";
+    fs::write(&path, contents).expect("write authored spec");
+    let sections = project_specs::load_authored_spec_sections_for_scope(&root, "runbooks");
+    assert_eq!(sections.len(), 1);
+    assert_eq!(sections[0].heading, "Startup");
+
+    let other = dir.path().join("other");
+    fs::create_dir(&other).expect("create unrelated directory");
+    fs::rename(&path, other.join("OPERATIONS.md")).expect("move prose out of repository");
+    symlink(other.join("OPERATIONS.md"), &path).expect("link fixture prose");
+    assert!(project_specs::load_authored_spec_sections_for_scope(&root, "runbooks").is_empty());
+
+    fs::remove_file(&path).expect("drop fixture symlink");
+    fs::remove_dir(path.parent().unwrap()).expect("drop fixture directory");
+    symlink(&other, path.parent().unwrap()).expect("link fixture directory");
+    assert!(project_specs::load_authored_spec_sections_for_scope(&root, "runbooks").is_empty());
+}
