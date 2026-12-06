@@ -1071,6 +1071,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2119-after2252-composed-evidence": {
+      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
+      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/effective_grant_tests.rs"
+      ]
+    },
     "issue-2119-publication-grant-readiness": {
       "statement": "A path outside the task publication grant prevents a full current-workbranch readiness verdict, retaining the underlying proof status.",
       "falsifier": "A fixture can report publication readiness despite the same candidate being refused by the publication grant, or the denial changes the execution proof from passing to failing.",
@@ -1128,6 +1136,11 @@
       "id": "issue-2119-after2252-scope",
       "summary": "Record integrated scope for PR #2250",
       "input_digest": "sha256:fbd509e1170c90ba31efe4a51bbef9f536deb52300d7bc4664857baffeef89e3"
+    },
+    {
+      "id": "issue-2119-after2252-reviews",
+      "summary": "Record rebased reviews for PR #2250",
+      "input_digest": "sha256:51b30e7c82aae4f2164c93787c9cf10ed5c5048ff66fdee7b71278c5eef7a461"
     }
   ],
   "intents": {
@@ -1334,23 +1347,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The readiness report reuses the existing effective grant and publication authority checks.",
-          "reviewed_code_fingerprint": "e578405fdbfea4721057596d47b89c6f095a707618a47ec84f5aef2baae5e956",
-          "spec_material_hash": "46d206d1667c0fdc9496094a702eb4e90e1dc5c83c696abac311acca9177e84b"
+          "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "8b27534f18ec5a00bc89ae054fd3965e723a93197be1ea03d27f11d10a48b59a",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document publication readiness and the existing authority recheck.",
-          "reviewed_code_fingerprint": "e578405fdbfea4721057596d47b89c6f095a707618a47ec84f5aef2baae5e956",
-          "spec_material_hash": "44438df70b86dfdbf6f93811c6ba72b4a95cf47ac4136003d4504bd4cf032dad"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.0.",
+          "reviewed_code_fingerprint": "8b27534f18ec5a00bc89ae054fd3965e723a93197be1ea03d27f11d10a48b59a",
+          "spec_material_hash": "8e25d09dc7b682960976051f6f250c5eb89e5fb754c9c1fb7b0a25e83331e4b0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The readiness report reuses the existing effective grant and publication authority checks.",
-          "reviewed_code_fingerprint": "e578405fdbfea4721057596d47b89c6f095a707618a47ec84f5aef2baae5e956",
-          "spec_material_hash": "1156d576c66449ecb88823bcbae5c88a78690374b4a1a0c57cce2cc981c313e5"
+          "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "8b27534f18ec5a00bc89ae054fd3965e723a93197be1ea03d27f11d10a48b59a",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1361,7 +1374,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796593240Z"
+      "updated_at": "1796593309Z"
     },
     "trajectory": {
       "active_boundaries": [
