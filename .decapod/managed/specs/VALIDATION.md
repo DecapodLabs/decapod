@@ -3087,3 +3087,9 @@ The executable custody fixture runs the Ubuntu workflow recipe with GNU
 cancellation and missing receipts. On other Unix hosts, the test reports its
 GNU tool requirement as an ignore reason. The portable custody policy cases
 still exercise artifact identity, corruption, and receipt verification.
+
+### Pinned Docs installer delivery checks
+
+The installer proof covers ordinary download, transient response recovery,
+persistent server failure, and a malformed response. Each failure path checks
+the HTTP request bound and whether a binary reaches the job path.
