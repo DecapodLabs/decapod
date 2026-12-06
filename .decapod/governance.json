@@ -1087,6 +1087,15 @@
       "proof_refs": [
         "src/decapod/lib.rs"
       ]
+    },
+    {
+      "id": "cp-2232-06-arch-review",
+      "summary": "chore(governance): record ARCHITECTURE.md living-spec review for #2232",
+      "input_digest": "sha256:ba0a90e5ad0b6d1a215683c3b36cacaa95159f4258b2fd21e145c63b492ad7de",
+      "proof_refs": [
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md"
+      ]
     }
   ],
   "intents": {
@@ -1131,6 +1140,13 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architectural boundary or module topology changes in #2232; LibraryRpcRequest Debug redaction is scoped to SECURITY.md and INTERFACES.md.",
+          "reviewed_code_fingerprint": "74127a09b3671771ee59352859fcda616e18c00a9f1ca50ecb4a3b2242d686de",
+          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
+        },
+        {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #2232 LibraryRpcRequest Debug contract, unchanged public fields/Clone/execute_library_rpc contract, and conformance test coverage.",
@@ -1153,7 +1169,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796556706Z"
+      "updated_at": "1796557118Z"
     },
     "trajectory": {
       "active_boundaries": [
