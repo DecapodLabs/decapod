@@ -1075,6 +1075,11 @@
       "id": "issue-2110-v01760-merge",
       "summary": "Integrate signed v0.176.0 for the contention workstream",
       "input_digest": "sha256:93da763522cd21dc84aaaa1be42bc6c14ae8f298ace2999f73390dd4e2748a91"
+    },
+    {
+      "id": "issue-2110-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #contention",
+      "input_digest": "sha256:ad3a7c6a4bd6ffc0072e39b0ada826e3f55eeacc8b2909c2fbf9bc7c506dab98"
     }
   ],
   "intents": {
@@ -1188,23 +1193,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Use read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact.",
-          "reviewed_code_fingerprint": "35980c85e80453694d1625be3cf37f5663154d0baa841ba655c5c015e3146682",
-          "spec_material_hash": "b62801e7b987f2064ecc886cc56394da65f02c1332a5b839e7e5eca8f7d67dc2"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and its source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "930f2cac82b64f9dd5eba3841dd1979c3a53a44d3c24abe9aeb4e97aa09d19d0",
+          "spec_material_hash": "9b3698490d2764cce79b4efbaea722d233c6a66733fd2568ae3729193759b45a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Use read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact.",
-          "reviewed_code_fingerprint": "35980c85e80453694d1625be3cf37f5663154d0baa841ba655c5c015e3146682",
-          "spec_material_hash": "ad7225fedf110b48062f3321bbf5d4f7f76f97fabc56411c114b15849e4286c1"
+          "reason": "Rebind the reviewed INTERFACES contract and its source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "930f2cac82b64f9dd5eba3841dd1979c3a53a44d3c24abe9aeb4e97aa09d19d0",
+          "spec_material_hash": "ba950d450f4f85c1ce948c4f3e0be059c51dd09cfa5e7af8f1326767efccc226"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing authority, trust and credential boundaries remain in force. The exercised regressions are documented in the authored validation specification.",
-          "reviewed_code_fingerprint": "35980c85e80453694d1625be3cf37f5663154d0baa841ba655c5c015e3146682",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+          "reason": "The prior SECURITY guarantees remain applicable alongside the targeted source, validation and workflow corrections on signed v0.176.0.",
+          "reviewed_code_fingerprint": "930f2cac82b64f9dd5eba3841dd1979c3a53a44d3c24abe9aeb4e97aa09d19d0",
+          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
         }
       ],
       "state": "APPROVED",
@@ -1215,7 +1220,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796527687Z"
+      "updated_at": "1796529486Z"
     },
     "trajectory": {
       "active_boundaries": [
