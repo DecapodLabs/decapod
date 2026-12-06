@@ -2606,3 +2606,7 @@ The Cloud admin layer routes organization limits to the resource-limits operatio
 ## Preserve Local authoring custody during writer contention
 
 Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
+
+## Report Local proof execution and recording outcomes separately
+
+Local proof execution distinguishes command exit status from durable observation recording. The canonical journal remains the source for a recorded observation when claim projection fails.
