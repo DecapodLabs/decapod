@@ -1085,6 +1085,11 @@
       "id": "issue-2111-2181-v01753-merge",
       "summary": "Integrate signed v0.175.3",
       "input_digest": "sha256:5f929b40c00c12f44dd601fe4097d559ec59ea74fe1389fec87fe1e3ecb6a48d"
+    },
+    {
+      "id": "issue-2111-2181-v01753-reviews",
+      "summary": "Record scope and specification reviews against v0.175.3",
+      "input_digest": "sha256:1171b8129af4ad425160cecee40c1e801dbb8e64987e0ed66bb8f411da67805e"
     }
   ],
   "intents": {
@@ -1274,22 +1279,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Capture bounded read retry and the unchanged authority route and exact provider identity.",
-          "reviewed_code_fingerprint": "89b312e682a5354ed5ef91c6e279dc56553dd2f4291237a2929b2cc19c755002",
+          "reason": "The v0.175.3 spec retains the already reviewed authored ARCHITECTURE change at the same verified implementation boundary.",
+          "reviewed_code_fingerprint": "92c95cfab64ea55c67fbe6eaec76997256a1e06138a3be409621d901f1ce875a",
           "spec_material_hash": "c5f211f3f640120954d88f63f57a4140535350ecb03f876e7e18f7bf0277cba2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Distinguish recoverable transient provider reads from terminal authentication, authorization and protocol failures.",
-          "reviewed_code_fingerprint": "89b312e682a5354ed5ef91c6e279dc56553dd2f4291237a2929b2cc19c755002",
+          "reason": "The v0.175.3 spec retains the already reviewed authored INTERFACES change at the same verified implementation boundary.",
+          "reviewed_code_fingerprint": "92c95cfab64ea55c67fbe6eaec76997256a1e06138a3be409621d901f1ce875a",
           "spec_material_hash": "21e0fc5696c84854e1c67c5e596bf6cf8a80f052f3ea7b1feb016b80b706a635"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Every retry reauthorizes the same bounded provider path and rejects known denials and inconsistent identities.",
-          "reviewed_code_fingerprint": "89b312e682a5354ed5ef91c6e279dc56553dd2f4291237a2929b2cc19c755002",
+          "reason": "The reviewed scoped implementation is unchanged and the v0.175.3 release introduces no new SECURITY obligations for this change.",
+          "reviewed_code_fingerprint": "92c95cfab64ea55c67fbe6eaec76997256a1e06138a3be409621d901f1ce875a",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
@@ -1301,7 +1306,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796494513Z"
+      "updated_at": "1796520231Z"
     },
     "trajectory": {
       "active_boundaries": [
