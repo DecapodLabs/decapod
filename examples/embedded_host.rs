@@ -15,6 +15,7 @@ use decapod::{
     negotiate_library_compatibility,
 };
 use serde_json::{Value, json};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -25,6 +26,7 @@ struct HostArgs {
     task_id: Option<String>,
     task_title: String,
     worktree_override: Option<PathBuf>,
+    session_password_output: Option<PathBuf>,
 }
 
 fn parse_args() -> Result<HostArgs, String> {
@@ -34,6 +36,7 @@ fn parse_args() -> Result<HostArgs, String> {
     let mut task_id: Option<String> = None;
     let mut task_title = "Verify native embedded host governance lifecycle".to_string();
     let mut worktree_override: Option<PathBuf> = None;
+    let mut session_password_output = None;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -60,6 +63,12 @@ fn parse_args() -> Result<HostArgs, String> {
                     args.next().ok_or("--worktree requires a path")?,
                 ));
             }
+            "--session-password-output" => {
+                session_password_output = Some(PathBuf::from(
+                    args.next()
+                        .ok_or("--session-password-output requires a new private file path")?,
+                ));
+            }
             other => return Err(format!("unknown argument: {other}")),
         }
     }
@@ -72,7 +81,26 @@ fn parse_args() -> Result<HostArgs, String> {
         task_id,
         task_title,
         worktree_override,
+        session_password_output,
     })
+}
+
+fn save_session_password(path: Option<&Path>, password: &str) -> Result<(), String> {
+    let Some(path) = path else {
+        return Ok(());
+    };
+    let mut options = std::fs::File::options();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(path)
+        .map_err(|error| format!("create private session password file: {error}"))?;
+    file.write_all(password.as_bytes())
+        .map_err(|error| format!("write private session password file: {error}"))
 }
 
 fn rpc_call(
@@ -168,6 +196,10 @@ fn run_host(args: HostArgs) -> Result<Value, String> {
     if args.mode == "cold-resume" {
         let session = acquire_session_library(&args.repo, &args.agent_id, None, None)
             .map_err(|e| format!("cold-resume session acquire failed: {e}"))?;
+        save_session_password(
+            args.session_password_output.as_deref(),
+            &session.session_password,
+        )?;
         let target_dir = args.worktree_override.as_deref().unwrap_or(&args.repo);
         let todos = rpc_call(
             target_dir,
@@ -221,7 +253,6 @@ fn run_host(args: HostArgs) -> Result<Value, String> {
             "compatible": verdict.compatible,
             "discovery_state": discovery_before.state,
             "agent_id": args.agent_id,
-            "session_token": session.token,
             "todo_list_success": todos.success,
             "todo_count": todos.result.as_ref().and_then(|r| r["count"].as_u64()).unwrap_or(0),
             "workspace_status_success": ws_status.success,
@@ -258,6 +289,10 @@ fn run_host(args: HostArgs) -> Result<Value, String> {
     // 5. Caller-isolated Local session acquisition.
     let session = acquire_session_library(&args.repo, &args.agent_id, None, None)
         .map_err(|e| format!("session acquire failed: {e}"))?;
+    save_session_password(
+        args.session_password_output.as_deref(),
+        &session.session_password,
+    )?;
 
     // 6. Agent init + task custody + isolated worktree.
     let init_rpc = rpc_call(
@@ -373,7 +408,6 @@ fn run_host(args: HostArgs) -> Result<Value, String> {
         "discovery_after": discovery_after.state,
         "initialized_now": init_report.is_some(),
         "agent_id": args.agent_id,
-        "session_token": session.token,
         "agent_init_success": init_rpc.success,
         "task_id": task_id,
         "claim_success": claim_rpc.success,
