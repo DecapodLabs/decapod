@@ -3106,3 +3106,8 @@ and independent ref readback confirms the candidate branch was never written.
 ### Cloud account boundary fixtures
 
 The loopback Cloud admin target covers resource limits, enrollment and signup handoff, billing and MFA outcomes, and organization readback. It checks that the Cloud fixture creates no local SQLite state.
+
+
+## Preserve Local authoring custody during writer contention
+
+The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
