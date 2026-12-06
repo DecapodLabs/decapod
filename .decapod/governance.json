@@ -1118,6 +1118,11 @@
       "id": "issue-2118-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:325817f55a70f6e22e5389f65ee5b552b47363b3c575e2953316777f99753020"
+    },
+    {
+      "id": "issue-2118-v01791-scope",
+      "summary": "Record the rebased scope for issue #2118",
+      "input_digest": "sha256:1ffd21394015e48aca7434feaa2d0cf5bfde5d6a7c2dd0009cda9a85628fab5b"
     }
   ],
   "intents": {
@@ -1293,11 +1298,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Preserve the terminal Local broker outcome when completion is refused after yielding custody. Keep verified completion and another live worktree’s custody intact.",
+      "intent": "Persist the typed denial receipt for Local completion after the task lease has been yielded.",
       "original_request": "Complete GitHub issue #2118 through signed one-file commits and exact GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1331,7 +1336,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796557049Z"
+      "updated_at": "1796597225Z"
     },
     "trajectory": {
       "active_boundaries": [
