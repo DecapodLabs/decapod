@@ -3087,3 +3087,9 @@ The executable custody fixture runs the Ubuntu workflow recipe with GNU
 cancellation and missing receipts. On other Unix hosts, the test reports its
 GNU tool requirement as an ignore reason. The portable custody policy cases
 still exercise artifact identity, corruption, and receipt verification.
+
+### Provider retry and executable fixture controls
+
+Provider tests exercise successful retry, retry reauthorization, known denial,
+exact run identity, concurrent outcomes and order. Synthetic executables are
+installed atomically before concurrently issued provider requests can run them.
