@@ -3151,3 +3151,7 @@ error `details`:
 - `unknown_mutation_outcome`: post-dispatch or lost-acknowledgement mutation
   failure with `readback_required: true` and preserved `request_id` or
   `operation_id` requiring authoritative Cloud readback before any retry.
+
+## Harden GitHub Actions delivery and source-CI portability
+
+Provider download reports persistent upstream failures with bounded retry. Revision fixtures cover portable Git date offsets and native command status behavior.
