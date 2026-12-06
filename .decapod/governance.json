@@ -1105,6 +1105,11 @@
       "id": "issue-2111-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:7da969188265b483e420fab65204120097135da49bc702afe088900cac45de70"
+    },
+    {
+      "id": "issue-2111-v01791-scope",
+      "summary": "Record the rebased scope for issue #2111",
+      "input_digest": "sha256:247a79b3407322a0a7d4000c919b3a9c85b14b853af00f449c1a92474614901f"
     }
   ],
   "intents": {
@@ -1283,11 +1288,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
+      "intent": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures.",
       "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Verify production retry reauthorizes and denies persistent or authoritative failures. Use the already verified macOS and repeated multiworker Linux ARM64 provider fixture and run exact GitHub Actions before publication."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1321,7 +1326,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796520231Z"
+      "updated_at": "1796598494Z"
     },
     "trajectory": {
       "active_boundaries": [
