@@ -1135,6 +1135,11 @@
       "id": "issue-2216-v01753-merge",
       "summary": "Integrate signed v0.175.3 for headless governance",
       "input_digest": "sha256:d3daf2b2190eafd643a92bf666bf9e155125b9c1666ec1ce03e3b06eefa167ca"
+    },
+    {
+      "id": "issue-2216-v01753-plan",
+      "summary": "Record the accepted endpoint correction scope",
+      "input_digest": "sha256:215f2124ab2062303fc12908dddf4522127a0f72bcbe3f889e1995be7d7880ab"
     }
   ],
   "intents": {
@@ -1168,11 +1173,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Add non-TTY/headless session acquisition (--password-stdin, --password-file, --format json), authenticated session renewal/rotation (session renew, --rotate), DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 strict headless guard with per-worktree session isolation and governance-root read fallback, RPC session.acquire/session.renew parity, and three-tier forge-independent delivery qualification (local_verified, git_published, forge_admitted) with comprehensive conformance tests (#2216).",
+      "intent": "Qualify the existing headless and forge-independent delivery contract. Require the accepted policy to identify any bare Git delivery endpoint before Tier 2 and preserve exact readback and independent Local proof.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test headless_forge_interop_2216",
-        "decapod validate"
+        "Use the accepted-endpoint positive control, missing-endpoint refusal and exact GitHub Actions against the current release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1206,7 +1210,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796487782Z"
+      "updated_at": "1796520422Z"
     },
     "trajectory": {
       "active_boundaries": [
