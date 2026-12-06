@@ -3013,8 +3013,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
+- Repository signal fingerprint: `8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3167,3 +3167,15 @@ error `details`:
 ### Cloud enrollment and billing outcomes
 
 Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
+
+## Qualified native Rust library embedding contract (#2214)
+
+- **Additive Rust crate API (`src/decapod/core/library_seam.rs`, re-exported at crate root `src/decapod/lib.rs`)**:
+  - Preserves existing `LibraryRpcRequest`, `execute_library_rpc`, `evaluate_prompt_library`, `library_version`, and `validate_darkmatter_snapshot_library` with full backward compatibility.
+  - `discover_project_library(cwd: &Path) -> Result<LibraryProjectDiscovery, DecapodError>`: strictly read-only repository-bounded discovery writing zero bytes and classifying `LibraryProjectState::{Uninitialized, ManagedCompatible, StaleOrIncompatible, Untrusted, ReadOnly, CloudAuthRequired}` alongside detected version, backend, generated entrypoints, writability, trust reasons, and actionable recovery.
+  - `initialize_project_library(req: LibraryInitRequest, cancelled: Option<&AtomicBool>) -> Result<LibraryInitReport, DecapodError>`: delegates to canonical `init` with quiet library verbosity, explicit Local-only default (`allow_cloud_backend: false`), `opt_out` (`INIT_OPT_OUT`) / `dry_run` / read-only (`INIT_READ_ONLY_REFUSED`) / untrusted (`INIT_UNTRUSTED_TARGET`) refusal, authored instruction/config preservation, database schema bootstrap (`subsystems::initialize_all_dbs`), and concurrent first-use serialization.
+  - `acquire_session_library(cwd: &Path, agent_id: &str, supplied_password: Option<&str>, cancelled: Option<&AtomicBool>) -> Result<LibrarySessionReceipt, DecapodError>`: acquires or validates a caller-scoped Local session without touching `SESSION_P_VAL` or process env, redacting `session_password` in `Debug` output and failing closed (`INVALID_SESSION`, `CLOUD_AUTH_REQUIRED`, `READ_ONLY_PROJECT`, `UNTRUSTED_PROJECT`).
+  - `negotiate_library_compatibility(host_contract: &LibraryHostContract) -> LibraryCompatibilityVerdict`: deterministic, read-only semver range + `interop_profile_version` + operation-level (`LibraryOperationSupport`) and profile-level (`LibraryProfileSupport`) qualification matrix with migration and rollback guidance; descriptive only and never grants authority.
+- **Complete `Intent, Custody, Trajectory, Proof` RPC catalog (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
+  - Registers `todo.add` (`TodoAddParams`, mutating, session-required), `todo.done` (`TodoDoneParams`, mutating, session-required), and `todo.list` (`TodoListParams`, read-only, session-optional) in `rpc_catalog!` / `RPC_OPS` / `static_capabilities()` alongside `todo.claim`, `agent.init`, `workspace.{status,ensure,publish}`, `context.resolve`, `validate.run`, `interop.{manifest,negotiate,drift.check}`, and `observe.{specs,workspace,timeline}` while maintaining zero dispatcher-vs-manifest-vs-session-guard drift.
+- **Standalone Rust host reference (`examples/embedded_host.rs`)**: Compiles via `cargo build --example embedded_host` and demonstrates discovery, one-time Local initialization, caller-isolated session acquisition, task custody, isolated worktree creation, context resolution, observation, validation, and cold continuation by a second caller with zero `decapod` binary on `PATH` and zero daemon.

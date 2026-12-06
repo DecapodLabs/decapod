@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "accepted_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1066,130 +1066,193 @@
     }
   },
   "change": {
-    "id": "change_01M93NXF12MQS610RM8P89KGGH",
-    "base_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "id": "pr-native-embed-2214",
+    "base_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2166-v01770-composed-evidence": {
-      "statement": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope. The applicable focused tests passed on the composition.",
-      "falsifier": "The candidate changes route authority, treats a rejected enrollment as completed, or fails the loopback command contract.",
+    "claim-native-embed-2214": {
+      "statement": "The Decapod Rust library seam supports standalone binary-free Local embedding (discovery, idempotent init, caller-isolated session, full todo/workspace/context/observe/validate RPC lifecycle, compatibility negotiation) with zero CLI/RPC regressions, zero process-global env/cwd/SESSION_P_VAL bleed, and zero panics across the library boundary.",
+      "falsifier": "Any failure in tests/native_embedding_2214.rs (6/6), activation/agent_interop/init_reconciliation/interop_conformance (34/34), library_seam/interop/guard-parity unit tests (29/29), or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
+        "examples/embedded_host.rs",
+        "tests/agent_interop_conformance.rs",
+        "tests/interop_conformance.rs",
+        "tests/native_embedding_2214.rs"
       ]
     },
-    "issue-2166-v01780-composed-evidence": {
-      "statement": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope. The applicable focused tests passed on the composition.",
-      "falsifier": "The candidate changes route authority, treats a rejected enrollment as completed, or fails the loopback command contract.",
+    "issue-2181-embedded-fixture": {
+      "statement": "The native embedding composition preserves the external workspace alias checks. The synthetic curl quota test creates distinct executables through the fixture writer.",
+      "falsifier": "The workspace status admits an alias, leaks caller authority, or fails the fixture assertions for the HTTP 429 response and redaction.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
-      ]
-    },
-    "issue-2166-verified-account-contracts": {
-      "statement": "Released Decapod exposes the reviewed Cloud billing, repository enrollment, and organization CLI routes while preserving the admitted Cloud resilience behavior.",
-      "falsifier": "Repository enrollment dispatches without the supplied provider input, a Cloud billing route erases a typed refusal, or the accepted resilience and authorized readback contracts change.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
+        "tests/native_embedding_2214.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2166-verification-rescope",
-      "summary": "Record verified Cloud CLI source and scoped publication intent",
-      "input_digest": "sha256:ffbb06542840f8d937e45ef4d59761605d019c179658d7378b9412b2d0491072"
+      "id": "chk-01-rpc-params",
+      "summary": "feat(rpc): add typed TodoAdd, TodoDone, and TodoList RPC parameter contracts (#2214)",
+      "input_digest": "sha256:3d4bffff0904be0aeed5978792c860438fc138ba5a62235ce671b7253e52f089",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     },
     {
-      "id": "issue-2166-rescope-review",
-      "summary": "Record the reviewed Cloud CLI specification and task grant",
-      "input_digest": "sha256:8814bb15761fb5a86744e56169b65758fcb6db1d3074503209eacaf5c6941e07"
+      "id": "chk-22-merge-origin-master",
+      "summary": "chore(merge): integrate origin/master 14303813a (#2182)",
+      "input_digest": "sha256:987646e0e1be2f847af2e27642f4f5869bac4f28817a12c9b9bb835924d8a921",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     },
     {
-      "id": "issue-2166-v01753-merge",
-      "summary": "Integrate signed v0.175.3",
-      "input_digest": "sha256:fe0f65b86194a01962aab680d012732a29d6964b3ebb753fad3eeb6715de615c"
+      "id": "chk-32-merge-v01750",
+      "summary": "chore(merge): integrate origin/master a9ebe414f (v0.175.0)",
+      "input_digest": "sha256:ec2a5f43dfa3bb607edd7ccbbd21dba12601e5e5ec5c7cc64eabcd9bef0b998c",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     },
     {
-      "id": "issue-2166-v01753-reviews",
-      "summary": "Record scope and specification reviews against v0.175.3",
-      "input_digest": "sha256:0004f47a08875e7a3d153d5464791d88d3245312c36ce3d4153a21ab324468a6"
+      "id": "chk-44-spec-reviews",
+      "summary": "chore(governance): record INTERFACES, ARCHITECTURE, and SECURITY spec reviews (#2214)",
+      "input_digest": "sha256:162f38bc4c793905aa59f625c63ba17672562ebcaa282cd3a8ea1657a3f85e1d"
     },
     {
-      "id": "issue-2166-v01760-merge",
-      "summary": "Integrate signed v0.176.0 for the 2166 workstream",
-      "input_digest": "sha256:350d76c4e2acc1a5e76bcaff6b2f4dd1fa710b7fac73fc17d8d2d2691f7083ea"
+      "id": "chk-45-merge-2209",
+      "summary": "chore(merge): integrate origin/master 13ac0c3f7 (#2209)",
+      "input_digest": "sha256:62694b48e6477557cd5c93403a77debf2879c873c101885d28c2e502ffbd0a77",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     },
     {
-      "id": "issue-2166-v01760-reviews",
-      "summary": "Record v0.176.0 reviews for PR #2166",
-      "input_digest": "sha256:50b3662112eb2323018ec67a5e56f0b2eac7904fe4201f4bf23a7862c5b93941"
+      "id": "chk-55-spec-reviews-post2209",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2209 (#2214)",
+      "input_digest": "sha256:4dd3f2e72179115ad62d2818d2d7de9207b852a4d5788cf50ea3935168a76b7c"
     },
     {
-      "id": "issue-2166-v01770-merge",
+      "id": "chk-56-merge-v01751",
+      "summary": "chore(merge): integrate origin/master 14cdfdd4d (v0.175.1)",
+      "input_digest": "sha256:7ac30fc6755baa2746cfbd59414063ecc88492e6259ac2704d559ef41757bc86",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    {
+      "id": "chk-67-spec-reviews-v01751",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.1 (#2214)",
+      "input_digest": "sha256:798c377b77a5f508ece9f7d3e3159323b06b6d357430db9b571a2599ba27bb3d"
+    },
+    {
+      "id": "chk-68-merge-2210",
+      "summary": "chore(merge): integrate origin/master c112b3ba4 (#2210)",
+      "input_digest": "sha256:f075b7c871c6e9282335613da935c9f3b8910149c200786f8fcca93dc006580f",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    {
+      "id": "chk-78-spec-reviews-post2210",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2210 (#2214)",
+      "input_digest": "sha256:22a090289c2423df31e9d14b0a8e810d49a1375d269fc3b59b8a22a2e7b15f6f"
+    },
+    {
+      "id": "chk-79-merge-v01752",
+      "summary": "chore(merge): integrate origin/master 2633f01f8 (v0.175.2)",
+      "input_digest": "sha256:c4a812dc77c2d342522f6b8c772b51b13ce799d64eb4b8965acfaa5a95a3e59d",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    {
+      "id": "chk-90-spec-reviews-v01752",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.2 (#2214)",
+      "input_digest": "sha256:2546f95719a4d87bb6b61fa03deb4fcdbd9f9e5a017b01e5d1855a48b2f78668"
+    },
+    {
+      "id": "issue-2214-v01753-merge",
+      "summary": "Integrate signed v0.175.3 for native embedding",
+      "input_digest": "sha256:3ecd76c133918f1d37a83c426460810104d23c1cb854575be698f2a1cc4520fc"
+    },
+    {
+      "id": "issue-2214-v01753-plan",
+      "summary": "Record the embedded session isolation scope",
+      "input_digest": "sha256:92f9fa2ee656ce301f7c81d3daa3b03d48bd4b7bf6a855bdd03c83a4fca65d5d"
+    },
+    {
+      "id": "issue-2214-v01753-reviews",
+      "summary": "Record the v0.175.3 native embedding specification reviews",
+      "input_digest": "sha256:19d04d1b8a727bf15173083d6ebee8bd55b529056acd336e87dfaf1cc640d2b9"
+    },
+    {
+      "id": "issue-2214-v01760-merge",
+      "summary": "Integrate signed v0.176.0 with the verified PR source",
+      "input_digest": "sha256:2721d86cc1840ee7960f73fc10ddd7081ccf88477ce06abaeb1a39b5e3e9719b"
+    },
+    {
+      "id": "issue-2214-v01760-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:60aea1a17302fda235e70b8ec4c2138102dbaffd5b1bc754e42f992d8a6a727d"
+    },
+    {
+      "id": "issue-2214-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #2224",
+      "input_digest": "sha256:e3bef7c5778f5b66da700d518ab54b2eb9ae7b42b9205ff4bd7aed8493c9ada8"
+    },
+    {
+      "id": "issue-2214-v01770-merge",
       "summary": "Integrate signed v0.177.0 with the verified PR source",
-      "input_digest": "sha256:2989d76e67516122a48d4816bffbe0bfc59aa41044b2e5a9e613fe86c0d7dac2"
+      "input_digest": "sha256:3581d34931ac88ab19954e851d868cb9e13c9ea44f1e8771903dccfb0fd9bbd5"
     },
     {
-      "id": "issue-2166-v01770-scope",
-      "summary": "Record integrated scope for PR #2243",
-      "input_digest": "sha256:cae18fd351f6dd2bc57f4bbebcf1976057b7f930a444496f00f702ad892d6047"
+      "id": "issue-2214-v01770-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:d69267d52f1f02e7ba9cf891187139e8882892b108f85489316856b27fd29f78"
     },
     {
-      "id": "issue-2166-v01770-reviews",
-      "summary": "Record v0.177.0 reviews for PR #2243",
-      "input_digest": "sha256:ebfe4766135f1217bee742697f4d3d68be878f297c06fe4939a430145edbf54e"
+      "id": "issue-2214-v01770-reviews",
+      "summary": "Record v0.177.0 reviews for PR #2224",
+      "input_digest": "sha256:aa8c81d9357b58e0c0463105bc1afba0465da0594f3fe007cbcc4be4e334782b"
     },
     {
-      "id": "issue-2166-v01780-merge",
-      "summary": "Integrate signed v0.178.0 with the verified PR source",
-      "input_digest": "sha256:56ab347fba5f03da85cc231b8edd8999cf983689349680be3148369b3e684602"
+      "id": "issue-2214-v01780-merge",
+      "summary": "Merge origin/master v0.178.0 (0f27ba589) into PR #2224, preserve authored specs and #2234 updates, refresh specs, and record v0.178.0 reviews",
+      "input_digest": "sha256:2cd53b53323944ab173d879a037f878ec1b44985a4bbf0177f52bc1e4d35816c"
     },
     {
-      "id": "issue-2166-v01780-scope",
-      "summary": "Record integrated scope for PR #2243",
-      "input_digest": "sha256:0ae2ee4ea67c1f92453150d44cf5f57a3b70ff47d52dba1aa45da073c5abce0e"
+      "id": "issue-2214-v01780-dockerfile",
+      "summary": "Refresh managed Dockerfile.decapod and manifest projections for v0.178.0",
+      "input_digest": "sha256:f7e3dbf9a41ce270f77b1e16221024f7ab8648883c4621a4219ea1a4a545d709"
     },
     {
-      "id": "issue-2166-v01780-reviews",
-      "summary": "Record v0.178.0 reviews for PR #2243",
-      "input_digest": "sha256:899cc0622979db9ecce371a6eedcb4c76891aedd3152f7858159ba3665d2d8eb"
+      "id": "issue-2214-24bdcd3e7-merge",
+      "summary": "Merge origin/master 24bdcd3e7 (PR #2243) into PR #2224, preserve #2243 and #2214 living specs, refresh v0.178.0 projections, and record reviews",
+      "input_digest": "sha256:e749c985bafe099678d193dec8673c086ad7e8707ced2f741ee4e678f8e21b8a"
     }
   ],
   "intents": {
-    "intent:change_01M93NXF12MQS610RM8P89KGGH": {
+    "intent:run-native-embed-2214": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
       ],
       "constraints": [
-        "allow:[.decapod/config.toml",
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/error.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/cloud_admin_boundary.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+      "id": "intent:run-native-embed-2214",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the verified Cloud billing and enrollment CLI changes\n\nGitHub #2166 and #1896. Carry forward the tested Cloud CLI routing source and include the required proof source inventory review. Preserve accepted Cloud resilience, token boundaries, and commercial-copy policy.",
-      "refined_intent": "Publish the verified Cloud billing and enrollment CLI changes\n\nGitHub #2166 and #1896. Carry forward the tested Cloud CLI routing source and include the required proof source inventory review. Preserve accepted Cloud resilience, token boundaries, and commercial-copy policy.",
+      "raw_intent": "Qualify native Rust library seam for agent-runtime integration (#2214)",
+      "refined_intent": "Harden execute_library_rpc, add typed discovery/init/session/negotiation library operations, complete todo RPC ops, add standalone embedded_host example, and verify conformance/parity/overhead in native_embedding_2214",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1201,171 +1264,8 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
-          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:customer_flow_constraints",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
-          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:accessible_onboarding_flow",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
-          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:commercial:pricing_entitlement_consistency",
-          "evidence_kind": "failing_baseline_control",
-          "function": "commercial_org",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
-          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
-          "evidence_kind": "failing_baseline_control",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
-          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:end_to_end_signup_regression",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
-          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:signup_supportability_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass. | Deliver the verified Cloud billing and enrollment CLI contracts | Carry the reviewed Cloud CLI routing, enrollment token boundary, and organization errors forward on signed v0.175.2. Record the exact proof input inventory and preserve Cloud resilience and the current published commercial-copy scope.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        }
-      ],
       "human_questions": [],
-      "intent": "Rebind the tested Cloud billing and enrollment CLI RPC routes to the accepted source. Preserve route consent, typed failures and readback semantics. Keep commercial pricing content outside this engineering scope.",
-      "original_request": "Finish the scoped #2166 engineering work and merge after exact GitHub Actions pass.",
+      "intent": "Integrate the native embedding seam with accepted external workspace custody and alias refusal. Keep credential redaction and explicit actor handling. Apply the existing synthetic curl fixture writer to the failing Linux quota test.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
@@ -1375,65 +1275,112 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
-          "spec_material_hash": "46d206d1667c0fdc9496094a702eb4e90e1dc5c83c696abac311acca9177e84b"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2224 native Rust library seam architecture prose and refreshed v0.178.0 codebase attestations.",
+          "reviewed_code_fingerprint": "8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3",
+          "spec_material_hash": "c0b301c33658cac5a5f325ed2a9167df93ccb03d222f9a4a1cbd2c522e21109b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
-          "spec_material_hash": "b8fe5b030b8d85432e1627ab2e6bcd6139fdc530558efd3d53b36aae3e9599d0"
+          "reason": "Reconciled INTERFACES.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2224 native library seam & RPC catalog prose and refreshed v0.178.0 attestations.",
+          "reviewed_code_fingerprint": "8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3",
+          "spec_material_hash": "13c99b34cf74ddfaf1a0f954799067d918ba610636d519d05db98cf4c58306c4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "a9ce9d923344556c46042ee5f56cdb6373be2a7cda180850d0971c8d0d3a214f",
-          "spec_material_hash": "1156d576c66449ecb88823bcbae5c88a78690374b4a1a0c57cce2cc981c313e5"
+          "reason": "Reconciled SECURITY.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2224 credential confinement & workspace status identity prose and refreshed v0.178.0 attestations.",
+          "reviewed_code_fingerprint": "8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3",
+          "spec_material_hash": "33b61274877e75745d8bc159535421c0bd3e55998e45facb93dd789671e74d3e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Deliver the verified Cloud billing and enrollment CLI contracts",
+      "title": "Qualify native Rust library seam for agent-runtime integration (#2214)",
       "todo_ids": [
-        "code_01m93nsrxjzfc3b4"
+        "test_01m92v91nmhpx7th"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796555838Z"
+      "updated_at": "1796563821Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
       ],
-      "artifact_hash": "sha256:f3e460cc539fb8ceac8c1020b8817d8052f470d6eda03d18e3d85f7bc62d75c5",
+      "artifact_hash": "sha256:93bcb7385702a01f890b988c5e8613e0fbc1646fc67ce0ca4342ffb5b902859e",
       "checks": [
         {
-          "name": "prior-source-and-hosted-scope",
+          "name": "activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_init_reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "embedded_host_example_build",
+          "status": "passed"
+        },
+        {
+          "name": "init_reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "native_embedding_2214",
+          "status": "passed"
+        },
+        {
+          "name": "unit_library_seam_and_interop_parity",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M93NXF4ZP9RJXCN68VFX8RWG",
+            "detail": "trajectory:run-native-embed-2214",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1442,36 +1389,54 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M93NXF4ZP9RJXCN68VFX8RWG": {
+          "run-native-embed-2214": {
             "evidence_only": true,
-            "id": "branch_01M93NXF4ZP9RJXCN68VFX8RWG",
-            "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
+            "id": "run-native-embed-2214",
+            "intent_id": "intent:run-native-embed-2214",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/cloud_admin_boundary.rs",
-                  "All five push workflows passed for ff43263c88e8632913e027fb43e574e416a20ea2, and 42 exact raw provider artifacts verified. Carry the same tested source and config bytes under the task grant that specifically includes the conditional proof input inventory review."
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/core/library_seam.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/lib.rs",
+                  "examples/embedded_host.rs",
+                  "tests/native_embedding_2214.rs",
+                  "docs/agent/command-contracts.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
                 ],
                 "proof_refs": [
-                  "prior-source-and-hosted-scope"
+                  "baseline_activation_conformance",
+                  "baseline_agent_interop_conformance",
+                  "baseline_init_reconciliation",
+                  "baseline_interop_conformance",
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "embedded_host_example_build",
+                  "native_embedding_2214",
+                  "activation_conformance",
+                  "agent_interop_conformance",
+                  "init_reconciliation",
+                  "interop_conformance",
+                  "unit_library_seam_and_interop_parity"
                 ],
                 "scope": [
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[.decapod/config.toml",
-                  "docs/agent/command-contracts.md",
-                  "src/decapod/cli.rs",
-                  "src/decapod/core/cloud_admin.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/error.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/lib.rs",
-                  "tests/cloud_admin_boundary.rs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1481,38 +1446,41 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
       "evidence": [
-        "All five push workflows passed for ff43263c88e8632913e027fb43e574e416a20ea2, and 42 exact raw provider artifacts verified. Carry the same tested source and config bytes under the task grant that specifically includes the conditional proof input inventory review."
+        "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
       ],
       "inspected_files": [
-        "tests/cloud_admin_boundary.rs"
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs"
       ],
-      "intent_id": "intent:change_01M93NXF12MQS610RM8P89KGGH",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "intent_id": "intent:run-native-embed-2214",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/agent/command-contracts.md",
+        "examples/embedded_host.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/library_seam.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/native_embedding_2214.rs"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[.decapod/config.toml",
-        "docs/agent/command-contracts.md",
-        "src/decapod/cli.rs",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/error.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/lib.rs",
-        "tests/cloud_admin_boundary.rs"
+        "root"
       ],
-      "run_id": "branch_01M93NXF4ZP9RJXCN68VFX8RWG",
+      "run_id": "run-native-embed-2214",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m93nsrxjzfc3b4",
+      "task_id": "test_01m92v91nmhpx7th",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
