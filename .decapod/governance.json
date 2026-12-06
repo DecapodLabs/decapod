@@ -1111,6 +1111,11 @@
       "id": "issue-2084-reviewed-v01752",
       "summary": "Record v0.175.2 reviews for independent hosted consumer and library proof",
       "input_digest": "sha256:41e32346d2f0f4e934d51fb90adfc3e96b88b00ee75e37f0b8b21150c5305984"
+    },
+    {
+      "id": "issue-2084-accepted-v01753-merge",
+      "summary": "Integrate signed v0.175.3",
+      "input_digest": "sha256:eb4c8bfae6b35c86f7b088bb585b90f3b4710b84db4b12d5177561b62cf82788"
     }
   ],
   "intents": {
