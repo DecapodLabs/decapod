@@ -3087,3 +3087,10 @@ The executable custody fixture runs the Ubuntu workflow recipe with GNU
 cancellation and missing receipts. On other Unix hosts, the test reports its
 GNU tool requirement as an ignore reason. The portable custody policy cases
 still exercise artifact identity, corruption, and receipt verification.
+
+### Generated manifest conflicts in concurrent worktree fixtures
+
+The combined-candidate and target-advance fixtures accept a conflict in the
+derived managed manifest and regenerate it through native spec refresh. The
+fixtures still refuse unexpected application conflicts and verify broken
+combined behavior and stale proof before accepting the repaired candidates.
