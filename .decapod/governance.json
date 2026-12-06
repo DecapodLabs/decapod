@@ -1095,6 +1095,11 @@
       "id": "issue-2079-v01760-proof",
       "summary": "Record the exercised delivery proof claim",
       "input_digest": "sha256:1ef7fdcd54dd9d2b60279ef13775598ed0afe67939b1514677644d56541fdc17"
+    },
+    {
+      "id": "issue-2181-v01760-quota-plan",
+      "summary": "Record scope for the synthetic quota fixture",
+      "input_digest": "sha256:bc6edacf120d943020e6c7b0c5c5dea6826b5edc00456eae4d866e56f0cc91fb"
     }
   ],
   "intents": {
@@ -1280,7 +1285,7 @@
       "original_request": "Resolve scoped Decapod GitHub issues, publish and merge after the exact candidate passes GitHub Actions, then deliver the release.",
       "phases": [],
       "proof_hooks": [
-        "The mdBook installer passed four loopback cases and actionlint. The provider passed ten macOS checks and twelve Linux checks across ten eight-worker repetitions. The source-CI profile fixture passed 60 macOS and 65 Linux tests."
+        "The observed HTTP 429 fixture failure uses the existing child-process writer with separate synthetic success and rate-limit executables. The same Local Linux and macOS provider tests retain the response, redaction, quota, ordering, and failure assertions."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1314,7 +1319,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796529701Z"
+      "updated_at": "1796537319Z"
     },
     "trajectory": {
       "active_boundaries": [
