@@ -1393,6 +1393,11 @@
       "id": "chk-2236-post2242-interfaces-md",
       "summary": "Refresh INTERFACES.md attestation after merging origin/master 0d360c5e3 (#2242)",
       "input_digest": "sha256:36da3cf1be7c32793997b61012576d26c3a6f65b9705bf56c18339ae46cc3b37"
+    },
+    {
+      "id": "chk-2236-post2242-operations-md",
+      "summary": "Refresh OPERATIONS.md attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:b1bbd7d769e610442985c38f0addfaf099d603bbdcc410cbed4c4845e6babeb9"
     }
   ],
   "intents": {
