@@ -1343,6 +1343,11 @@
       "id": "issue-2236-50-v1791-sem",
       "summary": "chore(managed): refresh SEMANTICS.md for v0.179.1 (#2236)",
       "input_digest": "sha256:5a862b0ab0b50b05e41c4bfc0e7f1f0d50a045828658698fcb7913d5a9b49441"
+    },
+    {
+      "id": "issue-2236-51-v1791-val",
+      "summary": "chore(managed): refresh VALIDATION.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:216050aaf11982d096b6cc740e5f5799d4b4bab08b43801f0ecb664762d27a48"
     }
   ],
   "intents": {
