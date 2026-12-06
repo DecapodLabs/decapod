@@ -3029,7 +3029,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ee4a584ebd4ce141e599c427c5bee38529589be12c63162612340981ed912f20`
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3103,6 +3103,10 @@ The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
 
-## Cloud custody loopback registration
+### Cloud account boundary fixtures
 
-The hosted custody fixture handles both contributor account registration and account status before verifying workspace custody, relay isolation, and lost acknowledgements.
+The loopback Cloud admin target covers resource limits, enrollment and signup handoff, billing and MFA outcomes, and organization readback. It checks that the Cloud fixture creates no local SQLite state.
+
+## Preserve Local authoring custody during writer contention
+
+The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
