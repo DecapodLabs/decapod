@@ -1085,6 +1085,11 @@
       "id": "issue-2166-v01753-merge",
       "summary": "Integrate signed v0.175.3",
       "input_digest": "sha256:fe0f65b86194a01962aab680d012732a29d6964b3ebb753fad3eeb6715de615c"
+    },
+    {
+      "id": "issue-2166-v01753-reviews",
+      "summary": "Record scope and specification reviews against v0.175.3",
+      "input_digest": "sha256:0004f47a08875e7a3d153d5464791d88d3245312c36ce3d4153a21ab324468a6"
     }
   ],
   "intents": {
@@ -1304,22 +1309,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The verified specification preserves the accepted Cloud resilience, authorization and credential boundaries across CLI account operations.",
-          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "reason": "The v0.175.3 spec retains the already reviewed authored ARCHITECTURE change at the same verified implementation boundary.",
+          "reviewed_code_fingerprint": "9e3aaf8f8e340436f2fcb185d786f5c1f7204d6abff4cb3c0c68bee09dfba453",
           "spec_material_hash": "f66ec71c8139690bcbc92daaa41473a8a3d27537bd565568716c131bf31f1002"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The verified specification preserves the accepted Cloud resilience, authorization and credential boundaries across CLI account operations.",
-          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "reason": "The v0.175.3 spec retains the already reviewed authored INTERFACES change at the same verified implementation boundary.",
+          "reviewed_code_fingerprint": "9e3aaf8f8e340436f2fcb185d786f5c1f7204d6abff4cb3c0c68bee09dfba453",
           "spec_material_hash": "c4f8ee5fff7ebab800fec70329d4694e5c883b6d1ea9013f2d7ffa2fcde8097a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The verified specification preserves the accepted Cloud resilience, authorization and credential boundaries across CLI account operations.",
-          "reviewed_code_fingerprint": "9d36c046cc4fc4dac212f6ef88c3f9da19b1a54f95700beace64277383cb21c1",
+          "reason": "The v0.175.3 spec retains the already reviewed authored SECURITY change at the same verified implementation boundary.",
+          "reviewed_code_fingerprint": "9e3aaf8f8e340436f2fcb185d786f5c1f7204d6abff4cb3c0c68bee09dfba453",
           "spec_material_hash": "89153615e2c0605dfcc65f4d9fcf715f40869e67c0e55eae100c298a19371f4c"
         }
       ],
@@ -1331,7 +1336,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796493939Z"
+      "updated_at": "1796519707Z"
     },
     "trajectory": {
       "active_boundaries": [
