@@ -1068,6 +1068,14 @@
       "proof_refs": [
         "tests/group_broker.rs"
       ]
+    },
+    "issue-2118-v01780-composed-evidence": {
+      "statement": "Preserve the terminal Local broker outcome when completion is refused after yielding custody. Keep verified completion and another live worktree’s custody intact. The applicable focused tests passed on the composition.",
+      "falsifier": "A yielded task completion is ambiguous, executes a duplicate broker request, changes the open task, or damages a live peer worktree lease.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/group_broker.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1090,6 +1098,11 @@
       "id": "issue-2118-v01780-scope",
       "summary": "Record integrated scope for issue #2118",
       "input_digest": "sha256:45a7572be8c9160347b0c14c1464e0a5a80d3823832122cd99b510c4fcb6d774"
+    },
+    {
+      "id": "issue-2118-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for issue #2118",
+      "input_digest": "sha256:c3cbf5ced70fc9a62f9601e141af04a057e5af78f436989901de044da212698a"
     }
   ],
   "intents": {
@@ -1276,23 +1289,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The change reuses the existing broker outcome and canonical task storage.",
-          "reviewed_code_fingerprint": "1562a30a6b2d0623125bf0d6fc08a2266fca9c9424a10131e66667a551bed15c",
-          "spec_material_hash": "b442fe85f33fc69527003e86d406287d35cd1000fa74cedb18eff335c5630890"
+          "reason": "Preserve the terminal Local broker outcome when completion is refused after yielding custody. Keep verified completion and another live worktree’s custody intact. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "955adaac112ee2de49daf4d2e7d550d2a0b69be14ab17c6e336fc6257d454329",
+          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The plain completion route distinguishes a terminal denial and explains the supported validated route.",
-          "reviewed_code_fingerprint": "1562a30a6b2d0623125bf0d6fc08a2266fca9c9424a10131e66667a551bed15c",
-          "spec_material_hash": "e894831299224f47e400cfc7507e8c51f111e0839b0da17d1a3d86d0bec35c9d"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "955adaac112ee2de49daf4d2e7d550d2a0b69be14ab17c6e336fc6257d454329",
+          "spec_material_hash": "bff20cf24e70ee9f0712ee9f63e1c95589b48a615d334fc5525befeb6114c7f0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Missing custody continues to refuse before a task mutation.",
-          "reviewed_code_fingerprint": "1562a30a6b2d0623125bf0d6fc08a2266fca9c9424a10131e66667a551bed15c",
-          "spec_material_hash": "cc4a95e8cfd839d3a4c973dda7043e3853e02ed2a5c42b88e9ac09aebcc061e4"
+          "reason": "Preserve the terminal Local broker outcome when completion is refused after yielding custody. Keep verified completion and another live worktree’s custody intact. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "955adaac112ee2de49daf4d2e7d550d2a0b69be14ab17c6e336fc6257d454329",
+          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
         }
       ],
       "state": "APPROVED",
@@ -1303,7 +1316,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796556895Z"
+      "updated_at": "1796557049Z"
     },
     "trajectory": {
       "active_boundaries": [
