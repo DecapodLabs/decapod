@@ -2606,3 +2606,7 @@ The Cloud admin layer routes organization limits to the resource-limits operatio
 ## Preserve Local authoring custody during writer contention
 
 Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
+
+## Expose bounded read-only claim health inspection
+
+The Local health inspection uses the canonical Dactyl read snapshot and evaluates proof events without refreshing the advisory cache. The existing human-facing health getter remains available.
