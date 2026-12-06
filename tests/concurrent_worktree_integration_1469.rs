@@ -937,7 +937,9 @@ fn scenario_2_clean_merge_failing_interface_and_behavior_blocks_admission_until_
         let unmerged = git(&wt_a, &["diff", "--name-only", "--diff-filter=U"]);
         for path in unmerged.lines().filter(|l| !l.is_empty()) {
             assert!(
-                path == ".decapod/governance.json" || path.starts_with(".decapod/managed/specs/"),
+                path == ".decapod/governance.json"
+                    || path == ".decapod/managed/.manifest.json"
+                    || path.starts_with(".decapod/managed/specs/"),
                 "unexpected source conflict during clean merge: {unmerged}"
             );
             let side = if path == ".decapod/managed/specs/INTERFACES.md" {
@@ -1382,7 +1384,9 @@ fn scenario_3_target_advance_invalidates_b_receipt_with_stale_until_rebased_and_
         let unmerged = git(&wt_b, &["diff", "--name-only", "--diff-filter=U"]);
         for path in unmerged.lines().filter(|l| !l.is_empty()) {
             assert!(
-                path == ".decapod/governance.json" || path.starts_with(".decapod/managed/specs/"),
+                path == ".decapod/governance.json"
+                    || path == ".decapod/managed/.manifest.json"
+                    || path.starts_with(".decapod/managed/specs/"),
                 "unexpected conflict rebasing onto A's landed main: {unmerged}"
             );
             let side = if path == ".decapod/managed/specs/ARCHITECTURE.md" {
