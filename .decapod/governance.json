@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "14cdfdd4d578ca9e1e5f8e15a79c8e6a68203e19",
+    "accepted_commit": "a9ebe414f914538f377720b5ac3a4d81db0fd7bc",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -118,6 +118,16 @@
           "src/decapod/core/trajectory/scope.rs"
         ],
         "statement": "Existing bounded task scope parser preserves JSON paths and only exact archived legacy projection fragments receive deterministic repair with history retained and approval revoked.",
+        "status": "open"
+      },
+      "claim:claim-2163-classification": {
+        "falsifier": "Any error path collapses distinct classes, leaks confidential provider terms, or returns unbounded Retry-After.",
+        "statement": "CLI and RPC Cloud error envelopes distinguish resource_limit, authorization_denied, authentication_required, service_unavailable, maintenance, retryable_read, state_conflict, and unknown_mutation_outcome using dactyl-db 0.25.0 with bounded Retry-After and portable commercial terminology.",
+        "status": "open"
+      },
+      "claim:claim-2163-continuity": {
+        "falsifier": "Any transient failure creates .decapod/data/decapod.db or todo.db, wipes Cloud sessions, blindly replays a non-idempotent write, or auto-renews revoked authority.",
+        "statement": "Temporary Cloud unavailability preserves committed Cloud backend, enrollment, and valid sessions, never creates local SQLite files, and fails closed with stable request identity and readback guidance on post-commit unknown outcomes.",
         "status": "open"
       },
       "claim:claim-v0170-gha-only-publication": {
@@ -1056,109 +1066,94 @@
     }
   },
   "change": {
-    "id": "change_01M93C248E104FHKCGFBAF3M29",
-    "base_commit": "14cdfdd4d578ca9e1e5f8e15a79c8e6a68203e19",
+    "id": "change_01M936GTM1GHKNMECT82M0VTAQ",
+    "base_commit": "a9ebe414f914538f377720b5ac3a4d81db0fd7bc",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim:forge-independent-delivery-tiers-2216": {
-      "statement": "Readiness and publication classify delivery endpoints into local_verified, git_published, and forge_admitted; non-GitHub and explicitly accepted bare local Git delivery remotes validate and publish via pure Git without gh while never claiming forge_admitted/pr_verified and failing closed on unconfigured/stale/diverged refs.",
-      "falsifier": "A local-only repo claims git_published, an unconfigured local/bare remote or candidate-only opt-in is accepted, a non-GitHub remote invokes gh or claims forge_admitted/pr_verified, or a diverged/stale remote ref passes validation.",
+    "claim-2215-external-workspaces": {
+      "statement": "Externally provisioned Git worktrees fail closed until explicitly attached via decapod workspace attach for an actively claimed task, enforce identical lease/actor/identity custody, and are never deleted by workspace prune or detach.",
+      "falsifier": "Any unattached, symlink-aliased, protected-branch, mismatched-repo, drifted-branch, expired-lease, or hijacked external worktree admitted, or any externally_provisioned worktree or uncommitted file deleted by workspace prune or detach.",
       "status": "supported",
       "proof_refs": [
-        "tests/headless_forge_interop_2216.rs",
-        "tests/unit/core/validation_history_integration_tests.rs"
-      ]
-    },
-    "claim:headless-session-lifecycle-2216": {
-      "statement": "Non-TTY headless session acquisition (--password-stdin, --password-file 0600, --format json), authenticated renewal/rotation (session renew, --rotate), and DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 never leak plaintext secrets in argv/stdout/stderr/JSON, preserve runtime_credentials AST proof and per-worktree session isolation, and fail closed on missing/wrong/expired/revoked credentials.",
-      "falsifier": "Any plaintext password appears in stdout/stderr/JSON under --password-file/--password-stdin/--format json, argv secrets are accepted, DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 auto-acquires/clobbers sessions, runtime_credentials AST proof fails, or per-worktree session expiry leaks across sibling worktrees.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/gatekeeper/runtime_credentials.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/headless_forge_interop_2216.rs",
-        "tests/sqlite_maintenance.rs"
+        "tests/external_workspace_2215.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-2216-01-gov-init",
-      "summary": "Initialize governance plan, claims, and orientation for #2216 on v0.175.1",
-      "input_digest": "sha256:3e37fc8f23a102163e8dc9032df592163e21b6d41a11edd07d729bca6a024f13",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "cp-2215-v2-00-init-journal",
+      "summary": "Start #2215 PR governance journal bound to secu_01m92vspj3bnx811",
+      "input_digest": "sha256:960b6c0595ab9c0590fc23777a1ed38b3b3ab958b1b83daac176e70325e974b2"
     },
     {
-      "id": "ckpt-2216-final-spec-reviews",
-      "summary": "Record final content-bound spec reviews for ARCHITECTURE, INTERFACES, and SECURITY (#2216)",
-      "input_digest": "sha256:826d100ad59166772112e469475f4c2a191a45d0c110c37cdd95266005b50fd1",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "cp-2215-v2-23-spec-reviews",
+      "summary": "Record spec reviews for ARCHITECTURE, INTERFACES, and SECURITY (#2215)",
+      "input_digest": "sha256:68b26aed7a4ad87e382ad11310f793ac838dce1db4e8d0bd5f9f276c5b9b9ac8"
     },
     {
-      "id": "ckpt-2216-merge-c112b3ba4",
-      "summary": "Merge origin/master c112b3ba4 (#2210) into #2216",
-      "input_digest": "sha256:2e572967a74d7c5d067907b71642f995c700f06a912f78eecc51ec94d741e48b",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "cp-merge-13ac0c3f7",
+      "summary": "Integrate origin/master 13ac0c3f7 (#2209)",
+      "input_digest": "sha256:edcec69db96c1c541413866494eff709968c1ffa3f51fe327180e43a7051a87d"
     },
     {
-      "id": "ckpt-2216-postmerge-spec-reviews",
-      "summary": "Record post-merge spec reviews for c112b3ba4 (#2216)",
-      "input_digest": "sha256:1d8a821f18e49ee7e1c6310893079e8f3e20680d6da69dbc2ca24dc588355320",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "cp-review-specs-13ac0c3f7",
+      "summary": "Record updated spec reviews for dc97c722 after 13ac0c3f7 merge",
+      "input_digest": "sha256:840a1c5b7342bd293426b032e088fd29aa41ae59abd7d7251ebe70d01c79c9be"
     },
     {
-      "id": "ckpt-2216-merge-2633f01f8",
-      "summary": "Merge origin/master 2633f01f8 (v0.175.2) into #2216",
-      "input_digest": "sha256:8341f55d5d41a9615a25840b9ea9ea0350ca5e65bfb495110fffe5ecc7c73759",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "cp-merge-v01751",
+      "summary": "Integrate signed v0.175.1 (14cdfdd4d)",
+      "input_digest": "sha256:799e84e9338b7602c33fc269b96347ed530e17b353aeb68b9964cb81081a67fb"
     },
     {
-      "id": "ckpt-2216-v1752-spec-reviews",
-      "summary": "Record post-merge spec reviews for v0.175.2 (#2216)",
-      "input_digest": "sha256:345ea5eb69cbc212cb69bd7629b70319a99ae5fc76b9d4fb40d5c3e3d46f2fe1",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "cp-review-specs-v01751",
+      "summary": "Record updated spec reviews for signed v0.175.1",
+      "input_digest": "sha256:fece784b81aac7e49390d939d33289807f19b889dd970114c402c79d820d4b6e"
     },
     {
-      "id": "issue-2216-v01753-merge",
-      "summary": "Integrate signed v0.175.3 for headless governance",
-      "input_digest": "sha256:d3daf2b2190eafd643a92bf666bf9e155125b9c1666ec1ce03e3b06eefa167ca"
+      "id": "cp-merge-c112b3ba4",
+      "summary": "Integrate origin/master c112b3ba4 (#2210)",
+      "input_digest": "sha256:c453c360401f2aac11b3e65953482c316cff10770479c1e78f19577e9c1ca0e8"
     },
     {
-      "id": "issue-2216-v01753-plan",
-      "summary": "Record the accepted endpoint correction scope",
-      "input_digest": "sha256:215f2124ab2062303fc12908dddf4522127a0f72bcbe3f889e1995be7d7880ab"
+      "id": "cp-review-specs-c112",
+      "summary": "Record updated spec reviews after c112b3ba4 merge",
+      "input_digest": "sha256:349a039ff69fe0952f2c180f3c750f79d83c4d41397f094175a553d6faf6ad93"
     },
     {
-      "id": "issue-2216-v01753-reviews",
-      "summary": "Record the v0.175.3 headless delivery specification reviews",
-      "input_digest": "sha256:50d4c0cc10b806def73eae85c840f1ddea742fba981aa7aa923e62c64db7eacb"
+      "id": "cp-merge-v01752",
+      "summary": "Integrate origin/master v0.175.2 (2633f01f8)",
+      "input_digest": "sha256:00c1a4e27f750ebbb927f96959b30e441c991abd53e583af006258fe60c2ecf0"
     },
     {
-      "id": "issue-2216-v01754-merge",
-      "summary": "Integrate signed v0.175.4 with the verified PR source",
-      "input_digest": "sha256:2e2f48d9e1053934153de08409e1c8b810e011830a59a58eb548985bb2701faf"
+      "id": "cp-review-specs-2633",
+      "summary": "Record updated spec reviews after 2633f01f8 merge",
+      "input_digest": "sha256:cf399fecab98db7b18c733271f52043a2a5088d5a28d3643441ef7a7e5c4ff62"
     },
     {
-      "id": "issue-2216-v01754-reviews",
-      "summary": "Record v0.175.4 reviews for PR #2223",
-      "input_digest": "sha256:f962098b5ec9e626c9aa9106b19bee1d1569eaa38136a8329928f9dbfe8b7c38"
+      "id": "cp-review-specs-v01752",
+      "summary": "Record updated spec reviews for signed v0.175.2",
+      "input_digest": "sha256:b6c8956d217cb491ea398e7c154056f20282fef08bb81344d7d9033af060a825"
+    },
+    {
+      "id": "issue-2215-v01760-merge",
+      "summary": "Integrate signed v0.176.0 with the verified PR source",
+      "input_digest": "sha256:517e76b698265d7413da932fa20f4c1477e7762b4112c4b803fc3fadc10cd62e"
+    },
+    {
+      "id": "issue-2215-v01760-scope",
+      "summary": "Record integrated scope for PR #2228",
+      "input_digest": "sha256:e65b4885cf7728d1ae9e9bd8159d3e686e970548034c6eea050493ef298f4406"
+    },
+    {
+      "id": "issue-2215-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #2228",
+      "input_digest": "sha256:2cd4b611fe4cfaff77e3c8d00d764d7e36a228cc33274cef61addcaac15ac160"
     }
   ],
   "intents": {
-    "intent:change_01M93C248E104FHKCGFBAF3M29": {
+    "intent:change_01M936GTM1GHKNMECT82M0VTAQ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1168,14 +1163,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M93C248E104FHKCGFBAF3M29",
+      "id": "intent:change_01M936GTM1GHKNMECT82M0VTAQ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216) on v0.175.1",
-      "refined_intent": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216) on v0.175.1",
+      "raw_intent": "Qualify externally provisioned workspaces without delegating governance authority (#2215)",
+      "refined_intent": "Qualify externally provisioned workspaces without delegating governance authority (#2215)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1188,88 +1183,167 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify the existing headless and forge-independent delivery contract. Require the accepted policy to identify any bare Git delivery endpoint before Tier 2 and preserve exact readback and independent Local proof.",
+      "intent": "Keep external workspace admission host-local, grant-checked before binding, and non-destructive on detach and retirement.",
       "phases": [],
       "proof_hooks": [
-        "Use the accepted-endpoint positive control, missing-endpoint refusal and exact GitHub Actions against the current release."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.175.4.",
-          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
-          "spec_material_hash": "1382a43a503e38e1b4214a9957e6987aba61a7a7daa687eaf0d53b2a315c3dea"
+          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31",
+          "spec_material_hash": "930618327f7a0d5a9ad835b1926713db8b2dc6de4099ce2f09e0cbcda3f5fe15"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.175.4.",
-          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
-          "spec_material_hash": "7859ab4bc85836a21d29962bfcc0b2fb0c26a6d10693b9dee8056e38c6af9523"
+          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31",
+          "spec_material_hash": "c32e04373ab0adf6555f925f7080e29921dd62adb9d91e47f4675cf9cae799db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.175.4.",
-          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
-          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31",
+          "spec_material_hash": "42ebcf59949c87a4d5c7311594ecc7229e659cb58d8393a8eb44f9f66f89ab60"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216) on v0.175.1",
+      "title": "Qualify externally provisioned workspaces without delegating governance authority (#2215)",
       "todo_ids": [
-        "apis_01m93by7v45hygxe"
+        "secu_01m92vspj3bnx811"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796524845Z"
+      "updated_at": "1796530092Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9e39a6f38a687a5c7706313f89e9631c6a0ca6ec729d4de5260d4d7fd8b79b83",
-      "checks": [],
+      "artifact_hash": "sha256:ad500fa13875b589d439a13106733644ae6cebb9996377c0b419c8d1c44c602b",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "external_tracker_compatibility",
+          "status": "passed"
+        },
+        {
+          "name": "external_workspace_2215",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_regression_suites",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M93C248E104FHKCGFBAF3M29",
+            "intent_id": "intent:change_01M936GTM1GHKNMECT82M0VTAQ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M93C248E104FHKCGFBAF3M29",
+            "intent_id": "intent:change_01M936GTM1GHKNMECT82M0VTAQ",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M936GTQWE1AGEJYJ7GNX7HGE",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M936GTM1GHKNMECT82M0VTAQ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M936GTQWE1AGEJYJ7GNX7HGE": {
+            "evidence_only": true,
+            "id": "branch_01M936GTQWE1AGEJYJ7GNX7HGE",
+            "intent_id": "intent:change_01M936GTM1GHKNMECT82M0VTAQ",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/authoring.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/cli.rs",
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "src/decapod/core/workspace_diagnostic.rs",
+                  "tests/external_workspace_2215.rs",
+                  "tests/external_tracker_compatibility.rs",
+                  "tests/unit/plugins/verify_tests.rs",
+                  "docs/agent/command-contracts.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets",
+                  "external_workspace_2215",
+                  "external_tracker_compatibility",
+                  "workspace_regression_suites"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M93C248E104FHKCGFBAF3M29",
-      "modified_files": [],
+      "intent_id": "intent:change_01M936GTM1GHKNMECT82M0VTAQ",
+      "modified_files": [
+        "docs/agent/command-contracts.md",
+        "src/decapod/cli.rs",
+        "src/decapod/core/authoring.rs",
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_diagnostic.rs",
+        "src/decapod/lib.rs",
+        "tests/external_tracker_compatibility.rs",
+        "tests/external_workspace_2215.rs",
+        "tests/unit/plugins/verify_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M93C24D7KERVZTE4FENPASHA",
+      "run_id": "branch_01M936GTQWE1AGEJYJ7GNX7HGE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "apis_01m93by7v45hygxe",
+      "task_id": "secu_01m92vspj3bnx811",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
