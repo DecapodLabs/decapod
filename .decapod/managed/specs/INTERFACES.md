@@ -1,7 +1,20 @@
 ## Legacy `repo.pr-readiness.v1` bootstrap diagnostics & Cloud device status interfaces (#2231, #2037)
 
 - **Policy transition diagnostics (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Exposes `legacy_accepted_commands_digest(accepted_commands)` and surfaces the concrete `transition_id` in `decapod.policy.accepted_repository_contract` diagnostics when an accepted `repo.pr-readiness.v1` base lacks `proof.repository_contract`. Approval continues to flow exclusively through `DECAPOD_REPO_TRANSITION_APPROVAL`, `DECAPOD_REPO_TRANSITION_DECISION_ID`, or non-CI local `policy.db` approval for scope `repo.pr-readiness.v1`.
-- **Cloud status & devices output (`src/decapod/core/cloud_client.rs`)**: `decapod cloud status`, `decapod cloud status --live`, `decapod cloud devices`, and `decapod cloud devices --live` preserve their existing JSON schemas (`decapod.cloud.session.v1`, `decapod.cloud.devices.v1`) while resolving enrolled DPoP device keys stored under routed `<org-uuid>/<project-uuid>` scopes.
+- **Cloud status, devices & container handoff interfaces (`src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_workspace.rs`, `src/decapod/core/container_signer.rs`)**: `decapod cloud status`, `decapod cloud status --live`, `decapod cloud devices`, and `decapod cloud devices --live` preserve their existing JSON schemas (`decapod.cloud.session.v1`, `decapod.cloud.devices.v1`) while resolving strictly the single active routed `<org-uuid>/<project-uuid>` or slug scope. Container handoff adds optional `DECAPOD_CLOUD_REPOSITORY` (`CLOUD_REPOSITORY_ENV`) alongside `DECAPOD_CLOUD_PROJECT_ID` and carries `repository: Option<String>` on `CloudCustodyRecord` and `ContainerRelayRequest` (backwards-compatible `#[serde(default)]`); `verify_live_cloud_authoring_binding` and `verify_container_relay_authoring` expose the exact authoring verification boundaries.
+
+## Headless session CLI/RPC and forge-independent delivery interfaces (#2216)
+
+- **Session CLI (`src/decapod/cli.rs::SessionCommand`, `src/decapod/lib.rs`)**:
+  - `decapod session acquire [--password-stdin | --password-file <PATH>] [--format text|json]`: emits structured JSON `{ status, agent_id, token, issued_at, expires_at, password_delivery }` (`"stdout" | "file" | "stdin"`) with zero plaintext password bytes in JSON output or `--password-file`/`--password-stdin` stdout.
+  - `decapod session renew [--password-stdin] [--rotate [--password-file <PATH>]] [--format text|json]`: extends TTL (and optionally rotates token and secret atomically) for an already authenticated caller; rejects missing (`SESSION_REQUIRED`), expired (`SESSION_EXPIRED`), revoked (`SESSION_REVOKED`), or mismatched (`INVALID_SESSION`) credentials.
+  - `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1`: disables silent `auto_acquire_session_with_cache` across CLI and RPC entrypoints.
+- **Session RPC (`src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`, `src/decapod/lib.rs`)**:
+  - Registers `session.acquire` (`session_required = false`) and `session.renew` (`session_required = true`) with two-way `interop.drift.check` parity; rejects secret keys (`password`, `new_password`, `current_password`, `secret`) in CLI `--params` argv (requiring `decapod rpc --stdin`, `DECAPOD_SESSION_PASSWORD`, or `password_file`).
+- **Delivery tier config & output schema (`src/decapod/cli.rs::RepoContext`, `src/decapod/core/workspace.rs`, `src/decapod/core/rpc.rs`)**:
+  - `[repo]` adds optional `delivery_remote_url: Option<String>` and `allow_local_git_delivery_remote: bool` (default `false`), both validated against accepted base `.decapod/config.toml`.
+  - `PublishResult`, `WorkspacePublishResult`, and `decapod validate --format json` expose `delivery_tier` (`"local_verified" | "git_published" | "forge_admitted"`), `git_published`, and `forge_admitted` (never setting `forge_admitted = true` or `pr_verified = true` for non-GitHub or bare Git remotes).
+- **Conformance coverage (`tests/headless_forge_interop_2216.rs`)**: Black-box real-binary suite covering non-TTY `Stdio::null()` acquisition/renewal/rotation, `DECAPOD_SESSION_NO_AUTO_ACQUIRE=1`, argv secret refusal, `interop.drift.check`, Tier 1 `local_verified`, Tier 2 `git_published` failed-check -> repair -> pure-Git `workspace publish` without `gh` on `PATH`, and negative controls (unconfigured bare remote, candidate-only opt-in, diverged remote ref, stale accepted base).
 
 ## Managed resource claim diagnostics
 
@@ -3000,8 +3013,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6e40aa2dea0950b9aa8c84580d884ad33f816a704924116e020712ed45804a86`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `05a6d60876b4624cd7dd28fdb04659868f339fbb0940f59d20197cbc4c3e0906`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

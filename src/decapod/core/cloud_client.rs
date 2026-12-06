@@ -1899,23 +1899,17 @@ fn load_device_key_for_repo_or_routed(
     routed_repo: Option<&str>,
     project_root: &Path,
 ) -> Option<crate::core::cloud_dpop::DeviceKeyMaterial> {
-    let mut scopes = Vec::new();
-    if let Some(routed) = routed_repo.filter(|r| !r.trim().is_empty()) {
-        scopes.push(routed);
-    }
-    if !scopes.contains(&identity.canonical_name.as_str()) {
-        scopes.push(identity.canonical_name.as_str());
-    }
-    for scope in scopes {
-        if let Some(key) =
-            crate::core::cloud_dpop::DeviceKeyStore::for_project(origin, scope, project_root)
-                .ok()
-                .and_then(|ks| ks.load().ok().flatten())
-        {
-            return Some(key);
-        }
-    }
-    None
+    // When an explicit routed project scope is known (from live routing or the
+    // checkout's verified `device_session.json`), look up ONLY that exact scope
+    // so two distinct UUID-routed projects can never share or fall back across
+    // device signing keys (#2037).
+    let target_scope = routed_repo
+        .map(str::trim)
+        .filter(|r| !r.is_empty())
+        .unwrap_or(identity.canonical_name.as_str());
+    crate::core::cloud_dpop::DeviceKeyStore::for_project(origin, target_scope, project_root)
+        .ok()
+        .and_then(|ks| ks.load().ok().flatten())
 }
 
 fn local_status(
@@ -2050,30 +2044,13 @@ pub fn devices(
     let guard = store.lock(LOCK_TIMEOUT)?;
     let state = guard.state();
     let cached_routed = guard.device_session_repository().ok().flatten();
-    let mut inspected_scopes = Vec::new();
     let mut devices_list = Vec::new();
-    let mut push_scope_device = |scope: &str| -> Result<(), DecapodError> {
-        if scope.trim().is_empty() || inspected_scopes.iter().any(|s| s == scope) {
-            return Ok(());
-        }
-        inspected_scopes.push(scope.to_string());
-        let key_store =
-            crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, scope, project_root)?;
-        if let Some(entry) = key_store.inspect(&origin, scope)? {
-            devices_list.push(serde_json::json!(entry));
-        }
-        Ok(())
-    };
-    if let Some(routed) = cached_routed.as_deref() {
-        push_scope_device(routed)?;
-    }
-    push_scope_device(&identity.canonical_name)?;
     #[cfg_attr(not(feature = "supabase-cloud"), allow(unused_mut))]
     let mut server_readiness = "not_checked";
     #[cfg_attr(not(feature = "supabase-cloud"), allow(unused_mut))]
     let mut warnings: Vec<crate::core::propodus::CloudMetadataWarning> = Vec::new();
     #[cfg(feature = "supabase-cloud")]
-    if live {
+    let target_scope = if live {
         use dactyl_db::{AccountOperation, CloudConnector, CloudResponseMetadata};
 
         let session = state
@@ -2098,7 +2075,6 @@ pub fn devices(
         ));
         let selected =
             crate::core::cloud_project::route(&connector, &guard, &session.access_token, identity)?;
-        push_scope_device(&selected.canonical_name)?;
         let mut req_meta = CloudResponseMetadata::default();
         let response = connector
             .account_request_with_metadata(
@@ -2126,11 +2102,22 @@ pub fn devices(
         if response.get("backend_authorized").and_then(|v| v.as_bool()) == Some(true) {
             server_readiness = "checked";
         }
-    }
+        selected.canonical_name
+    } else {
+        cached_routed.unwrap_or_else(|| identity.canonical_name.clone())
+    };
     #[cfg(not(feature = "supabase-cloud"))]
-    if live {
-        let _ = state;
-        unreachable!("cloud origin is unavailable without the supabase-cloud feature");
+    let target_scope = {
+        if live {
+            let _ = state;
+            unreachable!("cloud origin is unavailable without the supabase-cloud feature");
+        }
+        cached_routed.unwrap_or_else(|| identity.canonical_name.clone())
+    };
+    let key_store =
+        crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, &target_scope, project_root)?;
+    if let Some(entry) = key_store.inspect(&origin, &target_scope)? {
+        devices_list.push(serde_json::json!(entry));
     }
     Ok(serde_json::json!({
         "schema_version": "decapod.cloud.devices.v1",

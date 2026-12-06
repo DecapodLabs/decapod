@@ -41,6 +41,7 @@ use std::sync::Arc;
 
 pub const CLOUD_CONTAINER_RELAY_ENV: &str = "DECAPOD_CLOUD_CONTAINER_RELAY";
 pub const CLOUD_PROJECT_ID_ENV: &str = "DECAPOD_CLOUD_PROJECT_ID";
+pub const CLOUD_REPOSITORY_ENV: &str = "DECAPOD_CLOUD_REPOSITORY";
 pub const CLOUD_TASK_ID_ENV: &str = "DECAPOD_CLOUD_TASK_ID";
 pub const CLOUD_TASK_REVISION_ENV: &str = "DECAPOD_CLOUD_TASK_REVISION";
 pub const CLOUD_FENCING_GENERATION_ENV: &str = "DECAPOD_CLOUD_FENCING_GENERATION";
@@ -60,6 +61,8 @@ pub struct CloudCustodyRecord {
     pub version: u16,
     pub origin: String,
     pub project_id: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repository: Option<String>,
     pub task_id: String,
     pub task_title: String,
     pub native_task_version: i64,
@@ -381,6 +384,7 @@ pub fn workspace_id_for_checkout(main_root: &Path, worktree_path: &Path) -> Stri
 pub struct CloudCustodyBindParams {
     pub origin: String,
     pub project_id: String,
+    pub repository: Option<String>,
     pub task_id: String,
     pub task_title: String,
     pub native_task_version: i64,
@@ -459,6 +463,9 @@ pub fn custody_bind_or_reconcile<T: ProofControlTransport>(
         .unwrap_or_else(|_| params.worktree_path.clone());
     if let Some(mut existing) = store.load(main_root, &canonical_wt)? {
         if existing.project_id != params.project_id
+            || (existing.repository.is_some()
+                && params.repository.is_some()
+                && existing.repository != params.repository)
             || existing.task_id != params.task_id
             || existing.workspace_id != params.workspace_id
             || existing.actor != params.actor
@@ -524,6 +531,9 @@ pub fn custody_bind_or_reconcile<T: ProofControlTransport>(
             existing.task_revision = Some(live.task_revision);
             existing.fencing_generation = Some(live.fencing_generation);
             existing.expires_at = Some(live.expires_at.clone());
+            if existing.repository.is_none() && params.repository.is_some() {
+                existing.repository = params.repository.clone();
+            }
             if params.invocation_id.is_some() {
                 existing.invocation_id = params.invocation_id.clone();
             }
@@ -556,6 +566,9 @@ pub fn custody_bind_or_reconcile<T: ProofControlTransport>(
                 },
             )?;
             existing.expires_at = Some(live.expires_at.clone());
+            if existing.repository.is_none() && params.repository.is_some() {
+                existing.repository = params.repository.clone();
+            }
             if params.invocation_id.is_some() {
                 existing.invocation_id = params.invocation_id.clone();
             }
@@ -572,6 +585,7 @@ pub fn custody_bind_or_reconcile<T: ProofControlTransport>(
         version: CUSTODY_RECORD_VERSION,
         origin: params.origin.clone(),
         project_id: params.project_id.clone(),
+        repository: params.repository.clone(),
         task_id: params.task_id.clone(),
         task_title: params.task_title.clone(),
         native_task_version: params.native_task_version,
@@ -1083,6 +1097,7 @@ pub struct RelayProofControlTransport {
     invocation_id: String,
     workspace_id: String,
     project_id: String,
+    repository: Option<String>,
     task_id: String,
     custody_id: String,
 }
@@ -1101,9 +1116,18 @@ impl RelayProofControlTransport {
             invocation_id,
             workspace_id,
             project_id,
+            repository: None,
             task_id,
             custody_id,
         }
+    }
+
+    pub fn with_repository(mut self, repository: impl Into<String>) -> Self {
+        let trimmed = repository.into().trim().to_string();
+        if !trimmed.is_empty() {
+            self.repository = Some(trimmed);
+        }
+        self
     }
 
     pub fn from_env() -> Result<Self, DecapodError> {
@@ -1118,11 +1142,16 @@ impl RelayProofControlTransport {
                     ))
                 })
         };
+        let repository = std::env::var(CLOUD_REPOSITORY_ENV)
+            .ok()
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty());
         Ok(Self {
             socket_path: PathBuf::from(required("DECAPOD_CONTAINER_SIGNER_SOCKET")?),
             invocation_id: required(CLOUD_INVOCATION_ID_ENV)?,
             workspace_id: required(CLOUD_WORKSPACE_ID_ENV)?,
             project_id: required(CLOUD_PROJECT_ID_ENV)?,
+            repository,
             task_id: required(CLOUD_TASK_ID_ENV)?,
             custody_id: required(CLOUD_CUSTODY_ID_ENV)?,
         })
@@ -1143,6 +1172,7 @@ impl RelayProofControlTransport {
             invocation_id: self.invocation_id.clone(),
             workspace_id: self.workspace_id.clone(),
             project_id: self.project_id.clone(),
+            repository: self.repository.clone(),
             task_id: self.task_id.clone(),
             custody_id: self.custody_id.clone(),
             operation,
@@ -1249,6 +1279,7 @@ pub trait CloudRelayExecutor: Send + Sync {
 pub struct LiveHostCloudRelayExecutor {
     pub project_root: PathBuf,
     pub identity: RepositoryIdentity,
+    pub expected_project_id: Option<String>,
 }
 
 #[cfg(feature = "supabase-cloud")]
@@ -1261,8 +1292,24 @@ impl CloudRelayExecutor for LiveHostCloudRelayExecutor {
     ) -> Result<JsonValue, DecapodError> {
         use dactyl_db::{OperationKind, ResourceBudget};
 
-        let (connector, _routed, bearer) =
+        let (connector, routed, bearer) =
             crate::core::cloud_client::connect_control(&self.project_root, &self.identity)?;
+        if let Some(expected) = self.expected_project_id.as_deref()
+            && routed.canonical_name != expected
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "CLOUD_CUSTODY_PROJECT_MISMATCH: live routed project '{}' disagrees with bound relay project '{}'",
+                routed.canonical_name, expected
+            )));
+        }
+        if let Some(pid) = payload.get("project_id").and_then(JsonValue::as_str)
+            && pid != routed.canonical_name
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "CLOUD_CUSTODY_PROJECT_MISMATCH: relay payload project '{}' disagrees with live routed project '{}'",
+                pid, routed.canonical_name
+            )));
+        }
         let kind =
             match operation {
                 ContainerRelayOperation::DactylQuery
@@ -1304,6 +1351,7 @@ impl CloudRelayExecutor for LiveHostCloudRelayExecutor {
 /// and forwards only scoped typed Dactyl / Proof operations using host credentials.
 pub struct HostCloudRelayHandler {
     pub project_id: String,
+    pub repository: Option<String>,
     pub workspace_id: String,
     pub worktree_path: PathBuf,
     pub task_id: String,
@@ -1342,6 +1390,17 @@ impl HostCloudRelayHandler {
                 format!(
                     "container relay project '{}' does not match bound project '{}'",
                     request.project_id, self.project_id
+                ),
+            ));
+        }
+        if (self.repository.is_some() || request.repository.is_some())
+            && request.repository.as_deref() != self.repository.as_deref()
+        {
+            return Err(Self::reject(
+                "CLOUD_CUSTODY_PROJECT_MISMATCH",
+                format!(
+                    "container relay repository '{:?}' does not match bound repository '{:?}'",
+                    request.repository, self.repository
                 ),
             ));
         }
@@ -1512,6 +1571,9 @@ pub fn cloud_container_env_handoff(
         (CLOUD_CUSTODY_ID_ENV.to_string(), record.custody_id.clone()),
         ("DATASTORE".to_string(), "supabase".to_string()),
     ];
+    if let Some(repo) = record.repository.as_deref() {
+        vars.push((CLOUD_REPOSITORY_ENV.to_string(), repo.to_string()));
+    }
     if let Some(rev) = record.task_revision {
         vars.push((CLOUD_TASK_REVISION_ENV.to_string(), rev.to_string()));
     }
@@ -1826,10 +1888,14 @@ pub fn admit_cloud_checkout(
 
     #[cfg(feature = "supabase-cloud")]
     {
-        if !is_compatible_cloud_project_id(&routed.canonical_name, &identity)
-            || (!primary_task.repo_id.trim().is_empty()
-                && primary_task.repo_id != routed.canonical_name)
-        {
+        let task_repo_ok = if routed.canonical_name == identity.canonical_name {
+            primary_task.repo_id.trim().is_empty() || primary_task.repo_id == routed.canonical_name
+        } else {
+            // UUID-routed Cloud projects must bind exclusively to tasks whose
+            // hosted `repo_id` matches the exact live-routed project UUID pair.
+            primary_task.repo_id == routed.canonical_name
+        };
+        if !is_compatible_cloud_project_id(&routed.canonical_name, &identity) || !task_repo_ok {
             return Err(DecapodError::ValidationError(format!(
                 "CLOUD_CUSTODY_PROJECT_MISMATCH: repository identity '{}' resolved to incompatible cloud project '{}' (task repo '{}')",
                 identity.canonical_name, routed.canonical_name, primary_task.repo_id
@@ -1846,6 +1912,7 @@ pub fn admit_cloud_checkout(
         let params = CloudCustodyBindParams {
             origin,
             project_id: routed.canonical_name.clone(),
+            repository: Some(identity.canonical_name.clone()),
             task_id: primary_task.id.clone(),
             task_title: primary_task.title.clone(),
             native_task_version: i64::from(primary_task.version).max(1),
@@ -1875,6 +1942,51 @@ pub fn admit_cloud_checkout(
             .collect();
         Ok((record, todo_tasks))
     }
+}
+
+/// Verify container-relayed authoring custody against the checkout's Git
+/// repository identity AND the host relay handler's bound `(project_id, repository)`.
+pub fn verify_container_relay_authoring(
+    identity: &RepositoryIdentity,
+    relay: RelayProofControlTransport,
+    expected_rev: i64,
+    expected_gen: i64,
+) -> Result<(), DecapodError> {
+    let checkout_matches_relay = if relay.project_id == identity.canonical_name {
+        relay
+            .repository
+            .as_deref()
+            .is_none_or(|repo| repo == identity.canonical_name)
+    } else {
+        // UUID-routed container relays must explicitly bind the checkout's
+        // repository identity AND pass it to the host relay handler so two
+        // distinct valid UUID projects can never exchange relay authority.
+        is_routed_project_uuid_pair(&relay.project_id)
+            && relay.repository.as_deref() == Some(identity.canonical_name.as_str())
+    };
+    if !checkout_matches_relay {
+        return Err(DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_PROJECT_MISMATCH: container handoff project '{}' (repository {:?}) does not match checkout repository '{}'",
+            relay.project_id, relay.repository, identity.canonical_name
+        )));
+    }
+    let relay = if relay.repository.is_some() {
+        relay.with_repository(identity.canonical_name.clone())
+    } else {
+        relay
+    };
+    let _live = custody_get(
+        &relay,
+        &CustodyGetRequest {
+            project_id: relay.project_id.clone(),
+            task_id: relay.task_id.clone(),
+            workspace_id: relay.workspace_id.clone(),
+            custody_id: relay.custody_id.clone(),
+            task_revision: expected_rev,
+            fencing_generation: expected_gen,
+        },
+    )?;
+    Ok(())
 }
 
 /// Check live hosted custody for an isolated Cloud checkout without any SQLite fallback.
@@ -1907,12 +2019,6 @@ pub fn check_cloud_authoring(
 
     if is_container_relay_active() {
         let relay = RelayProofControlTransport::from_env()?;
-        if !is_compatible_cloud_project_id(&relay.project_id, &identity) {
-            return Err(DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_PROJECT_MISMATCH: container handoff project '{}' does not match checkout project '{}'",
-                relay.project_id, identity.canonical_name
-            )));
-        }
         let expected_rev = std::env::var(CLOUD_TASK_REVISION_ENV)
             .ok()
             .and_then(|v| v.parse::<i64>().ok())
@@ -1923,18 +2029,7 @@ pub fn check_cloud_authoring(
             .and_then(|v| v.parse::<i64>().ok())
             .filter(|v| *v > 0)
             .unwrap_or(1);
-        let _live = custody_get(
-            &relay,
-            &CustodyGetRequest {
-                project_id: relay.project_id.clone(),
-                task_id: relay.task_id.clone(),
-                workspace_id: relay.workspace_id.clone(),
-                custody_id: relay.custody_id.clone(),
-                task_revision: expected_rev,
-                fencing_generation: expected_gen,
-            },
-        )?;
-        return Ok(());
+        return verify_container_relay_authoring(&identity, relay, expected_rev, expected_gen);
     }
 
     let store = CloudCustodyStore::machine()?;
@@ -1946,6 +2041,14 @@ pub fn check_cloud_authoring(
                 toplevel.display()
             ))
         })?;
+    if let Some(bound_repo) = record.repository.as_deref()
+        && bound_repo != identity.canonical_name
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_PROJECT_MISMATCH: checkout custody belongs to repository '{}' rather than '{}'",
+            bound_repo, identity.canonical_name
+        )));
+    }
     if !is_compatible_cloud_project_id(&record.project_id, &identity) {
         return Err(DecapodError::ValidationError(format!(
             "CLOUD_CUSTODY_PROJECT_MISMATCH: checkout custody belongs to '{}' rather than '{}'",
@@ -2009,40 +2112,17 @@ pub fn check_cloud_authoring(
             crate::core::cloud_proof::DactylProofControlTransport::from_context(
                 main_root, &identity,
             )?;
-        if routed.canonical_name != record.project_id {
-            return Err(DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_PROJECT_MISMATCH: routed project '{}' disagrees with custody project '{}'",
-                routed.canonical_name, record.project_id
-            )));
-        }
-        let _live = custody_get(
+        let hosted = fetch_hosted_task_blocking(main_root, &identity, &record.task_id)?;
+        verify_live_cloud_authoring_binding(
+            &identity,
+            &routed,
+            &record,
+            task_rev,
+            fencing_gen,
+            actor,
             &transport,
-            &CustodyGetRequest {
-                project_id: record.project_id.clone(),
-                task_id: record.task_id.clone(),
-                workspace_id: record.workspace_id.clone(),
-                custody_id: record.custody_id.clone(),
-                task_revision: task_rev,
-                fencing_generation: fencing_gen,
-            },
-        )?;
-        let hosted = fetch_hosted_task_blocking(main_root, &identity, &record.task_id)?
-            .ok_or_else(|| {
-                DecapodError::ValidationError(format!(
-                    "CLOUD_CUSTODY_TASK_MISSING: hosted task '{}' no longer exists",
-                    record.task_id
-                ))
-            })?;
-        if i64::from(hosted.version) != task_rev
-            || hosted.status != "in_progress"
-            || hosted.assignee.as_deref() != Some(actor)
-        {
-            return Err(DecapodError::ValidationError(format!(
-                "CLOUD_CUSTODY_DRIFT: hosted task '{}' (version={}, status={}, assignee={:?}) no longer matches bound custody (revision={}, actor={})",
-                record.task_id, hosted.version, hosted.status, hosted.assignee, task_rev, actor
-            )));
-        }
-        Ok(())
+            hosted.as_ref(),
+        )
     }
     #[cfg(not(feature = "supabase-cloud"))]
     {
@@ -2051,6 +2131,76 @@ pub fn check_cloud_authoring(
             "CLOUD_CAPABILITY_DISABLED: hosted custody verification requires supabase-cloud".into(),
         ))
     }
+}
+
+/// Verify live hosted custody and task ownership for a checkout against the
+/// service-routed Cloud project identity. Enforces exact equality across
+/// checkout repository, routed project ID, custody record project ID, live
+/// `custody_get`, and hosted task `repo_id` so two distinct syntactically valid
+/// UUID-routed projects can never exchange authoring custody.
+#[allow(clippy::too_many_arguments)]
+pub fn verify_live_cloud_authoring_binding<T: ProofControlTransport>(
+    identity: &RepositoryIdentity,
+    routed: &RepositoryIdentity,
+    record: &CloudCustodyRecord,
+    task_rev: i64,
+    fencing_gen: i64,
+    actor: &str,
+    transport: &T,
+    hosted: Option<&StorageTask>,
+) -> Result<(), DecapodError> {
+    if let Some(bound_repo) = record.repository.as_deref()
+        && bound_repo != identity.canonical_name
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_PROJECT_MISMATCH: checkout custody belongs to repository '{}' rather than '{}'",
+            bound_repo, identity.canonical_name
+        )));
+    }
+    if routed.canonical_name != record.project_id {
+        return Err(DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_PROJECT_MISMATCH: routed project '{}' disagrees with custody project '{}'",
+            routed.canonical_name, record.project_id
+        )));
+    }
+    let _live = custody_get(
+        transport,
+        &CustodyGetRequest {
+            project_id: record.project_id.clone(),
+            task_id: record.task_id.clone(),
+            workspace_id: record.workspace_id.clone(),
+            custody_id: record.custody_id.clone(),
+            task_revision: task_rev,
+            fencing_generation: fencing_gen,
+        },
+    )?;
+    let hosted = hosted.ok_or_else(|| {
+        DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_TASK_MISSING: hosted task '{}' no longer exists",
+            record.task_id
+        ))
+    })?;
+    let task_repo_matches = if routed.canonical_name == identity.canonical_name {
+        hosted.repo_id.trim().is_empty() || hosted.repo_id == routed.canonical_name
+    } else {
+        hosted.repo_id == routed.canonical_name
+    };
+    if !task_repo_matches {
+        return Err(DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_PROJECT_MISMATCH: hosted task '{}' belongs to project '{}' rather than routed project '{}'",
+            record.task_id, hosted.repo_id, routed.canonical_name
+        )));
+    }
+    if i64::from(hosted.version) != task_rev
+        || hosted.status != "in_progress"
+        || hosted.assignee.as_deref() != Some(actor)
+    {
+        return Err(DecapodError::ValidationError(format!(
+            "CLOUD_CUSTODY_DRIFT: hosted task '{}' (version={}, status={}, assignee={:?}) no longer matches bound custody (revision={}, actor={})",
+            record.task_id, hosted.version, hosted.status, hosted.assignee, task_rev, actor
+        )));
+    }
+    Ok(())
 }
 
 /// Provide non-SQLite task metadata for seeding `.decapod/governance.json` on

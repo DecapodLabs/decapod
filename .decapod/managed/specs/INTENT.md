@@ -1,8 +1,3 @@
-## Legacy `repo.pr-readiness.v1` repository-contract bootstrap recovery & UUID-routed Cloud DPoP custody (#2231, #2037)
-
-- **Bootstrap recovery without circular deadlock (`#2231`)**: Repositories whose accepted base branch already declared `[proof.required_profile] id = "repo.pr-readiness.v1"` and `[[proof.commands]]` prior to `[proof.repository_contract]` (such as `DecapodLabs/pincher` and `DecapodLabs/amnion`) can now adopt an explicit reviewed `proof.repository_contract` through an independently authorized transition rather than deadlocking before approval evaluation. Recovery preserves every accepted proof command, requires explicit `required = true`, execution declarations, and source coverage, forbids `canonical_local_target` retargeting, binds a deterministic `transition_id`, and rejects unauthorized or weakened candidates.
-- **UUID-routed Cloud project DPoP custody & inspection (`#2037`, `#2041`, `#1896`)**: Hosted Cloud repositories routed to service-assigned `<org-uuid>/<project-uuid>` identities keep DPoP proof signing, hosted task reads, checkout custody binding/verification, and `decapod cloud status` / `decapod cloud devices` reporting aligned with the routed repository scope without disabling DPoP or falling back to local SQLite.
-
 ## Nested checkout admission (#2122)
 
 A task owner can work from a tracked child directory of an admitted
@@ -1667,16 +1662,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 678 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (309)
-- Core modules: 160 | Workflows: 9 | Integration targets: 192
+- Tracked significant codebase files: 679 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (310)
+- Core modules: 160 | Workflows: 9 | Integration targets: 193
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6e40aa2dea0950b9aa8c84580d884ad33f816a704924116e020712ed45804a86`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Repository signal fingerprint: `05a6d60876b4624cd7dd28fdb04659868f339fbb0940f59d20197cbc4c3e0906`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
