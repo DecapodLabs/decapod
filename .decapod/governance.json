@@ -1115,6 +1115,15 @@
         "src/decapod/lib.rs",
         "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
       ]
+    },
+    {
+      "id": "cp-2232-09-merge-v01791",
+      "summary": "Merge origin/master (9510281d2, v0.179.1) and refresh projections (#2232)",
+      "input_digest": "sha256:b09075cccdc32b4ed2b7ac274fb7dd490b6b7daedd7a263dd9f16fc06fcebc80",
+      "proof_refs": [
+        "src/decapod/lib.rs",
+        "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
+      ]
     }
   ],
   "intents": {
@@ -1161,23 +1170,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural changes in #2232; preserved merged origin/master (PR #2243) architecture prose.",
-          "reviewed_code_fingerprint": "66b8486f87912c5607edb4fef0a8d75d6d3a67f11b167a0b712676c5333d8554",
-          "spec_material_hash": "46d206d1667c0fdc9496094a702eb4e90e1dc5c83c696abac311acca9177e84b"
+          "reason": "No architectural changes in #2232; preserved merged v0.179.1 origin/master architecture prose.",
+          "reviewed_code_fingerprint": "da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2232 LibraryRpcRequest Debug contract prose alongside merged PR #2243 Cloud CLI/RPC prose.",
-          "reviewed_code_fingerprint": "66b8486f87912c5607edb4fef0a8d75d6d3a67f11b167a0b712676c5333d8554",
-          "spec_material_hash": "6251e1a90108397bece7539c95627af241cd08abbfab72cc5bb4e52462a034c7"
+          "reason": "Verified #2232 LibraryRpcRequest Debug contract prose alongside merged v0.179.1 origin/master (#2235, #2240) prose.",
+          "reviewed_code_fingerprint": "da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb",
+          "spec_material_hash": "bc0c86ff8854c7494831fb3d4e58ae6421217e565e3f260e9e82093fc0d4b6fc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2232 LibraryRpcRequest Debug redaction prose alongside merged PR #2243 Cloud billing/enrollment prose.",
-          "reviewed_code_fingerprint": "66b8486f87912c5607edb4fef0a8d75d6d3a67f11b167a0b712676c5333d8554",
-          "spec_material_hash": "f07f47e27be06918a34efd3da6dc28eac4f1cbd3891607d61f6f54c5df5b70df"
+          "reason": "Verified #2232 LibraryRpcRequest Debug redaction prose alongside merged v0.179.1 origin/master (#2235, #2240) prose.",
+          "reviewed_code_fingerprint": "da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb",
+          "spec_material_hash": "9cea821832c402e5693701a2bd373f657f16a566758e6cc2c3db8f25dabcb6ed"
         }
       ],
       "state": "APPROVED",
@@ -1188,7 +1197,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796563729Z"
+      "updated_at": "1796596388Z"
     },
     "trajectory": {
       "active_boundaries": [

@@ -3,6 +3,11 @@
 - **Public Rust library request contract (`src/decapod/lib.rs::LibraryRpcRequest`, `execute_library_rpc`)**: Preserves the exact public struct fields (`cwd`, `agent_id`, `session_password`, `op`, `params`, `request_id`), `Clone` derivation, and authentication/dispatch semantics of `execute_library_rpc`, while implementing `std::fmt::Debug` manually so `session_password` renders as `Some("[REDACTED]")` or `None` and `params` renders through `core::cloud_admin::redact_json_value` and `core::trace::redact`.
 - **Conformance coverage (`tests/agent_interop_conformance.rs`)**: `issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata` asserts compact (`{:?}`) and pretty (`{:#?}`) formatting preserve `cwd`, `agent_id`, `op`, `request_id`, and non-sensitive parameter fields while excluding synthetic `session_password` and credential-bearing `params` secrets.
 
+## Cloud custody drift diagnostics & counter regression contract (#2235, Darkmatter #54)
+
+- **Diagnostic contract (`src/decapod/core/cloud_workspace.rs`)**: `CLOUD_CUSTODY_DRIFT` errors emitted by `custody_bind_or_reconcile` and `verify_live_cloud_authoring_binding` report the observed hosted `version` alongside both bound `native_task_version` and `task_revision`, and report live vs bound `(task_revision, fencing_generation)` on fence mismatch. No CLI flags, RPC schemas, or wire payload shapes change.
+- **Regression coverage (`tests/unit/core/cloud_workspace_tests.rs`)**: `cloud_custody_keeps_native_task_version_distinct_from_task_revision` exercises first-bind (`native_task_version = 2`, `task_revision = 1`, `fencing_generation = 1`) across initial bind, Case 2 re-bind, and `verify_live_cloud_authoring_binding`, plus negative controls for native version drift (`hosted.version = 3`), server-rejected stale fences, and mismatched `custody_get` receipt counters.
+
 ## Legacy `repo.pr-readiness.v1` bootstrap diagnostics & Cloud device status interfaces (#2231, #2037)
 
 - **Policy transition diagnostics (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: Exposes `legacy_accepted_commands_digest(accepted_commands)` and surfaces the concrete `transition_id` in `decapod.policy.accepted_repository_contract` diagnostics when an accepted `repo.pr-readiness.v1` base lacks `proof.repository_contract`. Approval continues to flow exclusively through `DECAPOD_REPO_TRANSITION_APPROVAL`, `DECAPOD_REPO_TRANSITION_DECISION_ID`, or non-CI local `policy.db` approval for scope `repo.pr-readiness.v1`.
@@ -3018,7 +3023,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `66b8486f87912c5607edb4fef0a8d75d6d3a67f11b167a0b712676c5333d8554`
+- Repository signal fingerprint: `da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3172,3 +3177,7 @@ error `details`:
 ### Cloud enrollment and billing outcomes
 
 Cloud repository enrollment accepts an explicit provider credential through the supported stdin input. A missing credential returns a repository-scoped signup link before submitting enrollment. Billing refusals retain typed outcomes for disabled overages, pending payment, and missing billing binding.
+
+## Preserve Local authoring custody during writer contention
+
+Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
