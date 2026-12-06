@@ -2161,6 +2161,21 @@ fn evaluate_policy_transition_with_approval(
                     &cc.reviewed_commands_digest,
                 )
                 .ok(),
+                (Some(ap), Some(cp), None, Some(cc)) => {
+                    super::repository_profile::legacy_accepted_commands_digest(&accepted.commands)
+                        .ok()
+                        .and_then(|legacy_digest| {
+                            repo_policy_transition_id(
+                                &base_sha,
+                                &head_sha,
+                                &ap.reviewed_sources_digest,
+                                &cp.reviewed_sources_digest,
+                                &legacy_digest,
+                                &cc.reviewed_commands_digest,
+                            )
+                            .ok()
+                        })
+                }
                 _ => None,
             };
             let changed_paths = changed_inventory_paths_between(root, &base_sha, &head_sha);
