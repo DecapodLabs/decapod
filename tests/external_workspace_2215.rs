@@ -233,7 +233,23 @@ fn setup_governed_repo(dir: &Path, with_proof_cmd: bool) {
 }
 
 fn create_and_claim_task(dir: &Path, agent_id: &str, pw: &str, title: &str) -> String {
-    let add = run_decapod(dir, agent_id, Some(pw), &["todo", "add", title], &[]);
+    create_and_claim_scoped_task(dir, agent_id, pw, title, "")
+}
+
+fn create_and_claim_scoped_task(
+    dir: &Path,
+    agent_id: &str,
+    pw: &str,
+    title: &str,
+    scope: &str,
+) -> String {
+    let add = run_decapod(
+        dir,
+        agent_id,
+        Some(pw),
+        &["todo", "add", title, "--scope", scope],
+        &[],
+    );
     assert!(
         add.status.success(),
         "todo add failed: stdout={} stderr={}",
@@ -1066,6 +1082,57 @@ fn external_workspace_negative_controls_and_interrupted_adoption_recovery() {
             .unwrap_err()
             .to_string()
             .contains("AUTHORING_CUSTODY_STALE")
+    );
+}
+
+#[test]
+fn refused_external_workspace_admission_leaves_no_binding_or_event() {
+    use decapod::core::events::{self, WORKSPACE_LIFECYCLE};
+
+    let tmp = TempDir::new().expect("temp directory");
+    let main_repo = tmp.path().join("repo");
+    fs::create_dir(&main_repo).expect("create repo");
+    setup_governed_repo(&main_repo, false);
+
+    let agent_id = "scoped-workspace-agent";
+    let password = acquire_session(&main_repo, agent_id);
+    let task_id = create_and_claim_scoped_task(
+        &main_repo,
+        agent_id,
+        &password,
+        "Task without workspace attach permission",
+        "ops:[todo.claim]",
+    );
+    let checkout = tmp.path().join("external");
+    run_git(
+        &main_repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "external/scoped",
+            checkout.to_str().expect("UTF-8 path"),
+        ],
+    );
+    let store_root = main_repo.join(".decapod/data");
+    let before = events::query(&store_root, WORKSPACE_LIFECYCLE, 100).expect("read lifecycle");
+    let output = run_decapod(
+        &checkout,
+        agent_id,
+        Some(&password),
+        &["workspace", "attach", "--task-id", &task_id],
+        &[],
+    );
+    assert!(!output.status.success(), "scoped attach must be refused");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("GRANT_OPERATION_NOT_PERMITTED"), "{stderr}");
+    assert_eq!(
+        lookup_authoring_binding(&store_root, &checkout).expect("lookup binding"),
+        None
+    );
+    assert_eq!(
+        events::query(&store_root, WORKSPACE_LIFECYCLE, 100).expect("read lifecycle after refusal"),
+        before
     );
 }
 
