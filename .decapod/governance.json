@@ -1068,6 +1068,14 @@
       "proof_refs": [
         "tests/source_ci_profile_policy.rs"
       ]
+    },
+    "issue-2181-quota-fixture": {
+      "statement": "The two synthetic public-curl response executables are created in separate paths through the established fixture writer and preserve the quota and redaction checks.",
+      "falsifier": "The bounded provider fixture fails to report its precise HTTP 429 quota result or exposes a synthetic body, response header, or stderr value.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1100,6 +1108,11 @@
       "id": "issue-2181-v01760-quota-plan",
       "summary": "Record scope for the synthetic quota fixture",
       "input_digest": "sha256:bc6edacf120d943020e6c7b0c5c5dea6826b5edc00456eae4d866e56f0cc91fb"
+    },
+    {
+      "id": "issue-2181-v01760-quota-proof",
+      "summary": "Record repeated provider fixture proof",
+      "input_digest": "sha256:daf3b7121661433e00875547ca759e48eb5f57b95cc0854143cd191b5e0dac65"
     }
   ],
   "intents": {
@@ -1290,24 +1303,24 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and its source to signed v0.176.0.",
-          "reviewed_code_fingerprint": "c510ea57d6769e6cbe91d620c9783ce5ae2c291fbcb2d74c0b5ecce2d645150d",
+          "reason": "The observed HTTP 429 fixture failure uses the existing child-process writer with separate synthetic success and rate-limit executables. The same Local Linux and macOS provider tests retain the response, redaction, quota, ordering, and failure assertions.",
+          "reviewed_code_fingerprint": "5e2b63b8b9ddb57cc65b28eab4b1f0cb1be4cbc9aeeef2b03226cc8f0899cbd9",
           "spec_material_hash": "ffad0c58685867fe10794b4b10dffddc878dbc395b5fef15a4eec1ba55df4dd9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and its source to signed v0.176.0.",
-          "reviewed_code_fingerprint": "c510ea57d6769e6cbe91d620c9783ce5ae2c291fbcb2d74c0b5ecce2d645150d",
+          "reason": "The observed HTTP 429 fixture failure uses the existing child-process writer with separate synthetic success and rate-limit executables. The same Local Linux and macOS provider tests retain the response, redaction, quota, ordering, and failure assertions.",
+          "reviewed_code_fingerprint": "5e2b63b8b9ddb57cc65b28eab4b1f0cb1be4cbc9aeeef2b03226cc8f0899cbd9",
           "spec_material_hash": "d8c38c338dc157522445ff517e754aeae11275c35e22e6e92b7322278ef06514"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The prior SECURITY guarantees remain applicable alongside the targeted source, validation and workflow corrections on signed v0.176.0.",
-          "reviewed_code_fingerprint": "c510ea57d6769e6cbe91d620c9783ce5ae2c291fbcb2d74c0b5ecce2d645150d",
+          "reason": "The observed HTTP 429 fixture failure uses the existing child-process writer with separate synthetic success and rate-limit executables. The same Local Linux and macOS provider tests retain the response, redaction, quota, ordering, and failure assertions.",
+          "reviewed_code_fingerprint": "5e2b63b8b9ddb57cc65b28eab4b1f0cb1be4cbc9aeeef2b03226cc8f0899cbd9",
           "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
         }
       ],
@@ -1319,7 +1332,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796537319Z"
+      "updated_at": "1796537387Z"
     },
     "trajectory": {
       "active_boundaries": [
