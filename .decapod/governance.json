@@ -1075,6 +1075,11 @@
       "id": "issue-2232-proof",
       "summary": "Record synthetic native RPC credential redaction evidence",
       "input_digest": "sha256:44884ceae109df413d25fdbda3a8602987e131ee79fa67c6f27454cb35a42027"
+    },
+    {
+      "id": "issue-2232-reviews",
+      "summary": "Record native request redaction specification reviews",
+      "input_digest": "sha256:4a8483af8eb307077d258e2beb393711960a9069e155530f2c9bd374eb284679"
     }
   ],
   "intents": {
@@ -1258,6 +1263,29 @@
         "Use the existing redactor and a synthetic regression for an explicit session password and nested API token."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Native diagnostics reuse the existing structured credential redactor.",
+          "reviewed_code_fingerprint": "66fc29fe6f3531168a003a47f94c50b2aedbe05b8b452f8ca984530f5356b0fb",
+          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The formatter retains the operation and request identifiers as diagnostic fields.",
+          "reviewed_code_fingerprint": "66fc29fe6f3531168a003a47f94c50b2aedbe05b8b452f8ca984530f5356b0fb",
+          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Document redacted native session password and structured request parameters.",
+          "reviewed_code_fingerprint": "66fc29fe6f3531168a003a47f94c50b2aedbe05b8b452f8ca984530f5356b0fb",
+          "spec_material_hash": "6e9b6e4ee66f8ecddbbc7970502c1a74030f96ee71f3dfc3fa3e97dcbfee96b0"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Redact credentials when formatting native RPC requests",
@@ -1266,7 +1294,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796521140Z"
+      "updated_at": "1796521348Z"
     },
     "trajectory": {
       "active_boundaries": [
