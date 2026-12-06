@@ -181,8 +181,6 @@ Verified on `origin/master` (`863311461`, `v0.162.1`) inside isolated worktree `
 
 ## Read-only observability projections & authenticated HTTP transport verification (#860, #874, #1712-#1714, #1719-#1720, #1723, #1727-#1728, #1730-#1732)
 
-`tests/observability_projections.rs::cli_observe_subcommands_and_rpc_ops_end_to_end` compares fixture file bytes after each allowlisted RPC and verifies that an observation sent over standard input does not create a missing datastore.
-
 Verified on `origin/master` (`9fbf3c310`, `v0.162.0`) inside isolated worktree `agent/swarm-w6-proj/secu_01m81fz0x05nhj39-projections`:
 
 - **Unit & guard parity suites**:
@@ -3031,7 +3029,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3`
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3104,3 +3102,11 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
+
+### Cloud account boundary fixtures
+
+The loopback Cloud admin target covers resource limits, enrollment and signup handoff, billing and MFA outcomes, and organization readback. It checks that the Cloud fixture creates no local SQLite state.
+
+## Preserve Local authoring custody during writer contention
+
+The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.

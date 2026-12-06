@@ -262,8 +262,6 @@ Completes sender-constrained RFC 9449 DPoP operational transport end-to-end acro
 
 ## Read-only observability projections and hardened authenticated loopback HTTP transport (#860, #874, #1712-#1714, #1719-#1720, #1723, #1727-#1728, #1730-#1732)
 
-Independent clients can inspect available Local evidence over the CLI and RPC while leaving repository state unchanged. Observation does not acquire proof or authorize publication. (#2247)
-
 Provides strictly read-only, bounded, versioned observability projections (`decapod.observe.v1`) and hardens Decapod's optional authenticated HTTP RPC transport without introducing any UI, frontend state machine, telemetry database, or resident daemon (`INV-DAEMONLESS`):
 
 - **Repository-bounded specs, governance, timeline, and live workspace projections (`#860`, `#1712`, `#1713`, `#1714`, `#1723`, `#1727`, `#1728`)**: Exposes structured, deterministic projections over existing canonical Git, `.decapod/managed/specs/*`, `.decapod/governance.json`, witnessed native path (`observed-path.json`), and read-only SQLite records (`decapod observe <specs|timeline|workspace|validation-plan|pr-manifest|context-provenance>` and read-only RPC ops `observe.*`). Double-read cross-store snapshots explicitly report non-atomicity and concurrent-edit inconsistencies (`SnapshotConsistency`), separate human-origin `original_intent` from agent-authored `refined_intent`, distinguish `Witnessed` vs `Declared` vs `RecordedFact` timeline provenance with tamper/missing-attempt detection, provide canonical `#860` workunit activity categories (`active`, `waiting`, `blocked`, `drifting`, `completed`, `abandoned`) with typed transition rules and a shared human/machine renderer, and tie bounded `SourceAnchor` file slices to exact SHA-256 hashes that turn stale immediately on edit.
@@ -1672,7 +1670,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3`
+- Repository signal fingerprint: `70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1776,3 +1774,7 @@ local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
 distinguish resource limits, authorization/authentication denials, temporary
 service unavailability and maintenance, retryable reads, state conflicts, and
 unknown mutation outcomes requiring authoritative readback.
+
+### Cloud account commands
+
+Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.

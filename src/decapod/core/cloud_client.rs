@@ -60,6 +60,15 @@ pub fn pricing_enrollment_url(repo_slug: Option<&str>) -> String {
     format!("{CLOUD_PRICING_URL}?repo={}", encode_rfc3986(slug))
 }
 
+/// Build the repository-scoped browser signup enrollment URL when `repo_slug` is
+/// a valid `<owner>/<repo>` slug; otherwise fall back to [`CLOUD_SIGNUP_URL`].
+pub fn signup_enrollment_url(repo_slug: Option<&str>) -> String {
+    let Some(slug) = repo_slug.filter(|s| is_valid_repo_slug(s)) else {
+        return CLOUD_SIGNUP_URL.to_string();
+    };
+    format!("{CLOUD_SIGNUP_URL}?repo={}", encode_rfc3986(slug))
+}
+
 fn diagnostic(
     status: CloudAuthStatus,
     message: &str,
@@ -301,11 +310,17 @@ pub(crate) fn diagnostic_for_status_code(
             ),
         )
         .with_enrollment_url(enroll_url),
-        "pending_fulfillment" | "payment_pending" | "order_pending" => CloudAuthDiagnostic::new(
-            CloudAuthStatus::PendingFulfillment,
-            "Payment is complete and Decapod Cloud is finalizing repository fulfillment.",
-            "Keep the saved session (do not restart sign-in), wait briefly for webhook fulfillment to settle, and retry `decapod cloud login --format json` or your original command.",
-        ),
+        "pending_fulfillment" | "payment_pending" | "order_pending" => {
+            let mut diag = CloudAuthDiagnostic::new(
+                CloudAuthStatus::PendingFulfillment,
+                "Payment is complete and Decapod Cloud is finalizing repository fulfillment.",
+                "Keep the saved session (do not restart sign-in), wait briefly for webhook fulfillment to settle, and retry `decapod cloud login --format json` or your original command.",
+            );
+            if code == "payment_pending" {
+                diag = diag.with_error_code(CloudAuthErrorCode::PaymentPending);
+            }
+            diag
+        }
         "admin_approval_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::AdminApprovalRequired,
             "This account does not have an assigned paid repository seat; organization admin privileges alone do not grant repository data access.",
@@ -494,6 +509,24 @@ pub(crate) fn diagnostic_for_status_code(
         )
         .with_error_code(CloudAuthErrorCode::ResourceLimit)
         .with_failure_class(CloudFailureClass::ResourceLimit),
+        "overage_not_enabled" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::QuotaExceeded,
+            "The included resource ceiling was reached and paid overages are not enabled for this organization ($0 surprise overages by default).",
+            "Ask a billing administrator to review included limits or explicitly opt into capped paid overages in Cloud Admin before retrying.",
+        )
+        .with_error_code(CloudAuthErrorCode::OverageNotEnabled),
+        "paid_overages_disabled" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "Paid overage opt-in is currently disabled on this Decapod Cloud deployment.",
+            "Included usage ceilings remain enforced with $0 surprise overages; contact support or retry after paid overages are enabled.",
+        )
+        .with_error_code(CloudAuthErrorCode::PaidOveragesDisabled),
+        "live_sale_disabled" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "Live self-serve billing checkout is currently disabled for this account on this Decapod Cloud deployment.",
+            "Inspect current organization enrollment (`decapod cloud orgs`) or contact Decapod Cloud support.",
+        )
+        .with_error_code(CloudAuthErrorCode::LiveSaleDisabled),
         "provider_disabled" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ProviderDisabled,
             "This sign-in provider is disabled for the cloud deployment.",
@@ -513,14 +546,22 @@ pub(crate) fn diagnostic_for_status_code(
             CloudAuthErrorCode::from_code_str(code)
                 .unwrap_or(CloudAuthErrorCode::DeviceRevoked),
         ),
+        "billing_binding_required" => CloudAuthDiagnostic::new(
+            CloudAuthStatus::ActionRequired,
+            "This cloud organization does not have an active billing customer binding yet.",
+            format!(
+                "Complete organization subscription enrollment at {enroll_url} or in Organization Admin before accessing the billing portal or managing subscriptions."
+            ),
+        )
+        .with_enrollment_url(enroll_url)
+        .with_error_code(CloudAuthErrorCode::BillingBindingRequired),
         "entitlement_required"
         | "organization_seat_required"
         | "seat_required"
         | "seat_unassigned"
         | "account_setup_required"
         | "identity_link_required"
-        | "quote_confirmation_required"
-        | "billing_binding_required" => CloudAuthDiagnostic::new(
+        | "quote_confirmation_required" => CloudAuthDiagnostic::new(
             CloudAuthStatus::ActionRequired,
             "The service has not confirmed the repository account entitlement.",
             format!(
@@ -1031,6 +1072,17 @@ pub(crate) fn admin_transport_error_with_metadata(
     );
     if is_maintenance && disposition.code() != Some("outcome_unknown") {
         return transport_error_for_operation_with_metadata(&error, repo_slug, op_kind, metadata);
+    }
+
+    if !mutating
+        && disposition.code() == Some("outcome_unknown")
+        && disposition.error_kind() == Some(AdapterErrorKind::Unavailable)
+    {
+        return DecapodError::CloudAuth(CloudAuthDiagnostic::new(
+            CloudAuthStatus::ProviderUnavailable,
+            "The cloud service reported that this read-only billing or admin endpoint is currently unavailable.",
+            "Retry later or inspect organization status in Cloud Admin.",
+        ));
     }
 
     if let Some(code) = disposition.code().or_else(|| error.adapter_code())
@@ -1991,10 +2043,15 @@ pub fn status_live(
     warnings.extend(crate::core::propodus::warnings_from_cloud_metadata(
         &req_meta,
     ));
-    let resources = response
-        .get("resource_limits")
-        .filter(|value| response["version"] == 1 && value.is_object())
-        .ok_or_else(|| {
+    if response["version"] != 1 {
+        return Err(diagnostic(
+            CloudAuthStatus::ProviderUnavailable,
+            "The service did not return a resource-limit summary.",
+            "Check the selected project's usage and spend cap in Cloud Admin.",
+        ));
+    }
+    let (resources, spend_cap_status, spend_cap_warning) =
+        crate::core::cloud_admin::parse_resource_limits_response(&response).map_err(|_| {
             diagnostic(
                 CloudAuthStatus::ProviderUnavailable,
                 "The service did not return a resource-limit summary.",
@@ -2008,16 +2065,10 @@ pub fn status_live(
         &origin,
         state,
     );
-    result["resource_limits"] = resources.clone();
-    if let Some(spend_status) = resources
-        .pointer("/paid_overages/status")
-        .and_then(|v| v.as_str())
-    {
+    result["resource_limits"] = resources;
+    if let Some(spend_status) = spend_cap_status {
         result["spend_cap_status"] = serde_json::json!(spend_status);
-        result["spend_cap_warning"] = serde_json::json!(matches!(
-            spend_status,
-            "warning" | "overage_cap_exhausted" | "exhausted" | "cap_reached"
-        ));
+        result["spend_cap_warning"] = serde_json::json!(spend_cap_warning);
     }
     if !warnings.is_empty() {
         result["warnings"] = serde_json::json!(warnings);
@@ -3383,5 +3434,77 @@ mod cloud_admin_client_tests {
             }
             other => panic!("expected RepositoryDenied, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn billing_error_codes_map_to_explicit_diagnostics_instead_of_repository_denied() {
+        let overage =
+            diagnostic_for_status_code("overage_not_enabled", Some("DecapodLabs/decapod"))
+                .expect("overage_not_enabled diagnostic");
+        assert_eq!(overage.status, CloudAuthStatus::QuotaExceeded);
+        assert_eq!(overage.error_code_str(), Some("overage_not_enabled"));
+        assert_ne!(overage.status, CloudAuthStatus::RepositoryDenied);
+
+        let disabled =
+            diagnostic_for_status_code("paid_overages_disabled", Some("DecapodLabs/decapod"))
+                .expect("paid_overages_disabled diagnostic");
+        assert_eq!(disabled.status, CloudAuthStatus::ProviderUnavailable);
+        assert_eq!(disabled.error_code_str(), Some("paid_overages_disabled"));
+        assert_ne!(disabled.status, CloudAuthStatus::RepositoryDenied);
+
+        let pending = diagnostic_for_status_code("payment_pending", Some("DecapodLabs/decapod"))
+            .expect("payment_pending diagnostic");
+        assert_eq!(pending.status, CloudAuthStatus::PendingFulfillment);
+        assert_eq!(pending.error_code_str(), Some("payment_pending"));
+        assert_ne!(pending.status, CloudAuthStatus::RepositoryDenied);
+
+        let binding =
+            diagnostic_for_status_code("billing_binding_required", Some("DecapodLabs/decapod"))
+                .expect("billing_binding_required diagnostic");
+        assert_eq!(binding.status, CloudAuthStatus::ActionRequired);
+        assert_eq!(binding.error_code_str(), Some("billing_binding_required"));
+        assert_eq!(
+            binding.enrollment_url.as_deref(),
+            Some("https://decapodlabs.ai/pricing?repo=DecapodLabs%2Fdecapod")
+        );
+        assert_ne!(binding.status, CloudAuthStatus::RepositoryDenied);
+
+        let live_sale =
+            diagnostic_for_status_code("live_sale_disabled", Some("DecapodLabs/decapod"))
+                .expect("live_sale_disabled diagnostic");
+        assert_eq!(live_sale.status, CloudAuthStatus::ProviderUnavailable);
+        assert_eq!(live_sale.error_code_str(), Some("live_sale_disabled"));
+
+        // Verify Authorization transport errors carrying these codes do NOT fall through
+        // to generic RepositoryDenied.
+        for (code, expected_status) in [
+            ("overage_not_enabled", CloudAuthStatus::QuotaExceeded),
+            (
+                "paid_overages_disabled",
+                CloudAuthStatus::ProviderUnavailable,
+            ),
+            ("payment_pending", CloudAuthStatus::PendingFulfillment),
+            ("billing_binding_required", CloudAuthStatus::ActionRequired),
+        ] {
+            let err = DactylError::Adapter {
+                kind: AdapterErrorKind::Authorization,
+                code: Some(code.into()),
+                message: code.into(),
+            };
+            match transport_error_for_repository(err, Some("DecapodLabs/decapod")) {
+                DecapodError::CloudAuth(diag) => {
+                    assert_eq!(diag.status, expected_status, "wrong status for `{code}`");
+                    assert_eq!(diag.error_code_str(), Some(code), "wrong code for `{code}`");
+                }
+                other => panic!("expected CloudAuth for `{code}`, got {other:?}"),
+            }
+        }
+
+        assert_eq!(
+            signup_enrollment_url(Some("DecapodLabs/decapod")),
+            "https://decapodlabs.ai/signup/?repo=DecapodLabs%2Fdecapod"
+        );
+        assert_eq!(signup_enrollment_url(None), CLOUD_SIGNUP_URL);
+        assert_eq!(signup_enrollment_url(Some("../bad")), CLOUD_SIGNUP_URL);
     }
 }

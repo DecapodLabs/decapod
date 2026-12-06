@@ -579,15 +579,25 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
         CloudCommand::Project {
             command:
                 CloudProjectCommand::Enroll {
-                    project_id,
+                    repository,
                     organization_id,
-                    plan_tier,
+                    provider,
+                    provider_token_stdin,
+                    request_id,
+                    plan_tier: _ignored_plan_tier,
                 },
         } => {
+            let provider_token = if provider_token_stdin {
+                Some(core::cloud_admin::read_secret_from_stdin("provider_token")?)
+            } else {
+                None
+            };
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id,
-                project_id,
-                plan_tier,
+                repository,
+                provider,
+                provider_token,
+                request_id,
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::enroll_repository(root, identity, op)
@@ -1047,9 +1057,13 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 CloudBillingCommand::Portal { organization_id } => {
                     core::cloud_admin::CloudBillingOp::Portal { organization_id }
                 }
-                CloudBillingCommand::Limits { project_id } => {
-                    core::cloud_admin::CloudBillingOp::Limits { project_id }
-                }
+                CloudBillingCommand::Limits {
+                    organization_id,
+                    project_id,
+                } => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id,
+                    project_id,
+                },
             };
             let report = run_cloud_admin_action(&format, |root, identity| {
                 core::cloud_admin::billing(root, identity, op)
@@ -1063,6 +1077,12 @@ fn run_cloud_command(cloud_cli: CloudCli) -> Result<(), error::DecapodError> {
                 if let Some(project_id) = report["project_id"].as_str() {
                     println!(
                         "  project_id={project_id} spend_cap_status={} spend_cap_warning={}",
+                        report["spend_cap_status"].as_str().unwrap_or("unknown"),
+                        report["spend_cap_warning"].as_bool().unwrap_or(false),
+                    );
+                } else if let Some(org_id) = report["organization_id"].as_str() {
+                    println!(
+                        "  organization_id={org_id} spend_cap_status={} spend_cap_warning={}",
                         report["spend_cap_status"].as_str().unwrap_or("unknown"),
                         report["spend_cap_warning"].as_bool().unwrap_or(false),
                     );
@@ -4743,11 +4763,20 @@ pub fn run() -> Result<(), error::DecapodError> {
                 }
             }
 
-            // Check for version/schema changes and run protected migrations if needed.
-            // Backups are auto-created in .decapod/data only when schema upgrades are pending.
-            if local_storage_startup
-                && !is_validate_cmd
+            let workspace_file_operation =
+                is_workspace_file_operation(&cli.command, predecoded_rpc_request.as_ref());
+            if local_storage_startup && workspace_file_operation {
+                migration::guard_legacy_todo_before_checkpointing(&store_root)?;
+            }
+            // Workspace inspection and file-backed governance use read-only custody
+            // verification. Schema maintenance and presence would make these
+            // operations wait for unrelated SQLite writers.
+            let startup_writes = local_storage_startup
                 && !is_storage_independent_command(&cli.command)
+                && !workspace_file_operation;
+            // Backups are auto-created in .decapod/data only when schema upgrades are pending.
+            if startup_writes
+                && !is_validate_cmd
                 && !core::group_broker::has_initialized_owner(&store_root)
             {
                 let migration_result = migration::check_and_migrate_with_backup_report(
@@ -4770,8 +4799,7 @@ pub fn run() -> Result<(), error::DecapodError> {
                 eprintln!("warn: worktree maintenance skipped: {e}");
             }
 
-            if local_storage_startup
-                && !is_storage_independent_command(&cli.command)
+            if startup_writes
                 && should_auto_clock_in(&cli.command)
                 && let Err(e) =
                     retry_transient_storage(|| todo::clock_in_agent_presence(&project_store), 4)
@@ -4966,6 +4994,25 @@ fn should_auto_clock_in(command: &Command) -> bool {
         | Command::Validate(_) => false,
         _ => true,
     }
+}
+
+fn is_workspace_file_operation(
+    command: &Command,
+    rpc_request: Option<&core::rpc::RpcRequest>,
+) -> bool {
+    matches!(
+        command,
+        Command::Workspace(WorkspaceCli {
+            command: WorkspaceCommand::Status,
+        }) | Command::Govern(GovernCli {
+            command: GovernCommand::Artifacts(ArtifactsCli {
+                command: ArtifactsCommand::Checkpoint { .. },
+            }) | GovernCommand::Plan(PlanCli {
+                command: PlanCommand::ReviewSpec { .. },
+            }),
+        })
+    ) || matches!(command, Command::Rpc(_))
+        && rpc_request.is_some_and(|request| request.op == "workspace.status")
 }
 
 fn is_storage_independent_command(command: &Command) -> bool {
@@ -5284,9 +5331,9 @@ fn enforce_worktree_requirement(
     }
 
     let current_dir = std::env::current_dir()?;
-    let status = crate::core::workspace::get_workspace_status(&current_dir)?;
-    if status.git.in_worktree {
-        let worktree_path = status.git.worktree_path.as_deref().unwrap_or(&current_dir);
+    let git = crate::core::workspace::check_git_status(&current_dir)?;
+    if git.in_worktree {
+        let worktree_path = git.worktree_path.as_deref().unwrap_or(&current_dir);
         let is_external_admitted =
             crate::core::workspace::has_verified_external_authoring_binding(worktree_path);
         if command_requires_canonical_worktree_path(command)
@@ -5301,11 +5348,11 @@ fn enforce_worktree_requirement(
 
         if command_requires_todo_scoped_worktree(command)
             && !is_external_admitted
-            && !branch_contains_todo_ticket_id(&status.git.current_branch)
+            && !branch_contains_todo_ticket_id(&git.current_branch)
         {
             return Err(error::DecapodError::ValidationError(format!(
                 "SCOPE_VIOLATION: branch '{}' is not todo-scoped. Run `decapod todo add \"<task>\"`, `decapod todo claim --id <task-id>`, then `decapod workspace ensure` (or `decapod workspace attach --task-id <task-id>` for an externally provisioned worktree).",
-                status.git.current_branch
+                git.current_branch
             )));
         }
         let main = crate::core::workspace::get_main_repo_root(worktree_path)?;
@@ -5320,7 +5367,7 @@ fn enforce_worktree_requirement(
 
     Err(error::DecapodError::ValidationError(format!(
         "Command requires isolated git worktree under '.decapod/workspaces'; current checkout is not a worktree (branch='{}'). Run `decapod workspace ensure --branch agent/<id>/<topic>` and execute from the reported worktree path.",
-        status.git.current_branch
+        git.current_branch
     )))
 }
 
@@ -5402,9 +5449,9 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
         return Ok(());
     }
 
-    let status = crate::core::workspace::get_workspace_status(current_dir)?;
-    if status.git.in_worktree {
-        let worktree_path = status.git.worktree_path.as_deref().unwrap_or(current_dir);
+    let git = crate::core::workspace::check_git_status(current_dir)?;
+    if git.in_worktree {
+        let worktree_path = git.worktree_path.as_deref().unwrap_or(current_dir);
         let is_external_admitted =
             crate::core::workspace::has_verified_external_authoring_binding(worktree_path);
         if !matches!(
@@ -5436,7 +5483,7 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
 
     Err(error::DecapodError::ValidationError(format!(
         "RPC op '{}' requires isolated git worktree under '.decapod/workspaces'; current checkout is not a worktree (branch='{}'). Run `decapod workspace ensure --branch agent/<id>/<topic>` and execute from the reported worktree path.",
-        op, status.git.current_branch
+        op, git.current_branch
     )))
 }
 
@@ -18908,7 +18955,7 @@ fn reject_argv_cloud_admin_secrets(
             let lower = k.to_ascii_lowercase();
             matches!(
                 lower.as_str(),
-                "invitation_secret" | "stepup_secret" | "secret"
+                "invitation_secret" | "stepup_secret" | "provider_token" | "secret"
             )
         })
     });
@@ -18933,6 +18980,10 @@ fn reject_argv_cloud_admin_secrets(
                     .into(),
             ))
         }
+        "cloud.enroll" if has_secret_key => Err(error::DecapodError::ValidationError(
+            "RPC SCM `provider_token` for `cloud.enroll` must be passed via `decapod rpc --stdin` JSON and is prohibited in `--params` CLI arguments."
+                .into(),
+        )),
         _ => Ok(()),
     }
 }
@@ -19159,6 +19210,7 @@ fn execute_cloud_admin_rpc(
                     organization_id: params.organization_id,
                 },
                 "limits" | "resource_limits" => core::cloud_admin::CloudBillingOp::Limits {
+                    organization_id: params.organization_id,
                     project_id: params.project_id,
                 },
                 other => {
@@ -19172,10 +19224,13 @@ fn execute_cloud_admin_rpc(
         "cloud.enroll" => {
             let params: core::rpc::CloudEnrollParams =
                 serde_json::from_value(request.params.clone()).map_err(invalid_params)?;
+            let _ = params.plan_tier;
             let op = core::cloud_admin::CloudRepositoryEnrollOp {
                 organization_id: params.organization_id,
-                project_id: params.project_id,
-                plan_tier: params.plan_tier,
+                repository: params.repository.or(params.project_id),
+                provider: params.provider,
+                provider_token: params.provider_token,
+                request_id: params.request_id,
             };
             core::cloud_admin::enroll_repository(&project_root, &identity, op)
         }
