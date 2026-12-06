@@ -110,7 +110,16 @@ pub struct ProofEvent {
     pub proof_requirements: Option<Vec<String>>,
 }
 
-/// Summary of a proof run
+/// An executed proof whose health observation could not be recorded.
+#[derive(Debug, Clone, Serialize)]
+pub struct UnrecordedProofObservation {
+    pub proof_name: String,
+    pub executed_passed: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub journal_event_id: Option<String>,
+}
+
+/// Summary of a proof run.
 #[derive(Debug, Clone, Serialize)]
 pub struct ProofRunSummary {
     pub run_id: String,
@@ -119,8 +128,11 @@ pub struct ProofRunSummary {
     pub passed: usize,
     pub failed: usize,
     pub skipped: usize,
+    /// Execution verdict for the required proof commands.
     pub all_passed: bool,
     pub results: Vec<ProofResult>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unrecorded_observations: Vec<UnrecordedProofObservation>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stop_conditions: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -345,6 +357,7 @@ pub fn run_proofs(
     sync_proof_claims_to_health(store, &resolved)?;
 
     let mut results = Vec::new();
+    let mut unrecorded_observations = Vec::new();
     let mut passed = 0;
     let mut failed = 0;
 
@@ -368,17 +381,24 @@ pub fn run_proofs(
             proof_requirements: None,
         };
 
-        append_proof_event(store, &event)?;
+        let journal_recorded = append_proof_event(store, &event)?;
 
-        // Also record to health database for claim tracking
         let health_result = if result.passed { "pass" } else { "fail" };
-        let _ = health::record_proof(
+        if health::record_proof(
             store,
             &format!("proof.{}", proof_def.name),
-            &format!("{} {}", proof_def.command, proof_def.args.join(" ")),
+            &event.command,
             health_result,
             86400, // 24 hour SLA for proofs
-        );
+        )
+        .is_err()
+        {
+            unrecorded_observations.push(UnrecordedProofObservation {
+                proof_name: event.proof_name,
+                executed_passed: result.passed,
+                journal_event_id: journal_recorded.then_some(event.event_id),
+            });
+        }
 
         if result.passed {
             passed += 1;
@@ -398,6 +418,7 @@ pub fn run_proofs(
         skipped: 0,
         all_passed: has_required && failed == 0,
         results,
+        unrecorded_observations,
         stop_conditions: None,
         proof_requirements: None,
     })
@@ -424,17 +445,17 @@ fn sync_proof_claims_to_health(
     Ok(())
 }
 
-/// Append proof event to store
-fn append_proof_event(store: &Store, event: &ProofEvent) -> Result<(), DecapodError> {
+/// Append the execution observation and report whether a journal entry was recorded.
+fn append_proof_event(store: &Store, event: &ProofEvent) -> Result<bool, DecapodError> {
     if crate::core::broker::DbBroker::new(&store.root).is_cloud() {
-        return Ok(());
+        return Ok(false);
     }
     events::append(
         &store.root,
         events::VERIFICATION,
         &serde_json::to_value(event).map_err(|e| DecapodError::ValidationError(e.to_string()))?,
     )?;
-    Ok(())
+    Ok(true)
 }
 
 /// Runtime proof command set (source-agnostic after resolution).
@@ -456,21 +477,29 @@ pub fn execute_proof_cli(cli: &ProofCommandCli, store_root: &Path) -> Result<(),
                 store_root,
                 "cli",
             )?;
-            if result.all_passed {
-                println!("✅ All required proofs passed for Epoch 1!");
-            } else {
-                for proof_result in &result.results {
-                    if !proof_result.passed {
-                        eprintln!(
-                            "❌ Proof '{}' failed with exit code {}: {}",
-                            proof_result.name, proof_result.exit_code, proof_result.output
-                        );
-                    }
+            if !result.all_passed {
+                for proof_result in result.results.iter().filter(|result| !result.passed) {
+                    eprintln!(
+                        "❌ Proof '{}' failed with exit code {}: {}",
+                        proof_result.name, proof_result.exit_code, proof_result.output
+                    );
                 }
+            }
+            if !result.unrecorded_observations.is_empty() {
+                let observations = serde_json::json!({
+                    "run_id": result.run_id,
+                    "observations": result.unrecorded_observations,
+                });
+                return Err(DecapodError::ValidationError(format!(
+                    "PROOF_OBSERVATION_UNRECORDED: {observations}"
+                )));
+            }
+            if !result.all_passed {
                 return Err(DecapodError::ValidationError(
                     "Required proof plan is incomplete or failed".to_string(),
                 ));
             }
+            println!("✅ All required proofs passed for Epoch 1!");
             Ok(())
         }
         crate::ProofSubCommand::Test { name } => {
