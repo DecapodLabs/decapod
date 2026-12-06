@@ -1318,6 +1318,11 @@
       "id": "issue-2236-45-v1791-intent",
       "summary": "chore(managed): refresh INTENT.md for v0.179.1 (#2236)",
       "input_digest": "sha256:ebb70acf7a08257768ff39b46e70db8cdeb97225f6cb3407c2ec15216d6b7086"
+    },
+    {
+      "id": "issue-2236-46-v1791-ifaces",
+      "summary": "chore(managed): refresh INTERFACES.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:23fc93984dcaaa8bc551607c5fc747e133ed771b96b610903fe62da183c4e08b"
     }
   ],
   "intents": {
