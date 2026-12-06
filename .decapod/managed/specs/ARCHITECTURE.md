@@ -2606,3 +2606,9 @@ The Cloud admin layer routes organization limits to the resource-limits operatio
 ## Preserve Local authoring custody during writer contention
 
 Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
+
+### Exact GitHub metadata read recovery
+
+The snapshot provider can retry eligible transient GitHub workflow and run
+metadata reads within a bounded budget. It reauthorizes each attempt and keeps
+the provider route, repository, expected source, run and attempt constraints.
