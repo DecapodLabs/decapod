@@ -1088,6 +1088,11 @@
       "id": "issue-2236-01-broker",
       "summary": "feat(broker): support explicit caller_agent_id attribution on DbBroker (#2236)",
       "input_digest": "sha256:8a0aa4ef05029ebb221b0c7abc9d9aaeecdafc2a4f932df9c37417a01a5e5387"
+    },
+    {
+      "id": "issue-2236-02-todo",
+      "summary": "feat(todo): thread explicit actor through add_task, claim, and validation lease TTL (#2236)",
+      "input_digest": "sha256:b5df95f63b3dc6a3a45b3e4094bd3a9289e8baeb80b327c542a46e2d4216eca0"
     }
   ],
   "intents": {
