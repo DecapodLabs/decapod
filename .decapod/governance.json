@@ -1240,6 +1240,11 @@
       "id": "issue-2217-after2252-reviews",
       "summary": "Record rebased reviews for PR #2227",
       "input_digest": "sha256:3f0e86923f3fb4b74ce2e3f7417f7060bb5385c77a6b05389e94f3f1c109527f"
+    },
+    {
+      "id": "issue-2217-v01791-merge",
+      "summary": "Merge origin/master 9510281d2 (v0.179.1, #2253) into PR #2227, refresh v0.179.1 projections, and record diff-fingerprint-bound spec reviews",
+      "input_digest": "sha256:b1db4c91a604de9824d61ac837af0a82fb64e3d1f6467ffac3a55d84a322710b"
     }
   ],
   "intents": {
@@ -1283,25 +1288,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.0.",
-          "reviewed_code_fingerprint": "d6724b3dcec5e507bf1ce00e4d3169e6649e5927dab9360e47efab75a1f49a24",
-          "reviewed_diff_fingerprint": "d154ba6bd5e4ad1d7c0e64fe73d71c4ccebacec5db6605f09d6f613ef5c5f557",
+          "reason": "Reconciled ARCHITECTURE.md with origin/master 9510281d2 (v0.179.1, #2252/#2253) while preserving PR #2227 materiality-driven living spec architecture prose and refreshed v0.179.1 attestations.",
+          "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
+          "reviewed_diff_fingerprint": "94cf431ddec8a41dde487e7bd71126d4d25f7ebc87796be8ef34a25857a7ff0e",
           "spec_material_hash": "bb71af885772444e28eaa81e8cb96bc490646a345f5b346a6ad470fac190327a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.0.",
-          "reviewed_code_fingerprint": "d6724b3dcec5e507bf1ce00e4d3169e6649e5927dab9360e47efab75a1f49a24",
-          "reviewed_diff_fingerprint": "d154ba6bd5e4ad1d7c0e64fe73d71c4ccebacec5db6605f09d6f613ef5c5f557",
+          "reason": "Reconciled INTERFACES.md with origin/master 9510281d2 (v0.179.1, #2252/#2253) while preserving PR #2227 SpecReview & scoped runbook retrieval prose and refreshed v0.179.1 attestations.",
+          "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
+          "reviewed_diff_fingerprint": "94cf431ddec8a41dde487e7bd71126d4d25f7ebc87796be8ef34a25857a7ff0e",
           "spec_material_hash": "71512bb508a5507bd88ada25e5ab61409368b24fefad1506ed4a516061b028a5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.179.0.",
-          "reviewed_code_fingerprint": "d6724b3dcec5e507bf1ce00e4d3169e6649e5927dab9360e47efab75a1f49a24",
-          "reviewed_diff_fingerprint": "d154ba6bd5e4ad1d7c0e64fe73d71c4ccebacec5db6605f09d6f613ef5c5f557",
+          "reason": "Reconciled SECURITY.md with origin/master 9510281d2 (v0.179.1, #2252/#2253) while preserving PR #2227 scoped living-spec retrieval & Git mode binding prose and refreshed v0.179.1 attestations.",
+          "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
+          "reviewed_diff_fingerprint": "94cf431ddec8a41dde487e7bd71126d4d25f7ebc87796be8ef34a25857a7ff0e",
           "spec_material_hash": "63d85a1d69cf67a57212637b89fc869c9ffc2dd40765b92467d1b893793ab603"
         }
       ],
@@ -1313,7 +1318,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796593882Z"
+      "updated_at": "1796596439Z"
     },
     "trajectory": {
       "active_boundaries": [
