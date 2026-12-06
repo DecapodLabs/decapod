@@ -1133,6 +1133,11 @@
       "id": "issue-2236-10-spec-arch",
       "summary": "docs(specs): document explicit actor threading and worker boundaries in ARCHITECTURE.md (#2236)",
       "input_digest": "sha256:2acd37fddb6751042bd0cd22833b92a574f27fceee29f1f0ff752302772c8f16"
+    },
+    {
+      "id": "issue-2236-11-spec-ifaces",
+      "summary": "docs(specs): document native actor and worker contracts in INTERFACES.md (#2236)",
+      "input_digest": "sha256:a990472096e7d1fe87801805f48d3d13401b61f5c809995b512b59ccd9ff888b"
     }
   ],
   "intents": {
