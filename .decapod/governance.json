@@ -1378,6 +1378,11 @@
       "id": "chk-2236-merge-0d360c5e3",
       "summary": "Integrate origin/master 0d360c5e3 (#2242) while preserving #2236 source, tests, and full living specs",
       "input_digest": "sha256:734682508d609ada547e55a03f1ce2fb239a9722b699ba88247e90786fec9f35"
+    },
+    {
+      "id": "chk-2236-post2242-architecture-md",
+      "summary": "Refresh ARCHITECTURE.md attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:c7fbaeb8ed9199373fd22c073bab6ef3242efc670b77f9c45f95d98de412a8c2"
     }
   ],
   "intents": {
@@ -1425,9 +1430,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Restored full origin/master (9510281d2) ARCHITECTURE.md scaffold, topology diagram, and #2235/#2240 sections alongside #2236 explicit actor threading and supervised worker isolation prose.",
-          "reviewed_code_fingerprint": "754d9c3ed631abf229b161d0a47a7a1d338e56d3034e7a943ea09107f6f6255a",
-          "spec_material_hash": "cb7177532418de10fe6530f97bc19fe97ce41f186b1b6add9891a00b8077c37e"
+          "reason": "Verified ARCHITECTURE.md after merging origin/master 0d360c5e3 (#2242); preserves #2236 explicit actor threading, #2235/#2240/#2242 prose, and full scaffold.",
+          "reviewed_code_fingerprint": "3eea81553dd274509a2a36a4c76d886f19e7ff627f381f004b339707bb01b663",
+          "spec_material_hash": "514606871fbdae3f2bfa1dd3ed1763acd4d3b3bc800ffe48785d3e61466f2127"
         },
         {
           "disposition": "updated",
@@ -1452,7 +1457,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796598106Z"
+      "updated_at": "1796600882Z"
     },
     "trajectory": {
       "active_boundaries": [
