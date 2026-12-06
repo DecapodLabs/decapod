@@ -1123,6 +1123,11 @@
       "id": "issue-2179-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:480ca264ca9484b5efbfddb4529eec4dd6a78e4fc443aec6139b25470f183bad"
+    },
+    {
+      "id": "issue-2179-v01791-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:562ad97dda9f3fd1486af02816d0b84934fd38a074435747071704636e45ba6b"
     }
   ],
   "intents": {
@@ -1324,11 +1329,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Keep Cloud security validation out of retained Local storage. Report unavailable hosted action evidence and fail closed when the profile requires authoritative witnesses.",
+      "intent": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs.",
       "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1362,7 +1367,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796557910Z"
+      "updated_at": "1796596984Z"
     },
     "trajectory": {
       "active_boundaries": [
