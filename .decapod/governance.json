@@ -1060,6 +1060,16 @@
     "base_commit": "566ddb367d69f0175dc026cd0d504eac259a5f6a",
     "target_base": "origin/master"
   },
+  "claims": {
+    "delivery-current-evidence": {
+      "statement": "GitHub delivery recovers bounded transient asset and metadata errors, and source CI fixtures use portable revision and path handling.",
+      "falsifier": "A retry replays a mutation or accepts a corrupt archive, or the source CI fixtures depend on a host-specific revision or path.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "group-delivery-scope",
@@ -1080,6 +1090,11 @@
       "id": "issue-2079-v01760-reviews",
       "summary": "Record v0.176.0 reviews for PR #delivery",
       "input_digest": "sha256:dc45eface57a59454c30c37feceaba6a047c080dbf596b9ac9d8856c6a853a14"
+    },
+    {
+      "id": "issue-2079-v01760-proof",
+      "summary": "Record the exercised delivery proof claim",
+      "input_digest": "sha256:1ef7fdcd54dd9d2b60279ef13775598ed0afe67939b1514677644d56541fdc17"
     }
   ],
   "intents": {
