@@ -1153,6 +1153,11 @@
       "id": "issue-2110-v01790-scope",
       "summary": "Record integrated scope for PR #2240",
       "input_digest": "sha256:071a6db8b51260dace171fab9f8e5e50c58b0630a018f4627e54784264a20fff"
+    },
+    {
+      "id": "issue-2110-v01790-reviews",
+      "summary": "Record v0.179.0 reviews for PR #2240",
+      "input_digest": "sha256:aa02b3be4fbba1881f3f059c735a44d7bbcb06ca54a74985ab7576f267054157"
     }
   ],
   "intents": {
@@ -1266,23 +1271,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "77ce9b3df4bc9981894262a02d433a6f42488b97732aa991f44d8a2da7334f99",
-          "spec_material_hash": "5062802464f371933fddf254a81a1bb396ceaa20bdc2a4922de0e6403982812e"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.0.",
+          "reviewed_code_fingerprint": "a570684c2765199c9bd40a0aaad2b26fcde5a9f4a031ef9fa4beec2f2ce2d72c",
+          "spec_material_hash": "aadbd4a0a491141fade1e11f555426178684445deb236c8ce9d5be5da0e8a4bc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
-          "reviewed_code_fingerprint": "77ce9b3df4bc9981894262a02d433a6f42488b97732aa991f44d8a2da7334f99",
-          "spec_material_hash": "df32e8a1e01abc72dfdf2bba444bf8d7db76be5d47a570cccd87508ed1110a21"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.0.",
+          "reviewed_code_fingerprint": "a570684c2765199c9bd40a0aaad2b26fcde5a9f4a031ef9fa4beec2f2ce2d72c",
+          "spec_material_hash": "f4770512973d65dc3a9c1d1e95c03384e13a3e37c45cfee2a81c56e380b1fc12"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The accepted external workspace remains explicitly bound and subject to current custody checks. The Local contention changes use a Git-only checkout observation before those checks.",
-          "reviewed_code_fingerprint": "77ce9b3df4bc9981894262a02d433a6f42488b97732aa991f44d8a2da7334f99",
-          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+          "reviewed_code_fingerprint": "a570684c2765199c9bd40a0aaad2b26fcde5a9f4a031ef9fa4beec2f2ce2d72c",
+          "spec_material_hash": "1156d576c66449ecb88823bcbae5c88a78690374b4a1a0c57cce2cc981c313e5"
         }
       ],
       "state": "APPROVED",
@@ -1293,7 +1298,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796568924Z"
+      "updated_at": "1796569046Z"
     },
     "trajectory": {
       "active_boundaries": [
