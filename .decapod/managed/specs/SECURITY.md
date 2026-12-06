@@ -1839,3 +1839,7 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 ### Cloud enrollment credential custody
 
 The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
+
+## Scoped authored living-spec retrieval
+
+Scoped retrieval reads the named regular repository spec without following symlinked files or directory components. Materiality reviews bind Git entry modes along with candidate content so chmod-only edits invalidate stale attestations.
