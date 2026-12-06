@@ -1060,6 +1060,16 @@
     "base_commit": "566ddb367d69f0175dc026cd0d504eac259a5f6a",
     "target_base": "origin/master"
   },
+  "claims": {
+    "contention-current-evidence": {
+      "statement": "Local review and nested commands preserve the checkout authority boundary while concurrent native writers contend.",
+      "falsifier": "A supervised review loses valid custody, a nested invocation loses its checkout scope, or a stale merge proof retains authority.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/concurrent_worktree_integration_1469.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "group-contention-scope",
@@ -1080,6 +1090,11 @@
       "id": "issue-2110-v01760-reviews",
       "summary": "Record v0.176.0 reviews for PR #contention",
       "input_digest": "sha256:ad3a7c6a4bd6ffc0072e39b0ada826e3f55eeacc8b2909c2fbf9bc7c506dab98"
+    },
+    {
+      "id": "issue-2110-v01760-proof",
+      "summary": "Record the exercised contention proof claim",
+      "input_digest": "sha256:ae7bdf79437337f5ca63df359551d719315ece283b106d570883cdf593dd3ff0"
     }
   ],
   "intents": {
