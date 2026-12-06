@@ -1065,6 +1065,11 @@
       "id": "issue-2247-review-scope",
       "summary": "Record the read-only observation RPC scope",
       "input_digest": "sha256:9c77f134d0d78ca33cbb4d21402a9df0dc5af6ee1c36b64bdad56dbfe6667f06"
+    },
+    {
+      "id": "issue-2247-spec-review",
+      "summary": "Record observation RPC materiality reviews",
+      "input_digest": "sha256:96de337a10d8d51ae009205af3603951df7736a14bbc7a9eb65f487bf8c4172c"
     }
   ],
   "intents": {
@@ -1173,6 +1178,29 @@
         "Run process RPC direct and stdin against a fresh Local fixture and an existing datastore. Assert no bytes change, no files are created, result and policy behavior are preserved."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Document the Local subprocess observation contract and its existing response envelope.",
+          "reviewed_code_fingerprint": "f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3",
+          "spec_material_hash": "06b9ddd88e18a8facf7b2d54b25a50f02749132030db5d6365fca0c193625770"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Document the Local subprocess observation contract and its existing response envelope.",
+          "reviewed_code_fingerprint": "f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3",
+          "spec_material_hash": "d94c06f9e07b537a51b3db76a9f90857bb8994ceaf9f78d19a8eddae3e8ae4a1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The finite allowlist removes Local startup and trace writes while retaining backend routing and repository-bounded observation handlers.",
+          "reviewed_code_fingerprint": "f49d1cf22542a8c7af91f887b5798bd609b1571867274cab712b4dc53bbaa6c3",
+          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep subprocess observability RPC read-only",
@@ -1181,7 +1209,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796561818Z"
+      "updated_at": "1796562537Z"
     },
     "trajectory": {
       "active_boundaries": [
