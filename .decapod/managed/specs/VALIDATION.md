@@ -3102,3 +3102,7 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
+
+## Read-only Git merge preview verification
+
+The merge preflight regression checks all six conflict families after the accepted base advances. It compares the Git object inventory and index before and after the preview and confirms the working tree stays clean.
