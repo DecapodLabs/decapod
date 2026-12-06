@@ -1097,6 +1097,14 @@
       "proof_refs": [
         "src/decapod/core/cloud_workspace.rs"
       ]
+    },
+    {
+      "id": "cp-2235-postmerge-01-arch",
+      "summary": "chore(specs): refresh ARCHITECTURE.md and spec reviews after origin/master merge (#2235)",
+      "input_digest": "sha256:f43eed17e3da4538e5feeed9d537efb7ea799b8d7703a54bb987c99212fb6d41",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
@@ -1140,23 +1148,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented distinct Propodus native_task_version vs task_revision counters in custody_bind_or_reconcile and verify_live_cloud_authoring_binding (#2235, Darkmatter #54).",
-          "reviewed_code_fingerprint": "0ace3325a0216ae09d1a85553c62c7fcbaf910d93d2edaaddb21e0db151aa716",
-          "spec_material_hash": "84360028cef137dd478fba3fb6d548687454d2ed964d52f858899eac777314af"
+          "reason": "Refreshed ARCHITECTURE.md attestation after merging origin/master 24bdcd3e7 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "6db648925eb110870133f72493f6dfd23987d631d15e5a61966ddfa398060de5",
+          "spec_material_hash": "eb5a892550883f20f54e2f82246d8b757cf4f3912e54e60053d19c44eb5f10f6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented CLOUD_CUSTODY_DRIFT diagnostic contract and counter separation regression suite (#2235, Darkmatter #54).",
-          "reviewed_code_fingerprint": "0ace3325a0216ae09d1a85553c62c7fcbaf910d93d2edaaddb21e0db151aa716",
-          "spec_material_hash": "574670bd84e2de6ec4183ed2a08459236b3de40f39f8c92d07b28b9642217b9d"
+          "reason": "Refreshed INTERFACES.md attestation after merging origin/master 24bdcd3e7 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "6db648925eb110870133f72493f6dfd23987d631d15e5a61966ddfa398060de5",
+          "spec_material_hash": "2da0b61c545892932f85bf79ecf3fbebae4722667fa8f2c506fdea5c66326bc1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed native task version and custody fence counter boundaries (#2235, Darkmatter #54).",
-          "reviewed_code_fingerprint": "0ace3325a0216ae09d1a85553c62c7fcbaf910d93d2edaaddb21e0db151aa716",
-          "spec_material_hash": "3309d1e8687dfbe31e8fa6944cfee0968393fcdaab8b651c546b03978a71e990"
+          "reason": "Refreshed SECURITY.md attestation after merging origin/master 24bdcd3e7 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "6db648925eb110870133f72493f6dfd23987d631d15e5a61966ddfa398060de5",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
@@ -1167,7 +1175,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796556185Z"
+      "updated_at": "1796563805Z"
     },
     "trajectory": {
       "active_boundaries": [
