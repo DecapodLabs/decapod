@@ -3,7 +3,7 @@
 //! This is an operation receipt cache, never a task store. It contains no
 //! task text, credentials, or authorization grants. Every retry authenticates
 //! again and reconciles through the same service-authorized storage boundary.
-use crate::core::error::{CloudAuthStatus, DecapodError};
+use crate::core::error::{CloudAuthStatus, CloudFailureClass, DecapodError};
 use fs2::FileExt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -83,25 +83,54 @@ pub struct Diagnostic {
     pub status: Outcome,
     pub attempt_status: Outcome,
     pub failure_kind: FailureKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub failure_class: Option<CloudFailureClass>,
     pub retryable: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub retry_after_seconds: Option<std::num::NonZeroU16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub readback_required: Option<bool>,
     pub next_action: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub authorization_url: Option<String>,
+    pub authorization_url: Option<Box<str>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enrollment_url: Option<Box<str>>,
 }
 
 impl Diagnostic {
     pub fn new(record: &OperationRecord, status: Outcome, kind: FailureKind) -> Self {
+        let effective_status =
+            if record.status == Outcome::OutcomeUnknown && status != Outcome::Succeeded {
+                Outcome::OutcomeUnknown
+            } else {
+                status
+            };
+        let failure_class = if effective_status == Outcome::OutcomeUnknown {
+            CloudFailureClass::UnknownMutationOutcome
+        } else {
+            match kind {
+                FailureKind::Authentication | FailureKind::OnboardingPending => {
+                    CloudFailureClass::AuthenticationRequired
+                }
+                FailureKind::Authorization => CloudFailureClass::AuthorizationDenied,
+                FailureKind::Offline | FailureKind::Transport | FailureKind::Unavailable => {
+                    CloudFailureClass::ServiceUnavailable
+                }
+                FailureKind::Conflict => CloudFailureClass::StateConflict,
+                FailureKind::BackendValidation | FailureKind::Cancelled | FailureKind::Unknown => {
+                    CloudFailureClass::UnknownMutationOutcome
+                }
+            }
+        };
         let recovery = match kind {
             FailureKind::Authentication | FailureKind::OnboardingPending => {
-                "Complete cloud onboarding, then "
+                "Complete Cloud authentication, then "
             }
             FailureKind::Authorization => {
                 "Resolve repository authorization with the service, then "
             }
             FailureKind::Offline | FailureKind::Transport | FailureKind::Unavailable => {
-                "Restore service connectivity, then "
+                "Wait for Cloud service recovery (existing session and repository binding were preserved; do not fall back to local SQLite), then "
             }
             FailureKind::Conflict => {
                 "Review the operation conflict; do not change this operation's inputs. To reconcile, "
@@ -115,14 +144,13 @@ impl Diagnostic {
         Self {
             schema_version: "decapod.cloud.todo-operation.v1",
             operation_id: record.operation_id.clone(),
-            status: if record.status == Outcome::OutcomeUnknown && status != Outcome::Succeeded {
-                Outcome::OutcomeUnknown
-            } else {
-                status
-            },
+            status: effective_status,
             attempt_status: status,
             failure_kind: kind,
+            failure_class: Some(failure_class),
             retryable: kind.retryable(),
+            retry_after_seconds: None,
+            readback_required: (effective_status == Outcome::OutcomeUnknown).then_some(true),
             authorization_url: None,
             enrollment_url: None,
             next_action: format!(
