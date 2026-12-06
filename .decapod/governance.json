@@ -1273,6 +1273,11 @@
       "id": "issue-2236-36-v179-ops",
       "summary": "chore(managed): refresh OPERATIONS.md after v0.179.0 merge (#2236)",
       "input_digest": "sha256:d8b84f2f5caf051c987fe855086420da291f2939f5da25263f530f6f05eaa47e"
+    },
+    {
+      "id": "issue-2236-37-v179-readme",
+      "summary": "chore(managed): refresh README.md after v0.179.0 merge (#2236)",
+      "input_digest": "sha256:48c9bd1b86d7d39353c71e3ede37c9b5bf13586760fa6d73e3bac361de4df49c"
     }
   ],
   "intents": {
