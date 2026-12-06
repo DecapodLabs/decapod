@@ -3176,6 +3176,120 @@ fn library_rpc_seam_supports_concurrent_isolated_callers_and_cancellation() {
     assert!(err.to_string().contains("CANCELLED"));
 }
 
+#[test]
+fn issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata() {
+    use decapod::LibraryRpcRequest;
+    use std::path::PathBuf;
+
+    let synthetic_session_pw = "synthetic-session-pw-2232";
+    let synthetic_param_pw = "synthetic-param-password-2232";
+    let synthetic_token = "synthetic-param-token-2232";
+    let synthetic_secret = "synthetic-param-secret-2232";
+    let synthetic_api_key = "synthetic-api-key-2232";
+    let synthetic_credential = "synthetic-credential-2232";
+    let synthetic_auth = "synthetic-auth-header-2232";
+    let synthetic_nested_secret = "synthetic-nested-client-secret-2232";
+    let synthetic_item_token = "synthetic-item-refresh-token-2232";
+    let synthetic_url_fragment = "synthetic-url-fragment-2232";
+    let synthetic_inline_bearer = "synthetic_bearer_value_2232_000000";
+
+    let req = LibraryRpcRequest {
+        cwd: PathBuf::from("/tmp/synthetic-workspace-2232"),
+        agent_id: "agent-debug-2232".to_string(),
+        session_password: Some(synthetic_session_pw.to_string()),
+        op: "session.renew".to_string(),
+        params: json!({
+            "entity": "todo",
+            "password": synthetic_param_pw,
+            "token": synthetic_token,
+            "secret": synthetic_secret,
+            "api_key": synthetic_api_key,
+            "apikey": synthetic_api_key,
+            "credential": synthetic_credential,
+            "authorization": synthetic_auth,
+            "callback_url": format!("https://example.invalid/callback#{synthetic_url_fragment}"),
+            "note": format!("Bearer {synthetic_inline_bearer}"),
+            "nested": {
+                "client_secret": synthetic_nested_secret,
+                "label": "safe-nested-label-2232"
+            },
+            "items": [
+                {
+                    "refresh_token": synthetic_item_token,
+                    "kind": "safe-item-kind-2232"
+                }
+            ]
+        }),
+        request_id: Some("req-debug-2232".to_string()),
+    };
+
+    for rendered in [format!("{req:?}"), format!("{req:#?}")] {
+        // Operation metadata and non-sensitive param fields remain intact.
+        assert!(rendered.contains("LibraryRpcRequest"));
+        assert!(rendered.contains("/tmp/synthetic-workspace-2232"));
+        assert!(rendered.contains("agent-debug-2232"));
+        assert!(rendered.contains("session.renew"));
+        assert!(rendered.contains("req-debug-2232"));
+        assert!(rendered.contains("todo"));
+        assert!(rendered.contains("safe-nested-label-2232"));
+        assert!(rendered.contains("safe-item-kind-2232"));
+        assert!(rendered.contains("https://example.invalid/callback#[REDACTED]"));
+        assert!(rendered.contains("[REDACTED]"));
+
+        // Synthetic secret values must never appear in Debug output.
+        for secret in [
+            synthetic_session_pw,
+            synthetic_param_pw,
+            synthetic_token,
+            synthetic_secret,
+            synthetic_api_key,
+            synthetic_credential,
+            synthetic_auth,
+            synthetic_nested_secret,
+            synthetic_item_token,
+            synthetic_url_fragment,
+            synthetic_inline_bearer,
+        ] {
+            assert!(
+                !rendered.contains(secret),
+                "Debug output leaked synthetic secret `{secret}`: {rendered}"
+            );
+        }
+    }
+
+    // Compact Debug formats present session_password as Some("[REDACTED]").
+    let compact = format!("{req:?}");
+    assert!(
+        compact.contains("session_password: Some(\"[REDACTED]\")"),
+        "expected redacted Some session_password in Debug output: {compact}"
+    );
+
+    // Input contract and underlying values remain unmodified for authentication/execution.
+    let cloned = req.clone();
+    assert_eq!(
+        cloned.session_password.as_deref(),
+        Some(synthetic_session_pw)
+    );
+    assert_eq!(cloned.params["password"], synthetic_param_pw);
+
+    // Absent session_password formats as None.
+    let no_pw_req = LibraryRpcRequest {
+        cwd: PathBuf::from("/tmp/synthetic-workspace-none-2232"),
+        agent_id: "agent-debug-none-2232".to_string(),
+        session_password: None,
+        op: "schema.get".to_string(),
+        params: json!({ "entity": "todo" }),
+        request_id: None,
+    };
+    let no_pw_compact = format!("{no_pw_req:?}");
+    assert!(
+        no_pw_compact.contains("session_password: None"),
+        "expected None session_password in Debug output: {no_pw_compact}"
+    );
+    assert!(no_pw_compact.contains("agent-debug-none-2232"));
+    assert!(no_pw_compact.contains("schema.get"));
+}
+
 /// `#875` (2026-11-28): Trust-scoped Grok Build packaging, configuration-collision matrix,
 /// symlinked/broken binary refusal, worktree boundary isolation, disabled state, verbatim
 /// user/project config preservation, and fail-open host-hook non-authority proof.
