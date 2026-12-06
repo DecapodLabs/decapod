@@ -1222,6 +1222,11 @@
       "id": "issue-2214-v01780-merge",
       "summary": "Merge origin/master v0.178.0 (0f27ba589) into PR #2224, preserve authored specs and #2234 updates, refresh specs, and record v0.178.0 reviews",
       "input_digest": "sha256:2cd53b53323944ab173d879a037f878ec1b44985a4bbf0177f52bc1e4d35816c"
+    },
+    {
+      "id": "issue-2214-v01780-dockerfile",
+      "summary": "Refresh managed Dockerfile.decapod and manifest projections for v0.178.0",
+      "input_digest": "sha256:f7e3dbf9a41ce270f77b1e16221024f7ab8648883c4621a4219ea1a4a545d709"
     }
   ],
   "intents": {
