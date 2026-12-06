@@ -3097,3 +3097,7 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
+
+## Harden GitHub Actions delivery and source-CI portability
+
+The mdBook installer passed four loopback cases and actionlint. The provider passed ten macOS checks and twelve Linux checks across ten eight-worker repetitions. The source-CI profile fixture passed 60 macOS and 65 Linux tests.
