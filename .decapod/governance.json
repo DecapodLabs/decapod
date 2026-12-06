@@ -1162,6 +1162,11 @@
       "id": "issue-2217-v01760-merge",
       "summary": "Integrate signed v0.176.0 with the verified PR source",
       "input_digest": "sha256:e86eef798b69cc617b1516e142d8bf32c5e993f13d61fdfb0ac7820f8d3de48a"
+    },
+    {
+      "id": "issue-2217-v01760-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:4608e219bdc5e3cf5fb0aeff9bceb99e0c7c8b427867de487745252367a8ac3c"
     }
   ],
   "intents": {
@@ -1195,10 +1200,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify materiality-driven living spec obligations and scoped runbook retrieval (#2217) clean history",
+      "intent": "Keep materiality-driven review and scoped retrieval bound to immutable candidate content, Git entry modes, and the named authored project file.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1207,7 +1212,6 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented single materiality evaluator, anti-falsification mechanical guards, and authored spec section retrieval pipeline in ARCHITECTURE.md",
           "reviewed_code_fingerprint": "40834c7db7dfe8c32da0c9901444aa72e887160e18e05c3304fe12290b8393d0",
-          "reviewed_diff_fingerprint": "7277d1861fdc0bf31f97d0bafde2340565f1f8930407a49c4266af2c8d4ad02f",
           "spec_material_hash": "afa79669abc47a22ab9df74f4e148ec5488a4936d166ec3df4aaa5198df0d559"
         },
         {
@@ -1215,7 +1219,6 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented SpecReview reviewed_diff_fingerprint, OPERATIONS.md reviewability, unified materiality errors, and operations/runbooks/specs capsule scopes in INTERFACES.md",
           "reviewed_code_fingerprint": "40834c7db7dfe8c32da0c9901444aa72e887160e18e05c3304fe12290b8393d0",
-          "reviewed_diff_fingerprint": "7277d1861fdc0bf31f97d0bafde2340565f1f8930407a49c4266af2c8d4ad02f",
           "spec_material_hash": "181dfe9b830ce88926668848eebe433b7b4c5fbb7a7173349ee10a6bff698f8e"
         },
         {
@@ -1223,11 +1226,10 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Inspected security posture on v0.175.2: materiality guards fail closed against falsification and runbooks stay advisory authored repository context",
           "reviewed_code_fingerprint": "40834c7db7dfe8c32da0c9901444aa72e887160e18e05c3304fe12290b8393d0",
-          "reviewed_diff_fingerprint": "7277d1861fdc0bf31f97d0bafde2340565f1f8930407a49c4266af2c8d4ad02f",
           "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify materiality-driven living spec obligations and scoped runbook retrieval (#2217) clean history",
       "todo_ids": [
@@ -1235,7 +1237,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796487940Z"
+      "updated_at": "1796529299Z"
     },
     "trajectory": {
       "active_boundaries": [
