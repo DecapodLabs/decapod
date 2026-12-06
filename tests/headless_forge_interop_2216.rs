@@ -835,6 +835,7 @@ impl DeliveryFixture {
         with_bare_origin: bool,
         allow_local_git_delivery_remote: bool,
         strip_gh_from_path: bool,
+        bind_delivery_endpoint: bool,
     ) -> Self {
         let tmp = TempDir::new().expect("tmpdir");
         let mut env = IsolatedEnv::new(tmp.path());
@@ -902,7 +903,7 @@ impl DeliveryFixture {
 
         let delivery_url = bare_origin
             .as_ref()
-            .filter(|_| allow_local_git_delivery_remote)
+            .filter(|_| allow_local_git_delivery_remote && bind_delivery_endpoint)
             .map(|p| p.canonicalize().unwrap().to_string_lossy().into_owned());
         configure_repo_proof(
             &repo_root,
@@ -1107,7 +1108,7 @@ impl DeliveryFixture {
 
 #[test]
 fn tier1_local_verified_validates_and_refuses_publish() {
-    let f = DeliveryFixture::new(true, false, false, true);
+    let f = DeliveryFixture::new(true, false, false, true, false);
     fs::write(f.worktree.join("actual.txt"), "EXPECTED\n").unwrap();
     f.orient_and_prepare_governance("tier1-local", "ckpt-tier1");
 
@@ -1146,7 +1147,7 @@ fn tier1_local_verified_validates_and_refuses_publish() {
 #[test]
 fn tier2_git_published_disposable_bare_remote_repair_and_pure_git_publish_without_gh() {
     // Strip `gh` completely from PATH!
-    let f = DeliveryFixture::new(false, true, true, true);
+    let f = DeliveryFixture::new(false, true, true, true, true);
 
     // 1. Introduce a REAL failure: actual.txt != expected.txt
     fs::write(f.worktree.join("actual.txt"), "BROKEN\n").unwrap();
@@ -1257,10 +1258,40 @@ fn tier2_git_published_disposable_bare_remote_repair_and_pure_git_publish_withou
 }
 
 #[test]
+fn tier2_requires_an_endpoint_bound_in_accepted_policy() {
+    let f = DeliveryFixture::new(false, true, true, true, false);
+    f.orient_and_prepare_governance("unbound-bare", "ckpt-unbound-bare");
+
+    let validation = f.decapod(&["validate", "--format", "json"]);
+    assert!(!validation.success(), "{}", validation.combined);
+    assert!(
+        validation.combined.contains("READINESS_REPOSITORY_MISSING"),
+        "{}",
+        validation.combined
+    );
+    let publication = f.decapod(&["workspace", "publish", "--title", "Must refuse"]);
+    assert!(!publication.success(), "{}", publication.combined);
+    let bare = f.bare_origin.as_ref().unwrap();
+    let candidate_ref = format!("refs/heads/{}", f.branch);
+    assert!(
+        git(
+            &f.worktree,
+            &[
+                "ls-remote",
+                "--heads",
+                bare.to_str().unwrap(),
+                &candidate_ref
+            ],
+        )
+        .is_empty()
+    );
+}
+
+#[test]
 fn tier2_negative_controls_unconfigured_candidate_optin_stale_base_and_diverged_ref() {
     // Negative 1: Bare remote WITHOUT explicit accepted allow_local_git_delivery_remote
     {
-        let f = DeliveryFixture::new(false, true, false, true);
+        let f = DeliveryFixture::new(false, true, false, true, false);
         fs::write(f.worktree.join("actual.txt"), "EXPECTED\n").unwrap();
         f.orient_and_prepare_governance("unconfigured-bare", "ckpt-unconfigured");
 
@@ -1336,7 +1367,7 @@ fn tier2_negative_controls_unconfigured_candidate_optin_stale_base_and_diverged_
 
     // Negative 3 & 4: Diverged/forged remote ref AND stale accepted base
     {
-        let f = DeliveryFixture::new(false, true, true, true);
+        let f = DeliveryFixture::new(false, true, true, true, true);
         fs::write(f.worktree.join("actual.txt"), "EXPECTED\n").unwrap();
         f.orient_and_prepare_governance("tier2-neg", "ckpt-tier2-neg");
 
