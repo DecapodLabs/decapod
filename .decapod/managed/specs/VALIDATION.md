@@ -3101,3 +3101,5 @@ and independent ref readback confirms the candidate branch was never written.
 ## Harden GitHub Actions delivery and source-CI portability
 
 The mdBook installer passed four loopback cases and actionlint. The provider passed ten macOS checks and twelve Linux checks across ten eight-worker repetitions. The source-CI profile fixture passed 60 macOS and 65 Linux tests.
+
+The public GitHub quota and redaction fixture writes separate success and rate-limit executables in child processes. Both responses exercise the existing quota and redaction assertions in parallel provider tests.
