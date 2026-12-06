@@ -1403,6 +1403,11 @@
       "id": "chk-2236-post2242-readme-md",
       "summary": "Refresh README.md attestation after merging origin/master 0d360c5e3 (#2242)",
       "input_digest": "sha256:80b6ba017a80fd472c132089b45c7af86e61851c70e8bcf04dfaa254de984350"
+    },
+    {
+      "id": "chk-2236-post2242-security-md",
+      "summary": "Refresh SECURITY.md attestation after merging origin/master 0d360c5e3 (#2242)",
+      "input_digest": "sha256:0d77694e8088b26c2d938700df6620b6c12e1660cc74a58f964957d2b17dabc9"
     }
   ],
   "intents": {
@@ -1464,8 +1469,8 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Restored full origin/master (9510281d2) SECURITY.md required sections and #2235/#2240 boundaries alongside #2236 request-scoped actor and worker isolation boundaries.",
-          "reviewed_code_fingerprint": "754d9c3ed631abf229b161d0a47a7a1d338e56d3034e7a943ea09107f6f6255a",
+          "reason": "Verified SECURITY.md after merging origin/master 0d360c5e3 (#2242); preserves #2236 request-scoped actor and worker boundaries, #2235/#2240 boundaries, and full scaffold.",
+          "reviewed_code_fingerprint": "3eea81553dd274509a2a36a4c76d886f19e7ff627f381f004b339707bb01b663",
           "spec_material_hash": "475e32c58569784fabe3374bf60cc772bfeea6c1895c79c36a1c220e1ceec4ab"
         }
       ],
@@ -1477,7 +1482,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796600894Z"
+      "updated_at": "1796600910Z"
     },
     "trajectory": {
       "active_boundaries": [
