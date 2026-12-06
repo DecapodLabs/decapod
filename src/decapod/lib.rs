@@ -19703,7 +19703,10 @@ fn emit_rpc_error_response(
 ///
 /// Guarantees: zero `std::process::exit`, zero process-global `SESSION_P_VAL` reads/writes,
 /// zero `std::env::set_current_dir` mutations, and cooperative cancellation via `AtomicBool`.
-#[derive(Debug, Clone)]
+///
+/// `Debug` output preserves operation metadata (`cwd`, `agent_id`, `op`, `request_id`) while
+/// redacting `session_password` and credential-bearing `params` (#2232).
+#[derive(Clone)]
 pub struct LibraryRpcRequest {
     pub cwd: PathBuf,
     pub agent_id: String,
@@ -19711,6 +19714,21 @@ pub struct LibraryRpcRequest {
     pub op: String,
     pub params: serde_json::Value,
     pub request_id: Option<String>,
+}
+
+impl std::fmt::Debug for LibraryRpcRequest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let redacted_session_password = self.session_password.as_ref().map(|_| "[REDACTED]");
+        let redacted_params = trace::redact(core::cloud_admin::redact_json_value(&self.params));
+        f.debug_struct("LibraryRpcRequest")
+            .field("cwd", &self.cwd)
+            .field("agent_id", &self.agent_id)
+            .field("session_password", &redacted_session_password)
+            .field("op", &self.op)
+            .field("params", &redacted_params)
+            .field("request_id", &self.request_id)
+            .finish()
+    }
 }
 
 /// Return the compiled Decapod kernel version without invoking CLI argument parsing.
