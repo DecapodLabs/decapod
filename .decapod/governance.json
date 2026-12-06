@@ -1126,6 +1126,14 @@
         "tests/unit/core/cloud_workspace_tests.rs",
         "tests/unit/core/repository_profile_tests.rs"
       ]
+    },
+    {
+      "id": "cp-cloud-cli-boundary-xdg-isolation",
+      "summary": "Isolate XDG_DATA_HOME alongside XDG_CONFIG_HOME in tests/cloud_cli_boundary.rs so Buildkite Linux containers with group-writable /home/runner/.local do not trigger ambient STORAGE_UNSAFE_PERMISSIONS.",
+      "input_digest": "sha256:798e70ab6db59ee85677718d2d059a08a637d3e675b18086e17a2a45707dc5cb",
+      "proof_refs": [
+        "tests/cloud_cli_boundary.rs"
+      ]
     }
   ],
   "intents": {
