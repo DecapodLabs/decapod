@@ -264,17 +264,8 @@ pub struct ExternalWorkspaceDetachReport {
     pub worktree_preserved: bool,
 }
 
-/// Get workspace status
-pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
-    get_workspace_status_for_actor(invocation_dir, &crate::current_agent_id())
-}
-
-pub(crate) fn get_workspace_status_for_actor(
-    invocation_dir: &Path,
-    agent_id: &str,
-) -> Result<WorkspaceStatus, DecapodError> {
-    let symlink_aliased = has_symlink_alias(invocation_dir);
-    let checkout_root = canonical_dir(invocation_dir).and_then(|directory| {
+fn git_checkout_root(invocation_dir: &Path) -> Option<PathBuf> {
+    canonical_dir(invocation_dir).and_then(|directory| {
         // An unreadable Git marker must not fall through to an enclosing checkout.
         directory
             .ancestors()
@@ -285,9 +276,22 @@ pub(crate) fn get_workspace_status_for_actor(
                 )
             })
             .map(Path::to_path_buf)
-    });
+    })
+}
+
+/// Get workspace status
+pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
+    get_workspace_status_for_actor(invocation_dir, &crate::current_agent_id())
+}
+
+pub(crate) fn get_workspace_status_for_actor(
+    invocation_dir: &Path,
+    agent_id: &str,
+) -> Result<WorkspaceStatus, DecapodError> {
+    let symlink_aliased = has_symlink_alias(invocation_dir);
+    let checkout_root = git_checkout_root(invocation_dir);
     let repo_root = checkout_root.as_deref().unwrap_or(invocation_dir);
-    let mut git = check_git_status(repo_root)?;
+    let mut git = check_git_status_at_root(repo_root)?;
     if symlink_aliased {
         git.is_main_repo = true;
     }
@@ -367,7 +371,10 @@ pub(crate) fn get_workspace_status_for_actor(
                 {
                     can_work = false;
                     let msg = reason.to_string();
-                    let resolve_hint = if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
+                    let resolve_hint = if msg.contains("AUTHORING_READ_CONTENTION") {
+                        "Retry workspace status when the Local datastore becomes available."
+                            .to_string()
+                    } else if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
                         "Cloud task profiles do not infer host checkout bindings; switch to a local task custody profile or run read-only cloud inspection.".to_string()
                     } else if msg.contains("AUTHORING_ACTOR_REQUIRED") {
                         "Set explicit agent identity (`DECAPOD_AGENT_ID`) matching the task lease owner, then run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`.".to_string()
@@ -484,7 +491,12 @@ fn resolve_workspace_credentials_report(
     Some(policy.evaluate_report(now_secs))
 }
 
-fn check_git_status(repo_root: &Path) -> Result<GitStatus, DecapodError> {
+pub(crate) fn check_git_status(invocation_dir: &Path) -> Result<GitStatus, DecapodError> {
+    let checkout_root = git_checkout_root(invocation_dir);
+    check_git_status_at_root(checkout_root.as_deref().unwrap_or(invocation_dir))
+}
+
+fn check_git_status_at_root(repo_root: &Path) -> Result<GitStatus, DecapodError> {
     if !repo_root.join(".git").exists() {
         return Ok(GitStatus {
             current_branch: "none".to_string(),
