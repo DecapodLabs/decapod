@@ -1817,3 +1817,7 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 - **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
   `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
   only portable service terminology without leaking backend internals.
+
+## Scoped authored living-spec retrieval
+
+Scoped retrieval reads the named regular repository spec without following symlinked files or directory components. Materiality reviews bind Git entry modes along with candidate content so chmod-only edits invalidate stale attestations.
