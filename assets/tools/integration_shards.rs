@@ -72,6 +72,7 @@ pub fn plan(paths: &[String]) -> Plan {
         // merge, rather than relying on the master-only full gatling run.
         gatling: has(&[
             "tests/gatling.rs",
+            "tests/concurrency_state_machine_2174.rs",
             "src/decapod/lib.rs",
             "src/decapod/core/todo.rs",
             "src/decapod/plugins/verify.rs",

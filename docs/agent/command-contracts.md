@@ -325,6 +325,7 @@ always stops at a decision gate; Decapod never force-pushes silently.
 
 ### Operation: `AgentInit`
 ### Operation: `WorkspaceStatus`
+### Operation: `TodoClaim`
 ### Operation: `WorkspaceEnsure`
 ### Operation: `WorkspacePublish`
 ### Operation: `ContextResolve`

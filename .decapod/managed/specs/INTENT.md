@@ -1,9 +1,3 @@
-## Recover conflict diagnostics after the accepted base advances (#2108)
-
-Independent workstreams need the exact head, target and conflict paths when
-an accepted merge changes shared governance and spec projections. The preview
-helps the task owner recover the authored work and run fresh validation.
-
 ## Nested checkout admission (#2122)
 
 A task owner can work from a tracked child directory of an admitted
@@ -1668,16 +1662,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 677 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (308)
-- Core modules: 160 | Workflows: 9 | Integration targets: 191
+- Tracked significant codebase files: 680 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (297), `tests/` (311)
+- Core modules: 160 | Workflows: 9 | Integration targets: 194
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d1477c35744a644468080cea440b296521b70368653c451016db788a6039b0df`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (308 files)
+- Repository signal fingerprint: `e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1711,7 +1705,7 @@ Decapod should help agents state what they know at the strength the evidence sup
 
 - Tracked significant codebase files: 660 across `.config/` (1), `.github/` (11), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `assets/` (41), `bindings/` (9), `docs/` (3), `packages/` (4), `src/` (288), `tests/` (300)
 - Core modules: 151 | Workflows: 9 | Integration targets: 183
-- Repository signal fingerprint: `0f06be7ec1e6e53a18119531292d532d17b82bc842a15d019d0f85abc5f4fa1c`
+- Repository signal fingerprint: `generated`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (288 files), `tests/` (300 files)
 
 ## Cloud contributor admission and interactive login
@@ -1769,3 +1763,14 @@ guidance to pursue complementary work under its own claim.
 A successful GitHub publication tells the caller when the verified pull request
 is still a draft, so the caller can identify the next delivery step from the
 publication result.
+
+## Preserve governed work through temporary Cloud unavailability and recovery (#2163)
+
+An already authorized Cloud repository preserves its committed Cloud backend,
+repository identity, and valid session state across temporary service
+unavailability, maintenance windows, and recovery. Temporary Cloud failure
+never forces new enrollment, repeat purchase, project re-selection, silent
+local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
+distinguish resource limits, authorization/authentication denials, temporary
+service unavailability and maintenance, retryable reads, state conflicts, and
+unknown mutation outcomes requiring authoritative readback.

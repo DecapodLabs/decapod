@@ -50,6 +50,10 @@ pub struct WorkspaceStatus {
     /// Bounded credential capability status for container workspaces (#1066).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub credentials: Option<crate::core::container_signer::WorkspaceCredentialsReport>,
+    /// Ownership kind for an admitted isolated workspace:
+    /// `"decapod_managed"` or `"externally_provisioned"` (#2215).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ownership_kind: Option<String>,
 }
 
 /// Read-only source inventory shared by status and workspace creation.
@@ -238,8 +242,31 @@ pub fn prune_stale_worktree_config(repo_root: &Path) -> Result<usize, DecapodErr
     Ok(removed)
 }
 
+/// Result of explicitly attaching an externally provisioned Git worktree into
+/// Decapod authoring custody (#2215).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ExternalWorkspaceAttachReport {
+    pub binding: todo::AuthoringBindingInfo,
+    pub workspace: WorkspaceStatus,
+}
+
+/// Result of detaching an externally provisioned Git worktree from Decapod
+/// authoring custody without altering or deleting the underlying checkout (#2215).
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ExternalWorkspaceDetachReport {
+    pub detached: bool,
+    pub worktree_path: PathBuf,
+    pub branch: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub task_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ownership_kind: Option<String>,
+    pub worktree_preserved: bool,
+}
+
 /// Get workspace status
 pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
+    let symlink_aliased = has_symlink_alias(invocation_dir);
     let checkout_root = canonical_dir(invocation_dir).and_then(|directory| {
         // An unreadable Git marker must not fall through to an enclosing checkout.
         directory
@@ -253,8 +280,20 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
             .map(Path::to_path_buf)
     });
     let repo_root = checkout_root.as_deref().unwrap_or(invocation_dir);
-    let git = check_git_status(repo_root)?;
+    let mut git = check_git_status(repo_root)?;
+    if symlink_aliased {
+        git.is_main_repo = true;
+    }
     let container = check_container_status(repo_root)?;
+    let ownership_kind = if symlink_aliased {
+        None
+    } else if is_canonical_decapod_workspace_path(repo_root) {
+        Some(todo::OWNERSHIP_KIND_DECAPOD_MANAGED.to_string())
+    } else if has_verified_external_authoring_binding(repo_root) {
+        Some(todo::OWNERSHIP_KIND_EXTERNALLY_PROVISIONED.to_string())
+    } else {
+        None
+    };
 
     let mut blockers = vec![];
     let mut required_actions = vec![];
@@ -272,16 +311,38 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
 
     // Mandate: Should use worktree for isolation
     if git.is_main_repo && !git.is_protected {
-        blockers.push(Blocker {
-            kind: BlockerKind::WorkspaceRequired,
-            message: "Currently in the main repository checkout. Agentic work MUST be done in an isolated worktree to prevent disrupting the human user's environment.".to_string(),
-            resolve_hint: "Run `decapod workspace ensure` and cd into the created worktree.".to_string(),
-        });
-        required_actions
-            .push("Run `decapod workspace ensure` and cd into the created worktree".to_string());
+        if symlink_aliased {
+            blockers.push(Blocker {
+                kind: BlockerKind::WorkspaceRequired,
+                message: "AUTHORING_CHECKOUT_UNVERIFIED: symlink-aliased checkout path is refused.".to_string(),
+                resolve_hint: "Enter the canonical Git worktree path directly (never via a symlink alias) and rerun.".to_string(),
+            });
+            required_actions
+                .push("Enter the canonical Git worktree path without symlink aliases".to_string());
+        } else if git.in_worktree {
+            blockers.push(Blocker {
+                kind: BlockerKind::WorkspaceRequired,
+                message: "Unattached external Git worktree detected. Externally provisioned worktrees grant zero governance authority until explicitly attached to an actively claimed task.".to_string(),
+                resolve_hint: "Run `decapod todo claim --id <task-id>` then `decapod workspace attach --task-id <task-id>` (or provision a Decapod-managed worktree with `decapod workspace ensure`).".to_string(),
+            });
+            required_actions.push(
+                "Run `decapod workspace attach --task-id <task-id>` or `decapod workspace ensure`"
+                    .to_string(),
+            );
+        } else {
+            blockers.push(Blocker {
+                kind: BlockerKind::WorkspaceRequired,
+                message: "Currently in the main repository checkout. Agentic work MUST be done in an isolated worktree to prevent disrupting the human user's environment.".to_string(),
+                resolve_hint: "Run `decapod workspace ensure` and cd into the created worktree.".to_string(),
+            });
+            required_actions.push(
+                "Run `decapod workspace ensure` and cd into the created worktree".to_string(),
+            );
+        }
     }
 
-    let mut can_work = git.in_worktree && !git.is_main_repo && !git.is_protected;
+    let mut can_work =
+        !symlink_aliased && git.in_worktree && !git.is_main_repo && !git.is_protected;
     if !git.in_worktree && !git.is_main_repo && !git.is_protected {
         blockers.push(Blocker {
             kind: BlockerKind::WorkspaceRequired,
@@ -291,7 +352,7 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
         required_actions
             .push("Run `decapod workspace ensure` from the initialized repository".to_string());
     }
-    if can_work && is_canonical_decapod_workspace_path(repo_root) {
+    if can_work && is_admitted_isolated_workspace(repo_root) {
         match get_main_repo_root(repo_root) {
             Ok(main) => {
                 if let Err(reason) = todo::check_authoring(
@@ -305,17 +366,17 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
                     let resolve_hint = if msg.contains("AUTHORING_PROFILE_UNSUPPORTED") {
                         "Cloud task profiles do not infer host checkout bindings; switch to a local task custody profile or run read-only cloud inspection.".to_string()
                     } else if msg.contains("AUTHORING_ACTOR_REQUIRED") {
-                        "Set explicit agent identity (`DECAPOD_AGENT_ID`) matching the task lease owner, then run `decapod workspace ensure`.".to_string()
+                        "Set explicit agent identity (`DECAPOD_AGENT_ID`) matching the task lease owner, then run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`.".to_string()
                     } else if msg.contains("AUTHORING_EVIDENCE_UNAVAILABLE") {
                         "Canonical `.decapod/data` task custody evidence is unavailable; verify main repository initialization before authoring.".to_string()
                     } else if msg.contains("AUTHORING_CHECKOUT_OCCUPIED")
                         || msg.contains("AUTHORING_TASK_ALREADY_BOUND")
                     {
-                        "Checkout/task binding is already occupied by active custody; create a distinct task-scoped worktree with `decapod workspace ensure` or retire the prior lease first.".to_string()
+                        "Checkout/task binding is already occupied by active custody; create a distinct task-scoped worktree with `decapod workspace ensure`, use a disjoint external worktree, or retire the prior lease first.".to_string()
                     } else if msg.contains("AUTHORING_CUSTODY_STALE") {
-                        "Active exclusive lease custody is missing or expired; run `decapod todo claim --id <task-id>` (or `todo renew`) and then `decapod workspace ensure`.".to_string()
+                        "Active exclusive lease custody is missing or expired; run `decapod todo claim --id <task-id>` (or `todo renew`) and then `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`.".to_string()
                     } else {
-                        "Inspect current task/actor/lease and run `decapod workspace ensure` to verify and bind this checkout; a claim alone does not admit authoring.".to_string()
+                        "Inspect current task/actor/lease and run `decapod workspace ensure` (or `decapod workspace attach --task-id <task-id>`) to verify and bind this checkout; a claim alone does not admit authoring.".to_string()
                     };
                     blockers.push(Blocker {
                         kind: BlockerKind::WorkspaceRequired,
@@ -323,7 +384,7 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
                         resolve_hint,
                     });
                     required_actions.push(
-                        "Verify active task lease custody and run `decapod workspace ensure`"
+                        "Verify active task lease custody and run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>`"
                             .to_string(),
                     );
                 }
@@ -350,6 +411,7 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
         .transpose()?;
     if let Ok(cfg) = crate::cli::DecapodProjectConfig::load(repo_root)
         && cfg.repo.effective_backend().is_cloud()
+        && !crate::core::cloud_workspace::is_container_relay_active()
         && !crate::core::cloud_client::local_session_ready_for_workspace(repo_root).unwrap_or(false)
     {
         can_work = false;
@@ -371,6 +433,7 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
         required_actions,
         root_isolation,
         credentials,
+        ownership_kind,
     })
 }
 
@@ -434,8 +497,9 @@ fn check_git_status(repo_root: &Path) -> Result<GitStatus, DecapodError> {
     let has_local_mods = has_local_modifications(repo_root)?;
 
     // Identity is the Git checkout path, not the branch name or DECAPOD_* env.
-    // Only a Decapod-owned path under `.decapod/workspaces/` is isolated.
-    let is_main_repo = !is_canonical_decapod_workspace_path(repo_root);
+    // Only a Decapod-owned path under `.decapod/workspaces/` or a verified
+    // externally provisioned worktree explicitly attached to custody is isolated.
+    let is_main_repo = !is_admitted_isolated_workspace(repo_root);
 
     Ok(GitStatus {
         current_branch,
@@ -683,6 +747,22 @@ pub(crate) fn initialize_workbranch_governance_at(
     explicit_base: Option<&str>,
     created_base: Option<&str>,
 ) -> Result<(), DecapodError> {
+    initialize_workbranch_governance_with_task(
+        repo_root,
+        agent_id,
+        None,
+        explicit_base,
+        created_base,
+    )
+}
+
+pub(crate) fn initialize_workbranch_governance_with_task(
+    repo_root: &Path,
+    agent_id: &str,
+    explicit_task_id: Option<&str>,
+    explicit_base: Option<&str>,
+    created_base: Option<&str>,
+) -> Result<(), DecapodError> {
     let status = get_workspace_status(repo_root)?;
     if !status.git.in_worktree || !status.can_work {
         return Ok(());
@@ -695,47 +775,63 @@ pub(crate) fn initialize_workbranch_governance_at(
     let store_root = main.join(".decapod/data");
     // In Cloud mode, never read or create `.decapod/data/decapod.db` when seeding
     // workbranch governance; source task metadata comes from Cloud custody.
-    let tasks = if crate::core::cloud_workspace::is_cloud_project(&main) {
+    let bound_task_id = explicit_task_id
+        .map(str::to_owned)
+        .or_else(|| verified_external_authoring_binding(repo_root).map(|b| b.task_id));
+    let mut explicit_selected: Option<todo::Task> = None;
+    if let Some(ref task_id) = bound_task_id
+        && !crate::core::cloud_workspace::is_cloud_project(&main)
+        && store_root.join("decapod.db").exists()
+    {
+        explicit_selected = todo::get_task(&store_root, task_id)?;
+    }
+    let tasks = if explicit_selected.is_some() {
+        Vec::new()
+    } else if crate::core::cloud_workspace::is_cloud_project(&main) {
         crate::core::cloud_workspace::hosted_tasks_for_governance_seed(&main, repo_root, agent_id)?
     } else if store_root.join("decapod.db").exists() {
         todo::list_tasks(&store_root, Some("open".into()), None, None, None, None)?
     } else {
         Vec::new()
     };
-    let scoped: Vec<_> = tasks
-        .iter()
-        .filter(|task| {
-            branch_contains_any_todo_id_or_hash(
-                &status.git.current_branch,
-                &[AssignedTodoRef {
-                    id: task.id.clone(),
-                    hash: task.hash.clone(),
-                }],
-            )
-        })
-        .collect();
-    if scoped.len() > 1 {
-        return Err(DecapodError::ValidationError("WORKSPACE_AMBIGUOUS_TASK_HASH: branch matches multiple tasks; existing governance was preserved".into()));
-    }
-    if let Some(task) = scoped.first()
-        && task.assigned_to != agent_id
-    {
-        return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_BRANCH_TODO_CLAIM_CONFLICT: branch task {} must be claimed by {agent_id} before initialization; existing governance was preserved",
-            task.id
-        )));
-    }
-    let owned: Vec<_> = tasks
-        .iter()
-        .filter(|task| task.assigned_to == agent_id)
-        .collect();
-    let selected = if scoped.is_empty()
-        && owned.len() == 1
-        && extract_task_ids_from_branch(&status.git.current_branch).is_empty()
-    {
-        owned
+    let selected: Vec<&todo::Task> = if let Some(ref task) = explicit_selected {
+        vec![task]
     } else {
-        scoped
+        let scoped: Vec<_> = tasks
+            .iter()
+            .filter(|task| {
+                branch_contains_any_todo_id_or_hash(
+                    &status.git.current_branch,
+                    &[AssignedTodoRef {
+                        id: task.id.clone(),
+                        hash: task.hash.clone(),
+                    }],
+                )
+            })
+            .collect();
+        if scoped.len() > 1 {
+            return Err(DecapodError::ValidationError("WORKSPACE_AMBIGUOUS_TASK_HASH: branch matches multiple tasks; existing governance was preserved".into()));
+        }
+        if let Some(task) = scoped.first()
+            && task.assigned_to != agent_id
+        {
+            return Err(DecapodError::ValidationError(format!(
+                "WORKSPACE_BRANCH_TODO_CLAIM_CONFLICT: branch task {} must be claimed by {agent_id} before initialization; existing governance was preserved",
+                task.id
+            )));
+        }
+        let owned: Vec<_> = tasks
+            .iter()
+            .filter(|task| task.assigned_to == agent_id)
+            .collect();
+        if scoped.is_empty()
+            && owned.len() == 1
+            && extract_task_ids_from_branch(&status.git.current_branch).is_empty()
+        {
+            owned
+        } else {
+            scoped
+        }
     };
     let context = if selected.len() == 1 {
         let task = selected[0];
@@ -768,6 +864,103 @@ pub(crate) fn initialize_workbranch_governance_at(
         )?;
     }
     Ok(())
+}
+
+/// Explicitly adopt an externally provisioned Git worktree into Decapod
+/// authoring custody for the caller's already-claimed task (#2215).
+pub fn attach_external_workspace(
+    repo_root: &Path,
+    task_id: &str,
+    external_ref: Option<&str>,
+    agent_id: &str,
+) -> Result<ExternalWorkspaceAttachReport, DecapodError> {
+    if todo::is_missing_or_unknown_actor(agent_id) {
+        return Err(todo::authoring_actor_required_error());
+    }
+    if has_symlink_alias(repo_root) {
+        return Err(DecapodError::ValidationError(
+            "AUTHORING_CHECKOUT_UNVERIFIED: symlink-aliased checkout path is refused".into(),
+        ));
+    }
+    let Some(checkout) = git_toplevel(repo_root)? else {
+        return Err(DecapodError::ValidationError(
+            "AUTHORING_CHECKOUT_UNVERIFIED: current directory is not a Git repository".into(),
+        ));
+    };
+    if has_symlink_alias(&checkout) {
+        return Err(DecapodError::ValidationError(
+            "AUTHORING_CHECKOUT_UNVERIFIED: symlink-aliased checkout path is refused".into(),
+        ));
+    }
+    if crate::core::cloud_workspace::is_cloud_project(&checkout) {
+        return Err(DecapodError::ValidationError(
+            "AUTHORING_PROFILE_UNSUPPORTED: cloud task profiles do not bind host-local external checkouts via local SQLite custody".into(),
+        ));
+    }
+    let main_repo = get_main_repo_root(&checkout)?;
+    let store_root = main_repo.join(".decapod").join("data");
+    db::storage_health_preflight(&store_root).map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_STORAGE_PREFLIGHT_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"verify .decapod/data directory is accessible and has correct permissions\" user_note=\"Workspace storage preflight failed.\"\n{e}"
+        ))
+    })?;
+    todo::initialize_todo_db(&store_root).map_err(|e| {
+        DecapodError::ValidationError(format!(
+            "AUTOREMEDIABLE_VALIDATION_ERROR code=WORKSPACE_SCHEMA_REPAIR_FAILED severity=transient auto_remediable=true audience=agent agent_action=\"rerun workspace attach after confirming .decapod/data is writable\" user_note=\"Decapod could not reconcile the canonical workspace datastore schema.\"\n{e}"
+        ))
+    })?;
+
+    let binding =
+        todo::admit_external_authoring(&store_root, &checkout, agent_id, task_id, external_ref)?;
+    initialize_workbranch_governance_with_task(
+        &checkout,
+        agent_id,
+        Some(&binding.task_id),
+        None,
+        None,
+    )?;
+    refresh_workspace_release_surfaces(&checkout)?;
+    let workspace = get_workspace_status(&checkout)?;
+    Ok(ExternalWorkspaceAttachReport { binding, workspace })
+}
+
+/// Release the Decapod custody binding for an externally provisioned Git
+/// worktree without touching, migrating, or deleting the worktree directory,
+/// branch, or uncommitted files (#2215).
+pub fn detach_external_workspace(
+    repo_root: &Path,
+    agent_id: &str,
+) -> Result<ExternalWorkspaceDetachReport, DecapodError> {
+    if todo::is_missing_or_unknown_actor(agent_id) {
+        return Err(todo::authoring_actor_required_error());
+    }
+    if has_symlink_alias(repo_root) {
+        return Err(DecapodError::ValidationError(
+            "AUTHORING_CHECKOUT_UNVERIFIED: symlink-aliased checkout path is refused".into(),
+        ));
+    }
+    let Some(checkout) = git_toplevel(repo_root)? else {
+        return Err(DecapodError::ValidationError(
+            "AUTHORING_CHECKOUT_UNVERIFIED: current directory is not a Git repository".into(),
+        ));
+    };
+    if has_symlink_alias(&checkout) {
+        return Err(DecapodError::ValidationError(
+            "AUTHORING_CHECKOUT_UNVERIFIED: symlink-aliased checkout path is refused".into(),
+        ));
+    }
+    let main_repo = get_main_repo_root(&checkout)?;
+    let store_root = main_repo.join(".decapod").join("data");
+    let branch = get_current_branch(&checkout).unwrap_or_default();
+    let detached = todo::detach_external_authoring(&store_root, &checkout, agent_id)?;
+    Ok(ExternalWorkspaceDetachReport {
+        detached: detached.is_some(),
+        worktree_path: checkout,
+        branch,
+        task_id: detached.as_ref().map(|b| b.task_id.clone()),
+        ownership_kind: detached.as_ref().map(|b| b.ownership_kind.clone()),
+        worktree_preserved: true,
+    })
 }
 
 /// Ensure/create isolated workspace
@@ -953,19 +1146,37 @@ pub fn ensure_workspace(
         create_worktree(repo_root, branch, agent_id, &todo_scope, &base_branch)?
     };
 
-    todo::admit_authoring(&store_root, &worktree_path, agent_id)?;
-    if let Ok(Some(task_id)) =
-        crate::core::effective_grant::find_active_task_for_checkout(&worktree_path, &store_root)
+    if status.git.in_worktree
+        && allow_unscoped
+        && is_canonical_decapod_workspace_path(&worktree_path)
+        && assigned_todos.len() == 1
+        && !branch_contains_any_todo_id_or_hash(&status.git.current_branch, &assigned_todos)
     {
-        crate::core::effective_grant::enforce_task_operation_if_delegated(
-            &worktree_path,
+        let ext_ref = external_task_ref();
+        let ext_ref = (!ext_ref.is_empty()).then_some(ext_ref);
+        todo::authoring::admit_external_authoring_for_operation(
             &store_root,
-            "workspace.ensure",
+            &worktree_path,
             agent_id,
-            &task_id,
-            None,
-            &[],
+            &assigned_todos[0].id,
+            ext_ref.as_deref(),
+            "workspace.ensure",
         )?;
+    } else {
+        todo::admit_authoring(&store_root, &worktree_path, agent_id)?;
+        if let Ok(Some(task_id)) =
+            crate::core::effective_grant::find_active_task_for_checkout(&worktree_path, &store_root)
+        {
+            crate::core::effective_grant::enforce_task_operation_if_delegated(
+                &worktree_path,
+                &store_root,
+                "workspace.ensure",
+                agent_id,
+                &task_id,
+                None,
+                &[],
+            )?;
+        }
     }
     initialize_workbranch_governance_at(
         &worktree_path,
@@ -1047,8 +1258,7 @@ fn ensure_cloud_workspace(
         ));
     }
 
-    if status.can_work
-        && status.git.in_worktree
+    if status.git.in_worktree
         && !status.git.is_protected
         && is_canonical_decapod_workspace_path(repo_root)
         && (!config.use_container || status.container.in_container)
@@ -1802,7 +2012,7 @@ fn get_repo_root(start_dir: &Path) -> Result<PathBuf, DecapodError> {
     ))
 }
 
-fn is_branch_protected(branch: &str) -> bool {
+pub(crate) fn is_branch_protected(branch: &str) -> bool {
     let branch_lower = branch.to_lowercase();
     for pattern in PROTECTED_PATTERNS {
         if let Some(prefix) = pattern.strip_suffix("/*") {
@@ -2228,6 +2438,49 @@ pub fn is_worktree(repo_root: &Path) -> Result<bool, DecapodError> {
     Ok(git_dir.contains("/worktrees/") || is_canonical_decapod_workspace_path(repo_root))
 }
 
+/// True when `path` (or any non-OS-root ancestor component) is a symbolic link,
+/// or when the process's `PWD` env var aliases `path` through a symbolic link.
+///
+/// macOS top-level system symlinks (`/tmp`, `/var`, `/etc` -> `/private/*`) are
+/// skipped so standard temporary and host directories are never falsely flagged.
+pub fn has_symlink_alias(path: &Path) -> bool {
+    if path_contains_non_system_symlink(path) {
+        return true;
+    }
+    if let Ok(pwd) = std::env::var("PWD") {
+        let pwd_path = Path::new(&pwd);
+        if path_contains_non_system_symlink(pwd_path)
+            && std::fs::canonicalize(pwd_path).ok() == std::fs::canonicalize(path).ok()
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn path_contains_non_system_symlink(path: &Path) -> bool {
+    let mut accum = PathBuf::new();
+    for comp in path.components() {
+        accum.push(comp);
+        if matches!(
+            comp,
+            std::path::Component::RootDir | std::path::Component::Prefix(_)
+        ) {
+            continue;
+        }
+        #[cfg(target_os = "macos")]
+        if matches!(accum.to_str(), Some("/tmp" | "/var" | "/etc")) {
+            continue;
+        }
+        if let Ok(meta) = std::fs::symlink_metadata(&accum)
+            && meta.file_type().is_symlink()
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// True when `path` is a Decapod-owned isolated workspace.
 ///
 /// Walks path components for `.decapod/workspaces` so a stray filename or
@@ -2246,6 +2499,64 @@ pub fn is_canonical_decapod_workspace_path(path: &Path) -> bool {
         saw_decapod = false;
     }
     false
+}
+
+/// Returns the verified `externally_provisioned` authoring binding for `path`
+/// when `path` is a registered, non-main, non-protected external Git worktree
+/// whose live `repository_id` and `branch` match its explicit binding (#2215).
+pub fn verified_external_authoring_binding(path: &Path) -> Option<todo::AuthoringBindingInfo> {
+    if has_symlink_alias(path) {
+        return None;
+    }
+    let toplevel = git_toplevel(path).ok()??;
+    if has_symlink_alias(&toplevel) {
+        return None;
+    }
+    let observed = observe_checkout(&toplevel);
+    if !observed.registered || observed.branch.is_empty() || is_branch_protected(&observed.branch) {
+        return None;
+    }
+    let main = get_main_repo_root(&toplevel).ok()?;
+    let is_main = std::fs::canonicalize(&toplevel)
+        .ok()
+        .zip(std::fs::canonicalize(&main).ok())
+        .is_some_and(|(candidate, main_dir)| candidate == main_dir);
+    if is_main {
+        return None;
+    }
+    let expected_git = std::fs::canonicalize(main.join(".git")).ok()?;
+    if expected_git.to_string_lossy() != observed.repository_id {
+        return None;
+    }
+    let store_root = main.join(".decapod").join("data");
+    let binding = todo::lookup_authoring_binding(&store_root, &toplevel).ok()??;
+    if binding.ownership_kind != todo::OWNERSHIP_KIND_EXTERNALLY_PROVISIONED
+        || binding.repository_id != observed.repository_id
+        || binding.branch != observed.branch
+    {
+        return None;
+    }
+    Some(binding)
+}
+
+/// True when `path` holds a verified `externally_provisioned` authoring binding (#2215).
+pub fn has_verified_external_authoring_binding(path: &Path) -> bool {
+    verified_external_authoring_binding(path).is_some()
+}
+
+/// Unified admitted isolated workspace predicate (#2215):
+/// `true` for canonical Decapod-managed workspaces under `.decapod/workspaces/*`
+/// or explicitly attached externally provisioned Git worktrees.
+/// Strictly `false` for main repo checkouts, protected branches, symlink aliases,
+/// and unattached external worktrees.
+pub fn is_admitted_isolated_workspace(path: &Path) -> bool {
+    if has_symlink_alias(path) {
+        return false;
+    }
+    if is_canonical_decapod_workspace_path(path) {
+        return true;
+    }
+    has_verified_external_authoring_binding(path)
 }
 
 /// Resolve the actual Git worktree root (`rev-parse --show-toplevel`).
@@ -2288,7 +2599,7 @@ pub fn ensure_isolated_workspace_for_projection_mutation(
         return Ok(());
     };
 
-    if !is_canonical_decapod_workspace_path(&toplevel) {
+    if !is_admitted_isolated_workspace(&toplevel) {
         return Err(projection_workspace_required(&toplevel));
     }
 
@@ -2442,6 +2753,32 @@ fn render_todo_refs(todo_refs: &[AssignedTodoRef]) -> String {
         .join(", ")
 }
 
+/// Explicit delivery qualification tier distinguishing local candidate proof,
+/// pure-Git remote publication, and forge-admitted PR verification (#2216).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DeliveryTier {
+    /// Local repository proof only (`canonical_local_target = true`).
+    /// No remote push, no forge admission.
+    #[default]
+    LocalVerified,
+    /// Pure-Git remote publication verified by exact remote ref readback (`git push` + `verify_remote`).
+    /// Does not assert forge PR admission, branch protection, or hosted CI.
+    GitPublished,
+    /// GitHub/forge remote with independently verified PR admission and remote ref readback.
+    ForgeAdmitted,
+}
+
+impl DeliveryTier {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::LocalVerified => "local_verified",
+            Self::GitPublished => "git_published",
+            Self::ForgeAdmitted => "forge_admitted",
+        }
+    }
+}
+
 /// Result from publishing a workspace
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct PublishResult {
@@ -2459,9 +2796,19 @@ pub struct PublishResult {
     /// Publication mode executed (`full` or `governance-only`).
     #[serde(default)]
     pub mode: crate::cli::WorkspacePublishMode,
+    /// Delivery qualification tier established (`local_verified`, `git_published`, or `forge_admitted`).
+    #[serde(default)]
+    pub delivery_tier: DeliveryTier,
     /// Exact pushed commit and final remote diff were read back.
     #[serde(default)]
     pub remote_verified: bool,
+    /// Exact pushed branch commit was independently verified on the Git remote.
+    #[serde(default)]
+    pub git_published: bool,
+    /// A reviewed forge independently admitted and verified the pull request.
+    /// Never true for local-only or non-GitHub pure-Git remotes.
+    #[serde(default)]
+    pub forge_admitted: bool,
     /// A matching open PR and its complete diff were verified at admission.
     /// This observation does not authorize a later merge or survive head/base drift.
     #[serde(default)]
@@ -2521,6 +2868,281 @@ fn is_network_remote_url(url: &str) -> bool {
     }
 
     trimmed.contains("://") || trimmed.starts_with("git@")
+}
+
+pub(crate) fn is_github_remote_url(url: &str) -> bool {
+    github_repo_slug(url).is_some()
+}
+
+pub(crate) fn is_local_filesystem_remote_url(url: &str) -> bool {
+    !is_network_remote_url(url)
+}
+
+fn is_bare_git_repository(path: &Path) -> bool {
+    if !path.is_dir() {
+        return false;
+    }
+    let Some(dir) = path.to_str() else {
+        return false;
+    };
+    Command::new("git")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .args(["-C", dir, "rev-parse", "--is-bare-repository"])
+        .bounded_output(CONTROL_TIMEOUT)
+        .ok()
+        .is_some_and(|out| {
+            out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == "true"
+        })
+}
+
+fn accepted_base_project_config(repo_root: &Path) -> Option<crate::cli::DecapodProjectConfig> {
+    let base_branch = resolve_base_branch(repo_root, None);
+    let base_ref = base_ref_for_branch(repo_root, &base_branch)?;
+    let dir = repo_root.to_str()?;
+    let output = Command::new("git")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_OPTIONAL_LOCKS", "0")
+        .args([
+            "-C",
+            dir,
+            "show",
+            &format!("{base_ref}:.decapod/config.toml"),
+        ])
+        .bounded_output(CONTROL_TIMEOUT)
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let text = String::from_utf8(output.stdout).ok()?;
+    toml::from_str(&text).ok()
+}
+
+/// Resolve an explicitly opted-in bare local Git delivery remote under accepted
+/// `repo.pr-readiness.v1` local proof. Never implicitly treats a non-bare local
+/// worktree parent checkout as a delivery endpoint, and never permits
+/// candidate-only config mutations to activate or redirect delivery (#2216).
+fn resolve_explicit_local_git_delivery_remote(
+    repo_root: &Path,
+) -> Result<Option<PublishRemote>, DecapodError> {
+    let Ok(candidate) = crate::cli::DecapodProjectConfig::load(repo_root) else {
+        return Ok(None);
+    };
+    if candidate
+        .proof
+        .repository_contract
+        .as_ref()
+        .is_some_and(|c| c.canonical_local_target)
+    {
+        return Ok(None);
+    }
+    if !candidate.repo.allow_local_git_delivery_remote {
+        if let Some(configured) = candidate.repo.delivery_remote_url.as_deref()
+            && !is_network_remote_url(configured)
+        {
+            return Err(DecapodError::ValidationError(
+                "LOCAL_DELIVERY_REMOTE_NOT_ACCEPTED: local/bare repo.delivery_remote_url requires explicit repo.allow_local_git_delivery_remote = true in accepted .decapod/config.toml"
+                    .into(),
+            ));
+        }
+        return Ok(None);
+    }
+
+    let local_profile_eligible = |config: &crate::cli::DecapodProjectConfig| {
+        config.repo.effective_backend() == crate::cli::BackendType::Local
+            && !config.proof.uses_remote_preflight()
+            && config
+                .proof
+                .required_profile
+                .as_ref()
+                .is_some_and(|p| p.id == crate::core::repository_profile::REQUIRED_PROFILE)
+            && !config
+                .proof
+                .repository_contract
+                .as_ref()
+                .is_some_and(|c| c.canonical_local_target)
+    };
+    let accepted = accepted_base_project_config(repo_root).ok_or_else(|| {
+        DecapodError::ValidationError(
+            "LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED: could not read accepted base .decapod/config.toml to verify allow_local_git_delivery_remote"
+                .into(),
+        )
+    })?;
+    if !local_profile_eligible(&candidate)
+        || !local_profile_eligible(&accepted)
+        || !accepted.repo.allow_local_git_delivery_remote
+        || accepted.repo.delivery_remote_url != candidate.repo.delivery_remote_url
+    {
+        return Err(DecapodError::ValidationError(
+            "LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED: allow_local_git_delivery_remote and delivery_remote_url must match accepted base policy under repo.pr-readiness.v1 local proof; candidate-only activation or redirection is rejected"
+                .into(),
+        ));
+    }
+
+    let main_repo_canonical = get_main_repo_root(repo_root)
+        .ok()
+        .and_then(|p| p.canonicalize().ok());
+    let validate_bare_target = |raw_url: &str| -> Result<PathBuf, DecapodError> {
+        let raw_path = PathBuf::from(raw_url.trim().trim_start_matches("file://"));
+        let canonical = raw_path.canonicalize().map_err(|_| {
+            DecapodError::ValidationError(
+                "LOCAL_DELIVERY_REMOTE_INVALID: configured bare Git delivery remote path does not exist"
+                    .into(),
+            )
+        })?;
+        if main_repo_canonical.as_ref() == Some(&canonical) || !is_bare_git_repository(&canonical) {
+            return Err(DecapodError::ValidationError(
+                "LOCAL_DELIVERY_REMOTE_INVALID: delivery remote must be a bare Git repository distinct from the local worktree parent"
+                    .into(),
+            ));
+        }
+        Ok(canonical)
+    };
+
+    let Some(configured_url) = accepted.repo.delivery_remote_url.as_deref() else {
+        return Ok(None);
+    };
+    if is_network_remote_url(configured_url) {
+        return Ok(None);
+    }
+    let canonical = validate_bare_target(configured_url)?;
+    let name = git_remote_names(repo_root)?
+        .into_iter()
+        .find(|name| {
+            git_remote_url(repo_root, name)
+                .and_then(|url| {
+                    PathBuf::from(url.trim().trim_start_matches("file://"))
+                        .canonicalize()
+                        .ok()
+                })
+                .as_ref()
+                == Some(&canonical)
+        })
+        .unwrap_or_else(|| "origin".to_string());
+    Ok(Some(PublishRemote {
+        name,
+        url: canonical.to_string_lossy().into_owned(),
+    }))
+}
+
+/// Pure bounded `git ls-remote` readback for forge-independent Git remotes
+/// (`DeliveryTier::GitPublished`). Only permits `file` protocol when
+/// `allow_local_file` is explicitly true (accepted bare local delivery remote).
+pub(crate) fn read_git_remote_ref_line(
+    program: &Path,
+    remote_url: &str,
+    branch_ref: &str,
+    allow_local_file: bool,
+) -> Result<String, DecapodError> {
+    if !crate::core::snapshot_provider::branch(branch_ref) {
+        return Err(DecapodError::ValidationError(
+            "GIT_REMOTE_REF_INVALID: invalid branch reference".into(),
+        ));
+    }
+    let trimmed = remote_url.trim();
+    let protocol_arg = if is_local_filesystem_remote_url(trimmed) {
+        if !allow_local_file {
+            return Err(DecapodError::ValidationError(
+                "LOCAL_DELIVERY_REMOTE_NOT_ACCEPTED: file protocol transport is prohibited without accepted local bare Git delivery policy"
+                    .into(),
+            ));
+        }
+        "protocol.file.allow=always"
+    } else if trimmed.starts_with("https://") {
+        "protocol.https.allow=always"
+    } else if trimmed.starts_with("http://") {
+        "protocol.http.allow=always"
+    } else if trimmed.starts_with("ssh://") || trimmed.starts_with("git@") {
+        "protocol.ssh.allow=always"
+    } else {
+        return Err(DecapodError::ValidationError(
+            "READINESS_REPOSITORY_UNSUPPORTED: unsupported Git remote transport protocol".into(),
+        ));
+    };
+    let scratch = tempfile::tempdir().map_err(DecapodError::IoError)?;
+    let mut command = Command::new(program);
+    command
+        .current_dir(scratch.path())
+        .env_clear()
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GIT_NO_LAZY_FETCH", "1")
+        .env("GIT_NO_REPLACE_OBJECTS", "1")
+        .env("GIT_GRAFT_FILE", "/dev/null")
+        .env("GIT_CEILING_DIRECTORIES", scratch.path())
+        .args([
+            "-c",
+            "protocol.allow=never",
+            "-c",
+            protocol_arg,
+            "-c",
+            "http.followRedirects=false",
+            "ls-remote",
+            "--refs",
+            "--exit-code",
+            "--",
+            trimmed,
+            branch_ref,
+        ]);
+    for name in [
+        "PATH",
+        "HOME",
+        "USER",
+        "LOGNAME",
+        "TMPDIR",
+        "XDG_CONFIG_HOME",
+        "XDG_DATA_HOME",
+        "SSH_AUTH_SOCK",
+        "GIT_SSH",
+        "GIT_SSH_COMMAND",
+        "GIT_ASKPASS",
+        "SSL_CERT_FILE",
+        "SSL_CERT_DIR",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "ALL_PROXY",
+        "NO_PROXY",
+        "https_proxy",
+        "http_proxy",
+        "all_proxy",
+        "no_proxy",
+    ] {
+        if let Some(value) = std::env::var_os(name) {
+            command.env(name, value);
+        }
+    }
+    let capture = command.bounded_capture(
+        crate::core::bounded_process::ProcessLimits {
+            timeout: std::time::Duration::from_secs(30),
+            max_output_bytes: 16 * 1024,
+        },
+        &crate::core::bounded_process::Cancellation::default(),
+    )?;
+    if capture.termination != crate::core::bounded_process::Termination::Exited
+        || !capture.output.status.success()
+    {
+        return Err(DecapodError::ValidationError(
+            "ACCEPTED_TARGET_UNAVAILABLE: remote Git accepted target read failed".into(),
+        ));
+    }
+    let stdout = String::from_utf8(capture.output.stdout).map_err(|_| {
+        DecapodError::ValidationError("GIT_REMOTE_INVALID: non-UTF8 Git output".into())
+    })?;
+    for line in stdout.lines() {
+        if let Some((sha, reference)) = line.split_once('\t')
+            && reference == branch_ref
+            && matches!(sha.len(), 40 | 64)
+            && sha.bytes().all(|b| b.is_ascii_hexdigit())
+        {
+            return Ok(format!("{sha}\t{reference}"));
+        }
+    }
+    Err(DecapodError::ValidationError(
+        "ACCEPTED_TARGET_UNAVAILABLE: accepted branch was not found on remote".into(),
+    ))
 }
 
 fn github_repo_slug(url: &str) -> Option<String> {
@@ -2681,6 +3303,8 @@ pub(crate) struct ReadinessRepository {
     pub canonical_name: String,
     pub owner: String,
     pub repository: String,
+    pub forge: Option<String>,
+    pub delivery_tier: DeliveryTier,
     pub remote_url: String,
     pub local_target_root: Option<PathBuf>,
 }
@@ -2813,6 +3437,8 @@ fn canonical_local_readiness_repository(
         canonical_name: format!("local-git:{identity}"),
         owner: String::new(),
         repository: String::new(),
+        forge: None,
+        delivery_tier: DeliveryTier::LocalVerified,
         remote_url: root.to_string_lossy().into_owned(),
         local_target_root: Some(root),
     })
@@ -2825,7 +3451,8 @@ fn resolve_base_branch_from_config(config: &crate::cli::DecapodProjectConfig) ->
 pub(crate) fn resolve_readiness_repository(
     repo_root: &Path,
 ) -> Result<ReadinessRepository, DecapodError> {
-    if let Ok(config) = crate::cli::DecapodProjectConfig::load(repo_root) {
+    let loaded_config = crate::cli::DecapodProjectConfig::load(repo_root).ok();
+    if let Some(config) = &loaded_config {
         let requests_local = |config: &crate::cli::DecapodProjectConfig| {
             config
                 .proof
@@ -2837,12 +3464,21 @@ pub(crate) fn resolve_readiness_repository(
             .ok()
             .and_then(|root| crate::cli::DecapodProjectConfig::load(&root).ok())
             .is_some_and(|canonical| requests_local(&canonical));
-        if requests_local(&config) || canonical_requests_local {
+        if requests_local(config) || canonical_requests_local {
             // Removing the candidate flag cannot switch an accepted local
             // authority to a candidate-selected network remote.
-            return canonical_local_readiness_repository(repo_root, &config);
+            return canonical_local_readiness_repository(repo_root, config);
         }
     }
+    let repo_local_profile_eligible = loaded_config.as_ref().is_some_and(|config| {
+        config.repo.effective_backend() == crate::cli::BackendType::Local
+            && !config.proof.uses_remote_preflight()
+            && config
+                .proof
+                .required_profile
+                .as_ref()
+                .is_some_and(|p| p.id == crate::core::repository_profile::REQUIRED_PROFILE)
+    });
     let mut candidates = collect_network_remotes(repo_root)?;
     if candidates.is_empty() {
         let mut parents = local_remote_paths(repo_root)?;
@@ -2855,28 +3491,92 @@ pub(crate) fn resolve_readiness_repository(
             }
         }
     }
-    let remote = pick_network_remote(&candidates).ok_or_else(|| {
-        DecapodError::ValidationError(
-            "READINESS_REPOSITORY_MISSING: configure the accepted upstream repository before validation".into(),
-        )
-    })?;
-    let canonical =
-        crate::core::repo_identity::parse_github_repository(&remote.url).ok_or_else(|| {
-            DecapodError::ValidationError(
-                "READINESS_REPOSITORY_UNSUPPORTED: no reviewed provider adapter for this remote"
+    let remote = match pick_network_remote(&candidates) {
+        Some(remote) => remote,
+        None => {
+            if let Some(local_bare) = resolve_explicit_local_git_delivery_remote(repo_root)? {
+                let raw_digest = crate::core::readiness_evidence::digest(&(
+                    "git_remote_local_bare.v1",
+                    &local_bare.url,
+                ))
+                .map_err(|_| {
+                    DecapodError::ValidationError(
+                        "READINESS_REPOSITORY_INVALID: failed to hash bare Git delivery remote"
+                            .into(),
+                    )
+                })?;
+                let hex = raw_digest.strip_prefix("sha256:").unwrap_or(&raw_digest);
+                return Ok(ReadinessRepository {
+                    canonical_name: format!("git-remote:{hex}"),
+                    owner: String::new(),
+                    repository: String::new(),
+                    forge: None,
+                    delivery_tier: DeliveryTier::GitPublished,
+                    remote_url: local_bare.url,
+                    local_target_root: None,
+                });
+            }
+            return Err(DecapodError::ValidationError(
+                "READINESS_REPOSITORY_MISSING: configure the accepted upstream repository before validation"
                     .into(),
-            )
-        })?;
-    let identity = crate::core::repo_identity::resolve_repository_identity_from_remote(&format!(
-        "https://github.com/{canonical}.git"
-    ))?;
-    Ok(ReadinessRepository {
-        canonical_name: identity.canonical_name,
-        owner: identity.owner,
-        repository: identity.repository,
-        remote_url: identity.remote_url,
-        local_target_root: None,
-    })
+            ));
+        }
+    };
+    if let Some(canonical) = crate::core::repo_identity::parse_github_repository(&remote.url) {
+        let identity = crate::core::repo_identity::resolve_repository_identity_from_remote(
+            &format!("https://github.com/{canonical}.git"),
+        )?;
+        return Ok(ReadinessRepository {
+            canonical_name: identity.canonical_name,
+            owner: identity.owner,
+            repository: identity.repository,
+            forge: Some("github".to_string()),
+            delivery_tier: DeliveryTier::ForgeAdmitted,
+            remote_url: identity.remote_url,
+            local_target_root: None,
+        });
+    }
+    // Non-GitHub Git remotes are supported under `repo.pr-readiness.v1` local
+    // proof as Tier 2 (`git_published`); `decapod.pr-readiness.v1` and remote
+    // CI preflights remain strictly bound to reviewed forge adapters (#2216).
+    if repo_local_profile_eligible {
+        if let Some(candidate) = &loaded_config
+            && let Some(configured_url) = candidate.repo.delivery_remote_url.as_deref()
+        {
+            let accepted = accepted_base_project_config(repo_root);
+            if accepted
+                .as_ref()
+                .and_then(|c| c.repo.delivery_remote_url.as_deref())
+                != Some(configured_url)
+            {
+                return Err(DecapodError::ValidationError(
+                    "LOCAL_DELIVERY_REMOTE_POLICY_UNACCEPTED: repo.delivery_remote_url must match accepted base policy"
+                        .into(),
+                ));
+            }
+        }
+        let redacted = publication::redact_remote(&remote.url);
+        let raw_digest = crate::core::readiness_evidence::digest(&("git_remote.v1", &redacted))
+            .map_err(|_| {
+                DecapodError::ValidationError(
+                    "READINESS_REPOSITORY_INVALID: failed to hash forge-independent Git remote"
+                        .into(),
+                )
+            })?;
+        let hex = raw_digest.strip_prefix("sha256:").unwrap_or(&raw_digest);
+        return Ok(ReadinessRepository {
+            canonical_name: format!("git-remote:{hex}"),
+            owner: String::new(),
+            repository: String::new(),
+            forge: None,
+            delivery_tier: DeliveryTier::GitPublished,
+            remote_url: remote.url,
+            local_target_root: None,
+        });
+    }
+    Err(DecapodError::ValidationError(
+        "READINESS_REPOSITORY_UNSUPPORTED: no reviewed provider adapter for this remote".into(),
+    ))
 }
 
 fn resolve_publish_remote(repo_root: &Path) -> Result<PublishRemote, DecapodError> {
@@ -2885,7 +3585,7 @@ fn resolve_publish_remote(repo_root: &Path) -> Result<PublishRemote, DecapodErro
     }
 
     // Local-clone workspaces inherit `origin` as a filesystem path. Walk that
-    // parent (and the canonical host checkout) for a GitHub remote, then add
+    // parent (and the canonical host checkout) for a network remote, then add
     // it as `upstream` so `workspace publish` can push (GitHub #1259 / #758).
     let mut parents = local_remote_paths(repo_root)?;
     if let Some(host) = host_repo_from_canonical_workspace(repo_root) {
@@ -2900,8 +3600,13 @@ fn resolve_publish_remote(repo_root: &Path) -> Result<PublishRemote, DecapodErro
         }
     }
 
+    // Explicitly accepted bare local Git delivery remote under `repo.pr-readiness.v1` (#2216).
+    if let Some(bare_remote) = resolve_explicit_local_git_delivery_remote(repo_root)? {
+        return Ok(bare_remote);
+    }
+
     Err(DecapodError::ValidationError(
-        "Cannot publish: no network-capable git remote is configured. The workspace may inherit a local-clone origin; Decapod tried to copy a GitHub remote from the parent checkout and did not find one. Add the upstream GitHub remote before retrying, for example: git remote add upstream git@github.com:OWNER/REPO.git. No commit was pushed.".to_string(),
+        "Cannot publish: no network-capable git remote is configured. The workspace may inherit a local-clone origin; Decapod tried to copy a GitHub remote from the parent checkout and did not find one. Add the upstream Git remote (or explicitly opt into a bare local delivery remote in accepted .decapod/config.toml) before retrying. No commit was pushed.".to_string(),
     ))
 }
 
@@ -3416,7 +4121,7 @@ pub(crate) fn publish_workspace_with_options(
         &commit_hash,
     )
     .map_err(publication::after_push)?;
-    let (pr_url, pr_reused, mut warnings) = if let Some(slug) =
+    let (pr_url, pr_reused, delivery_tier, mut warnings) = if let Some(slug) =
         github_repo_slug(&publication::redact_remote(&publish_remote.url))
     {
         let pr = publication::ensure_and_verify_pr_for_target(
@@ -3441,12 +4146,18 @@ pub(crate) fn publish_workspace_with_options(
                 pr.url
             ));
         }
-        (Some(pr.url), pr.reused, warnings)
+        (
+            Some(pr.url),
+            pr.reused,
+            DeliveryTier::ForgeAdmitted,
+            warnings,
+        )
     } else {
         (
             None,
             false,
-            vec!["Branch verified remotely; PR verification is unavailable for this non-GitHub remote. This is not a publish-ready PR.".to_string()],
+            DeliveryTier::GitPublished,
+            vec!["Branch verified remotely via pure Git readback (delivery_tier=git_published); forge PR admission is unavailable for this non-GitHub remote. This is not a forge-admitted PR.".to_string()],
         )
     };
 
@@ -3456,15 +4167,19 @@ pub(crate) fn publish_workspace_with_options(
     {
         warnings.push(format!("Publication is verified; temporary snapshot cleanup needs recovery: {error}. Preserve handoff {}", handoff.display()));
     }
+    let forge_admitted = delivery_tier == DeliveryTier::ForgeAdmitted && pr_url.is_some();
     Ok(PublishResult {
         branch: status.git.current_branch,
         commit_hash,
         remote_url: publication::redact_remote(&publish_remote.url),
-        pr_verified: pr_url.is_some(),
+        delivery_tier,
+        remote_verified: true,
+        git_published: true,
+        forge_admitted,
+        pr_verified: forge_admitted,
         pr_reused,
         mode,
         pr_url,
-        remote_verified: true,
         warnings,
     })
 }
@@ -4187,7 +4902,19 @@ fn prune_workspaces_report_with_process_dir(
 ) -> Result<WorkspacePruneReport, DecapodError> {
     let main_repo = get_main_repo_root(repo_root)?;
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
-    if !workspaces_dir.is_dir() {
+    let store_root = main_repo.join(".decapod").join("data");
+    let is_cloud = crate::core::cloud_workspace::is_cloud_project(&main_repo);
+    let external_bindings = if !is_cloud && store_root.exists() {
+        todo::list_externally_provisioned_bindings(&store_root).unwrap_or_default()
+    } else {
+        vec![]
+    };
+    let external_worktree_ids: HashSet<String> = external_bindings
+        .iter()
+        .map(|binding| binding.worktree_id.clone())
+        .collect();
+
+    if !workspaces_dir.is_dir() && external_worktree_ids.is_empty() {
         return Ok(WorkspacePruneReport {
             pruned: vec![],
             skipped: vec![],
@@ -4195,10 +4922,11 @@ fn prune_workspaces_report_with_process_dir(
     }
 
     let canonical_main = main_repo.canonicalize().map_err(DecapodError::IoError)?;
-    if workspaces_dir
-        .canonicalize()
-        .map_err(DecapodError::IoError)?
-        != canonical_main.join(".decapod").join("workspaces")
+    if workspaces_dir.is_dir()
+        && workspaces_dir
+            .canonicalize()
+            .map_err(DecapodError::IoError)?
+            != canonical_main.join(".decapod").join("workspaces")
     {
         return Err(DecapodError::ValidationError(
             "WORKSPACE_OWNERSHIP_UNVERIFIED: managed workspace parent resolves outside the repository; no workspaces were removed".into(),
@@ -4259,13 +4987,11 @@ fn prune_workspaces_report_with_process_dir(
     }
 
     // 2) Get all tasks from todo database (skip SQLite entirely under Cloud backend)
-    let store_root = main_repo.join(".decapod").join("data");
-    let tasks =
-        if !crate::core::cloud_workspace::is_cloud_project(&main_repo) && store_root.exists() {
-            todo::list_tasks(&store_root, None, None, None, None, None)?
-        } else {
-            vec![]
-        };
+    let tasks = if !is_cloud && store_root.exists() {
+        todo::list_tasks(&store_root, None, None, None, None, None)?
+    } else {
+        vec![]
+    };
 
     // Local clones are absent from Git's worktree list, but active task
     // claims protect them even before registration and during --force.
@@ -4282,9 +5008,17 @@ fn prune_workspaces_report_with_process_dir(
 
     let mut pruned = Vec::new();
     let mut skipped = Vec::new();
+    let mut visited_paths: HashSet<String> = HashSet::new();
     // 3) Iterate over the directory entries under .decapod/workspaces/
-    for entry in std::fs::read_dir(&workspaces_dir).map_err(DecapodError::IoError)? {
-        let entry = entry.map_err(DecapodError::IoError)?;
+    let dir_entries: Vec<_> = if workspaces_dir.is_dir() {
+        std::fs::read_dir(&workspaces_dir)
+            .map_err(DecapodError::IoError)?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(DecapodError::IoError)?
+    } else {
+        vec![]
+    };
+    for entry in dir_entries {
         let dir_path = entry.path();
         if !dir_path.is_dir() {
             continue;
@@ -4294,6 +5028,7 @@ fn prune_workspaces_report_with_process_dir(
 
         // Safety safeguard: never prune the workspace containing the process cwd.
         let normalized_dir = normalize_path_for_compare(&dir_path);
+        visited_paths.insert(normalized_dir.clone());
         let process_is_inside_candidate = process_is_inside_workspace(process_dir, &dir_path);
         if process_is_inside_candidate {
             skipped.push(SkippedWorkspace {
@@ -4302,6 +5037,20 @@ fn prune_workspaces_report_with_process_dir(
                 detail: "workspace contains the current process; rerun prune from the host checkout after leaving this workspace so Git can release the branch".to_string(),
             });
             continue;
+        }
+
+        // Retirement ownership guardrail (#2215): never delete or run
+        // `git worktree remove` on externally provisioned worktrees, even with --force.
+        if !external_worktree_ids.is_empty() {
+            let candidate_id = observe_checkout(&dir_path).worktree_id;
+            if !candidate_id.is_empty() && external_worktree_ids.contains(&candidate_id) {
+                skipped.push(SkippedWorkspace {
+                    path: persisted_path,
+                    reason: "externally_owned".to_string(),
+                    detail: "workspace is externally provisioned; Decapod never deletes externally owned worktrees, branches, or uncommitted files. Run `decapod workspace detach` to release custody binding only.".to_string(),
+                });
+                continue;
+            }
         }
 
         let dir_name = dir_path
@@ -4653,6 +5402,32 @@ fn prune_workspaces_report_with_process_dir(
                 path: persisted_path,
                 reason: prune_reason,
             });
+        }
+    }
+
+    // Report externally provisioned worktrees outside `.decapod/workspaces/`
+    // as explicitly preserved (`reason: "externally_owned"`), never deleting them.
+    if !external_worktree_ids.is_empty() {
+        let normalized_main = normalize_path_for_compare(&canonical_main);
+        let mut external_paths: Vec<String> = worktrees
+            .keys()
+            .filter(|wt_path| *wt_path != &normalized_main && !visited_paths.contains(*wt_path))
+            .cloned()
+            .collect();
+        external_paths.sort();
+        for wt_path_str in external_paths {
+            let wt_path = PathBuf::from(&wt_path_str);
+            if !wt_path.is_dir() {
+                continue;
+            }
+            let candidate_id = observe_checkout(&wt_path).worktree_id;
+            if !candidate_id.is_empty() && external_worktree_ids.contains(&candidate_id) {
+                skipped.push(SkippedWorkspace {
+                    path: path_policy::normalize_persisted_path(repo_root, &wt_path_str),
+                    reason: "externally_owned".to_string(),
+                    detail: "workspace is externally provisioned; Decapod never deletes externally owned worktrees, branches, or uncommitted files. Run `decapod workspace detach` to release custody binding only.".to_string(),
+                });
+            }
         }
     }
 

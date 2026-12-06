@@ -50,6 +50,7 @@ const REPO_1A: &str = "org1/repo-a";
 const REPO_1B: &str = "org1/repo-b";
 const REPO_2A: &str = "org2/repo-a";
 const REPO_2B: &str = "org2/repo-b";
+const OCCUPIED_FIXTURE_RESOURCE: &str = "resource:claim-diagnostic";
 
 const HUMAN_A_ID: &str = "00000000-0000-0000-0000-000000000101";
 const HUMAN_B_ID: &str = "00000000-0000-0000-0000-000000000202";
@@ -499,6 +500,32 @@ impl CloudTenancyGateway {
         }
 
         match path {
+            path if path.rsplit('/').next().is_some_and(|segment| {
+                matches!(
+                    segment,
+                    "device-challenge" | "device-session" | "device-refresh"
+                )
+            }) =>
+            {
+                (404, json!({"error": {"code": "not_found"}}))
+            }
+            "/functions/v1/decapod-onboarding/account-register"
+                if body["operation"] == "contributor_access" =>
+            {
+                let repo = body["project_id"].as_str().unwrap_or("");
+                if authorize_repo_data(&pol, human_id, repo).is_err() {
+                    return (
+                        200,
+                        json!({"version": 1, "account_id": human_id,
+                            "status": "admin_approval_required", "backend_authorized": false}),
+                    );
+                }
+                (
+                    200,
+                    json!({"version": 1, "account_id": human_id, "project_id": repo,
+                        "status": "active", "backend_authorized": true}),
+                )
+            }
             "/functions/v1/decapod-onboarding/account-status" => {
                 if let Some(project_id) = body.get("project_id").and_then(Value::as_str) {
                     let Some(entry) = pol
@@ -850,6 +877,21 @@ impl CloudTenancyGateway {
                     return err;
                 }
                 let action = req["action"].as_str().unwrap_or("");
+                if action == "resource_check" {
+                    if repo == REPO_1A && req["resources"] == json!([OCCUPIED_FIXTURE_RESOURCE]) {
+                        return (
+                            200,
+                            json!({
+                                "version": 1,
+                                "occupied": true,
+                                "blocking_resource": OCCUPIED_FIXTURE_RESOURCE,
+                                "blocking_task_id": "fixture-holder-task",
+                                "blocking_holder": "fixture-holder",
+                            }),
+                        );
+                    }
+                    return (200, json!({"version": 1, "occupied": false}));
+                }
                 if action == "get_operation" {
                     let op_id = req["operation_id"].as_str().unwrap_or("");
                     if let Some((saved_repo, _, receipt)) = pol.control_ops.get(op_id)
@@ -1438,6 +1480,66 @@ fn reqwest_blocking_post(
 }
 
 #[test]
+fn cloud_claim_preserves_the_known_resource_refusal() {
+    let gateway = CloudTenancyGateway::start();
+    let repository = TempDir::new().unwrap();
+    let machine = TempDir::new().unwrap();
+    let dir = repository.path();
+    init_cloud_repo(dir, REPO_1A);
+    seed_human_session(dir, machine.path(), &gateway.origin, REPO_1A, TOKEN_B);
+    let run = |arguments: &[&str]| {
+        run_cli(
+            dir,
+            machine.path(),
+            &gateway.origin,
+            "fixture-claim-agent",
+            arguments,
+        )
+    };
+    let selected = run(&["cloud", "project", "use", REPO_1A, "--org", ORG1_ID]);
+    assert!(
+        selected.status.success(),
+        "{}",
+        String::from_utf8_lossy(&selected.stderr)
+    );
+    let added = run(&[
+        "todo",
+        "add",
+        "Competing work",
+        "--scope",
+        OCCUPIED_FIXTURE_RESOURCE,
+        "--format",
+        "json",
+    ]);
+    assert!(
+        added.status.success(),
+        "{}",
+        String::from_utf8_lossy(&added.stderr)
+    );
+    let added: Value = serde_json::from_slice(&added.stdout).unwrap();
+    let id = added["id"].as_str().unwrap();
+    let refusal = run(&["todo", "claim", "--id", id, "--format", "json"]);
+    assert!(!refusal.status.success());
+    let diagnostic = String::from_utf8_lossy(&refusal.stderr);
+    for expected in [
+        "SHARED_RESOURCE_OCCUPIED",
+        OCCUPIED_FIXTURE_RESOURCE,
+        "fixture-holder-task",
+    ] {
+        assert!(diagnostic.contains(expected), "{diagnostic}");
+    }
+    let get = run(&["todo", "get", "--id", id, "--format", "json"]);
+    assert!(
+        get.status.success(),
+        "{}",
+        String::from_utf8_lossy(&get.stderr)
+    );
+    let observed: Value = serde_json::from_slice(&get.stdout).unwrap();
+    assert_eq!(observed["item"]["status"], "open");
+    assert_no_local_sqlite(&[dir]);
+}
+
+#[test]
 fn multi_org_cloud_tenancy_parity_and_no_sqlite_fallback() {
     let mut gw = CloudTenancyGateway::start();
     let tmp = TempDir::new().unwrap();
@@ -1774,6 +1876,7 @@ fn multi_org_cloud_tenancy_parity_and_no_sqlite_fallback() {
         &CloudCustodyBindParams {
             origin: gw.origin.clone(),
             project_id: REPO_1A.to_string(),
+            repository: None,
             task_id: task_1a_id.clone(),
             task_title: "Org1 RepoA shared task".to_string(),
             native_task_version: i64::from(winners[0].version),
