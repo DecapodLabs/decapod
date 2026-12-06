@@ -32,6 +32,8 @@ pub const SCHEMA: &str = "decapod.source-ci.v1";
 /// recipe until their own exact bytes are independently reviewed.
 pub const SEPARATE_CONSUMER_WORKFLOW_DIGEST: &str =
     "sha256:2e17cec180a85dfb24dbbb571851eba5e450bf1a9a4c9e6054c73c9403f522cd";
+pub const ATTEMPT_SCOPED_WORKFLOW_DIGEST: &str =
+    "sha256:ab2e9e0eb69389637e2cdf1e7dd526c6899a1003b4d1a8600ff4c2ccc730a641";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConsumerProof {
@@ -41,7 +43,10 @@ pub enum ConsumerProof {
 
 impl ConsumerProof {
     pub fn for_workflow(digest: Option<&str>) -> Self {
-        if digest == Some(SEPARATE_CONSUMER_WORKFLOW_DIGEST) {
+        if matches!(
+            digest,
+            Some(SEPARATE_CONSUMER_WORKFLOW_DIGEST | ATTEMPT_SCOPED_WORKFLOW_DIGEST)
+        ) {
             Self::Separate
         } else {
             Self::Combined
