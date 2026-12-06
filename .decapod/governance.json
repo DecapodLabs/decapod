@@ -1333,6 +1333,11 @@
       "id": "issue-2236-48-v1791-readme",
       "summary": "chore(managed): refresh README.md for v0.179.1 (#2236)",
       "input_digest": "sha256:736551a2b0a84a25fe194bc363b17633f94ac5db714b3849563354c8ffa683c9"
+    },
+    {
+      "id": "issue-2236-49-v1791-sec",
+      "summary": "chore(managed): refresh SECURITY.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:61140df76a3f37fb52845368711f6906e547f432bcf6aa74d0239b95b123f8fb"
     }
   ],
   "intents": {
