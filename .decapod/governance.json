@@ -1100,6 +1100,11 @@
       "id": "issue-2247-v01791-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:2ce9d6d6197cb4adb7ef1445b319b4727e9bb2e74d8c6f034b6f5970d5f81aaf"
+    },
+    {
+      "id": "issue-2247-v01791-scope",
+      "summary": "Record the rebased scope for issue #2247",
+      "input_digest": "sha256:80ac12c6b37d4a66bd9fbbe74c6c2c941531b2494ba801104d7e00074c704961"
     }
   ],
   "intents": {
@@ -1201,11 +1206,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Use the existing finite observation allowlist to avoid startup and trace writes on the process and shared RPC paths. Keep accepted repository policy, Cloud gating, and response envelopes.",
+      "intent": "Keep the existing read-only observation RPC allowlist outside Local mutation startup and trace writes.",
       "original_request": "Fix GitHub issues using dedicated file commits, exact GitHub Actions and verified releases.",
       "phases": [],
       "proof_hooks": [
-        "Run process RPC direct and stdin against a fresh Local fixture and an existing datastore. Assert no bytes change, no files are created, result and policy behavior are preserved."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1239,7 +1244,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796562537Z"
+      "updated_at": "1796596853Z"
     },
     "trajectory": {
       "active_boundaries": [
