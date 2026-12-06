@@ -1163,6 +1163,11 @@
       "id": "issue-2236-16-refresh-readme",
       "summary": "chore(managed): refresh README.md attestations for v0.178.0 (#2236)",
       "input_digest": "sha256:8d35759a97dd02b38085e5da88512d38a92d86b3235018b9769bd9d2b8519c79"
+    },
+    {
+      "id": "issue-2236-17-refresh-sec",
+      "summary": "chore(managed): refresh SECURITY.md attestations for v0.178.0 (#2236)",
+      "input_digest": "sha256:e43d271eabc0aee12c41fa5d2b52efec93a98cbed13c464824893cea275321d1"
     }
   ],
   "intents": {
