@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "14cdfdd4d578ca9e1e5f8e15a79c8e6a68203e19",
+    "accepted_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,126 +1056,42 @@
     }
   },
   "change": {
-    "id": "change_01M93C248E104FHKCGFBAF3M29",
-    "base_commit": "14cdfdd4d578ca9e1e5f8e15a79c8e6a68203e19",
+    "id": "change_01M94RDK8WTZ158Y62HTW439CH",
+    "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:forge-independent-delivery-tiers-2216": {
-      "statement": "Readiness and publication classify delivery endpoints into local_verified, git_published, and forge_admitted; non-GitHub and explicitly accepted bare local Git delivery remotes validate and publish via pure Git without gh while never claiming forge_admitted/pr_verified and failing closed on unconfigured/stale/diverged refs.",
-      "falsifier": "A local-only repo claims git_published, an unconfigured local/bare remote or candidate-only opt-in is accepted, a non-GitHub remote invokes gh or claims forge_admitted/pr_verified, or a diverged/stale remote ref passes validation.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/headless_forge_interop_2216.rs",
-        "tests/unit/core/validation_history_integration_tests.rs"
-      ]
-    },
-    "claim:headless-session-lifecycle-2216": {
-      "statement": "Non-TTY headless session acquisition (--password-stdin, --password-file 0600, --format json), authenticated renewal/rotation (session renew, --rotate), and DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 never leak plaintext secrets in argv/stdout/stderr/JSON, preserve runtime_credentials AST proof and per-worktree session isolation, and fail closed on missing/wrong/expired/revoked credentials.",
-      "falsifier": "Any plaintext password appears in stdout/stderr/JSON under --password-file/--password-stdin/--format json, argv secrets are accepted, DECAPOD_SESSION_NO_AUTO_ACQUIRE=1 auto-acquires/clobbers sessions, runtime_credentials AST proof fails, or per-worktree session expiry leaks across sibling worktrees.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/gatekeeper/runtime_credentials.rs",
-        "tests/entrypoint_correctness.rs",
-        "tests/headless_forge_interop_2216.rs",
-        "tests/sqlite_maintenance.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "ckpt-2216-01-gov-init",
-      "summary": "Initialize governance plan, claims, and orientation for #2216 on v0.175.1",
-      "input_digest": "sha256:3e37fc8f23a102163e8dc9032df592163e21b6d41a11edd07d729bca6a024f13",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "ckpt-2216-final-spec-reviews",
-      "summary": "Record final content-bound spec reviews for ARCHITECTURE, INTERFACES, and SECURITY (#2216)",
-      "input_digest": "sha256:826d100ad59166772112e469475f4c2a191a45d0c110c37cdd95266005b50fd1",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "ckpt-2216-merge-c112b3ba4",
-      "summary": "Merge origin/master c112b3ba4 (#2210) into #2216",
-      "input_digest": "sha256:2e572967a74d7c5d067907b71642f995c700f06a912f78eecc51ec94d741e48b",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "ckpt-2216-postmerge-spec-reviews",
-      "summary": "Record post-merge spec reviews for c112b3ba4 (#2216)",
-      "input_digest": "sha256:1d8a821f18e49ee7e1c6310893079e8f3e20680d6da69dbc2ca24dc588355320",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "ckpt-2216-merge-2633f01f8",
-      "summary": "Merge origin/master 2633f01f8 (v0.175.2) into #2216",
-      "input_digest": "sha256:8341f55d5d41a9615a25840b9ea9ea0350ca5e65bfb495110fffe5ecc7c73759",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "ckpt-2216-v1752-spec-reviews",
-      "summary": "Record post-merge spec reviews for v0.175.2 (#2216)",
-      "input_digest": "sha256:345ea5eb69cbc212cb69bd7629b70319a99ae5fc76b9d4fb40d5c3e3d46f2fe1",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
-    },
-    {
-      "id": "issue-2216-v01753-merge",
-      "summary": "Integrate signed v0.175.3 for headless governance",
-      "input_digest": "sha256:d3daf2b2190eafd643a92bf666bf9e155125b9c1666ec1ce03e3b06eefa167ca"
-    },
-    {
-      "id": "issue-2216-v01753-plan",
-      "summary": "Record the accepted endpoint correction scope",
-      "input_digest": "sha256:215f2124ab2062303fc12908dddf4522127a0f72bcbe3f889e1995be7d7880ab"
-    },
-    {
-      "id": "issue-2216-v01753-reviews",
-      "summary": "Record the v0.175.3 headless delivery specification reviews",
-      "input_digest": "sha256:50d4c0cc10b806def73eae85c840f1ddea742fba981aa7aa923e62c64db7eacb"
-    },
-    {
-      "id": "issue-2216-v01754-merge",
-      "summary": "Integrate signed v0.175.4 with the verified PR source",
-      "input_digest": "sha256:2e2f48d9e1053934153de08409e1c8b810e011830a59a58eb548985bb2701faf"
-    },
-    {
-      "id": "issue-2216-v01754-reviews",
-      "summary": "Record v0.175.4 reviews for PR #2223",
-      "input_digest": "sha256:f962098b5ec9e626c9aa9106b19bee1d1569eaa38136a8329928f9dbfe8b7c38"
+      "id": "issue-2071-v01760-plan",
+      "summary": "Record scoped work for ci-controller",
+      "input_digest": "sha256:5bc44b4fff62ae6d3bb06966c1174ac6fc74ccb8aebaf09dfacebba446d07eef"
     }
   ],
   "intents": {
-    "intent:change_01M93C248E104FHKCGFBAF3M29": {
+    "intent:change_01M94RDK8WTZ158Y62HTW439CH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[assets/tools/source_ci_profile.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M93C248E104FHKCGFBAF3M29",
+      "id": "intent:change_01M94RDK8WTZ158Y62HTW439CH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216) on v0.175.1",
-      "refined_intent": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216) on v0.175.1",
+      "raw_intent": "Qualify the exact attempt-scoped GitHub Actions controller\n\nGitHub #2064 and #2071. Reconcile the reviewed next-hop workflow digest with the existing independently required split consumer and full library obligations before activating that workflow.",
+      "refined_intent": "Qualify the exact attempt-scoped GitHub Actions controller\n\nGitHub #2064 and #2071. Reconcile the reviewed next-hop workflow digest with the existing independently required split consumer and full library obligations before activating that workflow.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1187,64 +1103,204 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Qualify the existing headless and forge-independent delivery contract. Require the accepted policy to identify any bare Git delivery endpoint before Tier 2 and preserve exact readback and independent Local proof.",
-      "phases": [],
-      "proof_hooks": [
-        "Use the accepted-endpoint positive control, missing-endpoint refusal and exact GitHub Actions against the current release."
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.175.4.",
-          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
-          "spec_material_hash": "1382a43a503e38e1b4214a9957e6987aba61a7a7daa687eaf0d53b2a315c3dea"
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Qualify the exact attempt-scoped GitHub Actions controller | Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.175.4.",
-          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
-          "spec_material_hash": "7859ab4bc85836a21d29962bfcc0b2fb0c26a6d10693b9dee8056e38c6af9523"
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Qualify the exact attempt-scoped GitHub Actions controller | Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.175.4.",
-          "reviewed_code_fingerprint": "796c7ca91e5dd5224bb6b3580ba48c9bbf5497899d339d798ab76762f283d9a8",
-          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Qualify the exact attempt-scoped GitHub Actions controller | Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Qualify the exact attempt-scoped GitHub Actions controller | Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Qualify the exact attempt-scoped GitHub Actions controller | Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Qualify the exact attempt-scoped GitHub Actions controller | Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Qualify the exact attempt-scoped GitHub Actions controller | Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
         }
       ],
+      "human_questions": [],
+      "intent": "Recognize the exact reviewed CI workflow digest as a successor with the existing split consumer proof mode. Require a released controller before enabling the workflow bytes in the activation.",
+      "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
+      "phases": [],
+      "proof_hooks": [
+        "Compare the exact prospective workflow with the accepted split workflow, require the same obligation catalog, and preserve rejection of unreviewed digests and the wrong carrier path."
+      ],
+      "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify non-interactive governance and forge-independent delivery endpoints (#2216) on v0.175.1",
+      "title": "Qualify the exact attempt-scoped GitHub Actions controller",
       "todo_ids": [
-        "apis_01m93by7v45hygxe"
+        "cicd_01m94r2ra6krafnn"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796524845Z"
+      "updated_at": "1796530042Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9e39a6f38a687a5c7706313f89e9631c6a0ca6ec729d4de5260d4d7fd8b79b83",
+      "artifact_hash": "sha256:7b72b601a0d88ad374afac9d61fc87d52bda436269b81a674e804e1bb23dc354",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M93C248E104FHKCGFBAF3M29",
+            "intent_id": "intent:change_01M94RDK8WTZ158Y62HTW439CH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M93C248E104FHKCGFBAF3M29",
+            "intent_id": "intent:change_01M94RDK8WTZ158Y62HTW439CH",
             "kind": "refined",
             "sequence": 3
           }
@@ -1258,18 +1314,24 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M93C248E104FHKCGFBAF3M29",
+      "intent_id": "intent:change_01M94RDK8WTZ158Y62HTW439CH",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[assets/tools/source_ci_profile.rs",
+        "src/decapod/core/readiness_profile.rs",
+        "src/decapod/core/readiness_profile/tests.rs"
       ],
-      "run_id": "branch_01M93C24D7KERVZTE4FENPASHA",
+      "run_id": "branch_01M94RDKJDPN5NWX41V74SF4R4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "apis_01m93by7v45hygxe",
+      "task_id": "cicd_01m94r2ra6krafnn",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
