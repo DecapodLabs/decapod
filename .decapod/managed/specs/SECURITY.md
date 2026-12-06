@@ -1806,3 +1806,7 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 - **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
   `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
   only portable service terminology without leaking backend internals.
+
+### Cloud enrollment credential custody
+
+The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
