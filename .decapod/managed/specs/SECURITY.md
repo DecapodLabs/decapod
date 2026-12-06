@@ -1806,3 +1806,10 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 - **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
   `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
   only portable service terminology without leaking backend internals.
+
+### Credentials in native RPC diagnostics
+
+Native `LibraryRpcRequest` Debug output redacts the explicit session password
+and uses the existing credential redaction for request parameters. A
+synthetic-only regression checks an explicit password, a nested API token,
+and the presence of ordinary operation metadata.
