@@ -1060,6 +1060,16 @@
     "base_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2247-observability-state-custody": {
+      "statement": "The full eleven-case observation suite passed. All allowlisted process RPC operations kept existing fixture file bytes unchanged, and the stdin carrier left an absent datastore absent.",
+      "falsifier": "An allowlisted observation changes fixture state or creates a datastore, or its public result or authority behavior regresses.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/observability_projections.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2247-review-scope",
@@ -1070,6 +1080,11 @@
       "id": "issue-2247-spec-review",
       "summary": "Record observation RPC materiality reviews",
       "input_digest": "sha256:96de337a10d8d51ae009205af3603951df7736a14bbc7a9eb65f487bf8c4172c"
+    },
+    {
+      "id": "issue-2247-verified-observation",
+      "summary": "Record verified observation process and stdin behavior",
+      "input_digest": "sha256:ae4f5d03dc8989729a83b010eab282037ce17def7e57976eaf0b6bdf077b6a04"
     }
   ],
   "intents": {
