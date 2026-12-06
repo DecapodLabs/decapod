@@ -1143,6 +1143,11 @@
       "id": "issue-2236-12-refresh-arch",
       "summary": "chore(managed): refresh ARCHITECTURE.md attestations for v0.178.0 (#2236)",
       "input_digest": "sha256:89f2007fa3d5be2407263d71f7b73635fd0d673bff819632ac4c1b74c056588a"
+    },
+    {
+      "id": "issue-2236-13-refresh-intent",
+      "summary": "chore(managed): refresh INTENT.md attestations for v0.178.0 (#2236)",
+      "input_digest": "sha256:abb9bcc548422508e440de1a8b853d859ddc7d442c5a8d75fed4d10a562d5870"
     }
   ],
   "intents": {
