@@ -5010,6 +5010,8 @@ fn is_cloud_file_only_command(
                 | WorkspaceCommand::Diagnose { .. }
                 | WorkspaceCommand::Publish { .. }
                 | WorkspaceCommand::Prune { .. }
+                | WorkspaceCommand::Attach { .. }
+                | WorkspaceCommand::Detach
         ),
         Command::Infer(infer_cli) => matches!(
             infer_cli.command,
@@ -5280,20 +5282,24 @@ fn enforce_worktree_requirement(
     let status = crate::core::workspace::get_workspace_status(&current_dir)?;
     if status.git.in_worktree {
         let worktree_path = status.git.worktree_path.as_deref().unwrap_or(&current_dir);
+        let is_external_admitted =
+            crate::core::workspace::has_verified_external_authoring_binding(worktree_path);
         if command_requires_canonical_worktree_path(command)
             && !is_canonical_decapod_worktree_path(worktree_path)
+            && !is_external_admitted
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "SCOPE_VIOLATION: non-canonical worktree path '{}'. Decapod-managed work must run from '.decapod/workspaces/*'. Run `decapod workspace ensure --branch agent/<id>/<topic>` and execute from the returned path.",
+                "SCOPE_VIOLATION: non-canonical worktree path '{}'. Decapod-managed work must run from '.decapod/workspaces/*' or an explicitly attached externally provisioned worktree (`decapod workspace attach --task-id <task-id>`). Run `decapod workspace ensure --branch agent/<id>/<topic>` or attach this worktree and retry.",
                 worktree_path.display()
             )));
         }
 
         if command_requires_todo_scoped_worktree(command)
+            && !is_external_admitted
             && !branch_contains_todo_ticket_id(&status.git.current_branch)
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "SCOPE_VIOLATION: branch '{}' is not todo-scoped. Run `decapod todo add \"<task>\"`, `decapod todo claim --id <task-id>`, then `decapod workspace ensure`.",
+                "SCOPE_VIOLATION: branch '{}' is not todo-scoped. Run `decapod todo add \"<task>\"`, `decapod todo claim --id <task-id>`, then `decapod workspace ensure` (or `decapod workspace attach --task-id <task-id>` for an externally provisioned worktree).",
                 status.git.current_branch
             )));
         }
@@ -5394,6 +5400,8 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
     let status = crate::core::workspace::get_workspace_status(current_dir)?;
     if status.git.in_worktree {
         let worktree_path = status.git.worktree_path.as_deref().unwrap_or(current_dir);
+        let is_external_admitted =
+            crate::core::workspace::has_verified_external_authoring_binding(worktree_path);
         if !matches!(
             op,
             "validate.run"
@@ -5403,9 +5411,10 @@ fn enforce_worktree_requirement_for_rpc_in_dir(
                 | "context.bindings"
                 | "schema.get"
         ) && !is_canonical_decapod_worktree_path(worktree_path)
+            && !is_external_admitted
         {
             return Err(error::DecapodError::ValidationError(format!(
-                "SCOPE_VIOLATION: RPC op '{}' must execute from a Decapod-managed worktree under '.decapod/workspaces/*' (current '{}'). Run `decapod workspace ensure` and retry.",
+                "SCOPE_VIOLATION: RPC op '{}' must execute from a Decapod-managed worktree under '.decapod/workspaces/*' or an explicitly attached externally provisioned worktree (current '{}'). Run `decapod workspace ensure` or `decapod workspace attach --task-id <task-id>` and retry.",
                 op,
                 worktree_path.display()
             )));
@@ -6242,7 +6251,7 @@ fn cleanup_expired_session_assignments(
     }
 
     let checkout = core::workspace::observe_checkout(project_root);
-    if checkout.registered && core::workspace::is_canonical_decapod_workspace_path(project_root) {
+    if checkout.registered && core::workspace::is_admitted_isolated_workspace(project_root) {
         todo::cleanup_expired_checkout_assignments(store_root, expired_agents, &checkout)?;
     }
     Ok(())
@@ -10886,6 +10895,10 @@ fn record_validation_proof(
             core::workspace::extract_task_ids_from_branch(&current_branch)
                 .into_iter()
                 .next()
+        })
+        .or_else(|| {
+            core::workspace::verified_external_authoring_binding(project_root)
+                .map(|binding| binding.task_id)
         });
     let needs_fresh_trajectory = existing.is_none();
     let trajectory = if needs_fresh_trajectory {
@@ -15454,6 +15467,52 @@ fn run_workspace_command(
                     "status": "ok",
                     "pruned": report.pruned,
                     "skipped": report.skipped,
+                })
+            );
+        }
+        WorkspaceCommand::Attach {
+            task_id,
+            external_ref,
+        } => {
+            let agent_id = current_agent_id();
+            let report = workspace::attach_external_workspace(
+                project_root,
+                &task_id,
+                external_ref.as_deref(),
+                &agent_id,
+            )?;
+            println!(
+                "{}",
+                serde_json::json!({
+                    "status": if report.workspace.can_work { "ok" } else { "pending" },
+                    "ownership_kind": report.binding.ownership_kind,
+                    "task_id": report.binding.task_id,
+                    "agent_id": report.binding.agent_id,
+                    "lease_generation": report.binding.lease_generation,
+                    "branch": report.binding.branch,
+                    "repository_id": report.binding.repository_id,
+                    "worktree_id": report.binding.worktree_id,
+                    "external_ref": report.binding.external_ref,
+                    "worktree_path": report.workspace.git.worktree_path,
+                    "can_work": report.workspace.can_work,
+                    "blockers": report.workspace.blockers,
+                    "required_actions": report.workspace.required_actions,
+                })
+            );
+        }
+        WorkspaceCommand::Detach => {
+            let agent_id = current_agent_id();
+            let report = workspace::detach_external_workspace(project_root, &agent_id)?;
+            println!(
+                "{}",
+                serde_json::json!({
+                    "status": "ok",
+                    "detached": report.detached,
+                    "worktree_path": report.worktree_path,
+                    "branch": report.branch,
+                    "task_id": report.task_id,
+                    "ownership_kind": report.ownership_kind,
+                    "worktree_preserved": report.worktree_preserved,
                 })
             );
         }

@@ -1177,6 +1177,11 @@
       "id": "issue-2217-v01760-reviewed-diff",
       "summary": "Bind living-spec reviews to the observed material diff",
       "input_digest": "sha256:d2c2759248b71657330a42d7f9ca70121408b38f0ff2a65f106eae93df5792eb"
+    },
+    {
+      "id": "issue-2217-v01770-merge",
+      "summary": "Integrate signed v0.177.0 with the verified PR source",
+      "input_digest": "sha256:fd8ede3fb092b25440b6a03f33d6cb1dce4614eeda6f00fc8d4467d204b0cce2"
     }
   ],
   "intents": {
