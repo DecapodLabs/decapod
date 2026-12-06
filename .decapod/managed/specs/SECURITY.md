@@ -1715,8 +1715,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `93181ca08df22437423eb47a763a363bdcd471bd176bb23e2727159f11a9760e`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (310 files)
+- Repository signal fingerprint: `34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1818,6 +1818,9 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
   `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
   only portable service terminology without leaking backend internals.
 
-### Cloud enrollment credential custody
+## External workspace custody and non-delegation boundaries (#2215)
 
-The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
+- **Zero authority from external topology or correlation IDs (`src/decapod/core/authoring.rs`, `src/decapod/core/workspace.rs`)**: External worktree paths, custom branch names, scheduler labels, `BEADS_TASK_ID` environment variables, and `--external-ref` values correlate work only and never confer governance authority. Unattached external worktrees fail closed across `workspace status`, `govern artifacts checkpoint`, `govern plan`, `rpc`, and `validate`.
+- **Identity pinning and fail-closed drift detection (`admit_external_authoring`, `check_authoring`, `has_symlink_alias`)**: Attachment and every subsequent governed mutation recheck canonical `.git` common-dir `repository_id`, non-main checkout identity, non-protected branch status, non-symlinked checkout/PWD paths, explicit non-`"unknown"` actor identity, active exclusive lease ownership, monotonic `lease_generation`, execution authority, dependency readiness, and exact `(worktree_id, repository_id, branch)` binding equality. Switching branches underneath an attached worktree (`AUTHORING_BINDING_STALE`), lease expiry/release (`AUTHORING_CUSTODY_STALE`), cross-actor hijack attempts (`AUTHORING_CHECKOUT_OCCUPIED`), duplicate live task bindings (`AUTHORING_TASK_ALREADY_BOUND`), and container isolation downgrades (`CUSTODY_ISOLATION_DOWNGRADE`) all fail closed.
+- **Non-destructive retirement boundary (`prune_workspaces_report_with_process_dir`, `detach_external_authoring`)**: Decapod never owns creation or filesystem retirement of `externally_provisioned` worktrees; `workspace prune` (including `--force`) and `workspace detach` preserve external directories, Git worktrees, branches, and uncommitted files verbatim.
+- Admission verifies delegated operation authority before any binding mutation. A refusal leaves no new binding or successful binding event.
