@@ -1258,6 +1258,11 @@
       "id": "issue-2236-33-v179-arch",
       "summary": "chore(managed): refresh ARCHITECTURE.md after v0.179.0 merge (#2236)",
       "input_digest": "sha256:790829537621ed9c8ae959da1869edb9d3f37c29c5f1f10ded916b85e3a6c94f"
+    },
+    {
+      "id": "issue-2236-34-v179-intent",
+      "summary": "chore(managed): refresh INTENT.md after v0.179.0 merge (#2236)",
+      "input_digest": "sha256:d891d9d68e6da2ac42367b9b5a8d3414b079cf8909bb3bfe25e6c28a7927cc6c"
     }
   ],
   "intents": {
