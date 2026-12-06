@@ -1060,6 +1060,16 @@
     "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2179-b88-tested-evidence": {
+      "statement": "Cloud security readiness preserves retained Local storage and refuses mandatory unavailable hosted action evidence.",
+      "falsifier": "A Cloud candidate reads or alters the retained Local store, or mandatory Cloud witnesses are inferred without authoritative evidence.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_security_evidence_2179.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2179-v01760-plan",
@@ -1070,6 +1080,11 @@
       "id": "issue-2179-v01760-reviews",
       "summary": "Record cloud-evidence living-spec reviews",
       "input_digest": "sha256:6059f62d88fa1b7c981fe6f2cc40cb174b9ad4bfa4e535558f6c0b2d1586079d"
+    },
+    {
+      "id": "issue-2179-v01760-proof",
+      "summary": "Record tested evidence for #2179",
+      "input_digest": "sha256:4ede02a8c78af242d1fab30920baa2e2ecb26253d0380146dbc351f280c85c19"
     }
   ],
   "intents": {
