@@ -1146,6 +1146,11 @@
       "id": "issue-2119-after2253-merge",
       "summary": "Integrate signed master after release PR #2253",
       "input_digest": "sha256:6d2a49c9036fa50461c1826d345e0127d97b912801bc5d1e55ca3ae825db8526"
+    },
+    {
+      "id": "issue-2119-after2253-scope",
+      "summary": "Record integrated scope for PR #2250",
+      "input_digest": "sha256:ac9b4ec810c72986d63780aa0aa850c8abb58bc6d8e11543ae8293d4bf9c85e9"
     }
   ],
   "intents": {
@@ -1379,7 +1384,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796593309Z"
+      "updated_at": "1796595754Z"
     },
     "trajectory": {
       "active_boundaries": [
