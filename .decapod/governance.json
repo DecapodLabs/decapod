@@ -1323,6 +1323,11 @@
       "id": "issue-2236-46-v1791-ifaces",
       "summary": "chore(managed): refresh INTERFACES.md for v0.179.1 (#2236)",
       "input_digest": "sha256:23fc93984dcaaa8bc551607c5fc747e133ed771b96b610903fe62da183c4e08b"
+    },
+    {
+      "id": "issue-2236-47-v1791-ops",
+      "summary": "chore(managed): refresh OPERATIONS.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:e9515eb62370d88b56a28c76963ace35801cf49b1758f9288268fc2dc067af87"
     }
   ],
   "intents": {
