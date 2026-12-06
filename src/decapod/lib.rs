@@ -19308,7 +19308,7 @@ pub use core::library_seam::{
 /// and cooperative cancellation via `AtomicBool` distinguishing pre-effect cancellation
 /// (`CANCELLED_PRE_EFFECT`) from post-effect uncertainty
 /// (`CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED`).
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct LibraryRpcRequest {
     pub cwd: PathBuf,
     pub agent_id: String,
@@ -19316,6 +19316,50 @@ pub struct LibraryRpcRequest {
     pub op: String,
     pub params: serde_json::Value,
     pub request_id: Option<String>,
+}
+
+impl std::fmt::Debug for LibraryRpcRequest {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("LibraryRpcRequest")
+            .field("cwd", &self.cwd)
+            .field("agent_id", &self.agent_id)
+            .field(
+                "session_password",
+                &self.session_password.as_ref().map(|_| "[REDACTED]"),
+            )
+            .field("op", &self.op)
+            .field(
+                "params",
+                &core::cloud_admin::redact_json_value(&self.params),
+            )
+            .field("request_id", &self.request_id)
+            .finish()
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn native_rpc_request_debug_redacts_credentials() {
+    let request = LibraryRpcRequest {
+        cwd: PathBuf::from("/fixture"),
+        agent_id: "diagnostic-fixture".into(),
+        session_password: Some("synthetic-session-secret".into()),
+        op: "schema.get".into(),
+        params: serde_json::json!({
+            "schema": "manifest",
+            "nested": [{"api_token": "synthetic-parameter-secret"}],
+        }),
+        request_id: Some("diagnostic-request".into()),
+    };
+
+    let rendered = format!("{request:?}");
+    assert!(rendered.contains("schema.get"));
+    assert!(rendered.contains("diagnostic-request"));
+    assert!(rendered.contains("manifest"));
+    assert!(rendered.contains("[REDACTED]"));
+    assert!(!rendered.contains("synthetic-session-secret"));
+    assert!(!rendered.contains("synthetic-parameter-secret"));
 }
 
 /// Return the compiled Decapod kernel version without invoking CLI argument parsing.
@@ -19750,6 +19794,31 @@ fn acquire_session_library_inner(
     }
 
     let governance_root = find_governance_root(&project_root);
+    // Take the lock at the common Git checkout so embedded callers of the
+    // same actor cannot race creation across the root and linked worktrees.
+    let session_dir = machine_project_sessions_dir(&governance_root)?;
+    core::fs_permissions::ensure_storage_dir(&session_dir).map_err(error::DecapodError::IoError)?;
+    let lock_path = session_dir.join(format!(
+        "{}.library-acquire.lock",
+        sanitize_agent_component(agent_id)
+    ));
+    let session_lock = fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .read(true)
+        .write(true)
+        .open(lock_path)?;
+    fs2::FileExt::try_lock_exclusive(&session_lock).map_err(|error| {
+        if error.kind() == std::io::ErrorKind::WouldBlock {
+            error::DecapodError::ValidationError(
+                "LIBRARY_SESSION_ACQUIRE_BUSY: another caller is acquiring this Local session"
+                    .into(),
+            )
+        } else {
+            error::DecapodError::IoError(error)
+        }
+    })?;
+
     let store_root = governance_root.join(".decapod").join("data");
     core::fs_permissions::ensure_storage_dir(&store_root).map_err(error::DecapodError::IoError)?;
     let _ = cleanup_expired_sessions(&project_root, Some(&store_root))?;
@@ -19758,15 +19827,15 @@ fn acquire_session_library_inner(
     }
 
     let backend = crate::cli::BackendType::Local;
+    let (session_scope_root, existing) = match read_agent_session(&project_root, agent_id)? {
+        Some(rec) => (&project_root, Some(rec)),
+        None if governance_root != project_root => (
+            &governance_root,
+            read_agent_session(&governance_root, agent_id)?,
+        ),
+        None => (&project_root, None),
+    };
     if let Some(pw) = supplied_password {
-        let (session_scope_root, existing) = match read_agent_session(&project_root, agent_id)? {
-            Some(rec) => (project_root.clone(), Some(rec)),
-            None if governance_root != project_root => (
-                governance_root.clone(),
-                read_agent_session(&governance_root, agent_id)?,
-            ),
-            None => (project_root.clone(), None),
-        };
         let Some(existing) = existing else {
             return Err(error::DecapodError::ValidationError(format!(
                 "INVALID_SESSION: no active session found for agent '{agent_id}'"
@@ -19778,7 +19847,7 @@ fn acquire_session_library_inner(
             )));
         }
         if existing.expires_at_epoch_secs <= now_epoch_secs() {
-            let _ = remove_agent_session_files(&session_scope_root, agent_id);
+            let _ = remove_agent_session_files(session_scope_root, agent_id);
             let _ = cleanup_expired_session_assignments(
                 &project_root,
                 &store_root,
@@ -19808,6 +19877,11 @@ fn acquire_session_library_inner(
     }
 
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    if existing.is_some() {
+        return Err(error::DecapodError::ValidationError(
+            "INVALID_SESSION: SESSION_REQUIRED: use the current Local session credential".into(),
+        ));
+    }
     let issued = now_epoch_secs();
     let expires = issued.saturating_add(session_ttl_secs());
     let token = new_session_token(backend);
