@@ -1174,6 +1174,11 @@
       "id": "issue-2214-v01760-merge",
       "summary": "Integrate signed v0.176.0 with the verified PR source",
       "input_digest": "sha256:2721d86cc1840ee7960f73fc10ddd7081ccf88477ce06abaeb1a39b5e3e9719b"
+    },
+    {
+      "id": "issue-2214-v01760-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:60aea1a17302fda235e70b8ec4c2138102dbaffd5b1bc754e42f992d8a6a727d"
     }
   ],
   "intents": {
@@ -1207,10 +1212,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify the existing native embedding contract with isolated session acquisition and redacted request diagnostics. Active Local sessions require the current explicit credential across linked worktrees.",
+      "intent": "Carry the native embedding seam and request-scoped workspace identity into the approved headless release. Preserve the accepted headless session validation and keep credential redaction and per-actor acquisition custody.",
       "phases": [],
       "proof_hooks": [
-        "Verify one winner for competing native acquisitions, refuse credential-free replacement across worktrees, then resume using the current credential. Verify synthetic debug redaction."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1244,7 +1249,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796521608Z"
+      "updated_at": "1796529391Z"
     },
     "trajectory": {
       "active_boundaries": [
