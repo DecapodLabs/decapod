@@ -3110,3 +3110,7 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+### GNU archive smoke workflow admission
+
+The required proof controller admits the reviewed GNU archive smoke workflow digest at the release workflow path. The existing PR proof catalog stays in force. A signed tagged release is the evidence for running a downloaded native archive at the declared glibc floor.
