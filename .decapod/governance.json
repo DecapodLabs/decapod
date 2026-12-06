@@ -1079,6 +1079,14 @@
         "tests/unit/core/effective_grant_tests.rs"
       ]
     },
+    "issue-2119-after2253-composed-evidence": {
+      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
+      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/effective_grant_tests.rs"
+      ]
+    },
     "issue-2119-publication-grant-readiness": {
       "statement": "A path outside the task publication grant prevents a full current-workbranch readiness verdict, retaining the underlying proof status.",
       "falsifier": "A fixture can report publication readiness despite the same candidate being refused by the publication grant, or the denial changes the execution proof from passing to failing.",
@@ -1151,6 +1159,11 @@
       "id": "issue-2119-after2253-scope",
       "summary": "Record integrated scope for PR #2250",
       "input_digest": "sha256:ac9b4ec810c72986d63780aa0aa850c8abb58bc6d8e11543ae8293d4bf9c85e9"
+    },
+    {
+      "id": "issue-2119-after2253-reviews",
+      "summary": "Record rebased reviews for PR #2250",
+      "input_digest": "sha256:b72e2a6897be1f9c0717b4d10299dd23950ba7b86ad54fc79d5180471e7e2960"
     }
   ],
   "intents": {
@@ -1358,21 +1371,21 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "8b27534f18ec5a00bc89ae054fd3965e723a93197be1ea03d27f11d10a48b59a",
+          "reviewed_code_fingerprint": "590b4b6b7c95ab91c1d30714ee455f08d5b05ee6d957c3842b6d71a22fe5a9f7",
           "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.0.",
-          "reviewed_code_fingerprint": "8b27534f18ec5a00bc89ae054fd3965e723a93197be1ea03d27f11d10a48b59a",
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
+          "reviewed_code_fingerprint": "590b4b6b7c95ab91c1d30714ee455f08d5b05ee6d957c3842b6d71a22fe5a9f7",
           "spec_material_hash": "8e25d09dc7b682960976051f6f250c5eb89e5fb754c9c1fb7b0a25e83331e4b0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "8b27534f18ec5a00bc89ae054fd3965e723a93197be1ea03d27f11d10a48b59a",
+          "reviewed_code_fingerprint": "590b4b6b7c95ab91c1d30714ee455f08d5b05ee6d957c3842b6d71a22fe5a9f7",
           "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
@@ -1384,7 +1397,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796595754Z"
+      "updated_at": "1796595780Z"
     },
     "trajectory": {
       "active_boundaries": [
