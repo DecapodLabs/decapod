@@ -3176,3 +3176,11 @@ Cloud repository enrollment accepts an explicit provider credential through the 
 ## Preserve Local authoring custody during writer contention
 
 Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+## Merge preflight conflict diagnostics (#2108)
+
+The `PR_MERGE_CONFLICT` diagnostic identifies the compared commit IDs and
+the first twenty conflicting paths. It labels governance lineage, managed
+manifests, projection-only spec conflicts, authored spec review, reviewed
+configuration, and ordinary source conflicts. A capped list reports omitted
+paths. Publication still requires reconciliation, validation and review.
