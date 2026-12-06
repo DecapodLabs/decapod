@@ -1103,6 +1103,11 @@
       "id": "issue-2236-04-workspace",
       "summary": "feat(workspace): add get_workspace_status_for_agent and thread explicit actor (#2236)",
       "input_digest": "sha256:3efb250e2587fe6ecda9ced5e57b46b8613ed29b7387f936f66f0eba58aaa66e"
+    },
+    {
+      "id": "issue-2236-05-validate",
+      "summary": "feat(validate): thread explicit actor through evaluate_mandates and run_validation (#2236)",
+      "input_digest": "sha256:509050dc6d5dff0401ac39c9bd443bd15223167a1c1d5ba2a1b22551d21534a3"
     }
   ],
   "intents": {
