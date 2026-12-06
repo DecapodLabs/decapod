@@ -1169,6 +1169,11 @@
       "id": "issue-2194-after2252-merge",
       "summary": "Integrate signed master after PR #2252",
       "input_digest": "sha256:86903f52b026d4c0c68502973f39ac5aba753f16838c1b1e721a604d970f9b77"
+    },
+    {
+      "id": "issue-2194-after2252-scope",
+      "summary": "Record integrated scope for PR #2242",
+      "input_digest": "sha256:4ad4bd4d64b78dc17ec3b1ccb180358f3a33d284a34bbf8202fbd71d81e9cf21"
     }
   ],
   "intents": {
@@ -1273,7 +1278,7 @@
       "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1307,7 +1312,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796569441Z"
+      "updated_at": "1796592806Z"
     },
     "trajectory": {
       "active_boundaries": [
