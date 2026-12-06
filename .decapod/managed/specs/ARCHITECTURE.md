@@ -2596,3 +2596,8 @@ Local session cleanup updates the assignee, exclusive lease deadline, and lease 
 ### Cloud account operation routing
 
 The Cloud admin layer routes organization limits to the resource-limits operation and explicit project queries to account status. It normalizes direct and wrapped Cloud responses, and the organization readback preserves organization information when a billing probe requires account action.
+
+
+## Preserve Local authoring custody during writer contention
+
+Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
