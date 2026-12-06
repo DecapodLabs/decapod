@@ -1705,7 +1705,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 ## Codebase Attestation
 
 - Repository signal fingerprint: `a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (309 files)
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (310 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1806,3 +1806,10 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 - **Portable sanitized diagnostics**: CLI and RPC error envelopes clamp
   `Retry-After` headers to `1..=3600s`, reject malformed header values, and emit
   only portable service terminology without leaking backend internals.
+
+### Explicit credentials for active native sessions
+
+Native callers use the current credential to resume an active Local session.
+The session acquisition lock follows the canonical repository across linked
+worktrees. Debug formatting redacts the session password and credential
+parameters before host diagnostics receive the request.
