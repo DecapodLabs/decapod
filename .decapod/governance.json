@@ -1065,6 +1065,11 @@
       "id": "issue-2196-v01760-plan",
       "summary": "Record scoped work for proof-observation",
       "input_digest": "sha256:6e11a11739153d4c2eb11c369754a4dd39e2be4930965bb093595c424d0eec0d"
+    },
+    {
+      "id": "issue-2196-v01760-reviews",
+      "summary": "Record proof-observation living-spec reviews",
+      "input_digest": "sha256:7252826012a3accf00394fdc20195b0e0b186daf6fa794d0486aa29d9797501e"
     }
   ],
   "intents": {
@@ -1251,6 +1256,29 @@
         "Run the actual Local CLI with successful and failed proof commands and injected recording errors through the existing gatling proof suite."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Local proof execution distinguishes command exit status from durable observation recording. The canonical journal remains the source for a recorded observation when claim projection fails.",
+          "reviewed_code_fingerprint": "09657d6f2219bc3b4b828ad594eacd6f95973377123a0c48abfc742449cc1b98",
+          "spec_material_hash": "2b8172ae09d88ee34aa6773586aafb4a9fa8082f08d6512c1ab4a2cdbf5aea28"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Local proof execution distinguishes command exit status from durable observation recording. The canonical journal remains the source for a recorded observation when claim projection fails.",
+          "reviewed_code_fingerprint": "09657d6f2219bc3b4b828ad594eacd6f95973377123a0c48abfc742449cc1b98",
+          "spec_material_hash": "7f9e5490d2a993d923664b4189da13dcea4ec1c7ad25fafbed7c14b11c0d3334"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing Local custody, scope, accepted policy, and independent proof authority remain in force.",
+          "reviewed_code_fingerprint": "09657d6f2219bc3b4b828ad594eacd6f95973377123a0c48abfc742449cc1b98",
+          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Surface executed but unrecorded Local proof observations",
@@ -1259,7 +1287,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796531823Z"
+      "updated_at": "1796531944Z"
     },
     "trajectory": {
       "active_boundaries": [
