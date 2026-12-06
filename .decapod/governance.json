@@ -1373,6 +1373,11 @@
       "id": "chk-2236-refresh-manifest-after-spec-restore",
       "summary": "Refresh .decapod/managed/.manifest.json for restored full living specs on v0.179.1",
       "input_digest": "sha256:de9a29332e3e1a8cee03e20ef86bda3d6853540c7afbfacad9d2d22fa6cbef25"
+    },
+    {
+      "id": "chk-2236-merge-0d360c5e3",
+      "summary": "Integrate origin/master 0d360c5e3 (#2242) while preserving #2236 source, tests, and full living specs",
+      "input_digest": "sha256:734682508d609ada547e55a03f1ce2fb239a9722b699ba88247e90786fec9f35"
     }
   ],
   "intents": {
