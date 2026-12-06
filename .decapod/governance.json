@@ -1087,6 +1087,15 @@
         "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected",
         "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
       ]
+    },
+    {
+      "id": "cp-bootstrap-cloud-dpop-merge-v01754",
+      "summary": "Merge origin/master (v0.175.4) and record explicit living spec reviews for #2231 and #2037",
+      "input_digest": "sha256:fdcb7eae155719f39befc76d92a3232004f1cb6537d17ccd849a187de56206d8",
+      "proof_refs": [
+        "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected",
+        "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
+      ]
     }
   ],
   "intents": {
@@ -1124,6 +1133,29 @@
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated for legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and UUID-routed Cloud DPoP custody (#2037) and verified against current code.",
+          "reviewed_code_fingerprint": "6e40aa2dea0950b9aa8c84580d884ad33f816a704924116e020712ed45804a86",
+          "spec_material_hash": "c06591b8c8a18264a2aced1f7b9e590ba60ac6e09b9c05b05b909ec4d8b4f97c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated for legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and UUID-routed Cloud DPoP custody (#2037) and verified against current code.",
+          "reviewed_code_fingerprint": "6e40aa2dea0950b9aa8c84580d884ad33f816a704924116e020712ed45804a86",
+          "spec_material_hash": "bb2c71a34e56225fb43f3bbd95654b5bf113a10cf1b9c59fd962986d0722e0c8"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated for legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and UUID-routed Cloud DPoP custody (#2037) and verified against current code.",
+          "reviewed_code_fingerprint": "6e40aa2dea0950b9aa8c84580d884ad33f816a704924116e020712ed45804a86",
+          "spec_material_hash": "80a3bcca06a8dd8d116a9772a8d722ea661fe1bdb0e5ddf6f49e1bdf2af3831a"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and Cloud routed-identity DPoP custody (#2037)",
@@ -1132,7 +1164,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796521987Z"
+      "updated_at": "1796524364Z"
     },
     "trajectory": {
       "active_boundaries": [
