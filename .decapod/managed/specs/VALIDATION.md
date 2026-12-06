@@ -3110,3 +3110,9 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+### Provider retry and executable fixture controls
+
+Provider tests exercise successful retry, retry reauthorization, known denial,
+exact run identity, concurrent outcomes and order. Synthetic executables are
+installed atomically before concurrently issued provider requests can run them.
