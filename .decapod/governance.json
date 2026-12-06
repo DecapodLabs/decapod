@@ -1118,6 +1118,11 @@
       "id": "issue-2236-07-unit-tests",
       "summary": "test(worker): add unit tests for validation worker env scrubbing and cancellation (#2236)",
       "input_digest": "sha256:524e8bded860d45bae655b65944e62bdc823ef42eb5c91ec58e4a92ab5c2a742"
+    },
+    {
+      "id": "issue-2236-08-integ-tests",
+      "summary": "test(native-embed): add multi-actor, parity, custody, and worker isolation suite (#2236)",
+      "input_digest": "sha256:65ec96e1044d90949ebf98b6b1261dc2859c48591262963e3c1ead15f19c0f3f"
     }
   ],
   "intents": {
