@@ -285,9 +285,20 @@ fn merge_preflight_reports_reconciliation_paths() {
     git(root, &["commit", "-am", "base update"]);
     git(root, &["checkout", "feature"]);
 
+    let before_objects = git_output(root, &["count-objects", "-v"]).expect("read objects");
+    let before_index = git_output(root, &["ls-files", "--stage"]).expect("read index");
     let error = check_merge_conflicts(root, "main")
         .expect_err("conflict expected")
         .to_string();
+    assert_eq!(
+        git_output(root, &["count-objects", "-v"]).unwrap(),
+        before_objects
+    );
+    assert_eq!(
+        git_output(root, &["ls-files", "--stage"]).unwrap(),
+        before_index
+    );
+
     for expected in [
         "PR_MERGE_CONFLICT",
         "rebase or merge main",
