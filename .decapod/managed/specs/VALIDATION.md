@@ -3110,3 +3110,7 @@ The loopback Cloud admin target covers resource limits, enrollment and signup ha
 ## Preserve Local authoring custody during writer contention
 
 The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls.
+
+## Cloud custody loopback registration
+
+The hosted custody fixture handles both contributor account registration and account status before verifying workspace custody, relay isolation, and lost acknowledgements.
