@@ -1093,6 +1093,11 @@
       "id": "issue-2236-02-todo",
       "summary": "feat(todo): thread explicit actor through add_task, claim, and validation lease TTL (#2236)",
       "input_digest": "sha256:b5df95f63b3dc6a3a45b3e4094bd3a9289e8baeb80b327c542a46e2d4216eca0"
+    },
+    {
+      "id": "issue-2236-03-valhist",
+      "summary": "feat(validation-history): add capture_task_binding_with_budget_for_actor (#2236)",
+      "input_digest": "sha256:4be108d8a5b85957c55467429704854f6c35accbb9bc3397de5eb894cf121da1"
     }
   ],
   "intents": {
