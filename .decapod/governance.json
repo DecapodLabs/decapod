@@ -1096,6 +1096,11 @@
       "id": "chk-policy-approval-identity-2255-2256",
       "summary": "Fix #2255 and #2256 with regression tests across policy, self-authorization, and minimal recovery plan suites.",
       "input_digest": "sha256:1f66b3eef138ebca68fd6217bde0f754aad2bd49b54535a5b50aa34e65a309f6"
+    },
+    {
+      "id": "chk-policy-approval-identity-2255-2256-sync",
+      "summary": "Synchronize with origin/master (0d360c5e3 / PR #2242), refresh generated specs/manifest, and re-verify living-spec reviews for #2255/#2256.",
+      "input_digest": "sha256:9a84344518619b7c13f97de5b96672a8391964b63d6912de50cb74a31a51d1d4"
     }
   ],
   "intents": {
@@ -1300,22 +1305,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented approve_action_as_with_expiry / revoke_approval_as executing-principal vs --actor separation (#2256) and operator identity context across policy/validation_rules/recovery_plan/agent-docs (#2255).",
-          "reviewed_code_fingerprint": "c54ca6a6997398b9242140b988470cbb1e93317d8c0326f5d4fdecd0b5c06e82",
-          "spec_material_hash": "441d6ebcc8ea97aca961c8800517de4b76ff9aee2a421c79004ddbbe3475b6d3"
+          "reason": "Re-verified after integrating origin/master PR #2242: documents core-trust operator identity context (#2255) and principal vs --actor separation (#2256) alongside PR #2242 health inspection.",
+          "reviewed_code_fingerprint": "c0d3aa7e9b67b85f012c6de8b08409980a5f0cc340db7fb9bbf1c01a1b8bc5f5",
+          "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Existing CLI flags (--id, --actor, --scope, --expires-in-seconds) and public approve_action/approve_action_with_expiry/revoke_approval functions remain backwards-compatible; approve_action_as/approve_action_as_with_expiry/revoke_approval_as are strictly additive.",
-          "reviewed_code_fingerprint": "c54ca6a6997398b9242140b988470cbb1e93317d8c0326f5d4fdecd0b5c06e82",
-          "spec_material_hash": "b104ae06b9308db306955c91bb7175979af8668e9a95fcea54e6872a8d9a3436"
+          "reason": "Re-verified after integrating origin/master PR #2242: CLI flags and RPC interfaces for policy approval remain backwards-compatible while preserving PR #2242 health interface docs.",
+          "reviewed_code_fingerprint": "c0d3aa7e9b67b85f012c6de8b08409980a5f0cc340db7fb9bbf1c01a1b8bc5f5",
+          "spec_material_hash": "8c75805cc441db148a9ff57a0d80dbf40a86c62264e4687138259e7fbf6b2efc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Codified non-conflation of executing authority vs --actor human attribution, preserved fail-closed policy.control boundaries, and preserved non-self-authorization on ACCEPTED_REPOSITORY_CONTRACT_CHANGED.",
-          "reviewed_code_fingerprint": "c54ca6a6997398b9242140b988470cbb1e93317d8c0326f5d4fdecd0b5c06e82",
+          "reason": "Re-verified after integrating origin/master PR #2242: documents strict separation between authenticated executing principal, human --actor attribution, and exact-candidate admissibility (#2255/#2256).",
+          "reviewed_code_fingerprint": "c0d3aa7e9b67b85f012c6de8b08409980a5f0cc340db7fb9bbf1c01a1b8bc5f5",
           "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
         }
       ],
@@ -1327,7 +1332,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796597753Z"
+      "updated_at": "1796600796Z"
     },
     "trajectory": {
       "active_boundaries": [
