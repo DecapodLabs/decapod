@@ -1133,6 +1133,11 @@
       "id": "issue-2110-v01780-merge",
       "summary": "Integrate signed v0.178.0 with the verified PR source",
       "input_digest": "sha256:a0d14f1b917f6ba30d759dbd0971d6b0e98732664d04d8fb1fadb019d2b66185"
+    },
+    {
+      "id": "issue-2110-v01780-scope",
+      "summary": "Record integrated scope for PR #2240",
+      "input_digest": "sha256:92f46a0d7eb273432c71977c98f70e3d85043484b1b33a4ab86558db4fa2fad6"
     }
   ],
   "intents": {
@@ -1273,7 +1278,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796541958Z"
+      "updated_at": "1796555618Z"
     },
     "trajectory": {
       "active_boundaries": [
