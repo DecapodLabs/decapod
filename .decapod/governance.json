@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "accepted_commit": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,52 +1056,47 @@
     }
   },
   "change": {
-    "id": "change_01M93JJS9HBAG4037RTK2HP7BA",
-    "base_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "id": "change_01M94F5MY9GHKM3C4GMF84TDGT",
+    "base_commit": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2222-gnu-fixture-scope": {
-      "statement": "The shell fixture is explicit about GNU host tools and remains active on Linux while portable custody policy tests run on Apple Silicon.",
-      "falsifier": "A standard Apple Silicon host still executes the GNU recipe by default, or Linux no longer runs the real shell cancellation and receipt refusal checks.",
+    "issue-2230-generated-manifest-fixture": {
+      "statement": "The two merge fixtures regenerate an expected derived manifest while unrelated source conflicts still stop the scenario.",
+      "falsifier": "A generated manifest conflict prevents either scenario from reaching its assertions, or a previously disallowed application path can pass the conflict guard.",
       "status": "supported",
       "proof_refs": [
-        "tests/integration_custody_policy.rs"
+        "tests/concurrent_worktree_integration_1469.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2222-gnu-fixture-proof",
-      "summary": "Record Apple Silicon and Linux custody fixture evidence",
-      "input_digest": "sha256:911cd57de72c444a1255ed5fb995d5c713946d9759bfb2e858f0a40ee87a1a26"
-    },
-    {
-      "id": "issue-2222-v01752-reviews",
-      "summary": "Record reviews for the GNU integration custody fixture",
-      "input_digest": "sha256:b6ddcd2d91c708408877efa3b56d35734b7af5e7eaa4067db33dc28e0a9fcd87"
+      "id": "issue-2230-proof",
+      "summary": "Record paired concurrent worktree fixture evidence",
+      "input_digest": "sha256:78161eae9a36349761c511dbbee42799ee9d4543bfffbfee0eaddcdcce79ee5c"
     }
   ],
   "intents": {
-    "intent:change_01M93JJS9HBAG4037RTK2HP7BA": {
+    "intent:change_01M94F5MY9GHKM3C4GMF84TDGT": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[tests/integration_custody_policy.rs",
+        "allow:[tests/concurrent_worktree_integration_1469.rs",
         ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M93JJS9HBAG4037RTK2HP7BA",
+      "id": "intent:change_01M94F5MY9GHKM3C4GMF84TDGT",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Make the integration custody shell fixture explicit about GNU host tools\n\nGitHub #2222. Keep the actual GNU workflow shell fixture active by default on Linux. Expose an explicit ignore reason on other Unix hosts and retain portable integration custody checks.",
-      "refined_intent": "Make the integration custody shell fixture explicit about GNU host tools\n\nGitHub #2222. Keep the actual GNU workflow shell fixture active by default on Linux. Expose an explicit ignore reason on other Unix hosts and retain portable integration custody checks.",
+      "raw_intent": "Regenerate the managed manifest in concurrent worktree merge fixtures\n\nGitHub #2230. Restore the complete concurrent worktree scenarios by admitting only the generated manifest conflict alongside the already allowed governance projections.",
+      "refined_intent": "Regenerate the managed manifest in concurrent worktree merge fixtures\n\nGitHub #2230. Restore the complete concurrent worktree scenarios by admitting only the generated manifest conflict alongside the already allowed governance projections.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1116,90 +1111,171 @@
       "delivery_endpoint": {
         "accepted_main_merge": false,
         "candidate_attempted_elevation": false,
-        "endpoint": "cancelled",
-        "explicit_narrowing": "explicit_cancellation",
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
         "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Explicit cancellation stops execution before mutation or delivery.",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
         "remaining_steps": [
-          "stop_and_record_cancellation"
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
         ],
         "requires_ci_checks": true,
         "requires_pr_workflow": true,
         "requires_review": true,
-        "standing_delegation_source": "explicit_user_cancellation"
+        "standing_delegation_source": "accepted_repo_pr_workflow"
       },
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Findings cite exact observed files, symbols, and command outputs.",
-          "applicability_rationale": "Explicit analysis/draft scope requires source-grounded findings without unrequested mutation.",
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:grounded_findings",
-          "evidence_kind": "source_backed_business_artifact",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
-          "origin": "explicit_human_request",
-          "originating_outcome": "Track observed Decapod GitHub breakages and deliver small verified fixes through signed one-file checkpoints and exact green GitHub Actions. | Qualify the integration custody shell fixture on its actual toolchain | Keep GNU workflow shell and cancellation assertions enabled on Linux. On other Unix hosts record the required tools in an explicit default ignore reason and preserve portable identity, artifact, and receipt checks.",
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Refresh the generated manifest in concurrent merge fixtures | Preserve strict application source conflict detection while allowing the existing native spec refresh to replace a generated manifest during scenario setup.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Refresh the generated manifest in concurrent merge fixtures | Preserve strict application source conflict detection while allowing the existing native spec refresh to replace a generated manifest during scenario setup.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Refresh the generated manifest in concurrent merge fixtures | Preserve strict application source conflict detection while allowing the existing native spec refresh to replace a generated manifest during scenario setup.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Refresh the generated manifest in concurrent merge fixtures | Preserve strict application source conflict detection while allowing the existing native spec refresh to replace a generated manifest during scenario setup.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Refresh the generated manifest in concurrent merge fixtures | Preserve strict application source conflict detection while allowing the existing native spec refresh to replace a generated manifest during scenario setup.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Refresh the generated manifest in concurrent merge fixtures | Preserve strict application source conflict detection while allowing the existing native spec refresh to replace a generated manifest during scenario setup.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "ca7d7366e1fef3906f211b6f41bce3b10c7d7c8d"
         }
       ],
       "human_questions": [],
-      "intent": "Keep GNU workflow shell and cancellation assertions enabled on Linux. On other Unix hosts record the required tools in an explicit default ignore reason and preserve portable identity, artifact, and receipt checks.",
-      "original_request": "Track observed Decapod GitHub breakages and deliver small verified fixes through signed one-file checkpoints and exact green GitHub Actions.",
+      "intent": "Preserve strict application source conflict detection while allowing the existing native spec refresh to replace a generated manifest during scenario setup.",
+      "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Run the current and corrected Apple Silicon fixture with system tools. Run the corrected executable test on offline Linux ARM64 with GNU coreutils, preserving cancellation and negative receipts."
+        "Require all three exact concurrent scenarios and preserve the negative assertions for merged interface behavior and stale candidate evidence."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Ubuntu workflow continues to execute the same measured shell recipe and verifier.",
-          "reviewed_code_fingerprint": "a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680",
-          "spec_material_hash": "a60653cb970a61e43d24d4f0243ac1d4bf49717762c90ad32d7d1767e6976533"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture keeps the same artifacts, receipts, exit statuses and shell arguments on Linux.",
-          "reviewed_code_fingerprint": "a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680",
-          "spec_material_hash": "7f265078dc5ee2f34e5d8909ebe747ea9a2b69bd56a5c04cc8788ed64b63f572"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The supported Linux fixture retains the real cancellation and missing-receipt negative assertions.",
-          "reviewed_code_fingerprint": "a84e16d7b53771a988400a8ecd457684c1c3e7dde625b26a57053f9242f9a680",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify the integration custody shell fixture on its actual toolchain",
+      "title": "Refresh the generated manifest in concurrent merge fixtures",
       "todo_ids": [
-        "bugs_01m93jfv9snkqf61"
+        "bugs_01m94esw75gnn41e"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796490337Z"
+      "updated_at": "1796520302Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c178d619451e412de3e446ead62c09d7f5cb16e80d0b2ac2952a6f3f15c3e69a",
+      "artifact_hash": "sha256:e0e6b0aedca80d0a2f1db4579ebf5848266373713ac70431f687841830e5bd63",
       "checks": [
         {
-          "name": "macos-portable-and-linux-gnu-fixture",
+          "name": "three-concurrent-worktree-scenarios",
           "status": "passed"
         }
       ],
@@ -1208,20 +1284,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M93JJS9HBAG4037RTK2HP7BA",
+            "intent_id": "intent:change_01M94F5MY9GHKM3C4GMF84TDGT",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M93JJS9HBAG4037RTK2HP7BA",
+            "intent_id": "intent:change_01M94F5MY9GHKM3C4GMF84TDGT",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M93JJSCMF39G2SH57Z3FY60K",
+            "detail": "trajectory:branch_01M94F5N3GYEDQ90J5N16WDA5Q",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M93JJS9HBAG4037RTK2HP7BA",
+            "intent_id": "intent:change_01M94F5MY9GHKM3C4GMF84TDGT",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1230,24 +1306,24 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M93JJSCMF39G2SH57Z3FY60K": {
+          "branch_01M94F5N3GYEDQ90J5N16WDA5Q": {
             "evidence_only": true,
-            "id": "branch_01M93JJSCMF39G2SH57Z3FY60K",
-            "intent_id": "intent:change_01M93JJS9HBAG4037RTK2HP7BA",
+            "id": "branch_01M94F5N3GYEDQ90J5N16WDA5Q",
+            "intent_id": "intent:change_01M94F5MY9GHKM3C4GMF84TDGT",
             "steps": [
               {
                 "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/integration_custody_policy.rs",
-                  "On signed v0.175.2 the system Apple Silicon sha256sum rejects the GNU flags. The candidate passed 15 Apple Silicon cases with the GNU-only case explicitly ignored, and 16 offline Linux ARM64 cases with GNU coreutils 9.7."
+                  "tests/concurrent_worktree_integration_1469.rs",
+                  "The signed v0.175.2 baseline stopped both merge scenarios at the derived manifest. The exact v0.175.3 candidate passed all three concurrent cases on Apple Silicon, with the named negative assertions intact."
                 ],
                 "proof_refs": [
-                  "macos-portable-and-linux-gnu-fixture"
+                  "three-concurrent-worktree-scenarios"
                 ],
                 "scope": [
                   ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[tests/integration_custody_policy.rs"
+                  "allow:[tests/concurrent_worktree_integration_1469.rs"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -1259,24 +1335,24 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "On signed v0.175.2 the system Apple Silicon sha256sum rejects the GNU flags. The candidate passed 15 Apple Silicon cases with the GNU-only case explicitly ignored, and 16 offline Linux ARM64 cases with GNU coreutils 9.7."
+        "The signed v0.175.2 baseline stopped both merge scenarios at the derived manifest. The exact v0.175.3 candidate passed all three concurrent cases on Apple Silicon, with the named negative assertions intact."
       ],
       "inspected_files": [
-        "tests/integration_custody_policy.rs"
+        "tests/concurrent_worktree_integration_1469.rs"
       ],
-      "intent_id": "intent:change_01M93JJS9HBAG4037RTK2HP7BA",
+      "intent_id": "intent:change_01M94F5MY9GHKM3C4GMF84TDGT",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[tests/integration_custody_policy.rs"
+        "allow:[tests/concurrent_worktree_integration_1469.rs"
       ],
-      "run_id": "branch_01M93JJSCMF39G2SH57Z3FY60K",
+      "run_id": "branch_01M94F5N3GYEDQ90J5N16WDA5Q",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m93jfv9snkqf61",
+      "task_id": "bugs_01m94esw75gnn41e",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
