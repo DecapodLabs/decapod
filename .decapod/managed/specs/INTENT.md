@@ -1670,7 +1670,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2af8712aa5217ad9a36a2c0eb55a5de3ded55e5e799e02d3b9be6a4b574e2f81`
+- Repository signal fingerprint: `e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -1774,7 +1774,3 @@ local SQLite fallback, or unsafe mutation replay. CLI and RPC diagnostics
 distinguish resource limits, authorization/authentication denials, temporary
 service unavailability and maintenance, retryable reads, state conflicts, and
 unknown mutation outcomes requiring authoritative readback.
-
-### Cloud account commands
-
-Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.

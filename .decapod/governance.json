@@ -1133,6 +1133,11 @@
       "id": "issue-2166-v01770-reviews",
       "summary": "Record v0.177.0 reviews for PR #2243",
       "input_digest": "sha256:ebfe4766135f1217bee742697f4d3d68be878f297c06fe4939a430145edbf54e"
+    },
+    {
+      "id": "issue-2166-v01780-merge",
+      "summary": "Integrate signed v0.178.0 with the verified PR source",
+      "input_digest": "sha256:56ab347fba5f03da85cc231b8edd8999cf983689349680be3148369b3e684602"
     }
   ],
   "intents": {

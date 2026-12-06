@@ -411,6 +411,7 @@ pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, De
         .transpose()?;
     if let Ok(cfg) = crate::cli::DecapodProjectConfig::load(repo_root)
         && cfg.repo.effective_backend().is_cloud()
+        && !crate::core::cloud_workspace::is_container_relay_active()
         && !crate::core::cloud_client::local_session_ready_for_workspace(repo_root).unwrap_or(false)
     {
         can_work = false;
@@ -1257,8 +1258,7 @@ fn ensure_cloud_workspace(
         ));
     }
 
-    if status.can_work
-        && status.git.in_worktree
+    if status.git.in_worktree
         && !status.git.is_protected
         && is_canonical_decapod_workspace_path(repo_root)
         && (!config.use_container || status.container.in_container)
