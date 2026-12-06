@@ -1308,6 +1308,11 @@
       "id": "issue-2236-43-v1791-docker",
       "summary": "chore(managed): refresh Dockerfile.decapod pin for v0.179.1 (#2236)",
       "input_digest": "sha256:9b8970786af3c6962541ac39ca1768485a6f9400ae836a1bd15832a4cf2e3159"
+    },
+    {
+      "id": "issue-2236-44-v1791-arch",
+      "summary": "chore(managed): refresh ARCHITECTURE.md for v0.179.1 (#2236)",
+      "input_digest": "sha256:30b7d2f6e1a04a2a5616778fe90d77a1cbdbbd6d674821d6d3b62dc4f3d573e2"
     }
   ],
   "intents": {
