@@ -3176,3 +3176,7 @@ Cloud repository enrollment accepts an explicit provider credential through the 
 ## Preserve Local authoring custody during writer contention
 
 Workspace commands from nested directories resolve the registered checkout. Spec review retains the active checkout/task binding during contention and refuses stale acceptance receipts.
+
+## Report Local proof execution and recording outcomes separately
+
+A proof run reports the execution result separately if durable Local recording fails. Operators can inspect the original result and the recording error without guessing from the combined exit status.
