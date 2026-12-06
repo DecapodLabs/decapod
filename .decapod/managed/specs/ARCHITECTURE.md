@@ -1,3 +1,8 @@
+## Legacy `repo.pr-readiness.v1` bootstrap & UUID-routed Cloud DPoP custody (#2231, #2037)
+
+- **Legacy contract transition path (`src/decapod/core/repository_profile.rs`, `src/decapod/core/validation_rules.rs`)**: `verify_accepted_transition` adds a narrowly scoped branch when `accepted_contract` is `None` and `accepted_profile.id == "repo.pr-readiness.v1"`. `preserve_legacy_accepted_commands` verifies non-empty accepted commands, rejects `canonical_local_target = true`, validates `command_contract_digest`, enforces `required = true` and valid `RepositoryExecution` + `SourceCoverage` on every preserved accepted command, computes `legacy_accepted_commands_digest`, binds `repo_policy_transition_id`, and requires `evaluate_transition_approval` (shared with normal transitions). `transition_id_from_config` and `decapod.policy.accepted_repository_contract` emit the same deterministic `transition_id`.
+- **Routed Cloud custody, signer scope & container relay isolation (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/container_signer.rs`, `src/decapod/plugins/container.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/cloud_client.rs`, `src/decapod/core/cloud_session.rs`)**: `run_with_hosted_todo_store` builds `BackendRoute::cloud(routed.clone(), connector.origin())` directly from `connect_control` so `DactylBridge::from_storage_context` locates the DPoP signer under the routed project scope. `CloudCustodyRecord`, `CloudCustodyBindParams`, `ContainerRelayRequest`, `RelayProofControlTransport`, and `HostCloudRelayHandler` bind BOTH `project_id` (`<org-uuid>/<project-uuid>`) and checkout `repository` (`DECAPOD_CLOUD_REPOSITORY`); `verify_container_relay_authoring` and `HostCloudRelayHandler::validate_request_scope` enforce exact dual binding on both container and host sides; `verify_live_cloud_authoring_binding` enforces `record.repository`, live `routed == record.project_id`, and `hosted.repo_id == routed.canonical_name`; `LiveHostCloudRelayExecutor` checks `expected_project_id`; `plugins/container.rs` binds `ContainerSignerPolicy`, `DeviceKeyStore`, and `DECAPOD_CONTAINER_SIGNER_REPO` strictly to `record.project_id` after verifying `record.repository`; `workspace.rs` preserves fail-closed container relay authoring without requiring host sessions inside containers; and `cloud_client::{status, status_live, devices}` inspect strictly the single active routed or slug scope via `SessionGuard::device_session_repository` without cross-scope fallback or mixing.
+
 ## Non-interactive headless session governance and forge-independent three-tier delivery (#2216)
 
 - **Headless session acquisition, renewal & governance-root scoping (`src/decapod/cli.rs`, `src/decapod/lib.rs`, `src/decapod/core/rpc.rs`, `src/decapod/core/interop.rs`)**:
@@ -2421,7 +2426,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31`
+- Repository signal fingerprint: `e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
