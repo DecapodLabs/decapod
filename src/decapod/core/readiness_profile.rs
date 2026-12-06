@@ -111,6 +111,10 @@ pub fn reviewed_next_hop_workflow_digests() -> &'static [(&'static str, &'static
         ),
         (
             ".github/workflows/release.yml",
+            "sha256:c7e5eaf9bb51cda69060a0afd233890bfdd418afad764ba7759820e9fb58635f",
+        ),
+        (
+            ".github/workflows/release.yml",
             "sha256:849bb57ca0550650e7cd0300f7e7bcc52b8691363efb1c107ce12763242ff439",
         ),
     ]
