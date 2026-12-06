@@ -3024,7 +3024,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7d427346eaccad5c0b774f76d32ee7f9f4f97c35c3bcfa6dbe0068b722fed0c5`
+- Repository signal fingerprint: `34d0ce040df02c5fff111eaf3fe1cddce602e94c9a93c07557b24fdbd071cc31`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3097,7 +3097,3 @@ still exercise artifact identity, corruption, and receipt verification.
 The bare Git fixture enables delivery in accepted policy without naming an
 endpoint. Exact validation and publication refuse the unbound destination,
 and independent ref readback confirms the candidate branch was never written.
-
-## Expose bounded read-only claim health inspection
-
-The real binary inspected a seeded Local repository, preserved the database and WAL bytes, refused an ambiguous alias and missing claim, paginated a filtered result, and refused the unsupported Cloud route before reading the retained Local store.
