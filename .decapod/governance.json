@@ -1068,6 +1068,14 @@
       "proof_refs": [
         "src/decapod/core/readiness_profile/tests.rs"
       ]
+    },
+    "issue-2071-v01780-composed-evidence": {
+      "statement": "Admit the exact reviewed integration workflow as a successor while preserving separate offline consumer and full Rust proof. Keep attempt-scoped artifact custody and bounded pinned downloads. Release the controller before later workflow activation. The applicable focused tests passed on the composition.",
+      "falsifier": "The prospective workflow changes required job identities, weakens an immutable archive or toolchain check, accepts the reviewed digest at another path, or treats a stale integration artifact as current.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1095,6 +1103,11 @@
       "id": "issue-2071-v01780-scope",
       "summary": "Record integrated scope for issue #2071",
       "input_digest": "sha256:25a597cfc62f809af41ee48c9980e17bd821185ff4c8eab73b00a410fe9d7188"
+    },
+    {
+      "id": "issue-2071-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for issue #2071",
+      "input_digest": "sha256:66a75150b1f9550895ccec827ee07a1b3f2e650e2608c1cdb08d9dcf03257214"
     }
   ],
   "intents": {
@@ -1307,23 +1320,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The readiness controller recognizes the reviewed attempt-scoped CI carrier as the same split-profile execution contract. The independent offline consumer and full Rust library jobs retain distinct required receipts.",
-          "reviewed_code_fingerprint": "b2fa61b122aab61caf79ea5a1bd3da1e2b8024396f723af1d5e9daaa657c8cf3",
-          "spec_material_hash": "44e9d4a6378e6ac2483b24683880d437dd3e9bc28c103504823df6664cd1b5bc"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "329f554c51cb2ccea97d09964e2863e94ccb65d71a79fdbfc28e7c019eccf5a5",
+          "spec_material_hash": "3c9d9700cade48bd62231827c5a77ddc167f1c2820590168603199d4e2a886b8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The readiness controller recognizes the reviewed attempt-scoped CI carrier as the same split-profile execution contract. The independent offline consumer and full Rust library jobs retain distinct required receipts.",
-          "reviewed_code_fingerprint": "b2fa61b122aab61caf79ea5a1bd3da1e2b8024396f723af1d5e9daaa657c8cf3",
-          "spec_material_hash": "280c2db23ab517b480342b60ba5e1d1b3d157b95bd70b00d0cbcac903a0f0b8e"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.178.0.",
+          "reviewed_code_fingerprint": "329f554c51cb2ccea97d09964e2863e94ccb65d71a79fdbfc28e7c019eccf5a5",
+          "spec_material_hash": "86753b833804ed2f10f871bf14e6e85af9ca78025537fed495a8a1cad564f06e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The existing Local custody, scope, accepted policy, and independent proof authority remain in force.",
-          "reviewed_code_fingerprint": "b2fa61b122aab61caf79ea5a1bd3da1e2b8024396f723af1d5e9daaa657c8cf3",
-          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+          "reason": "Admit the exact reviewed integration workflow as a successor while preserving separate offline consumer and full Rust proof. Keep attempt-scoped artifact custody and bounded pinned downloads. Release the controller before later workflow activation. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "329f554c51cb2ccea97d09964e2863e94ccb65d71a79fdbfc28e7c019eccf5a5",
+          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
         }
       ],
       "state": "APPROVED",
@@ -1334,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796556988Z"
+      "updated_at": "1796557321Z"
     },
     "trajectory": {
       "active_boundaries": [
