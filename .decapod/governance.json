@@ -1065,6 +1065,11 @@
       "id": "group-contention-scope",
       "summary": "Record scope for contention fixes",
       "input_digest": "sha256:729949e30a6188af219af7a5542a26e239919fe60a508e9a1816c12c6a212518"
+    },
+    {
+      "id": "group-contention-reviews",
+      "summary": "Record contention living-spec reviews",
+      "input_digest": "sha256:b9dfaf4f7124736e8d7f1362511bbc81a1030192cdbf440112e5aacd2ac88423"
     }
   ],
   "intents": {
@@ -1174,6 +1179,29 @@
         "The combined Rust fixture passed all five concurrent worktree scenarios and two workspace interlocks, including nested and stale-receipt controls."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Use read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact.",
+          "reviewed_code_fingerprint": "35980c85e80453694d1625be3cf37f5663154d0baa841ba655c5c015e3146682",
+          "spec_material_hash": "b62801e7b987f2064ecc886cc56394da65f02c1332a5b839e7e5eca8f7d67dc2"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Use read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact.",
+          "reviewed_code_fingerprint": "35980c85e80453694d1625be3cf37f5663154d0baa841ba655c5c015e3146682",
+          "spec_material_hash": "ad7225fedf110b48062f3321bbf5d4f7f76f97fabc56411c114b15849e4286c1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing authority, trust and credential boundaries remain in force. The exercised regressions are documented in the authored validation specification.",
+          "reviewed_code_fingerprint": "35980c85e80453694d1625be3cf37f5663154d0baa841ba655c5c015e3146682",
+          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve Local authoring custody during writer contention",
@@ -1182,7 +1210,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796524686Z"
+      "updated_at": "1796527687Z"
     },
     "trajectory": {
       "active_boundaries": [
