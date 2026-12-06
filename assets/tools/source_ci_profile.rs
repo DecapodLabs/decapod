@@ -33,7 +33,7 @@ pub const SCHEMA: &str = "decapod.source-ci.v1";
 pub const SEPARATE_CONSUMER_WORKFLOW_DIGEST: &str =
     "sha256:2e17cec180a85dfb24dbbb571851eba5e450bf1a9a4c9e6054c73c9403f522cd";
 pub const ATTEMPT_SCOPED_WORKFLOW_DIGEST: &str =
-    "sha256:ab2e9e0eb69389637e2cdf1e7dd526c6899a1003b4d1a8600ff4c2ccc730a641";
+    "sha256:e0357e0c54524e4f9b5e8abb7c5ec3bf73d31b5ba4239abc0e5c8913c50cf186";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ConsumerProof {
