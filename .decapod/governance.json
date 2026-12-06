@@ -1065,6 +1065,11 @@
       "id": "issue-2194-v01760-plan",
       "summary": "Record scoped work for health",
       "input_digest": "sha256:5d311330f88f522389067276969bcd1e18252af7a5614a792157e62d0bab605f"
+    },
+    {
+      "id": "issue-2194-v01760-reviews",
+      "summary": "Record health living-spec reviews",
+      "input_digest": "sha256:6a0e16a82de428e4ca6c24ee7f8f943bcf4263959a7484887fb11679fbb348c0"
     }
   ],
   "intents": {
@@ -1172,6 +1177,29 @@
         "Run the actual CLI through exact/alias/ambiguous claims, current evidence, pagination, missingness, and read-only Local and unsupported Cloud scopes."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Local health inspection uses the canonical Dactyl read snapshot and evaluates proof events without refreshing the advisory cache. The existing human-facing health getter remains available.",
+          "reviewed_code_fingerprint": "7d427346eaccad5c0b774f76d32ee7f9f4f97c35c3bcfa6dbe0068b722fed0c5",
+          "spec_material_hash": "6aad038b7e2ad98db5ab0c7ef0969331db983ec56e2623ccffbbaf904c1b171a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The Local health inspection uses the canonical Dactyl read snapshot and evaluates proof events without refreshing the advisory cache. The existing human-facing health getter remains available.",
+          "reviewed_code_fingerprint": "7d427346eaccad5c0b774f76d32ee7f9f4f97c35c3bcfa6dbe0068b722fed0c5",
+          "spec_material_hash": "f7d7c7429b782a1d671d5a15345a3cb81e63913ba453a4ba4ea24f3a6e8934ed"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The existing Local custody, scope, accepted policy, and independent proof authority remain in force.",
+          "reviewed_code_fingerprint": "7d427346eaccad5c0b774f76d32ee7f9f4f97c35c3bcfa6dbe0068b722fed0c5",
+          "spec_material_hash": "4db4020f0b7fa4c7adc0337c59246faa4af8cdb26d1cc6890ded3e2f3bcdc280"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Inspect current claim health without refreshing the cache",
@@ -1180,7 +1208,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796528924Z"
+      "updated_at": "1796530539Z"
     },
     "trajectory": {
       "active_boundaries": [
