@@ -1363,6 +1363,11 @@
       "id": "chk-2236-restore-interfaces-spec",
       "summary": "Restore full INTERFACES.md required sections and master history alongside #2236 contracts",
       "input_digest": "sha256:7fdab7291abffa395fd90af97c8f3f384900d23f593397797e646b1157f23298"
+    },
+    {
+      "id": "chk-2236-restore-security-spec",
+      "summary": "Restore full SECURITY.md required sections and master history alongside #2236 security boundaries",
+      "input_digest": "sha256:a600fcc4a8ffdaee7f9ac0da8f784167069d92dd418c3633e8a6c8287b6c6b19"
     }
   ],
   "intents": {
@@ -1424,9 +1429,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md on signed v0.179.1; preserves both #2236 native actor/worker isolation and #2235/#2240 security contracts.",
+          "reason": "Restored full origin/master (9510281d2) SECURITY.md required sections and #2235/#2240 boundaries alongside #2236 request-scoped actor and worker isolation boundaries.",
           "reviewed_code_fingerprint": "754d9c3ed631abf229b161d0a47a7a1d338e56d3034e7a943ea09107f6f6255a",
-          "spec_material_hash": "99f888755aa2b3ac503c7dfaf6c344bc78ed4742c22f65f2a8a8f1076d30989c"
+          "spec_material_hash": "475e32c58569784fabe3374bf60cc772bfeea6c1895c79c36a1c220e1ceec4ab"
         }
       ],
       "state": "EXECUTING",
@@ -1437,7 +1442,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796598097Z"
+      "updated_at": "1796598106Z"
     },
     "trajectory": {
       "active_boundaries": [
