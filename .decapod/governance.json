@@ -1227,6 +1227,11 @@
       "id": "issue-2214-v01780-dockerfile",
       "summary": "Refresh managed Dockerfile.decapod and manifest projections for v0.178.0",
       "input_digest": "sha256:f7e3dbf9a41ce270f77b1e16221024f7ab8648883c4621a4219ea1a4a545d709"
+    },
+    {
+      "id": "issue-2214-24bdcd3e7-merge",
+      "summary": "Merge origin/master 24bdcd3e7 (PR #2243) into PR #2224, preserve #2243 and #2214 living specs, refresh v0.178.0 projections, and record reviews",
+      "input_digest": "sha256:e749c985bafe099678d193dec8673c086ad7e8707ced2f741ee4e678f8e21b8a"
     }
   ],
   "intents": {
@@ -1270,23 +1275,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled ARCHITECTURE.md with origin/master v0.178.0 (0f27ba589, #2234) while preserving PR #2224 native Rust library seam architecture prose and refreshed v0.178.0 codebase attestations.",
-          "reviewed_code_fingerprint": "da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31",
-          "spec_material_hash": "c35006efdf89dea55fcbe3ec36793faeac77d2b0a76eac0c87969bd94daf0bdc"
+          "reason": "Reconciled ARCHITECTURE.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2224 native Rust library seam architecture prose and refreshed v0.178.0 codebase attestations.",
+          "reviewed_code_fingerprint": "8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3",
+          "spec_material_hash": "c0b301c33658cac5a5f325ed2a9167df93ccb03d222f9a4a1cbd2c522e21109b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled INTERFACES.md with origin/master v0.178.0 (0f27ba589, #2234) while preserving PR #2224 native library seam & RPC catalog prose and refreshed v0.178.0 attestations.",
-          "reviewed_code_fingerprint": "da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31",
-          "spec_material_hash": "b38aa925c2afe45a1c34717a845f243925d77faf3f2dee68645236acce25d1f7"
+          "reason": "Reconciled INTERFACES.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2224 native library seam & RPC catalog prose and refreshed v0.178.0 attestations.",
+          "reviewed_code_fingerprint": "8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3",
+          "spec_material_hash": "13c99b34cf74ddfaf1a0f954799067d918ba610636d519d05db98cf4c58306c4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled SECURITY.md with origin/master v0.178.0 (0f27ba589, #2234) while preserving PR #2224 credential confinement & workspace status identity prose and refreshed v0.178.0 attestations.",
-          "reviewed_code_fingerprint": "da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31",
-          "spec_material_hash": "6ea03a9bd13cab1530bab0fff75552009a56f2189fe92ad869dd4e02eea531eb"
+          "reason": "Reconciled SECURITY.md with origin/master 24bdcd3e7 (PR #2243) while preserving PR #2224 credential confinement & workspace status identity prose and refreshed v0.178.0 attestations.",
+          "reviewed_code_fingerprint": "8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3",
+          "spec_material_hash": "33b61274877e75745d8bc159535421c0bd3e55998e45facb93dd789671e74d3e"
         }
       ],
       "state": "APPROVED",
@@ -1297,7 +1302,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796555211Z"
+      "updated_at": "1796563821Z"
     },
     "trajectory": {
       "active_boundaries": [

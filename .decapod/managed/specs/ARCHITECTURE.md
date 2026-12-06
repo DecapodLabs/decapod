@@ -2426,7 +2426,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da31ee682afa5f823331505a6671ee45b23cd77e1353f92e6bbfafa2c3698f31`
+- Repository signal fingerprint: `8435c3c336a6b08d315bcbcbfdaaa629c75296c09cefda9b952f28d6ee7579b3`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -2592,6 +2592,10 @@ Local session cleanup updates the assignee, exclusive lease deadline, and lease 
 - **Unified admitted workspace predicate (`src/decapod/core/workspace.rs`, `src/decapod/lib.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/effective_grant.rs`, `src/decapod/core/workspace_diagnostic.rs`)**: `workspace::is_admitted_isolated_workspace` admits either canonical `.decapod/workspaces/*` checkouts or worktrees with a verified `externally_provisioned` binding (`verified_external_authoring_binding`) whose live `repository_id` and `branch` still match. `check_authoring`, CLI/RPC worktree interlocks, `validate`, `find_active_task_for_checkout`, `workspace diagnose`, and `ensure_isolated_workspace_for_projection_mutation` all route through this predicate while keeping Decapod-managed `.decapod/workspaces/*` workflows unchanged and reconciling `#586`/`#587` Shadow Custody in `ensure_workspace`.
 - **Ownership and retirement boundary (`src/decapod/core/workspace.rs`)**: `prune_workspaces_report_with_process_dir` never deletes, runs `git worktree remove` on, or discards uncommitted changes in any worktree bound as `externally_provisioned`, emitting `reason: "externally_owned"` in `skipped` even under `--force`. `detach_external_workspace` (`detach_external_authoring`) releases only the `authoring_bindings` custody record and preserves the external checkout, branch, and working tree intact.
 - Local custody checks delegated authority before recording an external binding. The binding transaction refuses to write if the task journal changes during admission.
+
+### Cloud account operation routing
+
+The Cloud admin layer routes organization limits to the resource-limits operation and explicit project queries to account status. It normalizes direct and wrapped Cloud responses, and the organization readback preserves organization information when a billing probe requires account action.
 
 ## Qualified native Rust library seam for agent-runtime integration (#2214)
 

@@ -1541,14 +1541,23 @@ pub(crate) enum CloudProjectCommand {
     },
     /// Enroll a repository project into Decapod Cloud (`AccountOperation::RepositoryEnroll`).
     Enroll {
-        /// Optional managed project identifier (defaults to the current checkout repository).
-        #[clap(long)]
-        project_id: Option<String>,
+        /// Target repository `<owner>/<repo>` slug (defaults to the current checkout repository).
+        #[clap(long, alias = "project-id")]
+        repository: Option<String>,
         /// Target cloud organization identifier.
         #[clap(long, alias = "org")]
         organization_id: Option<String>,
-        /// Optional target plan tier for enrollment.
+        /// SCM provider (`github` or `gitlab`; inferred from git origin when omitted).
         #[clap(long)]
+        provider: Option<String>,
+        /// Read the verified SCM provider token strictly from standard input (never via argv).
+        #[clap(long = "provider-token-stdin", alias = "secret-stdin")]
+        provider_token_stdin: bool,
+        /// Optional canonical UUID request identifier for idempotent enrollment retries.
+        #[clap(long)]
+        request_id: Option<String>,
+        /// Deprecated compatibility flag; ignored on wire (Propodus rejects `plan_tier`).
+        #[clap(long, hide = true)]
         plan_tier: Option<String>,
     },
 }
@@ -1714,9 +1723,12 @@ pub(crate) enum CloudBillingCommand {
         #[clap(long, alias = "org")]
         organization_id: Option<String>,
     },
-    /// Inspect live included usage and spend-cap warning state for a cloud project.
+    /// Inspect live included usage and spend-cap warning state for a cloud organization or project.
     Limits {
-        /// Optional managed project identifier (uses the routed project when omitted).
+        /// Target cloud organization identifier (queries `/resource-limits` directly when provided or resolved).
+        #[clap(long, alias = "org")]
+        organization_id: Option<String>,
+        /// Optional managed project identifier (queries `/account-status` with `operation="resource_limits"` when given without `--org`).
         #[clap(long)]
         project_id: Option<String>,
     },
