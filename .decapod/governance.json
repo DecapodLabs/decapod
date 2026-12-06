@@ -1268,6 +1268,11 @@
       "id": "issue-2236-35-v179-ifaces",
       "summary": "chore(managed): refresh INTERFACES.md after v0.179.0 merge (#2236)",
       "input_digest": "sha256:ef2902ad7b947862b6c85a8ea95ef22339ae4505614c57f88a88c24ba3c6cc39"
+    },
+    {
+      "id": "issue-2236-36-v179-ops",
+      "summary": "chore(managed): refresh OPERATIONS.md after v0.179.0 merge (#2236)",
+      "input_digest": "sha256:d8b84f2f5caf051c987fe855086420da291f2939f5da25263f530f6f05eaa47e"
     }
   ],
   "intents": {
