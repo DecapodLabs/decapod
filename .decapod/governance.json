@@ -1303,6 +1303,11 @@
       "id": "issue-2236-42-merge-v01791",
       "summary": "chore(merge): integrate origin/master 9510281d2 (v0.179.1, #2240, #2252)",
       "input_digest": "sha256:74500ac2139f5d5d2d1af91f51952105d4e94bcbea1b36d09fb7fb3904bb154e"
+    },
+    {
+      "id": "issue-2236-43-v1791-docker",
+      "summary": "chore(managed): refresh Dockerfile.decapod pin for v0.179.1 (#2236)",
+      "input_digest": "sha256:9b8970786af3c6962541ac39ca1768485a6f9400ae836a1bd15832a4cf2e3159"
     }
   ],
   "intents": {
