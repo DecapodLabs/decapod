@@ -1095,6 +1095,11 @@
       "id": "issue-2212-2213-after2253-merge",
       "summary": "Integrate signed master after release PR #2253",
       "input_digest": "sha256:fa87b0754a5f9863915d4ff228a467ddca3bc2751713d49dd52188ee53c27278"
+    },
+    {
+      "id": "issue-2212-2213-after2253-scope",
+      "summary": "Record integrated scope for issues #2212 and #2213",
+      "input_digest": "sha256:6dc18974562a5a3f9986a879533034e74bbb419f8d1fbef99d9160ce33d1c488"
     }
   ],
   "intents": {
@@ -1271,11 +1276,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Use the real host architecture in the policy fixture and compare canonical paths for macOS storage aliases.",
+      "intent": "Keep source CI policy fixtures portable while preserving platform rejection and canonical executor custody.",
       "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Preserve the exact profile assertion and canonical manifest and tool paths. Check paired Linux ARM64 and repeated macOS fixture evidence."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1309,7 +1314,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796521364Z"
+      "updated_at": "1796596571Z"
     },
     "trajectory": {
       "active_boundaries": [
