@@ -1179,6 +1179,11 @@
       "id": "issue-2214-v01760-scope",
       "summary": "Record integrated scope for PR #2224",
       "input_digest": "sha256:60aea1a17302fda235e70b8ec4c2138102dbaffd5b1bc754e42f992d8a6a727d"
+    },
+    {
+      "id": "issue-2214-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #2224",
+      "input_digest": "sha256:e3bef7c5778f5b66da700d518ab54b2eb9ae7b42b9205ff4bd7aed8493c9ada8"
     }
   ],
   "intents": {
@@ -1222,23 +1227,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The native seam uses the canonical checkout identity and its existing Local credential validation.",
-          "reviewed_code_fingerprint": "2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf",
-          "spec_material_hash": "fdefbda798fbbe998f7df2c052b5f63a4dcf7f4e6d88261c050163eeb6e0edfd"
+          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "4a2aa51fa9e69319c4f07d669a1878665c16c62983ae24cdcf9a5af050985249",
+          "spec_material_hash": "bfca2b0fcd3e7d08fc28c54e3f393f55cc5947ac6b1b1074feaf60f28db05ecc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The reference embedding API returns typed invalid-session or contention errors and redacted diagnostic formatting.",
-          "reviewed_code_fingerprint": "2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf",
-          "spec_material_hash": "2c9deaacf8c5cdf652ba345bce58e5c8191ac708809b803ffd4dea094c35ec9f"
+          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "4a2aa51fa9e69319c4f07d669a1878665c16c62983ae24cdcf9a5af050985249",
+          "spec_material_hash": "75eab09f29fa89f19b62c3ffbbe690b7fa37f9954017557b18dc5f675a86277d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "A locked native acquisition preserves an existing scope until its caller supplies the current credential.",
-          "reviewed_code_fingerprint": "2d9ec1bc6bc8de5136c26896469e18118fad3f892ed2e82fae6415956cb07ebf",
-          "spec_material_hash": "009c278c21e978ce31f51852615a754bcc7e1708ab76728f5e84f340729ca164"
+          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.176.0.",
+          "reviewed_code_fingerprint": "4a2aa51fa9e69319c4f07d669a1878665c16c62983ae24cdcf9a5af050985249",
+          "spec_material_hash": "a1abc83e2b96ea0ea55aa89ef8dae9cb002dd3a6a808afb8516d7084a3efa022"
         }
       ],
       "state": "APPROVED",
@@ -1249,7 +1254,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796529391Z"
+      "updated_at": "1796530302Z"
     },
     "trajectory": {
       "active_boundaries": [
