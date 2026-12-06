@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "00bfe105d66a83c8ed767681ad96942793cd7b4c",
+    "accepted_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1056,138 +1056,50 @@
     }
   },
   "change": {
-    "id": "change_2231_2037",
-    "base_commit": "00bfe105d66a83c8ed767681ad96942793cd7b4c",
+    "id": "change_01M95H2PRFKAAKQ0M8BKMF1S6X",
+    "base_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-cloud-dpop-routed-2037": {
-      "statement": "UUID-routed Cloud repositories preserve DPoP proof signing in hosted todo reads, hosted workspace custody admission/verification, and cloud status/devices inspection while rejecting foreign repository slugs.",
-      "falsifier": "Hosted todo reads miss the routed DPoP signer, UUID-routed custody fails with CLOUD_CUSTODY_PROJECT_MISMATCH, or a foreign repo slug passes compatibility checks.",
-      "status": "supported",
+    "cloud-custody-distinct-version-revision-2235": {
+      "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
+      "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
+      "status": "open",
       "proof_refs": [
-        "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected"
-      ]
-    },
-    "claim-cross-uuid-isolation-2234": {
-      "statement": "Two distinct, syntactically valid UUID-routed Cloud projects cannot exchange authoring custody, device signer scope, or container relay authority across host authoring, device-key inspection, signer policy binding, or zero-credential container relay boundaries.",
-      "falsifier": "Any UUID-routed project B can satisfy authoring custody, device signer scope, or container relay authorization for distinct UUID-routed project A, or a mismatched container relay custody fails open into host-session fallback.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_workspace_validation_1886.rs::cli_container_relay_rejects_cross_uuid_project_substitution",
-        "tests/unit/core/cloud_workspace_tests.rs::two_distinct_uuid_routed_projects_cannot_exchange_authoring_custody",
-        "tests/unit/core/cloud_workspace_tests.rs::two_distinct_uuid_routed_projects_cannot_exchange_container_relay_authority",
-        "tests/unit/core/cloud_workspace_tests.rs::two_distinct_uuid_routed_projects_cannot_exchange_device_signer_scope"
-      ]
-    },
-    "claim-legacy-bootstrap-2231": {
-      "statement": "Legacy repo.pr-readiness.v1 bases without proof.repository_contract accept independently authorized bootstrap preserving all accepted proof commands while rejecting unauthorized, weakened, stale, or replayed candidates.",
-      "falsifier": "Any unauthorized, weakened, optional, local-target, stale, expired, untrusted, or replayed bootstrap passes verify_accepted_transition, or an exact maintainer-signed Pincher/Amnion bootstrap fails.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
+        "src/decapod/core/cloud_workspace.rs",
+        "tests/unit/core/cloud_workspace_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-bootstrap-cloud-dpop-1",
-      "summary": "Add independently authorized legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and fix UUID-routed Cloud DPoP custody (#2037)",
-      "input_digest": "sha256:d8e91bfc7aac01a2f22cfd16301e5f23d8b6ee7919f5584d5b2c74ee6d272919",
+      "id": "cp-2235-01-cloud-workspace",
+      "summary": "fix(cloud): keep native_task_version distinct from task_revision in custody checks (#2235)",
+      "input_digest": "sha256:f7b84b5e8c3f5915ae662ba38c6be800d94ae067e17316940e6896e7d7a053ba",
       "proof_refs": [
-        "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected",
-        "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
-      ]
-    },
-    {
-      "id": "cp-bootstrap-cloud-dpop-merge-v01754",
-      "summary": "Merge origin/master (v0.175.4) and record explicit living spec reviews for #2231 and #2037",
-      "input_digest": "sha256:fdcb7eae155719f39befc76d92a3232004f1cb6537d17ccd849a187de56206d8",
-      "proof_refs": [
-        "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected",
-        "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
-      ]
-    },
-    {
-      "id": "cp-bootstrap-cloud-dpop-refresh-01754",
-      "summary": "Refresh Decapod 0.175.4 projections and spec reviews",
-      "input_digest": "sha256:bed69f650e12c2064e21f50588b11bb374850e79ef707cf4b7026c655cd7ac63",
-      "proof_refs": [
-        "tests/unit/core/cloud_workspace_tests.rs::routed_uuid_pair_project_ids_are_compatible_while_foreign_slugs_are_rejected",
-        "tests/unit/core/repository_profile_tests.rs::legacy_bootstrap_reproduces_pincher_and_amnion_publication_lifecycle"
-      ]
-    },
-    {
-      "id": "cp-cross-uuid-v0176",
-      "summary": "Merge origin/master (v0.176.0), remediate 6 cross-UUID custody/signer/relay isolation defects with boundary and CLI Unix-socket proofs, refresh v0.176.0 specs/Dockerfile projections, and record content-bound spec reviews.",
-      "input_digest": "sha256:aa8278bcedf56b8f288660dcc1c6f594b7829e9893d6b0c203b8b4285e95db97",
-      "proof_refs": [
-        "tests/cloud_workspace_validation_1886.rs",
-        "tests/unit/core/cloud_workspace_tests.rs",
-        "tests/unit/core/repository_profile_tests.rs"
-      ]
-    },
-    {
-      "id": "cp-cloud-cli-boundary-xdg-isolation",
-      "summary": "Isolate XDG_DATA_HOME alongside XDG_CONFIG_HOME in tests/cloud_cli_boundary.rs so Buildkite Linux containers with group-writable /home/runner/.local do not trigger ambient STORAGE_UNSAFE_PERMISSIONS.",
-      "input_digest": "sha256:798e70ab6db59ee85677718d2d059a08a637d3e675b18086e17a2a45707dc5cb",
-      "proof_refs": [
-        "tests/cloud_cli_boundary.rs"
-      ]
-    },
-    {
-      "id": "cp-specs-refresh-cloud-cli-boundary",
-      "summary": "Refresh living spec codebase attestation and spec reviews after tests/cloud_cli_boundary.rs XDG_DATA_HOME isolation fix.",
-      "input_digest": "sha256:bf171c88006ace18a2b54bd5c6510a3ac3cd6cfe30de2d3feb9d06b6d07d1dd3",
-      "proof_refs": [
-        "tests/cloud_cli_boundary.rs"
-      ]
-    },
-    {
-      "id": "cp-merge-master-2228",
-      "summary": "Merge origin/master (cb69a15cf, including #2228 external workspace custody) into #2234, preserve all living specs, refresh attestations and spec reviews.",
-      "input_digest": "sha256:052407572f5e4b049516f94411a094539fd85e6088eaecea992aba22aeb21681",
-      "proof_refs": [
-        "tests/cloud_cli_boundary.rs",
-        "tests/external_workspace_2215.rs"
-      ]
-    },
-    {
-      "id": "cp-merge-master-v01770",
-      "summary": "Synchronize #2234 with accepted base origin/master v0.177.0 (6e5db9e95) and refresh spec attestations/reviews.",
-      "input_digest": "sha256:cb98eb6d0cb951da1f8819f6fb9492711bc5fd006d6a86b0c173a297c3e9fff3",
-      "proof_refs": [
-        "tests/cloud_cli_boundary.rs"
-      ]
-    },
-    {
-      "id": "cp-refresh-v01770-projections",
-      "summary": "Regenerate Decapod v0.177.0 Dockerfile.decapod pin and spec attestations (#2234).",
-      "input_digest": "sha256:33861089439951bdb6ad8811c5bd66cecf2815af048a5a9b08730ccdb78509d2",
-      "proof_refs": [
-        "tests/cloud_cli_boundary.rs"
+        "src/decapod/core/cloud_workspace.rs"
       ]
     }
   ],
   "intents": {
-    "intent:run_2231_2037": {
+    "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Isolated worktree on origin/master; preserve all accepted checks and DPoP signing"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "src/decapod/core"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_2231_2037",
+      "id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and Cloud routed-identity DPoP custody (#2037)",
-      "refined_intent": "Add narrowly scoped independently authorized legacy bootstrap path and fix UUID-routed Cloud DPoP key lookup and custody checks",
+      "raw_intent": "Fix Cloud custody native_task_version vs task_revision comparison bug\n\nFix custody_bind_or_reconcile and verify_live_cloud_authoring_binding in src/decapod/core/cloud_workspace.rs conflating native_task_version (task.version) with task_revision (fence.task_revision), add regression tests, update living specs, validate, and open PR against master.",
+      "refined_intent": "Fix Cloud custody native_task_version vs task_revision comparison bug\n\nFix custody_bind_or_reconcile and verify_live_cloud_authoring_binding in src/decapod/core/cloud_workspace.rs conflating native_task_version (task.version) with task_revision (fence.task_revision), add regression tests, update living specs, validate, and open PR against master.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1200,178 +1112,108 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Resolve legacy repo.pr-readiness.v1 repository-contract bootstrap deadlock (#2231) and UUID-routed Cloud DPoP custody/inspection defects (#2037)",
+      "intent": "Fix Cloud custody native_task_version vs task_revision comparison bug\n\nFix custody_bind_or_reconcile and verify_live_cloud_authoring_binding in src/decapod/core/cloud_workspace.rs conflating native_task_version (task.version) with task_revision (fence.task_revision), add regression tests, update living specs, validate, and open PR against master.",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed Dockerfile.decapod pin and spec attestations for Decapod v0.177.0.",
-          "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
-          "spec_material_hash": "d42e0f4a03bcabf540c2a288abf244843ec2191b4ef87d506d1878323ad6ef44"
+          "reason": "Documented distinct Propodus native_task_version vs task_revision counters in custody_bind_or_reconcile and verify_live_cloud_authoring_binding (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "0ace3325a0216ae09d1a85553c62c7fcbaf910d93d2edaaddb21e0db151aa716",
+          "spec_material_hash": "84360028cef137dd478fba3fb6d548687454d2ed964d52f858899eac777314af"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed Dockerfile.decapod pin and spec attestations for Decapod v0.177.0.",
-          "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
-          "spec_material_hash": "b6a83b4d5d913afe7b77aeba4a960d6a92db3063bb564516bad980f3ddf99ec9"
+          "reason": "Documented CLOUD_CUSTODY_DRIFT diagnostic contract and counter separation regression suite (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "0ace3325a0216ae09d1a85553c62c7fcbaf910d93d2edaaddb21e0db151aa716",
+          "spec_material_hash": "574670bd84e2de6ec4183ed2a08459236b3de40f39f8c92d07b28b9642217b9d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed Dockerfile.decapod pin and spec attestations for Decapod v0.177.0.",
-          "reviewed_code_fingerprint": "e7c55dace48a8590a78cab07be33bdda31a0ff913322c1789b788663a0f4fc9c",
-          "spec_material_hash": "631d1f929a38ee66dbdf29b313dc9b4998d836b60eebf5237d59b563780c87b4"
+          "reason": "Documented fail-closed native task version and custody fence counter boundaries (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "0ace3325a0216ae09d1a85553c62c7fcbaf910d93d2edaaddb21e0db151aa716",
+          "spec_material_hash": "3309d1e8687dfbe31e8fa6944cfee0968393fcdaab8b651c546b03978a71e990"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Legacy repo.pr-readiness.v1 bootstrap recovery (#2231) and Cloud routed-identity DPoP custody (#2037)",
+      "title": "Fix Cloud custody native_task_version vs task_revision comparison bug",
       "todo_ids": [
-        "code_01m94ej25vy425hy"
+        "bugs_01m95gmevk1djawq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796542289Z"
+      "updated_at": "1796556185Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Isolated worktree on origin/master; preserve all accepted checks and DPoP signing"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4e03618c06b89f12a0f642994dcd9aa0e4df538b51286908d5089baab04008d2",
+      "artifact_hash": "sha256:c1711d2cf8a278a4446182ed04affcc2e30748f22718bae87ecdc08c7f4d94d9",
       "checks": [
         {
-          "name": "cargo-clippy-all-features",
-          "status": "passed"
-        },
-        {
-          "name": "cargo-fmt",
-          "status": "passed"
-        },
-        {
-          "name": "cli-container-relay-cross-uuid",
-          "status": "passed"
-        },
-        {
-          "name": "unit-cloud-workspace",
-          "status": "passed"
-        },
-        {
-          "name": "unit-cloud-workspace-cross-uuid",
-          "status": "passed"
-        },
-        {
-          "name": "unit-repository-profile",
-          "status": "passed"
-        },
-        {
-          "name": "unit-validation-rules",
+          "name": "rustfmt-touched-files",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_2231_2037",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_2231_2037",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_2231_2037",
+            "detail": "trajectory:branch_01M95H2PZWG0M3ST7ZFHKZTKNF",
             "event_id": "event:4",
-            "intent_id": "intent:run_2231_2037",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:run_2231_2037",
-            "event_id": "event:5",
-            "intent_id": "intent:run_2231_2037",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_2231_2037": {
+          "branch_01M95H2PZWG0M3ST7ZFHKZTKNF": {
             "evidence_only": true,
-            "id": "run_2231_2037",
-            "intent_id": "intent:run_2231_2037",
+            "id": "branch_01M95H2PZWG0M3ST7ZFHKZTKNF",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_rules.rs",
                   "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_session.rs",
-                  "src/decapod/core/repository_profile.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/cloud_session.rs",
-                  "tests/unit/core/repository_profile_tests.rs",
+                  "src/decapod/core/cloud_proof.rs",
                   "tests/unit/core/cloud_workspace_tests.rs",
-                  "39/39 repository_profile, 4/4 cloud_workspace, 17/17 validation_rules passed; clippy 0 warnings; live Cloud custody verified on DecapodLabs/darkmatter"
+                  "src/decapod/core/cloud_workspace.rs",
+                  "tests/unit/core/cloud_workspace_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
                 "proof_refs": [
-                  "cargo-fmt",
-                  "cargo-clippy-all-features",
-                  "unit-repository-profile",
-                  "unit-cloud-workspace",
-                  "unit-validation-rules"
+                  "rustfmt-touched-files"
                 ],
                 "scope": [
-                  "src/decapod/core"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/container_signer.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/plugins/container.rs",
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/container_signer.rs",
-                  "src/decapod/core/cloud_client.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/plugins/container.rs",
-                  "tests/unit/core/cloud_workspace_tests.rs",
-                  "tests/cloud_workspace_validation_1886.rs",
-                  "Merged origin/master (v0.176.0); remediated 6 cross-UUID custody/signer/relay defects; 7/7 cloud_workspace, 39/39 repository_profile, 17/17 validation_rules, live CLI container-relay Unix socket test, cargo fmt, and clippy (0 warnings) all passed."
-                ],
-                "proof_refs": [
-                  "cargo-fmt",
-                  "cargo-clippy-all-features",
-                  "unit-cloud-workspace-cross-uuid",
-                  "unit-repository-profile",
-                  "unit-validation-rules",
-                  "cli-container-relay-cross-uuid"
-                ],
-                "scope": [
-                  "src/decapod/core"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1379,44 +1221,31 @@
         }
       },
       "declared_commands": [],
-      "evidence": [
-        "39/39 repository_profile, 4/4 cloud_workspace, 17/17 validation_rules passed; clippy 0 warnings; live Cloud custody verified on DecapodLabs/darkmatter",
-        "Merged origin/master (v0.176.0); remediated 6 cross-UUID custody/signer/relay defects; 7/7 cloud_workspace, 39/39 repository_profile, 17/17 validation_rules, live CLI container-relay Unix socket test, cargo fmt, and clippy (0 warnings) all passed."
-      ],
+      "destination": "pull request",
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_session.rs",
+        "src/decapod/core/cloud_proof.rs",
         "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/container_signer.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/validation_rules.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/plugins/container.rs"
+        "tests/unit/core/cloud_workspace_tests.rs"
       ],
-      "intent_id": "intent:run_2231_2037",
+      "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
       "modified_files": [
-        "src/decapod/core/cloud_client.rs",
-        "src/decapod/core/cloud_session.rs",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
         "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/container_signer.rs",
-        "src/decapod/core/repository_profile.rs",
-        "src/decapod/core/validation_rules.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/plugins/container.rs",
-        "tests/cloud_workspace_validation_1886.rs",
-        "tests/unit/core/cloud_workspace_tests.rs",
-        "tests/unit/core/repository_profile_tests.rs"
+        "tests/unit/core/cloud_workspace_tests.rs"
       ],
       "next_transitions": [
-        "Run plain decapod validate for GitHub Actions source-CI proof and publish PR"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "src/decapod/core"
+        "root"
       ],
-      "run_id": "run_2231_2037",
+      "run_id": "branch_01M95H2PZWG0M3ST7ZFHKZTKNF",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m94ej25vy425hy",
+      "task_id": "bugs_01m95gmevk1djawq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
