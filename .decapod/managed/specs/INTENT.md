@@ -1778,3 +1778,9 @@ unknown mutation outcomes requiring authoritative readback.
 ### Cloud account commands
 
 Cloud organization administrators can inspect limits, enroll repositories, and read organization state through the existing CLI and RPC interfaces. Repository enrollment can hand the user to browser signup when the provider credential is absent.
+
+## Recover conflict diagnostics after the accepted base advances (#2108)
+
+Independent workstreams need the exact head, target and conflict paths when
+an accepted merge changes shared governance and spec projections. The preview
+helps the task owner recover the authored work and run fresh validation.
