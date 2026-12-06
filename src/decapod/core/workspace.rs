@@ -2154,9 +2154,11 @@ pub fn check_merge_conflicts_for_branch(
     };
     let base = commit(&base_ref)?;
     let head = commit(head_branch)?;
+    let scratch_objects = merge_preview_objects(repo_root)?;
     let output = Command::new("git")
         .arg("-C")
         .arg(repo_root)
+        .env("GIT_OBJECT_DIRECTORY", scratch_objects.path())
         .args([
             "merge-tree",
             "--write-tree",
@@ -2207,6 +2209,49 @@ pub fn check_merge_conflicts_for_branch(
     Err(DecapodError::ValidationError(format!(
         "AUTOREMEDIABLE_VALIDATION_ERROR code=PR_MERGE_CONFLICT severity=blocking auto_remediable=true audience=agent agent_action=\"rebase or merge {base_branch} into the feature branch, resolve conflicts, rerun validation, and retry publication\" user_note=\"The feature branch cannot be safely proposed against the configured base branch.\"\nMerge conflict preflight failed for '{head_branch}' ({head}) against '{base_ref}' ({base}).\n{details}"
     )))
+}
+
+/// Keep the synthesized merge tree out of the repository's shared object directory.
+fn merge_preview_objects(repo_root: &Path) -> Result<tempfile::TempDir, DecapodError> {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(repo_root)
+        .args([
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-path",
+            "objects",
+        ])
+        .bounded_output(CONTROL_TIMEOUT)
+        .map_err(DecapodError::IoError)?;
+    let object_path = output.stdout.strip_suffix(b"\n").unwrap_or(&output.stdout);
+    #[cfg(windows)]
+    let object_path = object_path.strip_suffix(b"\r").unwrap_or(object_path);
+    if !output.status.success() || object_path.is_empty() {
+        return Err(DecapodError::ValidationError(
+            "PR_MERGE_PREFLIGHT_FAILED: Git could not resolve the repository object directory."
+                .into(),
+        ));
+    }
+
+    let directory = tempfile::tempdir()?;
+    let info = directory.path().join("info");
+    std::fs::create_dir(&info)?;
+    // Git accepts C-style quoting in alternate paths. Preserve path bytes and
+    // keep embedded line breaks inside the same alternate entry.
+    let mut alternate = Vec::with_capacity(object_path.len() + 3);
+    alternate.push(b'"');
+    for byte in object_path {
+        match byte {
+            b'\n' => alternate.extend_from_slice(br"\n"),
+            b'\r' => alternate.extend_from_slice(br"\r"),
+            b'"' | b'\\' => alternate.extend_from_slice(&[b'\\', *byte]),
+            _ => alternate.push(*byte),
+        }
+    }
+    alternate.extend_from_slice(b"\"\n");
+    std::fs::write(info.join("alternates"), alternate)?;
+    Ok(directory)
 }
 
 fn merge_conflict_family(
