@@ -1278,6 +1278,11 @@
       "id": "issue-2236-37-v179-readme",
       "summary": "chore(managed): refresh README.md after v0.179.0 merge (#2236)",
       "input_digest": "sha256:48c9bd1b86d7d39353c71e3ede37c9b5bf13586760fa6d73e3bac361de4df49c"
+    },
+    {
+      "id": "issue-2236-38-v179-sec",
+      "summary": "chore(managed): refresh SECURITY.md after v0.179.0 merge (#2236)",
+      "input_digest": "sha256:f6ccbbf19c349862c242da76b08f89060dc619dc6900ca84649631c6c4869627"
     }
   ],
   "intents": {
