@@ -2606,3 +2606,12 @@ The Cloud admin layer routes organization limits to the resource-limits operatio
 ## Preserve Local authoring custody during writer contention
 
 Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
+
+## Identify managed conflicts during merge preflight (#2108)
+
+Workspace publication resolves both Git subjects to immutable commits before
+reading the merge-tree conflict paths. For known managed specs, it compares
+the material bodies from both commits and their unique common ancestor.
+The reconciliation command retains authority over governance journal writes.
+
+The merge preview places synthesized Git objects in a temporary object directory that reads the shared store as an alternate. Conflict classification leaves the repository object store, index and checked-out files unchanged.
