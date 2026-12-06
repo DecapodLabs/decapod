@@ -1238,6 +1238,11 @@
       "id": "issue-2236-29-pm-sem",
       "summary": "chore(managed): refresh SEMANTICS.md after #2243 merge (#2236)",
       "input_digest": "sha256:3daecd2c5e3f2d7a85d7e691e1ccc6fde9417ad2219e4bd247d2642d10433879"
+    },
+    {
+      "id": "issue-2236-30-pm-val",
+      "summary": "chore(managed): refresh VALIDATION.md after #2243 merge (#2236)",
+      "input_digest": "sha256:b93539a4b3237dcd5af177efafbdd8b3edeb2f08fe9b9746b41323b79f3cc96c"
     }
   ],
   "intents": {
