@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "566ddb367d69f0175dc026cd0d504eac259a5f6a",
+    "accepted_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1066,126 +1066,98 @@
     }
   },
   "change": {
-    "id": "change_01M94KBVGZJS8V1002PGJT5R97",
-    "base_commit": "566ddb367d69f0175dc026cd0d504eac259a5f6a",
+    "id": "change_01M95H2PRFKAAKQ0M8BKMF1S6X",
+    "base_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
     "target_base": "origin/master"
   },
   "claims": {
-    "contention-current-evidence": {
-      "statement": "Local review and nested commands preserve the checkout authority boundary while concurrent native writers contend.",
-      "falsifier": "A supervised review loses valid custody, a nested invocation loses its checkout scope, or a stale merge proof retains authority.",
-      "status": "supported",
+    "cloud-custody-distinct-version-revision-2235": {
+      "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
+      "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
+      "status": "open",
       "proof_refs": [
-        "tests/concurrent_worktree_integration_1469.rs"
-      ]
-    },
-    "issue-2110-external-composition": {
-      "statement": "The Local contention path and externally attached workspace retain their existing ownership and custody behavior on the combined source.",
-      "falsifier": "A writer loses valid custody through a nested checkout path or an external checkout gains authority without a valid, current binding.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/concurrent_worktree_integration_1469.rs"
+        "src/decapod/core/cloud_workspace.rs",
+        "tests/unit/core/cloud_workspace_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "group-contention-scope",
-      "summary": "Record scope for contention fixes",
-      "input_digest": "sha256:729949e30a6188af219af7a5542a26e239919fe60a508e9a1816c12c6a212518"
+      "id": "cp-2235-01-cloud-workspace",
+      "summary": "fix(cloud): keep native_task_version distinct from task_revision in custody checks (#2235)",
+      "input_digest": "sha256:f7b84b5e8c3f5915ae662ba38c6be800d94ae067e17316940e6896e7d7a053ba",
+      "proof_refs": [
+        "src/decapod/core/cloud_workspace.rs"
+      ]
     },
     {
-      "id": "group-contention-reviews",
-      "summary": "Record contention living-spec reviews",
-      "input_digest": "sha256:b9dfaf4f7124736e8d7f1362511bbc81a1030192cdbf440112e5aacd2ac88423"
+      "id": "cp-2235-merge-24bdcd3e7",
+      "summary": "Merge origin/master (24bdcd3e7, PR #2243) into #2235",
+      "input_digest": "sha256:c2ef077748a7ef6c65ba4c57203ce0bb3fffbfab669649080aa8dc152189b604",
+      "proof_refs": [
+        "src/decapod/core/cloud_workspace.rs"
+      ]
     },
     {
-      "id": "issue-2110-v01760-merge",
-      "summary": "Integrate signed v0.176.0 for the contention workstream",
-      "input_digest": "sha256:93da763522cd21dc84aaaa1be42bc6c14ae8f298ace2999f73390dd4e2748a91"
+      "id": "cp-2235-postmerge-01-arch",
+      "summary": "chore(specs): refresh ARCHITECTURE.md and spec reviews after origin/master merge (#2235)",
+      "input_digest": "sha256:f43eed17e3da4538e5feeed9d537efb7ea799b8d7703a54bb987c99212fb6d41",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     },
     {
-      "id": "issue-2110-v01760-reviews",
-      "summary": "Record v0.176.0 reviews for PR #contention",
-      "input_digest": "sha256:ad3a7c6a4bd6ffc0072e39b0ada826e3f55eeacc8b2909c2fbf9bc7c506dab98"
+      "id": "cp-2235-merge-v01790",
+      "summary": "Merge origin/master (839a20520, v0.179.0) into #2235",
+      "input_digest": "sha256:19622aecebb864b79312d6562b6b3bc9497e9716f46d9d5cb29bd36577ef0386",
+      "proof_refs": [
+        "src/decapod/core/cloud_workspace.rs"
+      ]
     },
     {
-      "id": "issue-2110-v01760-proof",
-      "summary": "Record the exercised contention proof claim",
-      "input_digest": "sha256:ae7bdf79437337f5ca63df359551d719315ece283b106d570883cdf593dd3ff0"
+      "id": "cp-2235-v01790-01-dockerfile",
+      "summary": "chore(release): pin Dockerfile.decapod and spec reviews to v0.179.0 (#2235)",
+      "input_digest": "sha256:83803227fbff0466c95936ce6585722bda12682e6c27ce793acd5fedcdea0819",
+      "proof_refs": [
+        ".decapod/managed/Dockerfile.decapod"
+      ]
     },
     {
-      "id": "issue-2110-v01770-merge",
-      "summary": "Integrate signed v0.177.0 with the verified PR source",
-      "input_digest": "sha256:409f725dab37e8821b5ee64168fe68ba91c0c2332c0152b3c241232b5c2667ce"
+      "id": "cp-2235-merge-53e94f586",
+      "summary": "Merge origin/master (53e94f586, PR #2240) into #2235",
+      "input_digest": "sha256:6673038bca22a7cce0387d9b7d42f7e0b0fc97e1453739f880beacb556405d60",
+      "proof_refs": [
+        "src/decapod/core/cloud_workspace.rs"
+      ]
     },
     {
-      "id": "issue-2110-v01770-scope",
-      "summary": "Record integrated scope for PR #2240",
-      "input_digest": "sha256:e77deab5bdd04e968946bc13072faa72538556f3dba5ae0feb901de2ad51febb"
-    },
-    {
-      "id": "issue-2110-v01770-reviews",
-      "summary": "Record v0.177.0 reviews for PR #2240",
-      "input_digest": "sha256:b32347d873531bb837697ac2fa17ce805688ce58c221eb52c05683d739c78201"
-    },
-    {
-      "id": "issue-2110-v01780-merge",
-      "summary": "Integrate signed v0.178.0 with the verified PR source",
-      "input_digest": "sha256:a0d14f1b917f6ba30d759dbd0971d6b0e98732664d04d8fb1fadb019d2b66185"
-    },
-    {
-      "id": "issue-2110-v01780-scope",
-      "summary": "Record integrated scope for PR #2240",
-      "input_digest": "sha256:92f46a0d7eb273432c71977c98f70e3d85043484b1b33a4ab86558db4fa2fad6"
-    },
-    {
-      "id": "issue-2110-v01780-reviews",
-      "summary": "Record v0.178.0 reviews for PR #2240",
-      "input_digest": "sha256:f867fbe1b16fb29665eaa53f9b12fad8cb640df8a4a61df7a55cf8d453706f92"
-    },
-    {
-      "id": "issue-2110-v01790-merge",
-      "summary": "Integrate signed v0.179.0 with the verified PR source",
-      "input_digest": "sha256:6242b8f8927afc66f9d0f57aeb461582eb99e6fb28f3348daf799cb77e525d51"
-    },
-    {
-      "id": "issue-2110-v01790-scope",
-      "summary": "Record integrated scope for PR #2240",
-      "input_digest": "sha256:071a6db8b51260dace171fab9f8e5e50c58b0630a018f4627e54784264a20fff"
-    },
-    {
-      "id": "issue-2110-v01790-reviews",
-      "summary": "Record v0.179.0 reviews for PR #2240",
-      "input_digest": "sha256:aa02b3be4fbba1881f3f059c735a44d7bbcb06ca54a74985ab7576f267054157"
+      "id": "cp-2235-m53e-01-arch",
+      "summary": "chore(specs): refresh ARCHITECTURE.md and spec reviews after origin/master 53e94f586 merge (#2235)",
+      "input_digest": "sha256:2ce0c89617e9a98c22b6826ae60008ac84bc29e357ea23063b7452392f445131",
+      "proof_refs": [
+        ".decapod/managed/specs/ARCHITECTURE.md"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01M94KBVGZJS8V1002PGJT5R97": {
+    "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/authoring.rs",
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/concurrent_worktree_integration_1469.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M94KBVGZJS8V1002PGJT5R97",
+      "id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Preserve Local authoring custody during writer contention\n\nUse read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact. Fixes #2110. Fixes #2204. Fixes #2230.",
-      "refined_intent": "Preserve Local authoring custody during writer contention\n\nUse read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact. Fixes #2110. Fixes #2204. Fixes #2230.",
+      "raw_intent": "Fix Cloud custody native_task_version vs task_revision comparison bug\n\nFix custody_bind_or_reconcile and verify_live_cloud_authoring_binding in src/decapod/core/cloud_workspace.rs conflating native_task_version (task.version) with task_revision (fence.task_revision), add regression tests, update living specs, validate, and open PR against master.",
+      "refined_intent": "Fix Cloud custody native_task_version vs task_revision comparison bug\n\nFix custody_bind_or_reconcile and verify_live_cloud_authoring_binding in src/decapod/core/cloud_workspace.rs conflating native_task_version (task.version) with task_revision (fence.task_revision), add regression tests, update living specs, validate, and open PR against master.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1197,159 +1169,141 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Findings cite exact observed files, symbols, and command outputs.",
-          "applicability_rationale": "Explicit analysis/draft scope requires source-grounded findings without unrequested mutation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:grounded_findings",
-          "evidence_kind": "source_backed_business_artifact",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "explicit_human_request",
-          "originating_outcome": "Resolve scoped Decapod GitHub issues, publish and merge after the exact candidate passes GitHub Actions, then deliver the release. | Preserve Local authoring custody during writer contention | Use read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "566ddb367d69f0175dc026cd0d504eac259a5f6a"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Resolve scoped Decapod GitHub issues, publish and merge after the exact candidate passes GitHub Actions, then deliver the release. | Preserve Local authoring custody during writer contention | Use read-only startup and spec review paths where possible, resolve nested invocations to their checkout, and keep accepted-target concurrency fixtures exact.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "566ddb367d69f0175dc026cd0d504eac259a5f6a"
-        }
-      ],
       "human_questions": [],
-      "intent": "Preserve low-contention Local authoring checks and nested worktree discovery alongside the accepted external workspace binding. Validate both the Local writer and external ownership regressions on the exact composed source.",
-      "original_request": "Resolve scoped Decapod GitHub issues, publish and merge after the exact candidate passes GitHub Actions, then deliver the release.",
+      "intent": "Fix Cloud custody native_task_version vs task_revision comparison bug\n\nFix custody_bind_or_reconcile and verify_live_cloud_authoring_binding in src/decapod/core/cloud_workspace.rs conflating native_task_version (task.version) with task_revision (fence.task_revision), add regression tests, update living specs, validate, and open PR against master.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.0.",
-          "reviewed_code_fingerprint": "a570684c2765199c9bd40a0aaad2b26fcde5a9f4a031ef9fa4beec2f2ce2d72c",
-          "spec_material_hash": "aadbd4a0a491141fade1e11f555426178684445deb236c8ce9d5be5da0e8a4bc"
+          "reason": "Refreshed ARCHITECTURE.md attestation after merging origin/master 53e94f586 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f",
+          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.0.",
-          "reviewed_code_fingerprint": "a570684c2765199c9bd40a0aaad2b26fcde5a9f4a031ef9fa4beec2f2ce2d72c",
-          "spec_material_hash": "f4770512973d65dc3a9c1d1e95c03384e13a3e37c45cfee2a81c56e380b1fc12"
+          "reason": "Refreshed INTERFACES.md attestation after merging origin/master 53e94f586 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f",
+          "spec_material_hash": "b104ae06b9308db306955c91bb7175979af8668e9a95fcea54e6872a8d9a3436"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The accepted external workspace remains explicitly bound and subject to current custody checks. The Local contention changes use a Git-only checkout observation before those checks.",
-          "reviewed_code_fingerprint": "a570684c2765199c9bd40a0aaad2b26fcde5a9f4a031ef9fa4beec2f2ce2d72c",
-          "spec_material_hash": "1156d576c66449ecb88823bcbae5c88a78690374b4a1a0c57cce2cc981c313e5"
+          "reason": "Refreshed SECURITY.md attestation after merging origin/master 53e94f586 (#2235, Darkmatter #54).",
+          "reviewed_code_fingerprint": "70f495253c7629e70876fd6155b4023d4ff85430589ac0b7f5045317539d5d1f",
+          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve Local authoring custody during writer contention",
+      "title": "Fix Cloud custody native_task_version vs task_revision comparison bug",
       "todo_ids": [
-        "secu_01m94k2tp7nmh6k7"
+        "bugs_01m95gmevk1djawq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796569046Z"
+      "updated_at": "1796572838Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9f62b1d73f2a67699e3af5b650d40c4cbed5a119645d8ca7ccdb917c5ab2d7af",
-      "checks": [],
+      "artifact_hash": "sha256:c1711d2cf8a278a4446182ed04affcc2e30748f22718bae87ecdc08c7f4d94d9",
+      "checks": [
+        {
+          "name": "rustfmt-touched-files",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M94KBVGZJS8V1002PGJT5R97",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M94KBVGZJS8V1002PGJT5R97",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M95H2PZWG0M3ST7ZFHKZTKNF",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M95H2PZWG0M3ST7ZFHKZTKNF": {
+            "evidence_only": true,
+            "id": "branch_01M95H2PZWG0M3ST7ZFHKZTKNF",
+            "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/cloud_workspace.rs",
+                  "src/decapod/core/cloud_proof.rs",
+                  "tests/unit/core/cloud_workspace_tests.rs",
+                  "src/decapod/core/cloud_workspace.rs",
+                  "tests/unit/core/cloud_workspace_tests.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [
+                  "rustfmt-touched-files"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M94KBVGZJS8V1002PGJT5R97",
-      "modified_files": [],
+      "inspected_files": [
+        "src/decapod/core/cloud_proof.rs",
+        "src/decapod/core/cloud_workspace.rs",
+        "tests/unit/core/cloud_workspace_tests.rs"
+      ],
+      "intent_id": "intent:change_01M95H2PRFKAAKQ0M8BKMF1S6X",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/decapod/core/cloud_workspace.rs",
+        "tests/unit/core/cloud_workspace_tests.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/authoring.rs",
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/concurrent_worktree_integration_1469.rs"
+        "root"
       ],
-      "run_id": "branch_01M94KBVNJB75EET1794PK2D42",
+      "run_id": "branch_01M95H2PZWG0M3ST7ZFHKZTKNF",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01m94k2tp7nmh6k7",
+      "task_id": "bugs_01m95gmevk1djawq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
