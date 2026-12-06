@@ -2432,8 +2432,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
+- Repository signal fingerprint: `9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2606,3 +2606,7 @@ The Cloud admin layer routes organization limits to the resource-limits operatio
 ## Preserve Local authoring custody during writer contention
 
 Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
+
+## Expose bounded read-only claim health inspection
+
+The Local health inspection uses the canonical Dactyl read snapshot and evaluates proof events without refreshing the advisory cache. The existing human-facing health getter remains available.

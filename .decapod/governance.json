@@ -1124,6 +1124,15 @@
         "src/decapod/lib.rs",
         "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
       ]
+    },
+    {
+      "id": "cp-2232-10-merge-0d360c5e3",
+      "summary": "Merge origin/master (0d360c5e3, PR #2242) and refresh spec attestations (#2232)",
+      "input_digest": "sha256:59b0eefb4ed34571dd38c69279f74a8c171d4aaccbec4f30b432c9908ae4bfd4",
+      "proof_refs": [
+        "src/decapod/lib.rs",
+        "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
+      ]
     }
   ],
   "intents": {
@@ -1170,22 +1179,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural changes in #2232; preserved merged v0.179.1 origin/master architecture prose.",
-          "reviewed_code_fingerprint": "da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb",
-          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
+          "reason": "No architectural changes in #2232; preserved merged v0.179.1 origin/master (PR #2242) architecture prose.",
+          "reviewed_code_fingerprint": "9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31",
+          "spec_material_hash": "4fc371ff3c20cd39d01816a37e8240ef6119d3fce4d9fcb8d2318f682f724d72"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2232 LibraryRpcRequest Debug contract prose alongside merged v0.179.1 origin/master (#2235, #2240) prose.",
-          "reviewed_code_fingerprint": "da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb",
-          "spec_material_hash": "bc0c86ff8854c7494831fb3d4e58ae6421217e565e3f260e9e82093fc0d4b6fc"
+          "reason": "Verified #2232 LibraryRpcRequest Debug contract prose alongside merged v0.179.1 origin/master (PR #2242) prose.",
+          "reviewed_code_fingerprint": "9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31",
+          "spec_material_hash": "b532032c6f47bb44b02d444738966ddeb0234a0cc33d4a8dc3dfd4063bed4bde"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2232 LibraryRpcRequest Debug redaction prose alongside merged v0.179.1 origin/master (#2235, #2240) prose.",
-          "reviewed_code_fingerprint": "da5e958858b46d8a80df72e4a00af1abd0e92d90600da95026f31f7ec1e368cb",
+          "reason": "Verified #2232 LibraryRpcRequest Debug redaction prose alongside merged v0.179.1 origin/master (PR #2242) prose.",
+          "reviewed_code_fingerprint": "9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31",
           "spec_material_hash": "9cea821832c402e5693701a2bd373f657f16a566758e6cc2c3db8f25dabcb6ed"
         }
       ],
@@ -1197,7 +1206,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796596388Z"
+      "updated_at": "1796600791Z"
     },
     "trajectory": {
       "active_boundaries": [
