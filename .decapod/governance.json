@@ -1070,6 +1070,11 @@
       "id": "group-contention-reviews",
       "summary": "Record contention living-spec reviews",
       "input_digest": "sha256:b9dfaf4f7124736e8d7f1362511bbc81a1030192cdbf440112e5aacd2ac88423"
+    },
+    {
+      "id": "issue-2110-v01760-merge",
+      "summary": "Integrate signed v0.176.0 for the contention workstream",
+      "input_digest": "sha256:93da763522cd21dc84aaaa1be42bc6c14ae8f298ace2999f73390dd4e2748a91"
     }
   ],
   "intents": {
