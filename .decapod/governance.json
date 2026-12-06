@@ -1079,6 +1079,14 @@
       "proof_refs": [
         "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
       ]
+    },
+    {
+      "id": "cp-2232-05-specs-refresh",
+      "summary": "chore(specs): refresh spec manifest and codebase attestations (#2232)",
+      "input_digest": "sha256:f81d78dc8a831c1430e1e10b778edf57a3071e7e3d4eefccadc79d476bed92fe",
+      "proof_refs": [
+        "src/decapod/lib.rs"
+      ]
     }
   ],
   "intents": {
