@@ -1081,6 +1081,14 @@
         "tests/interop_conformance.rs",
         "tests/native_embedding_2214.rs"
       ]
+    },
+    "issue-2181-embedded-fixture": {
+      "statement": "The native embedding composition preserves the external workspace alias checks. The synthetic curl quota test creates distinct executables through the fixture writer.",
+      "falsifier": "The workspace status admits an alias, leaks caller authority, or fails the fixture assertions for the HTTP 429 response and redaction.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1204,6 +1212,11 @@
       "id": "issue-2214-v01770-scope",
       "summary": "Record integrated scope for PR #2224",
       "input_digest": "sha256:d69267d52f1f02e7ba9cf891187139e8882892b108f85489316856b27fd29f78"
+    },
+    {
+      "id": "issue-2214-v01770-reviews",
+      "summary": "Record v0.177.0 reviews for PR #2224",
+      "input_digest": "sha256:aa8c81d9357b58e0c0463105bc1afba0465da0594f3fe007cbcc4be4e334782b"
     }
   ],
   "intents": {
@@ -1247,23 +1260,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.176.0.",
-          "reviewed_code_fingerprint": "4a2aa51fa9e69319c4f07d669a1878665c16c62983ae24cdcf9a5af050985249",
-          "spec_material_hash": "bfca2b0fcd3e7d08fc28c54e3f393f55cc5947ac6b1b1074feaf60f28db05ecc"
+          "reason": "Rebind the previously reviewed ARCHITECTURE contract and its verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "6c246d92ea5e05c71903e968d800f35efb40b92305cbe0020b673a71a244ff1b",
+          "spec_material_hash": "be9c386c8104ccf624dec34dd4bf464c84b613a7783f5b43c80569125cbf14c6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.176.0.",
-          "reviewed_code_fingerprint": "4a2aa51fa9e69319c4f07d669a1878665c16c62983ae24cdcf9a5af050985249",
-          "spec_material_hash": "75eab09f29fa89f19b62c3ffbbe690b7fa37f9954017557b18dc5f675a86277d"
+          "reason": "Rebind the previously reviewed INTERFACES contract and its verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "6c246d92ea5e05c71903e968d800f35efb40b92305cbe0020b673a71a244ff1b",
+          "spec_material_hash": "47c0002958c48fec884e688eae137ba221694d4a4d712e6b1727ca8ae5d19bdb"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.176.0.",
-          "reviewed_code_fingerprint": "4a2aa51fa9e69319c4f07d669a1878665c16c62983ae24cdcf9a5af050985249",
-          "spec_material_hash": "a1abc83e2b96ea0ea55aa89ef8dae9cb002dd3a6a808afb8516d7084a3efa022"
+          "reason": "Rebind the previously reviewed SECURITY contract and its verified source to signed v0.177.0.",
+          "reviewed_code_fingerprint": "6c246d92ea5e05c71903e968d800f35efb40b92305cbe0020b673a71a244ff1b",
+          "spec_material_hash": "8a13ed742079af132be70825e00e59d90eb6d89f7ea704ec78f2c164f24d209b"
         }
       ],
       "state": "APPROVED",
@@ -1274,7 +1287,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796541674Z"
+      "updated_at": "1796542061Z"
     },
     "trajectory": {
       "active_boundaries": [
