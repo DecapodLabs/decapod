@@ -3087,3 +3087,10 @@ The executable custody fixture runs the Ubuntu workflow recipe with GNU
 cancellation and missing receipts. On other Unix hosts, the test reports its
 GNU tool requirement as an ignore reason. The portable custody policy cases
 still exercise artifact identity, corruption, and receipt verification.
+
+### Source CI policy fixture portability
+
+Linux fixtures match the actual host architecture when resolving the
+platform-specific source profile. The macOS carrier fixture compares
+canonical paths for its manifests and tools so equivalent temporary paths
+resolve to the same evidence.
