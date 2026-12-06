@@ -1178,6 +1178,11 @@
       "id": "issue-2236-19-refresh-val",
       "summary": "chore(managed): refresh VALIDATION.md attestations for v0.178.0 (#2236)",
       "input_digest": "sha256:46c8d2ea52b7c4b1ac51fa483729224856370e7abaaa111b66b42324fb3abbe7"
+    },
+    {
+      "id": "issue-2236-20-refresh-manifest",
+      "summary": "chore(managed): refresh specs manifest and record living-spec reviews for v0.178.0 (#2236)",
+      "input_digest": "sha256:7a271c3d482e7ba78ef28fa7a18bde994f5e39be8104713695573a89eeb0f7b6"
     }
   ],
   "intents": {
@@ -1221,6 +1226,29 @@
         "cargo test --lib worker_isolation_2236_tests"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented explicit actor threading across workspace, validate, todo, broker, validation_history, and supervised validation worker dispatch for #2236.",
+          "reviewed_code_fingerprint": "5618acd7754fe3116d7b3eeba202fe052963aad3deb3e329d606e8e0dbbf8349",
+          "spec_material_hash": "510c3c6e47becca9eb0ebcb21298c8bd0c66bd3588c7176e03f8e37c66f26d92"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented new explicit-actor Rust APIs, native RPC error contracts, supervised worker env contract, and #2236 qualification suites.",
+          "reviewed_code_fingerprint": "5618acd7754fe3116d7b3eeba202fe052963aad3deb3e329d606e8e0dbbf8349",
+          "spec_material_hash": "e6576b06c2e5b8219e5461f3817b867ac9c993d42e20e90b2ce58cf0735cefb6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented native actor isolation, session auth boundaries, broker attribution, and supervised validation worker env scrubbing and fail-closed profiles for #2236.",
+          "reviewed_code_fingerprint": "5618acd7754fe3116d7b3eeba202fe052963aad3deb3e329d606e8e0dbbf8349",
+          "spec_material_hash": "4e6fe7f148aacc163ea55ba41d7c4149a15448f9c9d99481871f6d1f759ef0ac"
+        }
+      ],
       "state": "EXECUTING",
       "stop_conditions": [],
       "title": "Remove process-global actor lookup from native workspace status and qualify worker identity isolation (#2236)",
@@ -1229,7 +1257,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796557687Z"
+      "updated_at": "1796558327Z"
     },
     "trajectory": {
       "active_boundaries": [
