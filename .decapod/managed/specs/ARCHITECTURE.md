@@ -386,6 +386,8 @@ each applicable job.
 
 ## Read-only observability projections and hardened HTTP transport (#860, #874, #1712-#1714, #1719-#1720, #1723, #1727-#1728, #1730-#1732)
 
+`src/decapod/lib.rs` uses `ALLOWLISTED_OBSERVE_RPC_OPS` to omit mutating Local startup and trace appends for observation requests. Direct arguments and standard input enter the same RPC dispatcher. The observation handlers still use the bounded repository readers.
+
 - **Observability projection core (`src/decapod/core/observability_projections.rs` and submodules)**:
   - `snapshot.rs` (`#1714`, `#1727`, `#1728`): `capture_observation_with` takes pre-read and post-read `CaptureMark`s across Git HEAD (`git --no-optional-locks rev-parse`), Git index SHA-256, `.decapod/governance.json` SHA-256, and SQLite (`db::db_connect_readonly_bounded` with `PRAGMA query_only = ON`, `PRAGMA data_version`, `MAX(seq)`, `COUNT(*)`), producing `ObservationSnapshot` with honest `atomicity = "best_effort_double_read"` and `SnapshotConsistency` flags. `enumerate_live_workspace_inventory` enumerates staged/unstaged/untracked/renamed/deleted changes with exact SHA-256 hashes and secret/symlink/binary/case-collision flags; `read_source_anchor` and `verify_anchor_freshness` enforce component-wise `O_NOFOLLOW` repo containment and bind slices to file SHA-256.
   - `specs.rs` (`#1712`, `#1720`): `project_specs_and_governance` projects `.decapod/managed/specs/*`, `.manifest.json`, `.decapod/governance.json` intent lineage (`original_intent` vs `refined_intent`), active claims, `ValidationReceipt::validate_integrity()`, read-only SQLite objectives, `intent -> task -> spec -> implementation -> receipt` traversal edges, and `inspect_spec_text_security` flags.
