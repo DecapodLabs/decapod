@@ -1588,6 +1588,11 @@
       "id": "chk-2236-v01810-validation-md",
       "summary": "Refresh VALIDATION.md attestation on signed v0.181.0 (#2236)",
       "input_digest": "sha256:ba650c0fec3543dcd89c0ecdb815e1be041d59fabbf29238d2283b4a0b4c5398"
+    },
+    {
+      "id": "chk-2236-v01810-dockerfile-pin",
+      "summary": "Pin .decapod/managed/Dockerfile.decapod to signed v0.181.0 (#2236)",
+      "input_digest": "sha256:2e55a49245df26b67688a41fc5cc96a18491da788169cd9c5722d3cdf4104c0c"
     }
   ],
   "intents": {
