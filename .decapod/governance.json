@@ -1080,6 +1080,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2179-after-2265-composed-evidence": {
+      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_security_evidence_2179.rs"
+      ]
+    },
     "issue-2179-b88-tested-evidence": {
       "statement": "Cloud security readiness preserves retained Local storage and refuses mandatory unavailable hosted action evidence.",
       "falsifier": "A Cloud candidate reads or alters the retained Local store, or mandatory Cloud witnesses are inferred without authoritative evidence.",
@@ -1229,6 +1237,11 @@
       "id": "issue-2179-after-2265-scope",
       "summary": "Record the rebased scope for issue #2179",
       "input_digest": "sha256:a50991c010f66e8f81a6bdacc63906ca67fc704a08aa0f41145262ecca697173"
+    },
+    {
+      "id": "issue-2179-after-2265-reviews",
+      "summary": "Record reviews of the patched release for issue #2179",
+      "input_digest": "sha256:c5b3083cdd5f7b845d984cb619de42f9e2374ff2b3c51d21fce375dcc3525ddd"
     }
   ],
   "intents": {
@@ -1441,26 +1454,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.2.",
-          "reviewed_code_fingerprint": "d706d337e444ea3d5983072e6ac1b7c0c9a8a5751d15c6470cae98d4d5bae6a0",
-          "reviewed_diff_fingerprint": "d40e2639ecb2cba6b0809e4a682b6b4470b022ec51322f2ff7b5b1ca1e98d8a2",
-          "spec_material_hash": "0545715a29de05b39948b174d9378e560db1445305a7ab4a4b1efab4ccfe552b"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.4.",
+          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
+          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
+          "spec_material_hash": "d788fd87062fafbd0201de3f1dc3f97fcd3c5fc4cba6e67490ad61c1c49ff91b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.2.",
-          "reviewed_code_fingerprint": "d706d337e444ea3d5983072e6ac1b7c0c9a8a5751d15c6470cae98d4d5bae6a0",
-          "reviewed_diff_fingerprint": "d40e2639ecb2cba6b0809e4a682b6b4470b022ec51322f2ff7b5b1ca1e98d8a2",
-          "spec_material_hash": "de4e860e9e58ffef0b3e667cefb19239229a0b7b9ea3b27361db2f4e66d01828"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.4.",
+          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
+          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
+          "spec_material_hash": "c7635356ee6247173aec9f76c71b9b200f3b5f3716f07747ffdaf2c32a326268"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.2.",
-          "reviewed_code_fingerprint": "d706d337e444ea3d5983072e6ac1b7c0c9a8a5751d15c6470cae98d4d5bae6a0",
-          "reviewed_diff_fingerprint": "d40e2639ecb2cba6b0809e4a682b6b4470b022ec51322f2ff7b5b1ca1e98d8a2",
-          "spec_material_hash": "d203c462ab6768da03544b965e346b9d070167467788b407bcbfacf890d5cbb4"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.4.",
+          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
+          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
+          "spec_material_hash": "8a88445accaa19ac47987ef45b331a1e42c5cab647e09e74d46040619a9673a6"
         }
       ],
       "state": "APPROVED",
@@ -1471,7 +1484,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796647298Z"
+      "updated_at": "1796647411Z"
     },
     "trajectory": {
       "active_boundaries": [
