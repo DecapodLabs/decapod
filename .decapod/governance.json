@@ -1201,6 +1201,11 @@
       "id": "issue-2179-v01802-merge",
       "summary": "Integrate signed master after PR #2264",
       "input_digest": "sha256:b261b85f96d7ea7346a2008927bfc223ecf95a59587ac2a1ab1bcb903717929e"
+    },
+    {
+      "id": "issue-2179-v01802-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:b47f24f22eed0045634f84f57db825453ca41cb60f8c446819005ab265060703"
     }
   ],
   "intents": {
@@ -1402,7 +1407,7 @@
         }
       ],
       "human_questions": [],
-      "intent": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs.",
+      "intent": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules.",
       "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
       "phases": [],
       "proof_hooks": [
@@ -1440,7 +1445,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796628094Z"
+      "updated_at": "1796634423Z"
     },
     "trajectory": {
       "active_boundaries": [
