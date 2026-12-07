@@ -1127,6 +1127,11 @@
       "id": "issue-2257-v01801-merge",
       "summary": "Integrate signed master after PR #2262",
       "input_digest": "sha256:a8b12c081139295b62746295876c1f16b4c0b70643a159fb185a1bbfcc641f56"
+    },
+    {
+      "id": "issue-2257-v01801-scope",
+      "summary": "Record the rebased scope for issue #2257",
+      "input_digest": "sha256:608418e69755d6ffcaeac1cedfccf5b8e13801a44041ee05ec6c35171b1cd00a"
     }
   ],
   "intents": {
@@ -1202,7 +1207,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796605571Z"
+      "updated_at": "1796631134Z"
     },
     "trajectory": {
       "active_boundaries": [
