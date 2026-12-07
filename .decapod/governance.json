@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "tests/unit/core/container_signer_tests.rs"
       ]
+    },
+    "issue-2257-v01800-composed-evidence": {
+      "statement": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The applicable focused tests passed on the composition.",
+      "falsifier": "An admitted relay request fails because its accepted socket inherits nonblocking behavior, or the handler changes relay admission.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/container_signer_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1109,6 +1117,11 @@
       "id": "issue-2257-v01800-scope",
       "summary": "Record the rebased scope for issue #2257",
       "input_digest": "sha256:5ecf2d334c69615de61e78ce2e0970c5593ff321258c8d29e5999ba9768044ab"
+    },
+    {
+      "id": "issue-2257-v01800-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2257",
+      "input_digest": "sha256:7f0567e5082c9bd49646dfe7585ab806315620dbd0d4790248235ee3c3e45b47"
     }
   ],
   "intents": {
@@ -1157,22 +1170,22 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing host signer, listener and relay architecture governs the same call boundary.",
-          "reviewed_code_fingerprint": "56f53968da69e8baa0367f6282b12cabb2aefd9516f49fef4372dbcbef000c8c",
-          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
+          "reason": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "244c618781150765aca38cda2625ad8a44661ca8347d66778f65304e12a8aa6f",
+          "spec_material_hash": "4fc371ff3c20cd39d01816a37e8240ef6119d3fce4d9fcb8d2318f682f724d72"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Describe the accepted stream mode and the established framing contract.",
-          "reviewed_code_fingerprint": "56f53968da69e8baa0367f6282b12cabb2aefd9516f49fef4372dbcbef000c8c",
-          "spec_material_hash": "4722277700926b7951a13f872eef2ce2f9f3ebe3a62b9d465a03e42094a6776f"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.0.",
+          "reviewed_code_fingerprint": "244c618781150765aca38cda2625ad8a44661ca8347d66778f65304e12a8aa6f",
+          "spec_material_hash": "b38377cfa2ce87df14dd41b23929220b98fbe6e1d7d0752d0e8f5ee6912803d8"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same scoped broker retains its admission and credential checks. The transport now reads a connected stream consistently across Unix platforms.",
-          "reviewed_code_fingerprint": "56f53968da69e8baa0367f6282b12cabb2aefd9516f49fef4372dbcbef000c8c",
+          "reason": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "244c618781150765aca38cda2625ad8a44661ca8347d66778f65304e12a8aa6f",
           "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
@@ -1184,7 +1197,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796605479Z"
+      "updated_at": "1796605571Z"
     },
     "trajectory": {
       "active_boundaries": [
