@@ -4,6 +4,11 @@
 - **Zero cross-worktree session shadowing & broker attribution bleed (`src/decapod/lib.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/todo.rs`)**: `handle_session_acquire` checks `read_agent_session_with_governance_fallback` so linked worktree calls cannot shadow an active governance-root session; `handle_agent_registry_query` drops ambient `DECAPOD_AGENT_ID`/`DECAPOD_AGENT_PROVIDER`/`DECAPOD_SESSION_ID`/`DECAPOD_TASK_ID` fallback in native mode; and `DbBroker::with_caller_agent_id` pins explicit request identity into `BrokerEvent.caller_agent_id` for `todo.claim` and `todo.add`.
 - **Supervised validation-worker isolation & fail-closed embedded boundary (`src/decapod/lib.rs`, `src/decapod/core/validate.rs`)**: `build_validation_worker_command` scrubs `VALIDATION_WORKER_SCRUBBED_ENV_VARS` (`DECAPOD_AGENT_ID`, `DECAPOD_AGENT_PROVIDER`, `DECAPOD_SESSION_ID`, `DECAPOD_SESSION_PASSWORD`, `DECAPOD_TASK_ID`, `DECAPOD_CORRELATION_ID`, `DECAPOD_CAUSATION_ID`, `DECAPOD_IDEMPOTENCY_KEY`) before pinning explicit `DECAPOD_VALIDATE_ACTOR` and `DECAPOD_AGENT_ID` without passing session passwords to workers. `run_validation_worker_command` fails closed on missing `DECAPOD_VALIDATE_ACTOR` or conflicting `DECAPOD_AGENT_ID` (`VALIDATE_WORKER_ACTOR_MISMATCH`). Embedded native library callers cannot spawn their host binary as `__project-check-worker` (`VALIDATE_WORKER_UNSUPPORTED_PROFILE`), and in-flight worker or post-dispatch mutating cancellation terminates the child and reports `CANCELLED_UNCERTAIN_EFFECT`.
 
+## Strict separation of executing authority, human approval attribution, and exact-candidate admissibility (#2255, #2256)
+
+- **Non-conflation of executing principal and `--actor` attribution (`src/decapod/plugins/policy.rs`, `tests/plugins/policy.rs`)**: `approve_action_as_with_expiry` authorizes and audits the SQLite `policy.approve` broker mutation strictly under the authenticated `executing_principal` (`caller` from `run_policy_cli_as`) against `policy.control` (`core` trust), while persisting `--actor <maintainer>` exclusively as human attribution in `approvals.actor`. Unprivileged callers remain rejected fail-closed even when supplying `--actor operator`, and core-trust operators can record human attribution (for example `--actor alexhraber`) without triggering false `policy.control` broker denials or polluting broker audit logs.
+- **Preserved agent non-self-authorization boundary**: Human-authorization recovery guidance in `validation_rules.rs`, `recovery_plan.rs`, `policy.rs`, and embedded `docs/agent/*.md` explicitly surfaces the required core-trust operator identity context (`DECAPOD_AGENT_ID=operator`) separately from `--actor <maintainer>` and exact-candidate `(base, head, digests)` admissibility, while `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` error strings continue omitting `decapod govern policy approve` so autonomous agents are never steered toward self-approval.
+
 ## Fail-closed Cloud custody counter boundaries (#2235, Darkmatter #54)
 
 - **Separate enforcement of native task version and custody fence counters (`src/decapod/core/cloud_workspace.rs`)**: Separating `native_task_version` (`task.version`) from `task_revision` (`fence.task_revision`) eliminates false `CLOUD_CUSTODY_DRIFT` lockouts on newly claimed and bound Cloud worktrees (`native_task_version = 2`, `task_revision = 1`) without relaxing any drift check:
@@ -1732,8 +1737,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c0e0cc0ce09a2d9955eab74b123e0c377c35920a1a95896e370305cc63eadf88`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (314 files)
+- Repository signal fingerprint: `6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

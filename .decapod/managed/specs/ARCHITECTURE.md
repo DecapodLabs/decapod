@@ -4,6 +4,11 @@
 - **Mandate evaluation, validation context & task lease checks (`src/decapod/core/validate.rs`, `src/decapod/core/validation_history.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/broker.rs`)**: Adds `evaluate_mandates_for_actor`, `run_validation_for_actor` (binding `ValidationContext.actor_id` across every workspace/cloud gate), `capture_task_binding_with_budget_for_actor`, `ensure_validation_lease_ttl_for_actor`, `add_task_for_actor`, and `DbBroker::with_caller_agent_id`.
 - **Native RPC dispatch & supervised worker supervision (`src/decapod/lib.rs`)**: Threads `cancelled: Option<&AtomicBool>` into `RpcCtx` and `supervise_piped_child`, adds `agent_id` and `allow_cli_worker_exec` to `ReadinessInvocation`, routes `handle_workspace_status`, `handle_agent_init`, `handle_agent_registry_query`, `enforce_worktree_requirement_for_rpc_in_dir`, and `dispatch_rpc_request_internal` through explicit request actors, separates pre-effect `CANCELLED` from post-dispatch/in-flight `CANCELLED_UNCERTAIN_EFFECT`, and isolates `__project-check-worker` via `build_validation_worker_command` with fail-closed `VALIDATE_WORKER_UNSUPPORTED_PROFILE` for embedded native hosts.
 
+## Separation of policy approval executing principal, human attribution, and operator recovery context (#2255, #2256)
+
+- **Executing principal vs `--actor` human attribution (`src/decapod/plugins/policy.rs`)**: Introduces `approve_action_as`, `approve_action_as_with_expiry`, and `revoke_approval_as`, and updates `run_policy_cli_as` (`PolicyCommand::Approve` and `PolicyCommand::Revoke`) so `DbBroker::with_conn` authorizes and logs broker writes strictly under the authenticated executing `caller` (`executing_principal`), while `approvals.actor` persists the human approver attribution supplied via `--actor` (`approved_by`). Preserves `approve_action`, `approve_action_with_expiry`, and `revoke_approval` wrappers for existing direct Rust callers.
+- **Operator identity context across human-authorization recovery surfaces (`src/decapod/plugins/policy.rs`, `src/decapod/core/validation_rules.rs`, `src/decapod/core/recovery_plan.rs`, `docs/agent/{repository-readiness,config-schema,error-recovery}.md`)**: Updates `PolicyCommand::Eval` approval hints, `policy.control` `PolicyDenied` messages, `decapod.policy.accepted_repository_contract` remediation steps, `RecoveryCandidateOp` for `govern.policy.approve` (`required_params` includes `operator_identity` and `actor`), and embedded agent documentation to explicitly state the required core-trust operator identity context (`DECAPOD_AGENT_ID=operator`) distinct from `--actor <maintainer>` attribution while keeping `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` error strings free of agent-runnable `decapod govern policy approve` instructions.
+
 ## Distinct Cloud `native_task_version` vs `task_revision` custody counters (#2235, Darkmatter #54)
 
 - **Independent Propodus counter separation (`src/decapod/core/cloud_workspace.rs`)**: Propodus tracks native hosted task row versions (`task.version` / `native_task_version`, `1` on `todo add`, `2` on `todo claim`) separately from custody fence revisions (`task.revision` / `fence.task_revision`, `0` initially, `1` on first `custody_bind`).
@@ -2438,8 +2443,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c0e0cc0ce09a2d9955eab74b123e0c377c35920a1a95896e370305cc63eadf88`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (314 files)
+- Repository signal fingerprint: `6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

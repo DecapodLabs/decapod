@@ -1478,6 +1478,11 @@
       "id": "chk-2236-merge-0f121d125",
       "summary": "Integrate origin/master 0f121d125 (v0.180.0 release metadata)",
       "input_digest": "sha256:4c4c244cd6b716ce89d2257c7231ddcd99d6dd44e0fdc5339f31e3aba717e570"
+    },
+    {
+      "id": "chk-2236-merge-84d5a341e",
+      "summary": "Integrate origin/master 84d5a341e (v0.180.0, #2250, #2261) while preserving #2236 source, tests, and full living specs",
+      "input_digest": "sha256:903dcb5b99000805d652d0d6a5d4387a2835de8445d38ce2b1c43774264ffde3"
     }
   ],
   "intents": {
