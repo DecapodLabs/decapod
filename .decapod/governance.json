@@ -1246,6 +1246,11 @@
       "id": "issue-2034-v01802-reviews",
       "summary": "Record exact v0.180.2 reviews for issue #2034",
       "input_digest": "sha256:b5c3145b6b39b5a5431150d273d62e256c986f0e8001d27bf2fdbe5a350e838c"
+    },
+    {
+      "id": "issue-2034-after-2265-merge",
+      "summary": "Integrate signed master after the patched release",
+      "input_digest": "sha256:3894f21d35b8e341d7154e79de0ced03d0af6f8748acf12be588bf9fd20aaea7"
     }
   ],
   "intents": {

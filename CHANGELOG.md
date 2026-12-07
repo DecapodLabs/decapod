@@ -7,6 +7,382 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.0](https://github.com/DecapodLabs/decapod/compare/v0.180.4...v0.181.0) - 2026-12-07
+
+### Other
+
+- Refresh .manifest.json after the patched release
+- Refresh VALIDATION.md after the patched release
+- Refresh SEMANTICS.md after the patched release
+- Refresh SECURITY.md after the patched release
+- Refresh README.md after the patched release
+- Refresh OPERATIONS.md after the patched release
+- Refresh INTERFACES.md after the patched release
+- Refresh INTENT.md after the patched release
+- Refresh ARCHITECTURE.md after the patched release
+- Refresh Dockerfile.decapod after the patched release
+- Record reviews of the patched release for issue #2179
+- Reconcile VALIDATION for signed v0.180.4
+- Reconcile SECURITY for signed v0.180.4
+- Reconcile INTERFACES for signed v0.180.4
+- Reconcile ARCHITECTURE for signed v0.180.4
+- Record the rebased scope for issue #2179
+- Integrate signed master after the patched release
+- Refresh .manifest.json after PR #2264
+- Refresh VALIDATION.md after PR #2264
+- Refresh SEMANTICS.md after PR #2264
+- Refresh SECURITY.md after PR #2264
+- Refresh README.md after PR #2264
+- Refresh OPERATIONS.md after PR #2264
+- Refresh INTERFACES.md after PR #2264
+- Refresh INTENT.md after PR #2264
+- Refresh ARCHITECTURE.md after PR #2264
+- Refresh Dockerfile.decapod after PR #2264
+- Record exact v0.180.2 reviews for issue #2179
+- Reconcile VALIDATION for signed v0.180.2
+- Reconcile SECURITY for signed v0.180.2
+- Reconcile INTERFACES for signed v0.180.2
+- Reconcile ARCHITECTURE for signed v0.180.2
+- Record the rebased scope for issue #2179
+- Integrate signed master after PR #2264
+- Refresh .manifest.json after PR #2262
+- Refresh VALIDATION.md after PR #2262
+- Refresh SEMANTICS.md after PR #2262
+- Refresh SECURITY.md after PR #2262
+- Refresh README.md after PR #2262
+- Refresh OPERATIONS.md after PR #2262
+- Refresh INTERFACES.md after PR #2262
+- Refresh INTENT.md after PR #2262
+- Refresh ARCHITECTURE.md after PR #2262
+- Refresh Dockerfile.decapod after PR #2262
+- Record exact v0.180.1 reviews for issue #2179
+- Reconcile VALIDATION for signed v0.180.1
+- Reconcile SECURITY for signed v0.180.1
+- Reconcile INTERFACES for signed v0.180.1
+- Reconcile ARCHITECTURE for signed v0.180.1
+- Record the rebased scope for issue #2179
+- Integrate signed master after PR #2262
+- Refresh .manifest.json after PR #2259
+- Refresh VALIDATION.md after PR #2259
+- Refresh SEMANTICS.md after PR #2259
+- Refresh SECURITY.md after PR #2259
+- Refresh README.md after PR #2259
+- Refresh OPERATIONS.md after PR #2259
+- Refresh INTERFACES.md after PR #2259
+- Refresh INTENT.md after PR #2259
+- Refresh ARCHITECTURE.md after PR #2259
+- Refresh Dockerfile.decapod after PR #2259
+- Record exact v0.179.1 reviews for issue #2179
+- Reconcile VALIDATION for signed v0.180.0
+- Reconcile SECURITY for signed v0.180.0
+- Reconcile INTERFACES for signed v0.180.0
+- Reconcile ARCHITECTURE for signed v0.180.0
+- Record the rebased scope for issue #2179
+- Integrate signed master after PR #2259
+- Refresh .manifest.json after PR #2252
+- Refresh VALIDATION.md after PR #2252
+- Refresh SEMANTICS.md after PR #2252
+- Refresh SECURITY.md after PR #2252
+- Refresh README.md after PR #2252
+- Refresh OPERATIONS.md after PR #2252
+- Refresh INTERFACES.md after PR #2252
+- Refresh INTENT.md after PR #2252
+- Refresh ARCHITECTURE.md after PR #2252
+- Refresh Dockerfile.decapod after PR #2252
+- Record exact v0.179.1 reviews for issue #2179
+- Reconcile VALIDATION for signed v0.179.1
+- Reconcile SECURITY for signed v0.179.1
+- Reconcile INTERFACES for signed v0.179.1
+- Reconcile ARCHITECTURE for signed v0.179.1
+- Record the rebased scope for issue #2179
+- Integrate signed master after PR #2252
+- Refresh .manifest.json for v0.178.0
+- Refresh VALIDATION.md for v0.178.0
+- Refresh SEMANTICS.md for v0.178.0
+- Refresh SECURITY.md for v0.178.0
+- Refresh README.md for v0.178.0
+- Refresh OPERATIONS.md for v0.178.0
+- Refresh INTERFACES.md for v0.178.0
+- Refresh INTENT.md for v0.178.0
+- Refresh ARCHITECTURE.md for v0.178.0
+- Refresh Dockerfile.decapod for v0.178.0
+- Record v0.178.0 reviews for issue #2179
+- Reconcile VALIDATION for signed v0.178.0
+- Reconcile SECURITY for signed v0.178.0
+- Reconcile INTERFACES for signed v0.178.0
+- Reconcile ARCHITECTURE for signed v0.178.0
+- Record integrated scope for issue #2179
+- Integrate signed v0.178.0 with the verified PR source
+- Record tested evidence for #2179
+- Refresh .manifest.json for v0.176.0
+- Refresh VALIDATION.md for v0.176.0
+- Refresh SEMANTICS.md for v0.176.0
+- Refresh SECURITY.md for v0.176.0
+- Refresh README.md for v0.176.0
+- Refresh OPERATIONS.md for v0.176.0
+- Refresh INTERFACES.md for v0.176.0
+- Refresh INTENT.md for v0.176.0
+- Refresh ARCHITECTURE.md for v0.176.0
+- Refresh Dockerfile.decapod for v0.176.0
+- Record cloud-evidence living-spec reviews
+- Document cloud-evidence in SECURITY
+- Document cloud-evidence in VALIDATION
+- Document cloud-evidence in INTERFACES
+- Document cloud-evidence in ARCHITECTURE
+- Apply tested cloud-evidence change to cloud_security_evidence_2179.rs
+- Apply tested cloud-evidence change to validate.rs
+- Apply tested cloud-evidence change to action_admission.rs
+- Record scoped work for cloud-evidence
+
+## [0.180.4](https://github.com/DecapodLabs/decapod/compare/v0.180.3...v0.180.4) - 2026-12-07
+
+### Added
+
+- *(examples)* add standalone binary-free embedded_host Rust example ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(lib)* harden execute_library_rpc and add initialize/session library APIs ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(core)* export library_seam module ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(library)* add typed discovery, compatibility negotiation, and boundary hardening ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(todo)* add complete_task_for_actor with explicit actor and in-process validator ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(verify)* expose in-process completion validator collector for library callers ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(validate)* evaluate mandates for explicit caller agent_id without env leakage ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(interop)* register todo.add, todo.done, and todo.list in rpc_catalog ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(rpc)* add typed TodoAdd, TodoDone, and TodoList RPC parameter contracts ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+
+### Fixed
+
+- *(lib)* carry explicit agent_id in ReadinessInvocation to keep readiness seam canonical ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+
+### Other
+
+- Refresh .manifest.json after the patched release
+- Refresh VALIDATION.md after the patched release
+- Refresh SEMANTICS.md after the patched release
+- Refresh SECURITY.md after the patched release
+- Refresh README.md after the patched release
+- Refresh OPERATIONS.md after the patched release
+- Refresh INTERFACES.md after the patched release
+- Refresh INTENT.md after the patched release
+- Refresh ARCHITECTURE.md after the patched release
+- Refresh Dockerfile.decapod after the patched release
+- Record reviews of the patched release for issue #2214
+- Reconcile VALIDATION for signed v0.180.3
+- Reconcile SECURITY for signed v0.180.3
+- Reconcile INTERFACES for signed v0.180.3
+- Reconcile ARCHITECTURE for signed v0.180.3
+- Record the rebased scope for issue #2214
+- Integrate signed master after the patched release
+- Refresh .manifest.json after PR #2264
+- Refresh VALIDATION.md after PR #2264
+- Refresh SEMANTICS.md after PR #2264
+- Refresh SECURITY.md after PR #2264
+- Refresh README.md after PR #2264
+- Refresh OPERATIONS.md after PR #2264
+- Refresh INTERFACES.md after PR #2264
+- Refresh INTENT.md after PR #2264
+- Refresh ARCHITECTURE.md after PR #2264
+- Refresh Dockerfile.decapod after PR #2264
+- Record exact v0.180.2 reviews for issue #2214
+- Reconcile VALIDATION for signed v0.180.2
+- Reconcile SECURITY for signed v0.180.2
+- Reconcile INTERFACES for signed v0.180.2
+- Reconcile ARCHITECTURE for signed v0.180.2
+- Record the rebased scope for issue #2214
+- Integrate signed master after PR #2264
+- Refresh .manifest.json after PR #2262
+- Refresh VALIDATION.md after PR #2262
+- Refresh SEMANTICS.md after PR #2262
+- Refresh SECURITY.md after PR #2262
+- Refresh README.md after PR #2262
+- Refresh OPERATIONS.md after PR #2262
+- Refresh INTERFACES.md after PR #2262
+- Refresh INTENT.md after PR #2262
+- Refresh ARCHITECTURE.md after PR #2262
+- Refresh Dockerfile.decapod after PR #2262
+- Record rebased reviews for PR #2224
+- Reconcile VALIDATION for signed v0.180.1
+- Reconcile SECURITY for signed v0.180.1
+- Reconcile INTERFACES for signed v0.180.1
+- Reconcile ARCHITECTURE for signed v0.180.1
+- Select the example reported by the current Cargo build (fixes #2254)
+- Record integrated scope for PR #2224
+- Integrate signed v0.180.1 after PR #2262
+- Integrate signed master after PR #2261
+- Merge origin/master v0.179.1 (9510281d2) into PR #2224
+- Merge origin/master 24bdcd3e7 (PR #2243) into PR #2224
+- Refresh managed Dockerfile.decapod and manifest for v0.178.0
+- Merge origin/master v0.178.0 (0f27ba589) into PR #2224
+- Refresh .manifest.json for v0.177.0
+- Refresh VALIDATION.md for v0.177.0
+- Refresh SEMANTICS.md for v0.177.0
+- Refresh SECURITY.md for v0.177.0
+- Refresh README.md for v0.177.0
+- Refresh OPERATIONS.md for v0.177.0
+- Refresh INTERFACES.md for v0.177.0
+- Refresh INTENT.md for v0.177.0
+- Refresh ARCHITECTURE.md for v0.177.0
+- Refresh Dockerfile.decapod for v0.177.0
+- Record v0.177.0 reviews for PR #2224
+- Record combined native workspace and provider fixture coverage
+- Reconcile VALIDATION for signed v0.177.0
+- Reconcile SECURITY for signed v0.177.0
+- Reconcile INTERFACES for signed v0.177.0
+- Reconcile ARCHITECTURE for signed v0.177.0
+- Integrate verified mod.rs for PR #2224
+- Integrate verified workspace.rs for PR #2224
+- Record integrated scope for PR #2224
+- Integrate signed v0.177.0 with the verified PR source
+- Refresh .manifest.json for v0.176.0
+- Refresh VALIDATION.md for v0.176.0
+- Refresh SEMANTICS.md for v0.176.0
+- Refresh SECURITY.md for v0.176.0
+- Refresh README.md for v0.176.0
+- Refresh OPERATIONS.md for v0.176.0
+- Refresh INTERFACES.md for v0.176.0
+- Refresh INTENT.md for v0.176.0
+- Refresh ARCHITECTURE.md for v0.176.0
+- Refresh Dockerfile.decapod for v0.176.0
+- Record v0.176.0 reviews for PR #2224
+- Reconcile VALIDATION for signed v0.176.0
+- Reconcile SECURITY for signed v0.176.0
+- Reconcile INTERFACES for signed v0.176.0
+- Reconcile ARCHITECTURE for signed v0.176.0
+- Integrate verified workspace.rs for PR #2224
+- Integrate verified native_embedding_2214.rs for PR #2224
+- Integrate verified lib.rs for PR #2224
+- Integrate verified embedded_host.rs for PR #2224
+- Integrate verified command-contracts.md for PR #2224
+- Record integrated scope for PR #2224
+- Integrate signed v0.176.0 with the verified PR source
+- Refresh .manifest.json for v0.175.3
+- Refresh VALIDATION.md for v0.175.3
+- Refresh SEMANTICS.md for v0.175.3
+- Refresh SECURITY.md for v0.175.3
+- Refresh README.md for v0.175.3
+- Refresh OPERATIONS.md for v0.175.3
+- Refresh INTERFACES.md for v0.175.3
+- Refresh INTENT.md for v0.175.3
+- Refresh ARCHITECTURE.md for v0.175.3
+- Refresh Dockerfile.decapod for v0.175.3
+- Record the v0.175.3 native embedding specification reviews
+- Reconcile the VALIDATION contract on v0.175.3
+- Reconcile the SEMANTICS contract on v0.175.3
+- Reconcile the SECURITY contract on v0.175.3
+- Reconcile the README contract on v0.175.3
+- Reconcile the OPERATIONS contract on v0.175.3
+- Reconcile the INTERFACES contract on v0.175.3
+- Reconcile the INTENT contract on v0.175.3
+- Reconcile the ARCHITECTURE contract on v0.175.3
+- Verify native session ownership across linked worktrees
+- Preserve the current session under competing native callers
+- Record the embedded session isolation scope
+- Integrate signed v0.175.3 for native embedding
+- *(governance)* refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh VALIDATION.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SEMANTICS.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SECURITY.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh README.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh OPERATIONS.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTERFACES.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTENT.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh ARCHITECTURE.md for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh .manifest.json for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh Dockerfile.decapod for v0.175.2 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(merge)* integrate origin/master 2633f01f8 (v0.175.2)
+- *(governance)* refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2210 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh VALIDATION.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SEMANTICS.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SECURITY.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh README.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh OPERATIONS.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTERFACES.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTENT.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh ARCHITECTURE.md after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh .manifest.json after #2210 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(merge)* integrate origin/master c112b3ba4 ([#2210](https://github.com/DecapodLabs/decapod/pull/2210))
+- *(governance)* refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh VALIDATION.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SEMANTICS.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SECURITY.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh README.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh OPERATIONS.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTERFACES.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTENT.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh ARCHITECTURE.md for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh .manifest.json for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh Dockerfile.decapod for v0.175.1 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(merge)* integrate origin/master 14cdfdd4d (v0.175.1)
+- *(governance)* refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2209 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh VALIDATION.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SEMANTICS.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SECURITY.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh README.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh OPERATIONS.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTERFACES.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTENT.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh ARCHITECTURE.md after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh .manifest.json after #2209 merge ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(merge)* integrate origin/master 13ac0c3f7 ([#2209](https://github.com/DecapodLabs/decapod/pull/2209))
+- *(governance)* record INTERFACES, ARCHITECTURE, and SECURITY spec reviews ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh Dockerfile.decapod pin for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh VALIDATION.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SEMANTICS.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SECURITY.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh README.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh OPERATIONS.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTERFACES.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTENT.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh ARCHITECTURE.md for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh .manifest.json for v0.175.0 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(merge)* integrate origin/master a9ebe414f (v0.175.0)
+- *(managed)* refresh VALIDATION.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SEMANTICS.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh SECURITY.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh README.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh OPERATIONS.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTERFACES.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh INTENT.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh ARCHITECTURE.md after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(managed)* refresh .manifest.json after integrating origin/master 14303813a ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(merge)* integrate origin/master 14303813a ([#2182](https://github.com/DecapodLabs/decapod/pull/2182))
+- *(managed)* refresh Dockerfile.decapod pin for v0.174.4 ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update VALIDATION.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update SEMANTICS.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update SECURITY.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update README.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update OPERATIONS.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update INTERFACES.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update INTENT.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update ARCHITECTURE.md for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(specs)* update .manifest.json for native Rust library seam ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(agent)* sync command-contracts for TodoAdd, TodoDone, and TodoList RPCs ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+- *(native-embed)* add 6-scenario conformance, parity, and overhead suite ([#2214](https://github.com/DecapodLabs/decapod/pull/2214))
+
+## [0.180.3](https://github.com/DecapodLabs/decapod/compare/v0.180.2...v0.180.3) - 2026-12-07
+
+### Other
+
+- Refresh .manifest.json for the reviewed inventory
+- Record the reviewed dependency inventory and required checks
+- Bind the reviewed serde_json inventory to the required proof profile
+- Record the required dependency inventory reconciliation
+- Review operations for the Cargo and Bazel lock refresh
+- Refresh .manifest.json for the patched dependency
+- Refresh VALIDATION.md for the patched dependency
+- Refresh SEMANTICS.md for the patched dependency
+- Refresh SECURITY.md for the patched dependency
+- Refresh README.md for the patched dependency
+- Refresh OPERATIONS.md for the patched dependency
+- Refresh INTERFACES.md for the patched dependency
+- Refresh INTENT.md for the patched dependency
+- Refresh ARCHITECTURE.md for the patched dependency
+- Refresh Dockerfile.decapod for the patched dependency
+- Record the dependency audit and compatibility evidence
+- Regenerate the Bazel lockfile for serde_json 1.0.157
+- Document the patched JSON dependency floor
+- Resolve serde_json 1.0.157 in the Cargo lockfile
+- Require the patched serde_json minimum in every dependency section
+- Record the scope of the serde_json advisory fix
+
 ## [0.180.2](https://github.com/DecapodLabs/decapod/compare/v0.180.1...v0.180.2) - 2026-12-07
 
 ### Other

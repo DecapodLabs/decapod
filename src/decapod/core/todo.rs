@@ -10817,6 +10817,158 @@ fn mark_todo_claimed_pending_proof(
     )
 }
 
+/// Complete a task for an explicit actor and workspace root without reading
+/// process-global environment variables or spawning `std::env::current_exe()`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn complete_task_for_actor<F>(
+    store: &Store,
+    workspace_root: &Path,
+    actor: &str,
+    task_id: &str,
+    validated: bool,
+    commit: Option<&str>,
+    artifact: &[String],
+    in_process_validator: Option<F>,
+) -> Result<serde_json::Value, error::DecapodError>
+where
+    F: FnOnce() -> Result<(bool, String), error::DecapodError>,
+{
+    let root = &store.root;
+    if let Some((cloud, identity)) = cloud_runtime(root)? {
+        let project_root = project_root_from_store_root(root)?;
+        let factory = inline_cloud_todo_factory(&project_root);
+        let journal = CloudTodoJournal::machine()?;
+        let cmd = TodoCommand::Done {
+            id: Some(task_id.to_string()),
+            id_positional: None,
+            validated,
+            commit: commit.map(str::to_string),
+            artifact: artifact.to_vec(),
+        };
+        return run_cloud_todo_command_with_factory(
+            &project_root,
+            &cmd,
+            &cloud,
+            &identity,
+            &factory,
+            None,
+            Some(&journal),
+        );
+    }
+
+    let project_root = workspace_root.to_path_buf();
+    if commit.is_none() {
+        crate::core::effective_grant::enforce_task_operation_if_delegated(
+            &project_root,
+            root,
+            "todo.done",
+            actor,
+            task_id,
+            None,
+            &[],
+        )?;
+        if crate::plan_governance::load_plan(&project_root)?.is_some() {
+            crate::plan_governance::ensure_execute_ready(
+                crate::plan_governance::ExecuteCheckInput {
+                    project_root: &project_root,
+                    store_root: root,
+                    todo_id: Some(task_id),
+                },
+            )?;
+        }
+    }
+    if commit.is_some() && (!validated || !artifact.is_empty()) {
+        return Err(error::DecapodError::ValidationError(
+            "Historical completion requires --validated and cannot capture replacement --artifact inputs".into(),
+        ));
+    }
+    let prepared = if let Some(sha) = commit {
+        Some(verify::prepare_historical_completion(
+            store,
+            &project_root,
+            task_id,
+            sha,
+        )?)
+    } else if validated {
+        if let Some(collector) = in_process_validator {
+            Some(verify::prepare_verified_completion_with_collector(
+                store,
+                &project_root,
+                task_id,
+                artifact.to_vec(),
+                collector,
+            )?)
+        } else {
+            Some(verify::prepare_verified_completion(
+                store,
+                &project_root,
+                task_id,
+                artifact.to_vec(),
+            )?)
+        }
+    } else {
+        None
+    };
+
+    let current = get_task_local(root, task_id)?
+        .ok_or_else(|| error::DecapodError::ValidationError(format!("Task {task_id} not found")))?;
+    let mut out = if commit.is_some() && current.status == "done" {
+        let proof = prepared.as_ref().ok_or_else(|| {
+            error::DecapodError::ValidationError("Historical completion proof is missing".into())
+        })?;
+        verify::complete_historical_done_task(store, proof)?;
+        serde_json::json!({
+            "ts": now_iso(),
+            "cmd": "todo.done",
+            "status": "ok",
+            "id": task_id,
+            "revision": current.revision,
+            "completion": "historical_validation",
+            "publication_ready": false,
+            "candidate_sha": commit,
+            "result": {"status": "ok", "id": task_id, "revision": current.revision},
+        })
+    } else {
+        let (revision, status) = prepared
+            .as_ref()
+            .map_or((current.revision, current.status.as_str()), |proof| {
+                (proof.expected_revision(), proof.expected_status())
+            });
+        update_status_with_verification(
+            store,
+            task_id,
+            revision,
+            status,
+            "done",
+            "task.done",
+            serde_json::json!({ "actor": actor }),
+            prepared.as_ref(),
+        )?
+    };
+    if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
+        out["completion"] = "historical_validation".into();
+        out["publication_ready"] = false.into();
+        out["candidate_sha"] = serde_json::json!(commit);
+    }
+    if !validated && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
+        mark_todo_claimed_pending_proof(store, task_id)?;
+        let remediation = if let Some(sha) =
+            crate::core::validation_history::latest_candidate_for_task(store, task_id)
+        {
+            format!(
+                "Task closed without --validated (status=CLAIMED); subsequent `decapod validate` runs will require proof. Recover with `decapod todo done {task_id} --validated --commit {sha}` (if integrated into the accepted branch), `decapod qa verify regen {task_id}`, or `decapod qa verify recover --artifact {task_id}=<file>`."
+            )
+        } else {
+            format!(
+                "Task closed without --validated (status=CLAIMED); subsequent `decapod validate` runs will require proof. Recover with `decapod qa verify regen {task_id}` or `decapod qa verify recover --artifact {task_id}=<file>` (or `decapod todo done {task_id} --validated --commit <sha>` once validated)."
+            )
+        };
+        out["verification_status"] = serde_json::json!("CLAIMED");
+        out["remediation"] = serde_json::json!(remediation);
+    }
+    Ok(out)
+}
+
 /// Originating CLI admission inspects completion intent without exposing parser state.
 pub(crate) fn is_validated_completion(cli: &TodoCli) -> bool {
     matches!(

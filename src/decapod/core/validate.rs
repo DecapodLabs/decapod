@@ -7045,6 +7045,7 @@ fn validate_security_admission_gate(
             "SECURITY_POLICY_DOWNGRADE"
                 | "SECURITY_CONFIG_INVALID"
                 | "MANDATORY_DOWNGRADE_FLAG_REJECTED"
+                | "SECURITY_CLOUD_EVIDENCE_UNAVAILABLE"
         );
         if always_enforced || !ci_git_skipped {
             enforced_failures += 1;
@@ -7066,6 +7067,14 @@ fn validate_security_admission_gate(
                     report.enforcement_profile,
                     report.witnessed_files.len(),
                     report.reconciled_receipt_digests.len()
+                ),
+                ctx,
+            );
+        } else if report.cloud_evidence_unavailable {
+            pass(
+                &format!(
+                    "Security policy passed under '{}' compatibility profile. Cloud action evidence is unavailable.",
+                    report.enforcement_profile
                 ),
                 ctx,
             );
@@ -8481,6 +8490,18 @@ pub fn evaluate_mandates(
     store: &Store,
     mandates: &[crate::core::docs::Mandate],
 ) -> Vec<crate::core::rpc::Blocker> {
+    let agent_id = std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
+    evaluate_mandates_for_agent(project_root, store, mandates, &agent_id)
+}
+
+/// Evaluates a set of mandates for an explicit caller `agent_id` without
+/// consulting process-global environment variables.
+pub fn evaluate_mandates_for_agent(
+    project_root: &Path,
+    store: &Store,
+    mandates: &[crate::core::docs::Mandate],
+    agent_id: &str,
+) -> Vec<crate::core::rpc::Blocker> {
     use crate::core::rpc::{Blocker, BlockerKind};
     let mut blockers = Vec::new();
 
@@ -8518,8 +8539,6 @@ pub fn evaluate_mandates(
                 // but we can add a blocker if we want more detail.
             }
             "gate.todo.active_task" => {
-                let agent_id =
-                    std::env::var("DECAPOD_AGENT_ID").unwrap_or_else(|_| "unknown".to_string());
                 if agent_id != "unknown" {
                     let active_assignees: Result<Vec<String>, error::DecapodError> =
                         if DbBroker::new(&store.root).is_cloud() {
@@ -8563,7 +8582,7 @@ pub fn evaluate_mandates(
                             )
                         };
 
-                        assignees.retain(|a| a == &agent_id);
+                        assignees.retain(|a| a == agent_id);
                         if assignees.is_empty() {
                             blockers.push(Blocker {
                                 kind: BlockerKind::MissingProof,

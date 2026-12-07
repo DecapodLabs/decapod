@@ -157,6 +157,70 @@ pub struct TodoClaimParams {
     pub intent_anchor: Option<String>,
 }
 
+/// Add a task over RPC under explicit caller directory and actor scope.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoAddParams {
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default = "default_todo_priority")]
+    pub priority: String,
+    #[serde(default)]
+    pub tags: String,
+    #[serde(default)]
+    pub owner: String,
+    #[serde(default)]
+    pub due: Option<String>,
+    #[serde(default, rename = "ref")]
+    pub ref_id: String,
+    #[serde(default)]
+    pub scope: String,
+    #[serde(default)]
+    pub dir: Option<String>,
+    #[serde(default)]
+    pub depends_on: String,
+    #[serde(default)]
+    pub blocks: String,
+    #[serde(default)]
+    pub parent: Option<String>,
+    #[serde(default)]
+    pub one_shot: i32,
+}
+
+fn default_todo_priority() -> String {
+    "medium".to_string()
+}
+
+/// Complete a task over RPC under explicit caller actor scope.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoDoneParams {
+    pub id: String,
+    #[serde(default)]
+    pub validated: bool,
+    #[serde(default)]
+    pub commit: Option<String>,
+    #[serde(default)]
+    pub artifact: Vec<String>,
+}
+
+/// Read-only task listing over RPC.
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoListParams {
+    #[serde(default)]
+    pub status: Option<String>,
+    #[serde(default)]
+    pub scope: Option<String>,
+    #[serde(default)]
+    pub tags: Option<String>,
+    #[serde(default)]
+    pub title_search: Option<String>,
+    #[serde(default)]
+    pub dir: Option<String>,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkspaceStatusResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1713,8 +1777,26 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "todo.add".to_string(),
+                description: "Create a TODO task under authenticated RPC actor scope".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "todo.claim".to_string(),
                 description: "Attempt an authenticated exclusive TODO claim over RPC".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "todo.done".to_string(),
+                description: "Complete a TODO task under authenticated RPC actor scope".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "todo.list".to_string(),
+                description: "List TODO tasks read-only over RPC".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
