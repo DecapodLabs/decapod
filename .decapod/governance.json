@@ -1448,6 +1448,11 @@
       "id": "chk-2236-post-valscope-interfaces-md",
       "summary": "Refresh INTERFACES.md attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:c1bc7b953f85bab577ed375f3f10167e3510d09bebe30b80c2922bbc9a7a09d2"
+    },
+    {
+      "id": "chk-2236-post-valscope-operations-md",
+      "summary": "Refresh OPERATIONS.md attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:925c9d380bad621cf3f5ae4e55ef39fba830312859d4c6a6915c8dc924dd9533"
     }
   ],
   "intents": {
