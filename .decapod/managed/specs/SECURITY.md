@@ -1232,6 +1232,10 @@ Required hosted dependency checks and full validation still govern publication;
 neither a lock update nor a public CI log is a passing receipt. Prior failed
 validation and provider bootstrap/metadata rate-limit errors remain recorded.
 
+The runtime, build, and test dependency declarations require serde_json 1.0.157
+or later for the upstream fixes to RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+The Cargo and Bazel lockfiles resolve the patched dependency for source builds.
+
 ## Approved ownership recovery
 
 Handoff resolves policy from the actual caller, never from the optional expected
@@ -1731,7 +1735,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a`
+- Repository signal fingerprint: `6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (313 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
