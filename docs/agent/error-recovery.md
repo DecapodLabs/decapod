@@ -169,8 +169,8 @@ separate code candidate to complete full validation:
    (`decapod todo comment --id <ops-id> --comment "<machine-state repair evidence; historically unverified, no repo artifact>"`).
 2. Obtain explicit operator approval for `task.archive` (`decapod govern policy
    grant --command task.archive --path <ops-id> --task-id <ops-id> --format json`
-   followed by operator `decapod govern policy approve --id <fingerprint> --scope global`
-   from a `verified`-trust actor) and run `decapod todo archive --id <ops-id>`.
+   followed by a `core`-trust operator executing `DECAPOD_AGENT_ID=operator decapod govern policy approve --id <fingerprint> --scope global --actor <maintainer>`)
+   and run `decapod todo archive --id <ops-id>`.
 3. Archiving transitions `status` from `done` to `archived` while keeping
    `completed_at`, the `CLAIMED` / unverified `task_verification` state, and
    append-only `task.done` + `task.archive` events intact. Because `PROOF_HOOK_FAILED`
@@ -273,7 +273,7 @@ This supported transition does not waive `TODO_PROJECTION_MISSING`.
 
 ### `RiskGate("Action requires approval")`
 - **Reason:** You are attempting a high-risk operation (e.g., handoff or policy change).
-- **Protocol:** Notify the human operator. They must approve the action via `decapod govern policy approve`.
+- **Protocol:** Notify the human operator. They must execute approval under an authenticated `core`-trust operator identity (for example `DECAPOD_AGENT_ID=operator decapod govern policy approve --id <fingerprint> --scope <scope> --actor <maintainer>`), keeping executing authority distinct from human attribution.
 
 ### `WorkspaceError("Dirty tree")`
 - **Reason:** Uncommitted changes exist in a directory where a worktree is being created.
