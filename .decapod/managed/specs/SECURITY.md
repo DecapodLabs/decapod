@@ -1,3 +1,8 @@
+## Strict separation of executing authority, human approval attribution, and exact-candidate admissibility (#2255, #2256)
+
+- **Non-conflation of executing principal and `--actor` attribution (`src/decapod/plugins/policy.rs`, `tests/plugins/policy.rs`)**: `approve_action_as_with_expiry` authorizes and audits the SQLite `policy.approve` broker mutation strictly under the authenticated `executing_principal` (`caller` from `run_policy_cli_as`) against `policy.control` (`core` trust), while persisting `--actor <maintainer>` exclusively as human attribution in `approvals.actor`. Unprivileged callers remain rejected fail-closed even when supplying `--actor operator`, and core-trust operators can record human attribution (for example `--actor alexhraber`) without triggering false `policy.control` broker denials or polluting broker audit logs.
+- **Preserved agent non-self-authorization boundary**: Human-authorization recovery guidance in `validation_rules.rs`, `recovery_plan.rs`, `policy.rs`, and embedded `docs/agent/*.md` explicitly surfaces the required core-trust operator identity context (`DECAPOD_AGENT_ID=operator`) separately from `--actor <maintainer>` and exact-candidate `(base, head, digests)` admissibility, while `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` error strings continue omitting `decapod govern policy approve` so autonomous agents are never steered toward self-approval.
+
 ## Fail-closed Cloud custody counter boundaries (#2235, Darkmatter #54)
 
 - **Separate enforcement of native task version and custody fence counters (`src/decapod/core/cloud_workspace.rs`)**: Separating `native_task_version` (`task.version`) from `task_revision` (`fence.task_revision`) eliminates false `CLOUD_CUSTODY_DRIFT` lockouts on newly claimed and bound Cloud worktrees (`native_task_version = 2`, `task_revision = 1`) without relaxing any drift check:
@@ -1726,7 +1731,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `244c618781150765aca38cda2625ad8a44661ca8347d66778f65304e12a8aa6f`
+- Repository signal fingerprint: `6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

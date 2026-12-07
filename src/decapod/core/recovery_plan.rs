@@ -1939,8 +1939,12 @@ pub fn build_recovery_input_from_symptoms(
             push_op(RecoveryCandidateOp {
                 op_id: format!("op.human_grant.{idx}"),
                 op: "govern.policy.approve".to_string(),
-                reason: "Requires explicit out-of-band human principal authorization".to_string(),
-                required_params: vec!["approval_id".to_string()],
+                reason: "Requires explicit out-of-band human principal authorization executed under a core-trust operator identity (for example DECAPOD_AGENT_ID=operator) with human attribution (--actor <maintainer>)".to_string(),
+                required_params: vec![
+                    "approval_id".to_string(),
+                    "operator_identity".to_string(),
+                    "actor".to_string(),
+                ],
                 clears_predicates: vec![pid],
                 requires_predicates_cleared: vec![],
                 prerequisite_ops: vec![],
