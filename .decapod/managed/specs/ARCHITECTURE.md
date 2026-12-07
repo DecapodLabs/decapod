@@ -2615,3 +2615,7 @@ Local startup consults an existing repository store through a read-only path. Pr
 ## Expose bounded read-only claim health inspection
 
 The Local health inspection uses the canonical Dactyl read snapshot and evaluates proof events without refreshing the advisory cache. The existing human-facing health getter remains available.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+The security admission checker resolves the checkout and accepted backend before reading action evidence. Local readiness uses its canonical Local store. A Cloud checkout reports unavailable hosted evidence through the current capability boundary.
