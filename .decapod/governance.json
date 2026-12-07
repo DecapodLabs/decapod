@@ -1568,6 +1568,11 @@
       "id": "chk-2236-v01810-operations-md",
       "summary": "Refresh OPERATIONS.md attestation on signed v0.181.0 (#2236)",
       "input_digest": "sha256:bbc9db6ce9a06db89703a17aa238d2a3b494419c95dbbeb4b621885a679b97f7"
+    },
+    {
+      "id": "chk-2236-v01810-readme-md",
+      "summary": "Refresh README.md attestation on signed v0.181.0 (#2236)",
+      "input_digest": "sha256:759e31f329fbf12f91c128e6b90fc0c29c81bc8896e087d724e7e3e97951285c"
     }
   ],
   "intents": {
