@@ -229,10 +229,13 @@ impl DriftFinding {
 }
 
 fn is_decapod_isolated_worktree(_main_root: &Path, repo_root: &Path) -> bool {
+    if crate::core::workspace::has_symlink_alias(repo_root) {
+        return false;
+    }
     let Ok(Some(toplevel)) = crate::core::workspace::git_toplevel(repo_root) else {
         return false;
     };
-    if !crate::core::workspace::is_canonical_decapod_workspace_path(&toplevel) {
+    if !crate::core::workspace::is_admitted_isolated_workspace(&toplevel) {
         return false;
     }
     match crate::core::workspace::get_workspace_status(&toplevel) {
@@ -590,6 +593,10 @@ fn validation_task_id(workspace_root: &Path) -> String {
             .next()
     {
         return sanitize_validation_task_id(&task_id);
+    }
+
+    if let Some(binding) = workspace::verified_external_authoring_binding(workspace_root) {
+        return sanitize_validation_task_id(&binding.task_id);
     }
 
     "todo-unassigned".to_string()
@@ -4207,11 +4214,18 @@ fn collect_changed_paths(
 
 /// Get current task type from workspace.
 fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::DecapodError> {
-    // Try to get from workspace status
-    if let Ok(status) = crate::core::workspace::get_workspace_status(working_root)
-        && let Some(task_id) =
-            crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch).first()
-    {
+    let resolved_task_id = crate::core::workspace::get_workspace_status(working_root)
+        .ok()
+        .and_then(|status| {
+            crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch)
+                .into_iter()
+                .next()
+        })
+        .or_else(|| {
+            crate::core::workspace::verified_external_authoring_binding(working_root)
+                .map(|binding| binding.task_id)
+        });
+    if let Some(task_id) = resolved_task_id {
         // Try to get task details from store without creating or mutating DB state
         let category = crate::core::workspace::get_main_repo_root(working_root)
             .ok()
@@ -4221,7 +4235,7 @@ fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::D
                     && store_root.join("decapod.db").is_file()
                     && !store_root.join("todo.db").exists()
                 {
-                    crate::core::todo::get_task(&store_root, task_id)
+                    crate::core::todo::get_task(&store_root, &task_id)
                         .ok()
                         .flatten()
                         .map(|task| task.category)
@@ -4231,7 +4245,7 @@ fn get_current_task_type(working_root: &Path) -> Result<Option<String>, error::D
             });
         return Ok(crate::core::validation_rules::normalize_rule_task_type(
             category.as_deref(),
-            Some(task_id),
+            Some(&task_id),
         ));
     }
     Ok(None)
@@ -6146,15 +6160,18 @@ fn validate_git_workspace_context(
     let is_isolated = is_decapod_isolated_worktree(main_root, repo_root);
 
     if is_isolated {
-        pass("Running in isolated workspace (.decapod/workspaces/)", ctx);
+        if workspace::is_canonical_decapod_workspace_path(repo_root) {
+            pass("Running in isolated workspace (.decapod/workspaces/)", ctx);
+        } else {
+            pass("Running in admitted externally provisioned workspace", ctx);
+        }
     } else if let Ok(status) = workspace::get_workspace_status(repo_root)
         && status.git.in_worktree
     {
-        if workspace::is_canonical_decapod_workspace_path(repo_root) && !status.blockers.is_empty()
-        {
-            // A canonical checkout may have lost lease or binding authority.
+        if workspace::is_admitted_isolated_workspace(repo_root) && !status.blockers.is_empty() {
+            // An admitted checkout may have lost lease or binding authority.
             // Preserve the existing owner's exact refusal and recovery instead
-            // of misclassifying an authority failure as an external directory.
+            // of misclassifying an authority failure as an unattached directory.
             for blocker in &status.blockers {
                 fail(
                     &format!("{} Recovery: {}", blocker.message, blocker.resolve_hint),
@@ -6167,10 +6184,10 @@ fn validate_git_workspace_context(
                 &auto_remediable_validation_message(
                     "workspace_context_mismatch",
                     format!(
-                        "Git reports an isolated worktree at '{}' but it is not Decapod-owned under '.decapod/workspaces/'. The host worktree detector and validation context disagree about custody.",
+                        "Git reports an isolated worktree at '{}' but it is not Decapod-owned under '.decapod/workspaces/' and is not explicitly attached via `decapod workspace attach`. The host worktree detector and validation context disagree about custody.",
                         path.display()
                     ),
-                    "Agent: run `decapod workspace status`; enter the Decapod-reported worktree or run `decapod workspace ensure`, then rerun validation.",
+                    "Agent: run `decapod workspace status`; attach this worktree with `decapod workspace attach --task-id <task-id>` or enter a Decapod-managed worktree via `decapod workspace ensure`, then rerun validation.",
                 ),
                 ctx,
             );
@@ -7423,7 +7440,159 @@ fn validate_git_push_pr_gate(
         }
     };
 
-    // Check remote tracking branch or origin/<branch> commit hash
+    let origin_url = std::process::Command::new("git")
+        .args(["remote", "get-url", "origin"])
+        .current_dir(repo_root)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .filter(|u| !u.is_empty());
+
+    let canonical_local_target = crate::cli::DecapodProjectConfig::load(repo_root)
+        .ok()
+        .and_then(|c| c.proof.repository_contract)
+        .is_some_and(|c| c.canonical_local_target);
+
+    let Some(origin_url) = origin_url else {
+        if canonical_local_target {
+            pass(
+                "Repository-local candidate target (delivery_tier=local_verified; git_published=false, forge_admitted=false; no remote push or forge PR admission).",
+                ctx,
+            );
+        } else {
+            warn(
+                &format!(
+                    "Workspace branch '{}' has unpushed commits or does not exist on origin. Branch pushes and iteration are allowed before preflight; hold PR creation until intent is converged, the branch is mergeable, and full `decapod validate` succeeds against the exact current candidate and accepted target.",
+                    current_branch
+                ),
+                ctx,
+            );
+        }
+        return Ok(());
+    };
+
+    if !workspace::is_github_remote_url(&origin_url) {
+        // Non-GitHub or bare Git remote: never invoke `gh`; verify exact remote
+        // ref readback against HEAD and enforce trajectory custody (#2216).
+        let remote_ref_name = format!("refs/heads/{current_branch}");
+        let ls_remote = std::process::Command::new("git")
+            .args(["ls-remote", "--refs", "--", &origin_url, &remote_ref_name])
+            .current_dir(repo_root)
+            .output();
+        let live_remote_commit = match ls_remote {
+            Ok(o) if o.status.success() => {
+                String::from_utf8_lossy(&o.stdout).lines().find_map(|line| {
+                    let (sha, r) = line.split_once('\t')?;
+                    (r == remote_ref_name).then(|| sha.trim().to_string())
+                })
+            }
+            Ok(_) | Err(_) => {
+                fail(
+                    &format!(
+                        "REMOTE_READBACK_UNAVAILABLE: failed to read exact remote ref '{}' from non-GitHub origin for branch '{}'",
+                        remote_ref_name, current_branch
+                    ),
+                    ctx,
+                );
+                return Ok(());
+            }
+        };
+
+        let tracking_ref = format!("origin/{current_branch}");
+        let tracking_commit = std::process::Command::new("git")
+            .args(["rev-parse", &tracking_ref])
+            .current_dir(repo_root)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string());
+
+        match live_remote_commit {
+            None => {
+                if tracking_commit.as_deref() == Some(local_commit.as_str()) {
+                    fail(
+                        &format!(
+                            "REMOTE_REF_MISMATCH: local tracking ref '{}' claims HEAD {}, but live remote readback has no '{}'.",
+                            tracking_ref, local_commit, remote_ref_name
+                        ),
+                        ctx,
+                    );
+                } else {
+                    warn(
+                        &format!(
+                            "Workspace branch '{}' has unpushed commits or does not exist on origin (delivery_tier=local_verified until published; forge PR admission N/A (non-GitHub remote)). Branch pushes and iteration are allowed before preflight; hold publication until intent is converged, the branch is mergeable, and full `decapod validate` succeeds against the exact current candidate and accepted target.",
+                            current_branch
+                        ),
+                        ctx,
+                    );
+                }
+                return Ok(());
+            }
+            Some(remote_sha) if remote_sha != local_commit => {
+                let is_ancestor = std::process::Command::new("git")
+                    .args(["merge-base", "--is-ancestor", &remote_sha, &local_commit])
+                    .current_dir(repo_root)
+                    .output()
+                    .map(|o| o.status.success())
+                    .unwrap_or(false);
+                if !is_ancestor || tracking_commit.as_deref() == Some(local_commit.as_str()) {
+                    fail(
+                        &format!(
+                            "REMOTE_REF_MISMATCH: non-GitHub remote ref '{}' is at {} which diverges from or contradicts local HEAD {} (reconcile without force-pushing).",
+                            remote_ref_name, remote_sha, local_commit
+                        ),
+                        ctx,
+                    );
+                } else {
+                    warn(
+                        &format!(
+                            "Workspace branch '{}' has unpushed commits on non-GitHub remote (remote ref {} is behind local HEAD {}; forge PR admission N/A (non-GitHub remote)).",
+                            current_branch, remote_sha, local_commit
+                        ),
+                        ctx,
+                    );
+                }
+                return Ok(());
+            }
+            Some(_) => {
+                info(
+                    &format!(
+                        "delivery_tier=git_published; forge PR admission N/A (non-GitHub remote) for branch '{}'",
+                        current_branch
+                    ),
+                    ctx,
+                );
+                pass(
+                    &format!(
+                        "Workspace branch '{}' is verified on remote via exact ref readback (delivery_tier=git_published; forge PR admission N/A (non-GitHub remote)).",
+                        current_branch
+                    ),
+                    ctx,
+                );
+                match workspace::verify_trajectory_binding_for_readiness(repo_root, &current_branch)
+                {
+                    Ok(()) => pass(
+                        &format!(
+                            "Workspace branch '{}' has a verified trajectory cookie for remote publication.",
+                            current_branch
+                        ),
+                        ctx,
+                    ),
+                    Err(err) => fail(
+                        &format!(
+                            "PR_TRAJECTORY_MISSING: branch '{}' is published on remote but has no verified trajectory cookie: {}",
+                            current_branch, err
+                        ),
+                        ctx,
+                    ),
+                }
+                return Ok(());
+            }
+        }
+    }
+
+    // GitHub remote: check remote tracking branch or origin/<branch> commit hash
     let remote_ref = format!("origin/{}", current_branch);
     let remote_commit = {
         let output = std::process::Command::new("git")
@@ -7467,7 +7636,7 @@ fn validate_git_push_pr_gate(
     } else {
         pass(
             &format!(
-                "Workspace branch '{}' is pushed and matching PR exists on GitHub.",
+                "Workspace branch '{}' is pushed and matching PR exists on GitHub (delivery_tier=forge_admitted).",
                 current_branch
             ),
             ctx,

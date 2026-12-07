@@ -39,7 +39,10 @@ mod legacy_todo_recovery;
 #[path = "task_journal.rs"]
 mod task_journal;
 pub use authoring::{
-    admit_authoring, check_authoring, enforce_shared_resource_available, release_authoring_binding,
+    AuthoringBindingInfo, OWNERSHIP_KIND_DECAPOD_MANAGED, OWNERSHIP_KIND_EXTERNALLY_PROVISIONED,
+    admit_authoring, admit_external_authoring, check_authoring, detach_external_authoring,
+    enforce_shared_resource_available, is_externally_provisioned_worktree,
+    list_externally_provisioned_bindings, lookup_authoring_binding, release_authoring_binding,
 };
 pub(crate) use authoring::{authoring_actor_required_error, is_missing_or_unknown_actor};
 #[cfg(test)]
@@ -1456,7 +1459,9 @@ fn ensure_schema(conn: &Connection) -> Result<(), error::DecapodError> {
         "CREATE TABLE IF NOT EXISTS authoring_bindings (
         worktree_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, agent_id TEXT NOT NULL,
         lease_generation INTEGER NOT NULL, branch TEXT NOT NULL,
-        repository_id TEXT NOT NULL, updated_at TEXT NOT NULL);
+        repository_id TEXT NOT NULL, updated_at TEXT NOT NULL,
+        ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed',
+        external_ref TEXT);
         DELETE FROM authoring_bindings
         WHERE rowid NOT IN (
             SELECT MAX(rowid) FROM authoring_bindings GROUP BY task_id
@@ -1464,6 +1469,15 @@ fn ensure_schema(conn: &Connection) -> Result<(), error::DecapodError> {
         CREATE UNIQUE INDEX IF NOT EXISTS idx_authoring_bindings_task_id
         ON authoring_bindings(task_id);",
     )?;
+    // Idempotent column migrations for existing authoring_bindings schemas (#2215).
+    let _ = conn.execute(
+        "ALTER TABLE authoring_bindings ADD COLUMN ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed'",
+        [],
+    );
+    let _ = conn.execute(
+        "ALTER TABLE authoring_bindings ADD COLUMN external_ref TEXT",
+        [],
+    );
     conn.execute_batch(schemas::STORAGE_COMPONENTS_SCHEMA)
         .map_err(error::DecapodError::StorageError)?;
     conn.execute_batch(schemas::STORAGE_COMPONENT_REFS_SCHEMA)
@@ -2449,6 +2463,11 @@ fn cleanup_session_assignments(
     let broker = DbBroker::new(root);
     let db_path = todo_db_path(root);
     let ts = now_iso();
+    let lifecycle = if reason == "session.expired" {
+        LeaseLifecycle::Expired
+    } else {
+        LeaseLifecycle::Released
+    };
     let selection = match checkout {
         Some(checkout) => TaskJournalSelection::CheckoutOwnedBy {
             actors: stale_agents.to_vec(),
@@ -2502,12 +2521,12 @@ fn cleanup_session_assignments(
                     let changed = conn
                         .execute(
                             "UPDATE tasks
-                             SET assigned_to = '', assigned_at = NULL, updated_at = ?1,
-                                 revision = revision + 1
-                             WHERE id = ?2
-                               AND assigned_to = ?3
+                             SET assigned_to = '', assigned_at = NULL, lease_expires_at = NULL,
+                                 lease_lifecycle = ?1, updated_at = ?2, revision = revision + 1
+                             WHERE id = ?3
+                               AND assigned_to = ?4
                                AND status NOT IN ('done', 'archived')",
-                            crate::core::db::params![ts, task_id, agent_id],
+                            crate::core::db::params![lifecycle.as_str(), ts, task_id, agent_id],
                         )
                         .map_err(error::DecapodError::StorageError)?;
                     if changed > 0 {

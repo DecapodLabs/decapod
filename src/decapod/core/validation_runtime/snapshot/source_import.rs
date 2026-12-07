@@ -608,11 +608,20 @@ pub(super) fn source_dependencies(
         .obligations()
         .iter()
         .any(|o| o.key.job == "test-prepare");
+    let has_core_library = project
+        .catalog
+        .obligations()
+        .iter()
+        .any(|o| o.key.job == "test-core-library");
     let jobs: &[&str] = match check.id {
         "health" | "governance-artifacts" => &["setup"],
         "integration-status" => &["integration-prepare", "test-integration"],
         _ if check.job == "test-integration" => &["integration-prepare"],
+        "selective-core-status" if has_test_prepare && has_core_library => {
+            &["test-prepare", "test-core", "test-core-library"]
+        }
         "selective-core-status" if has_test_prepare => &["test-prepare", "test-core"],
+        "selective-core-status" if has_core_library => &["test-core-library"],
         "selective-cli-status" if has_test_prepare => &["test-prepare", "test-cli"],
         _ if has_test_prepare && matches!(check.job, "test-core" | "test-cli") => &["test-prepare"],
         _ => &[],
@@ -685,6 +694,7 @@ fn job_name_with_counts(
             "Detect Migration Script Changes"
         }
         (".github/workflows/ci.yml", "supabase-consumer") => "Supabase consumer (offline fixtures)",
+        (".github/workflows/ci.yml", "test-core-library") => "Tests (Rust library)",
         (".github/workflows/ci.yml", "workspace-lifecycle-docker") => {
             "Workspace lifecycle (actual Docker)"
         }
@@ -795,7 +805,8 @@ pub(super) fn buildkite_sources(
         .map(|o| o.key.workflow.as_str())
         .collect();
     let paths: Vec<_> = project.facts.changed_paths.iter().cloned().collect();
-    let source_jobs = source::inventory(&paths, false);
+    let source_jobs =
+        source::inventory_with_consumer_proof(&paths, false, project.sources.consumer_proof());
     for workflow in workflows {
         let workflow_started = Instant::now();
         eprintln!("Buildkite collection: stage=metadata_discovery workflow={workflow}");

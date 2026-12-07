@@ -230,14 +230,15 @@ fn accepted_executor_fixture() -> Fixture {
             include_bytes!("../../../../.github/workflows/security-audit.yml").as_slice(),
         ),
     ] {
-        assert_eq!(
-            profile::reviewed_workflow_digests()
-                .iter()
-                .find(|(known, _)| *known == path)
-                .unwrap()
-                .1,
-            hash(bytes),
-            "fixture must use the reviewed workflow: {path}",
+        let expected = profile::reviewed_workflow_digests()
+            .iter()
+            .find(|(known, _)| *known == path)
+            .expect("fixture workflow must be in the reviewed catalog")
+            .1;
+        let actual = hash(bytes);
+        assert!(
+            profile::is_reviewed_workflow_digest(path, expected, Some(&actual)),
+            "fixture must use a reviewed workflow: {path} ({actual})",
         );
         write_source(&fixture, path, bytes);
     }

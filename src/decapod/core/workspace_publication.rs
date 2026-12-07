@@ -653,6 +653,13 @@ fn quarantine_pr(
     }
 }
 
+#[derive(Debug)]
+pub(super) struct VerifiedPullRequest {
+    pub(super) url: String,
+    pub(super) reused: bool,
+    pub(super) draft: bool,
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn ensure_and_verify_pr_for_target(
     repo: &Path,
@@ -665,7 +672,7 @@ pub(super) fn ensure_and_verify_pr_for_target(
     title: Option<&str>,
     description: Option<&str>,
     expected_pr: Option<u64>,
-) -> Result<(String, bool), DecapodError> {
+) -> Result<VerifiedPullRequest, DecapodError> {
     let result = ensure_and_verify_pr_with_target(
         &mut |args| gh(repo, args),
         slug,
@@ -712,7 +719,7 @@ pub(super) fn ensure_and_verify_pr(
         description,
         None,
     )
-    .map(|(url, _)| url)
+    .map(|pr| pr.url)
 }
 
 fn metadata_for_create(
@@ -809,7 +816,7 @@ fn ensure_and_verify_pr_with(
     metadata: impl FnOnce() -> Result<(String, String), DecapodError>,
 ) -> Result<String, DecapodError> {
     ensure_and_verify_pr_with_target(call, slug, branch, base, proof, None, admission, metadata)
-        .map(|(url, _)| url)
+        .map(|pr| pr.url)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -822,7 +829,7 @@ fn ensure_and_verify_pr_with_target(
     expected_pr: Option<u64>,
     admission: &mut impl FnMut() -> Result<(), DecapodError>,
     metadata: impl FnOnce() -> Result<(String, String), DecapodError>,
-) -> Result<(String, bool), DecapodError> {
+) -> Result<VerifiedPullRequest, DecapodError> {
     admission()?;
     let (number, reused) = match find_pr(call, slug, branch)? {
         Some(number) => {
@@ -922,7 +929,11 @@ fn ensure_and_verify_pr_with_target(
             ));
         }
         admission()?;
-        Ok((final_pr.html_url, reused))
+        Ok(VerifiedPullRequest {
+            url: final_pr.html_url,
+            reused,
+            draft: final_pr.draft,
+        })
     })();
     result.map_err(|error| {
         let quarantine = match quarantine_pr(call, slug, branch, base, number) {

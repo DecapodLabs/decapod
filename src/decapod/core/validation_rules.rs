@@ -910,6 +910,7 @@ impl RuleRegistry {
                 required_steps: vec![
                     "Inspect the exact candidate diff, transition ID (`<transition-id>`), and changed proof-relevant paths before PR review/merge.".to_string(),
                     "Preserve the accepted proof policy or provide an independently verified exact transition approval for `<transition-id>` under scope `repo.pr-readiness.v1`.".to_string(),
+                    "For local canonical-ledger authorization, a human maintainer must execute under an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`, distinct from `--actor <maintainer>` human attribution) bound to the exact candidate commit.".to_string(),
                     "For CI, pass a maintainer-signed receipt in DECAPOD_REPO_TRANSITION_APPROVAL; for Cloud validation, pass an authenticated Cloud decision ID in DECAPOD_REPO_TRANSITION_DECISION_ID (or merge via PR review when configured).".to_string(),
                 ],
                 autonomous_remediation_permitted: false,
@@ -2161,6 +2162,21 @@ fn evaluate_policy_transition_with_approval(
                     &cc.reviewed_commands_digest,
                 )
                 .ok(),
+                (Some(ap), Some(cp), None, Some(cc)) => {
+                    super::repository_profile::legacy_accepted_commands_digest(&accepted.commands)
+                        .ok()
+                        .and_then(|legacy_digest| {
+                            repo_policy_transition_id(
+                                &base_sha,
+                                &head_sha,
+                                &ap.reviewed_sources_digest,
+                                &cp.reviewed_sources_digest,
+                                &legacy_digest,
+                                &cc.reviewed_commands_digest,
+                            )
+                            .ok()
+                        })
+                }
                 _ => None,
             };
             let changed_paths = changed_inventory_paths_between(root, &base_sha, &head_sha);

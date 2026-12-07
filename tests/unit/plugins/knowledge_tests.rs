@@ -23,6 +23,30 @@ fn packet(store: &Store, root: &Path) -> KnowledgeContext {
 }
 
 #[test]
+fn explicit_queries_without_searchable_terms_keep_advisory_results_empty() {
+    let (temp, store) = fixture();
+    add_knowledge(&store, add("record", "accepted design guidance")).unwrap();
+
+    for query in ["", "?!", "an"] {
+        let context = resolve_context(&store, temp.path(), Some(query), None, &[], None).unwrap();
+        assert_eq!(
+            context.status, "no_relevant_advisory_knowledge",
+            "{query:?}"
+        );
+        assert!(context.records.is_empty(), "{query:?}");
+        assert_eq!(context.excluded.get("irrelevant"), Some(&1), "{query:?}");
+        assert_eq!(context.content_bytes, 0);
+    }
+
+    for query in [None, Some("design")] {
+        let context = resolve_context(&store, temp.path(), query, None, &[], None).unwrap();
+        assert_eq!(context.status, "advisory_knowledge_selected");
+        assert_eq!(context.records.len(), 1);
+        assert_eq!(context.records[0].id, "record");
+    }
+}
+
+#[test]
 fn fresh_session_projects_the_correction_and_preserves_rejected_history() {
     let (temp, store) = fixture();
     add_knowledge(&store, add("B", &"rejected design B ".repeat(20))).unwrap();
@@ -88,6 +112,62 @@ fn private_unrelated_and_expired_records_never_enter_the_packet() {
         !serde_json::to_string(&context)
             .unwrap()
             .contains("private design")
+    );
+}
+
+#[test]
+fn typed_decision_window_caps_advisory_context_freshness() {
+    let (temp, store) = fixture();
+    let mut entry = add("legacy", "existing design advice");
+    entry.expires_ts = Some("1893456020Z");
+    add_knowledge(&store, entry).unwrap();
+    for (scope, effective_from) in [
+        ("root", "2030-01-01T05:00:10+05:00"),
+        ("task:unrelated", "2030-01-01T00:00:05Z"),
+    ] {
+        crate::plugins::federation::add_node(
+            &store,
+            "new design choice",
+            "decision",
+            "notable",
+            "human_confirmed",
+            "scheduled design advice",
+            "cmd:fixture",
+            "accepted",
+            scope,
+            Some(effective_from),
+            "fixture",
+        )
+        .unwrap();
+    }
+    let at = |as_of| {
+        resolve_context(
+            &store,
+            temp.path(),
+            Some("design"),
+            Some("fixture-task"),
+            &[],
+            Some(as_of),
+        )
+        .unwrap()
+    };
+    let before = at("1893456000Z");
+    assert_eq!(before.valid_until.as_deref(), Some("1893456010Z"));
+    assert_eq!(before.records.len(), 1);
+    assert_eq!(before.records[0].id, "legacy");
+
+    let after = at("1893456010Z");
+    assert_eq!(after.valid_until.as_deref(), Some("1893456020Z"));
+    assert_eq!(after.records.len(), 2);
+    let scheduled = after
+        .records
+        .iter()
+        .find(|record| record.id.starts_with("federation:"))
+        .unwrap();
+    assert_eq!(scheduled.scope, "root");
+    assert_eq!(
+        scheduled.authority,
+        "advisory_below_current_intent_and_policy"
     );
 }
 
