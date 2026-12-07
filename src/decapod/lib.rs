@@ -10226,7 +10226,7 @@ fn run_current_workbranch_readiness_with(
             finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
-                &current_agent_id(),
+                &actor,
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -10265,7 +10265,7 @@ fn run_current_workbranch_readiness_with(
             finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
-                &current_agent_id(),
+                &actor,
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -10304,7 +10304,7 @@ fn run_current_workbranch_readiness_with(
         finalize_workbranch_readiness(
             &history_store,
             workspace_root,
-            &current_agent_id(),
+            &actor,
             history_binding.as_ref(),
             &mut report,
         );

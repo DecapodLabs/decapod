@@ -1483,6 +1483,11 @@
       "id": "chk-2236-merge-84d5a341e",
       "summary": "Integrate origin/master 84d5a341e (v0.180.0, #2250, #2261) while preserving #2236 source, tests, and full living specs",
       "input_digest": "sha256:903dcb5b99000805d652d0d6a5d4387a2835de8445d38ce2b1c43774264ffde3"
+    },
+    {
+      "id": "chk-2236-finalize-readiness-actor",
+      "summary": "Thread explicit invocation actor into finalize_workbranch_readiness instead of process-global current_agent_id",
+      "input_digest": "sha256:f935191a49c7537275b9011b28ee25b33b65efe0e0587850e9b2221aa2ef464e"
     }
   ],
   "intents": {
