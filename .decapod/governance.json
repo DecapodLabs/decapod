@@ -1528,6 +1528,11 @@
       "id": "chk-2236-v01800-validation-md",
       "summary": "Refresh VALIDATION.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
       "input_digest": "sha256:137d3e292103debf0854c3f9721daeb2438535e5b0ee543ee12b0420809dc184"
+    },
+    {
+      "id": "chk-2236-v01800--manifest-json",
+      "summary": "Refresh .manifest.json attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
+      "input_digest": "sha256:dad8dea9712640ba3a3af0551ac66ac238a2e8baf9f36531ebb46d5bebfe3dd4"
     }
   ],
   "intents": {
