@@ -1105,6 +1105,11 @@
       "id": "issue-2265-operations-review",
       "summary": "Review operations for the Cargo and Bazel lock refresh",
       "input_digest": "sha256:bd347c91901deb42c85fcec02fd4c51aad01173de44fa1b6eb2db203c8253b94"
+    },
+    {
+      "id": "issue-2265-inventory-plan",
+      "summary": "Record the required dependency inventory reconciliation",
+      "input_digest": "sha256:bde5ed51983e8cdc8b7a9b83af6aa3bfce5f4e486845b536aeea042fd24773a4"
     }
   ],
   "intents": {
@@ -1280,12 +1285,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph.",
+      "intent": "Patch the existing serde_json dependency and reconcile the reviewed digest for the manifests and locks it changes.",
       "original_request": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph.",
       "phases": [],
       "proof_hooks": [
-        "Cargo deny must clear both advisories with its existing policy. Verify the regenerated Bazel lock and run the existing RPC contract tests.",
-        "Publish a signed PR with per-file checkpoints. Merge after all applicable GitHub Actions pass, then verify release delivery."
+        "Compare the three changing proof inputs with the signed base, record only the reviewed inventory digest, and retain the authenticated GitHub Actions proof requirement."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1330,7 +1334,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796637744Z"
+      "updated_at": "1796637902Z"
     },
     "trajectory": {
       "active_boundaries": [
