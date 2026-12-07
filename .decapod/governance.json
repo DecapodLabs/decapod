@@ -1146,6 +1146,11 @@
       "id": "issue-2179-v01800-merge",
       "summary": "Integrate signed master after PR #2259",
       "input_digest": "sha256:552b478b85250266f20a8232c3294e9babea7990da59662d63870190aec17974"
+    },
+    {
+      "id": "issue-2179-v01800-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:738d7ed6cfe784d2e7320c65e8dcd21952cd3cae73ccf097ddf05a229b0f23f6"
     }
   ],
   "intents": {
@@ -1385,7 +1390,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796597046Z"
+      "updated_at": "1796605014Z"
     },
     "trajectory": {
       "active_boundaries": [
