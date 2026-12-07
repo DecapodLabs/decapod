@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
+    "accepted_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1066,176 +1066,148 @@
     }
   },
   "change": {
-    "id": "change_01M94QEEXAYZW1KFNK118PWKNF",
-    "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
+    "id": "change_01M926BFME0RD7NER5FBAY07AM",
+    "base_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2194-after2252-composed-evidence": {
-      "statement": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The applicable focused tests passed on the composition.",
-      "falsifier": "A read-only invocation mutates the retained database, ignores a current proof, treats an ambiguous claim as unique, or opens retained Local storage for a configured Cloud checkout.",
+    "issue-2119-after2242-composed-evidence": {
+      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
+      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
       "status": "supported",
       "proof_refs": [
-        "tests/health_inspection_2194.rs"
+        "tests/unit/core/effective_grant_tests.rs"
       ]
     },
-    "issue-2194-after2253-composed-evidence": {
-      "statement": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The applicable focused tests passed on the composition.",
-      "falsifier": "A read-only invocation mutates the retained database, ignores a current proof, treats an ambiguous claim as unique, or opens retained Local storage for a configured Cloud checkout.",
+    "issue-2119-after2252-composed-evidence": {
+      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
+      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
       "status": "supported",
       "proof_refs": [
-        "tests/health_inspection_2194.rs"
+        "tests/unit/core/effective_grant_tests.rs"
       ]
     },
-    "issue-2194-b88-tested-evidence": {
-      "statement": "Bounded Local health inspection evaluates canonical evidence without refreshing cached health or mutating the datastore.",
-      "falsifier": "A valid inspection updates fixture storage, resolves an ambiguous claim, or accepts retained Local data as Cloud evidence.",
+    "issue-2119-after2253-composed-evidence": {
+      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
+      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
       "status": "supported",
       "proof_refs": [
-        "tests/health_inspection_2194.rs"
+        "tests/unit/core/effective_grant_tests.rs"
       ]
     },
-    "issue-2194-v01770-composed-evidence": {
-      "statement": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The applicable focused tests passed on the composition.",
-      "falsifier": "A read-only invocation mutates the retained database, ignores a current proof, treats an ambiguous claim as unique, or opens retained Local storage for a configured Cloud checkout.",
+    "issue-2119-publication-grant-readiness": {
+      "statement": "A path outside the task publication grant prevents a full current-workbranch readiness verdict, retaining the underlying proof status.",
+      "falsifier": "A fixture can report publication readiness despite the same candidate being refused by the publication grant, or the denial changes the execution proof from passing to failing.",
       "status": "supported",
       "proof_refs": [
-        "tests/health_inspection_2194.rs"
+        "tests/unit/core/effective_grant_tests.rs"
       ]
     },
-    "issue-2194-v01780-composed-evidence": {
-      "statement": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The applicable focused tests passed on the composition.",
-      "falsifier": "A read-only invocation mutates the retained database, ignores a current proof, treats an ambiguous claim as unique, or opens retained Local storage for a configured Cloud checkout.",
+    "issue-2119-v01790-path-denial": {
+      "statement": "The focused regression passed against v0.179.0, preserving an executed proof while refusing publication readiness for an out-of-scope candidate path.",
+      "falsifier": "Validation advertises readiness for the denied path, discards the executed proof, or skips the publication-time grant check.",
       "status": "supported",
       "proof_refs": [
-        "tests/health_inspection_2194.rs"
-      ]
-    },
-    "issue-2194-v01790-composed-evidence": {
-      "statement": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The applicable focused tests passed on the composition.",
-      "falsifier": "A read-only invocation mutates the retained database, ignores a current proof, treats an ambiguous claim as unique, or opens retained Local storage for a configured Cloud checkout.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/health_inspection_2194.rs"
+        "tests/unit/core/effective_grant_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2194-v01760-plan",
-      "summary": "Record scoped work for health",
-      "input_digest": "sha256:5d311330f88f522389067276969bcd1e18252af7a5614a792157e62d0bab605f"
+      "id": "issue-2119-v01740-scope",
+      "summary": "Record the verified publication grant readiness scope",
+      "input_digest": "sha256:236d878e07258c3d4e2e17f47b15824d0a782e8aeea7f0c10a6eaf7cb452d0be"
     },
     {
-      "id": "issue-2194-v01760-reviews",
-      "summary": "Record health living-spec reviews",
-      "input_digest": "sha256:6a0e16a82de428e4ca6c24ee7f8f943bcf4263959a7484887fb11679fbb348c0"
+      "id": "issue-2119-v01740-spec-reviews",
+      "summary": "Record the publication grant readiness spec reviews",
+      "input_digest": "sha256:6f4937a6689cb561a781572c8b35736832b576df50bc7d3d6e9ed26d70fb48ca"
     },
     {
-      "id": "issue-2194-v01760-proof",
-      "summary": "Record tested evidence for #2194",
-      "input_digest": "sha256:87abbb83d7f9c0dbd3073b084e8155885942075eebe98159e07f5ecb39de107c"
+      "id": "2119-accepted-v01741-merge",
+      "summary": "Integrate current signed master and preserve the reviewed source patch",
+      "input_digest": "sha256:37071769dcc5dd74e40a6ea39acf7c5819041f225d6cf34f9b4d10d0da8cf224"
     },
     {
-      "id": "issue-2194-v01770-merge",
-      "summary": "Integrate signed v0.177.0 with the verified PR source",
-      "input_digest": "sha256:fdc793fb7f3fabdde91dd88e0cd826cae30bffdcdd06ed0d2707475bacaf51bd"
+      "id": "2119-accepted-v01741-spec-governance",
+      "summary": "Record governance after accepted strict workbranch review",
+      "input_digest": "sha256:dfaa7e6c086e1d440607ef4035192891fa8a0e09f2c5d80150d71cb7cfe52bb7"
     },
     {
-      "id": "issue-2194-v01770-scope",
-      "summary": "Record integrated scope for PR #2242",
-      "input_digest": "sha256:64c64bba9122a06125d8c6af86b9cbdc070b19717a53c420cf3f828583284b56"
+      "id": "issue-2119-v01790-accepted-merge",
+      "summary": "Integrate signed v0.179.0 for the publication grant readiness fix",
+      "input_digest": "sha256:53ee576d2440aff4f9ee77cb7dcb4090a99aaeaea961452c0290a4a24a062b09"
     },
     {
-      "id": "issue-2194-v01770-reviews",
-      "summary": "Record v0.177.0 reviews for PR #2242",
-      "input_digest": "sha256:dc63da2352c58938527c12d1bae310d33daf1e685ad51a6b302ee365ffb6392e"
+      "id": "issue-2119-v01790-reviewed-proof",
+      "summary": "Record the v0.179.0 grant-readiness evidence and spec reviews",
+      "input_digest": "sha256:f408e999f34c3d5c7533aeb8bc7caf3d900e1b4516feed3b81ffbde61edcab7c"
     },
     {
-      "id": "issue-2194-v01780-merge",
-      "summary": "Integrate signed v0.178.0 with the verified PR source",
-      "input_digest": "sha256:948f76c62eb1da565bc9db53303d2a68ad3eec946479125d200f0814326034c7"
-    },
-    {
-      "id": "issue-2194-v01780-scope",
-      "summary": "Record integrated scope for PR #2242",
-      "input_digest": "sha256:c4dc3ac000d6512478c45aed3098c21c7e2c13676d46a1fb39bc3fdf8832616b"
-    },
-    {
-      "id": "issue-2194-v01780-reviews",
-      "summary": "Record v0.178.0 reviews for PR #2242",
-      "input_digest": "sha256:319d19b6be15973e879b15ab6c20d1b0a0597ee31ba24a0603583f7aa8f891fe"
-    },
-    {
-      "id": "issue-2194-v01790-merge",
-      "summary": "Integrate signed v0.179.0 with the verified PR source",
-      "input_digest": "sha256:06713738fd097fd0b7f4c4badd0b3b1c8e8f7175474620540234e5ee01741f09"
-    },
-    {
-      "id": "issue-2194-v01790-scope",
-      "summary": "Record integrated scope for PR #2242",
-      "input_digest": "sha256:25e21bc59850fcf9610229efcea13f6a4f149deb1b8d2ca6ad4625e390eec186"
-    },
-    {
-      "id": "issue-2194-v01790-reviews",
-      "summary": "Record v0.179.0 reviews for PR #2242",
-      "input_digest": "sha256:b7087657ed5800340ffad4731d7ff7a2b5e8915066a3e8c761b150abbbf02a55"
-    },
-    {
-      "id": "issue-2194-after2252-merge",
+      "id": "issue-2119-after2252-merge",
       "summary": "Integrate signed master after PR #2252",
-      "input_digest": "sha256:86903f52b026d4c0c68502973f39ac5aba753f16838c1b1e721a604d970f9b77"
+      "input_digest": "sha256:b128ca6fa80dabe2225d643307cf5cf51809543daa5f2943c7a092188cef2174"
     },
     {
-      "id": "issue-2194-after2252-scope",
-      "summary": "Record integrated scope for PR #2242",
-      "input_digest": "sha256:4ad4bd4d64b78dc17ec3b1ccb180358f3a33d284a34bbf8202fbd71d81e9cf21"
+      "id": "issue-2119-after2252-scope",
+      "summary": "Record integrated scope for PR #2250",
+      "input_digest": "sha256:fbd509e1170c90ba31efe4a51bbef9f536deb52300d7bc4664857baffeef89e3"
     },
     {
-      "id": "issue-2194-after2252-reviews",
-      "summary": "Record rebased reviews for PR #2242",
-      "input_digest": "sha256:931d0aa8f7c98a332a3981ef5faf3ff2049ef8a2154053774e1405cf8d53b9a3"
+      "id": "issue-2119-after2252-reviews",
+      "summary": "Record rebased reviews for PR #2250",
+      "input_digest": "sha256:51b30e7c82aae4f2164c93787c9cf10ed5c5048ff66fdee7b71278c5eef7a461"
     },
     {
-      "id": "issue-2194-after2253-merge",
+      "id": "issue-2119-after2253-merge",
       "summary": "Integrate signed master after release PR #2253",
-      "input_digest": "sha256:af9b20426347fe521652f6e1ebb52d029b992495bc8ec205324524671a57f619"
+      "input_digest": "sha256:6d2a49c9036fa50461c1826d345e0127d97b912801bc5d1e55ca3ae825db8526"
     },
     {
-      "id": "issue-2194-after2253-scope",
-      "summary": "Record integrated scope for PR #2242",
-      "input_digest": "sha256:f79bb46050d0a9ec99d6ba42b8ea48588e25c33b956a9a0527857cc87d9235c5"
+      "id": "issue-2119-after2253-scope",
+      "summary": "Record integrated scope for PR #2250",
+      "input_digest": "sha256:ac9b4ec810c72986d63780aa0aa850c8abb58bc6d8e11543ae8293d4bf9c85e9"
     },
     {
-      "id": "issue-2194-after2253-reviews",
-      "summary": "Record rebased reviews for PR #2242",
-      "input_digest": "sha256:c4c440598c677454b039b9800df486224e4c2aac0835315b53628b4e117fbcb4"
+      "id": "issue-2119-after2253-reviews",
+      "summary": "Record rebased reviews for PR #2250",
+      "input_digest": "sha256:b72e2a6897be1f9c0717b4d10299dd23950ba7b86ad54fc79d5180471e7e2960"
+    },
+    {
+      "id": "issue-2119-after2242-merge",
+      "summary": "Integrate signed master after PR #2242",
+      "input_digest": "sha256:1cd95b4dbef99bfec530ee9e5a3540b0f2d905457ccb80d7775d824db235f8ea"
+    },
+    {
+      "id": "issue-2119-after2242-scope",
+      "summary": "Record integrated scope for PR #2250",
+      "input_digest": "sha256:f95b5e37876f9b49b732ed422f6c1b7ac223851a6bd4405e3634533fd761cb8c"
+    },
+    {
+      "id": "issue-2119-after2242-reviews",
+      "summary": "Record rebased reviews for PR #2250",
+      "input_digest": "sha256:59b3f574a0783f9762a54b33d49a68be48939df968e6e78ee62bb5d352006296"
     }
   ],
   "intents": {
-    "intent:change_01M94QEEXAYZW1KFNK118PWKNF": {
+    "intent:change_01M926BFME0RD7NER5FBAY07AM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/plugins/health.rs",
-        "src/decapod/lib.rs",
-        "tests/health_inspection_2194.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M94QEEXAYZW1KFNK118PWKNF",
+      "id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Expose bounded read-only claim health inspection\n\nGitHub #2194. Keep the existing health cache behavior for legacy callers. Add typed read-only inspection and deterministic bounded pagination using the canonical Local evidence and current evaluation semantics.",
-      "refined_intent": "Expose bounded read-only claim health inspection\n\nGitHub #2194. Keep the existing health cache behavior for legacy callers. Add typed read-only inspection and deterministic bounded pagination using the canonical Local evidence and current evaluation semantics.",
+      "raw_intent": "Check publication grants before reporting readiness\n\nGitHub #2119. Reuse the existing workspace publication grant check so ordinary full validation cannot report a candidate authorized to publish when its current task grant refuses a changed path.",
+      "refined_intent": "Check publication grants before reporting readiness\n\nGitHub #2119. Reuse the existing workspace publication grant check so ordinary full validation cannot report a candidate authorized to publish when its current task grant refuses a changed path.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1269,24 +1241,124 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Findings cite exact observed files, symbols, and command outputs.",
-          "applicability_rationale": "Explicit analysis/draft scope requires source-grounded findings without unrequested mutation.",
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:grounded_findings",
-          "evidence_kind": "source_backed_business_artifact",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
-          "origin": "explicit_human_request",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Inspect current claim health without refreshing the cache | Add typed read-only single-claim and bounded paginated health inspection over the existing Local proof evaluator and canonical stores.",
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_ux_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1300,18 +1372,18 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Inspect current claim health without refreshing the cache | Add typed read-only single-claim and bounded paginated health inspection over the existing Local proof evaluator and canonical stores.",
+          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
           "owner": "codex-issue-iteration",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
         }
       ],
       "human_questions": [],
-      "intent": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads.",
-      "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
+      "intent": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck.",
+      "original_request": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
@@ -1319,85 +1391,122 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.1.",
-          "reviewed_code_fingerprint": "aad3f52e9f2423bf2792cd221f9bea8ea6f3b79d82f25d6b48f759c40e5edb30",
+          "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "a04892ae395f159d2929d68aa4ebf2f4d74d2eb24ab3907fed4323129812cdab",
           "spec_material_hash": "4fc371ff3c20cd39d01816a37e8240ef6119d3fce4d9fcb8d2318f682f724d72"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
-          "reviewed_code_fingerprint": "aad3f52e9f2423bf2792cd221f9bea8ea6f3b79d82f25d6b48f759c40e5edb30",
-          "spec_material_hash": "8c75805cc441db148a9ff57a0d80dbf40a86c62264e4687138259e7fbf6b2efc"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.0.",
+          "reviewed_code_fingerprint": "a04892ae395f159d2929d68aa4ebf2f4d74d2eb24ab3907fed4323129812cdab",
+          "spec_material_hash": "383bdf1529278bf4080400c347a192fc45c65b8690b8f6207f778e873edf67f1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind read-only Local claim inspection to accepted external workspace custody. Preserve current canonical evidence, bounded pagination, the existing health cache contract, and explicit unsupported hosted reads. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "aad3f52e9f2423bf2792cd221f9bea8ea6f3b79d82f25d6b48f759c40e5edb30",
+          "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "a04892ae395f159d2929d68aa4ebf2f4d74d2eb24ab3907fed4323129812cdab",
           "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Inspect current claim health without refreshing the cache",
+      "title": "Report scoped publication grant refusals in full readiness",
       "todo_ids": [
-        "test_01m94qb23wdc8eq5"
+        "bugs_01m8wykb7r6r6ggz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796595203Z"
+      "updated_at": "1796604598Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:90c5ad3c9ffd852b585f4739d02fdea7acefec5ebcefb5c64c813de3906d7371",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:b3141743c16affec6e0695d476610a6d61b829207c7d32ce9c61f0111fe9ed9e",
+      "checks": [
+        {
+          "name": "publication-grant-readiness-positive-and-negative",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M94QEEXAYZW1KFNK118PWKNF",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M94QEEXAYZW1KFNK118PWKNF",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M926BFRC0W4S1BP8Z1YRK7CA",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M926BFRC0W4S1BP8Z1YRK7CA": {
+            "evidence_only": true,
+            "id": "branch_01M926BFRC0W4S1BP8Z1YRK7CA",
+            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/effective_grant.rs",
+                  "On exact signed v0.174.0 source, the regression observed an allowed committed diff, then a refused committed config path. Readiness emitted PUBLICATION_GRANT_BLOCKED with the same underlying GRANT_PATH_NOT_ALLOWED refusal and preserved proof_ready."
+                ],
+                "proof_refs": [
+                  "publication-grant-readiness-positive-and-negative"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M94QEEXAYZW1KFNK118PWKNF",
+      "evidence": [
+        "On exact signed v0.174.0 source, the regression observed an allowed committed diff, then a refused committed config path. Readiness emitted PUBLICATION_GRANT_BLOCKED with the same underlying GRANT_PATH_NOT_ALLOWED refusal and preserved proof_ready."
+      ],
+      "inspected_files": [
+        "src/decapod/core/effective_grant.rs",
+        "src/decapod/lib.rs"
+      ],
+      "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/plugins/health.rs",
-        "src/decapod/lib.rs",
-        "tests/health_inspection_2194.rs"
+        "root"
       ],
-      "run_id": "branch_01M94QEF1H4XC32RYVN7RZX70B",
+      "run_id": "branch_01M926BFRC0W4S1BP8Z1YRK7CA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m94qb23wdc8eq5",
+      "task_id": "bugs_01m8wykb7r6r6ggz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
