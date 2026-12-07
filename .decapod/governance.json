@@ -1548,6 +1548,11 @@
       "id": "chk-2236-v01810--manifest-json",
       "summary": "Refresh .manifest.json attestation on signed v0.181.0 (#2236)",
       "input_digest": "sha256:e7dd81f5cf6834ed95a22e5a96fb252dc15517e0b12acf5f0a9c1d5352027b54"
+    },
+    {
+      "id": "chk-2236-v01810-architecture-md",
+      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.0 (#2236)",
+      "input_digest": "sha256:7d8e1fc985d2e98ce54ccfacd1aecfdb99da3f94e1f3ad6045535aa7fd9331cb"
     }
   ],
   "intents": {
@@ -1595,9 +1600,10 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md on signed v0.180.0 after integrating 84d5a341e (#2250, #2261) and threading explicit actor into finalize_workbranch_readiness (#2236).",
-          "reviewed_code_fingerprint": "eb6183a4a7a011a0867ff9f390c95a37701f7af7ced695b7f146cbfb2c93b931",
-          "spec_material_hash": "ca95d18dddfd25077364db0c105eeb25108c337c97422b2f599f6de5bdadbd82"
+          "reason": "Verified ARCHITECTURE.md on signed v0.181.0 after integrating 19a32bd0b (#2224, #2227) and deduplicating onto get_workspace_status_for_actor / evaluate_mandates_for_agent (#2236).",
+          "reviewed_code_fingerprint": "4453d90da4de6d7335dd0f07b181b842b4173608babe42eafaa07e864ce15953",
+          "reviewed_diff_fingerprint": "ab0e9cade498652aa6f7ebc276799f1eabab15d796847d93fed6a1abec2d0b8f",
+          "spec_material_hash": "d445201f89fd5cc13ce72ab768191ba65a0102a44e6871cbfc4acca2985d33a5"
         },
         {
           "disposition": "updated",
@@ -1622,7 +1628,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796626228Z"
+      "updated_at": "1796686100Z"
     },
     "trajectory": {
       "active_boundaries": [
