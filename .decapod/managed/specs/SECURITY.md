@@ -3,6 +3,11 @@
 - **Redacted `Debug` formatting on in-process library RPC requests (`src/decapod/lib.rs::LibraryRpcRequest`)**: Replaces derived `Debug` on `LibraryRpcRequest` with a manual `std::fmt::Debug` implementation that preserves operational metadata (`cwd`, `agent_id`, `op`, `request_id`) while masking `session_password` as `Some("[REDACTED]")` / `None` and redacting `params` through `core::cloud_admin::redact_json_value` and `core::trace::redact` (covering credential-bearing keys, nested objects/arrays, URL fragments, and inline secret patterns).
 - **Unmodified runtime authentication contract & regression coverage (`tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata`)**: Formatting never mutates underlying `session_password` or `params` values required by `execute_library_rpc` authentication and dispatch; synthetic-only regression tests verify both `{:?}` and `{:#?}` suppress synthetic session passwords and credential-bearing parameters while preserving operation metadata.
 
+## Strict separation of executing authority, human approval attribution, and exact-candidate admissibility (#2255, #2256)
+
+- **Non-conflation of executing principal and `--actor` attribution (`src/decapod/plugins/policy.rs`, `tests/plugins/policy.rs`)**: `approve_action_as_with_expiry` authorizes and audits the SQLite `policy.approve` broker mutation strictly under the authenticated `executing_principal` (`caller` from `run_policy_cli_as`) against `policy.control` (`core` trust), while persisting `--actor <maintainer>` exclusively as human attribution in `approvals.actor`. Unprivileged callers remain rejected fail-closed even when supplying `--actor operator`, and core-trust operators can record human attribution (for example `--actor alexhraber`) without triggering false `policy.control` broker denials or polluting broker audit logs.
+- **Preserved agent non-self-authorization boundary**: Human-authorization recovery guidance in `validation_rules.rs`, `recovery_plan.rs`, `policy.rs`, and embedded `docs/agent/*.md` explicitly surfaces the required core-trust operator identity context (`DECAPOD_AGENT_ID=operator`) separately from `--actor <maintainer>` and exact-candidate `(base, head, digests)` admissibility, while `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` error strings continue omitting `decapod govern policy approve` so autonomous agents are never steered toward self-approval.
+
 ## Fail-closed Cloud custody counter boundaries (#2235, Darkmatter #54)
 
 - **Separate enforcement of native task version and custody fence counters (`src/decapod/core/cloud_workspace.rs`)**: Separating `native_task_version` (`task.version`) from `task_revision` (`fence.task_revision`) eliminates false `CLOUD_CUSTODY_DRIFT` lockouts on newly claimed and bound Cloud worktrees (`native_task_version = 2`, `task_revision = 1`) without relaxing any drift check:
@@ -1731,7 +1736,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31`
+- Repository signal fingerprint: `4623256ac8884e0b603a7b702864cea6732d5b016c0e3f17bb1705c8a4128686`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

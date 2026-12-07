@@ -185,6 +185,15 @@
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
         "status": "open"
       },
+      "claim:cloud-custody-distinct-version-revision-2235": {
+        "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
+        "proof_refs": [
+          "src/decapod/core/cloud_workspace.rs",
+          "tests/unit/core/cloud_workspace_tests.rs"
+        ],
+        "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
+        "status": "open"
+      },
       "claim:committed-scope-enforcement": {
         "falsifier": "A clean committed forbidden edit, deletion, rename source or over-budget delta reaches provider execution or readiness",
         "proof_refs": [
@@ -1133,6 +1142,15 @@
         "src/decapod/lib.rs",
         "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
       ]
+    },
+    {
+      "id": "cp-2232-11-merge-v01800",
+      "summary": "Merge origin/master (84d5a341e, v0.180.0) and refresh projections (#2232)",
+      "input_digest": "sha256:cb96bdcfb7136ec594878f2ed8482876f6a8476eda46892067482b7dffe394ad",
+      "proof_refs": [
+        "src/decapod/lib.rs",
+        "tests/agent_interop_conformance.rs::issue_2232_library_rpc_request_debug_redacts_credentials_and_preserves_metadata"
+      ]
     }
   ],
   "intents": {
@@ -1179,23 +1197,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural changes in #2232; preserved merged v0.179.1 origin/master (PR #2242) architecture prose.",
-          "reviewed_code_fingerprint": "9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31",
-          "spec_material_hash": "4fc371ff3c20cd39d01816a37e8240ef6119d3fce4d9fcb8d2318f682f724d72"
+          "reason": "No architectural changes in #2232; preserved merged v0.180.0 origin/master (#2250, #2261) architecture prose.",
+          "reviewed_code_fingerprint": "4623256ac8884e0b603a7b702864cea6732d5b016c0e3f17bb1705c8a4128686",
+          "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #2232 LibraryRpcRequest Debug contract prose alongside merged v0.179.1 origin/master (PR #2242) prose.",
-          "reviewed_code_fingerprint": "9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31",
-          "spec_material_hash": "b532032c6f47bb44b02d444738966ddeb0234a0cc33d4a8dc3dfd4063bed4bde"
+          "reason": "Verified #2232 LibraryRpcRequest Debug contract prose alongside merged v0.180.0 origin/master (#2250, #2261) prose.",
+          "reviewed_code_fingerprint": "4623256ac8884e0b603a7b702864cea6732d5b016c0e3f17bb1705c8a4128686",
+          "spec_material_hash": "d7f8cd8264a32a70ee43c8d225e1c65f68f7496f3268735a4e7a4c8704c524fa"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #2232 LibraryRpcRequest Debug redaction prose alongside merged v0.179.1 origin/master (PR #2242) prose.",
-          "reviewed_code_fingerprint": "9a79337088ac6de5359ea3254af93997791e543a8308bffb8583a74e34bbdd31",
-          "spec_material_hash": "9cea821832c402e5693701a2bd373f657f16a566758e6cc2c3db8f25dabcb6ed"
+          "reason": "Verified #2232 LibraryRpcRequest Debug redaction prose alongside merged v0.180.0 origin/master (#2250, #2261) prose.",
+          "reviewed_code_fingerprint": "4623256ac8884e0b603a7b702864cea6732d5b016c0e3f17bb1705c8a4128686",
+          "spec_material_hash": "906d4093b19a1242e1ede66e5880511ff4e0beee2b1e3c12ba333bd8a33dc0aa"
         }
       ],
       "state": "APPROVED",
@@ -1206,7 +1224,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796600791Z"
+      "updated_at": "1796626215Z"
     },
     "trajectory": {
       "active_boundaries": [
