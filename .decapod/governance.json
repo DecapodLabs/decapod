@@ -1224,6 +1224,11 @@
       "id": "issue-2179-after-2265-merge",
       "summary": "Integrate signed master after the patched release",
       "input_digest": "sha256:bf5cc27ac6cdb9bd5693cf2922699e21937cc26a74dfbf93345ed7ea6322e01d"
+    },
+    {
+      "id": "issue-2179-after-2265-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:a50991c010f66e8f81a6bdacc63906ca67fc704a08aa0f41145262ecca697173"
     }
   ],
   "intents": {
@@ -1466,7 +1471,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796634546Z"
+      "updated_at": "1796647298Z"
     },
     "trajectory": {
       "active_boundaries": [
