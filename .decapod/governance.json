@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "tests/cloud_workspace_validation_1886.rs"
       ]
+    },
+    "issue-2246-v01802-composed-evidence": {
+      "statement": "Register the contributor fixture account before performing workspace custody operations in the loopback tests. The applicable focused tests passed on the composition.",
+      "falsifier": "The fixture reaches custody without valid account registration or changes a production authorization path.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_workspace_validation_1886.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1155,6 +1163,11 @@
       "id": "issue-2246-v01802-scope",
       "summary": "Record the rebased scope for issue #2246",
       "input_digest": "sha256:ff805e7dc04fe87df9022555d17d44dfbf1680acf6f7cf94aac74fc2197dd64a"
+    },
+    {
+      "id": "issue-2246-v01802-reviews",
+      "summary": "Record exact v0.180.2 reviews for issue #2246",
+      "input_digest": "sha256:2d312707b74aeb4b286320f943510e8e10e1518beef5f4be22720b5b2a2c70b5"
     }
   ],
   "intents": {
@@ -1342,23 +1355,26 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "bd7409374950cc5068c7605f849df65654a8a0e3445206f699806a5f8b6135ea",
-          "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
+          "reason": "Register the contributor fixture account before performing workspace custody operations in the loopback tests. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "cba8af5874f5da7fed01dcec5b00ec0ce920aed722e3a21900b43c5ac2c97d6e",
+          "reviewed_diff_fingerprint": "3b63013112c0006bdbe1fdf2433cc925e7d560109f0b838a7ece17e9d463c3e9",
+          "spec_material_hash": "c73c4d3f636d67c2889837bea65e3c53de3764ce40f65367952cc7fe6f77f7d0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "bd7409374950cc5068c7605f849df65654a8a0e3445206f699806a5f8b6135ea",
-          "spec_material_hash": "383bdf1529278bf4080400c347a192fc45c65b8690b8f6207f778e873edf67f1"
+          "reason": "Register the contributor fixture account before performing workspace custody operations in the loopback tests. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "cba8af5874f5da7fed01dcec5b00ec0ce920aed722e3a21900b43c5ac2c97d6e",
+          "reviewed_diff_fingerprint": "3b63013112c0006bdbe1fdf2433cc925e7d560109f0b838a7ece17e9d463c3e9",
+          "spec_material_hash": "be4669e0535e4534ff5d5f98bfc912dfd0812fc2dfe6189a963915fe8ee37660"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "bd7409374950cc5068c7605f849df65654a8a0e3445206f699806a5f8b6135ea",
-          "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
+          "reason": "Register the contributor fixture account before performing workspace custody operations in the loopback tests. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "cba8af5874f5da7fed01dcec5b00ec0ce920aed722e3a21900b43c5ac2c97d6e",
+          "reviewed_diff_fingerprint": "3b63013112c0006bdbe1fdf2433cc925e7d560109f0b838a7ece17e9d463c3e9",
+          "spec_material_hash": "9479a503555c3d7213059484184c38be422032c2371eb1d2af4ff40bcf2750cc"
         }
       ],
       "state": "APPROVED",
@@ -1369,7 +1385,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796634849Z"
+      "updated_at": "1796634936Z"
     },
     "trajectory": {
       "active_boundaries": [
