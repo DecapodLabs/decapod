@@ -1638,6 +1638,11 @@
       "id": "chk-2236-post2172-semantics-md",
       "summary": "Refresh SEMANTICS.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
       "input_digest": "sha256:aaef148f607ae0b05f443cf3f0b2601bec28cef348467b8562aeccd21bf1736a"
+    },
+    {
+      "id": "chk-2236-post2172-validation-md",
+      "summary": "Refresh VALIDATION.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
+      "input_digest": "sha256:e3b4bd5e58a2b5fb54b7222c11bd7706c37aa63637c99d9d0b7385905ca1f961"
     }
   ],
   "intents": {
