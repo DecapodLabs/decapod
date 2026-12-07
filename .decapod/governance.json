@@ -185,6 +185,15 @@
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
         "status": "open"
       },
+      "claim:cloud-custody-distinct-version-revision-2235": {
+        "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
+        "proof_refs": [
+          "src/decapod/core/cloud_workspace.rs",
+          "tests/unit/core/cloud_workspace_tests.rs"
+        ],
+        "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
+        "status": "open"
+      },
       "claim:committed-scope-enforcement": {
         "falsifier": "A clean committed forbidden edit, deletion, rename source or over-budget delta reaches provider execution or readiness",
         "proof_refs": [
@@ -1250,6 +1259,11 @@
       "id": "issue-2217-v01791-reviews",
       "summary": "Record post-merge diff-fingerprint-bound spec reviews for PR #2227 against v0.179.1 (9510281d2)",
       "input_digest": "sha256:3cc28129f31631fa307fe823c425c697587a94cd94c382205333cc912aeb6318"
+    },
+    {
+      "id": "issue-2217-stage2261-merge",
+      "summary": "Integrate signed master after PR #2261",
+      "input_digest": "sha256:af54a2135ee7cc779062dc86586793a6efb7579ef9d8feaaa94b5f1217f4d6ab"
     }
   ],
   "intents": {

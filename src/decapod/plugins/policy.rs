@@ -55,6 +55,7 @@ pub enum PolicyCommand {
     Approve {
         #[clap(long)]
         id: String,
+        /// Human approver attribution recorded on the approval entry (never elevates executing authority).
         #[clap(long, default_value = "operator")]
         actor: String,
         #[clap(long, default_value = "global")]
@@ -164,7 +165,7 @@ pub fn run_policy_cli_as(
             println!("Risk Level: {level:?}");
             println!("Fingerprint: {fingerprint}");
             println!(
-                "Approval Command: decapod govern policy approve --id {fingerprint} --scope global"
+                "Approval Command: DECAPOD_AGENT_ID=operator decapod govern policy approve --id {fingerprint} --scope global --actor <maintainer>"
             );
             println!("Requirements: {requirements:?}");
             println!("Human-in-the-loop Required: {hitl_required}");
@@ -236,13 +237,20 @@ pub fn run_policy_cli_as(
                 ));
             }
             let expires_at = expiry_after_seconds(expires_in_seconds)?;
-            let approval_id =
-                approve_action_with_expiry(store, &id, None, &actor, &scope, Some(&expires_at))?;
+            let approval_id = approve_action_as_with_expiry(
+                store,
+                &id,
+                None,
+                caller,
+                &actor,
+                &scope,
+                Some(&expires_at),
+            )?;
             println!("Action Approved (ID: {approval_id})");
             println!("ExpiresAt: {expires_at}");
         }
         PolicyCommand::Revoke { id } => {
-            if revoke_approval(store, &id)? {
+            if revoke_approval_as(store, &id, caller)? {
                 println!("Approval Revoked (ID: {id})");
             } else {
                 return Err(error::DecapodError::ValidationError(format!(
@@ -1110,7 +1118,7 @@ pub fn enforce_broker_mutation_policy_for_target(
     if trust_level_to_int(&actor_trust) < trust_level_to_int(required_trust) {
         if op_name == "policy.control" {
             return Err(error::DecapodError::PolicyDenied(format!(
-                "Policy gate denied for '{op_name}': zone 'policy.control' requires trust '{required_trust}' (actor '{actor}' trust '{actor_trust}' < required '{required_trust}')"
+                "Policy gate denied for '{op_name}': zone 'policy.control' requires trust '{required_trust}' (actor '{actor}' trust '{actor_trust}' < required '{required_trust}'). Execute with an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`) and supply human attribution via `--actor <maintainer>`."
             )));
         }
         return Err(error::DecapodError::PolicyDenied(format!(
@@ -1137,6 +1145,11 @@ pub fn enforce_broker_mutation_policy_for_target(
     }
     if let Some((zone_trust, zone_requires_approval)) = zone_policy_from_todo(root, zone_name)? {
         if trust_level_to_int(&actor_trust) < trust_level_to_int(&zone_trust) {
+            if zone_name == "policy.control" {
+                return Err(error::DecapodError::PolicyDenied(format!(
+                    "Policy gate denied for '{op_name}': zone '{zone_name}' requires trust '{zone_trust}' (actor '{actor}' trust '{actor_trust}' < required '{zone_trust}'). Execute with an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`) and supply human attribution via `--actor <maintainer>`."
+                )));
+            }
             return Err(error::DecapodError::PolicyDenied(format!(
                 "Policy gate denied for '{op_name}': zone '{zone_name}' requires trust '{zone_trust}' (actor '{actor_trust}')"
             )));
@@ -1170,6 +1183,25 @@ pub fn approve_action(
     approve_action_with_expiry(store, command, target_path, actor, scope, None)
 }
 
+pub fn approve_action_as(
+    store: &Store,
+    command: &str,
+    target_path: Option<&str>,
+    executing_principal: &str,
+    approved_by: &str,
+    scope: &str,
+) -> Result<String, error::DecapodError> {
+    approve_action_as_with_expiry(
+        store,
+        command,
+        target_path,
+        executing_principal,
+        approved_by,
+        scope,
+        None,
+    )
+}
+
 pub fn approve_action_with_expiry(
     store: &Store,
     command: &str,
@@ -1178,6 +1210,37 @@ pub fn approve_action_with_expiry(
     scope: &str,
     expires_at: Option<&str>,
 ) -> Result<String, error::DecapodError> {
+    approve_action_as_with_expiry(store, command, target_path, actor, actor, scope, expires_at)
+}
+
+/// Persist an explicit policy approval while keeping the authenticated
+/// executing principal (`executing_principal`) strictly separate from the human
+/// approval attribution (`approved_by`, supplied via `--actor`).
+///
+/// The broker authorizes and audits the write under `executing_principal`;
+/// `approvals.actor` records `approved_by`.
+pub fn approve_action_as_with_expiry(
+    store: &Store,
+    command: &str,
+    target_path: Option<&str>,
+    executing_principal: &str,
+    approved_by: &str,
+    scope: &str,
+    expires_at: Option<&str>,
+) -> Result<String, error::DecapodError> {
+    let executing_principal = executing_principal.trim();
+    if executing_principal.is_empty() {
+        return Err(error::DecapodError::PolicyDenied(
+            "Policy gate denied for 'policy.approve': authenticated executing principal is empty. Execute with an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`) and supply human attribution via `--actor <maintainer>`.".to_string(),
+        ));
+    }
+    let approved_by = approved_by.trim();
+    if approved_by.is_empty() || approved_by.eq_ignore_ascii_case("unknown") {
+        return Err(error::DecapodError::ValidationError(
+            "POLICY_APPROVAL_ACTOR_INVALID: --actor must identify the approving maintainer, never 'unknown'".to_string(),
+        ));
+    }
+
     let broker = DbBroker::new(&store.root);
     let db_path = policy_db_path(&store.root);
     let approval_id = crate::core::ulid::new_ulid();
@@ -1198,13 +1261,19 @@ pub fn approve_action_with_expiry(
         }
     }
 
-    broker.with_conn(&db_path, actor, None, "policy.approve", |conn| {
-        conn.execute(
-            "INSERT INTO approvals(approval_id, action_fingerprint, actor, ts, scope, expires_at) VALUES(?1, ?2, ?3, ?4, ?5, ?6)",
-            params![approval_id, fingerprint, actor, now, scope, expires_at],
-        )?;
-        Ok(())
-    })?;
+    broker.with_conn(
+        &db_path,
+        executing_principal,
+        None,
+        "policy.approve",
+        |conn| {
+            conn.execute(
+                "INSERT INTO approvals(approval_id, action_fingerprint, actor, ts, scope, expires_at) VALUES(?1, ?2, ?3, ?4, ?5, ?6)",
+                params![approval_id, fingerprint, approved_by, now, scope, expires_at],
+            )?;
+            Ok(())
+        },
+    )?;
 
     Ok(approval_id)
 }
@@ -1247,15 +1316,29 @@ pub(crate) fn approval_expiry_is_live(expiry: Option<&str>) -> bool {
 }
 
 pub fn revoke_approval(store: &Store, approval_id: &str) -> Result<bool, error::DecapodError> {
+    revoke_approval_as(store, approval_id, "operator")
+}
+
+pub fn revoke_approval_as(
+    store: &Store,
+    approval_id: &str,
+    executing_principal: &str,
+) -> Result<bool, error::DecapodError> {
     let broker = DbBroker::new(&store.root);
     let db_path = policy_db_path(&store.root);
-    broker.with_conn(&db_path, "operator", None, "policy.revoke", |conn| {
-        let changed = conn.execute(
-            "DELETE FROM approvals WHERE approval_id = ?1",
-            params![approval_id],
-        )?;
-        Ok(changed > 0)
-    })
+    broker.with_conn(
+        &db_path,
+        executing_principal,
+        None,
+        "policy.revoke",
+        |conn| {
+            let changed = conn.execute(
+                "DELETE FROM approvals WHERE approval_id = ?1",
+                params![approval_id],
+            )?;
+            Ok(changed > 0)
+        },
+    )
 }
 
 pub fn check_approval(
