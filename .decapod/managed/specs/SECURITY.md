@@ -1735,8 +1735,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (313 files)
+- Repository signal fingerprint: `9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (314 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1852,3 +1852,14 @@ The Cloud enrollment command reads the provider credential from stdin and sends 
 ## Scoped authored living-spec retrieval
 
 Scoped retrieval reads the named regular repository spec without following symlinked files or directory components. Materiality reviews bind Git entry modes along with candidate content so chmod-only edits invalidate stale attestations.
+
+### Explicit credentials for active native sessions
+
+Native callers use the current credential to resume an active Local session.
+The session acquisition lock follows the canonical repository across linked
+worktrees. Debug formatting redacts the session password and credential
+parameters before host diagnostics receive the request.
+
+### Native workspace status identity
+
+The native status response derives custody from the explicit caller with a verified session. Requests without a session can inspect checkout status without receiving authoring permission.

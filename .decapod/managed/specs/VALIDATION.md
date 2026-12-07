@@ -3022,15 +3022,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 ## Codebase Contract Snapshot
 
 - CI workflows (9): `.github/workflows/ci.yml`, `.github/workflows/constitution-sync.yml`, `.github/workflows/decapod-validate.yml`, `.github/workflows/docs.yml`, `.github/workflows/docs_autosync.yml`, `.github/workflows/docs_sync.yml`, `.github/workflows/nix-flake.yml`, `.github/workflows/release.yml`, `.github/workflows/security-audit.yml`
-- Integration test targets (196): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+180 more)
+- Integration test targets (197): `tests/acceptance/publication_admission.rs`, `tests/action_admission_2031.rs`, `tests/activation_conformance.rs`, `tests/agent_eval.rs`, `tests/agent_interop_conformance.rs`, `tests/agent_loop_cost_1989.rs`, `tests/agent_rpc_suite.rs`, `tests/analyze_readonly.rs`, `tests/assets_schema_contract.rs`, `tests/assurance_harness.rs`, `tests/build_layout_policy.rs`, `tests/canonical_evidence_gate.rs`, `tests/capability_contract_drift.rs`, `tests/causal_attribution_2024.rs`, `tests/chaos_replay.rs`, `tests/ci_checkout_policy.rs`, (+181 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (313 files)
+- Repository signal fingerprint: `9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (314 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3124,3 +3124,20 @@ The real binary inspected a seeded Local repository, preserved the database and 
   - `fixture4_no_path_name_only_exemption_negative_control`: confirms operational scripts (`scripts/bump_image.sh`) fail unreviewed pre-build checks and require `OPERATIONS.md` review, and neither `Dockerfile` base image bumps nor `.github/workflows/ci.yml` step tweaks can bypass `SPEC_MATERIALITY_CONTRADICTION`.
   - `fixture5_scoped_provenance_bound_runbook_retrieval_and_legacy_stability`: confirms `context.capsule.query` with `--scope operations` / `runbooks` / `specs` returns only the targeted authored runbook section (`2345` B full spec -> `323` B scoped snippet, `86.2%` byte reduction), strips auto-generated attestation blocks, preserves fenced bash `#` comments, binds `spec_input_hash`, `repo_signal_fingerprint`, `source_hash` (`material_body_hash`), and `authored_repository_context` provenance, and preserves deterministic hashes on legacy `core|interfaces|plugins` scopes.
 - **Regression & hygiene suites**: `context_capsule_cli` (`5/5`), `context_capsule_rpc` (`8/8`), `context_capsule_schema` (`7/7`), `intent_reconciliation_rpc` (`2/2`), `project_spec_authoring` (`2/2`), `spec_conformance` (`15/15`), `--lib` (`plan_governance`, `project_specs`, `docs`, `intent_reconcile`: `82/82`), `--lib publication::tests` (`44/44`), `cargo fmt --all -- --check`, and `CLIPPY_CONF_DIR=.config cargo clippy --all-targets -- -D warnings` all passed with 0 failures and 0 warnings.
+
+## Qualified native Rust library seam verification (#2214)
+
+- **Reproducible compatibility baseline (`origin/master` `a6473d36b`, `v0.174.3`, before edits)**:
+  - `tests/activation_conformance.rs`: `2/2` passed; `tests/agent_interop_conformance.rs`: `14/14` passed; `tests/init_reconciliation.rs`: `5/5` passed; `tests/interop_conformance.rs`: `13/13` passed (`34/34` total).
+- **Post-change verification (`cargo fmt --all -- --check`, `CLIPPY_CONF_DIR=.config cargo clippy --all-targets -- -D warnings`, `cargo build --example embedded_host`)**:
+  - Zero formatting issues, zero clippy warnings across all targets, and standalone `examples/embedded_host` builds cleanly against the `decapod` library crate.
+  - Regression parity: `activation_conformance` (`2/2`), `agent_interop_conformance` (`14/14`), `init_reconciliation` (`5/5`), `interop_conformance` (`13/13`), `advertised_rpc_sessions_match_the_actual_entry_guards` (`1/1`), `core::interop` (`25/25`), and `core::library_seam` (`3/3`) all pass with zero regressions.
+  - Conformance & parity suite (`tests/native_embedding_2214.rs`, `6/6` passed):
+    1. `standalone_binary_free_embedded_host_lifecycle_and_cold_continuation`: runs compiled `embedded_host` under a sanitized `PATH` with zero `decapod` executable on `PATH`, exercising discovery, Local init, caller-isolated session, task custody, isolated worktree, orientation/context/observation, real failed check and repair, fail-closed unverified `todo.done` (`TODO_DONE_REFUSED`), and cold continuation by a second caller (`TASK_CLAIM_CONFLICT`).
+    2. `concurrent_multi_repo_and_competing_claim_isolation`: verifies concurrent atomic first-use `initialize_project_library`, cross-repo session/DB isolation, single-winner competing `todo.claim` exclusivity, and zero process `cwd` or env bleed.
+    3. `cli_rpc_vs_native_library_decision_parity`: verifies parity across admitted ops (`interop.drift.check` `clean=true`), stale/unconfigured proof refusal, missing/wrong/revoked session refusal, uninitialized repo refusal, malformed config refusal, `CANCELLED_PRE_EFFECT` zero-write cancellation, and incompatible version/profile negotiation.
+    4. `host_security_boundary_and_negative_controls`: verifies zero writes on read-only (`0o555`), symlink-escape untrusted, `opt_out`, and `dry_run` directories, non-execution of untrusted repo hooks/Makefiles, prompt injection blocking, label/field-smuggling non-authority, and authored `AGENTS.md` preservation.
+    5. `backward_compatibility_and_mixed_version_interoperability`: verifies `decapod init` -> native library and `initialize_project_library` -> standalone `decapod` CLI + generated `AGENTS/CLAUDE/GEMINI/CODEX.md`, plus `StaleOrIncompatible` and `CloudAuthRequired` discovery.
+    6. `measured_native_vs_subprocess_ipc_overhead` (`N=15` calls on the same Local fixture): `schema.get` `0.072 ms/call` native vs `10.848 ms/call` subprocess (`151.0x`), `interop.manifest` `196.080 ms/call` native vs `1273.714 ms/call` subprocess (`6.5x`). Transport microbenchmarks measure process-spawn and IPC overhead only and never infer model reasoning or governance outcome improvements.
+
+The supported native and external workspace fixtures run together. The public curl quota fixture preserves its response and redaction assertions while creating separate synthetic executables for success and rate-limit responses.

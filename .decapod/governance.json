@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3b7b5cd4928adc691d9a51ac8207251617abb98d",
+    "accepted_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,75 +1075,272 @@
     }
   },
   "change": {
-    "id": "change_01M97YYNGXA0MGNCN4TG3GX0CV",
-    "base_commit": "3b7b5cd4928adc691d9a51ac8207251617abb98d",
+    "id": "pr-native-embed-2214",
+    "base_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2265-dependency-proof": {
-      "statement": "Cargo deny 0.20.2 accepted the patched graph, both existing RPC tests passed, and Bazel module resolution passed under strict lockfile mode.",
-      "falsifier": "The patched graph reports either RustSec advisory or a new incompatible dependency, or strict Bazel or the RPC contract tests fail.",
+    "claim-native-embed-2214": {
+      "statement": "The Decapod Rust library seam supports standalone binary-free Local embedding (discovery, idempotent init, caller-isolated session, full todo/workspace/context/observe/validate RPC lifecycle, compatibility negotiation) with zero CLI/RPC regressions, zero process-global env/cwd/SESSION_P_VAL bleed, and zero panics across the library boundary.",
+      "falsifier": "Any failure in tests/native_embedding_2214.rs (6/6), activation/agent_interop/init_reconciliation/interop_conformance (34/34), library_seam/interop/guard-parity unit tests (29/29), or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "Cargo.lock",
-        "MODULE.bazel.lock"
+        "examples/embedded_host.rs",
+        "tests/agent_interop_conformance.rs",
+        "tests/interop_conformance.rs",
+        "tests/native_embedding_2214.rs"
       ]
     },
-    "issue-2265-reviewed-source-inventory": {
-      "statement": "The dependency change affects exactly three discovered inputs. The inspected digest restores the same required GitHub Actions proof plan with proof pending.",
-      "falsifier": "The reconciled declaration hides input changes or reports readiness without authenticated provider proof.",
+    "issue-2181-embedded-fixture": {
+      "statement": "The native embedding composition preserves the external workspace alias checks. The synthetic curl quota test creates distinct executables through the fixture writer.",
+      "falsifier": "The workspace status admits an alias, leaks caller authority, or fails the fixture assertions for the HTTP 429 response and redaction.",
       "status": "supported",
       "proof_refs": [
-        ".decapod/config.toml"
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    "issue-2214-after-2265-composed-evidence": {
+      "statement": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout. The applicable focused tests passed on the composition.",
+      "falsifier": "A native request can use a different actor or checkout, lose release parity, or launch an example from a different checkout.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    "issue-2214-after2262-composed-evidence": {
+      "statement": "Preserve explicit embedded request ownership and verifier identity alongside accepted read-only Git discovery and external worktree custody. The applicable focused tests passed on the composition.",
+      "falsifier": "A request resolves a different caller identity, bypasses active lease custody, loses worktree isolation, or depends on a separately installed Decapod process.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    "issue-2214-v01802-composed-evidence": {
+      "statement": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout. The applicable focused tests passed on the composition.",
+      "falsifier": "A native request can use a different actor or checkout, lose release parity, or launch an example from a different checkout.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2265-plan",
-      "summary": "Record the scope of the serde_json advisory fix",
-      "input_digest": "sha256:2e7485fe8054db38e4006f463fb67774aaecbd0a412b84590229ecac5e5eb9ca"
+      "id": "chk-01-rpc-params",
+      "summary": "feat(rpc): add typed TodoAdd, TodoDone, and TodoList RPC parameter contracts (#2214)",
+      "input_digest": "sha256:3d4bffff0904be0aeed5978792c860438fc138ba5a62235ce671b7253e52f089",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     },
     {
-      "id": "issue-2265-proof",
-      "summary": "Record the dependency audit and compatibility evidence",
-      "input_digest": "sha256:a00036c3c3d9e38bc376a437edc556f288d44b3af6c3eb1515805827660d0317"
+      "id": "chk-22-merge-origin-master",
+      "summary": "chore(merge): integrate origin/master 14303813a (#2182)",
+      "input_digest": "sha256:987646e0e1be2f847af2e27642f4f5869bac4f28817a12c9b9bb835924d8a921",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     },
     {
-      "id": "issue-2265-operations-review",
-      "summary": "Review operations for the Cargo and Bazel lock refresh",
-      "input_digest": "sha256:bd347c91901deb42c85fcec02fd4c51aad01173de44fa1b6eb2db203c8253b94"
+      "id": "chk-32-merge-v01750",
+      "summary": "chore(merge): integrate origin/master a9ebe414f (v0.175.0)",
+      "input_digest": "sha256:ec2a5f43dfa3bb607edd7ccbbd21dba12601e5e5ec5c7cc64eabcd9bef0b998c",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     },
     {
-      "id": "issue-2265-inventory-plan",
-      "summary": "Record the required dependency inventory reconciliation",
-      "input_digest": "sha256:bde5ed51983e8cdc8b7a9b83af6aa3bfce5f4e486845b536aeea042fd24773a4"
+      "id": "chk-44-spec-reviews",
+      "summary": "chore(governance): record INTERFACES, ARCHITECTURE, and SECURITY spec reviews (#2214)",
+      "input_digest": "sha256:162f38bc4c793905aa59f625c63ba17672562ebcaa282cd3a8ea1657a3f85e1d"
     },
     {
-      "id": "issue-2265-inventory-review",
-      "summary": "Record the reviewed dependency inventory and required checks",
-      "input_digest": "sha256:60985186a467e733fb605ee909df30363cb2d7162c1738ec6ce0f8632a766b33"
+      "id": "chk-45-merge-2209",
+      "summary": "chore(merge): integrate origin/master 13ac0c3f7 (#2209)",
+      "input_digest": "sha256:62694b48e6477557cd5c93403a77debf2879c873c101885d28c2e502ffbd0a77",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    {
+      "id": "chk-55-spec-reviews-post2209",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2209 (#2214)",
+      "input_digest": "sha256:4dd3f2e72179115ad62d2818d2d7de9207b852a4d5788cf50ea3935168a76b7c"
+    },
+    {
+      "id": "chk-56-merge-v01751",
+      "summary": "chore(merge): integrate origin/master 14cdfdd4d (v0.175.1)",
+      "input_digest": "sha256:7ac30fc6755baa2746cfbd59414063ecc88492e6259ac2704d559ef41757bc86",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    {
+      "id": "chk-67-spec-reviews-v01751",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.1 (#2214)",
+      "input_digest": "sha256:798c377b77a5f508ece9f7d3e3159323b06b6d357430db9b571a2599ba27bb3d"
+    },
+    {
+      "id": "chk-68-merge-2210",
+      "summary": "chore(merge): integrate origin/master c112b3ba4 (#2210)",
+      "input_digest": "sha256:f075b7c871c6e9282335613da935c9f3b8910149c200786f8fcca93dc006580f",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    {
+      "id": "chk-78-spec-reviews-post2210",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2210 (#2214)",
+      "input_digest": "sha256:22a090289c2423df31e9d14b0a8e810d49a1375d269fc3b59b8a22a2e7b15f6f"
+    },
+    {
+      "id": "chk-79-merge-v01752",
+      "summary": "chore(merge): integrate origin/master 2633f01f8 (v0.175.2)",
+      "input_digest": "sha256:c4a812dc77c2d342522f6b8c772b51b13ce799d64eb4b8965acfaa5a95a3e59d",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
+    {
+      "id": "chk-90-spec-reviews-v01752",
+      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.2 (#2214)",
+      "input_digest": "sha256:2546f95719a4d87bb6b61fa03deb4fcdbd9f9e5a017b01e5d1855a48b2f78668"
+    },
+    {
+      "id": "issue-2214-v01753-merge",
+      "summary": "Integrate signed v0.175.3 for native embedding",
+      "input_digest": "sha256:3ecd76c133918f1d37a83c426460810104d23c1cb854575be698f2a1cc4520fc"
+    },
+    {
+      "id": "issue-2214-v01753-plan",
+      "summary": "Record the embedded session isolation scope",
+      "input_digest": "sha256:92f9fa2ee656ce301f7c81d3daa3b03d48bd4b7bf6a855bdd03c83a4fca65d5d"
+    },
+    {
+      "id": "issue-2214-v01753-reviews",
+      "summary": "Record the v0.175.3 native embedding specification reviews",
+      "input_digest": "sha256:19d04d1b8a727bf15173083d6ebee8bd55b529056acd336e87dfaf1cc640d2b9"
+    },
+    {
+      "id": "issue-2214-v01760-merge",
+      "summary": "Integrate signed v0.176.0 with the verified PR source",
+      "input_digest": "sha256:2721d86cc1840ee7960f73fc10ddd7081ccf88477ce06abaeb1a39b5e3e9719b"
+    },
+    {
+      "id": "issue-2214-v01760-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:60aea1a17302fda235e70b8ec4c2138102dbaffd5b1bc754e42f992d8a6a727d"
+    },
+    {
+      "id": "issue-2214-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #2224",
+      "input_digest": "sha256:e3bef7c5778f5b66da700d518ab54b2eb9ae7b42b9205ff4bd7aed8493c9ada8"
+    },
+    {
+      "id": "issue-2214-v01770-merge",
+      "summary": "Integrate signed v0.177.0 with the verified PR source",
+      "input_digest": "sha256:3581d34931ac88ab19954e851d868cb9e13c9ea44f1e8771903dccfb0fd9bbd5"
+    },
+    {
+      "id": "issue-2214-v01770-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:d69267d52f1f02e7ba9cf891187139e8882892b108f85489316856b27fd29f78"
+    },
+    {
+      "id": "issue-2214-v01770-reviews",
+      "summary": "Record v0.177.0 reviews for PR #2224",
+      "input_digest": "sha256:aa8c81d9357b58e0c0463105bc1afba0465da0594f3fe007cbcc4be4e334782b"
+    },
+    {
+      "id": "issue-2214-v01780-merge",
+      "summary": "Merge origin/master v0.178.0 (0f27ba589) into PR #2224, preserve authored specs and #2234 updates, refresh specs, and record v0.178.0 reviews",
+      "input_digest": "sha256:2cd53b53323944ab173d879a037f878ec1b44985a4bbf0177f52bc1e4d35816c"
+    },
+    {
+      "id": "issue-2214-v01780-dockerfile",
+      "summary": "Refresh managed Dockerfile.decapod and manifest projections for v0.178.0",
+      "input_digest": "sha256:f7e3dbf9a41ce270f77b1e16221024f7ab8648883c4621a4219ea1a4a545d709"
+    },
+    {
+      "id": "issue-2214-24bdcd3e7-merge",
+      "summary": "Merge origin/master 24bdcd3e7 (PR #2243) into PR #2224, preserve #2243 and #2214 living specs, refresh v0.178.0 projections, and record reviews",
+      "input_digest": "sha256:e749c985bafe099678d193dec8673c086ad7e8707ced2f741ee4e678f8e21b8a"
+    },
+    {
+      "id": "issue-2214-v01791-merge",
+      "summary": "Merge origin/master 9510281d2 (v0.179.1, #2240/#2252/#2253) into PR #2224, preserve authored specs, refresh v0.179.1 projections, and record reviews",
+      "input_digest": "sha256:80af5a372848c272338d5db3e0ab822ed7c8502e17b4d5fab32eb04bef0f9b95"
+    },
+    {
+      "id": "issue-2214-stage2261-merge",
+      "summary": "Integrate signed master after PR #2261",
+      "input_digest": "sha256:66a27fb5483bebd5d3f197cb8edf2ad9b024d1d16cfc543c4fe44b234daad215"
+    },
+    {
+      "id": "issue-2214-after2262-merge",
+      "summary": "Integrate signed v0.180.1 after PR #2262",
+      "input_digest": "sha256:6964a364f97e80c0e232afbf614c1725b84349fdf7a5b8716789cf75e4be716b"
+    },
+    {
+      "id": "issue-2214-after2262-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:d52a04c3ad469be939b62720e2b7c6f54bc398898aafe7c036866c98eafa5420"
+    },
+    {
+      "id": "issue-2214-after2262-reviews",
+      "summary": "Record rebased reviews for PR #2224",
+      "input_digest": "sha256:7c1775b02835207b3d34fc3c7b3ad549db493f338c051802f75ecbf1c53f5c41"
+    },
+    {
+      "id": "issue-2214-v01802-merge",
+      "summary": "Integrate signed master after PR #2264",
+      "input_digest": "sha256:7f02ac1f304b74490c8e73dd51cbde5f7290df8f65f35d5fde12a8a951b86efa"
+    },
+    {
+      "id": "issue-2214-v01802-scope",
+      "summary": "Record the rebased scope for issue #2214",
+      "input_digest": "sha256:120a42294949deec97cd7a2e980ddea56a24d1190f941fd481a8c93948fdc84d"
+    },
+    {
+      "id": "issue-2214-v01802-reviews",
+      "summary": "Record exact v0.180.2 reviews for issue #2214",
+      "input_digest": "sha256:21d2332593e03040d9a7c769dad628554c963043ba785a24942dde63c9a6f49f"
+    },
+    {
+      "id": "issue-2214-after-2265-merge",
+      "summary": "Integrate signed master after the patched release",
+      "input_digest": "sha256:7f41b80b9121cea5664497f6ce054f02770e4503c905f24f36d279a6331b6153"
+    },
+    {
+      "id": "issue-2214-after-2265-scope",
+      "summary": "Record the rebased scope for issue #2214",
+      "input_digest": "sha256:9c3ac50dfcabd88d2806ff9f2e1823c0746f1b9e22f33c2597fe8d6de4357993"
+    },
+    {
+      "id": "issue-2214-after-2265-reviews",
+      "summary": "Record reviews of the patched release for issue #2214",
+      "input_digest": "sha256:5a57948d235e49c808dae82ca03711277b61bd87b71c73c2565978ca322123ba"
     }
   ],
   "intents": {
-    "intent:change_01M97YYNGXA0MGNCN4TG3GX0CV": {
+    "intent:run-native-embed-2214": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M97YYNGXA0MGNCN4TG3GX0CV",
+      "id": "intent:run-native-embed-2214",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Raise serde_json minimum to 1.0.157 for both RustSec advisories\n\nPatch the manifest and lockfile, run dependency and RPC checks, publish the signed source, and deploy the patched release.",
-      "refined_intent": "Raise serde_json minimum to 1.0.157 for both RustSec advisories\n\nPatch the manifest and lockfile, run dependency and RPC checks, publish the signed source, and deploy the patched release.",
+      "raw_intent": "Qualify native Rust library seam for agent-runtime integration (#2214)",
+      "refined_intent": "Harden execute_library_rpc, add typed discovery/init/session/negotiation library operations, complete todo RPC ops, add standalone embedded_host example, and verify conformance/parity/overhead in native_embedding_2214",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1155,243 +1352,226 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph. | Patch serde_json to clear both RustSec advisories",
-          "owner": "codex-serde-json",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b7b5cd4928adc691d9a51ac8207251617abb98d"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph. | Patch serde_json to clear both RustSec advisories",
-          "owner": "codex-serde-json",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b7b5cd4928adc691d9a51ac8207251617abb98d"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph. | Patch serde_json to clear both RustSec advisories",
-          "owner": "codex-serde-json",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b7b5cd4928adc691d9a51ac8207251617abb98d"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph. | Patch serde_json to clear both RustSec advisories",
-          "owner": "codex-serde-json",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b7b5cd4928adc691d9a51ac8207251617abb98d"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph. | Patch serde_json to clear both RustSec advisories",
-          "owner": "codex-serde-json",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b7b5cd4928adc691d9a51ac8207251617abb98d"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph. | Patch serde_json to clear both RustSec advisories",
-          "owner": "codex-serde-json",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3b7b5cd4928adc691d9a51ac8207251617abb98d"
-        }
-      ],
       "human_questions": [],
-      "intent": "Patch the existing serde_json dependency and reconcile the reviewed digest for the manifests and locks it changes.",
-      "original_request": "Use serde_json 1.0.157 or later across the existing dependency routes while retaining the rest of the Cargo graph.",
+      "intent": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout.",
       "phases": [],
       "proof_hooks": [
-        "Compare the three changing proof inputs with the signed base, record only the reviewed inventory digest, and retain the authenticated GitHub Actions proof requirement."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The existing parser integration and independently verified build routes cover the patch-level dependency update.",
-          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
-          "reviewed_diff_fingerprint": "c7cb299eeeb27b23226a793986dcc4c7faf88b74b3b79790278a2b1dc8e05cee",
-          "spec_material_hash": "c73c4d3f636d67c2889837bea65e3c53de3764ce40f65367952cc7fe6f77f7d0"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.3.",
+          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
+          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
+          "spec_material_hash": "2abe6f2389077cd9664f4fba5ef6b896c25b1c62313fd57f52b1af7449e166c2"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The reviewed CLI, RPC and native interfaces apply to the patched JSON parser and its dependency declarations.",
-          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
-          "reviewed_diff_fingerprint": "c7cb299eeeb27b23226a793986dcc4c7faf88b74b3b79790278a2b1dc8e05cee",
-          "spec_material_hash": "be4669e0535e4534ff5d5f98bfc912dfd0812fc2dfe6189a963915fe8ee37660"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The current Cargo, Bazel, and Nix delivery routes accept the regenerated locks. The source inventory now binds the exact three changed dependency inputs.",
-          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
-          "reviewed_diff_fingerprint": "c7cb299eeeb27b23226a793986dcc4c7faf88b74b3b79790278a2b1dc8e05cee",
-          "spec_material_hash": "fa9e194b64ae64b0f722f805e9c27d7da1614ecd68e93d8fe27a795fa0e51802"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.3.",
+          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
+          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
+          "spec_material_hash": "c41f8d5bb868093451cf28460869fc7e36ef606d32630afd0da29ba53b59f7b1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The updated security contract records the patched JSON dependency floor for both RustSec advisories.",
-          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
-          "reviewed_diff_fingerprint": "c7cb299eeeb27b23226a793986dcc4c7faf88b74b3b79790278a2b1dc8e05cee",
-          "spec_material_hash": "2bf8dcabfa96606713cf5262897b4b2a7f39cfff6877acbb029d4e6d7dc78aa6"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.3.",
+          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
+          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
+          "spec_material_hash": "d8642e2ba71754ed110161d3207b7c24d9cc93b1b59b769047011721c124a02b"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Patch serde_json to clear both RustSec advisories",
+      "title": "Qualify native Rust library seam for agent-runtime integration (#2214)",
       "todo_ids": [
-        "secu_01m97yth36azp9wj"
+        "test_01m92v91nmhpx7th"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796637928Z"
+      "updated_at": "1796642873Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
       ],
-      "artifact_hash": "sha256:9c10f8ee69dbd57dcc127c21a99fa5770f5f00306a0567ef5da6d2547ab87674",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:93bcb7385702a01f890b988c5e8613e0fbc1646fc67ce0ca4342ffb5b902859e",
+      "checks": [
+        {
+          "name": "activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_activation_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_agent_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_init_reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "baseline_interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_all_targets",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "embedded_host_example_build",
+          "status": "passed"
+        },
+        {
+          "name": "init_reconciliation",
+          "status": "passed"
+        },
+        {
+          "name": "interop_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "native_embedding_2214",
+          "status": "passed"
+        },
+        {
+          "name": "unit_library_seam_and_interop_parity",
+          "status": "passed"
+        }
+      ],
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M97YYNGXA0MGNCN4TG3GX0CV",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M97YYNGXA0MGNCN4TG3GX0CV",
+            "intent_id": "intent:run-native-embed-2214",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run-native-embed-2214",
+            "event_id": "event:4",
+            "intent_id": "intent:run-native-embed-2214",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run-native-embed-2214": {
+            "evidence_only": true,
+            "id": "run-native-embed-2214",
+            "intent_id": "intent:run-native-embed-2214",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/core/library_seam.rs",
+                  "src/decapod/core/mod.rs",
+                  "src/decapod/core/rpc.rs",
+                  "src/decapod/core/interop.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/todo.rs",
+                  "src/decapod/plugins/verify.rs",
+                  "src/decapod/lib.rs",
+                  "examples/embedded_host.rs",
+                  "tests/native_embedding_2214.rs",
+                  "docs/agent/command-contracts.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
+                ],
+                "proof_refs": [
+                  "baseline_activation_conformance",
+                  "baseline_agent_interop_conformance",
+                  "baseline_init_reconciliation",
+                  "baseline_interop_conformance",
+                  "cargo_fmt_check",
+                  "cargo_clippy_all_targets",
+                  "embedded_host_example_build",
+                  "native_embedding_2214",
+                  "activation_conformance",
+                  "agent_interop_conformance",
+                  "init_reconciliation",
+                  "interop_conformance",
+                  "unit_library_seam_and_interop_parity"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M97YYNGXA0MGNCN4TG3GX0CV",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "evidence": [
+        "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
+      ],
+      "inspected_files": [
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs"
+      ],
+      "intent_id": "intent:run-native-embed-2214",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/agent/command-contracts.md",
+        "examples/embedded_host.rs",
+        "src/decapod/core/interop.rs",
+        "src/decapod/core/library_seam.rs",
+        "src/decapod/core/mod.rs",
+        "src/decapod/core/rpc.rs",
+        "src/decapod/core/todo.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/verify.rs",
+        "tests/native_embedding_2214.rs"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M97YYNNDZXB14Q1KZQ6AA4WV",
+      "run_id": "run-native-embed-2214",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01m97yth36azp9wj",
+      "task_id": "test_01m92v91nmhpx7th",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
