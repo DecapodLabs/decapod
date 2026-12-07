@@ -21,40 +21,36 @@ fn decapod_bin() -> PathBuf {
 }
 
 fn embedded_host_bin() -> PathBuf {
-    let decapod = decapod_bin();
-    let example_path = decapod
-        .parent()
-        .expect("target debug dir")
-        .join("examples")
-        .join(if cfg!(windows) {
-            "embedded_host.exe"
-        } else {
-            "embedded_host"
-        });
-    if example_path.is_file() {
-        return example_path;
-    }
-    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
-    let status = Command::new("cargo")
+    let manifest = env!("CARGO_MANIFEST_PATH");
+    let output = Command::new(env!("CARGO"))
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
         .args([
             "build",
+            "--locked",
             "--manifest-path",
-            manifest.to_str().unwrap(),
+            manifest,
             "--example",
             "embedded_host",
+            "--message-format=json-render-diagnostics",
         ])
-        .status()
+        .output()
         .expect("build embedded_host example");
     assert!(
-        status.success(),
-        "cargo build --example embedded_host failed"
+        output.status.success(),
+        "cargo build --example embedded_host failed: {}",
+        String::from_utf8_lossy(&output.stderr)
     );
-    assert!(
-        example_path.is_file(),
-        "expected compiled example binary at {}",
-        example_path.display()
-    );
-    example_path
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .filter(|message| {
+            message["reason"] == "compiler-artifact"
+                && message["manifest_path"] == manifest
+                && message["target"]["name"] == "embedded_host"
+                && message["target"]["kind"] == json!(["example"])
+        })
+        .find_map(|message| message["executable"].as_str().map(PathBuf::from))
+        .expect("Cargo reported no executable for the embedded_host example")
 }
 
 fn git_ok(dir: &Path, args: &[&str]) -> String {
