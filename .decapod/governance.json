@@ -1593,6 +1593,11 @@
       "id": "chk-2236-v01810-dockerfile-pin",
       "summary": "Pin .decapod/managed/Dockerfile.decapod to signed v0.181.0 (#2236)",
       "input_digest": "sha256:2e55a49245df26b67688a41fc5cc96a18491da788169cd9c5722d3cdf4104c0c"
+    },
+    {
+      "id": "chk-2236-merge-a94708938",
+      "summary": "Integrate origin/master a94708938 (#2172 workspace GC/storage) while preserving #2236 actor/worker isolation and full living specs",
+      "input_digest": "sha256:deb732a9b50a68ae5df02849aa1a61b9c559113786f28494a93138bda700c4e3"
     }
   ],
   "intents": {

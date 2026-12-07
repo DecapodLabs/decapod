@@ -1014,6 +1014,9 @@ pub fn ensure_workspace(
         ))
     })?;
 
+    // Best-effort bounded daemonless GC pass on workspace ensure (#2034).
+    let _ = crate::core::workspace_gc::reconcile_bounded(&main_repo, "workspace.ensure", false);
+
     let mut status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if status.git.in_worktree
         && config
@@ -1223,6 +1226,16 @@ pub fn ensure_workspace(
         crate::plugins::container::prepare_generated_container_profile(&worktree_path)?;
         let image_tag = workspace_image_tag(agent_id, branch);
         build_workspace_image(&worktree_path, &image_tag, &runtime)?;
+        let _ = crate::core::workspace_ledger::register_container_artifact(
+            &main_repo,
+            &worktree_path,
+            crate::core::workspace_ledger::ManagedResourceKind::ContainerImage,
+            ownership.invocation(),
+            &runtime,
+            &image_tag,
+            Some(branch.to_string()),
+            extract_task_ids_from_branch(branch).into_iter().next(),
+        );
 
         // Return blocker telling agent to enter container
         // We re-read status but override the blocker/container info
@@ -1264,6 +1277,8 @@ fn ensure_cloud_workspace(
         base_branch: None,
     });
     let main_repo = get_main_repo_root(repo_root)?;
+    let _ =
+        crate::core::workspace_gc::reconcile_bounded(&main_repo, "workspace.ensure.cloud", false);
     let identity = crate::core::repo_identity::resolve_repository_identity(&main_repo)?;
     let source_inventory = root_isolation(repo_root)?;
     let status = get_workspace_status_for_actor(repo_root, agent_id)?;
@@ -1379,6 +1394,18 @@ fn ensure_cloud_workspace(
         crate::plugins::container::prepare_generated_container_profile(&worktree_path)?;
         let image_tag = workspace_image_tag(agent_id, &requested_branch);
         build_workspace_image(&worktree_path, &image_tag, &runtime)?;
+        let _ = crate::core::workspace_ledger::register_container_artifact(
+            &main_repo,
+            &worktree_path,
+            crate::core::workspace_ledger::ManagedResourceKind::ContainerImage,
+            ownership.invocation(),
+            &runtime,
+            &image_tag,
+            Some(requested_branch.clone()),
+            extract_task_ids_from_branch(&requested_branch)
+                .into_iter()
+                .next(),
+        );
 
         let mut container_status = get_workspace_status_for_actor(&worktree_path, agent_id)?;
         let container_command =
@@ -1483,20 +1510,31 @@ fn create_worktree(
     let base_commit = String::from_utf8_lossy(&resolved_base.stdout)
         .trim()
         .to_string();
-    require_worktree_disk_headroom(&main_repo, &workspaces_dir, &base_commit)?;
+    let admission = crate::core::workspace_capacity::admit_new_workspace(
+        &main_repo,
+        &workspaces_dir,
+        &base_commit,
+        false,
+        None,
+    )?;
     let mut ownership =
         crate::core::workspace_lifecycle::reserve(&main_repo, &worktree_path, false)?;
 
-    // git worktree add <path> -b <branch> <base-ref>
+    // git worktree add [--no-checkout] <path> -b <branch> <base-ref>
+    let use_sparse =
+        admission.isolation_mode == crate::core::workspace_ledger::IsolationMode::SparseWorktree;
     let mut args = vec![
         "-C".to_string(),
         main_repo.to_string_lossy().to_string(),
         "worktree".to_string(),
         "add".to_string(),
-        "-b".to_string(),
-        branch.to_string(),
-        worktree_path.to_string_lossy().to_string(),
     ];
+    if use_sparse {
+        args.push("--no-checkout".to_string());
+    }
+    args.push("-b".to_string());
+    args.push(branch.to_string());
+    args.push(worktree_path.to_string_lossy().to_string());
     args.push(base_commit.clone());
     let output = Command::new("git")
         .args(&args)
@@ -1510,56 +1548,52 @@ fn create_worktree(
         )));
     }
 
+    if use_sparse {
+        crate::core::workspace_capacity::configure_sparse_worktree(&worktree_path, &[])?;
+        let checkout = Command::new("git")
+            .args([
+                "-C",
+                worktree_path.to_str().unwrap_or("."),
+                "checkout",
+                branch,
+            ])
+            .bounded_output(CONTROL_TIMEOUT)
+            .map_err(DecapodError::IoError)?;
+        if !checkout.status.success() {
+            return Err(DecapodError::ValidationError(format!(
+                "WORKSPACE_CREATE_FAILED: sparse worktree checkout failed: {}",
+                String::from_utf8_lossy(&checkout.stderr).trim()
+            )));
+        }
+    }
+
     ownership.mark_ready()?;
+    let task_id = extract_task_ids_from_branch(branch).into_iter().next();
+    let _ = crate::core::workspace_ledger::register_worktree_resource(
+        &main_repo,
+        &worktree_path,
+        ownership.invocation(),
+        ownership.directory_identity(),
+        admission.isolation_mode,
+        branch,
+        &base_commit,
+        task_id,
+        Some(agent_id.to_string()),
+    );
     Ok((worktree_path, Some(base_commit)))
 }
 
+#[allow(dead_code)]
 fn require_worktree_disk_headroom(
     repo: &Path,
     workspace_parent: &Path,
     base_commit: &str,
 ) -> Result<(), DecapodError> {
-    use crate::core::entrypoint_integrity::history_git;
-
-    let unavailable = || {
-        DecapodError::ValidationError(
-            "WORKSPACE_DISK_POLICY_UNAVAILABLE: could not read the committed worktree disk floor"
-                .into(),
-        )
-    };
-    let declaration = format!("{base_commit}:.decapod/config.toml");
-    let config = match history_git(repo, &["show", &declaration]) {
-        Some(output) if output.status.success() => output.stdout,
-        _ => {
-            let entry = history_git(
-                repo,
-                &["ls-tree", base_commit, "--", ".decapod/config.toml"],
-            )
-            .filter(|output| output.status.success())
-            .ok_or_else(unavailable)?;
-            if entry.stdout.is_empty() {
-                return Ok(());
-            }
-            return Err(unavailable());
-        }
-    };
-    let config: crate::cli::DecapodProjectConfig =
-        toml::from_str(std::str::from_utf8(&config).map_err(|_| unavailable())?)
-            .map_err(|_| unavailable())?;
-    let Some(required) = config.workspace.min_free_bytes.filter(|&bytes| bytes > 0) else {
-        return Ok(());
-    };
-    let available = fs2::available_space(workspace_parent).map_err(|error| {
-        DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_UNAVAILABLE: could not measure available bytes on the worktree filesystem: {error}"
-        ))
-    })?;
-    if available < required {
-        return Err(DecapodError::ValidationError(format!(
-            "WORKSPACE_DISK_SPACE_LOW: local worktree filesystem has {available} available bytes; the committed workspace.min_free_bytes requires {required}"
-        )));
-    }
-    Ok(())
+    crate::core::workspace_capacity::require_worktree_disk_headroom(
+        repo,
+        workspace_parent,
+        base_commit,
+    )
 }
 
 fn workspace_path_collision(path: &Path, kind: &str) -> DecapodError {
@@ -1651,6 +1685,7 @@ fn normalize_path_for_compare(path: &Path) -> String {
         .to_string()
 }
 
+#[allow(dead_code)]
 fn process_is_inside_workspace(process_dir: Option<&Path>, workspace: &Path) -> bool {
     let Some(process_dir) = process_dir else {
         return false;
@@ -2286,6 +2321,7 @@ fn clean_branch_name(name: &str) -> &str {
     s
 }
 
+#[allow(dead_code)]
 fn is_commit_in_protected_branch(main_repo: &Path, commit_hash: &str) -> bool {
     let output = Command::new("git")
         .args([
@@ -5391,6 +5427,7 @@ fn prune_workspaces_report_with_process_dir(
     Ok(WorkspacePruneReport { pruned, skipped })
 }
 
+#[allow(dead_code)]
 fn reconcile_workspace_containers(
     workspace: &Path,
     runtime: Result<String, DecapodError>,

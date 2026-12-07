@@ -1733,6 +1733,21 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "workspace.gc".to_string(),
+                description: "Inspect or reclaim verified merged workspaces and expired build scratch"
+                    .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.storage".to_string(),
+                description:
+                    "Measure physical byte accounting, storage amplification, and category breakdown"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "eval.gate".to_string(),
                 description: "Run variance-aware statistical promotion gate over eval aggregates"
                     .to_string(),
@@ -2596,6 +2611,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
         || matches!(
             op,
             "workspace.status"
+                | "workspace.storage"
                 | "context.resolve"
                 | "context.scope"
                 | "context.capsule.query"

@@ -10336,6 +10336,9 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 out["verification_status"] = serde_json::json!("CLAIMED");
                 out["remediation"] = serde_json::json!(remediation);
             }
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ = crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.done", false);
+            }
             out
         }
         TodoCommand::Archive { id, id_positional } => {
@@ -10343,7 +10346,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             let current = get_task_local(root, &task_id)?.ok_or_else(|| {
                 error::DecapodError::ValidationError(format!("Task {task_id} not found"))
             })?;
-            update_status(
+            let out = update_status(
                 store,
                 &task_id,
                 current.revision,
@@ -10359,7 +10362,12 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     error::DecapodError::MutationRejectedBeforeWrite(reason)
                 }
                 other => other,
-            })?
+            })?;
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.archive", false);
+            }
+            out
         }
         TodoCommand::Comment { id, comment } => comment_task(root, id, comment)?,
         TodoCommand::Edit {
@@ -10394,14 +10402,15 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 *lease_seconds,
                 intent_anchor.clone(),
             )?;
-            let status = out
+            let claim_ok = out
                 .get("status")
                 .and_then(|v| v.as_str())
-                .unwrap_or("error");
+                .unwrap_or("error")
+                == "ok";
             let in_container = env_bool("DECAPOD_CONTAINER", false);
             let autorun_enabled = env_bool("DECAPOD_CLAIM_AUTORUN", true);
 
-            if *mode == ClaimMode::Exclusive && status == "ok" && !in_container && autorun_enabled {
+            if *mode == ClaimMode::Exclusive && claim_ok && !in_container && autorun_enabled {
                 let launch = if crate::core::group_broker::is_internal_invocation() {
                     serde_json::json!({"status": "pending", "code": "claim_container_followup"})
                 } else {
@@ -10418,6 +10427,11 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 if let Some(obj) = out.as_object_mut() {
                     obj.insert("container".to_string(), launch);
                 }
+            }
+
+            if claim_ok && let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.claim", false);
             }
 
             out
