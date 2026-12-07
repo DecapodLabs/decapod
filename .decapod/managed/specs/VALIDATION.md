@@ -3029,7 +3029,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1ba9964d5a88dd6b52337a51329260e1b80b241c9e0b6fab4acadc0eb80dde69`
+- Repository signal fingerprint: `f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (313 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3115,6 +3115,12 @@ The combined Rust fixture passed all five concurrent worktree scenarios and two 
 
 The real binary inspected a seeded Local repository, preserved the database and WAL bytes, refused an ambiguous alias and missing claim, paginated a filtered result, and refused the unsupported Cloud route before reading the retained Local store.
 
-## Keep Cloud security evidence separate from retained Local storage
+## Materiality-driven living spec obligations & scoped runbook retrieval verification (#2217)
 
-The linked-checkout fixture preserves retained Local bytes across Cloud cutover and requires hosted evidence for mandatory execution witnesses. The existing Local action admission suite covers the Local checks.
+- **Dedicated integration & falsification suite (`tests/spec_materiality_2217.rs`, `5/5` passed)**:
+  - `fixture1_routine_internal_change_admitted_only_with_fresh_reviewed_attestation`: confirms identical unreviewed routine code changes fail `FINGERPRINT_ONLY_SPECS` across `verify_spec_materiality_or_reviewed_attestation`, `workspace::ensure_material_specs_change_in_pr`, `decapod validate --pre-build --format json`, and `intent_reconcile::reconcile_with_base`; rejects trivial/boilerplate reasons (`lgtm`, `routine change`, `no change`, `unchanged`, `ok`, `n/a`); admits the exact same routine change with zero authored spec prose churn once fresh substantive `unchanged-with-reason` reviews are recorded.
+  - `fixture2_material_contract_changes_reject_falsified_unchanged_with_reason`: confirms `.decapod/config.toml` `[custody]` isolation edits and public `schemas/*.schema.json` + `src/cli.rs` edits fail closed with `SPEC_MATERIALITY_CONTRADICTION` under `unchanged-with-reason`, while explicit `requires-decision` -> `resolve-spec-review --decision-ref` human resolution is lawfully admitted.
+  - `fixture3_post_review_edit_or_base_advance_fails_stale_spec_review`: confirms uncommitted edits, committed edits, and upstream `master` base advancement all immediately invalidate reviews with `STALE_SPEC_REVIEW`.
+  - `fixture4_no_path_name_only_exemption_negative_control`: confirms operational scripts (`scripts/bump_image.sh`) fail unreviewed pre-build checks and require `OPERATIONS.md` review, and neither `Dockerfile` base image bumps nor `.github/workflows/ci.yml` step tweaks can bypass `SPEC_MATERIALITY_CONTRADICTION`.
+  - `fixture5_scoped_provenance_bound_runbook_retrieval_and_legacy_stability`: confirms `context.capsule.query` with `--scope operations` / `runbooks` / `specs` returns only the targeted authored runbook section (`2345` B full spec -> `323` B scoped snippet, `86.2%` byte reduction), strips auto-generated attestation blocks, preserves fenced bash `#` comments, binds `spec_input_hash`, `repo_signal_fingerprint`, `source_hash` (`material_body_hash`), and `authored_repository_context` provenance, and preserves deterministic hashes on legacy `core|interfaces|plugins` scopes.
+- **Regression & hygiene suites**: `context_capsule_cli` (`5/5`), `context_capsule_rpc` (`8/8`), `context_capsule_schema` (`7/7`), `intent_reconciliation_rpc` (`2/2`), `project_spec_authoring` (`2/2`), `spec_conformance` (`15/15`), `--lib` (`plan_governance`, `project_specs`, `docs`, `intent_reconcile`: `82/82`), `--lib publication::tests` (`44/44`), `cargo fmt --all -- --check`, and `CLIPPY_CONF_DIR=.config cargo clippy --all-targets -- -D warnings` all passed with 0 failures and 0 warnings.

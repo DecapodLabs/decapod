@@ -7,6 +7,175 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.180.2](https://github.com/DecapodLabs/decapod/compare/v0.180.1...v0.180.2) - 2026-12-07
+
+### Other
+
+- Refresh .manifest.json after PR #2262
+- Refresh VALIDATION.md after PR #2262
+- Refresh SEMANTICS.md after PR #2262
+- Refresh SECURITY.md after PR #2262
+- Refresh README.md after PR #2262
+- Refresh OPERATIONS.md after PR #2262
+- Refresh INTERFACES.md after PR #2262
+- Refresh INTENT.md after PR #2262
+- Refresh ARCHITECTURE.md after PR #2262
+- Refresh Dockerfile.decapod after PR #2262
+- Record rebased reviews for PR #2227
+- Reconcile VALIDATION for signed v0.180.1
+- Reconcile SECURITY for signed v0.180.1
+- Reconcile INTERFACES for signed v0.180.1
+- Reconcile ARCHITECTURE for signed v0.180.1
+- Record integrated scope for PR #2227
+- Integrate signed v0.180.1 after PR #2262
+- Integrate signed master after PR #2261
+- Record post-merge v0.179.1 diff-fingerprint-bound spec reviews for PR #2227
+- Merge origin/master v0.179.1 (9510281d2) into PR #2227
+- Refresh .manifest.json after PR #2252
+- Refresh VALIDATION.md after PR #2252
+- Refresh SEMANTICS.md after PR #2252
+- Refresh SECURITY.md after PR #2252
+- Refresh README.md after PR #2252
+- Refresh OPERATIONS.md after PR #2252
+- Refresh INTERFACES.md after PR #2252
+- Refresh INTENT.md after PR #2252
+- Refresh ARCHITECTURE.md after PR #2252
+- Record rebased reviews for PR #2227
+- Reconcile VALIDATION for signed v0.179.0
+- Reconcile SECURITY for signed v0.179.0
+- Reconcile INTERFACES for signed v0.179.0
+- Reconcile ARCHITECTURE for signed v0.179.0
+- Record integrated scope for PR #2227
+- Integrate signed master after PR #2252
+- Record diff-fingerprint-bound spec reviews for PR #2227 against 24bdcd3e7
+- Merge origin/master 24bdcd3e7 (PR #2243) into PR #2227
+- Refresh .manifest.json for v0.178.0
+- Refresh VALIDATION.md for v0.178.0
+- Refresh SEMANTICS.md for v0.178.0
+- Refresh SECURITY.md for v0.178.0
+- Refresh README.md for v0.178.0
+- Refresh OPERATIONS.md for v0.178.0
+- Refresh INTERFACES.md for v0.178.0
+- Refresh INTENT.md for v0.178.0
+- Refresh ARCHITECTURE.md for v0.178.0
+- Refresh Dockerfile.decapod for v0.178.0
+- Record v0.178.0 reviews for PR #2227
+- Reconcile VALIDATION for signed v0.178.0
+- Reconcile SECURITY for signed v0.178.0
+- Reconcile INTERFACES for signed v0.178.0
+- Reconcile ARCHITECTURE for signed v0.178.0
+- Record integrated scope for PR #2227
+- Integrate signed v0.178.0 with the verified PR source
+- Refresh .manifest.json for v0.177.0
+- Refresh VALIDATION.md for v0.177.0
+- Refresh SEMANTICS.md for v0.177.0
+- Refresh SECURITY.md for v0.177.0
+- Refresh README.md for v0.177.0
+- Refresh OPERATIONS.md for v0.177.0
+- Refresh INTERFACES.md for v0.177.0
+- Refresh INTENT.md for v0.177.0
+- Refresh ARCHITECTURE.md for v0.177.0
+- Refresh Dockerfile.decapod for v0.177.0
+- Record v0.177.0 reviews for PR #2227
+- Reconcile VALIDATION for signed v0.177.0
+- Reconcile SECURITY for signed v0.177.0
+- Reconcile INTERFACES for signed v0.177.0
+- Reconcile ARCHITECTURE for signed v0.177.0
+- Record integrated scope for PR #2227
+- Integrate signed v0.177.0 with the verified PR source
+- Bind living-spec reviews to the observed material diff
+- Refresh .manifest.json for v0.176.0
+- Refresh VALIDATION.md for v0.176.0
+- Refresh SEMANTICS.md for v0.176.0
+- Refresh SECURITY.md for v0.176.0
+- Refresh README.md for v0.176.0
+- Refresh OPERATIONS.md for v0.176.0
+- Refresh INTERFACES.md for v0.176.0
+- Refresh INTENT.md for v0.176.0
+- Refresh ARCHITECTURE.md for v0.176.0
+- Refresh Dockerfile.decapod for v0.176.0
+- Record v0.176.0 reviews for PR #2227
+- Reconcile VALIDATION for signed v0.176.0
+- Reconcile SECURITY for signed v0.176.0
+- Reconcile INTERFACES for signed v0.176.0
+- Reconcile ARCHITECTURE for signed v0.176.0
+- Integrate verified spec_materiality_2217.rs for PR #2227
+- Integrate verified input.rs for PR #2227
+- Integrate verified project_specs.rs for PR #2227
+- Record integrated scope for PR #2227
+- Integrate signed v0.176.0 with the verified PR source
+- Record fresh v0.175.2 spec reviews for #2217
+- Refresh .manifest.json for v0.175.2
+- Refresh VALIDATION.md for v0.175.2
+- Refresh SEMANTICS.md for v0.175.2
+- Refresh SECURITY.md for v0.175.2
+- Refresh README.md for v0.175.2
+- Refresh OPERATIONS.md for v0.175.2
+- Refresh INTERFACES.md for v0.175.2
+- Refresh INTENT.md for v0.175.2
+- Refresh ARCHITECTURE.md for v0.175.2
+- Refresh Dockerfile.decapod for v0.175.2
+- Integrate origin/master (v0.175.2)
+- Record fresh spec reviews after origin/master integration (c112b3ba4)
+- Refresh .manifest.json after origin/master integration (c112b3ba4)
+- Refresh VALIDATION.md after origin/master integration (c112b3ba4)
+- Refresh SEMANTICS.md after origin/master integration (c112b3ba4)
+- Refresh SECURITY.md after origin/master integration (c112b3ba4)
+- Refresh README.md after origin/master integration (c112b3ba4)
+- Refresh OPERATIONS.md after origin/master integration (c112b3ba4)
+- Refresh INTERFACES.md after origin/master integration (c112b3ba4)
+- Refresh INTENT.md after origin/master integration (c112b3ba4)
+- Refresh ARCHITECTURE.md after origin/master integration (c112b3ba4)
+- Integrate origin/master (c112b3ba4)
+- Record fresh v0.175.1 spec reviews for #2217
+- Refresh .manifest.json for v0.175.1
+- Refresh VALIDATION.md for v0.175.1
+- Refresh SEMANTICS.md for v0.175.1
+- Refresh SECURITY.md for v0.175.1
+- Refresh README.md for v0.175.1
+- Refresh OPERATIONS.md for v0.175.1
+- Refresh INTERFACES.md for v0.175.1
+- Refresh INTENT.md for v0.175.1
+- Refresh ARCHITECTURE.md for v0.175.1
+- Refresh Dockerfile.decapod for v0.175.1
+- Integrate origin/master (v0.175.1)
+- Record fresh spec reviews after origin/master integration (13ac0c3f7)
+- Refresh .manifest.json after origin/master integration (13ac0c3f7)
+- Refresh VALIDATION.md after origin/master integration (13ac0c3f7)
+- Refresh SEMANTICS.md after origin/master integration (13ac0c3f7)
+- Refresh SECURITY.md after origin/master integration (13ac0c3f7)
+- Refresh README.md after origin/master integration (13ac0c3f7)
+- Refresh OPERATIONS.md after origin/master integration (13ac0c3f7)
+- Refresh INTERFACES.md after origin/master integration (13ac0c3f7)
+- Refresh INTENT.md after origin/master integration (13ac0c3f7)
+- Refresh ARCHITECTURE.md after origin/master integration (13ac0c3f7)
+- Integrate origin/master (13ac0c3f7)
+- Record spec reviews, supported claims, and trajectory evidence for #2217
+- Refresh .manifest.json for v0.175.0
+- Refresh SEMANTICS.md for v0.175.0
+- Refresh SECURITY.md for v0.175.0
+- Refresh README.md for v0.175.0
+- Refresh OPERATIONS.md for v0.175.0
+- Refresh INTENT.md for v0.175.0
+- Document #2217 materiality and runbook retrieval verification results
+- Document materiality review and scoped runbook capsule interfaces
+- Document materiality evaluator and scoped runbook retrieval architecture
+- Refresh Dockerfile.decapod for v0.175.0
+- Add materiality, anti-falsification, staleness, and runbook capsule tests
+- Record OPERATIONS.md review for provider material config fixture
+- Update SpecReview unit test fixtures for reviewed_diff_fingerprint
+- Permit specs, operations, and runbooks scopes in default capsule policy tiers
+- Allow specs, operations, and runbooks scopes in context capsules
+- Resolve scoped provenance-bound authored living spec and runbook sections
+- Report fresh reviewed unchanged-with-reason attestations in intent reconciliation
+- Wire remote publication and spec review checks to unified evaluator
+- Wire workspace publication materiality gate to unified evaluator
+- Wire validate material specs gate to unified materiality evaluator
+- Wire pre-build validate to unified spec materiality evaluator
+- Add unified spec materiality evaluator, contradiction guards, and section parser
+- Add diff fingerprint and OPERATIONS.md review support to SpecReview
+- Initialize governance journal for spec materiality ([#2217](https://github.com/DecapodLabs/decapod/pull/2217))
+
 ## [0.180.1](https://github.com/DecapodLabs/decapod/compare/v0.180.0...v0.180.1) - 2026-12-07
 
 ### Other

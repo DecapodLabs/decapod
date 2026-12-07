@@ -4653,21 +4653,9 @@ pub fn ensure_material_specs_change_in_pr(
         }
     }
 
-    let report = project_specs::material_specs_change_vs_base(repo_root, &base_ref)?;
-    if report.has_material_change {
-        return Ok(());
-    }
-
-    let fingerprint_only = if report.fingerprint_only_changed_paths.is_empty() {
-        "none".to_string()
-    } else {
-        report.fingerprint_only_changed_paths.join(", ")
-    };
-    Err(DecapodError::ValidationError(format!(
-        "Cannot publish: FINGERPRINT_ONLY_SPECS — living specs under .decapod/managed/specs/*.md have no material authored-content change versus '{base_ref}'. \
-Fingerprint/attestation refresh alone is insufficient (observed fingerprint-only paths: {fingerprint_only}). \
-Update at least one living spec (INTENT/ARCHITECTURE/INTERFACES/VALIDATION/SEMANTICS/OPERATIONS/SECURITY/README) with prose that reflects this PR's change, then re-run `decapod rpc --op specs.refresh` and `decapod validate`."
-    )))
+    project_specs::verify_spec_materiality_or_reviewed_attestation(repo_root, &base_ref, None)
+        .map(|_| ())
+        .map_err(|err| DecapodError::ValidationError(format!("Cannot publish: {err}")))
 }
 
 /// List paths changed in `base_ref...HEAD`.
@@ -4745,6 +4733,17 @@ pub fn ensure_managed_spec_projections_in_pr(
         return Ok(());
     }
     if changed.iter().any(|path| path_is_managed_spec(path)) {
+        return Ok(());
+    }
+    if let Ok(project_specs::SpecMaterialityVerdict {
+        outcome: project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested { .. },
+        ..
+    }) =
+        project_specs::verify_spec_materiality_or_reviewed_attestation(repo_root, &base_ref, None)
+        && let Ok(Some(manifest)) = project_specs::read_specs_manifest(repo_root)
+        && let Ok(current_fp) = project_specs::repo_signal_fingerprint(repo_root)
+        && manifest.repo_signal_fingerprint == current_fp
+    {
         return Ok(());
     }
 
