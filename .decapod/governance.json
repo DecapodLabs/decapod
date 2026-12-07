@@ -1100,6 +1100,11 @@
       "id": "issue-2265-proof",
       "summary": "Record the dependency audit and compatibility evidence",
       "input_digest": "sha256:a00036c3c3d9e38bc376a437edc556f288d44b3af6c3eb1515805827660d0317"
+    },
+    {
+      "id": "issue-2265-operations-review",
+      "summary": "Review operations for the Cargo and Bazel lock refresh",
+      "input_digest": "sha256:bd347c91901deb42c85fcec02fd4c51aad01173de44fa1b6eb2db203c8253b94"
     }
   ],
   "intents": {
@@ -1301,6 +1306,14 @@
           "spec_material_hash": "be4669e0535e4534ff5d5f98bfc912dfd0812fc2dfe6189a963915fe8ee37660"
         },
         {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The existing Cargo, strict Bazel lockfile, and Nix delivery procedures cover the patched dependency. Bazel resolved the new lockfile in error mode.",
+          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
+          "reviewed_diff_fingerprint": "0eac59738ed7a06a773165e9c3bab9175f6d6b9aa609d7f16f61e9d0c8f5e2be",
+          "spec_material_hash": "fa9e194b64ae64b0f722f805e9c27d7da1614ecd68e93d8fe27a795fa0e51802"
+        },
+        {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Record the required patched dependency floor and the two tracked advisories.",
@@ -1317,7 +1330,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796637648Z"
+      "updated_at": "1796637744Z"
     },
     "trajectory": {
       "active_boundaries": [
