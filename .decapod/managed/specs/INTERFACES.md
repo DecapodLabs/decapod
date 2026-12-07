@@ -3018,8 +3018,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7e5449b49a498ec416e43db529dc85bab25b874765fb6d411d3c9c2c60e062b1`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
+- Repository signal fingerprint: `f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (313 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3185,6 +3185,8 @@ Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod 
 
 Full workbranch validation reports the denied candidate path through PUBLICATION_GRANT_BLOCKED and retains the observed test result. Workspace publication checks the current grant against the exact candidate before delivery.
 
-## Host signer stream framing
+## Materiality-driven spec review & scoped runbook capsule interfaces (#2217)
 
-The host signer accepts each Unix socket connection with blocking stream reads before it decodes the newline-framed request. The accept loop keeps nonblocking polling and the request still passes the existing signer or relay admission rules.
+- **`SpecReview` & `decapod govern plan review-spec` (`src/decapod/plan_governance.rs`)**: Extends `REVIEWABLE_LIVING_SPECS` with `.decapod/managed/specs/OPERATIONS.md` (`OPERATIONAL_REVIEW_SPEC`), adds backward-compatible `#[serde(default, skip_serializing_if = "Option::is_none")] reviewed_diff_fingerprint: Option<String>` to `SpecReview`, enforces `is_substantive_spec_review_reason` on `unchanged-with-reason` (`SPEC_REVIEW_REASON_INSUFFICIENT`), and validates diff-fingerprint currency on `resolve-spec-review`.
+- **Unified materiality evaluator & typed errors (`src/decapod/core/project_specs.rs`)**: Exposes `verify_spec_materiality_or_reviewed_attestation(repo_root, base_ref, head_ref)`, `verify_publication_spec_reviews`, `compute_diff_fingerprint`, `detect_materiality_contradictions`, `required_review_specs_for_paths`, and `is_substantive_spec_review_reason`. Emits `FINGERPRINT_ONLY_SPECS` / `REMOTE_FINGERPRINT_ONLY_SPECS` on unreviewed/cosmetic edits, `STALE_SPEC_REVIEW` on post-review code edits or base movement, `SPEC_MATERIALITY_CONTRADICTION` on falsified `unchanged-with-reason` over contract-bearing diffs without resolved human `decision_ref`, and `authored_spec_review_attested` in `intent_reconcile::ChangeImpactReport` when fresh valid reviews exist.
+- **Scoped runbook & living-spec capsule queries (`context.capsule.query`, `decapod govern capsule query`)**: Extends `context_capsule::validate_scope` and `capsule_policy::resolve_capsule_policy` (admitted in `medium`, `high`, and `critical` default tiers; denied in `low` and custom overrides that omit them) to accept `operations`, `runbooks` (mapped to `.decapod/managed/specs/OPERATIONS.md`), and `specs` (all canonical living specs). Returned capsules bind `spec_input_hash`, `repo_signal_fingerprint`, `sources[].{path, section}`, bounded generated-block-free `snippets[]`, and `selection.selected[]` provenance (`authority: "authored_repository_context"`, `binding: "advisory"`, `source_layer: "authored_repository_operational_context" | "authored_repository_spec_context"`, `source_hash` = `material_body_hash`, `fragment_hash` = `section_hash`) within `MAX_CONTEXT_BYTES` / `MAX_CONTEXT_ENVELOPE_BYTES` without altering `core|interfaces|plugins` canonical hashes.
