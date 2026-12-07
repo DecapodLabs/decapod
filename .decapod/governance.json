@@ -1453,6 +1453,11 @@
       "id": "chk-2236-post-valscope-operations-md",
       "summary": "Refresh OPERATIONS.md attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:925c9d380bad621cf3f5ae4e55ef39fba830312859d4c6a6915c8dc924dd9533"
+    },
+    {
+      "id": "chk-2236-post-valscope-readme-md",
+      "summary": "Refresh README.md attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:45e5c32212f60bd9aa32d1b9b6c0723fe93826abd6ac78f369157452f2991a29"
     }
   ],
   "intents": {
