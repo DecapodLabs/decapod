@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "tests/unit/core/container_signer_tests.rs"
       ]
+    },
+    "issue-2257-v01802-composed-evidence": {
+      "statement": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks. The applicable focused tests passed on the composition.",
+      "falsifier": "An accepted connection inherits a nonblocking read failure or weakens caller admission.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/core/container_signer_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1155,6 +1163,11 @@
       "id": "issue-2257-v01802-scope",
       "summary": "Record the rebased scope for issue #2257",
       "input_digest": "sha256:71f1bef48bc883fa9620581c8e05ac5a489ce40919747662538e088999ec275f"
+    },
+    {
+      "id": "issue-2257-v01802-reviews",
+      "summary": "Record exact v0.180.2 reviews for issue #2257",
+      "input_digest": "sha256:cb19918f388a817e6c5ae7462fd768f9cf5b6d1e91f961ffe67399cc468ed9f5"
     }
   ],
   "intents": {
@@ -1203,23 +1216,26 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "7e5449b49a498ec416e43db529dc85bab25b874765fb6d411d3c9c2c60e062b1",
-          "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
+          "reason": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "bc1e2bc5190a2dc1ee8593824654c364103ac921e2042a74d18c45813c67de35",
+          "reviewed_diff_fingerprint": "191004790910a20e8c7727195dc4f3e3dc1e742210753a262d7757a9ddfc2e2b",
+          "spec_material_hash": "c73c4d3f636d67c2889837bea65e3c53de3764ce40f65367952cc7fe6f77f7d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.1.",
-          "reviewed_code_fingerprint": "7e5449b49a498ec416e43db529dc85bab25b874765fb6d411d3c9c2c60e062b1",
-          "spec_material_hash": "41f7c1d99719f4bc6c0f5ec82a9608493b4d5da5504ab13011cdc12f2d40509f"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.2.",
+          "reviewed_code_fingerprint": "bc1e2bc5190a2dc1ee8593824654c364103ac921e2042a74d18c45813c67de35",
+          "reviewed_diff_fingerprint": "191004790910a20e8c7727195dc4f3e3dc1e742210753a262d7757a9ddfc2e2b",
+          "spec_material_hash": "8c58e98829b3a99504e9e36fb3b89fff3e80a5818df503e8fd26d4ec019be21a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "7e5449b49a498ec416e43db529dc85bab25b874765fb6d411d3c9c2c60e062b1",
-          "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
+          "reason": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "bc1e2bc5190a2dc1ee8593824654c364103ac921e2042a74d18c45813c67de35",
+          "reviewed_diff_fingerprint": "191004790910a20e8c7727195dc4f3e3dc1e742210753a262d7757a9ddfc2e2b",
+          "spec_material_hash": "9479a503555c3d7213059484184c38be422032c2371eb1d2af4ff40bcf2750cc"
         }
       ],
       "state": "APPROVED",
@@ -1230,7 +1246,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796634397Z"
+      "updated_at": "1796634500Z"
     },
     "trajectory": {
       "active_boundaries": [
