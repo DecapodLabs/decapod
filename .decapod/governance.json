@@ -1256,6 +1256,11 @@
       "id": "issue-2214-after2262-merge",
       "summary": "Integrate signed v0.180.1 after PR #2262",
       "input_digest": "sha256:6964a364f97e80c0e232afbf614c1725b84349fdf7a5b8716789cf75e4be716b"
+    },
+    {
+      "id": "issue-2214-after2262-scope",
+      "summary": "Record integrated scope for PR #2224",
+      "input_digest": "sha256:d52a04c3ad469be939b62720e2b7c6f54bc398898aafe7c036866c98eafa5420"
     }
   ],
   "intents": {
@@ -1289,10 +1294,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Integrate the native embedding seam with accepted external workspace custody and alias refusal. Keep credential redaction and explicit actor handling. Apply the existing synthetic curl fixture writer to the failing Linux quota test.",
+      "intent": "Preserve explicit embedded request ownership and verifier identity alongside accepted read-only Git discovery and external worktree custody.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed release."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1326,7 +1331,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796595842Z"
+      "updated_at": "1796628415Z"
     },
     "trajectory": {
       "active_boundaries": [
