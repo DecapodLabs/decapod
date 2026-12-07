@@ -1498,6 +1498,11 @@
       "id": "chk-2236-v01800-intent-md",
       "summary": "Refresh INTENT.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
       "input_digest": "sha256:7502e4a237ca3c623b5fecb84b41075bffd9b62f1a01b42155135ed68a31ea18"
+    },
+    {
+      "id": "chk-2236-v01800-interfaces-md",
+      "summary": "Refresh INTERFACES.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
+      "input_digest": "sha256:0454b2974b989a68987be5f09a175244ad52e817b04fd8f37ae405c1701f6d81"
     }
   ],
   "intents": {
@@ -1552,9 +1557,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after aligning validation_scope readiness boundary test with explicit-actor _for_agent calls (#2236).",
-          "reviewed_code_fingerprint": "c0e0cc0ce09a2d9955eab74b123e0c377c35920a1a95896e370305cc63eadf88",
-          "spec_material_hash": "c9b2588adfa235016709f6d53119df73a5a7689c40f39c413ebf6b3566b38512"
+          "reason": "Verified INTERFACES.md on signed v0.180.0 after integrating 84d5a341e (#2250, #2261) and threading explicit actor into finalize_workbranch_readiness (#2236).",
+          "reviewed_code_fingerprint": "eb6183a4a7a011a0867ff9f390c95a37701f7af7ced695b7f146cbfb2c93b931",
+          "spec_material_hash": "36caac2f7008783ae7913f48682d7e4256ad834909854f4fe6d0adef7bc318e8"
         },
         {
           "disposition": "updated",
@@ -1572,7 +1577,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796626212Z"
+      "updated_at": "1796626219Z"
     },
     "trajectory": {
       "active_boundaries": [
