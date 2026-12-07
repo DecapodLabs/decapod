@@ -1279,6 +1279,11 @@
       "id": "issue-2214-v01802-merge",
       "summary": "Integrate signed master after PR #2264",
       "input_digest": "sha256:7f02ac1f304b74490c8e73dd51cbde5f7290df8f65f35d5fde12a8a951b86efa"
+    },
+    {
+      "id": "issue-2214-v01802-scope",
+      "summary": "Record the rebased scope for issue #2214",
+      "input_digest": "sha256:120a42294949deec97cd7a2e980ddea56a24d1190f941fd481a8c93948fdc84d"
     }
   ],
   "intents": {
@@ -1312,7 +1317,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Preserve explicit embedded request ownership and verifier identity alongside accepted read-only Git discovery and external worktree custody.",
+      "intent": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
@@ -1349,7 +1354,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796628635Z"
+      "updated_at": "1796634375Z"
     },
     "trajectory": {
       "active_boundaries": [
