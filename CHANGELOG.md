@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.180.3](https://github.com/DecapodLabs/decapod/compare/v0.180.2...v0.180.3) - 2026-12-07
+
+### Other
+
+- Refresh .manifest.json for the reviewed inventory
+- Record the reviewed dependency inventory and required checks
+- Bind the reviewed serde_json inventory to the required proof profile
+- Record the required dependency inventory reconciliation
+- Review operations for the Cargo and Bazel lock refresh
+- Refresh .manifest.json for the patched dependency
+- Refresh VALIDATION.md for the patched dependency
+- Refresh SEMANTICS.md for the patched dependency
+- Refresh SECURITY.md for the patched dependency
+- Refresh README.md for the patched dependency
+- Refresh OPERATIONS.md for the patched dependency
+- Refresh INTERFACES.md for the patched dependency
+- Refresh INTENT.md for the patched dependency
+- Refresh ARCHITECTURE.md for the patched dependency
+- Refresh Dockerfile.decapod for the patched dependency
+- Record the dependency audit and compatibility evidence
+- Regenerate the Bazel lockfile for serde_json 1.0.157
+- Document the patched JSON dependency floor
+- Resolve serde_json 1.0.157 in the Cargo lockfile
+- Require the patched serde_json minimum in every dependency section
+- Record the scope of the serde_json advisory fix
+
 ## [0.180.2](https://github.com/DecapodLabs/decapod/compare/v0.180.1...v0.180.2) - 2026-12-07
 
 ### Other
