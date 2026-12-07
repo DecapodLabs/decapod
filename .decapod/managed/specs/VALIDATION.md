@@ -3114,3 +3114,7 @@ The combined Rust fixture passed all five concurrent worktree scenarios and two 
 ## Expose bounded read-only claim health inspection
 
 The real binary inspected a seeded Local repository, preserved the database and WAL bytes, refused an ambiguous alias and missing claim, paginated a filtered result, and refused the unsupported Cloud route before reading the retained Local store.
+
+## Cloud custody loopback registration
+
+The hosted custody fixture handles both contributor account registration and account status before verifying workspace custody, relay isolation, and lost acknowledgements.
