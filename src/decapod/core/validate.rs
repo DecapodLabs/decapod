@@ -9413,7 +9413,7 @@ fn validate_stale_workspaces(
     let gc_opts = workspace_gc::GcOptions {
         dry_run: false,
         force: false,
-        allow_dirty_merged_worktree_on_force: false,
+
         include_scratch: true,
         legacy_plan: false,
         before_date: None,
