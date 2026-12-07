@@ -1543,6 +1543,11 @@
       "id": "chk-2236-merge-19a32bd0b",
       "summary": "Integrate origin/master 19a32bd0b (v0.181.0, #2224, #2227, #2232, #2263), deduplicate onto get_workspace_status_for_actor and evaluate_mandates_for_agent, preserve all #2236 isolation and full living specs",
       "input_digest": "sha256:1f535cd8e399e2797d0b7449d464fb8040147b7f5424856642fc1b92207409d5"
+    },
+    {
+      "id": "chk-2236-v01810--manifest-json",
+      "summary": "Refresh .manifest.json attestation on signed v0.181.0 (#2236)",
+      "input_digest": "sha256:e7dd81f5cf6834ed95a22e5a96fb252dc15517e0b12acf5f0a9c1d5352027b54"
     }
   ],
   "intents": {
