@@ -1095,6 +1095,14 @@
       "proof_refs": [
         "tests/cloud_workspace_validation_1886.rs"
       ]
+    },
+    "issue-2246-v01801-composed-evidence": {
+      "statement": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior. The applicable focused tests passed on the composition.",
+      "falsifier": "Custody fixtures skip the required account enrollment, alter production behavior, or accept a mismatched Cloud identity.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_workspace_validation_1886.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1132,6 +1140,11 @@
       "id": "issue-2246-v01801-scope",
       "summary": "Record the rebased scope for issue #2246",
       "input_digest": "sha256:2493ea4fe3e139c47a5bab86ebabbd5b4ff86967d1168d406dfc864c00c58f60"
+    },
+    {
+      "id": "issue-2246-v01801-reviews",
+      "summary": "Record exact v0.180.1 reviews for issue #2246",
+      "input_digest": "sha256:c97214de362e502dfcbb7d3fdde0138d67981f5ff047a4415f7f756e367f1067"
     }
   ],
   "intents": {
@@ -1319,23 +1332,23 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Model the existing contributor account registration response in the Cloud custody integration fixture. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "8590ad80629d424a8682c6cf760117290319b83bc91798298f083b69810aa1ec",
-          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
+          "reason": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "bd7409374950cc5068c7605f849df65654a8a0e3445206f699806a5f8b6135ea",
+          "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Model the existing contributor account registration response in the Cloud custody integration fixture. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "8590ad80629d424a8682c6cf760117290319b83bc91798298f083b69810aa1ec",
-          "spec_material_hash": "b104ae06b9308db306955c91bb7175979af8668e9a95fcea54e6872a8d9a3436"
+          "reason": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "bd7409374950cc5068c7605f849df65654a8a0e3445206f699806a5f8b6135ea",
+          "spec_material_hash": "383bdf1529278bf4080400c347a192fc45c65b8690b8f6207f778e873edf67f1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Model the existing contributor account registration response in the Cloud custody integration fixture. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "8590ad80629d424a8682c6cf760117290319b83bc91798298f083b69810aa1ec",
-          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
+          "reason": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior. The prior reviewed contract remains applicable to this exact source.",
+          "reviewed_code_fingerprint": "bd7409374950cc5068c7605f849df65654a8a0e3445206f699806a5f8b6135ea",
+          "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
         }
       ],
       "state": "APPROVED",
@@ -1346,7 +1359,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796631404Z"
+      "updated_at": "1796631427Z"
     },
     "trajectory": {
       "active_boundaries": [
