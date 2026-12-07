@@ -1232,6 +1232,10 @@ Required hosted dependency checks and full validation still govern publication;
 neither a lock update nor a public CI log is a passing receipt. Prior failed
 validation and provider bootstrap/metadata rate-limit errors remain recorded.
 
+The runtime, build, and test dependency declarations require serde_json 1.0.157
+or later for the upstream fixes to RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+The Cargo and Bazel lockfiles resolve the patched dependency for source builds.
+
 ## Approved ownership recovery
 
 Handoff resolves policy from the actual caller, never from the optional expected
@@ -1724,15 +1728,15 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (41): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, (+25 more)
+- Security/policy/auth surfaces (40): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, (+24 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d706d337e444ea3d5983072e6ac1b7c0c9a8a5751d15c6470cae98d4d5bae6a0`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (314 files)
+- Repository signal fingerprint: `9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (314 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1849,6 +1853,13 @@ The Cloud enrollment command reads the provider credential from stdin and sends 
 
 Scoped retrieval reads the named regular repository spec without following symlinked files or directory components. Materiality reviews bind Git entry modes along with candidate content so chmod-only edits invalidate stale attestations.
 
-## Keep Cloud security evidence separate from retained Local storage
+### Explicit credentials for active native sessions
 
-Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
+Native callers use the current credential to resume an active Local session.
+The session acquisition lock follows the canonical repository across linked
+worktrees. Debug formatting redacts the session password and credential
+parameters before host diagnostics receive the request.
+
+### Native workspace status identity
+
+The native status response derives custody from the explicit caller with a verified session. Requests without a session can inspect checkout status without receiving authoring permission.
