@@ -3114,3 +3114,7 @@ The combined Rust fixture passed all five concurrent worktree scenarios and two 
 ## Expose bounded read-only claim health inspection
 
 The real binary inspected a seeded Local repository, preserved the database and WAL bytes, refused an ambiguous alias and missing claim, paginated a filtered result, and refused the unsupported Cloud route before reading the retained Local store.
+
+## Host signer stream mode
+
+The native regression verifies that an explicitly nonblocking accepted stream becomes blocking. The same fixture checks that the framed response retains the existing typed invalid-request result.
