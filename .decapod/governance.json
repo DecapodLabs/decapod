@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
+    "accepted_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,272 +1075,200 @@
     }
   },
   "change": {
-    "id": "pr-native-embed-2214",
-    "base_commit": "da79217209932c6ebbfc532d11f37ece05286b5d",
+    "id": "change_01M94RZC5QWANF3697XVEE71H6",
+    "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-native-embed-2214": {
-      "statement": "The Decapod Rust library seam supports standalone binary-free Local embedding (discovery, idempotent init, caller-isolated session, full todo/workspace/context/observe/validate RPC lifecycle, compatibility negotiation) with zero CLI/RPC regressions, zero process-global env/cwd/SESSION_P_VAL bleed, and zero panics across the library boundary.",
-      "falsifier": "Any failure in tests/native_embedding_2214.rs (6/6), activation/agent_interop/init_reconciliation/interop_conformance (34/34), library_seam/interop/guard-parity unit tests (29/29), or decapod validate.",
+    "issue-2179-after-2265-composed-evidence": {
+      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
       "status": "supported",
       "proof_refs": [
-        "examples/embedded_host.rs",
-        "tests/agent_interop_conformance.rs",
-        "tests/interop_conformance.rs",
-        "tests/native_embedding_2214.rs"
+        "tests/cloud_security_evidence_2179.rs"
       ]
     },
-    "issue-2181-embedded-fixture": {
-      "statement": "The native embedding composition preserves the external workspace alias checks. The synthetic curl quota test creates distinct executables through the fixture writer.",
-      "falsifier": "The workspace status admits an alias, leaks caller authority, or fails the fixture assertions for the HTTP 429 response and redaction.",
+    "issue-2179-b88-tested-evidence": {
+      "statement": "Cloud security readiness preserves retained Local storage and refuses mandatory unavailable hosted action evidence.",
+      "falsifier": "A Cloud candidate reads or alters the retained Local store, or mandatory Cloud witnesses are inferred without authoritative evidence.",
       "status": "supported",
       "proof_refs": [
-        "tests/native_embedding_2214.rs"
+        "tests/cloud_security_evidence_2179.rs"
       ]
     },
-    "issue-2214-after-2265-composed-evidence": {
-      "statement": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout. The applicable focused tests passed on the composition.",
-      "falsifier": "A native request can use a different actor or checkout, lose release parity, or launch an example from a different checkout.",
+    "issue-2179-v01780-composed-evidence": {
+      "statement": "Keep Cloud security validation out of retained Local storage. Report unavailable hosted action evidence and fail closed when the profile requires authoritative witnesses. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud readiness opens a Local shadow, mandatory hosted evidence is reported as satisfied, or the established Local action-evidence reader changes.",
       "status": "supported",
       "proof_refs": [
-        "tests/native_embedding_2214.rs"
+        "tests/cloud_security_evidence_2179.rs"
       ]
     },
-    "issue-2214-after2262-composed-evidence": {
-      "statement": "Preserve explicit embedded request ownership and verifier identity alongside accepted read-only Git discovery and external worktree custody. The applicable focused tests passed on the composition.",
-      "falsifier": "A request resolves a different caller identity, bypasses active lease custody, loses worktree isolation, or depends on a separately installed Decapod process.",
+    "issue-2179-v01791-composed-evidence": {
+      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
       "status": "supported",
       "proof_refs": [
-        "tests/native_embedding_2214.rs"
+        "tests/cloud_security_evidence_2179.rs"
       ]
     },
-    "issue-2214-v01802-composed-evidence": {
-      "statement": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout. The applicable focused tests passed on the composition.",
-      "falsifier": "A native request can use a different actor or checkout, lose release parity, or launch an example from a different checkout.",
+    "issue-2179-v01800-composed-evidence": {
+      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
       "status": "supported",
       "proof_refs": [
-        "tests/native_embedding_2214.rs"
+        "tests/cloud_security_evidence_2179.rs"
+      ]
+    },
+    "issue-2179-v01801-composed-evidence": {
+      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_security_evidence_2179.rs"
+      ]
+    },
+    "issue-2179-v01802-composed-evidence": {
+      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_security_evidence_2179.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-01-rpc-params",
-      "summary": "feat(rpc): add typed TodoAdd, TodoDone, and TodoList RPC parameter contracts (#2214)",
-      "input_digest": "sha256:3d4bffff0904be0aeed5978792c860438fc138ba5a62235ce671b7253e52f089",
-      "proof_refs": [
-        "tests/native_embedding_2214.rs"
-      ]
+      "id": "issue-2179-v01760-plan",
+      "summary": "Record scoped work for cloud-evidence",
+      "input_digest": "sha256:15fc2747161748294760bd4d87f38bfdea3020bc44a1c3c0f2940f0d56fad922"
     },
     {
-      "id": "chk-22-merge-origin-master",
-      "summary": "chore(merge): integrate origin/master 14303813a (#2182)",
-      "input_digest": "sha256:987646e0e1be2f847af2e27642f4f5869bac4f28817a12c9b9bb835924d8a921",
-      "proof_refs": [
-        "tests/native_embedding_2214.rs"
-      ]
+      "id": "issue-2179-v01760-reviews",
+      "summary": "Record cloud-evidence living-spec reviews",
+      "input_digest": "sha256:6059f62d88fa1b7c981fe6f2cc40cb174b9ad4bfa4e535558f6c0b2d1586079d"
     },
     {
-      "id": "chk-32-merge-v01750",
-      "summary": "chore(merge): integrate origin/master a9ebe414f (v0.175.0)",
-      "input_digest": "sha256:ec2a5f43dfa3bb607edd7ccbbd21dba12601e5e5ec5c7cc64eabcd9bef0b998c",
-      "proof_refs": [
-        "tests/native_embedding_2214.rs"
-      ]
+      "id": "issue-2179-v01760-proof",
+      "summary": "Record tested evidence for #2179",
+      "input_digest": "sha256:4ede02a8c78af242d1fab30920baa2e2ecb26253d0380146dbc351f280c85c19"
     },
     {
-      "id": "chk-44-spec-reviews",
-      "summary": "chore(governance): record INTERFACES, ARCHITECTURE, and SECURITY spec reviews (#2214)",
-      "input_digest": "sha256:162f38bc4c793905aa59f625c63ba17672562ebcaa282cd3a8ea1657a3f85e1d"
+      "id": "issue-2179-v01780-merge",
+      "summary": "Integrate signed v0.178.0 with the verified PR source",
+      "input_digest": "sha256:0c36c21c0f01c95f3f2c3b3cfc683da54ac01cafa246d5a5c3a6679aa3dae8a9"
     },
     {
-      "id": "chk-45-merge-2209",
-      "summary": "chore(merge): integrate origin/master 13ac0c3f7 (#2209)",
-      "input_digest": "sha256:62694b48e6477557cd5c93403a77debf2879c873c101885d28c2e502ffbd0a77",
-      "proof_refs": [
-        "tests/native_embedding_2214.rs"
-      ]
+      "id": "issue-2179-v01780-scope",
+      "summary": "Record integrated scope for issue #2179",
+      "input_digest": "sha256:66389e1ec0946562576bc4a17cb478d64b3e2bb0130f55635a2c51ab2e91285d"
     },
     {
-      "id": "chk-55-spec-reviews-post2209",
-      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2209 (#2214)",
-      "input_digest": "sha256:4dd3f2e72179115ad62d2818d2d7de9207b852a4d5788cf50ea3935168a76b7c"
+      "id": "issue-2179-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for issue #2179",
+      "input_digest": "sha256:4a551a7a13dcd1a9f162e7c4ab296bd953309c5f57c8fd4136fa72a98fc22c32"
     },
     {
-      "id": "chk-56-merge-v01751",
-      "summary": "chore(merge): integrate origin/master 14cdfdd4d (v0.175.1)",
-      "input_digest": "sha256:7ac30fc6755baa2746cfbd59414063ecc88492e6259ac2704d559ef41757bc86",
-      "proof_refs": [
-        "tests/native_embedding_2214.rs"
-      ]
+      "id": "issue-2179-v01791-merge",
+      "summary": "Integrate signed master after PR #2252",
+      "input_digest": "sha256:480ca264ca9484b5efbfddb4529eec4dd6a78e4fc443aec6139b25470f183bad"
     },
     {
-      "id": "chk-67-spec-reviews-v01751",
-      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.1 (#2214)",
-      "input_digest": "sha256:798c377b77a5f508ece9f7d3e3159323b06b6d357430db9b571a2599ba27bb3d"
+      "id": "issue-2179-v01791-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:562ad97dda9f3fd1486af02816d0b84934fd38a074435747071704636e45ba6b"
     },
     {
-      "id": "chk-68-merge-2210",
-      "summary": "chore(merge): integrate origin/master c112b3ba4 (#2210)",
-      "input_digest": "sha256:f075b7c871c6e9282335613da935c9f3b8910149c200786f8fcca93dc006580f",
-      "proof_refs": [
-        "tests/native_embedding_2214.rs"
-      ]
+      "id": "issue-2179-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2179",
+      "input_digest": "sha256:2b29d25ab903df6037438243ace1213c2b2a08b0a5c53ff29f0230321ba7192c"
     },
     {
-      "id": "chk-78-spec-reviews-post2210",
-      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews post-#2210 (#2214)",
-      "input_digest": "sha256:22a090289c2423df31e9d14b0a8e810d49a1375d269fc3b59b8a22a2e7b15f6f"
+      "id": "issue-2179-v01800-merge",
+      "summary": "Integrate signed master after PR #2259",
+      "input_digest": "sha256:552b478b85250266f20a8232c3294e9babea7990da59662d63870190aec17974"
     },
     {
-      "id": "chk-79-merge-v01752",
-      "summary": "chore(merge): integrate origin/master 2633f01f8 (v0.175.2)",
-      "input_digest": "sha256:c4a812dc77c2d342522f6b8c772b51b13ce799d64eb4b8965acfaa5a95a3e59d",
-      "proof_refs": [
-        "tests/native_embedding_2214.rs"
-      ]
+      "id": "issue-2179-v01800-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:738d7ed6cfe784d2e7320c65e8dcd21952cd3cae73ccf097ddf05a229b0f23f6"
     },
     {
-      "id": "chk-90-spec-reviews-v01752",
-      "summary": "chore(governance): refresh INTERFACES, ARCHITECTURE, and SECURITY spec reviews for v0.175.2 (#2214)",
-      "input_digest": "sha256:2546f95719a4d87bb6b61fa03deb4fcdbd9f9e5a017b01e5d1855a48b2f78668"
+      "id": "issue-2179-v01800-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2179",
+      "input_digest": "sha256:e917cf299b177a4e872056b9aa2ede22ab5ec7cacf9dd0330cf8cc35d05e7bb3"
     },
     {
-      "id": "issue-2214-v01753-merge",
-      "summary": "Integrate signed v0.175.3 for native embedding",
-      "input_digest": "sha256:3ecd76c133918f1d37a83c426460810104d23c1cb854575be698f2a1cc4520fc"
+      "id": "issue-2179-v01801-merge",
+      "summary": "Integrate signed master after PR #2262",
+      "input_digest": "sha256:4798ef168ba47793fa680b3e604d4e1197e3759f5d219699bf3498434681c192"
     },
     {
-      "id": "issue-2214-v01753-plan",
-      "summary": "Record the embedded session isolation scope",
-      "input_digest": "sha256:92f9fa2ee656ce301f7c81d3daa3b03d48bd4b7bf6a855bdd03c83a4fca65d5d"
+      "id": "issue-2179-v01801-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:6a228c59f84143c9dd32cbc6893824df12eda835378ae4b21c1f5dc19eb6a3ea"
     },
     {
-      "id": "issue-2214-v01753-reviews",
-      "summary": "Record the v0.175.3 native embedding specification reviews",
-      "input_digest": "sha256:19d04d1b8a727bf15173083d6ebee8bd55b529056acd336e87dfaf1cc640d2b9"
+      "id": "issue-2179-v01801-reviews",
+      "summary": "Record exact v0.180.1 reviews for issue #2179",
+      "input_digest": "sha256:3663b0834347d0c1c27843ef0994d94c1af7ec91e9d8ec91988ed594fb44b534"
     },
     {
-      "id": "issue-2214-v01760-merge",
-      "summary": "Integrate signed v0.176.0 with the verified PR source",
-      "input_digest": "sha256:2721d86cc1840ee7960f73fc10ddd7081ccf88477ce06abaeb1a39b5e3e9719b"
-    },
-    {
-      "id": "issue-2214-v01760-scope",
-      "summary": "Record integrated scope for PR #2224",
-      "input_digest": "sha256:60aea1a17302fda235e70b8ec4c2138102dbaffd5b1bc754e42f992d8a6a727d"
-    },
-    {
-      "id": "issue-2214-v01760-reviews",
-      "summary": "Record v0.176.0 reviews for PR #2224",
-      "input_digest": "sha256:e3bef7c5778f5b66da700d518ab54b2eb9ae7b42b9205ff4bd7aed8493c9ada8"
-    },
-    {
-      "id": "issue-2214-v01770-merge",
-      "summary": "Integrate signed v0.177.0 with the verified PR source",
-      "input_digest": "sha256:3581d34931ac88ab19954e851d868cb9e13c9ea44f1e8771903dccfb0fd9bbd5"
-    },
-    {
-      "id": "issue-2214-v01770-scope",
-      "summary": "Record integrated scope for PR #2224",
-      "input_digest": "sha256:d69267d52f1f02e7ba9cf891187139e8882892b108f85489316856b27fd29f78"
-    },
-    {
-      "id": "issue-2214-v01770-reviews",
-      "summary": "Record v0.177.0 reviews for PR #2224",
-      "input_digest": "sha256:aa8c81d9357b58e0c0463105bc1afba0465da0594f3fe007cbcc4be4e334782b"
-    },
-    {
-      "id": "issue-2214-v01780-merge",
-      "summary": "Merge origin/master v0.178.0 (0f27ba589) into PR #2224, preserve authored specs and #2234 updates, refresh specs, and record v0.178.0 reviews",
-      "input_digest": "sha256:2cd53b53323944ab173d879a037f878ec1b44985a4bbf0177f52bc1e4d35816c"
-    },
-    {
-      "id": "issue-2214-v01780-dockerfile",
-      "summary": "Refresh managed Dockerfile.decapod and manifest projections for v0.178.0",
-      "input_digest": "sha256:f7e3dbf9a41ce270f77b1e16221024f7ab8648883c4621a4219ea1a4a545d709"
-    },
-    {
-      "id": "issue-2214-24bdcd3e7-merge",
-      "summary": "Merge origin/master 24bdcd3e7 (PR #2243) into PR #2224, preserve #2243 and #2214 living specs, refresh v0.178.0 projections, and record reviews",
-      "input_digest": "sha256:e749c985bafe099678d193dec8673c086ad7e8707ced2f741ee4e678f8e21b8a"
-    },
-    {
-      "id": "issue-2214-v01791-merge",
-      "summary": "Merge origin/master 9510281d2 (v0.179.1, #2240/#2252/#2253) into PR #2224, preserve authored specs, refresh v0.179.1 projections, and record reviews",
-      "input_digest": "sha256:80af5a372848c272338d5db3e0ab822ed7c8502e17b4d5fab32eb04bef0f9b95"
-    },
-    {
-      "id": "issue-2214-stage2261-merge",
-      "summary": "Integrate signed master after PR #2261",
-      "input_digest": "sha256:66a27fb5483bebd5d3f197cb8edf2ad9b024d1d16cfc543c4fe44b234daad215"
-    },
-    {
-      "id": "issue-2214-after2262-merge",
-      "summary": "Integrate signed v0.180.1 after PR #2262",
-      "input_digest": "sha256:6964a364f97e80c0e232afbf614c1725b84349fdf7a5b8716789cf75e4be716b"
-    },
-    {
-      "id": "issue-2214-after2262-scope",
-      "summary": "Record integrated scope for PR #2224",
-      "input_digest": "sha256:d52a04c3ad469be939b62720e2b7c6f54bc398898aafe7c036866c98eafa5420"
-    },
-    {
-      "id": "issue-2214-after2262-reviews",
-      "summary": "Record rebased reviews for PR #2224",
-      "input_digest": "sha256:7c1775b02835207b3d34fc3c7b3ad549db493f338c051802f75ecbf1c53f5c41"
-    },
-    {
-      "id": "issue-2214-v01802-merge",
+      "id": "issue-2179-v01802-merge",
       "summary": "Integrate signed master after PR #2264",
-      "input_digest": "sha256:7f02ac1f304b74490c8e73dd51cbde5f7290df8f65f35d5fde12a8a951b86efa"
+      "input_digest": "sha256:b261b85f96d7ea7346a2008927bfc223ecf95a59587ac2a1ab1bcb903717929e"
     },
     {
-      "id": "issue-2214-v01802-scope",
-      "summary": "Record the rebased scope for issue #2214",
-      "input_digest": "sha256:120a42294949deec97cd7a2e980ddea56a24d1190f941fd481a8c93948fdc84d"
+      "id": "issue-2179-v01802-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:b47f24f22eed0045634f84f57db825453ca41cb60f8c446819005ab265060703"
     },
     {
-      "id": "issue-2214-v01802-reviews",
-      "summary": "Record exact v0.180.2 reviews for issue #2214",
-      "input_digest": "sha256:21d2332593e03040d9a7c769dad628554c963043ba785a24942dde63c9a6f49f"
+      "id": "issue-2179-v01802-reviews",
+      "summary": "Record exact v0.180.2 reviews for issue #2179",
+      "input_digest": "sha256:27ac2d910782ddf4982711b5b0ee89b78f7d9a52f070b0ab8cda018dd6c0551e"
     },
     {
-      "id": "issue-2214-after-2265-merge",
+      "id": "issue-2179-after-2265-merge",
       "summary": "Integrate signed master after the patched release",
-      "input_digest": "sha256:7f41b80b9121cea5664497f6ce054f02770e4503c905f24f36d279a6331b6153"
+      "input_digest": "sha256:bf5cc27ac6cdb9bd5693cf2922699e21937cc26a74dfbf93345ed7ea6322e01d"
     },
     {
-      "id": "issue-2214-after-2265-scope",
-      "summary": "Record the rebased scope for issue #2214",
-      "input_digest": "sha256:9c3ac50dfcabd88d2806ff9f2e1823c0746f1b9e22f33c2597fe8d6de4357993"
+      "id": "issue-2179-after-2265-scope",
+      "summary": "Record the rebased scope for issue #2179",
+      "input_digest": "sha256:a50991c010f66e8f81a6bdacc63906ca67fc704a08aa0f41145262ecca697173"
     },
     {
-      "id": "issue-2214-after-2265-reviews",
-      "summary": "Record reviews of the patched release for issue #2214",
-      "input_digest": "sha256:5a57948d235e49c808dae82ca03711277b61bd87b71c73c2565978ca322123ba"
+      "id": "issue-2179-after-2265-reviews",
+      "summary": "Record reviews of the patched release for issue #2179",
+      "input_digest": "sha256:c5b3083cdd5f7b845d984cb619de42f9e2374ff2b3c51d21fce375dcc3525ddd"
     }
   ],
   "intents": {
-    "intent:run-native-embed-2214": {
+    "intent:change_01M94RZC5QWANF3697XVEE71H6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[src/decapod/core/action_admission.rs",
+        "src/decapod/core/validate.rs",
+        "tests/cloud_security_evidence_2179.rs",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:run-native-embed-2214",
+      "id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify native Rust library seam for agent-runtime integration (#2214)",
-      "refined_intent": "Harden execute_library_rpc, add typed discovery/init/session/negotiation library operations, complete todo RPC ops, add standalone embedded_host example, and verify conformance/parity/overhead in native_embedding_2214",
+      "raw_intent": "Keep Cloud security evidence separate from retained Local storage\n\nGitHub #2179. Protect Cloud checkouts from reads of historical Local security tables while preserving accepted policy and explicit mandatory-evidence refusal.",
+      "refined_intent": "Keep Cloud security evidence separate from retained Local storage\n\nGitHub #2179. Protect Cloud checkouts from reads of historical Local security tables while preserving accepted policy and explicit mandatory-evidence refusal.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1352,8 +1280,171 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
+          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:customer_flow_constraints",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
+          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ux:accessible_onboarding_flow",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
+          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:commercial:pricing_entitlement_consistency",
+          "evidence_kind": "failing_baseline_control",
+          "function": "commercial_org",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
+          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
+          "evidence_kind": "failing_baseline_control",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
+          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
+          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:signup_supportability_guidance",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+        }
+      ],
       "human_questions": [],
-      "intent": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout.",
+      "intent": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules.",
+      "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
@@ -1363,215 +1454,87 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.3.",
-          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
-          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
-          "spec_material_hash": "2abe6f2389077cd9664f4fba5ef6b896c25b1c62313fd57f52b1af7449e166c2"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.4.",
+          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
+          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
+          "spec_material_hash": "d788fd87062fafbd0201de3f1dc3f97fcd3c5fc4cba6e67490ad61c1c49ff91b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.3.",
-          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
-          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
-          "spec_material_hash": "c41f8d5bb868093451cf28460869fc7e36ef606d32630afd0da29ba53b59f7b1"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.4.",
+          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
+          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
+          "spec_material_hash": "c7635356ee6247173aec9f76c71b9b200f3b5f3716f07747ffdaf2c32a326268"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.3.",
-          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
-          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
-          "spec_material_hash": "d8642e2ba71754ed110161d3207b7c24d9cc93b1b59b769047011721c124a02b"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.4.",
+          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
+          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
+          "spec_material_hash": "8a88445accaa19ac47987ef45b331a1e42c5cab647e09e74d46040619a9673a6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify native Rust library seam for agent-runtime integration (#2214)",
+      "title": "Keep Cloud security evidence separate from retained Local storage",
       "todo_ids": [
-        "test_01m92v91nmhpx7th"
+        "secu_01m94rmsa2zetgmx"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796642873Z"
+      "updated_at": "1796647411Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Additive Rust library seam only; zero CLI/RPC regressions; zero daemons; strict 1-file commits"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:93bcb7385702a01f890b988c5e8613e0fbc1646fc67ce0ca4342ffb5b902859e",
-      "checks": [
-        {
-          "name": "activation_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "agent_interop_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "baseline_activation_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "baseline_agent_interop_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "baseline_init_reconciliation",
-          "status": "passed"
-        },
-        {
-          "name": "baseline_interop_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_clippy_all_targets",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "embedded_host_example_build",
-          "status": "passed"
-        },
-        {
-          "name": "init_reconciliation",
-          "status": "passed"
-        },
-        {
-          "name": "interop_conformance",
-          "status": "passed"
-        },
-        {
-          "name": "native_embedding_2214",
-          "status": "passed"
-        },
-        {
-          "name": "unit_library_seam_and_interop_parity",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:6e4b750fdad0b4c12aab39da72afd8a092b2209d7ae9f33190908146874c32a7",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run-native-embed-2214",
+            "intent_id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run-native-embed-2214",
+            "intent_id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:run-native-embed-2214",
-            "event_id": "event:4",
-            "intent_id": "intent:run-native-embed-2214",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "run-native-embed-2214": {
-            "evidence_only": true,
-            "id": "run-native-embed-2214",
-            "intent_id": "intent:run-native-embed-2214",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plugins/verify.rs",
-                  "src/decapod/core/library_seam.rs",
-                  "src/decapod/core/mod.rs",
-                  "src/decapod/core/rpc.rs",
-                  "src/decapod/core/interop.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/plugins/verify.rs",
-                  "src/decapod/lib.rs",
-                  "examples/embedded_host.rs",
-                  "tests/native_embedding_2214.rs",
-                  "docs/agent/command-contracts.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
-                ],
-                "proof_refs": [
-                  "baseline_activation_conformance",
-                  "baseline_agent_interop_conformance",
-                  "baseline_init_reconciliation",
-                  "baseline_interop_conformance",
-                  "cargo_fmt_check",
-                  "cargo_clippy_all_targets",
-                  "embedded_host_example_build",
-                  "native_embedding_2214",
-                  "activation_conformance",
-                  "agent_interop_conformance",
-                  "init_reconciliation",
-                  "interop_conformance",
-                  "unit_library_seam_and_interop_parity"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
-      "evidence": [
-        "Baseline on a6473d36b (v0.174.3) and post-change on da7921720 (v0.174.4): fmt pass, clippy 0 warnings, embedded_host build pass, native_embedding_2214 6/6, activation_conformance 2/2, agent_interop_conformance 14/14, init_reconciliation 5/5, interop_conformance 13/13, library_seam 3/3, advertised_rpc_sessions_match_the_actual_entry_guards 1/1, core::interop 25/25 (69/69 passed)."
-      ],
-      "inspected_files": [
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/verify.rs"
-      ],
-      "intent_id": "intent:run-native-embed-2214",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/agent/command-contracts.md",
-        "examples/embedded_host.rs",
-        "src/decapod/core/interop.rs",
-        "src/decapod/core/library_seam.rs",
-        "src/decapod/core/mod.rs",
-        "src/decapod/core/rpc.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/lib.rs",
-        "src/decapod/plugins/verify.rs",
-        "tests/native_embedding_2214.rs"
+      "destination": "pull request",
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/action_admission.rs",
+        "src/decapod/core/validate.rs",
+        "tests/cloud_security_evidence_2179.rs"
       ],
-      "run_id": "run-native-embed-2214",
+      "run_id": "branch_01M94RZCAZ5HE534GMGX99QYRV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m92v91nmhpx7th",
+      "task_id": "secu_01m94rmsa2zetgmx",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

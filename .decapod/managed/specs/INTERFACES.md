@@ -3018,8 +3018,8 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (314 files)
+- Repository signal fingerprint: `5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (315 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3202,3 +3202,7 @@ Full workbranch validation reports the denied candidate path through PUBLICATION
 - **Complete `Intent, Custody, Trajectory, Proof` RPC catalog (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
   - Registers `todo.add` (`TodoAddParams`, mutating, session-required), `todo.done` (`TodoDoneParams`, mutating, session-required), and `todo.list` (`TodoListParams`, read-only, session-optional) in `rpc_catalog!` / `RPC_OPS` / `static_capabilities()` alongside `todo.claim`, `agent.init`, `workspace.{status,ensure,publish}`, `context.resolve`, `validate.run`, `interop.{manifest,negotiate,drift.check}`, and `observe.{specs,workspace,timeline}` while maintaining zero dispatcher-vs-manifest-vs-session-guard drift.
 - **Standalone Rust host reference (`examples/embedded_host.rs`)**: Compiles via `cargo build --example embedded_host` and demonstrates discovery, one-time Local initialization, caller-isolated session acquisition, task custody, isolated worktree creation, context resolution, observation, validation, and cold continuation by a second caller with zero `decapod` binary on `PATH` and zero daemon.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.

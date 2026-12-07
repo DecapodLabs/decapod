@@ -2437,8 +2437,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (314 files)
+- Repository signal fingerprint: `5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (315 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2631,3 +2631,7 @@ The Local health inspection uses the canonical Dactyl read snapshot and evaluate
   - `run_validation_in_process_for_library`, `todo::complete_task_for_actor`, `verify::prepare_verified_completion_with_collector`, `validate::evaluate_mandates_for_agent`, and `run_current_workbranch_readiness_for_agent` allow in-process embedded hosts (`!allow_process_session_cache`) to execute Local validation, completion, and mandate checks without spawning `std::env::current_exe()` or reading `DECAPOD_AGENT_ID` from process environment.
   - `ensure_session_valid_in_dir` and `acquire_session_library` resolve Local caller sessions across linked worktrees via `find_governance_root(project_root)` fallback while keeping distinct repositories isolated, and `acquire_init_lock` serializes concurrent first-use `initialize_project_library` calls via an OS-temp advisory lockfile without polluting the repository tree.
 - **Explicit non-goals**: In-process library embedding does not replace the standalone `decapod` CLI, does not weaken worktree/session/proof gates, never auto-enrolls Decapod Cloud (`allow_cloud_backend = false` default), and keeps CLI-only database maintenance (`data.database.*`, `data.compact`) and hosted Cloud admin RPCs (`cloud.*`) explicitly classified as unqualified (`LIBRARY_OP_UNQUALIFIED`).
+
+## Keep Cloud security evidence separate from retained Local storage
+
+The security admission checker resolves the checkout and accepted backend before reading action evidence. Local readiness uses its canonical Local store. A Cloud checkout reports unavailable hosted evidence through the current capability boundary.
