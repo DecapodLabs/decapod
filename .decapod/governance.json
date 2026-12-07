@@ -1508,6 +1508,11 @@
       "id": "chk-2236-v01800-operations-md",
       "summary": "Refresh OPERATIONS.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
       "input_digest": "sha256:c698d2714cc541ce8e362438469c2c247bc82f5ac87d7e8b28e7c26a9958bf74"
+    },
+    {
+      "id": "chk-2236-v01800-readme-md",
+      "summary": "Refresh README.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
+      "input_digest": "sha256:e9d718f60498425a44b9b4dc7b6fa6e83ecdd8a51ea19582c698dc9671b4411d"
     }
   ],
   "intents": {
