@@ -221,10 +221,28 @@ rpc_catalog![
         description: "Publish workspace branch (gated by validation and awareness)",
     },
     OpMeta {
+        op: "todo.add",
+        read_only: false,
+        session_required: true,
+        description: "Create a TODO task as the authenticated agent",
+    },
+    OpMeta {
         op: "todo.claim",
         read_only: false,
         session_required: true,
         description: "Claim a TODO exclusively as the authenticated agent",
+    },
+    OpMeta {
+        op: "todo.done",
+        read_only: false,
+        session_required: true,
+        description: "Complete a TODO task as the authenticated agent",
+    },
+    OpMeta {
+        op: "todo.list",
+        read_only: true,
+        session_required: false,
+        description: "List TODO tasks read-only",
     },
     OpMeta {
         op: "context.resolve",

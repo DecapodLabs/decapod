@@ -1538,6 +1538,11 @@
       "id": "chk-2236-merge-6054f1cc7",
       "summary": "Integrate origin/master 6054f1cc7 (v0.180.1 release metadata)",
       "input_digest": "sha256:6750fb495b7714663d60f95851ebc32a17642da75c01b9fbe9054958690d74d2"
+    },
+    {
+      "id": "chk-2236-merge-19a32bd0b",
+      "summary": "Integrate origin/master 19a32bd0b (v0.181.0, #2224, #2227, #2232, #2263), deduplicate onto get_workspace_status_for_actor and evaluate_mandates_for_agent, preserve all #2236 isolation and full living specs",
+      "input_digest": "sha256:1f535cd8e399e2797d0b7449d464fb8040147b7f5424856642fc1b92207409d5"
     }
   ],
   "intents": {

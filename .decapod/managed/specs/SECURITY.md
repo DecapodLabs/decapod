@@ -1,8 +1,8 @@
 ## Request-scoped native actor & supervised validation-worker isolation (#2236)
 
-- **No ambient actor authority in native library calls (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`)**: `resolve_authenticated_workspace_actor` enforces that native `execute_library_rpc` callers (`allow_process_session_cache == false`) never inherit process-global `DECAPOD_AGENT_ID` or elevate authority from an unauthenticated actor string. Authenticated calls strictly verify `session_password` against `(project_root, agent_id)` (refusing wrong/expired/cross-actor credentials with `INVALID_SESSION`); unauthenticated discovery requests degrade to `"unknown"` with zero authoring scope (`can_work = false`), while CLI RPC preserves explicit `DECAPOD_AGENT_ID` boundary translation.
-- **Zero cross-worktree session shadowing & broker attribution bleed (`src/decapod/lib.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/todo.rs`)**: `handle_session_acquire` checks `read_agent_session_with_governance_fallback` so linked worktree calls cannot shadow an active governance-root session; `handle_agent_registry_query` drops ambient `DECAPOD_AGENT_ID`/`DECAPOD_AGENT_PROVIDER`/`DECAPOD_SESSION_ID`/`DECAPOD_TASK_ID` fallback in native mode; and `DbBroker::with_caller_agent_id` pins explicit request identity into `BrokerEvent.caller_agent_id` for `todo.claim` and `todo.add`.
-- **Supervised validation-worker isolation & fail-closed embedded boundary (`src/decapod/lib.rs`, `src/decapod/core/validate.rs`)**: `build_validation_worker_command` scrubs `VALIDATION_WORKER_SCRUBBED_ENV_VARS` (`DECAPOD_AGENT_ID`, `DECAPOD_AGENT_PROVIDER`, `DECAPOD_SESSION_ID`, `DECAPOD_SESSION_PASSWORD`, `DECAPOD_TASK_ID`, `DECAPOD_CORRELATION_ID`, `DECAPOD_CAUSATION_ID`, `DECAPOD_IDEMPOTENCY_KEY`) before pinning explicit `DECAPOD_VALIDATE_ACTOR` and `DECAPOD_AGENT_ID` without passing session passwords to workers. `run_validation_worker_command` fails closed on missing `DECAPOD_VALIDATE_ACTOR` or conflicting `DECAPOD_AGENT_ID` (`VALIDATE_WORKER_ACTOR_MISMATCH`). Embedded native library callers cannot spawn their host binary as `__project-check-worker` (`VALIDATE_WORKER_UNSUPPORTED_PROFILE`), and in-flight worker or post-dispatch mutating cancellation terminates the child and reports `CANCELLED_UNCERTAIN_EFFECT`.
+- **No ambient actor authority in native library calls (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`)**: `resolve_authenticated_workspace_actor` enforces that native `execute_library_rpc` callers (`allow_process_session_cache == false`) never inherit process-global `DECAPOD_AGENT_ID` or elevate authority from an unauthenticated actor string. Authenticated calls strictly verify `session_password` against `(project_root, agent_id)` (refusing wrong/expired/cross-actor credentials with `INVALID_SESSION`); unauthenticated discovery requests degrade to `"unknown"` with zero authoring scope (`can_work = false`); `run_validation_in_process_for_library` and `finalize_workbranch_readiness` thread explicit request actors; and CLI RPC preserves explicit `DECAPOD_AGENT_ID` boundary translation.
+- **Zero cross-worktree session shadowing & broker attribution bleed (`src/decapod/lib.rs`, `src/decapod/core/broker.rs`, `src/decapod/core/todo.rs`)**: `handle_session_acquire` checks `read_agent_session_with_governance_fallback` so linked worktree calls cannot shadow an active governance-root session; `handle_agent_registry_query` drops ambient `DECAPOD_AGENT_ID`/`DECAPOD_AGENT_PROVIDER`/`DECAPOD_SESSION_ID`/`DECAPOD_TASK_ID` fallback in native mode; and `DbBroker::with_caller_agent_id` pins explicit request identity into `BrokerEvent.caller_agent_id` for `todo.claim`, `todo.add`, and `store.upsert`.
+- **Supervised validation-worker isolation & fail-closed embedded boundary (`src/decapod/lib.rs`, `src/decapod/core/validate.rs`)**: `build_validation_worker_command` scrubs `VALIDATION_WORKER_SCRUBBED_ENV_VARS` (`DECAPOD_AGENT_ID`, `DECAPOD_AGENT_PROVIDER`, `DECAPOD_SESSION_ID`, `DECAPOD_SESSION_PASSWORD`, `DECAPOD_TASK_ID`, `DECAPOD_CORRELATION_ID`, `DECAPOD_CAUSATION_ID`, `DECAPOD_IDEMPOTENCY_KEY`) before pinning explicit `DECAPOD_VALIDATE_ACTOR` and `DECAPOD_AGENT_ID` without passing session passwords to workers. `run_validation_worker_command` fails closed on missing `DECAPOD_VALIDATE_ACTOR` or conflicting `DECAPOD_AGENT_ID` (`VALIDATE_WORKER_ACTOR_MISMATCH`). Child worker dispatch with `allow_cli_worker_exec == false` fails closed with `VALIDATE_WORKER_UNSUPPORTED_PROFILE`, and in-flight worker cancellation terminates the child and reports `CANCELLED_UNCERTAIN_EFFECT`.
 
 ## Strict separation of executing authority, human approval attribution, and exact-candidate admissibility (#2255, #2256)
 
@@ -1238,6 +1238,10 @@ Required hosted dependency checks and full validation still govern publication;
 neither a lock update nor a public CI log is a passing receipt. Prior failed
 validation and provider bootstrap/metadata rate-limit errors remain recorded.
 
+The runtime, build, and test dependency declarations require serde_json 1.0.157
+or later for the upstream fixes to RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+The Cargo and Bazel lockfiles resolve the patched dependency for source builds.
+
 ## Approved ownership recovery
 
 Handoff resolves policy from the actual caller, never from the optional expected
@@ -1730,15 +1734,15 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (40): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, (+24 more)
+- Security/policy/auth surfaces (41): `.config/build/cargo_inputs_policy.py`, `.github/workflows/security-audit.yml`, `src/decapod/core/agent_eval.rs`, `src/decapod/core/auth.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/capsule_policy.rs`, `src/decapod/core/compositional_authority.rs`, `src/decapod/core/path_policy.rs`, `src/decapod/core/repository_policy_approval.rs`, `src/decapod/core/retrieval_attribution.rs`, `src/decapod/core/snapshot_provider/read_authorization.rs`, `src/decapod/core/trust_egress.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy.rs`, `src/decapod/core/validation_runtime/snapshot/source_policy/real_compiler_tests.rs`, `src/decapod/plugins/eval.rs`, `src/decapod/plugins/policy.rs`, (+25 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eb6183a4a7a011a0867ff9f390c95a37701f7af7ced695b7f146cbfb2c93b931`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (314 files)
+- Repository signal fingerprint: `5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (298 files), `tests/` (315 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1850,3 +1854,22 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 ### Cloud enrollment credential custody
 
 The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
+
+## Scoped authored living-spec retrieval
+
+Scoped retrieval reads the named regular repository spec without following symlinked files or directory components. Materiality reviews bind Git entry modes along with candidate content so chmod-only edits invalidate stale attestations.
+
+### Explicit credentials for active native sessions
+
+Native callers use the current credential to resume an active Local session.
+The session acquisition lock follows the canonical repository across linked
+worktrees. Debug formatting redacts the session password and credential
+parameters before host diagnostics receive the request.
+
+### Native workspace status identity
+
+The native status response derives custody from the explicit caller with a verified session. Requests without a session can inspect checkout status without receiving authoring permission.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.

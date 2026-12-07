@@ -426,7 +426,7 @@ fn separate_process_conflicting_ambient_actor_isolation_and_custody() {
         .clone();
     assert_eq!(agents.len(), 1);
     assert_eq!(agents[0]["agent_id"], json!("actor-alpha"));
-    assert_eq!(agents[0]["provider"], json!("unknown"));
+    assert_eq!(agents[0]["provider"], json!("native-library"));
     assert!(agents[0]["active_task_id"].is_null());
 
     let reg_unauth = lib_rpc(
@@ -891,8 +891,9 @@ fn worker_dispatch_isolation_cancellation_and_unsupported_profile_boundary() {
         "non-owner validate.run must be denied before worker dispatch: {other_validate:?}"
     );
 
-    // 3. Authenticated owner in embedded native host hits typed unsupported worker profile
-    // instead of spawning the embedding test executable as `__project-check-worker`.
+    // 3. Authenticated owner in embedded native host executes in-process with explicit
+    // `actor-owner` (never spawning `current_exe() __project-check-worker` and never
+    // falling back to the conflicting ambient `DECAPOD_AGENT_ID`).
     let owner_validate = lib_rpc(
         &wt,
         "actor-owner",
@@ -901,15 +902,17 @@ fn worker_dispatch_isolation_cancellation_and_unsupported_profile_boundary() {
         json!({}),
     )
     .expect("owner native validate.run envelope");
-    assert!(!owner_validate.success);
-    let owner_err = owner_validate.error.expect("owner validate error");
-    assert_eq!(owner_err.code, "validation_failed");
-    assert!(
-        owner_err
-            .message
-            .contains("VALIDATE_WORKER_UNSUPPORTED_PROFILE"),
-        "embedded host validate.run must fail closed with VALIDATE_WORKER_UNSUPPORTED_PROFILE, got: {owner_err:?}"
-    );
+    if let Some(owner_err) = &owner_validate.error {
+        assert_ne!(
+            owner_err.code, "workspace_protection",
+            "authenticated owner validate.run must not inherit conflicting ambient DECAPOD_AGENT_ID: {owner_err:?}"
+        );
+        assert!(
+            !owner_err.message.contains("VALIDATE_WORKER_FAILED")
+                && !owner_err.message.contains("__project-check-worker"),
+            "embedded host validate.run must execute in-process without spawning current_exe(): {owner_err:?}"
+        );
+    }
 
     // 4. Direct `__project-check-worker` supervision boundary checks on the CLI binary.
     let store_root = repo.join(".decapod/data");

@@ -127,16 +127,28 @@ fn supervise_piped_child_kills_and_reaps_promptly_on_cancellation() {
 fn post_effect_cancellation_distinguishes_mutating_from_read_only_ops() {
     let cancelled = AtomicBool::new(true);
 
-    let read_err = check_cancelled_post_effect(Some(&cancelled), "workspace.status").unwrap_err();
+    let read_err = core::library_seam::check_cancelled_post_effect(
+        Some(&cancelled),
+        core::library_seam::is_op_mutating("workspace.status"),
+    )
+    .unwrap_err();
     assert!(
-        read_err.to_string().contains("CANCELLED:")
-            && !read_err.to_string().contains("CANCELLED_UNCERTAIN_EFFECT"),
-        "read-only op should report clean CANCELLED, got: {read_err}"
+        read_err.to_string().contains("CANCELLED_PRE_EFFECT")
+            && !read_err
+                .to_string()
+                .contains("CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED"),
+        "read-only op should report clean CANCELLED_PRE_EFFECT, got: {read_err}"
     );
 
-    let write_err = check_cancelled_post_effect(Some(&cancelled), "todo.claim").unwrap_err();
+    let write_err = core::library_seam::check_cancelled_post_effect(
+        Some(&cancelled),
+        core::library_seam::is_op_mutating("todo.claim"),
+    )
+    .unwrap_err();
     assert!(
-        write_err.to_string().contains("CANCELLED_UNCERTAIN_EFFECT"),
-        "mutating op should report CANCELLED_UNCERTAIN_EFFECT, got: {write_err}"
+        write_err
+            .to_string()
+            .contains("CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED"),
+        "mutating op should report CANCELLED_EFFECT_UNCERTAIN_RECONCILE_REQUIRED, got: {write_err}"
     );
 }

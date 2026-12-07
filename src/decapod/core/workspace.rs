@@ -281,13 +281,13 @@ fn git_checkout_root(invocation_dir: &Path) -> Option<PathBuf> {
 
 /// Get workspace status using the ambient CLI actor boundary (`DECAPOD_AGENT_ID`).
 pub fn get_workspace_status(invocation_dir: &Path) -> Result<WorkspaceStatus, DecapodError> {
-    get_workspace_status_for_agent(invocation_dir, &crate::current_agent_id())
+    get_workspace_status_for_actor(invocation_dir, &crate::current_agent_id())
 }
 
 /// Get workspace status for an explicit caller actor without consulting process-global
 /// `DECAPOD_AGENT_ID`. Native library and RPC paths MUST use this with an explicit
 /// verified actor (or `"unknown"` for unauthenticated discovery).
-pub fn get_workspace_status_for_agent(
+pub fn get_workspace_status_for_actor(
     invocation_dir: &Path,
     agent_id: &str,
 ) -> Result<WorkspaceStatus, DecapodError> {
@@ -783,7 +783,7 @@ pub(crate) fn initialize_workbranch_governance_with_task(
     explicit_base: Option<&str>,
     created_base: Option<&str>,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
+    let status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if !status.git.in_worktree || !status.can_work {
         return Ok(());
     }
@@ -940,7 +940,7 @@ pub fn attach_external_workspace(
         None,
     )?;
     refresh_workspace_release_surfaces(&checkout)?;
-    let workspace = get_workspace_status_for_agent(&checkout, agent_id)?;
+    let workspace = get_workspace_status_for_actor(&checkout, agent_id)?;
     Ok(ExternalWorkspaceAttachReport { binding, workspace })
 }
 
@@ -1014,7 +1014,7 @@ pub fn ensure_workspace(
         ))
     })?;
 
-    let mut status = get_workspace_status_for_agent(repo_root, agent_id)?;
+    let mut status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if status.git.in_worktree
         && config
             .as_ref()
@@ -1209,7 +1209,7 @@ pub fn ensure_workspace(
     // 2. Ensure container (if requested)
     if config.use_container && !status.container.in_container {
         if let Some(blocker) = container_snapshot_policy_blocker(&worktree_path) {
-            status = get_workspace_status_for_agent(&worktree_path, agent_id)?;
+            status = get_workspace_status_for_actor(&worktree_path, agent_id)?;
             status.can_work = false;
             status.required_actions.push(blocker.resolve_hint.clone());
             status.blockers.push(blocker);
@@ -1226,7 +1226,7 @@ pub fn ensure_workspace(
 
         // Return blocker telling agent to enter container
         // We re-read status but override the blocker/container info
-        status = get_workspace_status_for_agent(&worktree_path, agent_id)?;
+        status = get_workspace_status_for_actor(&worktree_path, agent_id)?;
         let container_command = container_workspace_launch_command(
             &main_repo,
             &worktree_path,
@@ -1247,7 +1247,7 @@ pub fn ensure_workspace(
     }
 
     // Return the exact pre-setup ownership inventory, including ignored paths.
-    let mut result = get_workspace_status_for_agent(&worktree_path, agent_id)?;
+    let mut result = get_workspace_status_for_actor(&worktree_path, agent_id)?;
     result.root_isolation = Some(source_inventory);
     Ok(result)
 }
@@ -1266,7 +1266,7 @@ fn ensure_cloud_workspace(
     let main_repo = get_main_repo_root(repo_root)?;
     let identity = crate::core::repo_identity::resolve_repository_identity(&main_repo)?;
     let source_inventory = root_isolation(repo_root)?;
-    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
+    let status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if status.git.in_worktree
         && config
             .branch
@@ -1292,7 +1292,7 @@ fn ensure_cloud_workspace(
             None,
         )?;
         refresh_workspace_release_surfaces(repo_root)?;
-        let mut ensured = get_workspace_status_for_agent(repo_root, agent_id)?;
+        let mut ensured = get_workspace_status_for_actor(repo_root, agent_id)?;
         ensured.root_isolation = Some(source_inventory);
         return Ok(ensured);
     }
@@ -1380,7 +1380,7 @@ fn ensure_cloud_workspace(
         let image_tag = workspace_image_tag(agent_id, &requested_branch);
         build_workspace_image(&worktree_path, &image_tag, &runtime)?;
 
-        let mut container_status = get_workspace_status_for_agent(&worktree_path, agent_id)?;
+        let mut container_status = get_workspace_status_for_actor(&worktree_path, agent_id)?;
         let container_command =
             crate::core::cloud_workspace::cloud_container_workspace_launch_command(
                 &main_repo,
@@ -1403,7 +1403,7 @@ fn ensure_cloud_workspace(
         return Ok(container_status);
     }
 
-    let mut ensured = get_workspace_status_for_agent(&worktree_path, agent_id)?;
+    let mut ensured = get_workspace_status_for_actor(&worktree_path, agent_id)?;
     ensured.root_isolation = Some(source_inventory);
     Ok(ensured)
 }
@@ -3839,7 +3839,7 @@ pub(crate) fn publish_workspace_with_options(
     crate::core::validation_runtime::require_full_readiness_environment()?;
     readiness_invocation.validate()?;
     let actor = readiness_invocation.resolved_agent_id();
-    let status = get_workspace_status_for_agent(repo_root, &actor)?;
+    let status = get_workspace_status_for_actor(repo_root, &actor)?;
 
     // 1. Must be in a worktree on an unprotected branch
     if !status.git.in_worktree {
@@ -4175,7 +4175,7 @@ pub(crate) fn verify_readiness_transport_prerequisites_for_agent(
     repo_root: &Path,
     agent_id: &str,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
+    let status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if !status.git.in_worktree || status.git.is_protected {
         return Err(DecapodError::ValidationError(
             "PUBLICATION_WORKBRANCH_REQUIRED: validate readiness in the governed feature worktree"
@@ -4200,7 +4200,7 @@ pub(crate) fn verify_current_publication_prerequisites_for_agent(
     repo_root: &Path,
     agent_id: &str,
 ) -> Result<(), DecapodError> {
-    let status = get_workspace_status_for_agent(repo_root, agent_id)?;
+    let status = get_workspace_status_for_actor(repo_root, agent_id)?;
     if !status.git.in_worktree || status.git.is_protected {
         return Err(DecapodError::ValidationError(
             "PUBLICATION_WORKBRANCH_REQUIRED: validate readiness in the governed feature worktree"
@@ -4678,21 +4678,9 @@ pub fn ensure_material_specs_change_in_pr(
         }
     }
 
-    let report = project_specs::material_specs_change_vs_base(repo_root, &base_ref)?;
-    if report.has_material_change {
-        return Ok(());
-    }
-
-    let fingerprint_only = if report.fingerprint_only_changed_paths.is_empty() {
-        "none".to_string()
-    } else {
-        report.fingerprint_only_changed_paths.join(", ")
-    };
-    Err(DecapodError::ValidationError(format!(
-        "Cannot publish: FINGERPRINT_ONLY_SPECS — living specs under .decapod/managed/specs/*.md have no material authored-content change versus '{base_ref}'. \
-Fingerprint/attestation refresh alone is insufficient (observed fingerprint-only paths: {fingerprint_only}). \
-Update at least one living spec (INTENT/ARCHITECTURE/INTERFACES/VALIDATION/SEMANTICS/OPERATIONS/SECURITY/README) with prose that reflects this PR's change, then re-run `decapod rpc --op specs.refresh` and `decapod validate`."
-    )))
+    project_specs::verify_spec_materiality_or_reviewed_attestation(repo_root, &base_ref, None)
+        .map(|_| ())
+        .map_err(|err| DecapodError::ValidationError(format!("Cannot publish: {err}")))
 }
 
 /// List paths changed in `base_ref...HEAD`.
@@ -4770,6 +4758,17 @@ pub fn ensure_managed_spec_projections_in_pr(
         return Ok(());
     }
     if changed.iter().any(|path| path_is_managed_spec(path)) {
+        return Ok(());
+    }
+    if let Ok(project_specs::SpecMaterialityVerdict {
+        outcome: project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested { .. },
+        ..
+    }) =
+        project_specs::verify_spec_materiality_or_reviewed_attestation(repo_root, &base_ref, None)
+        && let Ok(Some(manifest)) = project_specs::read_specs_manifest(repo_root)
+        && let Ok(current_fp) = project_specs::repo_signal_fingerprint(repo_root)
+        && manifest.repo_signal_fingerprint == current_fp
+    {
         return Ok(());
     }
 

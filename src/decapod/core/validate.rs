@@ -16,8 +16,7 @@ use crate::core::project_specs::{
     LOCAL_PROJECT_SPECS_INTENT, LOCAL_PROJECT_SPECS_INTERFACES, LOCAL_PROJECT_SPECS_MANIFEST,
     LOCAL_PROJECT_SPECS_MANIFEST_SCHEMA, LOCAL_PROJECT_SPECS_OPERATIONS,
     LOCAL_PROJECT_SPECS_SECURITY, LOCAL_PROJECT_SPECS_SEMANTICS, LOCAL_PROJECT_SPECS_VALIDATION,
-    config_input_hash, hash_text, material_specs_change_between_refs,
-    material_specs_change_vs_base, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
+    config_input_hash, hash_text, mermaid_syntax_errors, normalize_markdown_heading_boundaries,
     read_specs_manifest, repo_signal_fingerprint, spec_input_hash,
 };
 use crate::core::research_claims;
@@ -247,7 +246,7 @@ fn is_decapod_isolated_worktree_for_actor(
     if !crate::core::workspace::is_admitted_isolated_workspace(&toplevel) {
         return false;
     }
-    match crate::core::workspace::get_workspace_status_for_agent(&toplevel, actor_id) {
+    match crate::core::workspace::get_workspace_status_for_actor(&toplevel, actor_id) {
         Ok(status) => status.can_work && status.git.in_worktree && !status.git.is_protected,
         Err(_) => false,
     }
@@ -3014,7 +3013,7 @@ fn validate_material_specs_mutation_with_release_evidence(
     }
 
     if immutable.is_none() {
-        let status = match workspace::get_workspace_status_for_agent(repo_root, &ctx.actor_id) {
+        let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
             Ok(status) => status,
             Err(_) => {
                 skip(
@@ -3065,7 +3064,7 @@ fn validate_material_specs_mutation_with_release_evidence(
         return Ok(());
     };
 
-    let report = if let Some((event, base, head)) = immutable {
+    let (comparison_base, head_ref_opt) = if let Some((event, base, head)) = immutable {
         let comparison_base = match crate::core::release_metadata::validation_change_base(
             repo_root, event, base, head, &base_ref,
         ) {
@@ -3075,7 +3074,7 @@ fn validate_material_specs_mutation_with_release_evidence(
                 return Ok(());
             }
         };
-        material_specs_change_between_refs(repo_root, &comparison_base, head)?
+        (comparison_base, Some(head))
     } else {
         if git_same_commit(repo_root, &base_ref, "HEAD") {
             skip(
@@ -3088,45 +3087,64 @@ fn validate_material_specs_mutation_with_release_evidence(
             );
             return Ok(());
         }
-        material_specs_change_vs_base(repo_root, &base_ref)?
+        (base_ref.clone(), None)
     };
-    if report.has_material_change {
-        note("material_specs: outcome=passed proof=authored_change", ctx);
-        pass(
-            &format!(
-                "Living specs include material authored changes versus {}: {}",
-                report.base_ref,
-                report.material_changed_paths.join(", ")
-            ),
-            ctx,
-        );
-    } else if crate::core::release_projection_drift::verify_for_validation(
-        repo_root, &base_ref, evidence,
-    )
-    .is_ok()
-    {
-        note(
-            "material_specs: outcome=passed proof=version_only_exact_projections",
-            ctx,
-        );
-        pass(
-            "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
-            ctx,
-        );
-    } else {
-        let fingerprint_only = if report.fingerprint_only_changed_paths.is_empty() {
-            "none".to_string()
-        } else {
-            report.fingerprint_only_changed_paths.join(", ")
-        };
-        fail(
-            &format!(
-                "FINGERPRINT_ONLY_SPECS: no material authored-content change under .decapod/managed/specs/*.md versus '{base_ref}'. \
-Fingerprint/attestation-only refresh is insufficient (fingerprint-only paths: {fingerprint_only}). \
-Rewrite at least one living spec to reflect this change (INTENT/ARCHITECTURE/INTERFACES/VALIDATION/SEMANTICS/OPERATIONS/SECURITY/README), then run `decapod rpc --op specs.refresh`."
-            ),
-            ctx,
-        );
+    match crate::core::project_specs::verify_spec_materiality_or_reviewed_attestation(
+        repo_root,
+        &comparison_base,
+        head_ref_opt,
+    ) {
+        Ok(verdict) => match verdict.outcome {
+            crate::core::project_specs::SpecMaterialityOutcome::MaterialAuthoredChange {
+                material_changed_paths,
+            } => {
+                note("material_specs: outcome=passed proof=authored_change", ctx);
+                pass(
+                    &format!(
+                        "Living specs include material authored changes versus {}: {}",
+                        verdict.base_ref,
+                        material_changed_paths.join(", ")
+                    ),
+                    ctx,
+                );
+            }
+            crate::core::project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested {
+                attested_paths,
+                reviewed_diff_fingerprint,
+            } => {
+                note(
+                    "material_specs: outcome=passed proof=reviewed_unchanged_attestation",
+                    ctx,
+                );
+                pass(
+                    &format!(
+                        "Living specs verified unchanged via fresh attributed reviews versus {} ({}; diff_fingerprint={})",
+                        verdict.base_ref,
+                        attested_paths.join(", "),
+                        reviewed_diff_fingerprint
+                    ),
+                    ctx,
+                );
+            }
+        },
+        Err(err) => {
+            if crate::core::release_projection_drift::verify_for_validation(
+                repo_root, &base_ref, evidence,
+            )
+            .is_ok()
+            {
+                note(
+                    "material_specs: outcome=passed proof=version_only_exact_projections",
+                    ctx,
+                );
+                pass(
+                    "Version-only release metadata and exact generated projections verified; no authored spec rewrite required",
+                    ctx,
+                );
+            } else {
+                fail(&err.to_string(), ctx);
+            }
+        }
     }
     Ok(())
 }
@@ -3155,7 +3173,7 @@ fn validate_managed_spec_projection_inventory(
         );
         return Ok(());
     }
-    let status = match workspace::get_workspace_status_for_agent(repo_root, &ctx.actor_id) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3221,7 +3239,7 @@ fn validate_governance_pr_updates(
         );
         return Ok(());
     }
-    let status = match workspace::get_workspace_status_for_agent(repo_root, &ctx.actor_id) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3392,7 +3410,7 @@ fn validate_publication_bundle_currency(
         return Ok(());
     }
 
-    let status = match workspace::get_workspace_status_for_agent(repo_root, &ctx.actor_id) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3697,7 +3715,7 @@ fn validate_entrypoint_commit_discipline(
         return Ok(());
     }
 
-    let status = match workspace::get_workspace_status_for_agent(repo_root, &ctx.actor_id) {
+    let status = match workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id) {
         Ok(status) => status,
         Err(_) => {
             skip(
@@ -3988,7 +4006,7 @@ fn validate_validation_rules(
 
     // Check if we're in a proper governed agent workspace
     let workspace_status =
-        match crate::core::workspace::get_workspace_status_for_agent(working_root, &ctx.actor_id) {
+        match crate::core::workspace::get_workspace_status_for_actor(working_root, &ctx.actor_id) {
             Ok(status) => status,
             Err(_) => {
                 warn(
@@ -4235,7 +4253,7 @@ fn get_current_task_type_for_actor(
     actor_id: &str,
 ) -> Result<Option<String>, error::DecapodError> {
     let resolved_task_id =
-        crate::core::workspace::get_workspace_status_for_agent(working_root, actor_id)
+        crate::core::workspace::get_workspace_status_for_actor(working_root, actor_id)
             .ok()
             .and_then(|status| {
                 crate::core::workspace::extract_task_ids_from_branch(&status.git.current_branch)
@@ -6186,7 +6204,7 @@ fn validate_git_workspace_context(
         } else {
             pass("Running in admitted externally provisioned workspace", ctx);
         }
-    } else if let Ok(status) = workspace::get_workspace_status_for_agent(repo_root, &ctx.actor_id)
+    } else if let Ok(status) = workspace::get_workspace_status_for_actor(repo_root, &ctx.actor_id)
         && status.git.in_worktree
     {
         if workspace::is_admitted_isolated_workspace(repo_root) && !status.blockers.is_empty() {
@@ -6920,7 +6938,7 @@ fn validate_projection_consistency(
             .to_string_lossy()
             .contains(".decapod/workspaces")
     {
-        let status = workspace::get_workspace_status_for_agent(working_root, &ctx.actor_id)?;
+        let status = workspace::get_workspace_status_for_actor(working_root, &ctx.actor_id)?;
         let worktree_path_valid = status
             .git
             .worktree_path
@@ -7048,6 +7066,7 @@ fn validate_security_admission_gate(
             "SECURITY_POLICY_DOWNGRADE"
                 | "SECURITY_CONFIG_INVALID"
                 | "MANDATORY_DOWNGRADE_FLAG_REJECTED"
+                | "SECURITY_CLOUD_EVIDENCE_UNAVAILABLE"
         );
         if always_enforced || !ci_git_skipped {
             enforced_failures += 1;
@@ -7069,6 +7088,14 @@ fn validate_security_admission_gate(
                     report.enforcement_profile,
                     report.witnessed_files.len(),
                     report.reconciled_receipt_digests.len()
+                ),
+                ctx,
+            );
+        } else if report.cloud_evidence_unavailable {
+            pass(
+                &format!(
+                    "Security policy passed under '{}' compatibility profile. Cloud action evidence is unavailable.",
+                    report.enforcement_profile
                 ),
                 ctx,
             );
@@ -8484,12 +8511,12 @@ pub fn evaluate_mandates(
     store: &Store,
     mandates: &[crate::core::docs::Mandate],
 ) -> Vec<crate::core::rpc::Blocker> {
-    evaluate_mandates_for_actor(project_root, store, mandates, &crate::current_agent_id())
+    evaluate_mandates_for_agent(project_root, store, mandates, &crate::current_agent_id())
 }
 
-/// Evaluates a set of mandates for an explicit caller actor without consulting
-/// process-global `DECAPOD_AGENT_ID`.
-pub fn evaluate_mandates_for_actor(
+/// Evaluates a set of mandates for an explicit caller `agent_id` without
+/// consulting process-global environment variables.
+pub fn evaluate_mandates_for_agent(
     project_root: &Path,
     store: &Store,
     mandates: &[crate::core::docs::Mandate],
@@ -8502,7 +8529,7 @@ pub fn evaluate_mandates_for_actor(
         match mandate.check_tag.as_str() {
             "gate.worktree.no_master" => {
                 let status =
-                    crate::core::workspace::get_workspace_status_for_agent(project_root, agent_id);
+                    crate::core::workspace::get_workspace_status_for_actor(project_root, agent_id);
                 if let Ok(s) = status
                     && s.git.is_protected
                 {
@@ -8516,7 +8543,7 @@ pub fn evaluate_mandates_for_actor(
             }
             "gate.worktree.isolated" => {
                 let status =
-                    crate::core::workspace::get_workspace_status_for_agent(project_root, agent_id);
+                    crate::core::workspace::get_workspace_status_for_actor(project_root, agent_id);
                 if let Ok(s) = status
                     && !s.git.in_worktree
                 {
