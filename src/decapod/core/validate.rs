@@ -9446,11 +9446,38 @@ fn validate_stale_workspaces(
         return Ok(());
     }
 
-    use crate::core::{container_runtime, workspace};
-    match workspace::prune_workspaces_report(working_root, false) {
-        Ok(report) => {
+    use crate::core::{container_runtime, workspace_gc};
+    let gc_opts = workspace_gc::GcOptions {
+        dry_run: false,
+        force: false,
+
+        include_scratch: true,
+        legacy_plan: false,
+        before_date: None,
+        max_wall_clock: Some(std::time::Duration::from_millis(
+            workspace_gc::DEFAULT_BOUNDED_GC_BUDGET_MS,
+        )),
+        max_candidates: Some(64),
+        process_dir: std::env::current_dir().ok(),
+        trigger: "validate.stale_workspaces".to_string(),
+        cloud_custody_store: None,
+    };
+    match workspace_gc::run_gc(working_root, &gc_opts) {
+        Ok(gc_report) => {
+            let budget_note = if gc_report.budget_exhausted {
+                format!(
+                    " (bounded scan stopped at budget with {} remaining candidate(s); run `decapod workspace gc --apply` to process the rest)",
+                    gc_report.remaining_candidates
+                )
+            } else {
+                String::new()
+            };
+            let report = gc_report.into_prune_report();
             if report.pruned.is_empty() && report.skipped.is_empty() {
-                pass("No stale workspaces found to clean up", ctx);
+                pass(
+                    &format!("No stale workspaces found to clean up{budget_note}"),
+                    ctx,
+                );
             } else if !report.pruned.is_empty() {
                 let list: Vec<String> = report
                     .pruned
@@ -9458,7 +9485,10 @@ fn validate_stale_workspaces(
                     .map(|pw| format!("{} ({})", pw.path, pw.reason))
                     .collect();
                 pass(
-                    &format!("Successfully pruned stale workspaces: {}", list.join(", ")),
+                    &format!(
+                        "Successfully pruned stale workspaces: {}{budget_note}",
+                        list.join(", ")
+                    ),
                     ctx,
                 );
             }
@@ -9475,7 +9505,7 @@ fn validate_stale_workspaces(
                     .collect();
                 warn(
                     &format!(
-                        "Stale workspaces preserved for explicit review: {}",
+                        "Stale workspaces preserved for explicit review: {}{budget_note}",
                         list.join(", ")
                     ),
                     ctx,

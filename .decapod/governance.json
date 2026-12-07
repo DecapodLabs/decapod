@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
+    "accepted_commit": "281ca76b47d32fbe7bb586fc0123d6e397b9b806",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,200 +1075,221 @@
     }
   },
   "change": {
-    "id": "change_01M94RZC5QWANF3697XVEE71H6",
-    "base_commit": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce",
+    "id": "pr-workspace-gc-storage-2034-2035",
+    "base_commit": "281ca76b47d32fbe7bb586fc0123d6e397b9b806",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2179-after-2265-composed-evidence": {
-      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules. The applicable focused tests passed on the composition.",
-      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
+    "claim-workspace-gc-2034": {
+      "statement": "Daemonless workspace GC reclaims verified merged checkouts and finished build scratch using dactyl-db 0.24.0 forge observations, runner drivers, sanitized cleanup receipts, and fail-closed Propodus #299 Cloud custody reconciliation while preserving unique unpublished work and zero shadow SQLite in Cloud mode.",
+      "falsifier": "Any unmerged, dirty, hidden-index, stashed, reflog-unique, submodule-dirty, ignored-asset, symlink-swapped, or unresolved Cloud checkout is reclaimed, or a shadow .decapod/data/decapod.db is created in Cloud mode.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_security_evidence_2179.rs"
+        "tests/workspace_gc_storage_2034_2035.rs",
+        "tests/workspace_prune_regression.rs"
       ]
     },
-    "issue-2179-b88-tested-evidence": {
-      "statement": "Cloud security readiness preserves retained Local storage and refuses mandatory unavailable hosted action evidence.",
-      "falsifier": "A Cloud candidate reads or alters the retained Local store, or mandatory Cloud witnesses are inferred without authoritative evidence.",
+    "claim-workspace-storage-2035": {
+      "statement": "Physical byte accounting deduplicates hardlinks by (st_dev, st_ino) via blocks()*512 across all nine storage categories, preserves tracked build directories, enforces committed-base disk floor and N-agent capacity budgets with bounded auto-GC before denial, and converges workspace physical bytes to zero across 1/10/25/40 agent waves.",
+      "falsifier": "Tracked dist/ is classified as reproducible cache, disk floor regresses #2161, or post-quiescence workspace physical bytes fail to converge after N-agent waves.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_security_evidence_2179.rs"
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     },
-    "issue-2179-v01780-composed-evidence": {
-      "statement": "Keep Cloud security validation out of retained Local storage. Report unavailable hosted action evidence and fail closed when the profile requires authoritative witnesses. The applicable focused tests passed on the composition.",
-      "falsifier": "Cloud readiness opens a Local shadow, mandatory hosted evidence is reported as satisfied, or the established Local action-evidence reader changes.",
+    "issue-2034-after-2265-composed-evidence": {
+      "statement": "Rebind the verified workspace resource ledger and cleanup to the accepted specification materiality rules. Preserve external ownership, unique data, and authenticated exact merge evidence. The applicable focused tests passed on the composition.",
+      "falsifier": "A Git-registered external checkout becomes removable, an unrelated forge decision admits cleanup, or protected state is discarded.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_security_evidence_2179.rs"
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     },
-    "issue-2179-v01791-composed-evidence": {
-      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs. The applicable focused tests passed on the composition.",
-      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
+    "issue-2034-v01801-composed-evidence": {
+      "statement": "Rebind workspace storage and reclamation to signed v0.180.1. Preserve external checkout ownership and unique data, authenticate standalone merge evidence, and keep committed capacity and Cloud custody checks. The applicable focused tests passed on the composition.",
+      "falsifier": "A Git-only or external checkout is treated as disposable, a standalone merge accepts mismatched forge evidence, unique work is discarded, or stale capacity/Cloud data grants removal.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_security_evidence_2179.rs"
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     },
-    "issue-2179-v01800-composed-evidence": {
-      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs. The applicable focused tests passed on the composition.",
-      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
+    "issue-2034-v01802-composed-evidence": {
+      "statement": "Rebind the verified workspace resource ledger and cleanup to the accepted specification materiality rules. Preserve external ownership, unique data, and authenticated exact merge evidence. The applicable focused tests passed on the composition.",
+      "falsifier": "A Git-registered external checkout becomes removable, an unrelated forge decision admits cleanup, or protected state is discarded.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_security_evidence_2179.rs"
-      ]
-    },
-    "issue-2179-v01801-composed-evidence": {
-      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs. The applicable focused tests passed on the composition.",
-      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_security_evidence_2179.rs"
-      ]
-    },
-    "issue-2179-v01802-composed-evidence": {
-      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules. The applicable focused tests passed on the composition.",
-      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_security_evidence_2179.rs"
+        "tests/workspace_gc_storage_2034_2035.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2179-v01760-plan",
-      "summary": "Record scoped work for cloud-evidence",
-      "input_digest": "sha256:15fc2747161748294760bd4d87f38bfdea3020bc44a1c3c0f2940f0d56fad922"
+      "id": "cp-2034-2035-01",
+      "summary": "Implement #2034 workspace GC and #2035 physical storage accounting and capacity admission with dactyl-db 0.24.0 (#164) and Propodus #299",
+      "input_digest": "sha256:13ed665d90a2dd8b799fb7533a0576a464a8267179fa1f2680924c29f7d965a5",
+      "proof_refs": [
+        "tests/doc_alignment.rs",
+        "tests/release_dependency_policy.rs",
+        "tests/workspace_gc_storage_2034_2035.rs",
+        "tests/workspace_prune_regression.rs"
+      ]
     },
     {
-      "id": "issue-2179-v01760-reviews",
-      "summary": "Record cloud-evidence living-spec reviews",
-      "input_digest": "sha256:6059f62d88fa1b7c981fe6f2cc40cb174b9ad4bfa4e535558f6c0b2d1586079d"
+      "id": "cp-2034-2035-02",
+      "summary": "Update MODULE.bazel.lock for dactyl-db 0.24.0 and reconcile reviewed_sources_digest in .decapod/config.toml",
+      "input_digest": "sha256:64d258c25031f071386f660494cd3e9a56399dd114317d02210a7a92c830f51b",
+      "proof_refs": [
+        "tests/release_dependency_policy.rs"
+      ]
     },
     {
-      "id": "issue-2179-v01760-proof",
-      "summary": "Record tested evidence for #2179",
-      "input_digest": "sha256:4ede02a8c78af242d1fab30920baa2e2ecb26253d0380146dbc351f280c85c19"
+      "id": "cp-2034-2035-03",
+      "summary": "Refresh release-bound projections and Dockerfile pin for Decapod 0.173.4",
+      "input_digest": "sha256:a371cfeb3f9095b44234e84e64055be671e8d59f4c70d398782a32723582a4c6"
     },
     {
-      "id": "issue-2179-v01780-merge",
-      "summary": "Integrate signed v0.178.0 with the verified PR source",
-      "input_digest": "sha256:0c36c21c0f01c95f3f2c3b3cfc683da54ac01cafa246d5a5c3a6679aa3dae8a9"
+      "id": "cp-2034-2035-04",
+      "summary": "Synchronize docs/agent/command-contracts.md via decapod docs build and refresh spec reviews",
+      "input_digest": "sha256:6a2e85e6d12bd64565a04831a60aa2e077c025c2009967176c810f50e3477dc5",
+      "proof_refs": [
+        "tests/doc_alignment.rs"
+      ]
     },
     {
-      "id": "issue-2179-v01780-scope",
-      "summary": "Record integrated scope for issue #2179",
-      "input_digest": "sha256:66389e1ec0946562576bc4a17cb478d64b3e2bb0130f55635a2c51ab2e91285d"
+      "id": "cp-2034-2035-05",
+      "summary": "Merge origin/master (PR #2104), reconcile governance journal and living specs, and refresh spec reviews",
+      "input_digest": "sha256:fac2b684044c5898d8bdcc3ef4cd4cb6cfd002edc06dfa0fa66052aa6d1ed47b"
     },
     {
-      "id": "issue-2179-v01780-reviews",
-      "summary": "Record v0.178.0 reviews for issue #2179",
-      "input_digest": "sha256:4a551a7a13dcd1a9f162e7c4ab296bd953309c5f57c8fd4136fa72a98fc22c32"
+      "id": "cp-2034-2035-06",
+      "summary": "Merge origin/master (v0.173.5), update MODULE.bazel.lock and reviewed_sources_digest, and refresh 0.173.5 projections",
+      "input_digest": "sha256:cf3dd4afaacc2bd30e6d60d0db92b41bcc791ba033ec3025468d1aafecd87368"
     },
     {
-      "id": "issue-2179-v01791-merge",
-      "summary": "Integrate signed master after PR #2252",
-      "input_digest": "sha256:480ca264ca9484b5efbfddb4529eec4dd6a78e4fc443aec6139b25470f183bad"
+      "id": "cp-2034-2035-07",
+      "summary": "Refresh spec reviews for v0.173.5 code fingerprint",
+      "input_digest": "sha256:8cab531da8e3c5668156769a1bb1bb06cf0d73061472ad7353ec05a791dea59a"
     },
     {
-      "id": "issue-2179-v01791-scope",
-      "summary": "Record the rebased scope for issue #2179",
-      "input_digest": "sha256:562ad97dda9f3fd1486af02816d0b84934fd38a074435747071704636e45ba6b"
+      "id": "cp-2034-2035-08",
+      "summary": "Preserve zero source writes in rust_worker.rs when .decapod/data/decapod.db is absent",
+      "input_digest": "sha256:dc221aff161e65bc0721a1e6e5c5b1abf096af4ee79301b8b1a7effb79aac2a1",
+      "proof_refs": [
+        "src/decapod/core/validation_runtime/rust_worker.rs"
+      ]
     },
     {
-      "id": "issue-2179-v01791-reviews",
-      "summary": "Record exact v0.179.1 reviews for issue #2179",
-      "input_digest": "sha256:2b29d25ab903df6037438243ace1213c2b2a08b0a5c53ff29f0230321ba7192c"
+      "id": "cp-2034-2035-09",
+      "summary": "Merge origin/master (PR #2164 and v0.173.6) and reconcile governance journal",
+      "input_digest": "sha256:068fc6b431b14c3ce0fad0ea3a804a66920178a364957da6336ff8ce106feb51"
     },
     {
-      "id": "issue-2179-v01800-merge",
-      "summary": "Integrate signed master after PR #2259",
-      "input_digest": "sha256:552b478b85250266f20a8232c3294e9babea7990da59662d63870190aec17974"
+      "id": "cp-2034-2035-10",
+      "summary": "Update MODULE.bazel.lock for v0.173.6 and dactyl-db 0.24.0",
+      "input_digest": "sha256:068fc6b431b14c3ce0fad0ea3a804a66920178a364957da6336ff8ce106feb51"
     },
     {
-      "id": "issue-2179-v01800-scope",
-      "summary": "Record the rebased scope for issue #2179",
-      "input_digest": "sha256:738d7ed6cfe784d2e7320c65e8dcd21952cd3cae73ccf097ddf05a229b0f23f6"
+      "id": "cp-2034-2035-11",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.173.6",
+      "input_digest": "sha256:01a6761191d2fbebf29c603142af5e1ee11cc0ff212457399b05c60b6c695da3"
     },
     {
-      "id": "issue-2179-v01800-reviews",
-      "summary": "Record exact v0.179.1 reviews for issue #2179",
-      "input_digest": "sha256:e917cf299b177a4e872056b9aa2ede22ab5ec7cacf9dd0330cf8cc35d05e7bb3"
+      "id": "cp-2034-2035-12",
+      "summary": "Refresh 0.173.6 Dockerfile pin, living specs attestations, and spec reviews",
+      "input_digest": "sha256:504a26741ec3446dd22ae0309e61c29bde7593746936570ebfa7f7cfa469af9b"
     },
     {
-      "id": "issue-2179-v01801-merge",
+      "id": "cp-2034-2035-13",
+      "summary": "Merge origin/master (PR #2068), sync generated docs, and refresh living specs and reviews",
+      "input_digest": "sha256:86e0afa480993beaa95f86ea168d72d26fc3536aff6cb616bec57adaaf97407a"
+    },
+    {
+      "id": "cp-2034-2035-14",
+      "summary": "Merge origin/master (v0.173.7)",
+      "input_digest": "sha256:95c85eb015a342c46ba81f8bcc0e7d372fe84b741dc4688c512632c972b549a1"
+    },
+    {
+      "id": "cp-2034-2035-15",
+      "summary": "Update MODULE.bazel.lock for v0.173.7 and dactyl-db 0.24.0",
+      "input_digest": "sha256:95c85eb015a342c46ba81f8bcc0e7d372fe84b741dc4688c512632c972b549a1"
+    },
+    {
+      "id": "cp-2034-2035-16",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for v0.173.7",
+      "input_digest": "sha256:82c822f7123373e354dc319372d69f843bf0057d41e299ba06e9fb62aae5dff2"
+    },
+    {
+      "id": "cp-2034-2035-17",
+      "summary": "Refresh 0.173.7 Dockerfile pin, living specs attestations, and spec reviews",
+      "input_digest": "sha256:356cbd8a994f572879ced40183234ebc3ff6b3bb91de2a596b310f8d56e7c7e0"
+    },
+    {
+      "id": "issue-2034-v01801-merge",
       "summary": "Integrate signed master after PR #2262",
-      "input_digest": "sha256:4798ef168ba47793fa680b3e604d4e1197e3759f5d219699bf3498434681c192"
+      "input_digest": "sha256:77feda8926a102d15a5ee607f8a0f88c6c80a9601f0560f316b613146cee79b5"
     },
     {
-      "id": "issue-2179-v01801-scope",
-      "summary": "Record the rebased scope for issue #2179",
-      "input_digest": "sha256:6a228c59f84143c9dd32cbc6893824df12eda835378ae4b21c1f5dc19eb6a3ea"
+      "id": "issue-2034-v01801-scope",
+      "summary": "Record the rebased scope for issue #2034",
+      "input_digest": "sha256:ddfb325424ea3d27170cb84e46cd35a7b2ada48f9be71aec5431ff247a7805e5"
     },
     {
-      "id": "issue-2179-v01801-reviews",
-      "summary": "Record exact v0.180.1 reviews for issue #2179",
-      "input_digest": "sha256:3663b0834347d0c1c27843ef0994d94c1af7ec91e9d8ec91988ed594fb44b534"
+      "id": "issue-2034-v01801-reviews",
+      "summary": "Record exact v0.180.1 reviews for issue #2034",
+      "input_digest": "sha256:59032da6b91d60f3fd81aa8eadfc44d6874b254d64707c36e45e976fe13976fc"
     },
     {
-      "id": "issue-2179-v01802-merge",
+      "id": "issue-2034-v01802-merge",
       "summary": "Integrate signed master after PR #2264",
-      "input_digest": "sha256:b261b85f96d7ea7346a2008927bfc223ecf95a59587ac2a1ab1bcb903717929e"
+      "input_digest": "sha256:53d6ee6fe49cb6e02ed95c955d633f316e8531f85f9375ca596d9faa294282bd"
     },
     {
-      "id": "issue-2179-v01802-scope",
-      "summary": "Record the rebased scope for issue #2179",
-      "input_digest": "sha256:b47f24f22eed0045634f84f57db825453ca41cb60f8c446819005ab265060703"
+      "id": "issue-2034-v01802-scope",
+      "summary": "Record the rebased scope for issue #2034",
+      "input_digest": "sha256:4347c8c87a16b92bde07f4515067d098aefb0a59869fc7a90c1c737a0ec006c7"
     },
     {
-      "id": "issue-2179-v01802-reviews",
-      "summary": "Record exact v0.180.2 reviews for issue #2179",
-      "input_digest": "sha256:27ac2d910782ddf4982711b5b0ee89b78f7d9a52f070b0ab8cda018dd6c0551e"
+      "id": "issue-2034-v01802-reviews",
+      "summary": "Record exact v0.180.2 reviews for issue #2034",
+      "input_digest": "sha256:b5c3145b6b39b5a5431150d273d62e256c986f0e8001d27bf2fdbe5a350e838c"
     },
     {
-      "id": "issue-2179-after-2265-merge",
+      "id": "issue-2034-after-2265-merge",
       "summary": "Integrate signed master after the patched release",
-      "input_digest": "sha256:bf5cc27ac6cdb9bd5693cf2922699e21937cc26a74dfbf93345ed7ea6322e01d"
+      "input_digest": "sha256:3894f21d35b8e341d7154e79de0ced03d0af6f8748acf12be588bf9fd20aaea7"
     },
     {
-      "id": "issue-2179-after-2265-scope",
-      "summary": "Record the rebased scope for issue #2179",
-      "input_digest": "sha256:a50991c010f66e8f81a6bdacc63906ca67fc704a08aa0f41145262ecca697173"
+      "id": "issue-2034-after-2265-scope",
+      "summary": "Record the rebased scope for issue #2034",
+      "input_digest": "sha256:e97f908531cda26036a09d8f739e2b59920c4dee92ee47bc84c2d7a573aa4179"
     },
     {
-      "id": "issue-2179-after-2265-reviews",
-      "summary": "Record reviews of the patched release for issue #2179",
-      "input_digest": "sha256:c5b3083cdd5f7b845d984cb619de42f9e2374ff2b3c51d21fce375dcc3525ddd"
+      "id": "issue-2034-after-2265-reviews",
+      "summary": "Record reviews of the patched release for issue #2034",
+      "input_digest": "sha256:53f24ed196f4ec3f4b31d6cc17c50c07f26c19ea0bcd6836b20c52f1fc96fc84"
     }
   ],
   "intents": {
-    "intent:change_01M94RZC5QWANF3697XVEE71H6": {
+    "intent:run-2034-2035-01": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
       "constraints": [
-        "allow:[src/decapod/core/action_admission.rs",
-        "src/decapod/core/validate.rs",
-        "tests/cloud_security_evidence_2179.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
+      "id": "intent:run-2034-2035-01",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep Cloud security evidence separate from retained Local storage\n\nGitHub #2179. Protect Cloud checkouts from reads of historical Local security tables while preserving accepted policy and explicit mandatory-evidence refusal.",
-      "refined_intent": "Keep Cloud security evidence separate from retained Local storage\n\nGitHub #2179. Protect Cloud checkouts from reads of historical Local security tables while preserving accepted policy and explicit mandatory-evidence refusal.",
+      "raw_intent": "Implement #2034 post-merge workspace GC and #2035 storage accounting and capacity budgets with dactyl-db 0.24.0 and Propodus #299.",
+      "refined_intent": "Reconciled on origin/master 281ca76b4 (v0.173.4), wired dactyl-db 0.24.0 (#164) and Propodus #299 retirement reconciliation, preserved #2072 and #2161, and verified all regressions and physical wave convergence.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1302,124 +1323,104 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Customer flow milestones and failure states have observable acceptance criteria.",
-          "applicability_rationale": "Customer signup/billing request requires explicit user flow, tier constraints, and edge-case acceptance.",
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:customer_flow_constraints",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
           "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
-          "acceptance_condition": "Interactive flow handles invalid/denied inputs cleanly with accessible affordances.",
-          "applicability_rationale": "Usable team signup requires clear form validation, accessibility, and actionable recovery.",
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:accessible_onboarding_flow",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
-        },
-        {
-          "acceptance_condition": "Seat, billing, and entitlement states match accepted pricing rules with zero unpaid bypass.",
-          "applicability_rationale": "Paid team signup must align UI/API pricing, seat limits, and entitlement enforcement.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:commercial:pricing_entitlement_consistency",
-          "evidence_kind": "failing_baseline_control",
-          "function": "commercial_org",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
-        },
-        {
-          "acceptance_condition": "Auth/tenant boundaries fail closed and observability emits non-secret diagnostics.",
-          "applicability_rationale": "Paid team signup crosses auth, tenant isolation, and operational telemetry boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:auth_rls_and_rollout_safety",
-          "evidence_kind": "failing_baseline_control",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
-        },
-        {
-          "acceptance_condition": "Integration tests verify valid flow and fail-closed rejection cases.",
-          "applicability_rationale": "Behavior changes require positive and negative signup/entitlement integration coverage.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:end_to_end_signup_regression",
+          "duty_id": "duty:eng:architecture_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
-          "acceptance_condition": "Onboarding/billing docs match actual API and UI errors.",
-          "applicability_rationale": "Customer/operator onboarding and error states require accurate docs and support guidance.",
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:signup_supportability_guidance",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1433,18 +1434,18 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery. | Keep Cloud security evidence separate from retained Local storage | Route security evidence by the accepted and checkout Cloud boundaries. Preserve Local behavior, expose unavailable hosted evidence, and fail closed for mandatory witnesses.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161. | Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission | Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+          "owner": "antigravity-decapod-2034",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "0d4297358ba7b995e5a918c8d1bc2989d3b8e2ce"
+          "source_revision": "281ca76b47d32fbe7bb586fc0123d6e397b9b806"
         }
       ],
       "human_questions": [],
-      "intent": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs and accepted materiality rules.",
-      "original_request": "Resolve Decapod GitHub issues with dedicated file commits, exact green GitHub Actions and verified delivery.",
+      "intent": "Rebind the verified workspace resource ledger and cleanup to the accepted specification materiality rules. Preserve external ownership, unique data, and authenticated exact merge evidence.",
+      "original_request": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
@@ -1454,87 +1455,211 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.4.",
-          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
-          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
-          "spec_material_hash": "d788fd87062fafbd0201de3f1dc3f97fcd3c5fc4cba6e67490ad61c1c49ff91b"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.181.0.",
+          "reviewed_code_fingerprint": "db36131157326afb5f73792c5905b1cfa9475d5db16197d5beaf284964e0f531",
+          "reviewed_diff_fingerprint": "777b84c42f3625e5ecceac0272c94f0005d8d47388bcaf755125868499a9b2eb",
+          "spec_material_hash": "5d1b0321be8277468990771754e6be957262df8cd9209c5c4e084828a82c5be8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.4.",
-          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
-          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
-          "spec_material_hash": "c7635356ee6247173aec9f76c71b9b200f3b5f3716f07747ffdaf2c32a326268"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.181.0.",
+          "reviewed_code_fingerprint": "db36131157326afb5f73792c5905b1cfa9475d5db16197d5beaf284964e0f531",
+          "reviewed_diff_fingerprint": "777b84c42f3625e5ecceac0272c94f0005d8d47388bcaf755125868499a9b2eb",
+          "spec_material_hash": "376e3d824d3c9fb8133bdd6648e700d85681147005ce0c42cc0943c7ba792216"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.4.",
-          "reviewed_code_fingerprint": "5560ad106cb96fee4e638cbd790dbdfa1da41dfb1702810dacac17c894dcab41",
-          "reviewed_diff_fingerprint": "cd94b454454b7187d7789b6a5e92cb32712c69471bf9ff71f50db1bb5acf8735",
-          "spec_material_hash": "8a88445accaa19ac47987ef45b331a1e42c5cab647e09e74d46040619a9673a6"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.181.0.",
+          "reviewed_code_fingerprint": "db36131157326afb5f73792c5905b1cfa9475d5db16197d5beaf284964e0f531",
+          "reviewed_diff_fingerprint": "777b84c42f3625e5ecceac0272c94f0005d8d47388bcaf755125868499a9b2eb",
+          "spec_material_hash": "3f62ac4ddaaa7c7b575e29da4023fbebb32ce21bc2fa412711029ef9fcd7dc1c"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep Cloud security evidence separate from retained Local storage",
+      "title": "Implement #2034 post-merge workspace GC and #2035 physical storage accounting and capacity admission",
       "todo_ids": [
-        "secu_01m94rmsa2zetgmx"
+        "feat_01m8zb68wkk3ysds"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796647411Z"
+      "updated_at": "1796652199Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Isolated worktree only; no background daemon; zero shadow SQLite in Cloud mode; preserve .decapod/data/decapod.db in Local mode."
       ],
-      "artifact_hash": "sha256:6e4b750fdad0b4c12aab39da72afd8a092b2209d7ae9f33190908146874c32a7",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:eb2016648d5c786faed6a59023051e47d1b9fc4f958b4d66d8ba462e6704b1b5",
+      "checks": [
+        {
+          "name": "cargo_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "decapod_docs_build",
+          "status": "passed"
+        },
+        {
+          "name": "doc_alignment",
+          "status": "passed"
+        },
+        {
+          "name": "release_dependency_policy",
+          "status": "passed"
+        },
+        {
+          "name": "supabase_cloud_rust_worker_zero_source_writes",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_gc_storage_2034_2035",
+          "status": "passed"
+        },
+        {
+          "name": "workspace_prune_regression",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
+            "intent_id": "intent:run-2034-2035-01",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:run-2034-2035-01",
+            "event_id": "event:4",
+            "intent_id": "intent:run-2034-2035-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          },
+          {
+            "detail": "trajectory:run-2034-2035-01",
+            "event_id": "event:5",
+            "intent_id": "intent:run-2034-2035-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:run-2034-2035-01",
+            "event_id": "event:6",
+            "intent_id": "intent:run-2034-2035-01",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "run-2034-2035-01": {
+            "evidence_only": true,
+            "id": "run-2034-2035-01",
+            "intent_id": "intent:run-2034-2035-01",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/workspace_ledger.rs",
+                  "src/decapod/core/workspace_storage.rs",
+                  "src/decapod/core/workspace_gc.rs",
+                  "src/decapod/core/workspace_capacity.rs",
+                  "tests/workspace_gc_storage_2034_2035.rs",
+                  "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy",
+                  "workspace_gc_storage_2034_2035",
+                  "doc_alignment",
+                  "release_dependency_policy",
+                  "workspace_prune_regression"
+                ],
+                "scope": [
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/core/docs_cli.rs",
+                  "docs/agent/command-contracts.md",
+                  "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift."
+                ],
+                "proof_refs": [
+                  "decapod_docs_build",
+                  "doc_alignment"
+                ],
+                "scope": [
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/decapod/core/validation_runtime/rust_worker.rs",
+                  "Guarded rust_worker.rs scratch ledger registration so read-only checkouts without .decapod/data/decapod.db never create .decapod/data/; supplemental_worker_executes_locked_rust_and_retains_failure_without_source_writes passed under --features supabase-cloud."
+                ],
+                "proof_refs": [
+                  "supabase_cloud_rust_worker_zero_source_writes"
+                ],
+                "scope": [
+                  "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "10/10 workspace_gc_storage_2034_2035 tests passed; 1/10/25/40 concurrent waves converged workspaces physical bytes to 0 B; 5/5 doc_alignment, 5/5 release_dependency_policy, 4/4 workspace_prune_regression, 131/131 lib workspace tests passed.",
+        "Fixed docs_cli.rs formatting, ran ./target/debug/decapod docs build, and passed 5/5 doc_alignment tests to resolve Documentation Sync drift.",
+        "Guarded rust_worker.rs scratch ledger registration so read-only checkouts without .decapod/data/decapod.db never create .decapod/data/; supplemental_worker_executes_locked_rust_and_retains_failure_without_source_writes passed under --features supabase-cloud."
+      ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M94RZC5QWANF3697XVEE71H6",
-      "modified_files": [],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+      "intent_id": "intent:run-2034-2035-01",
+      "modified_files": [
+        "docs/agent/command-contracts.md",
+        "src/decapod/core/docs_cli.rs",
+        "src/decapod/core/validation_runtime/rust_worker.rs",
+        "src/decapod/core/workspace_capacity.rs",
+        "src/decapod/core/workspace_gc.rs",
+        "src/decapod/core/workspace_ledger.rs",
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/action_admission.rs",
-        "src/decapod/core/validate.rs",
-        "tests/cloud_security_evidence_2179.rs"
+        "src/decapod/core/workspace_{ledger,storage,gc,capacity,lifecycle}.rs,src/decapod/core/workspace.rs,src/decapod/core/rpc.rs,src/decapod/cli.rs,tests/workspace_gc_storage_2034_2035.rs,.decapod/managed/specs/*"
       ],
-      "run_id": "branch_01M94RZCAZ5HE534GMGX99QYRV",
+      "run_id": "run-2034-2035-01",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01m94rmsa2zetgmx",
+      "task_id": "feat_01m8zb68wkk3ysds",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
