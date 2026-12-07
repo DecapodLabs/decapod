@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
+    "accepted_commit": "a9ebe414f914538f377720b5ac3a4d81db0fd7bc",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,51 +1075,222 @@
     }
   },
   "change": {
-    "id": "change_01M96R2A8Z20GJ8QW4B37QJMM3",
-    "base_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
+    "id": "change_01M9387WPVENANFXR66NV3TWQC",
+    "base_commit": "a9ebe414f914538f377720b5ac3a4d81db0fd7bc",
     "target_base": "origin/master"
   },
   "claims": {
-    "claim-policy-approval-identity-2255-2256": {
-      "statement": "Resolved DecapodLabs/decapod#2255 (explicit core-trust operator identity context across human-authorization recovery surfaces) and #2256 (strict separation of authenticated executing principal vs --actor human attribution in approval/revocation persistence) with 41/41 passing tests across plugins_policy_tests (23/23), policy_self_authorization_1776 (9/9), and minimal_recovery_plan_2011 (9/9).",
-      "falsifier": "Any unprivileged caller can elevate via --actor operator, any core-trust operator fails policy.approve when passing a distinct --actor maintainer label, broker audit logs record --actor instead of executing principal, or ACCEPTED_REPOSITORY_CONTRACT_CHANGED instructs agents to self-run policy approve.",
+    "issue-2217-after2252-composed-evidence": {
+      "statement": "Preserve materiality-driven review evidence and scoped runbook lookup against the signed candidate Git content and file modes. The applicable focused tests passed on the composition.",
+      "falsifier": "A changed reviewed diff is accepted, scoped retrieval escapes the requested project file, or stable routine work requires unmodified authored prose.",
       "status": "supported",
       "proof_refs": [
-        "minimal_recovery_plan_2011:9/9",
-        "plugins_policy_tests:23/23",
-        "policy_self_authorization_1776:9/9"
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
+    "issue-2217-after2262-composed-evidence": {
+      "statement": "Preserve materiality-driven review evidence and scoped runbook lookup against the signed candidate Git content and file modes. The applicable focused tests passed on the composition.",
+      "falsifier": "A changed reviewed diff is accepted, scoped retrieval escapes the requested project file, or stable routine work requires unmodified authored prose.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
+    "scoped-provenance-runbook-retrieval": {
+      "statement": "Context capsule queries with scope operations, runbooks, or specs return only relevant authored markdown sections stripped of generated blocks with explicit spec_input_hash, repo_signal_fingerprint, path, section, and material_hash provenance while preserving legacy scope determinism.",
+      "falsifier": "Scoped runbook queries include auto-generated attestation blocks, omit provenance hashes, exceed envelope limits, or alter canonical hashes for core/interfaces/plugins scopes.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/context_capsule_cli.rs",
+        "tests/context_capsule_rpc.rs",
+        "tests/context_capsule_schema.rs",
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
+    "spec-materiality-unified-gate": {
+      "statement": "All four materiality gates share one authoritative kernel evaluator admitting routine changes only via fresh substantive diff-bound unchanged-with-reason reviews while failing closed on unreviewed edits, stale reviews, and contract contradictions.",
+      "falsifier": "Any gate accepts unreviewed fingerprint-only edits, stale reviews after code/base edits, or unchanged-with-reason on contract-bearing config/workflow/Dockerfile/CLI/RPC/schema diffs without resolved human decision.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs",
+        "tests/unit/core/workspace_publication_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-policy-approval-identity-2255-2256",
-      "summary": "Fix #2255 and #2256 with regression tests across policy, self-authorization, and minimal recovery plan suites.",
-      "input_digest": "sha256:1f66b3eef138ebca68fd6217bde0f754aad2bd49b54535a5b50aa34e65a309f6"
+      "id": "2217-00-init",
+      "summary": "Initialize governance journal for spec materiality (#2217)",
+      "input_digest": "sha256:cf7c76c841764578c06fe2545a4efc754a3ae4f0333daf92fd3ab3b9c5c1df5d"
     },
     {
-      "id": "chk-policy-approval-identity-2255-2256-sync",
-      "summary": "Synchronize with origin/master (0d360c5e3 / PR #2242), refresh generated specs/manifest, and re-verify living-spec reviews for #2255/#2256.",
-      "input_digest": "sha256:9a84344518619b7c13f97de5b96672a8391964b63d6912de50cb74a31a51d1d4"
+      "id": "2217-24-final-governance",
+      "summary": "Record spec reviews, supported claims, and trajectory evidence for #2217",
+      "input_digest": "sha256:ec0be9877888316260193a46480783bb97a5ee4ec20cf54f6935299a64d7cd41",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
     },
     {
-      "id": "chk-policy-approval-identity-2255-2256-fmt-bazel",
-      "summary": "Format tests/plugins/policy.rs with cargo fmt and canonicalize CARGO_BIN_EXE_decapod before tempdir current_dir for Bazel sandbox compatibility.",
-      "input_digest": "sha256:ade3c0115978848274c456222c6c3c31a83111cb18bef607a4e556663ba60836"
+      "id": "2217-25-merge-13ac0c3f7",
+      "summary": "Integrate origin/master (13ac0c3f7)",
+      "input_digest": "sha256:31d75e6883e1184f1ed9c3ccda95ec98e6d4b72cd898b992be79699171ec5e9a"
     },
     {
-      "id": "chk-policy-approval-identity-2255-2256-v180",
-      "summary": "Integrate origin/master (0f121d125 / v0.180.0 release bump) and refresh specs for #2255/#2256.",
-      "input_digest": "sha256:9138712a75c1578d527f7fc67e0746c90c4c013eac500e632794f8459b5801af"
+      "id": "2217-26-reviews-13ac0c3f7",
+      "summary": "Record fresh spec reviews after origin/master integration (13ac0c3f7)",
+      "input_digest": "sha256:98db8595d0623a89f27db2d7d621eb53d1bff9187fb0233c9dabca8b853ee6d5",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
     },
     {
-      "id": "chk-policy-approval-identity-2255-2256-v180-sync",
-      "summary": "Integrate origin/master PR #2250 (3b9cf90bd), refresh v0.180.0 managed projections, and re-verify spec reviews for #2255/#2256.",
-      "input_digest": "sha256:876fe112d578c78cdd76318d81f6ed801012ad22b17f4c720df3cc3bf5b53828"
+      "id": "2217-27-merge-v01751",
+      "summary": "Integrate origin/master (v0.175.1)",
+      "input_digest": "sha256:9f30f46015380cf4066a681f9de49bce120737f6632b05bc4ab24eb31981ce15"
+    },
+    {
+      "id": "2217-28-reviews-v01751",
+      "summary": "Record fresh v0.175.1 spec reviews for #2217",
+      "input_digest": "sha256:553c8c61af3911ab00ca5e1c831c4808b85e4e113508482bea2178cce7126a29",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
+    {
+      "id": "2217-29-merge-c112b3ba4",
+      "summary": "Integrate origin/master (c112b3ba4)",
+      "input_digest": "sha256:467c71e6066fd79e804a9059bb23cc787c055588c1a9590727224cbc964d8d40"
+    },
+    {
+      "id": "2217-30-reviews-c112b3ba4",
+      "summary": "Record fresh spec reviews after origin/master integration (c112b3ba4)",
+      "input_digest": "sha256:da1ba4c7d12bfa2b414d0aa5bc4788541c8cec2b9712c2f0a5a2af20fb73082a",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
+    {
+      "id": "2217-31-merge-v01752",
+      "summary": "Integrate origin/master (v0.175.2)",
+      "input_digest": "sha256:ceef7d0799b99f57d1eb510393d9da4c65d630c042c1d9653f3a36144cc86de0"
+    },
+    {
+      "id": "2217-32-reviews-v01752",
+      "summary": "Record fresh v0.175.2 spec reviews for #2217",
+      "input_digest": "sha256:26f2b2b0165002d50b20a4f44249d7c0a493032193d764649bf8aed2d5be0346",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
+    {
+      "id": "issue-2217-v01760-merge",
+      "summary": "Integrate signed v0.176.0 with the verified PR source",
+      "input_digest": "sha256:e86eef798b69cc617b1516e142d8bf32c5e993f13d61fdfb0ac7820f8d3de48a"
+    },
+    {
+      "id": "issue-2217-v01760-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:4608e219bdc5e3cf5fb0aeff9bceb99e0c7c8b427867de487745252367a8ac3c"
+    },
+    {
+      "id": "issue-2217-v01760-reviews",
+      "summary": "Record v0.176.0 reviews for PR #2227",
+      "input_digest": "sha256:53ee75ef828f3c80ed16642355915f25e00ff27790ebff665a40d5b79535fbef"
+    },
+    {
+      "id": "issue-2217-v01760-reviewed-diff",
+      "summary": "Bind living-spec reviews to the observed material diff",
+      "input_digest": "sha256:d2c2759248b71657330a42d7f9ca70121408b38f0ff2a65f106eae93df5792eb"
+    },
+    {
+      "id": "issue-2217-v01770-merge",
+      "summary": "Integrate signed v0.177.0 with the verified PR source",
+      "input_digest": "sha256:fd8ede3fb092b25440b6a03f33d6cb1dce4614eeda6f00fc8d4467d204b0cce2"
+    },
+    {
+      "id": "issue-2217-v01770-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:7457f6bb3465763c1b6c3a7234cd9c4af49e0edcd5a62f76617da47bed4625f1"
+    },
+    {
+      "id": "issue-2217-v01770-reviews",
+      "summary": "Record v0.177.0 reviews for PR #2227",
+      "input_digest": "sha256:a3a768dbef810b8bab6022b14ce28c6b68879ece3b35fd2685a8fd6e9f863534"
+    },
+    {
+      "id": "issue-2217-v01780-merge",
+      "summary": "Integrate signed v0.178.0 with the verified PR source",
+      "input_digest": "sha256:8953da6fec3591117e6fcf45d5d703b91501ba4779286250c23979be940348c8"
+    },
+    {
+      "id": "issue-2217-v01780-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:98c50f38524550cebeb8c98c9214ddd0743f701e92790a5d8798b73ac256e109"
+    },
+    {
+      "id": "issue-2217-v01780-reviews",
+      "summary": "Record v0.178.0 reviews for PR #2227",
+      "input_digest": "sha256:300aa6694da46abbbdf72e484f0a02068f1775009a722fd4587bba71c223dd15"
+    },
+    {
+      "id": "issue-2217-24bdcd3e7-merge",
+      "summary": "Merge origin/master 24bdcd3e7 (PR #2243) into PR #2227, preserve #2243 and #2217 living specs, refresh v0.178.0 projections, and record reviews",
+      "input_digest": "sha256:65ccb3f4e00475145283ea4494c7d48c8f13fb44f8af46e33ead18cbc2469858"
+    },
+    {
+      "id": "issue-2217-24bdcd3e7-reviews",
+      "summary": "Record PR #2227 diff-fingerprint-bound spec reviews for origin/master 24bdcd3e7",
+      "input_digest": "sha256:07d71da78f7d0ad6637d1aa8d185659a4f03bc6a677bc425d88864bfd06ed544"
+    },
+    {
+      "id": "issue-2217-after2252-merge",
+      "summary": "Integrate signed master after PR #2252",
+      "input_digest": "sha256:3edaf3644da50b542adb1018993f6b4a0c9dab50f84b6ea646fec35a6eaa9836"
+    },
+    {
+      "id": "issue-2217-after2252-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:7f65384f668ec000953e696da9cb2b4bfc8d695aa79cda82d5319ef20c28dd37"
+    },
+    {
+      "id": "issue-2217-after2252-reviews",
+      "summary": "Record rebased reviews for PR #2227",
+      "input_digest": "sha256:3f0e86923f3fb4b74ce2e3f7417f7060bb5385c77a6b05389e94f3f1c109527f"
+    },
+    {
+      "id": "issue-2217-v01791-merge",
+      "summary": "Merge origin/master 9510281d2 (v0.179.1, #2253) into PR #2227, refresh v0.179.1 projections, and record diff-fingerprint-bound spec reviews",
+      "input_digest": "sha256:b1db4c91a604de9824d61ac837af0a82fb64e3d1f6467ffac3a55d84a322710b"
+    },
+    {
+      "id": "issue-2217-v01791-reviews",
+      "summary": "Record post-merge diff-fingerprint-bound spec reviews for PR #2227 against v0.179.1 (9510281d2)",
+      "input_digest": "sha256:3cc28129f31631fa307fe823c425c697587a94cd94c382205333cc912aeb6318"
+    },
+    {
+      "id": "issue-2217-stage2261-merge",
+      "summary": "Integrate signed master after PR #2261",
+      "input_digest": "sha256:af54a2135ee7cc779062dc86586793a6efb7579ef9d8feaaa94b5f1217f4d6ab"
+    },
+    {
+      "id": "issue-2217-after2262-merge",
+      "summary": "Integrate signed v0.180.1 after PR #2262",
+      "input_digest": "sha256:9bda8e9202326bda01a708404ebc102b0c78dc0f33211b960eaa137f68511b15"
+    },
+    {
+      "id": "issue-2217-after2262-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:4bfe07d160f5e7791a991cc90ce56e66f7d2bab826a650e062f483aa3cb3003f"
+    },
+    {
+      "id": "issue-2217-after2262-reviews",
+      "summary": "Record rebased reviews for PR #2227",
+      "input_digest": "sha256:ebb0e9b6bcca3e8869e4dea3b6cbfb8dd6bd57666faa2bc326919eb9cb1e6b9f"
     }
   ],
   "intents": {
-    "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3": {
+    "intent:change_01M9387WPVENANFXR66NV3TWQC": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1129,14 +1300,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
+      "id": "intent:change_01M9387WPVENANFXR66NV3TWQC",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-      "refined_intent": "Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+      "raw_intent": "Qualify materiality-driven living spec obligations and scoped runbook retrieval (#2217) clean history",
+      "refined_intent": "Qualify materiality-driven living spec obligations and scoped runbook retrieval (#2217) clean history",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1148,223 +1319,73 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-          "owner": "antigravity",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-          "owner": "antigravity",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-          "owner": "antigravity",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-          "owner": "antigravity",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-          "owner": "antigravity",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-          "owner": "antigravity",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
-          "owner": "antigravity",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
-        }
-      ],
       "human_questions": [],
-      "intent": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries.",
-      "original_request": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries.",
+      "intent": "Preserve materiality-driven review evidence and scoped runbook lookup against the signed candidate Git content and file modes.",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); preserves #2255 operator identity context and #2256 principal vs --actor separation.",
-          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
-          "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a",
+          "reviewed_diff_fingerprint": "5d54618c9bec113f77a94c2482f01aa5af28590bc9328f583a5d19db4711ed6a",
+          "spec_material_hash": "c73c4d3f636d67c2889837bea65e3c53de3764ce40f65367952cc7fe6f77f7d0"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); policy approval CLI and RPC interfaces remain backwards-compatible.",
-          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
-          "spec_material_hash": "383bdf1529278bf4080400c347a192fc45c65b8690b8f6207f778e873edf67f1"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a",
+          "reviewed_diff_fingerprint": "5d54618c9bec113f77a94c2482f01aa5af28590bc9328f583a5d19db4711ed6a",
+          "spec_material_hash": "be4669e0535e4534ff5d5f98bfc912dfd0812fc2dfe6189a963915fe8ee37660"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); preserves strict executing authority, human --actor attribution, and exact-candidate admissibility separation.",
-          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
-          "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a",
+          "reviewed_diff_fingerprint": "5d54618c9bec113f77a94c2482f01aa5af28590bc9328f583a5d19db4711ed6a",
+          "spec_material_hash": "9479a503555c3d7213059484184c38be422032c2371eb1d2af4ff40bcf2750cc"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+      "title": "Qualify materiality-driven living spec obligations and scoped runbook retrieval (#2217) clean history",
       "todo_ids": [
-        "bugs_01m96peyy7y4y59q"
+        "test_01m9383ygsdaa1m4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796610757Z"
+      "updated_at": "1796628355Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:1eca354f905e6f567e0e0a36514882d0d8372aac639285361714c38b0d55153e",
+      "artifact_hash": "sha256:f6c3f153b3b448cffa120c466208e6142e30252938b56dba2372912e2b6614f6",
       "checks": [
         {
-          "name": "minimal_recovery_plan_2011",
+          "name": "cargo_fmt_and_clippy",
           "status": "passed"
         },
         {
-          "name": "plugins_policy_tests",
+          "name": "context_capsule_suites",
           "status": "passed"
         },
         {
-          "name": "policy_self_authorization_1776",
+          "name": "publication_tests",
+          "status": "passed"
+        },
+        {
+          "name": "spec_conformance",
+          "status": "passed"
+        },
+        {
+          "name": "spec_materiality_2217",
           "status": "passed"
         }
       ],
@@ -1373,60 +1394,91 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
+            "intent_id": "intent:change_01M9387WPVENANFXR66NV3TWQC",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
+            "intent_id": "intent:change_01M9387WPVENANFXR66NV3TWQC",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M96R2AMKYFTQBFHQC8TTQ4S3",
+            "detail": "trajectory:branch_01M9387WVWXPC8E5ZEJWFXGY86",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
+            "intent_id": "intent:change_01M9387WPVENANFXR66NV3TWQC",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9387WVWXPC8E5ZEJWFXGY86",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9387WPVENANFXR66NV3TWQC",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M96R2AMKYFTQBFHQC8TTQ4S3": {
+          "branch_01M9387WVWXPC8E5ZEJWFXGY86": {
             "evidence_only": true,
-            "id": "branch_01M96R2AMKYFTQBFHQC8TTQ4S3",
-            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
+            "id": "branch_01M9387WVWXPC8E5ZEJWFXGY86",
+            "intent_id": "intent:change_01M9387WPVENANFXR66NV3TWQC",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/broker.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/recovery_plan.rs",
-                  "src/decapod/plugins/policy.rs",
-                  "src/decapod/core/validation_rules.rs",
-                  "src/decapod/core/recovery_plan.rs",
-                  "docs/agent/repository-readiness.md",
-                  "docs/agent/config-schema.md",
-                  "docs/agent/error-recovery.md",
-                  "tests/plugins/policy.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/SECURITY.md"
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/pre_build_validate.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_publication.rs",
+                  "src/decapod/core/intent_reconcile.rs",
+                  "src/decapod/core/docs.rs",
+                  "src/decapod/core/context_capsule.rs",
+                  "src/decapod/core/capsule_policy.rs"
                 ],
-                "proof_refs": [
-                  "plugins_policy_tests",
-                  "policy_self_authorization_1776",
-                  "minimal_recovery_plan_2011"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/decapod/plan_governance.rs",
+                  "src/decapod/core/project_specs.rs",
+                  "src/decapod/core/pre_build_validate.rs",
+                  "src/decapod/core/validate.rs",
+                  "src/decapod/core/workspace.rs",
+                  "src/decapod/core/workspace_publication.rs",
+                  "src/decapod/core/intent_reconcile.rs",
+                  "src/decapod/core/docs.rs",
+                  "src/decapod/core/context_capsule.rs",
+                  "src/decapod/core/capsule_policy.rs",
+                  "tests/unit/plan_governance_tests.rs",
+                  "tests/unit/core/workspace_publication_tests.rs",
+                  "tests/spec_materiality_2217.rs"
+                ],
+                "proof_refs": [
+                  "spec_materiality_2217",
+                  "context_capsule_suites",
+                  "spec_conformance",
+                  "publication_tests",
+                  "cargo_fmt_and_clippy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -1437,22 +1489,32 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "src/decapod/core/broker.rs",
-        "src/decapod/core/recovery_plan.rs",
-        "src/decapod/core/validation_rules.rs",
-        "src/decapod/plugins/policy.rs"
+        "src/decapod/core/capsule_policy.rs",
+        "src/decapod/core/context_capsule.rs",
+        "src/decapod/core/docs.rs",
+        "src/decapod/core/intent_reconcile.rs",
+        "src/decapod/core/pre_build_validate.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_publication.rs",
+        "src/decapod/plan_governance.rs"
       ],
-      "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
+      "intent_id": "intent:change_01M9387WPVENANFXR66NV3TWQC",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "docs/agent/config-schema.md",
-        "docs/agent/error-recovery.md",
-        "docs/agent/repository-readiness.md",
-        "src/decapod/core/recovery_plan.rs",
-        "src/decapod/core/validation_rules.rs",
-        "src/decapod/plugins/policy.rs",
-        "tests/plugins/policy.rs"
+        "src/decapod/core/capsule_policy.rs",
+        "src/decapod/core/context_capsule.rs",
+        "src/decapod/core/docs.rs",
+        "src/decapod/core/intent_reconcile.rs",
+        "src/decapod/core/pre_build_validate.rs",
+        "src/decapod/core/project_specs.rs",
+        "src/decapod/core/validate.rs",
+        "src/decapod/core/workspace.rs",
+        "src/decapod/core/workspace_publication.rs",
+        "src/decapod/plan_governance.rs",
+        "tests/spec_materiality_2217.rs",
+        "tests/unit/core/workspace_publication_tests.rs",
+        "tests/unit/plan_governance_tests.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1460,10 +1522,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M96R2AMKYFTQBFHQC8TTQ4S3",
+      "run_id": "branch_01M9387WVWXPC8E5ZEJWFXGY86",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m96peyy7y4y59q",
+      "task_id": "test_01m9383ygsdaa1m4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
