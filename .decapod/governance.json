@@ -1150,6 +1150,11 @@
       "id": "issue-2246-v01802-merge",
       "summary": "Integrate signed master after PR #2264",
       "input_digest": "sha256:4da7160544384e097c1ee7263b5604e90605069b5ff21f04f7f7b10ddc6daec0"
+    },
+    {
+      "id": "issue-2246-v01802-scope",
+      "summary": "Record the rebased scope for issue #2246",
+      "input_digest": "sha256:ff805e7dc04fe87df9022555d17d44dfbf1680acf6f7cf94aac74fc2197dd64a"
     }
   ],
   "intents": {
@@ -1326,7 +1331,7 @@
         }
       ],
       "human_questions": [],
-      "intent": "Register the contributor fixture account before exercising Cloud workspace custody. Preserve production account admission, authenticated requests, and SQLite-free Cloud behavior.",
+      "intent": "Register the contributor fixture account before performing workspace custody operations in the loopback tests.",
       "original_request": "Fix GitHub issues using dedicated file commits, exact GitHub Actions and verified releases.",
       "phases": [],
       "proof_hooks": [
@@ -1364,7 +1369,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796631427Z"
+      "updated_at": "1796634849Z"
     },
     "trajectory": {
       "active_boundaries": [
