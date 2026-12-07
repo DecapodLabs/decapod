@@ -1099,6 +1099,11 @@
       "id": "issue-2257-reviews",
       "summary": "Record the host signer stream proof and reviews",
       "input_digest": "sha256:dee7c51a1b480aafe04d4a2ca35b033af4563ef68a6d4e52ab25732303bff8df"
+    },
+    {
+      "id": "issue-2257-v01800-merge",
+      "summary": "Integrate signed master after PR #2259",
+      "input_digest": "sha256:0985629a343b726d650faf5d093628d42ac176692ef13bf9980cf860886cf4e0"
     }
   ],
   "intents": {
