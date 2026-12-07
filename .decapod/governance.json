@@ -1573,6 +1573,11 @@
       "id": "chk-2236-v01810-readme-md",
       "summary": "Refresh README.md attestation on signed v0.181.0 (#2236)",
       "input_digest": "sha256:759e31f329fbf12f91c128e6b90fc0c29c81bc8896e087d724e7e3e97951285c"
+    },
+    {
+      "id": "chk-2236-v01810-security-md",
+      "summary": "Refresh SECURITY.md attestation on signed v0.181.0 (#2236)",
+      "input_digest": "sha256:2c79c1e64d9d27c3d8fb2327fd08fbf1e6a7c55a9f833583ee21f3ec106755ed"
     }
   ],
   "intents": {
@@ -1636,9 +1641,10 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md on signed v0.180.0 after integrating 84d5a341e (#2250, #2261) and threading explicit actor into finalize_workbranch_readiness (#2236).",
-          "reviewed_code_fingerprint": "eb6183a4a7a011a0867ff9f390c95a37701f7af7ced695b7f146cbfb2c93b931",
-          "spec_material_hash": "01037fd35caac0443de39408674a89d5c536557f8961fad8111e4bdf1bd12eb7"
+          "reason": "Verified SECURITY.md on signed v0.181.0 after integrating 19a32bd0b (#2224, #2227) and verifying #2236 request-scoped actor and worker isolation boundaries.",
+          "reviewed_code_fingerprint": "4453d90da4de6d7335dd0f07b181b842b4173608babe42eafaa07e864ce15953",
+          "reviewed_diff_fingerprint": "ab0e9cade498652aa6f7ebc276799f1eabab15d796847d93fed6a1abec2d0b8f",
+          "spec_material_hash": "bd12217b83e0e81a1dbdaa2ba4168583d6421e8256b015595e0a8173026845c2"
         }
       ],
       "state": "EXECUTING",
@@ -1649,7 +1655,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796686107Z"
+      "updated_at": "1796686116Z"
     },
     "trajectory": {
       "active_boundaries": [
