@@ -1613,6 +1613,11 @@
       "id": "chk-2236-post2172-intent-md",
       "summary": "Refresh INTENT.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
       "input_digest": "sha256:8ec0d804d7b42ebdaccb4c86044dd81503226b1e952cb26ca98b1479477c5451"
+    },
+    {
+      "id": "chk-2236-post2172-interfaces-md",
+      "summary": "Refresh INTERFACES.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
+      "input_digest": "sha256:d97d9a545ae3ac5659bb208a687ff696fe8b751883261df2614a3ace8a6640fe"
     }
   ],
   "intents": {
@@ -1668,10 +1673,10 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md on signed v0.181.0 after integrating 19a32bd0b (#2224, #2227) and aligning #2236 native actor and supervised worker contracts.",
-          "reviewed_code_fingerprint": "4453d90da4de6d7335dd0f07b181b842b4173608babe42eafaa07e864ce15953",
-          "reviewed_diff_fingerprint": "ab0e9cade498652aa6f7ebc276799f1eabab15d796847d93fed6a1abec2d0b8f",
-          "spec_material_hash": "58b3f6c8605a058456dab91b2a3674f5ebcb78c9e5d99db461e0961d6f0386fa"
+          "reason": "Verified INTERFACES.md on signed v0.181.0 after integrating a94708938 (#2172) alongside #2236 native actor and worker contracts.",
+          "reviewed_code_fingerprint": "0ae084fe7ddfd5c7425c49f6ddab2766973d02c093cb41ebdebb3eb987fa187a",
+          "reviewed_diff_fingerprint": "219007005bca89347fd911c00c7a5e1055ed42a3ee15e1020ab4a06b0a02a0d1",
+          "spec_material_hash": "93ccb4f7399442661ff0c646ff12b87e1b9ce5295ad24053db927eca2d88d2ab"
         },
         {
           "disposition": "updated",
@@ -1690,7 +1695,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796686660Z"
+      "updated_at": "1796686667Z"
     },
     "trajectory": {
       "active_boundaries": [
