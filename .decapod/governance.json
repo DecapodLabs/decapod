@@ -1463,6 +1463,11 @@
       "id": "chk-2236-post-valscope-security-md",
       "summary": "Refresh SECURITY.md attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:f71e02835054995a0182795f8289e8a91257e99e95d034f85b854b76c3e13dad"
+    },
+    {
+      "id": "chk-2236-post-valscope-semantics-md",
+      "summary": "Refresh SEMANTICS.md attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:8249ee91753576994ab8732d760496c53fbc601b2957c94ff64eb58b8b16a20d"
     }
   ],
   "intents": {
