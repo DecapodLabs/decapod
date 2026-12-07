@@ -1104,6 +1104,11 @@
       "id": "issue-2257-v01800-merge",
       "summary": "Integrate signed master after PR #2259",
       "input_digest": "sha256:0985629a343b726d650faf5d093628d42ac176692ef13bf9980cf860886cf4e0"
+    },
+    {
+      "id": "issue-2257-v01800-scope",
+      "summary": "Record the rebased scope for issue #2257",
+      "input_digest": "sha256:5ecf2d334c69615de61e78ce2e0970c5593ff321258c8d29e5999ba9768044ab"
     }
   ],
   "intents": {
@@ -1142,10 +1147,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Read each established relay connection with blocking stream semantics across Darwin and Linux. Keep asynchronous listener polling and the existing admission checks.",
+      "intent": "Read each admitted host signer stream in blocking mode without changing polling or request admission.",
       "phases": [],
       "proof_hooks": [
-        "An explicitly nonblocking connected test stream is normalized before framing, and the native relay custody positive control still completes under load."
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1179,7 +1184,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796597481Z"
+      "updated_at": "1796605479Z"
     },
     "trajectory": {
       "active_boundaries": [
