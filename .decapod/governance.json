@@ -1518,6 +1518,11 @@
       "id": "chk-2236-v01800-security-md",
       "summary": "Refresh SECURITY.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
       "input_digest": "sha256:a602ff01f3291affa2d9ee1ffe52ec86853abb058e7de4f1703e467ab1d4e7e2"
+    },
+    {
+      "id": "chk-2236-v01800-semantics-md",
+      "summary": "Refresh SEMANTICS.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
+      "input_digest": "sha256:6208d47d895780f70f7d340c308f431a640a64bb7255cef5faf353d48cef10b7"
     }
   ],
   "intents": {
