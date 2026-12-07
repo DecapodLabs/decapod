@@ -1438,6 +1438,11 @@
       "id": "chk-2236-post-valscope-architecture-md",
       "summary": "Refresh ARCHITECTURE.md attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:11e18b0c4c5f2f40693b02bd9b44e7cd68c45a2898dd7cf8396316b1eedd5900"
+    },
+    {
+      "id": "chk-2236-post-valscope-intent-md",
+      "summary": "Refresh INTENT.md attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:86a9a91363c2074414ac12b228720bd300bba20a948c6efdf57e3658ba463241"
     }
   ],
   "intents": {
