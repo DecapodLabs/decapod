@@ -1598,6 +1598,11 @@
       "id": "chk-2236-merge-a94708938",
       "summary": "Integrate origin/master a94708938 (#2172 workspace GC/storage) while preserving #2236 actor/worker isolation and full living specs",
       "input_digest": "sha256:deb732a9b50a68ae5df02849aa1a61b9c559113786f28494a93138bda700c4e3"
+    },
+    {
+      "id": "chk-2236-post2172--manifest-json",
+      "summary": "Refresh .manifest.json attestation on signed v0.181.0 after integrating #2172 (#2236)",
+      "input_digest": "sha256:3dbd4c12a64802fb54fed74faeb8a5eadfc8c3a37e650b97b8de6db43f363dc7"
     }
   ],
   "intents": {
