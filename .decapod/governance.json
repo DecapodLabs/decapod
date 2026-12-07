@@ -1428,6 +1428,11 @@
       "id": "chk-2236-validation-scope-test",
       "summary": "Align validation_scope::tests::provider_readiness_routes_only_transport_authorization_before_submission with explicit-actor _for_agent readiness calls",
       "input_digest": "sha256:c9ad4ec140e91ebe4e3bda2d9da8c93efe25bb5c95025efb1cb2325d333c9c22"
+    },
+    {
+      "id": "chk-2236-post-valscope--manifest-json",
+      "summary": "Refresh .manifest.json attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:c63ae01b8d757d1bbd8208fa495b347556c71fdde6ddcd2b0cbad734daaa312f"
     }
   ],
   "intents": {
