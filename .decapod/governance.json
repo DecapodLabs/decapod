@@ -1145,6 +1145,11 @@
       "id": "issue-2246-v01801-reviews",
       "summary": "Record exact v0.180.1 reviews for issue #2246",
       "input_digest": "sha256:c97214de362e502dfcbb7d3fdde0138d67981f5ff047a4415f7f756e367f1067"
+    },
+    {
+      "id": "issue-2246-v01802-merge",
+      "summary": "Integrate signed master after PR #2264",
+      "input_digest": "sha256:4da7160544384e097c1ee7263b5604e90605069b5ff21f04f7f7b10ddc6daec0"
     }
   ],
   "intents": {
