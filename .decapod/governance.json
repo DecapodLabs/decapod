@@ -1088,6 +1088,14 @@
         "tests/spec_materiality_2217.rs"
       ]
     },
+    "issue-2217-after2262-composed-evidence": {
+      "statement": "Preserve materiality-driven review evidence and scoped runbook lookup against the signed candidate Git content and file modes. The applicable focused tests passed on the composition.",
+      "falsifier": "A changed reviewed diff is accepted, scoped retrieval escapes the requested project file, or stable routine work requires unmodified authored prose.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/spec_materiality_2217.rs"
+      ]
+    },
     "scoped-provenance-runbook-retrieval": {
       "statement": "Context capsule queries with scope operations, runbooks, or specs return only relevant authored markdown sections stripped of generated blocks with explicit spec_input_hash, repo_signal_fingerprint, path, section, and material_hash provenance while preserving legacy scope determinism.",
       "falsifier": "Scoped runbook queries include auto-generated attestation blocks, omit provenance hashes, exceed envelope limits, or alter canonical hashes for core/interfaces/plugins scopes.",
@@ -1274,6 +1282,11 @@
       "id": "issue-2217-after2262-scope",
       "summary": "Record integrated scope for PR #2227",
       "input_digest": "sha256:4bfe07d160f5e7791a991cc90ce56e66f7d2bab826a650e062f483aa3cb3003f"
+    },
+    {
+      "id": "issue-2217-after2262-reviews",
+      "summary": "Record rebased reviews for PR #2227",
+      "input_digest": "sha256:ebb0e9b6bcca3e8869e4dea3b6cbfb8dd6bd57666faa2bc326919eb9cb1e6b9f"
     }
   ],
   "intents": {
@@ -1317,23 +1330,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind ARCHITECTURE.md review and diff fingerprint to committed origin/master v0.179.1 (9510281d2) merge.",
-          "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
-          "spec_material_hash": "bb71af885772444e28eaa81e8cb96bc490646a345f5b346a6ad470fac190327a"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a",
+          "reviewed_diff_fingerprint": "5d54618c9bec113f77a94c2482f01aa5af28590bc9328f583a5d19db4711ed6a",
+          "spec_material_hash": "c73c4d3f636d67c2889837bea65e3c53de3764ce40f65367952cc7fe6f77f7d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind INTERFACES.md review and diff fingerprint to committed origin/master v0.179.1 (9510281d2) merge.",
-          "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
-          "spec_material_hash": "71512bb508a5507bd88ada25e5ab61409368b24fefad1506ed4a516061b028a5"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a",
+          "reviewed_diff_fingerprint": "5d54618c9bec113f77a94c2482f01aa5af28590bc9328f583a5d19db4711ed6a",
+          "spec_material_hash": "be4669e0535e4534ff5d5f98bfc912dfd0812fc2dfe6189a963915fe8ee37660"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind SECURITY.md review and diff fingerprint to committed origin/master v0.179.1 (9510281d2) merge.",
-          "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
-          "spec_material_hash": "63d85a1d69cf67a57212637b89fc869c9ffc2dd40765b92467d1b893793ab603"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a",
+          "reviewed_diff_fingerprint": "5d54618c9bec113f77a94c2482f01aa5af28590bc9328f583a5d19db4711ed6a",
+          "spec_material_hash": "9479a503555c3d7213059484184c38be422032c2371eb1d2af4ff40bcf2750cc"
         }
       ],
       "state": "APPROVED",
@@ -1344,7 +1360,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796628257Z"
+      "updated_at": "1796628355Z"
     },
     "trajectory": {
       "active_boundaries": [
