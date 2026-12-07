@@ -1223,6 +1223,11 @@
       "id": "issue-2034-v01801-reviews",
       "summary": "Record exact v0.180.1 reviews for issue #2034",
       "input_digest": "sha256:59032da6b91d60f3fd81aa8eadfc44d6874b254d64707c36e45e976fe13976fc"
+    },
+    {
+      "id": "issue-2034-v01802-merge",
+      "summary": "Integrate signed master after PR #2264",
+      "input_digest": "sha256:53d6ee6fe49cb6e02ed95c955d633f316e8531f85f9375ca596d9faa294282bd"
     }
   ],
   "intents": {

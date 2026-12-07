@@ -1,9 +1,3 @@
-## Fail-closed workspace reclamation, identity pinning, Dactyl 0.25.0 privacy sanitization, and Propodus #299 custody safety (#2034, #2035, #2161)
-
-- **Committed-base capacity authority (`src/decapod/core/workspace_capacity.rs`)**: `[workspace]` disk floors (`min_free_bytes`) and budgets are read strictly from `{base_commit}:.decapod/config.toml` via `history_git` so unaccepted candidate edits cannot weaken host capacity bounds.
-- **Non-bypassable GC safety & privacy sanitization (`src/decapod/core/workspace_gc.rs`, `src/decapod/core/workspace_ledger.rs`)**: Directory identity `(dev, ino, created_nanos, xattr_nonce)` and non-symlink checks are re-verified under `WorkspaceLease` flock immediately before deletion. `--force` never bypasses directory identity, unregistered ownership (`LegacyUnverified`), active Local claims, active/pending/unresolved Cloud custody (`cloud_state_unresolved`), or unique unpublished work (dirty worktree/index in `workspace gc`, hidden index flags `ls-files -v`, dirty submodules, stashes, extra local refs/tags, reflog-only unique commits, and ignored non-reproducible assets including signing keys, offline models, `.decapod/data/`, and durable proof/evidence). Outbound `CleanupEffectReceipt` and Propodus `#299` `reclaim_summary` payloads are restricted to sanitized metadata with zero raw host paths, prompts, or secrets, and Cloud mode never creates or touches `.decapod/data/decapod.db`.
-- **Authenticated standalone merge evidence**. Git registration alone supplies checkout identity. Removal also requires a Decapod lifecycle receipt or verified resource ledger record, no external authoring ownership, and an authenticated merge observation from the same source repository and exact candidate commit. GitHub reads have bounded time and fail closed on ambiguity or unavailable evidence.
-
 ## Strict separation of executing authority, human approval attribution, and exact-candidate admissibility (#2255, #2256)
 
 - **Non-conflation of executing principal and `--actor` attribution (`src/decapod/plugins/policy.rs`, `tests/plugins/policy.rs`)**: `approve_action_as_with_expiry` authorizes and audits the SQLite `policy.approve` broker mutation strictly under the authenticated `executing_principal` (`caller` from `run_policy_cli_as`) against `policy.control` (`core` trust), while persisting `--actor <maintainer>` exclusively as human attribution in `approvals.actor`. Unprivileged callers remain rejected fail-closed even when supplying `--actor operator`, and core-trust operators can record human attribution (for example `--actor alexhraber`) without triggering false `policy.control` broker denials or polluting broker audit logs.
@@ -1737,8 +1731,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f88b8a7d0243a9e8a52a5d0c39fa8b16c330dd22457077968cc6f2669ff14a8b`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (301 files), `tests/` (313 files)
+- Repository signal fingerprint: `f2acfc9ceb13a62da126674e0d48bfc8ca26b76853641be291a9e02bc741ed1a`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (313 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -1850,3 +1844,7 @@ Five security boundaries bind published guarantees in `docs/security-assurance-m
 ### Cloud enrollment credential custody
 
 The Cloud enrollment command reads the provider credential from stdin and sends it only in the explicit enrollment request field. CLI, RPC and diagnostic handling preserve the secret input and redaction boundaries.
+
+## Scoped authored living-spec retrieval
+
+Scoped retrieval reads the named regular repository spec without following symlinked files or directory components. Materiality reviews bind Git entry modes along with candidate content so chmod-only edits invalidate stale attestations.
