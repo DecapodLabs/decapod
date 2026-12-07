@@ -1099,6 +1099,14 @@
         "tests/native_embedding_2214.rs"
       ]
     },
+    "issue-2214-after-2265-composed-evidence": {
+      "statement": "Preserve the qualified native library lifecycle and explicit actor boundaries alongside the accepted materiality rules. Keep the example fixture bound to the Cargo artifact for this checkout. The applicable focused tests passed on the composition.",
+      "falsifier": "A native request can use a different actor or checkout, lose release parity, or launch an example from a different checkout.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
+    },
     "issue-2214-after2262-composed-evidence": {
       "statement": "Preserve explicit embedded request ownership and verifier identity alongside accepted read-only Git discovery and external worktree custody. The applicable focused tests passed on the composition.",
       "falsifier": "A request resolves a different caller identity, bypasses active lease custody, loses worktree isolation, or depends on a separately installed Decapod process.",
@@ -1307,6 +1315,11 @@
       "id": "issue-2214-after-2265-scope",
       "summary": "Record the rebased scope for issue #2214",
       "input_digest": "sha256:9c3ac50dfcabd88d2806ff9f2e1823c0746f1b9e22f33c2597fe8d6de4357993"
+    },
+    {
+      "id": "issue-2214-after-2265-reviews",
+      "summary": "Record reviews of the patched release for issue #2214",
+      "input_digest": "sha256:5a57948d235e49c808dae82ca03711277b61bd87b71c73c2565978ca322123ba"
     }
   ],
   "intents": {
@@ -1350,26 +1363,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.2.",
-          "reviewed_code_fingerprint": "009510bbaa8fdcc281d7a44590952a8cc02e1202b407b5d50925601c639ade03",
-          "reviewed_diff_fingerprint": "b7948d665522b55d53fd0f5001220e8e8bab0e6092d1cae2bec30c0bc02ca4d2",
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.3.",
+          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
+          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
           "spec_material_hash": "2abe6f2389077cd9664f4fba5ef6b896c25b1c62313fd57f52b1af7449e166c2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.2.",
-          "reviewed_code_fingerprint": "009510bbaa8fdcc281d7a44590952a8cc02e1202b407b5d50925601c639ade03",
-          "reviewed_diff_fingerprint": "b7948d665522b55d53fd0f5001220e8e8bab0e6092d1cae2bec30c0bc02ca4d2",
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.3.",
+          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
+          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
           "spec_material_hash": "c41f8d5bb868093451cf28460869fc7e36ef606d32630afd0da29ba53b59f7b1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.2.",
-          "reviewed_code_fingerprint": "009510bbaa8fdcc281d7a44590952a8cc02e1202b407b5d50925601c639ade03",
-          "reviewed_diff_fingerprint": "b7948d665522b55d53fd0f5001220e8e8bab0e6092d1cae2bec30c0bc02ca4d2",
-          "spec_material_hash": "98ea6aeb72c3b4fae0e87e3879667c6472515b15e3a1024b99c3d8734785a7d9"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.3.",
+          "reviewed_code_fingerprint": "9be8ace7a6adb1b63875bb412c6e7ce02261108c1d49f9d59318d45fcacb8794",
+          "reviewed_diff_fingerprint": "74e65656a85239c34588f8d4d42336f6b60490ebcc6e68b6f705c0587f28ec6a",
+          "spec_material_hash": "d8642e2ba71754ed110161d3207b7c24d9cc93b1b59b769047011721c124a02b"
         }
       ],
       "state": "APPROVED",
@@ -1380,7 +1393,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796642760Z"
+      "updated_at": "1796642873Z"
     },
     "trajectory": {
       "active_boundaries": [
