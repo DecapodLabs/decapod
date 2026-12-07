@@ -1269,6 +1269,11 @@
       "id": "issue-2217-after2262-merge",
       "summary": "Integrate signed v0.180.1 after PR #2262",
       "input_digest": "sha256:9bda8e9202326bda01a708404ebc102b0c78dc0f33211b960eaa137f68511b15"
+    },
+    {
+      "id": "issue-2217-after2262-scope",
+      "summary": "Record integrated scope for PR #2227",
+      "input_digest": "sha256:4bfe07d160f5e7791a991cc90ce56e66f7d2bab826a650e062f483aa3cb3003f"
     }
   ],
   "intents": {
@@ -1314,7 +1319,6 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Rebind ARCHITECTURE.md review and diff fingerprint to committed origin/master v0.179.1 (9510281d2) merge.",
           "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
-          "reviewed_diff_fingerprint": "d0b1fb4d79373f4a3dbfac8d609d86bb0eb307f968b2a303b4f1ce75237eba84",
           "spec_material_hash": "bb71af885772444e28eaa81e8cb96bc490646a345f5b346a6ad470fac190327a"
         },
         {
@@ -1322,7 +1326,6 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Rebind INTERFACES.md review and diff fingerprint to committed origin/master v0.179.1 (9510281d2) merge.",
           "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
-          "reviewed_diff_fingerprint": "d0b1fb4d79373f4a3dbfac8d609d86bb0eb307f968b2a303b4f1ce75237eba84",
           "spec_material_hash": "71512bb508a5507bd88ada25e5ab61409368b24fefad1506ed4a516061b028a5"
         },
         {
@@ -1330,7 +1333,6 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Rebind SECURITY.md review and diff fingerprint to committed origin/master v0.179.1 (9510281d2) merge.",
           "reviewed_code_fingerprint": "6da7d72a4287666e1eee2da2263ccb3d1dfbdff35ef4e383fbb7d91596db966c",
-          "reviewed_diff_fingerprint": "d0b1fb4d79373f4a3dbfac8d609d86bb0eb307f968b2a303b4f1ce75237eba84",
           "spec_material_hash": "63d85a1d69cf67a57212637b89fc869c9ffc2dd40765b92467d1b893793ab603"
         }
       ],
@@ -1342,7 +1344,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796596547Z"
+      "updated_at": "1796628257Z"
     },
     "trajectory": {
       "active_boundaries": [
