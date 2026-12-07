@@ -1473,6 +1473,11 @@
       "id": "chk-2236-post-valscope-validation-md",
       "summary": "Refresh VALIDATION.md attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:cd96ddd0cfeddac3a16bf4db6f1cd086b4bc7b1253593778c680f7e2f3964e16"
+    },
+    {
+      "id": "chk-2236-merge-0f121d125",
+      "summary": "Integrate origin/master 0f121d125 (v0.180.0 release metadata)",
+      "input_digest": "sha256:4c4c244cd6b716ce89d2257c7231ddcd99d6dd44e0fdc5339f31e3aba717e570"
     }
   ],
   "intents": {
