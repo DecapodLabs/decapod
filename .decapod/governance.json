@@ -1583,6 +1583,11 @@
       "id": "chk-2236-v01810-semantics-md",
       "summary": "Refresh SEMANTICS.md attestation on signed v0.181.0 (#2236)",
       "input_digest": "sha256:0a2fcd9a523a7a97a96aa95dd8b7d9e841374a933ed3c511a93fe92f1893ceb9"
+    },
+    {
+      "id": "chk-2236-v01810-validation-md",
+      "summary": "Refresh VALIDATION.md attestation on signed v0.181.0 (#2236)",
+      "input_digest": "sha256:ba650c0fec3543dcd89c0ecdb815e1be041d59fabbf29238d2283b4a0b4c5398"
     }
   ],
   "intents": {
