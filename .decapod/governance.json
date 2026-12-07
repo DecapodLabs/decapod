@@ -1101,6 +1101,11 @@
       "id": "chk-policy-approval-identity-2255-2256-sync",
       "summary": "Synchronize with origin/master (0d360c5e3 / PR #2242), refresh generated specs/manifest, and re-verify living-spec reviews for #2255/#2256.",
       "input_digest": "sha256:9a84344518619b7c13f97de5b96672a8391964b63d6912de50cb74a31a51d1d4"
+    },
+    {
+      "id": "chk-policy-approval-identity-2255-2256-fmt-bazel",
+      "summary": "Format tests/plugins/policy.rs with cargo fmt and canonicalize CARGO_BIN_EXE_decapod before tempdir current_dir for Bazel sandbox compatibility.",
+      "input_digest": "sha256:ade3c0115978848274c456222c6c3c31a83111cb18bef607a4e556663ba60836"
     }
   ],
   "intents": {
@@ -1305,22 +1310,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after integrating origin/master PR #2242: documents core-trust operator identity context (#2255) and principal vs --actor separation (#2256) alongside PR #2242 health inspection.",
-          "reviewed_code_fingerprint": "c0d3aa7e9b67b85f012c6de8b08409980a5f0cc340db7fb9bbf1c01a1b8bc5f5",
+          "reason": "Re-verified after formatting tests/plugins/policy.rs and canonicalizing CARGO_BIN_EXE_decapod for Bazel test execution.",
+          "reviewed_code_fingerprint": "f9497c17f3e305a934b89bcaca2f004a2109edfc19bacfec4097de0823a06d80",
           "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after integrating origin/master PR #2242: CLI flags and RPC interfaces for policy approval remain backwards-compatible while preserving PR #2242 health interface docs.",
-          "reviewed_code_fingerprint": "c0d3aa7e9b67b85f012c6de8b08409980a5f0cc340db7fb9bbf1c01a1b8bc5f5",
+          "reason": "Test-only formatting and Bazel binary-path canonicalization; no interface contract changes.",
+          "reviewed_code_fingerprint": "f9497c17f3e305a934b89bcaca2f004a2109edfc19bacfec4097de0823a06d80",
           "spec_material_hash": "8c75805cc441db148a9ff57a0d80dbf40a86c62264e4687138259e7fbf6b2efc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after integrating origin/master PR #2242: documents strict separation between authenticated executing principal, human --actor attribution, and exact-candidate admissibility (#2255/#2256).",
-          "reviewed_code_fingerprint": "c0d3aa7e9b67b85f012c6de8b08409980a5f0cc340db7fb9bbf1c01a1b8bc5f5",
+          "reason": "Re-verified security invariant documentation for #2255/#2256 after fixing Bazel binary resolution in regression test.",
+          "reviewed_code_fingerprint": "f9497c17f3e305a934b89bcaca2f004a2109edfc19bacfec4097de0823a06d80",
           "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
         }
       ],
@@ -1332,7 +1337,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796600796Z"
+      "updated_at": "1796603632Z"
     },
     "trajectory": {
       "active_boundaries": [

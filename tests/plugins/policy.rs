@@ -783,7 +783,9 @@ fn policy_approve_separates_executing_principal_from_human_actor_attribution_225
         .prepare("SELECT actor, payload FROM events WHERE stream = 'broker'")
         .unwrap();
     let rows: Vec<(String, String)> = stmt
-        .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })
         .unwrap()
         .map(|r| r.unwrap())
         .collect();
@@ -914,14 +916,20 @@ fn human_authorization_recovery_instructions_include_operator_identity_context_2
         human_op.reason
     );
     assert!(
-        human_op.required_params.iter().any(|p| p == "operator_identity")
+        human_op
+            .required_params
+            .iter()
+            .any(|p| p == "operator_identity")
             && human_op.required_params.iter().any(|p| p == "actor"),
         "recovery candidate op required_params must include operator_identity and actor: {:?}",
         human_op.required_params
     );
 
     // 3. CLI `govern policy eval` and `govern policy approve` end-to-end check.
-    let bin = PathBuf::from(env!("CARGO_BIN_EXE_decapod"));
+    let raw_bin = env!("CARGO_BIN_EXE_decapod");
+    let bin = std::path::Path::new(raw_bin)
+        .canonicalize()
+        .unwrap_or_else(|_| PathBuf::from(raw_bin));
     let tmp = tempdir().unwrap();
     let root = tmp.path();
     let home = root.join(".home");
@@ -955,7 +963,10 @@ fn human_authorization_recovery_instructions_include_operator_identity_context_2
         String::from_utf8_lossy(&init.stderr)
     );
 
-    let eval = run_as("policy-test", &["govern", "policy", "eval", "--command", "todo.archive"]);
+    let eval = run_as(
+        "policy-test",
+        &["govern", "policy", "eval", "--command", "todo.archive"],
+    );
     assert!(eval.status.success());
     let eval_stdout = String::from_utf8_lossy(&eval.stdout);
     assert!(
