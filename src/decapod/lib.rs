@@ -4342,7 +4342,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             let mut config = config_from_init_with(&init_with, repo_ctx);
             if let Some(existing) = existing_config.as_ref() {
                 config.laya = existing.laya.clone();
-                config.workspace.min_free_bytes = existing.workspace.min_free_bytes;
+                config.workspace = existing.workspace.clone();
             }
             if let Some(enabled) = init_with.laya_decisions {
                 config.laya.mode = if enabled {
@@ -5066,6 +5066,8 @@ fn is_cloud_file_only_command(
                 | WorkspaceCommand::Prune { .. }
                 | WorkspaceCommand::Attach { .. }
                 | WorkspaceCommand::Detach
+                | WorkspaceCommand::Gc { .. }
+                | WorkspaceCommand::Storage { .. }
         ),
         Command::Infer(infer_cli) => matches!(
             infer_cli.command,
@@ -5092,6 +5094,8 @@ fn is_cloud_file_only_command(
                     | "workspace.ensure"
                     | "workspace.publish"
                     | "todo.claim"
+                    | "workspace.gc"
+                    | "workspace.storage"
                     | "validate.run"
                     | "specs.refresh"
                     | "intent.reconcile"
@@ -5382,6 +5386,8 @@ fn rpc_op_requires_worktree(op: &str) -> bool {
             | "workspace.status"
             | "workspace.ensure"
             | "todo.claim"
+            | "workspace.gc"
+            | "workspace.storage"
             | "assurance.evaluate"
             | "mentor.obligations"
             | "context.resolve"
@@ -5508,6 +5514,8 @@ fn rpc_op_bypasses_session(op: &str) -> bool {
             | "validate.run"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.gc"
+            | "workspace.storage"
             | "standards.resolve"
             | "interop.manifest"
             | "interop.negotiate"
@@ -11152,6 +11160,8 @@ fn rpc_op_skips_mandate_enforcement(op: &str) -> bool {
             | "session.renew"
             | "workspace.status"
             | "workspace.ensure"
+            | "workspace.gc"
+            | "workspace.storage"
             | "context.resolve"
             | "context.scope"
             | "context.bindings"
@@ -15603,6 +15613,92 @@ fn run_workspace_command(
                 })
             );
         }
+        WorkspaceCommand::Gc {
+            dry_run,
+            apply,
+            before,
+            json,
+            legacy_plan,
+            include_scratch,
+            force,
+        } => {
+            let effective_dry_run = dry_run || !apply;
+            let opts = core::workspace_gc::GcOptions {
+                dry_run: effective_dry_run,
+                force,
+
+                include_scratch,
+                legacy_plan,
+                before_date: before,
+                max_wall_clock: None,
+                max_candidates: None,
+                process_dir: std::env::current_dir().ok(),
+                trigger: "workspace.gc".to_string(),
+                cloud_custody_store: None,
+            };
+            let report = core::workspace_gc::run_gc(project_root, &opts)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Workspace GC (dry_run={}): evaluated={} reclaimed={} would_reclaim={} skipped={} physical_bytes_reclaimed={}",
+                    report.dry_run,
+                    report.evaluated_candidates,
+                    report.reclaimed.len(),
+                    report.would_reclaim.len(),
+                    report.skipped.len(),
+                    report.physical_bytes_reclaimed,
+                );
+                for item in &report.reclaimed {
+                    println!(
+                        "  reclaimed [{}] {} ({} bytes, reason={})",
+                        item.kind, item.path, item.physical_bytes, item.reason
+                    );
+                }
+                for item in &report.would_reclaim {
+                    println!(
+                        "  would_reclaim [{}] {} ({} bytes, reason={})",
+                        item.kind, item.path, item.physical_bytes, item.reason
+                    );
+                }
+                for item in &report.skipped {
+                    println!(
+                        "  preserved {} ({}: {})",
+                        item.path, item.reason, item.detail
+                    );
+                }
+                for entry in &report.legacy_plan {
+                    println!(
+                        "  legacy_unverified [{}] {} ({} bytes)",
+                        entry.detected_kind, entry.path, entry.physical_bytes
+                    );
+                }
+            }
+        }
+        WorkspaceCommand::Storage { json } => {
+            let report = core::workspace_storage::measure_repo_storage(project_root)?;
+            if json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(io::Error::other)?
+                );
+            } else {
+                println!(
+                    "Workspace Storage ({} backend): physical={} apparent={} shared_cow={} reclaimable={} live={} uncertain={} amplification={:.2}x",
+                    report.backend_mode,
+                    report.totals.physical_bytes,
+                    report.totals.apparent_bytes,
+                    report.totals.shared_cow_bytes,
+                    report.totals.reclaimable_bytes,
+                    report.totals.live_bytes,
+                    report.totals.uncertain_bytes,
+                    report.amplification_ratio,
+                );
+            }
+        }
     }
 
     Ok(())
@@ -15907,6 +16003,8 @@ mod rpc_handlers {
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
         let workspace_status = workspace::get_workspace_status(ctx.project_root)?;
+        // Bounded debounced daemonless GC pass on agent.init (#2034).
+        let _ = crate::core::workspace_gc::reconcile_bounded(ctx.project_root, "agent.init", false);
         if workspace_status.git.in_worktree && workspace_status.can_work {
             ensure_session_valid_in_dir(
                 ctx.project_root,
@@ -16112,6 +16210,89 @@ mod rpc_handlers {
             details["claim"] = crate::core::trace::redact(claim.clone());
         }
         Ok(response)
+    }
+
+    pub(crate) fn handle_workspace_gc(ctx: &RpcCtx) -> Result<RpcResponse, error::DecapodError> {
+        let apply = ctx
+            .request
+            .params
+            .get("apply")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let dry_run = ctx
+            .request
+            .params
+            .get("dry_run")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(!apply);
+        let force = ctx
+            .request
+            .params
+            .get("force")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let legacy_plan = ctx
+            .request
+            .params
+            .get("legacy_plan")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        let include_scratch = ctx
+            .request
+            .params
+            .get("include_scratch")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true);
+        let before_date = ctx
+            .request
+            .params
+            .get("before")
+            .and_then(|v| v.as_str())
+            .map(str::to_string);
+        let opts = crate::core::workspace_gc::GcOptions {
+            dry_run: dry_run || !apply,
+            force,
+
+            include_scratch,
+            legacy_plan,
+            before_date,
+            max_wall_clock: None,
+            max_candidates: None,
+            process_dir: std::env::current_dir().ok(),
+            trigger: "rpc.workspace.gc".to_string(),
+            cloud_custody_store: None,
+        };
+        let report = crate::core::workspace_gc::run_gc(ctx.project_root, &opts)?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize gc report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
+    }
+
+    pub(crate) fn handle_workspace_storage(
+        ctx: &RpcCtx,
+    ) -> Result<RpcResponse, error::DecapodError> {
+        let report = crate::core::workspace_storage::measure_repo_storage(ctx.project_root)?;
+        Ok(success_response(
+            ctx.request.id.clone(),
+            ctx.request.op.clone(),
+            ctx.request.params.clone(),
+            Some(serde_json::to_value(report).map_err(|e| {
+                error::DecapodError::ValidationError(format!("serialize storage report: {e}"))
+            })?),
+            vec![],
+            None,
+            vec![],
+            ctx.mandates.clone(),
+        ))
     }
 
     pub(crate) fn handle_workspace_ensure(
@@ -20028,6 +20209,8 @@ fn dispatch_rpc_request_internal(
         "workspace.ensure" => rpc_handlers::handle_workspace_ensure(&rpc_ctx),
         "workspace.publish" => rpc_handlers::handle_workspace_publish(&rpc_ctx),
         "todo.claim" => rpc_handlers::handle_todo_claim(&rpc_ctx),
+        "workspace.gc" => rpc_handlers::handle_workspace_gc(&rpc_ctx),
+        "workspace.storage" => rpc_handlers::handle_workspace_storage(&rpc_ctx),
         "context.resolve" | "context.scope" => rpc_handlers::handle_context_resolve(&rpc_ctx),
         "context.capsule.query" => rpc_handlers::handle_context_capsule_query(&rpc_ctx),
         "context.bundle.export" => rpc_handlers::handle_context_bundle_export(&rpc_ctx),
@@ -20627,7 +20810,7 @@ fn run_preflight_command(
             required_capsules.push("interfaces/TESTING");
             if workspace_status.git.is_protected {}
         }
-        "workspace.ensure" | "workspace.status" => {
+        "workspace.ensure" | "workspace.status" | "workspace.gc" | "workspace.storage" => {
             required_capsules.push("core/DECAPOD");
             required_capsules.push("core/PLUGINS");
         }
