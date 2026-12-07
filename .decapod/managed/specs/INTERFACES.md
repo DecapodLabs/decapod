@@ -3184,3 +3184,7 @@ Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod 
 ## Publication grant readiness
 
 Full workbranch validation reports the denied candidate path through PUBLICATION_GRANT_BLOCKED and retains the observed test result. Workspace publication checks the current grant against the exact candidate before delivery.
+
+## Host signer stream framing
+
+The host signer accepts each Unix socket connection with blocking stream reads before it decodes the newline-framed request. The accept loop keeps nonblocking polling and the request still passes the existing signer or relay admission rules.
