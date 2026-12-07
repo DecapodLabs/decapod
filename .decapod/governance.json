@@ -1433,6 +1433,11 @@
       "id": "chk-2236-post-valscope--manifest-json",
       "summary": "Refresh .manifest.json attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:c63ae01b8d757d1bbd8208fa495b347556c71fdde6ddcd2b0cbad734daaa312f"
+    },
+    {
+      "id": "chk-2236-post-valscope-architecture-md",
+      "summary": "Refresh ARCHITECTURE.md attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:11e18b0c4c5f2f40693b02bd9b44e7cd68c45a2898dd7cf8396316b1eedd5900"
     }
   ],
   "intents": {
@@ -1480,8 +1485,8 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after merging origin/master 0d360c5e3 (#2242); preserves #2236 explicit actor threading, #2235/#2240/#2242 prose, and full scaffold.",
-          "reviewed_code_fingerprint": "3eea81553dd274509a2a36a4c76d886f19e7ff627f381f004b339707bb01b663",
+          "reason": "Verified ARCHITECTURE.md after aligning validation_scope readiness boundary test with explicit-actor _for_agent calls (#2236).",
+          "reviewed_code_fingerprint": "c0e0cc0ce09a2d9955eab74b123e0c377c35920a1a95896e370305cc63eadf88",
           "spec_material_hash": "514606871fbdae3f2bfa1dd3ed1763acd4d3b3bc800ffe48785d3e61466f2127"
         },
         {
@@ -1507,7 +1512,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796600910Z"
+      "updated_at": "1796604388Z"
     },
     "trajectory": {
       "active_boundaries": [
