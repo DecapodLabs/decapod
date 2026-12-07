@@ -1111,6 +1111,14 @@
       "proof_refs": [
         "tests/cloud_security_evidence_2179.rs"
       ]
+    },
+    "issue-2179-v01801-composed-evidence": {
+      "statement": "Keep retained Local SQLite evidence out of Cloud security readiness and action admission while preserving existing Local proofs. The applicable focused tests passed on the composition.",
+      "falsifier": "Cloud validation or action admission opens retained Local evidence or uses it as Cloud authorization.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_security_evidence_2179.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1183,6 +1191,11 @@
       "id": "issue-2179-v01801-scope",
       "summary": "Record the rebased scope for issue #2179",
       "input_digest": "sha256:6a228c59f84143c9dd32cbc6893824df12eda835378ae4b21c1f5dc19eb6a3ea"
+    },
+    {
+      "id": "issue-2179-v01801-reviews",
+      "summary": "Record exact v0.180.1 reviews for issue #2179",
+      "input_digest": "sha256:3663b0834347d0c1c27843ef0994d94c1af7ec91e9d8ec91988ed594fb44b534"
     }
   ],
   "intents": {
@@ -1395,23 +1408,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.0.",
-          "reviewed_code_fingerprint": "c139f3e8edf5995b0ce06d1d1493dd29159a6ab8f12120759911932f91a5f238",
-          "spec_material_hash": "942608ede91586400f08741ecdd38342c678cf15239c506f8691f3de3db96b8a"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "1ba9964d5a88dd6b52337a51329260e1b80b241c9e0b6fab4acadc0eb80dde69",
+          "spec_material_hash": "91ec49a461e860f996ea357fbb8e80d1d840c4ed5a7423ea8025c482904dfe4e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.0.",
-          "reviewed_code_fingerprint": "c139f3e8edf5995b0ce06d1d1493dd29159a6ab8f12120759911932f91a5f238",
-          "spec_material_hash": "4deabaec0cc495561bb9db3c88dee37348ea5f25f72d5e9b5e391824a6c3a481"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "1ba9964d5a88dd6b52337a51329260e1b80b241c9e0b6fab4acadc0eb80dde69",
+          "spec_material_hash": "02536796384f56de3dcd462f60c696a9ba4c836b453e96a04a86f1092aeba4e4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.0.",
-          "reviewed_code_fingerprint": "c139f3e8edf5995b0ce06d1d1493dd29159a6ab8f12120759911932f91a5f238",
-          "spec_material_hash": "978b1510eef51c92b8abf91453988431c0ae57ee3c5596975683eecc7447b526"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "1ba9964d5a88dd6b52337a51329260e1b80b241c9e0b6fab4acadc0eb80dde69",
+          "spec_material_hash": "6652593f7444e458dbdc91df66b1e51b116a2fbfa3f53b08bf22eb238326ec2f"
         }
       ],
       "state": "APPROVED",
@@ -1422,7 +1435,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796627973Z"
+      "updated_at": "1796628094Z"
     },
     "trajectory": {
       "active_boundaries": [
