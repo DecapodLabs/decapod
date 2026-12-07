@@ -37,6 +37,7 @@ use crate::core::workspace_lifecycle::{self, cloud_lifecycle_dir, is_cloud_works
 use crate::core::workspace_storage::{self, is_owner_process_alive};
 use crate::core::{container_runtime, fs_permissions, path_policy, time, todo};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -324,6 +325,106 @@ pub fn submit_cloud_reclaim_receipt(
         .map_err(|err| err.to_decapod_error(Some(idempotency_key)))
 }
 
+struct GitHubCliMergeProvider {
+    root: PathBuf,
+    repository: String,
+    base_branch: String,
+    deadline: Option<Instant>,
+}
+
+impl PrMergeProvider for GitHubCliMergeProvider {
+    fn lookup_pr(
+        &self,
+        repo_slug: &str,
+        branch: &str,
+        head_oid: &str,
+    ) -> Result<Option<PrMetadata>, DecapodError> {
+        if !repo_slug.eq_ignore_ascii_case(&self.repository) {
+            return Ok(None);
+        }
+        let unavailable = || {
+            DecapodError::ValidationError(
+                "GitHub CLI could not verify the exact standalone checkout merge".into(),
+            )
+        };
+        let timeout = self
+            .deadline
+            .map(|deadline| deadline.saturating_duration_since(Instant::now()))
+            .unwrap_or(Duration::from_secs(5))
+            .min(Duration::from_secs(5));
+        if timeout.is_zero() {
+            return Err(unavailable());
+        }
+        let output = Command::new("gh")
+            .current_dir(&self.root)
+            .env("GH_PROMPT_DISABLED", "1")
+            .env("GH_PAGER", "cat")
+            .env_remove("GH_FORCE_TTY")
+            .env_remove("GH_DEBUG")
+            .env_remove("DEBUG")
+            .args([
+                "pr", "list", "--repo", &format!("github.com/{}", self.repository),
+                "--head", branch, "--base", &self.base_branch, "--state", "merged",
+                "--limit", "25", "--json",
+                "number,url,state,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid,headRepository,mergeCommit,mergedAt",
+            ])
+            .bounded_output(timeout)
+            .map_err(|_| unavailable())?;
+        if !output.status.success() {
+            return Err(unavailable());
+        }
+        let payload = crate::core::json::unique_value(&output.stdout).map_err(|_| unavailable())?;
+        let mut matches = payload
+            .as_array()
+            .ok_or_else(unavailable)?
+            .iter()
+            .filter(|pr| pr["headRefName"] == branch && pr["headRefOid"] == head_oid);
+        let Some(pr) = matches.next() else {
+            return Ok(None);
+        };
+        let number = pr["number"]
+            .as_u64()
+            .filter(|number| *number != 0)
+            .ok_or_else(unavailable)?;
+        let head_repo = pr["headRepository"]["nameWithOwner"]
+            .as_str()
+            .ok_or_else(unavailable)?;
+        let merge_commit = pr["mergeCommit"]["oid"].as_str().ok_or_else(unavailable)?;
+        let merged_at = pr["mergedAt"]
+            .as_str()
+            .filter(|value| !value.is_empty())
+            .ok_or_else(unavailable)?;
+        let url = format!("https://github.com/{}/pull/{number}", self.repository);
+        if matches.next().is_some()
+            || pr["state"] != "MERGED"
+            || pr["isDraft"] != false
+            || pr["isCrossRepository"] != false
+            || pr["baseRefName"] != self.base_branch
+            || !head_repo.eq_ignore_ascii_case(&self.repository)
+            || !pr["url"]
+                .as_str()
+                .is_some_and(|value| value.eq_ignore_ascii_case(&url))
+            || !matches!(merge_commit.len(), 40 | 64)
+            || !merge_commit.bytes().all(|byte| byte.is_ascii_hexdigit())
+        {
+            return Err(unavailable());
+        }
+        Ok(Some(PrMetadata {
+            repo: self.repository.clone(),
+            number,
+            state: "MERGED".into(),
+            merged: true,
+            is_draft: false,
+            head_oid: head_oid.into(),
+            head_repo: Some(head_repo.into()),
+            base_ref: self.base_branch.clone(),
+            merge_commit_oid: Some(merge_commit.into()),
+            merged_at: Some(merged_at.into()),
+            observation_digest: Some(format!("sha256:{:x}", Sha256::digest(output.stdout))),
+        }))
+    }
+}
+
 /// Authenticated GitHub forge merge provider backed by Dactyl `0.24.0`
 /// [`dactyl_db::ForgeObservationClient`].
 #[cfg(any(feature = "supabase-cloud", feature = "cloud"))]
@@ -372,7 +473,7 @@ impl DactylForgeMergeProvider {
 impl PrMergeProvider for DactylForgeMergeProvider {
     fn lookup_pr(
         &self,
-        repo_slug: &str,
+        _repo_slug: &str,
         branch: &str,
         head_oid: &str,
     ) -> Result<Option<PrMetadata>, DecapodError> {
@@ -410,13 +511,9 @@ impl PrMergeProvider for DactylForgeMergeProvider {
             merged: obs.state.is_confirmed_merged(),
             is_draft: obs.state == dactyl_db::MergeObservationState::Draft,
             head_oid: obs.head_sha.unwrap_or_default(),
-            head_repo: Some(
-                if obs.repository.full_name().eq_ignore_ascii_case(repo_slug) {
-                    repo_slug.to_string()
-                } else {
-                    obs.repository.full_name()
-                },
-            ),
+            // The normalized Dactyl observation names the destination repository.
+            // Standalone reclamation additionally requires the source repository.
+            head_repo: None,
             base_ref: obs.base_ref.unwrap_or_default(),
             merge_commit_oid: obs.merge_commit_sha,
             merged_at: obs.merged_at,
@@ -763,10 +860,6 @@ pub struct GcOptions {
     /// Explicit `--force` flag. NEVER bypasses identity, ownership, custody,
     /// Cloud unresolved state, or unique unpublished work.
     pub force: bool,
-    /// Legacy compatibility flag used ONLY by `workspace prune --force` to
-    /// preserve existing dirty-but-merged worktree prune test expectations.
-    /// Always `false` for `workspace gc`.
-    pub allow_dirty_merged_worktree_on_force: bool,
     /// Include finished task-scoped `BuildScratch` directories in reclamation.
     pub include_scratch: bool,
     /// Include explicit operator backfill plan for pre-receipt `LegacyUnverified` directories.
@@ -790,7 +883,7 @@ impl Default for GcOptions {
         Self {
             dry_run: true,
             force: false,
-            allow_dirty_merged_worktree_on_force: false,
+
             include_scratch: true,
             legacy_plan: false,
             before_date: None,
@@ -879,29 +972,6 @@ struct AssignedTodoRef {
     hash: String,
 }
 
-/// Entrypoint used by `workspace::prune_workspaces_report_with_process_dir`
-/// so `workspace prune` and `workspace gc` share ONE unified controller.
-pub fn prune_workspaces_report_unified(
-    repo_root: &Path,
-    force: bool,
-    process_dir: Option<&Path>,
-) -> Result<WorkspacePruneReport, DecapodError> {
-    let options = GcOptions {
-        dry_run: false,
-        force,
-        allow_dirty_merged_worktree_on_force: true,
-        include_scratch: true,
-        legacy_plan: false,
-        before_date: None,
-        max_wall_clock: None,
-        max_candidates: None,
-        process_dir: process_dir.map(Path::to_path_buf),
-        trigger: "workspace.prune".to_string(),
-        cloud_custody_store: None,
-    };
-    Ok(run_gc(repo_root, &options)?.into_prune_report())
-}
-
 /// Bounded, debounced daemonless auto-reconciler invoked from CLI/RPC hooks
 /// (`todo`, `workspace ensure`, `agent.init`, `validate`, `container`, capacity admission).
 pub fn reconcile_bounded(
@@ -932,7 +1002,7 @@ pub fn reconcile_bounded(
     let options = GcOptions {
         dry_run: false,
         force: false,
-        allow_dirty_merged_worktree_on_force: false,
+
         include_scratch: true,
         legacy_plan: false,
         before_date: None,
@@ -949,8 +1019,37 @@ pub fn reconcile_bounded(
 
 /// Run the unified GC controller with default providers.
 pub fn run_gc(repo_root: &Path, options: &GcOptions) -> Result<GcReport, DecapodError> {
+    let started = Instant::now();
+    let main_repo = workspace::get_main_repo_root(repo_root)?;
+    let repository = crate::core::repo_identity::resolve_repository_identity(&main_repo)
+        .ok()
+        .filter(|identity| {
+            identity
+                .owner
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
+                && identity
+                    .repository
+                    .bytes()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
+        });
+    let provider = repository.map(|identity| GitHubCliMergeProvider {
+        base_branch: workspace::resolve_base_branch(&main_repo, None),
+        root: main_repo,
+        repository: identity.canonical_name,
+        deadline: options
+            .max_wall_clock
+            .and_then(|budget| started.checked_add(budget)),
+    });
     let resolver = DefaultCloudCustodyResolver;
-    run_gc_with_providers(repo_root, options, None, Some(&resolver))
+    run_gc_with_providers(
+        repo_root,
+        options,
+        provider
+            .as_ref()
+            .map(|provider| provider as &dyn PrMergeProvider),
+        Some(&resolver),
+    )
 }
 
 /// Run the unified GC controller with optional injected PR merge & Cloud custody providers.
@@ -1042,6 +1141,14 @@ pub fn run_gc_with_providers(
         todo::list_tasks(&store_root, None, None, None, None, None)?
     } else {
         vec![]
+    };
+    let external_worktree_ids: HashSet<String> = if !is_cloud && store_root.exists() {
+        todo::list_externally_provisioned_bindings(&store_root)?
+            .into_iter()
+            .map(|binding| binding.worktree_id)
+            .collect()
+    } else {
+        HashSet::new()
     };
     let active_refs: Vec<AssignedTodoRef> = tasks
         .iter()
@@ -1148,6 +1255,19 @@ pub fn run_gc_with_providers(
         let normalized_dir = normalize_path_for_compare(&dir_path);
         let matching_wt = worktrees.get(&normalized_dir);
         let ledger_rec = ledger_by_path.get(&normalized_dir).cloned();
+
+        if matching_wt.is_some()
+            && !external_worktree_ids.is_empty()
+            && external_worktree_ids.contains(&workspace::observe_checkout(&dir_path).worktree_id)
+        {
+            report.skipped.push(SkippedWorkspace {
+                path: persisted_path,
+                reason: "externally_provisioned_worktree".into(),
+                detail: "Decapod authoring custody does not authorize removal of this worktree"
+                    .into(),
+            });
+            continue;
+        }
 
         // Acquire lifecycle lease + verify directory identity
         let ownership = match workspace_lifecycle::acquire(&main_repo, &dir_path) {
@@ -1274,9 +1394,8 @@ pub fn run_gc_with_providers(
             }
         }
 
-        // Ownership gate: unregistered pre-receipt directories are NEVER deleted, even with --force.
-        let has_trusted_ownership = matching_wt.is_some()
-            || ownership.is_some()
+        // Git registration identifies the checkout but does not grant removal authority.
+        let has_trusted_ownership = ownership.is_some()
             || ledger_rec
                 .as_ref()
                 .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
@@ -1333,7 +1452,6 @@ pub fn run_gc_with_providers(
             is_standalone_clone,
             &base_branch,
             merge_evidence.as_ref(),
-            options,
         ) {
             report.skipped.push(SkippedWorkspace {
                 path: persisted_path,
@@ -2076,13 +2194,14 @@ fn evaluate_staleness_and_merge(
             return (false, String::new(), None);
         };
         let branch_label = clone_branch.as_deref().unwrap_or("HEAD");
-        match verify_merge(
+        match verify_merge_checked(
             main_repo,
             dir_path,
             branch_label,
             &head_oid,
             base_branch,
             pr_provider,
+            false,
         ) {
             MergeVerification::Verified(ev) => (true, prune_reason, Some(ev)),
             MergeVerification::NotMerged(_) => (false, String::new(), None),
@@ -2159,84 +2278,119 @@ pub fn verify_merge(
     base_branch: &str,
     pr_provider: Option<&dyn PrMergeProvider>,
 ) -> MergeVerification {
+    verify_merge_checked(
+        main_repo,
+        candidate_dir,
+        branch,
+        head_oid,
+        base_branch,
+        pr_provider,
+        true,
+    )
+}
+
+fn verify_merge_checked(
+    main_repo: &Path,
+    candidate_dir: &Path,
+    branch: &str,
+    head_oid: &str,
+    base_branch: &str,
+    pr_provider: Option<&dyn PrMergeProvider>,
+    allow_local_only: bool,
+) -> MergeVerification {
+    if !allow_local_only && pr_provider.is_none() {
+        return MergeVerification::Unavailable(
+            "standalone clone requires authenticated pull request merge evidence".to_string(),
+        );
+    }
     let repo_slug = workspace_ledger::canonical_repo_id(main_repo);
-    let protected_base_oids = collect_verified_base_oids(main_repo, base_branch);
+    let protected_base_oids = if allow_local_only {
+        collect_verified_base_oids(main_repo, base_branch)
+    } else {
+        let origin_ref = format!("refs/remotes/origin/{base_branch}");
+        git_rev_parse(main_repo, &origin_ref)
+            .map(|oid| (origin_ref, oid))
+            .into_iter()
+            .collect()
+    };
     if protected_base_oids.is_empty() {
         return MergeVerification::Unavailable(format!(
             "cannot resolve verified base commit for {base_branch}"
         ));
     }
 
-    // 1. Direct Git ancestry check against verified base OIDs (merge commit or fast-forward)
-    for (ref_label, base_oid) in &protected_base_oids {
-        if git_is_ancestor(main_repo, head_oid, base_oid) {
-            let strategy = if head_oid == base_oid {
-                MergeStrategy::FastForward
-            } else {
-                MergeStrategy::MergeCommit
-            };
+    let (primary_base_label, primary_base_oid) = &protected_base_oids[0];
+
+    if allow_local_only {
+        // 1. Direct Git ancestry check against verified base OIDs (merge commit or fast-forward)
+        for (ref_label, base_oid) in &protected_base_oids {
+            if git_is_ancestor(main_repo, head_oid, base_oid) {
+                let strategy = if head_oid == base_oid {
+                    MergeStrategy::FastForward
+                } else {
+                    MergeStrategy::MergeCommit
+                };
+                return MergeVerification::Verified(MergeEvidence {
+                    repo: repo_slug,
+                    pr_number: None,
+                    head_oid: head_oid.to_string(),
+                    base_branch: ref_label.clone(),
+                    base_oid: base_oid.clone(),
+                    merge_commit_oid: Some(base_oid.clone()),
+                    strategy,
+                    patch_equivalence: true,
+                    observed_at: time::now_epoch_z(),
+                    source: "git_ancestry_verified".to_string(),
+                    forge_observation_digest: None,
+                });
+            }
+        }
+
+        // 2. Rebase patch-equivalence via `git cherry` (works when commits are reachable in main_repo,
+        //    or via patch-id comparison for standalone clones).
+        if git_commit_exists(main_repo, head_oid)
+            && verify_git_cherry_all_applied(main_repo, primary_base_oid, head_oid)
+        {
             return MergeVerification::Verified(MergeEvidence {
                 repo: repo_slug,
                 pr_number: None,
                 head_oid: head_oid.to_string(),
-                base_branch: ref_label.clone(),
-                base_oid: base_oid.clone(),
-                merge_commit_oid: Some(base_oid.clone()),
-                strategy,
+                base_branch: primary_base_label.clone(),
+                base_oid: primary_base_oid.clone(),
+                merge_commit_oid: None,
+                strategy: MergeStrategy::Rebase,
                 patch_equivalence: true,
                 observed_at: time::now_epoch_z(),
-                source: "git_ancestry_verified".to_string(),
+                source: "git_cherry_patch_equivalent".to_string(),
                 forge_observation_digest: None,
             });
         }
-    }
 
-    let (primary_base_label, primary_base_oid) = &protected_base_oids[0];
-
-    // 2. Rebase patch-equivalence via `git cherry` (works when commits are reachable in main_repo,
-    //    or via patch-id comparison for standalone clones).
-    if git_commit_exists(main_repo, head_oid)
-        && verify_git_cherry_all_applied(main_repo, primary_base_oid, head_oid)
-    {
-        return MergeVerification::Verified(MergeEvidence {
-            repo: repo_slug,
-            pr_number: None,
-            head_oid: head_oid.to_string(),
-            base_branch: primary_base_label.clone(),
-            base_oid: primary_base_oid.clone(),
-            merge_commit_oid: None,
-            strategy: MergeStrategy::Rebase,
-            patch_equivalence: true,
-            observed_at: time::now_epoch_z(),
-            source: "git_cherry_patch_equivalent".to_string(),
-            forge_observation_digest: None,
-        });
-    }
-
-    // For standalone clones whose commits are only in the clone object DB, compare patch-ids
-    // between clone's `origin/<base>..HEAD` and `main_repo`'s recent base commits!
-    if !git_commit_exists(main_repo, head_oid)
-        && candidate_dir.join(".git").is_dir()
-        && verify_standalone_clone_patch_equivalence(
-            main_repo,
-            candidate_dir,
-            primary_base_oid,
-            head_oid,
-        )
-    {
-        return MergeVerification::Verified(MergeEvidence {
-            repo: repo_slug,
-            pr_number: None,
-            head_oid: head_oid.to_string(),
-            base_branch: primary_base_label.clone(),
-            base_oid: primary_base_oid.clone(),
-            merge_commit_oid: None,
-            strategy: MergeStrategy::Rebase,
-            patch_equivalence: true,
-            observed_at: time::now_epoch_z(),
-            source: "git_patch_id_equivalent".to_string(),
-            forge_observation_digest: None,
-        });
+        // For standalone clones whose commits are only in the clone object DB, compare patch-ids
+        // between clone's `origin/<base>..HEAD` and `main_repo`'s recent base commits!
+        if !git_commit_exists(main_repo, head_oid)
+            && candidate_dir.join(".git").is_dir()
+            && verify_standalone_clone_patch_equivalence(
+                main_repo,
+                candidate_dir,
+                primary_base_oid,
+                head_oid,
+            )
+        {
+            return MergeVerification::Verified(MergeEvidence {
+                repo: repo_slug,
+                pr_number: None,
+                head_oid: head_oid.to_string(),
+                base_branch: primary_base_label.clone(),
+                base_oid: primary_base_oid.clone(),
+                merge_commit_oid: None,
+                strategy: MergeStrategy::Rebase,
+                patch_equivalence: true,
+                observed_at: time::now_epoch_z(),
+                source: "git_patch_id_equivalent".to_string(),
+                forge_observation_digest: None,
+            });
+        }
     }
 
     // 3. Authenticated PR merge verification (squash / merge commit via PR metadata)
@@ -2253,6 +2407,19 @@ pub fn verify_merge(
                 );
             }
             Ok(Some(pr)) => {
+                if !allow_local_only
+                    && (pr.number == 0
+                        || pr.head_repo.is_none()
+                        || pr
+                            .observation_digest
+                            .as_deref()
+                            .is_none_or(|digest| digest.trim().is_empty()))
+                {
+                    return MergeVerification::Unavailable(
+                        "standalone clone requires a complete authenticated forge observation"
+                            .to_string(),
+                    );
+                }
                 // Reject fork / repository collision!
                 if !pr.repo.eq_ignore_ascii_case(&repo_slug) {
                     return MergeVerification::NotMerged(format!(
@@ -2617,33 +2784,25 @@ fn check_uniqueness_preservation(
     is_standalone_clone: bool,
     base_branch: &str,
     merge_evidence: Option<&MergeEvidence>,
-    options: &GcOptions,
 ) -> Option<(String, String)> {
     if matching_wt.is_none() && !is_standalone_clone {
         return None;
     }
 
-    // 1. Dirty index / worktree / untracked files
-    //    `workspace gc --force` NEVER bypasses dirty/untracked unique unpublished work!
-    //    Only legacy `workspace prune --force` (`allow_dirty_merged_worktree_on_force`)
-    //    relaxes plain working-tree dirtiness while STILL enforcing all deeper uniqueness checks.
-    let relax_dirty_for_legacy_prune =
-        options.force && options.allow_dirty_merged_worktree_on_force;
-    if !relax_dirty_for_legacy_prune {
-        match workspace::worktree_is_dirty(dir_path) {
-            Ok(true) => {
-                return Some((
-                    "dirty_workspace".to_string(),
-                    "workspace contains tracked or untracked changes; preserve or review them before reclamation".to_string(),
-                ));
-            }
-            Ok(false) => {}
-            Err(error) => {
-                return Some((
-                    "workspace_status_unavailable".to_string(),
-                    format!("could not establish that the workspace is clean: {error}"),
-                ));
-            }
+    // Dirty and untracked data always prevent reclamation.
+    match workspace::worktree_is_dirty(dir_path) {
+        Ok(true) => {
+            return Some((
+                "dirty_workspace".to_string(),
+                "workspace contains tracked or untracked changes; preserve or review them before reclamation".to_string(),
+            ));
+        }
+        Ok(false) => {}
+        Err(error) => {
+            return Some((
+                "workspace_status_unavailable".to_string(),
+                format!("could not establish that the workspace is clean: {error}"),
+            ));
         }
     }
 
