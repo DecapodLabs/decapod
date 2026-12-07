@@ -1488,6 +1488,11 @@
       "id": "chk-2236-finalize-readiness-actor",
       "summary": "Thread explicit invocation actor into finalize_workbranch_readiness instead of process-global current_agent_id",
       "input_digest": "sha256:f935191a49c7537275b9011b28ee25b33b65efe0e0587850e9b2221aa2ef464e"
+    },
+    {
+      "id": "chk-2236-v01800-architecture-md",
+      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
+      "input_digest": "sha256:52e33eb411fb6efe88d82a3d73249f15bc4dba88f370b1fad6bf4d84cf1cec73"
     }
   ],
   "intents": {
@@ -1535,9 +1540,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md after aligning validation_scope readiness boundary test with explicit-actor _for_agent calls (#2236).",
-          "reviewed_code_fingerprint": "c0e0cc0ce09a2d9955eab74b123e0c377c35920a1a95896e370305cc63eadf88",
-          "spec_material_hash": "514606871fbdae3f2bfa1dd3ed1763acd4d3b3bc800ffe48785d3e61466f2127"
+          "reason": "Verified ARCHITECTURE.md on signed v0.180.0 after integrating 84d5a341e (#2250, #2261) and threading explicit actor into finalize_workbranch_readiness (#2236).",
+          "reviewed_code_fingerprint": "eb6183a4a7a011a0867ff9f390c95a37701f7af7ced695b7f146cbfb2c93b931",
+          "spec_material_hash": "ca95d18dddfd25077364db0c105eeb25108c337c97422b2f599f6de5bdadbd82"
         },
         {
           "disposition": "updated",
@@ -1562,7 +1567,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796604403Z"
+      "updated_at": "1796626212Z"
     },
     "trajectory": {
       "active_boundaries": [
