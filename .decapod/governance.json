@@ -1443,6 +1443,11 @@
       "id": "chk-2236-post-valscope-intent-md",
       "summary": "Refresh INTENT.md attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:86a9a91363c2074414ac12b228720bd300bba20a948c6efdf57e3658ba463241"
+    },
+    {
+      "id": "chk-2236-post-valscope-interfaces-md",
+      "summary": "Refresh INTERFACES.md attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:c1bc7b953f85bab577ed375f3f10167e3510d09bebe30b80c2922bbc9a7a09d2"
     }
   ],
   "intents": {
@@ -1497,8 +1502,8 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md after merging origin/master 0d360c5e3 (#2242); preserves #2236 native actor/worker contracts, #2235/#2240/#2242 contracts, and full scaffold.",
-          "reviewed_code_fingerprint": "3eea81553dd274509a2a36a4c76d886f19e7ff627f381f004b339707bb01b663",
+          "reason": "Verified INTERFACES.md after aligning validation_scope readiness boundary test with explicit-actor _for_agent calls (#2236).",
+          "reviewed_code_fingerprint": "c0e0cc0ce09a2d9955eab74b123e0c377c35920a1a95896e370305cc63eadf88",
           "spec_material_hash": "c9b2588adfa235016709f6d53119df73a5a7689c40f39c413ebf6b3566b38512"
         },
         {
@@ -1517,7 +1522,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796604388Z"
+      "updated_at": "1796604395Z"
     },
     "trajectory": {
       "active_boundaries": [
