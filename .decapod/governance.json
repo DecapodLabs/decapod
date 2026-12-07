@@ -1553,6 +1553,11 @@
       "id": "chk-2236-v01810-architecture-md",
       "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.0 (#2236)",
       "input_digest": "sha256:7d8e1fc985d2e98ce54ccfacd1aecfdb99da3f94e1f3ad6045535aa7fd9331cb"
+    },
+    {
+      "id": "chk-2236-v01810-intent-md",
+      "summary": "Refresh INTENT.md attestation on signed v0.181.0 (#2236)",
+      "input_digest": "sha256:4c08bea0ca137a4833fb430226adf73918647f6c78d8e02a7873d16189725098"
     }
   ],
   "intents": {
