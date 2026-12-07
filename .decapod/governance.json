@@ -1150,6 +1150,11 @@
       "id": "issue-2257-v01802-merge",
       "summary": "Integrate signed master after PR #2264",
       "input_digest": "sha256:ebb419c30687803b28c193e2c1af0d47fd3bad7c85d9fb6197433847acbb6f89"
+    },
+    {
+      "id": "issue-2257-v01802-scope",
+      "summary": "Record the rebased scope for issue #2257",
+      "input_digest": "sha256:71f1bef48bc883fa9620581c8e05ac5a489ce40919747662538e088999ec275f"
     }
   ],
   "intents": {
@@ -1188,7 +1193,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Read each admitted host signer stream in blocking mode without changing polling or request admission.",
+      "intent": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
@@ -1225,7 +1230,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796631162Z"
+      "updated_at": "1796634397Z"
     },
     "trajectory": {
       "active_boundaries": [
