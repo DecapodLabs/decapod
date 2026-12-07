@@ -1503,6 +1503,11 @@
       "id": "chk-2236-v01800-interfaces-md",
       "summary": "Refresh INTERFACES.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
       "input_digest": "sha256:0454b2974b989a68987be5f09a175244ad52e817b04fd8f37ae405c1701f6d81"
+    },
+    {
+      "id": "chk-2236-v01800-operations-md",
+      "summary": "Refresh OPERATIONS.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
+      "input_digest": "sha256:c698d2714cc541ce8e362438469c2c247bc82f5ac87d7e8b28e7c26a9958bf74"
     }
   ],
   "intents": {
