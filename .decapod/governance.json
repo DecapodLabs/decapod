@@ -1098,6 +1098,14 @@
       "proof_refs": [
         "tests/native_embedding_2214.rs"
       ]
+    },
+    "issue-2214-after2262-composed-evidence": {
+      "statement": "Preserve explicit embedded request ownership and verifier identity alongside accepted read-only Git discovery and external worktree custody. The applicable focused tests passed on the composition.",
+      "falsifier": "A request resolves a different caller identity, bypasses active lease custody, loses worktree isolation, or depends on a separately installed Decapod process.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/native_embedding_2214.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1261,6 +1269,11 @@
       "id": "issue-2214-after2262-scope",
       "summary": "Record integrated scope for PR #2224",
       "input_digest": "sha256:d52a04c3ad469be939b62720e2b7c6f54bc398898aafe7c036866c98eafa5420"
+    },
+    {
+      "id": "issue-2214-after2262-reviews",
+      "summary": "Record rebased reviews for PR #2224",
+      "input_digest": "sha256:7c1775b02835207b3d34fc3c7b3ad549db493f338c051802f75ecbf1c53f5c41"
     }
   ],
   "intents": {
@@ -1304,23 +1317,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled ARCHITECTURE.md with origin/master 9510281d2 (v0.179.1, #2240/#2252/#2253) while preserving PR #2224 native Rust library seam architecture prose and refreshed v0.179.1 attestations.",
-          "reviewed_code_fingerprint": "76b09856e30b2f5eb136bd778dfc471e60a368bddd15a248a4996095f75083e4",
-          "spec_material_hash": "ee67e77edc901d5b0596591822b6c385ee1de975e9f2a5d80d751e383c265194"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "aed42a9f9462407a9e8cbff90b534c8bfa85224ebc4f7b153f6e1a6deda83a44",
+          "spec_material_hash": "36a4a56cbb978f4b4a6d17d443435a728298ceeaa5b0658efb6d90e7ee36557a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled INTERFACES.md with origin/master 9510281d2 (v0.179.1, #2240/#2252/#2253) while preserving PR #2224 native library seam & RPC catalog prose and refreshed v0.179.1 attestations.",
-          "reviewed_code_fingerprint": "76b09856e30b2f5eb136bd778dfc471e60a368bddd15a248a4996095f75083e4",
-          "spec_material_hash": "9ebe3931f2cc9f36983f7fcc6685ceb84d961466486f18fdb966f069a2a75c08"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "aed42a9f9462407a9e8cbff90b534c8bfa85224ebc4f7b153f6e1a6deda83a44",
+          "spec_material_hash": "a26cf654efd2ad192659fd94512febdc80c45a8cde6bebf8635b6154ee73c5f0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled SECURITY.md with origin/master 9510281d2 (v0.179.1, #2240/#2252/#2253) while preserving PR #2224 credential confinement & workspace status identity prose and refreshed v0.179.1 attestations.",
-          "reviewed_code_fingerprint": "76b09856e30b2f5eb136bd778dfc471e60a368bddd15a248a4996095f75083e4",
-          "spec_material_hash": "95f039b465cbd0a580dfa4d3363dfcffd260f395dd5691e901947c74a85217d1"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "aed42a9f9462407a9e8cbff90b534c8bfa85224ebc4f7b153f6e1a6deda83a44",
+          "spec_material_hash": "1d659c44461b449c04bb2d859b832cee468d394f6cbe35fbe253b4a8821442a9"
         }
       ],
       "state": "APPROVED",
@@ -1331,7 +1344,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796628415Z"
+      "updated_at": "1796628635Z"
     },
     "trajectory": {
       "active_boundaries": [
