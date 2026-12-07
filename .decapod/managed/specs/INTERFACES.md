@@ -3184,3 +3184,7 @@ Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod 
 ## Publication grant readiness
 
 Full workbranch validation reports the denied candidate path through PUBLICATION_GRANT_BLOCKED and retains the observed test result. Workspace publication checks the current grant against the exact candidate before delivery.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
