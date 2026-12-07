@@ -3180,3 +3180,7 @@ Workspace commands from nested directories resolve the registered checkout. Spec
 ## Expose bounded read-only claim health inspection
 
 Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod govern health list --kind <kind> --limit <count> --after <id>` for a bounded ID-ordered page. Exact IDs take precedence over aliases. The response reports exact applicable proof references, freshness and typed missingness.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
