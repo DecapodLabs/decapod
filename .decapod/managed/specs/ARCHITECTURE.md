@@ -1,3 +1,8 @@
+## Separation of policy approval executing principal, human attribution, and operator recovery context (#2255, #2256)
+
+- **Executing principal vs `--actor` human attribution (`src/decapod/plugins/policy.rs`)**: Introduces `approve_action_as`, `approve_action_as_with_expiry`, and `revoke_approval_as`, and updates `run_policy_cli_as` (`PolicyCommand::Approve` and `PolicyCommand::Revoke`) so `DbBroker::with_conn` authorizes and logs broker writes strictly under the authenticated executing `caller` (`executing_principal`), while `approvals.actor` persists the human approver attribution supplied via `--actor` (`approved_by`). Preserves `approve_action`, `approve_action_with_expiry`, and `revoke_approval` wrappers for existing direct Rust callers.
+- **Operator identity context across human-authorization recovery surfaces (`src/decapod/plugins/policy.rs`, `src/decapod/core/validation_rules.rs`, `src/decapod/core/recovery_plan.rs`, `docs/agent/{repository-readiness,config-schema,error-recovery}.md`)**: Updates `PolicyCommand::Eval` approval hints, `policy.control` `PolicyDenied` messages, `decapod.policy.accepted_repository_contract` remediation steps, `RecoveryCandidateOp` for `govern.policy.approve` (`required_params` includes `operator_identity` and `actor`), and embedded agent documentation to explicitly state the required core-trust operator identity context (`DECAPOD_AGENT_ID=operator`) distinct from `--actor <maintainer>` attribution while keeping `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` error strings free of agent-runnable `decapod govern policy approve` instructions.
+
 ## Distinct Cloud `native_task_version` vs `task_revision` custody counters (#2235, Darkmatter #54)
 
 - **Independent Propodus counter separation (`src/decapod/core/cloud_workspace.rs`)**: Propodus tracks native hosted task row versions (`task.version` / `native_task_version`, `1` on `todo add`, `2` on `todo claim`) separately from custody fence revisions (`task.revision` / `fence.task_revision`, `0` initially, `1` on first `custody_bind`).
@@ -2432,8 +2437,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8590ad80629d424a8682c6cf760117290319b83bc91798298f083b69810aa1ec`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (311 files)
+- Repository signal fingerprint: `6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (312 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -2606,3 +2611,7 @@ The Cloud admin layer routes organization limits to the resource-limits operatio
 ## Preserve Local authoring custody during writer contention
 
 Local startup consults an existing repository store through a read-only path. Private writes and schema repair still require their existing Local mutation paths and exclusive authoring custody.
+
+## Expose bounded read-only claim health inspection
+
+The Local health inspection uses the canonical Dactyl read snapshot and evaluates proof events without refreshing the advisory cache. The existing human-facing health getter remains available.

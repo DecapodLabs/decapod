@@ -185,6 +185,15 @@
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
         "status": "open"
       },
+      "claim:cloud-custody-distinct-version-revision-2235": {
+        "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
+        "proof_refs": [
+          "src/decapod/core/cloud_workspace.rs",
+          "tests/unit/core/cloud_workspace_tests.rs"
+        ],
+        "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
+        "status": "open"
+      },
       "claim:committed-scope-enforcement": {
         "falsifier": "A clean committed forbidden edit, deletion, rename source or over-budget delta reaches provider execution or readiness",
         "proof_refs": [
@@ -1113,6 +1122,11 @@
       "id": "issue-2246-v01791-reviews",
       "summary": "Record exact v0.179.1 reviews for issue #2246",
       "input_digest": "sha256:348913e6ab9c2f893c7a5c1ec87ba246e5b26ae714204bceccb9598e63cee0c3"
+    },
+    {
+      "id": "issue-2246-v01801-merge",
+      "summary": "Integrate signed master after PR #2262",
+      "input_digest": "sha256:bfcdccddb95c5a166b25f638331bf4933329818769e257f75a0bb785dc6369bc"
     }
   ],
   "intents": {
