@@ -3180,3 +3180,7 @@ Workspace commands from nested directories resolve the registered checkout. Spec
 ## Expose bounded read-only claim health inspection
 
 Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod govern health list --kind <kind> --limit <count> --after <id>` for a bounded ID-ordered page. Exact IDs take precedence over aliases. The response reports exact applicable proof references, freshness and typed missingness.
+
+## Publication grant readiness
+
+Full workbranch validation reports the denied candidate path through PUBLICATION_GRANT_BLOCKED and retains the observed test result. Workspace publication checks the current grant against the exact candidate before delivery.
