@@ -1533,6 +1533,11 @@
       "id": "chk-2236-v01800--manifest-json",
       "summary": "Refresh .manifest.json attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
       "input_digest": "sha256:dad8dea9712640ba3a3af0551ac66ac238a2e8baf9f36531ebb46d5bebfe3dd4"
+    },
+    {
+      "id": "chk-2236-merge-6054f1cc7",
+      "summary": "Integrate origin/master 6054f1cc7 (v0.180.1 release metadata)",
+      "input_digest": "sha256:6750fb495b7714663d60f95851ebc32a17642da75c01b9fbe9054958690d74d2"
     }
   ],
   "intents": {
