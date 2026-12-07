@@ -1228,6 +1228,11 @@
       "id": "issue-2034-v01802-merge",
       "summary": "Integrate signed master after PR #2264",
       "input_digest": "sha256:53d6ee6fe49cb6e02ed95c955d633f316e8531f85f9375ca596d9faa294282bd"
+    },
+    {
+      "id": "issue-2034-v01802-scope",
+      "summary": "Record the rebased scope for issue #2034",
+      "input_digest": "sha256:4347c8c87a16b92bde07f4515067d098aefb0a59869fc7a90c1c737a0ec006c7"
     }
   ],
   "intents": {
@@ -1403,7 +1408,7 @@
         }
       ],
       "human_questions": [],
-      "intent": "Rebind workspace storage and reclamation to signed v0.180.1. Preserve external checkout ownership and unique data, authenticate standalone merge evidence, and keep committed capacity and Cloud custody checks.",
+      "intent": "Rebind the verified workspace resource ledger and cleanup to the accepted specification materiality rules. Preserve external ownership, unique data, and authenticated exact merge evidence.",
       "original_request": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161.",
       "phases": [],
       "proof_hooks": [
@@ -1441,7 +1446,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796631173Z"
+      "updated_at": "1796634384Z"
     },
     "trajectory": {
       "active_boundaries": [
