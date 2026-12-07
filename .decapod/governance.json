@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
+    "accepted_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -183,6 +183,15 @@
           ".decapod/managed/specs/VALIDATION.md"
         ],
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
+        "status": "open"
+      },
+      "claim:cloud-custody-distinct-version-revision-2235": {
+        "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
+        "proof_refs": [
+          "src/decapod/core/cloud_workspace.rs",
+          "tests/unit/core/cloud_workspace_tests.rs"
+        ],
+        "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
         "status": "open"
       },
       "claim:committed-scope-enforcement": {
@@ -1066,131 +1075,51 @@
     }
   },
   "change": {
-    "id": "change_01M926BFME0RD7NER5FBAY07AM",
-    "base_commit": "1a64a6c27b96f483d52d8b3b908f2af991695e16",
+    "id": "change_01M96R2A8Z20GJ8QW4B37QJMM3",
+    "base_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2119-after2242-composed-evidence": {
-      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
-      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
+    "claim-policy-approval-identity-2255-2256": {
+      "statement": "Resolved DecapodLabs/decapod#2255 (explicit core-trust operator identity context across human-authorization recovery surfaces) and #2256 (strict separation of authenticated executing principal vs --actor human attribution in approval/revocation persistence) with 41/41 passing tests across plugins_policy_tests (23/23), policy_self_authorization_1776 (9/9), and minimal_recovery_plan_2011 (9/9).",
+      "falsifier": "Any unprivileged caller can elevate via --actor operator, any core-trust operator fails policy.approve when passing a distinct --actor maintainer label, broker audit logs record --actor instead of executing principal, or ACCEPTED_REPOSITORY_CONTRACT_CHANGED instructs agents to self-run policy approve.",
       "status": "supported",
       "proof_refs": [
-        "tests/unit/core/effective_grant_tests.rs"
-      ]
-    },
-    "issue-2119-after2252-composed-evidence": {
-      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
-      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/effective_grant_tests.rs"
-      ]
-    },
-    "issue-2119-after2253-composed-evidence": {
-      "statement": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The applicable focused tests passed on the composition.",
-      "falsifier": "Validation reports readiness for a denied candidate or loses independently verified execution evidence.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/effective_grant_tests.rs"
-      ]
-    },
-    "issue-2119-publication-grant-readiness": {
-      "statement": "A path outside the task publication grant prevents a full current-workbranch readiness verdict, retaining the underlying proof status.",
-      "falsifier": "A fixture can report publication readiness despite the same candidate being refused by the publication grant, or the denial changes the execution proof from passing to failing.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/effective_grant_tests.rs"
-      ]
-    },
-    "issue-2119-v01790-path-denial": {
-      "statement": "The focused regression passed against v0.179.0, preserving an executed proof while refusing publication readiness for an out-of-scope candidate path.",
-      "falsifier": "Validation advertises readiness for the denied path, discards the executed proof, or skips the publication-time grant check.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/effective_grant_tests.rs"
+        "minimal_recovery_plan_2011:9/9",
+        "plugins_policy_tests:23/23",
+        "policy_self_authorization_1776:9/9"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2119-v01740-scope",
-      "summary": "Record the verified publication grant readiness scope",
-      "input_digest": "sha256:236d878e07258c3d4e2e17f47b15824d0a782e8aeea7f0c10a6eaf7cb452d0be"
+      "id": "chk-policy-approval-identity-2255-2256",
+      "summary": "Fix #2255 and #2256 with regression tests across policy, self-authorization, and minimal recovery plan suites.",
+      "input_digest": "sha256:1f66b3eef138ebca68fd6217bde0f754aad2bd49b54535a5b50aa34e65a309f6"
     },
     {
-      "id": "issue-2119-v01740-spec-reviews",
-      "summary": "Record the publication grant readiness spec reviews",
-      "input_digest": "sha256:6f4937a6689cb561a781572c8b35736832b576df50bc7d3d6e9ed26d70fb48ca"
+      "id": "chk-policy-approval-identity-2255-2256-sync",
+      "summary": "Synchronize with origin/master (0d360c5e3 / PR #2242), refresh generated specs/manifest, and re-verify living-spec reviews for #2255/#2256.",
+      "input_digest": "sha256:9a84344518619b7c13f97de5b96672a8391964b63d6912de50cb74a31a51d1d4"
     },
     {
-      "id": "2119-accepted-v01741-merge",
-      "summary": "Integrate current signed master and preserve the reviewed source patch",
-      "input_digest": "sha256:37071769dcc5dd74e40a6ea39acf7c5819041f225d6cf34f9b4d10d0da8cf224"
+      "id": "chk-policy-approval-identity-2255-2256-fmt-bazel",
+      "summary": "Format tests/plugins/policy.rs with cargo fmt and canonicalize CARGO_BIN_EXE_decapod before tempdir current_dir for Bazel sandbox compatibility.",
+      "input_digest": "sha256:ade3c0115978848274c456222c6c3c31a83111cb18bef607a4e556663ba60836"
     },
     {
-      "id": "2119-accepted-v01741-spec-governance",
-      "summary": "Record governance after accepted strict workbranch review",
-      "input_digest": "sha256:dfaa7e6c086e1d440607ef4035192891fa8a0e09f2c5d80150d71cb7cfe52bb7"
+      "id": "chk-policy-approval-identity-2255-2256-v180",
+      "summary": "Integrate origin/master (0f121d125 / v0.180.0 release bump) and refresh specs for #2255/#2256.",
+      "input_digest": "sha256:9138712a75c1578d527f7fc67e0746c90c4c013eac500e632794f8459b5801af"
     },
     {
-      "id": "issue-2119-v01790-accepted-merge",
-      "summary": "Integrate signed v0.179.0 for the publication grant readiness fix",
-      "input_digest": "sha256:53ee576d2440aff4f9ee77cb7dcb4090a99aaeaea961452c0290a4a24a062b09"
-    },
-    {
-      "id": "issue-2119-v01790-reviewed-proof",
-      "summary": "Record the v0.179.0 grant-readiness evidence and spec reviews",
-      "input_digest": "sha256:f408e999f34c3d5c7533aeb8bc7caf3d900e1b4516feed3b81ffbde61edcab7c"
-    },
-    {
-      "id": "issue-2119-after2252-merge",
-      "summary": "Integrate signed master after PR #2252",
-      "input_digest": "sha256:b128ca6fa80dabe2225d643307cf5cf51809543daa5f2943c7a092188cef2174"
-    },
-    {
-      "id": "issue-2119-after2252-scope",
-      "summary": "Record integrated scope for PR #2250",
-      "input_digest": "sha256:fbd509e1170c90ba31efe4a51bbef9f536deb52300d7bc4664857baffeef89e3"
-    },
-    {
-      "id": "issue-2119-after2252-reviews",
-      "summary": "Record rebased reviews for PR #2250",
-      "input_digest": "sha256:51b30e7c82aae4f2164c93787c9cf10ed5c5048ff66fdee7b71278c5eef7a461"
-    },
-    {
-      "id": "issue-2119-after2253-merge",
-      "summary": "Integrate signed master after release PR #2253",
-      "input_digest": "sha256:6d2a49c9036fa50461c1826d345e0127d97b912801bc5d1e55ca3ae825db8526"
-    },
-    {
-      "id": "issue-2119-after2253-scope",
-      "summary": "Record integrated scope for PR #2250",
-      "input_digest": "sha256:ac9b4ec810c72986d63780aa0aa850c8abb58bc6d8e11543ae8293d4bf9c85e9"
-    },
-    {
-      "id": "issue-2119-after2253-reviews",
-      "summary": "Record rebased reviews for PR #2250",
-      "input_digest": "sha256:b72e2a6897be1f9c0717b4d10299dd23950ba7b86ad54fc79d5180471e7e2960"
-    },
-    {
-      "id": "issue-2119-after2242-merge",
-      "summary": "Integrate signed master after PR #2242",
-      "input_digest": "sha256:1cd95b4dbef99bfec530ee9e5a3540b0f2d905457ccb80d7775d824db235f8ea"
-    },
-    {
-      "id": "issue-2119-after2242-scope",
-      "summary": "Record integrated scope for PR #2250",
-      "input_digest": "sha256:f95b5e37876f9b49b732ed422f6c1b7ac223851a6bd4405e3634533fd761cb8c"
-    },
-    {
-      "id": "issue-2119-after2242-reviews",
-      "summary": "Record rebased reviews for PR #2250",
-      "input_digest": "sha256:59b3f574a0783f9762a54b33d49a68be48939df968e6e78ee62bb5d352006296"
+      "id": "chk-policy-approval-identity-2255-2256-v180-sync",
+      "summary": "Integrate origin/master PR #2250 (3b9cf90bd), refresh v0.180.0 managed projections, and re-verify spec reviews for #2255/#2256.",
+      "input_digest": "sha256:876fe112d578c78cdd76318d81f6ed801012ad22b17f4c720df3cc3bf5b53828"
     }
   ],
   "intents": {
-    "intent:change_01M926BFME0RD7NER5FBAY07AM": {
+    "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1200,14 +1129,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
+      "id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Check publication grants before reporting readiness\n\nGitHub #2119. Reuse the existing workspace publication grant check so ordinary full validation cannot report a candidate authorized to publish when its current task grant refuses a changed path.",
-      "refined_intent": "Check publication grants before reporting readiness\n\nGitHub #2119. Reuse the existing workspace publication grant check so ordinary full validation cannot report a candidate authorized to publish when its current task grant refuses a changed path.",
+      "raw_intent": "Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+      "refined_intent": "Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1252,13 +1181,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+          "owner": "antigravity",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
         },
         {
           "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
@@ -1272,13 +1201,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+          "owner": "antigravity",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
         },
         {
           "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
@@ -1292,13 +1221,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+          "owner": "antigravity",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
         },
         {
           "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
@@ -1312,13 +1241,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+          "owner": "antigravity",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
         },
         {
           "acceptance_condition": "Affected docs match implemented controls and keybindings.",
@@ -1332,13 +1261,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+          "owner": "antigravity",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
         },
         {
           "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
@@ -1352,13 +1281,13 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+          "owner": "antigravity",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1372,86 +1301,92 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions. | Report scoped publication grant refusals in full readiness | Check the existing publication grant before reporting full current-workbranch readiness. Preserve exact proof evidence and require the final publication authority recheck.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries. | Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
+          "owner": "antigravity",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "1a64a6c27b96f483d52d8b3b908f2af991695e16"
+          "source_revision": "9510281d275f391bd5a62c7fd38a6509d1a8a158"
         }
       ],
       "human_questions": [],
-      "intent": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck.",
-      "original_request": "Complete GitHub issue #2119 through signed one-file commits and exact GitHub Actions.",
+      "intent": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries.",
+      "original_request": "Separate authenticated executing principal from --actor human attribution during policy approval/revocation persistence (#2256) and surface required core-trust operator identity context across all human-authorization recovery instructions (#2255) without weakening authorization boundaries.",
       "phases": [],
-      "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
-      ],
+      "proof_hooks": [],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "a04892ae395f159d2929d68aa4ebf2f4d74d2eb24ab3907fed4323129812cdab",
-          "spec_material_hash": "4fc371ff3c20cd39d01816a37e8240ef6119d3fce4d9fcb8d2318f682f724d72"
+          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); preserves #2255 operator identity context and #2256 principal vs --actor separation.",
+          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
+          "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.0.",
-          "reviewed_code_fingerprint": "a04892ae395f159d2929d68aa4ebf2f4d74d2eb24ab3907fed4323129812cdab",
+          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); policy approval CLI and RPC interfaces remain backwards-compatible.",
+          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
           "spec_material_hash": "383bdf1529278bf4080400c347a192fc45c65b8690b8f6207f778e873edf67f1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refuse full workbranch publication readiness when the effective task grant denies a candidate path. Preserve verified execution evidence and the publication-time grant recheck. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "a04892ae395f159d2929d68aa4ebf2f4d74d2eb24ab3907fed4323129812cdab",
-          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
+          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); preserves strict executing authority, human --actor attribution, and exact-candidate admissibility separation.",
+          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
+          "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Report scoped publication grant refusals in full readiness",
+      "title": "Fix policy approval recovery operator context (#2255) and principal/--actor separation (#2256)",
       "todo_ids": [
-        "bugs_01m8wykb7r6r6ggz"
+        "bugs_01m96peyy7y4y59q"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796604598Z"
+      "updated_at": "1796610757Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b3141743c16affec6e0695d476610a6d61b829207c7d32ce9c61f0111fe9ed9e",
+      "artifact_hash": "sha256:1eca354f905e6f567e0e0a36514882d0d8372aac639285361714c38b0d55153e",
       "checks": [
         {
-          "name": "publication-grant-readiness-positive-and-negative",
+          "name": "minimal_recovery_plan_2011",
+          "status": "passed"
+        },
+        {
+          "name": "plugins_policy_tests",
+          "status": "passed"
+        },
+        {
+          "name": "policy_self_authorization_1776",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
+            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
+            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M926BFRC0W4S1BP8Z1YRK7CA",
+            "detail": "trajectory:branch_01M96R2AMKYFTQBFHQC8TTQ4S3",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
+            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1460,21 +1395,33 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M926BFRC0W4S1BP8Z1YRK7CA": {
+          "branch_01M96R2AMKYFTQBFHQC8TTQ4S3": {
             "evidence_only": true,
-            "id": "branch_01M926BFRC0W4S1BP8Z1YRK7CA",
-            "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
+            "id": "branch_01M96R2AMKYFTQBFHQC8TTQ4S3",
+            "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/effective_grant.rs",
-                  "On exact signed v0.174.0 source, the regression observed an allowed committed diff, then a refused committed config path. Readiness emitted PUBLICATION_GRANT_BLOCKED with the same underlying GRANT_PATH_NOT_ALLOWED refusal and preserved proof_ready."
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/core/broker.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/recovery_plan.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/recovery_plan.rs",
+                  "docs/agent/repository-readiness.md",
+                  "docs/agent/config-schema.md",
+                  "docs/agent/error-recovery.md",
+                  "tests/plugins/policy.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/SECURITY.md"
                 ],
                 "proof_refs": [
-                  "publication-grant-readiness-positive-and-negative"
+                  "plugins_policy_tests",
+                  "policy_self_authorization_1776",
+                  "minimal_recovery_plan_2011"
                 ],
                 "scope": [
                   "root"
@@ -1488,25 +1435,35 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "On exact signed v0.174.0 source, the regression observed an allowed committed diff, then a refused committed config path. Readiness emitted PUBLICATION_GRANT_BLOCKED with the same underlying GRANT_PATH_NOT_ALLOWED refusal and preserved proof_ready."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "src/decapod/core/effective_grant.rs",
-        "src/decapod/lib.rs"
+        "src/decapod/core/broker.rs",
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/plugins/policy.rs"
       ],
-      "intent_id": "intent:change_01M926BFME0RD7NER5FBAY07AM",
-      "modified_files": [],
+      "intent_id": "intent:change_01M96R2A8Z20GJ8QW4B37QJMM3",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "docs/agent/config-schema.md",
+        "docs/agent/error-recovery.md",
+        "docs/agent/repository-readiness.md",
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/plugins/policy.rs",
+        "tests/plugins/policy.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M926BFRC0W4S1BP8Z1YRK7CA",
+      "run_id": "branch_01M96R2AMKYFTQBFHQC8TTQ4S3",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8wykb7r6r6ggz",
+      "task_id": "bugs_01m96peyy7y4y59q",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
