@@ -909,3 +909,100 @@ fn cloud_verified_server_scope_and_witness_distinction() {
     assert_eq!(approved_grant.decision, GrantDecision::Allowed);
     assert!(approved_grant.approval_required);
 }
+
+#[test]
+fn readiness_reports_a_refused_publication_grant() {
+    use crate::core::validation_runtime::{READINESS_SCOPE, ValidationGuidance, ValidationReport};
+
+    let fixture = init_git_repo_with_config(&[]);
+    let root = fixture.path();
+    let store = Store {
+        kind: StoreKind::Repo,
+        root: root.join(".decapod/data"),
+    };
+    std::fs::write(root.join(".git/info/exclude"), "/.decapod/data/\n").unwrap();
+    let git = |args: &[&str]| {
+        let output = Command::new("git")
+            .args([
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "core.hooksPath=/dev/null",
+            ])
+            .args(args)
+            .current_dir(root)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "git {args:?}: {:?}", output);
+    };
+    let actor = "readiness-grant-fixture";
+    let id = add_task_for_test(
+        &store.root,
+        root,
+        "Scoped publication",
+        "allow:[src/**]",
+        None,
+    );
+    todo::claim_task_with_lease_local(
+        &store.root,
+        &id,
+        actor,
+        ClaimMode::Exclusive,
+        Some(1800),
+        None,
+    )
+    .unwrap();
+    git(&["checkout", "-b", &format!("agent/{actor}/{id}-readiness")]);
+    assert_eq!(
+        find_active_task_for_checkout(root, &store.root)
+            .unwrap()
+            .as_deref(),
+        Some(id.as_str())
+    );
+    std::fs::write(root.join("src/api/routes.rs"), "pub fn allowed() {}\n").unwrap();
+    git(&["add", "src/api/routes.rs"]);
+    git(&["commit", "-m", "Allowed source change"]);
+
+    let finalize = || {
+        let mut report = ValidationReport {
+            ready: true,
+            proof_ready: true,
+            scope: READINESS_SCOPE,
+            blockers: Vec::new(),
+            evidence_path: None,
+            completed_evidence: None,
+            observed_path: crate::core::trajectory::path::Judgment::unavailable(false, "Fixture"),
+            target: None,
+            resolved_targets: Vec::new(),
+            agent_guidance: ValidationGuidance::for_outcome(true),
+            stage_dispositions: Vec::new(),
+            laya_readiness: None,
+        };
+        crate::finalize_workbranch_readiness(&store, root, actor, None, &mut report);
+        report
+    };
+    let allowed = finalize();
+    assert!(allowed.publication_ready(), "{allowed:?}");
+    let config = root.join(".decapod/config.toml");
+    let accepted_config = std::fs::read_to_string(&config).unwrap();
+    std::fs::write(
+        &config,
+        format!("{accepted_config}\n# release inventory update\n"),
+    )
+    .unwrap();
+    git(&["add", ".decapod/config.toml"]);
+    git(&["commit", "-m", "Out-of-scope release metadata"]);
+
+    let paths = crate::plan_governance::collect_candidate_changed_files(root).unwrap();
+    let expected = enforce_workspace_publish_grant(root, &store.root, actor, &paths)
+        .unwrap_err()
+        .to_string();
+    assert!(expected.contains("GRANT_PATH_NOT_ALLOWED"), "{expected}");
+    let blocked = finalize();
+    assert!(!blocked.publication_ready(), "{blocked:?}");
+    assert_eq!(blocked.exit_code(), 1);
+    assert!(blocked.proof_ready);
+    assert_eq!(blocked.blockers.len(), 1);
+    assert_eq!(blocked.blockers[0].code, "PUBLICATION_GRANT_BLOCKED");
+    assert_eq!(blocked.blockers[0].detail, expected);
+}

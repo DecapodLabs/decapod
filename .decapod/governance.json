@@ -1111,6 +1111,11 @@
       "id": "chk-policy-approval-identity-2255-2256-v180",
       "summary": "Integrate origin/master (0f121d125 / v0.180.0 release bump) and refresh specs for #2255/#2256.",
       "input_digest": "sha256:9138712a75c1578d527f7fc67e0746c90c4c013eac500e632794f8459b5801af"
+    },
+    {
+      "id": "chk-policy-approval-identity-2255-2256-v180-sync",
+      "summary": "Integrate origin/master PR #2250 (3b9cf90bd), refresh v0.180.0 managed projections, and re-verify spec reviews for #2255/#2256.",
+      "input_digest": "sha256:876fe112d578c78cdd76318d81f6ed801012ad22b17f4c720df3cc3bf5b53828"
     }
   ],
   "intents": {
@@ -1315,22 +1320,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after integrating release v0.180.0 merge (0f121d125): documents #2255 operator identity context and #2256 principal vs --actor separation.",
-          "reviewed_code_fingerprint": "93780345079d43faeef00ac6a0e0313ff33f55bea2cf282b1f1f32ffcf3a9afd",
+          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); preserves #2255 operator identity context and #2256 principal vs --actor separation.",
+          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
           "spec_material_hash": "961d323af424bfae87a44482fe5d332ee0885bc5e759dc2739d8e2e3602e8e16"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after integrating release v0.180.0 merge (0f121d125): policy approval CLI and RPC interfaces remain backwards-compatible.",
-          "reviewed_code_fingerprint": "93780345079d43faeef00ac6a0e0313ff33f55bea2cf282b1f1f32ffcf3a9afd",
-          "spec_material_hash": "8c75805cc441db148a9ff57a0d80dbf40a86c62264e4687138259e7fbf6b2efc"
+          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); policy approval CLI and RPC interfaces remain backwards-compatible.",
+          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
+          "spec_material_hash": "383bdf1529278bf4080400c347a192fc45c65b8690b8f6207f778e873edf67f1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after integrating release v0.180.0 merge (0f121d125): preserves strict executing authority, human --actor attribution, and exact-candidate admissibility separation.",
-          "reviewed_code_fingerprint": "93780345079d43faeef00ac6a0e0313ff33f55bea2cf282b1f1f32ffcf3a9afd",
+          "reason": "Re-verified with official Decapod v0.180.0 after integrating origin/master PR #2250 (3b9cf90bd); preserves strict executing authority, human --actor attribution, and exact-candidate admissibility separation.",
+          "reviewed_code_fingerprint": "6539d1c55a4b7a33dd0d673a9311cd14087dbbcf24e8ac0ea0318edb47e30e50",
           "spec_material_hash": "a3d893b66e4616e25e6ed3af77e4e9fe1067ad3992013d9f795254c6f7f57b19"
         }
       ],
@@ -1342,7 +1347,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796604014Z"
+      "updated_at": "1796610757Z"
     },
     "trajectory": {
       "active_boundaries": [
