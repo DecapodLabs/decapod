@@ -1098,6 +1098,14 @@
         "src/decapod/core/workspace_storage.rs",
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
+    },
+    "issue-2034-v01801-composed-evidence": {
+      "statement": "Rebind workspace storage and reclamation to signed v0.180.1. Preserve external checkout ownership and unique data, authenticate standalone merge evidence, and keep committed capacity and Cloud custody checks. The applicable focused tests passed on the composition.",
+      "falsifier": "A Git-only or external checkout is treated as disposable, a standalone merge accepts mismatched forge evidence, unique work is discarded, or stale capacity/Cloud data grants removal.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1210,6 +1218,11 @@
       "id": "issue-2034-v01801-scope",
       "summary": "Record the rebased scope for issue #2034",
       "input_digest": "sha256:ddfb325424ea3d27170cb84e46cd35a7b2ada48f9be71aec5431ff247a7805e5"
+    },
+    {
+      "id": "issue-2034-v01801-reviews",
+      "summary": "Record exact v0.180.1 reviews for issue #2034",
+      "input_digest": "sha256:59032da6b91d60f3fd81aa8eadfc44d6874b254d64707c36e45e976fe13976fc"
     }
   ],
   "intents": {
@@ -1396,23 +1409,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified architecture spec remains current after merging origin/master (v0.173.7).",
-          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
-          "spec_material_hash": "33700f7432c25b64ecb27f30ff41e5c5f90595c0ef78daeaa12224e8bcbb8abc"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f88b8a7d0243a9e8a52a5d0c39fa8b16c330dd22457077968cc6f2669ff14a8b",
+          "spec_material_hash": "c0b30270298cfc9328a13d6a7e840a8c169e20ad62f15ed30f23db1ddf51b700"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified interfaces spec remains current after merging origin/master (v0.173.7).",
-          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
-          "spec_material_hash": "55f289a5f4d57641c4794d50bcd50b251ac619ac7525d28becb8cccd0ab2a957"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f88b8a7d0243a9e8a52a5d0c39fa8b16c330dd22457077968cc6f2669ff14a8b",
+          "spec_material_hash": "e1e1cafb930a33e1051adc405e88b4a76c907dfa0669898f937ef530128e5831"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security spec remains current after merging origin/master (v0.173.7).",
-          "reviewed_code_fingerprint": "71356652c3d7d3397d5303fae3b77c5dbe670533f553296ddfeccf36b7ff275e",
-          "spec_material_hash": "6e6209cc9f17d5f85dd1f00f81dd8aaebd77d2df67fa15d5cb2bf1853195e552"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.180.1.",
+          "reviewed_code_fingerprint": "f88b8a7d0243a9e8a52a5d0c39fa8b16c330dd22457077968cc6f2669ff14a8b",
+          "spec_material_hash": "54fc672e268987eb31cd81d026548d1c48841d8ffe8e6cc29ced3c9a0c609d7e"
         }
       ],
       "state": "APPROVED",
@@ -1423,7 +1436,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796631120Z"
+      "updated_at": "1796631173Z"
     },
     "trajectory": {
       "active_boundaries": [
