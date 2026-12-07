@@ -3180,3 +3180,7 @@ Workspace commands from nested directories resolve the registered checkout. Spec
 ## Expose bounded read-only claim health inspection
 
 Use `decapod govern health inspect --id <id>` for JSON inspection, and `decapod govern health list --kind <kind> --limit <count> --after <id>` for a bounded ID-ordered page. Exact IDs take precedence over aliases. The response reports exact applicable proof references, freshness and typed missingness.
+
+## Host signer stream framing
+
+The host signer accepts each Unix socket connection with blocking stream reads before it decodes the newline-framed request. The accept loop keeps nonblocking polling and the request still passes the existing signer or relay admission rules.
