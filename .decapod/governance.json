@@ -1079,11 +1079,27 @@
     "base_commit": "3b7b5cd4928adc691d9a51ac8207251617abb98d",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2265-dependency-proof": {
+      "statement": "Cargo deny 0.20.2 accepted the patched graph, both existing RPC tests passed, and Bazel module resolution passed under strict lockfile mode.",
+      "falsifier": "The patched graph reports either RustSec advisory or a new incompatible dependency, or strict Bazel or the RPC contract tests fail.",
+      "status": "supported",
+      "proof_refs": [
+        "Cargo.lock",
+        "MODULE.bazel.lock"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2265-plan",
       "summary": "Record the scope of the serde_json advisory fix",
       "input_digest": "sha256:2e7485fe8054db38e4006f463fb67774aaecbd0a412b84590229ecac5e5eb9ca"
+    },
+    {
+      "id": "issue-2265-proof",
+      "summary": "Record the dependency audit and compatibility evidence",
+      "input_digest": "sha256:a00036c3c3d9e38bc376a437edc556f288d44b3af6c3eb1515805827660d0317"
     }
   ],
   "intents": {
@@ -1267,6 +1283,32 @@
         "Publish a signed PR with per-file checkpoints. Merge after all applicable GitHub Actions pass, then verify release delivery."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The existing JSON parser dependency and build routes cover this compatible patch-level dependency update.",
+          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
+          "reviewed_diff_fingerprint": "0eac59738ed7a06a773165e9c3bab9175f6d6b9aa609d7f16f61e9d0c8f5e2be",
+          "spec_material_hash": "c73c4d3f636d67c2889837bea65e3c53de3764ce40f65367952cc7fe6f77f7d0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The reviewed CLI, RPC and native library contracts apply to the updated parser.",
+          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
+          "reviewed_diff_fingerprint": "0eac59738ed7a06a773165e9c3bab9175f6d6b9aa609d7f16f61e9d0c8f5e2be",
+          "spec_material_hash": "be4669e0535e4534ff5d5f98bfc912dfd0812fc2dfe6189a963915fe8ee37660"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Record the required patched dependency floor and the two tracked advisories.",
+          "reviewed_code_fingerprint": "6e192b18e48e47eca8520eb38bd15008c42ca67af1c25e946d4195a4d2bbaab1",
+          "reviewed_diff_fingerprint": "0eac59738ed7a06a773165e9c3bab9175f6d6b9aa609d7f16f61e9d0c8f5e2be",
+          "spec_material_hash": "2bf8dcabfa96606713cf5262897b4b2a7f39cfff6877acbb029d4e6d7dc78aa6"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Patch serde_json to clear both RustSec advisories",
@@ -1275,7 +1317,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796637485Z"
+      "updated_at": "1796637648Z"
     },
     "trajectory": {
       "active_boundaries": [
