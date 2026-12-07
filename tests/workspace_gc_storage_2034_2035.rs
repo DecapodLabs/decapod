@@ -170,10 +170,56 @@ impl CloudCustodyResolver for StubCloudResolver {
 }
 
 #[test]
+fn externally_provisioned_git_registration_does_not_admit_gc() {
+    let fixture = tempfile::tempdir().unwrap();
+    let root = fixture.path();
+    init_fixture_repo(root);
+    let external = root.join(".decapod/workspaces/external");
+    fs::create_dir_all(external.parent().unwrap()).unwrap();
+    let branch = "agent/external/unmanaged";
+    git(
+        root,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            branch,
+            external.to_str().unwrap(),
+            "master",
+        ],
+    );
+    let head = git(&external, &["rev-parse", "HEAD"]);
+    let options = workspace_gc::GcOptions {
+        dry_run: true,
+        force: true,
+        process_dir: Some(root.to_path_buf()),
+        ..workspace_gc::GcOptions::default()
+    };
+
+    let report = workspace_gc::run_gc(root, &options).unwrap();
+
+    assert!(report.would_reclaim.is_empty());
+    assert!(report.reclaimed.is_empty());
+    assert!(report.skipped.iter().any(|workspace| {
+        workspace.path.ends_with("/external") && workspace.reason == "unregistered_workspace"
+    }));
+    assert_eq!(git(root, &["rev-parse", branch]), head);
+}
+
+#[test]
 fn test_50_historical_clones_and_worktrees_plus_tracked_dist_preservation() {
     let tmp = tempdir().unwrap();
     let main_repo = tmp.path().join("repo");
     init_fixture_repo(&main_repo);
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let merged = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &merged],
+    );
 
     // Write untracked/ignored reproducible & protected artifacts in canonical repo
     fs::create_dir_all(main_repo.join("target/debug")).unwrap();
@@ -263,13 +309,38 @@ fn test_50_historical_clones_and_worktrees_plus_tracked_dist_preservation() {
     assert!(storage_before.categories.evidence.physical_bytes > 0);
     assert!(storage_before.categories.decapod_state.physical_bytes > 0);
 
+    let repo = workspace_ledger::canonical_repo_id(&main_repo);
+    let by_branch = (0..26)
+        .map(|index| {
+            (
+                format!("agent/hist/clone-{index:02}"),
+                Ok(Some(PrMetadata {
+                    repo: repo.clone(),
+                    number: index + 1,
+                    state: "MERGED".to_string(),
+                    merged: true,
+                    is_draft: false,
+                    head_oid: merged.clone(),
+                    head_repo: Some(repo.clone()),
+                    base_ref: "master".to_string(),
+                    merge_commit_oid: Some(merged.clone()),
+                    merged_at: Some("2026-12-04T00:00:00Z".to_string()),
+                    observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                })),
+            )
+        })
+        .collect();
+    let provider = StubPrProvider { by_branch };
+
     // Dry run must NOT remove anything
-    let dry = workspace_gc::run_gc(
+    let dry = workspace_gc::run_gc_with_providers(
         &main_repo,
         &GcOptions {
             dry_run: true,
             ..Default::default()
         },
+        Some(&provider),
+        None,
     )
     .unwrap();
     assert_eq!(dry.would_reclaim.len(), 52);
@@ -277,12 +348,14 @@ fn test_50_historical_clones_and_worktrees_plus_tracked_dist_preservation() {
     assert!(created_paths.iter().all(|p| p.exists()));
 
     // Apply GC -> reclaims all 52 historical workspaces with immutable receipts!
-    let applied = workspace_gc::run_gc(
+    let applied = workspace_gc::run_gc_with_providers(
         &main_repo,
         &GcOptions {
             dry_run: false,
             ..Default::default()
         },
+        Some(&provider),
+        None,
     )
     .unwrap();
     assert_eq!(
@@ -587,17 +660,52 @@ fn test_uniqueness_preservation_and_force_safety_refusal() {
     fs::create_dir_all(&legacy_dir).unwrap();
     fs::write(legacy_dir.join("notes.txt"), "historical operator files\n").unwrap();
 
-    // Run `workspace gc --apply --force --legacy-plan`
-    let report = workspace_gc::run_gc(
+    // Authenticate the two standalone merges so these cases exercise local
+    // retention checks after merge admission.
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let merged = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &merged],
+    );
+    let repo = workspace_ledger::canonical_repo_id(&main_repo);
+    let by_branch = [("agent/u-stash", 41), ("agent/u-refs", 42)]
+        .into_iter()
+        .map(|(branch, number)| {
+            (
+                branch.to_string(),
+                Ok(Some(PrMetadata {
+                    repo: repo.clone(),
+                    number,
+                    state: "MERGED".to_string(),
+                    merged: true,
+                    is_draft: false,
+                    head_oid: merged.clone(),
+                    head_repo: Some(repo.clone()),
+                    base_ref: "master".to_string(),
+                    merge_commit_oid: Some(merged.clone()),
+                    merged_at: Some("2026-12-04T00:00:00Z".to_string()),
+                    observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+                })),
+            )
+        })
+        .collect();
+    let provider = StubPrProvider { by_branch };
+    let report = workspace_gc::run_gc_with_providers(
         &main_repo,
         &GcOptions {
             dry_run: false,
             force: true,
-            allow_dirty_merged_worktree_on_force: false,
+
             include_scratch: true,
             legacy_plan: true,
             ..Default::default()
         },
+        Some(&provider),
+        None,
     )
     .unwrap();
 
@@ -777,6 +885,7 @@ fn test_cloud_custody_fail_closed_and_zero_shadow_sqlite() {
                 version: 1,
                 origin: "https://cloud.example".to_string(),
                 project_id: "proj_1".to_string(),
+                repository: None,
                 task_id: "feat_cloud1".to_string(),
                 task_title: "Cloud task".to_string(),
                 native_task_version: 1,
@@ -1351,6 +1460,7 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
                 version: 1,
                 origin: "https://cloud.example".to_string(),
                 project_id: "org_1/repo_1".to_string(),
+                repository: None,
                 task_id: "feat_ret1".to_string(),
                 task_title: "Retire test".to_string(),
                 native_task_version: 2,
@@ -1506,5 +1616,78 @@ fn test_propodus_299_cloud_custody_retirement_contract_and_zero_sqlite() {
     assert!(
         !cloud_db.exists(),
         "Propodus #299 Cloud GC must NEVER create shadow .decapod/data/decapod.db"
+    );
+}
+
+#[test]
+fn standalone_dry_run_requires_authenticated_merge_and_preserves_dirty_force() {
+    let tmp = tempdir().unwrap();
+    let main_repo = tmp.path().join("repo");
+    init_fixture_repo(&main_repo);
+    git(
+        &main_repo,
+        &["remote", "add", "origin", "https://github.com/example/repo"],
+    );
+    let merged = git(&main_repo, &["rev-parse", "master"]);
+    git(
+        &main_repo,
+        &["update-ref", "refs/remotes/origin/master", &merged],
+    );
+    let branch = "agent/stale-fixture";
+    let clone = create_registered_clone(&main_repo, "clone-stale-fixture", branch);
+    let options = GcOptions {
+        dry_run: true,
+        force: true,
+
+        ..Default::default()
+    };
+    let unverified = workspace_gc::run_gc_with_providers(&main_repo, &options, None, None).unwrap();
+    assert!(unverified.would_reclaim.is_empty(), "{unverified:?}");
+    assert!(
+        unverified
+            .skipped
+            .iter()
+            .any(|item| item.reason == "merge_verification_unavailable"),
+        "{unverified:?}"
+    );
+
+    let repo = workspace_ledger::canonical_repo_id(&main_repo);
+    let provider = StubPrProvider {
+        by_branch: HashMap::from([(
+            branch.to_string(),
+            Ok(Some(PrMetadata {
+                repo: repo.clone(),
+                number: 42,
+                state: "MERGED".to_string(),
+                merged: true,
+                is_draft: false,
+                head_oid: merged.clone(),
+                head_repo: Some(repo),
+                base_ref: "master".to_string(),
+                merge_commit_oid: Some(merged),
+                merged_at: Some("2026-12-04T00:00:00Z".to_string()),
+                observation_digest: Some(format!("sha256:{}", "1".repeat(64))),
+            })),
+        )]),
+    };
+    let verified =
+        workspace_gc::run_gc_with_providers(&main_repo, &options, Some(&provider), None).unwrap();
+    assert_eq!(verified.would_reclaim.len(), 1, "{verified:?}");
+    assert!(verified.reclaimed.is_empty());
+
+    fs::write(clone.join("uncommitted.txt"), "keep this fixture file").unwrap();
+    let dirty =
+        workspace_gc::run_gc_with_providers(&main_repo, &options, Some(&provider), None).unwrap();
+    assert!(dirty.would_reclaim.is_empty(), "{dirty:?}");
+    assert!(
+        dirty
+            .skipped
+            .iter()
+            .any(|item| item.reason == "dirty_workspace"),
+        "{dirty:?}"
+    );
+    assert_eq!(
+        fs::read_to_string(clone.join("uncommitted.txt")).unwrap(),
+        "keep this fixture file"
     );
 }
