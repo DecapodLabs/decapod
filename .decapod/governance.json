@@ -1205,6 +1205,11 @@
       "id": "issue-2034-v01801-merge",
       "summary": "Integrate signed master after PR #2262",
       "input_digest": "sha256:77feda8926a102d15a5ee607f8a0f88c6c80a9601f0560f316b613146cee79b5"
+    },
+    {
+      "id": "issue-2034-v01801-scope",
+      "summary": "Record the rebased scope for issue #2034",
+      "input_digest": "sha256:ddfb325424ea3d27170cb84e46cd35a7b2ada48f9be71aec5431ff247a7805e5"
     }
   ],
   "intents": {
@@ -1380,11 +1385,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Deliver daemonless post-merge workspace and execution resource reclamation (#2034) and physical byte accounting, capacity budgets, and N-agent admission (#2035) wired to dactyl-db 0.24.0 (#164) and Propodus #299 while preserving #2072 and #2161.",
+      "intent": "Rebind workspace storage and reclamation to signed v0.180.1. Preserve external checkout ownership and unique data, authenticate standalone merge evidence, and keep committed capacity and Cloud custody checks.",
       "original_request": "Implement DecapodLabs/decapod#2034 and DecapodLabs/decapod#2035 end-to-end with dactyl-db 0.24.0 (#164) and Propodus #299 Cloud retirement reconciliation while preserving PR #2072 and PR #2161.",
       "phases": [],
       "proof_hooks": [
-        "cargo test --test workspace_gc_storage_2034_2035 --test release_dependency_policy --test doc_alignment --test workspace_prune_regression"
+        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1418,7 +1423,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796375942Z"
+      "updated_at": "1796631120Z"
     },
     "trajectory": {
       "active_boundaries": [
