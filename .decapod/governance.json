@@ -1458,6 +1458,11 @@
       "id": "chk-2236-post-valscope-readme-md",
       "summary": "Refresh README.md attestation after validation_scope test update (#2236)",
       "input_digest": "sha256:45e5c32212f60bd9aa32d1b9b6c0723fe93826abd6ac78f369157452f2991a29"
+    },
+    {
+      "id": "chk-2236-post-valscope-security-md",
+      "summary": "Refresh SECURITY.md attestation after validation_scope test update (#2236)",
+      "input_digest": "sha256:f71e02835054995a0182795f8289e8a91257e99e95d034f85b854b76c3e13dad"
     }
   ],
   "intents": {
@@ -1519,8 +1524,8 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md after merging origin/master 0d360c5e3 (#2242); preserves #2236 request-scoped actor and worker boundaries, #2235/#2240 boundaries, and full scaffold.",
-          "reviewed_code_fingerprint": "3eea81553dd274509a2a36a4c76d886f19e7ff627f381f004b339707bb01b663",
+          "reason": "Verified SECURITY.md after aligning validation_scope readiness boundary test with explicit-actor _for_agent calls (#2236).",
+          "reviewed_code_fingerprint": "c0e0cc0ce09a2d9955eab74b123e0c377c35920a1a95896e370305cc63eadf88",
           "spec_material_hash": "475e32c58569784fabe3374bf60cc772bfeea6c1895c79c36a1c220e1ceec4ab"
         }
       ],
@@ -1532,7 +1537,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796604395Z"
+      "updated_at": "1796604403Z"
     },
     "trajectory": {
       "active_boundaries": [
