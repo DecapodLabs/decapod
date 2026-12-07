@@ -3202,3 +3202,7 @@ Full workbranch validation reports the denied candidate path through PUBLICATION
 - **Complete `Intent, Custody, Trajectory, Proof` RPC catalog (`src/decapod/core/interop.rs`, `src/decapod/core/rpc.rs`, `src/decapod/lib.rs`)**:
   - Registers `todo.add` (`TodoAddParams`, mutating, session-required), `todo.done` (`TodoDoneParams`, mutating, session-required), and `todo.list` (`TodoListParams`, read-only, session-optional) in `rpc_catalog!` / `RPC_OPS` / `static_capabilities()` alongside `todo.claim`, `agent.init`, `workspace.{status,ensure,publish}`, `context.resolve`, `validate.run`, `interop.{manifest,negotiate,drift.check}`, and `observe.{specs,workspace,timeline}` while maintaining zero dispatcher-vs-manifest-vs-session-guard drift.
 - **Standalone Rust host reference (`examples/embedded_host.rs`)**: Compiles via `cargo build --example embedded_host` and demonstrates discovery, one-time Local initialization, caller-isolated session acquisition, task custody, isolated worktree creation, context resolution, observation, validation, and cold continuation by a second caller with zero `decapod` binary on `PATH` and zero daemon.
+
+## Keep Cloud security evidence separate from retained Local storage
+
+Mandatory Cloud action evidence returns SECURITY_CLOUD_EVIDENCE_UNAVAILABLE. Cooperative security handling checks policy and reports the unavailable evidence scope.
