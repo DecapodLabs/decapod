@@ -1623,6 +1623,11 @@
       "id": "chk-2236-post2172-operations-md",
       "summary": "Refresh OPERATIONS.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
       "input_digest": "sha256:d9726f390ae3acd9b52a60d73b84c5444c5a55a08996a64519267c0a297c82e5"
+    },
+    {
+      "id": "chk-2236-post2172-readme-md",
+      "summary": "Refresh README.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
+      "input_digest": "sha256:b92e7376ed298373236eb44560b69e912e21c54fc82e9ff033a46706d8a24bc2"
     }
   ],
   "intents": {
