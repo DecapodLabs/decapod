@@ -185,6 +185,15 @@
         "statement": "The candidate applies only the reviewed repair scope with newly admitted custody and actual checkpoints; historical and unrun proof remain distinct. Retain current accepted dependencies, production release boundaries and collector contracts; preserve the inactive preparation proposal with a regression proving it cannot self-authorize. Four-platform qualification remains open.",
         "status": "open"
       },
+      "claim:cloud-custody-distinct-version-revision-2235": {
+        "falsifier": "First-bound worktree with native_task_version=2 and task_revision=1 fails with CLOUD_CUSTODY_DRIFT; or hosted.version=3 passes against record.native_task_version=2; or stale/mismatched task_revision or fencing_generation from custody_get passes.",
+        "proof_refs": [
+          "src/decapod/core/cloud_workspace.rs",
+          "tests/unit/core/cloud_workspace_tests.rs"
+        ],
+        "statement": "custody_bind_or_reconcile Case 2 and verify_live_cloud_authoring_binding enforce native_task_version (hosted.version) independently from custody fence task_revision/fencing_generation, passing first-bound Cloud worktrees (native_task_version=2, task_revision=1) while failing closed on native version drift or stale/mismatched custody fences.",
+        "status": "open"
+      },
       "claim:committed-scope-enforcement": {
         "falsifier": "A clean committed forbidden edit, deletion, rename source or over-budget delta reaches provider execution or readiness",
         "proof_refs": [
@@ -1237,6 +1246,11 @@
       "id": "issue-2214-v01791-merge",
       "summary": "Merge origin/master 9510281d2 (v0.179.1, #2240/#2252/#2253) into PR #2224, preserve authored specs, refresh v0.179.1 projections, and record reviews",
       "input_digest": "sha256:80af5a372848c272338d5db3e0ab822ed7c8502e17b4d5fab32eb04bef0f9b95"
+    },
+    {
+      "id": "issue-2214-stage2261-merge",
+      "summary": "Integrate signed master after PR #2261",
+      "input_digest": "sha256:66a27fb5483bebd5d3f197cb8edf2ad9b024d1d16cfc543c4fe44b234daad215"
     }
   ],
   "intents": {
