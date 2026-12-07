@@ -1264,6 +1264,11 @@
       "id": "issue-2217-stage2261-merge",
       "summary": "Integrate signed master after PR #2261",
       "input_digest": "sha256:af54a2135ee7cc779062dc86586793a6efb7579ef9d8feaaa94b5f1217f4d6ab"
+    },
+    {
+      "id": "issue-2217-after2262-merge",
+      "summary": "Integrate signed v0.180.1 after PR #2262",
+      "input_digest": "sha256:9bda8e9202326bda01a708404ebc102b0c78dc0f33211b960eaa137f68511b15"
     }
   ],
   "intents": {
