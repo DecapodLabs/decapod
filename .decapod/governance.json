@@ -1133,6 +1133,11 @@
       "id": "issue-2277-p1-f5e4-reviews",
       "summary": "Re-bind spec reviews after integrating signed master (f5e42d2fb)",
       "input_digest": "sha256:9cccd74dacfafb36526fe9fcfeeadd82050477c9cbf25ad0e8cdc3a6ba135775"
+    },
+    {
+      "id": "cp-merge-master-01816",
+      "summary": "Merge origin/master (v0.181.6 release bump) into #2277 branch",
+      "input_digest": "sha256:b6a054d4b996c2bb61b357e6d8a773957695aa8a963978052a691f23fdde869a"
     }
   ],
   "intents": {
