@@ -3167,3 +3167,7 @@ Deploy Docs checks the pinned Linux mdBook archive before exposing its executabl
 ## Material project configuration changes
 
 Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.
+
+## Portable source-CI policy fixtures
+
+The carrier fixture compares canonical paths when checking the executor location. Linux x86-64 execution cases stay on that architecture. The policy asserts unsupported-platform refusal on ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.
