@@ -1104,6 +1104,11 @@
       "id": "issue-2278-after-2257-merge",
       "summary": "Integrate signed master after the signer release",
       "input_digest": "sha256:c6514059577ab79be5f36eb015e2679fe3a0af780ad44e5366c35875802d2b9d"
+    },
+    {
+      "id": "issue-2278-after-2257-scope",
+      "summary": "Record current-base review for TOML materiality",
+      "input_digest": "sha256:26b78a45f2250c57eaa51d95e3f282696c0c2d152f884d710f6a9294dcba0b06"
     }
   ],
   "intents": {
@@ -1137,10 +1142,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Read valid project TOML as documents and report which contract sections changed. Preserve the conservative diagnostic for unreadable documents and the existing required spec reviews.",
+      "intent": "Classify material project configuration changes using whole TOML documents and preserve review for malformed input.",
       "phases": [],
       "proof_hooks": [
-        "Compare the signed config before and after parsing. Verify the unit test for unchanged documents, changed proof sections, and malformed TOML."
+        "Preserve the exact tested parser and materiality unit tests when integrating signed master."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796696238Z"
+      "updated_at": "1796706111Z"
     },
     "trajectory": {
       "active_boundaries": [
