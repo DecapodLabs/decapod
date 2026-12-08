@@ -1758,6 +1758,11 @@
       "id": "chk-2236-merge-e8afaba6a",
       "summary": "Integrate origin/master e8afaba6a (PR #2287 verified mdBook download) while preserving #2236 source, tests, and full living specs",
       "input_digest": "sha256:f9db9cf9328089df6d87f8aa76746d58d4fbf3da784159c82d66600db171c041"
+    },
+    {
+      "id": "chk-2236-post2287--manifest-json",
+      "summary": "Refresh .manifest.json attestation on signed v0.181.4 after integrating #2287 (#2236)",
+      "input_digest": "sha256:cf10608d41aa4f49c73fedaf7a16f9ea159672558cf95d8f7c9aca19e4c0574b"
     }
   ],
   "intents": {
