@@ -1733,6 +1733,11 @@
       "id": "chk-2236-v01814-operations-md",
       "summary": "Refresh OPERATIONS.md on signed v0.181.4 (#2236)",
       "input_digest": "sha256:1ed4fd713cd4980e0c6c3cbcc7ad01611e5c0bd98731e16cdf8046971d220cb2"
+    },
+    {
+      "id": "chk-2236-v01814-readme-md",
+      "summary": "Refresh README.md on signed v0.181.4 (#2236)",
+      "input_digest": "sha256:02a8584308876dac7d8448baf3f77a0f332f7a6b1f29ecba69bd3ba10afd2631"
     }
   ],
   "intents": {
