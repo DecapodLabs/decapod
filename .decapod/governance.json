@@ -1151,6 +1151,11 @@
       "id": "cp-2294-final-18110",
       "summary": "Record final v0.181.10 living-spec reviews and cumulative governance checkpoint (#1949, #2294)",
       "input_digest": "sha256:53b2a940b9db96e068092b47f540b1e7b254bc05f864a015249d5c4f2696c21b"
+    },
+    {
+      "id": "issue-2294-refresh-trust-plan",
+      "summary": "Record the scoped session trust recovery plan",
+      "input_digest": "sha256:ecfa6b7f0afa51736ac0af43375fff7bde6aa700d81e84781efaff012c17fe03"
     }
   ],
   "intents": {
@@ -1184,7 +1189,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
+      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1232,7 +1237,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796742412Z"
+      "updated_at": "1796753732Z"
     },
     "trajectory": {
       "active_boundaries": [
