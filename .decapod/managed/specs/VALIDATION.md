@@ -3159,3 +3159,7 @@ The Linux Bazel setup executable omits debug sections to fit the authenticated a
 ## Host signer stream mode
 
 The native socket regression sets an accepted stream to nonblocking mode before the production handler runs. It checks that the handler enables blocking reads with read and write idle timeouts and returns the existing typed invalid-request result. The authenticated loopback custody suite covers ordinary Cloud relay admission.
+
+## Pinned mdBook installation
+
+Deploy Docs checks the pinned Linux mdBook archive before exposing its executable to later steps. A transient response can recover within the request retry limit. Unavailable and corrupt archives leave the runner path untouched.
