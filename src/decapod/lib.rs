@@ -3622,32 +3622,31 @@ fn run_init_apply_with_verbosity(
     }
 
     use sha2::{Digest, Sha256};
-    let mut agent_files_to_generate =
-        if !init_with.all
-            && (init_with.claude || init_with.gemini || init_with.cdx_ep || init_with.agents)
-        {
-            let mut files = vec![];
-            if init_with.claude {
-                files.push("CLAUDE.md".to_string());
-            }
-            if init_with.gemini {
-                files.push("GEMINI.md".to_string());
-            }
-            if init_with.cdx_ep {
-                files.push("CODEX.md".to_string());
-            }
-            if init_with.agents {
-                files.push("AGENTS.md".to_string());
-            }
-            files
-        } else {
-            vec![
-                "AGENTS.md".to_string(),
-                "CLAUDE.md".to_string(),
-                "GEMINI.md".to_string(),
-                "CODEX.md".to_string(),
-            ]
-        };
+    let mut agent_files_to_generate = if !init_with.all
+        && (init_with.claude || init_with.gemini || init_with.cdx_ep || init_with.agents)
+    {
+        let mut files = vec![];
+        if init_with.claude {
+            files.push("CLAUDE.md".to_string());
+        }
+        if init_with.gemini {
+            files.push("GEMINI.md".to_string());
+        }
+        if init_with.cdx_ep {
+            files.push("CODEX.md".to_string());
+        }
+        if init_with.agents {
+            files.push("AGENTS.md".to_string());
+        }
+        files
+    } else {
+        vec![
+            "AGENTS.md".to_string(),
+            "CLAUDE.md".to_string(),
+            "GEMINI.md".to_string(),
+            "CODEX.md".to_string(),
+        ]
+    };
 
     if !agent_files_to_generate.is_empty()
         && !agent_files_to_generate.iter().any(|f| f == "AGENTS.md")
