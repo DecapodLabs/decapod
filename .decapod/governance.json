@@ -1963,6 +1963,11 @@
       "id": "chk-2236-v01816-validation-md",
       "summary": "Refresh VALIDATION.md on signed v0.181.6 (#2236)",
       "input_digest": "sha256:68b4b407acba0d8f3a3a6a9d781695a2206093e8777287218d6c54a2da1c1138"
+    },
+    {
+      "id": "chk-2236-merge-d671e95ff",
+      "summary": "Integrate origin/master d671e95ff (PR #2291 source-ci fixtures) while preserving #2236 source, tests, and full living specs",
+      "input_digest": "sha256:c834b6996365e84617cdecfafc3188d3d96dd4183e6773bb273902a69256aaca"
     }
   ],
   "intents": {
