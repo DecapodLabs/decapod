@@ -3159,3 +3159,7 @@ The Linux Bazel setup executable omits debug sections to fit the authenticated a
 ## Host signer stream mode
 
 The native socket regression sets an accepted stream to nonblocking mode before the production handler runs. It checks that the handler enables blocking reads with read and write idle timeouts and returns the existing typed invalid-request result. The authenticated loopback custody suite covers ordinary Cloud relay admission.
+
+## Durable task completion refusal
+
+Yielding a scoped task releases its custody and leaves the task open. Plain completion without the required lease returns a typed refusal and persists the terminal broker receipt. Replaying the same request returns the recorded refusal without executing the mutation again.
