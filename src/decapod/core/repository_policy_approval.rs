@@ -475,16 +475,18 @@ pub(crate) struct GitHubPullRequestPayload {
     pub(crate) state: String,
     pub(crate) head: GitHubPrRef,
     pub(crate) base: GitHubPrRef,
+    pub(crate) user: Option<GitHubReviewUser>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub(crate) struct GitHubReviewUser {
+    pub(crate) id: u64,
     pub(crate) login: String,
     #[serde(default, rename = "type")]
     pub(crate) user_type: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub(crate) struct GitHubPullReviewPayload {
     pub(crate) id: u64,
     pub(crate) state: String,
@@ -493,11 +495,13 @@ pub(crate) struct GitHubPullReviewPayload {
     #[serde(default)]
     pub(crate) body: Option<String>,
     pub(crate) user: Option<GitHubReviewUser>,
+    pub(crate) submitted_at: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
 struct GitHubCollaboratorPermissionPayload {
     permission: String,
+    user: GitHubReviewUser,
 }
 
 fn is_maintainer_github_permission(permission: &str) -> bool {
@@ -516,7 +520,8 @@ fn is_maintainer_github_permission(permission: &str) -> bool {
 ///   dismissed or superseded by `CHANGES_REQUESTED`), non-bot reviewer;
 /// - `review.commit_id == subject.head_sha` (no stale commit approvals);
 /// - review body explicitly references the exact 64-hex `subject.transition_id`;
-/// - reviewer holds `ADMIN`, `MAINTAIN`, or `WRITE` repository permission.
+/// - an independently authenticated reviewer with repository write authority;
+/// - a live submission time and a complete, bounded review inventory.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn verify_github_pr_review_payload<F>(
     slug: &str,
@@ -525,11 +530,13 @@ pub(crate) fn verify_github_pr_review_payload<F>(
     pr_number: u64,
     pr: &GitHubPullRequestPayload,
     reviews: &[GitHubPullReviewPayload],
+    authenticated_user_id: u64,
+    expected_review_id: Option<u64>,
     mut fetch_permission: F,
     now: i64,
 ) -> Result<VerifiedReceiptDetails, DecapodError>
 where
-    F: FnMut(&str) -> Result<String, DecapodError>,
+    F: FnMut(u64, &str) -> Result<String, DecapodError>,
 {
     if pr_number == 0 || pr.number != pr_number {
         return Err(DecapodError::ValidationError(
@@ -565,36 +572,52 @@ where
         )));
     }
 
-    // Track each reviewer's latest decisive state in chronological order so a
-    // dismissed or later changes-requested review never masquerades as live approval.
-    let mut latest_decisive_by_reviewer: BTreeMap<String, &GitHubPullReviewPayload> =
-        BTreeMap::new();
+    let author_id = pr.user.as_ref().map(|author| author.id).unwrap_or_default();
+    if authenticated_user_id == 0 || author_id == 0 {
+        return Err(DecapodError::ValidationError(
+            "GITHUB_PR_APPROVAL_IDENTITY_UNAVAILABLE: PR author and authenticated GitHub reader are required".into(),
+        ));
+    }
+    // GitHub lists reviews chronologically. A later decisive state supersedes the
+    // earlier review by the same account even when the login has changed.
+    let mut latest_decisive_by_reviewer: BTreeMap<u64, &GitHubPullReviewPayload> = BTreeMap::new();
     for review in reviews {
         let Some(user) = review.user.as_ref() else {
             continue;
         };
         let login = user.login.trim();
-        if login.is_empty()
-            || user
-                .user_type
-                .as_deref()
-                .is_some_and(|t| t.eq_ignore_ascii_case("Bot"))
-            || login.ends_with("[bot]")
+        if user.id == 0
+            || user.id == authenticated_user_id
+            || user.id == author_id
+            || login.is_empty()
+            || user.user_type.as_deref() != Some("User")
         {
             continue;
         }
         let state_upper = review.state.trim().to_ascii_uppercase();
-        if matches!(
-            state_upper.as_str(),
-            "APPROVED" | "CHANGES_REQUESTED" | "DISMISSED"
-        ) {
-            latest_decisive_by_reviewer.insert(login.to_ascii_lowercase(), review);
+        if !matches!(state_upper.as_str(), "COMMENTED" | "PENDING") {
+            latest_decisive_by_reviewer.insert(user.id, review);
         }
     }
 
     let expected_tid_lower = subject.transition_id.to_ascii_lowercase();
-    for review in latest_decisive_by_reviewer.values() {
-        if !review.state.eq_ignore_ascii_case("APPROVED") {
+    for (reviewer_id, review) in latest_decisive_by_reviewer {
+        if !review.state.eq_ignore_ascii_case("APPROVED")
+            || review.id == 0
+            || expected_review_id.is_some_and(|id| id != review.id)
+        {
+            continue;
+        }
+        let Some(issued_at) = review
+            .submitted_at
+            .as_deref()
+            .and_then(|timestamp| crate::core::time::parse_rfc3339(timestamp).ok())
+            .map(|timestamp| timestamp.unix_timestamp())
+        else {
+            continue;
+        };
+        let expires_at = issued_at.saturating_add(DEFAULT_GITHUB_PR_APPROVAL_SECONDS);
+        if issued_at > now || expires_at <= now {
             continue;
         }
         let Some(commit_id) = review.commit_id.as_deref() else {
@@ -619,7 +642,7 @@ where
         if login.is_empty() {
             continue;
         }
-        let permission = fetch_permission(login)?;
+        let permission = fetch_permission(reviewer_id, login)?;
         if !is_maintainer_github_permission(&permission) {
             continue;
         }
@@ -629,7 +652,8 @@ where
             slug.to_ascii_lowercase(),
             pr_number,
             review.id,
-            login.to_ascii_lowercase(),
+            reviewer_id,
+            issued_at,
             &perm_upper,
             &subject.base_sha,
             &subject.head_sha,
@@ -647,8 +671,8 @@ where
             tree_oid: subject.tree_oid.clone(),
             transition_id: subject.transition_id.clone(),
             scope: scope.to_string(),
-            issued_at_epoch: now,
-            expires_at_epoch: now.saturating_add(DEFAULT_GITHUB_PR_APPROVAL_SECONDS),
+            issued_at_epoch: issued_at,
+            expires_at_epoch: expires_at,
             receipt_digest,
             signed_envelope_json: None,
             cloud_decision_id: None,
@@ -666,6 +690,7 @@ where
 fn gh_api_json<T: serde::de::DeserializeOwned>(
     root: &Path,
     endpoint: &str,
+    flags: &[&str],
 ) -> Result<T, DecapodError> {
     let gh = crate::readiness_installed_tool(root, "gh").map_err(|_| {
         DecapodError::ValidationError(
@@ -678,7 +703,15 @@ fn gh_api_json<T: serde::de::DeserializeOwned>(
     })?;
     let mut cmd = Command::new(gh);
     cmd.current_dir(root)
-        .args(["api", "--method", "GET", endpoint]);
+        .args([
+            "api",
+            "--hostname",
+            "github.com",
+            "--method",
+            "GET",
+            endpoint,
+        ])
+        .args(flags);
     let output = cmd
         .bounded_output(CONTROL_TIMEOUT)
         .map_err(|e| DecapodError::ValidationError(format!("GITHUB_PR_APPROVAL_GH_FAILED: {e}")))?;
@@ -702,6 +735,7 @@ pub(crate) fn verify_github_pr_review(
     subject: &ResolvedTransitionSubject,
     scope: &str,
     pr_number: u64,
+    expected_review_id: Option<u64>,
 ) -> Result<VerifiedReceiptDetails, DecapodError> {
     let remote_url = git_rev_text(root, &["remote", "get-url", "origin"])?;
     let slug = parse_github_repo_slug(&remote_url).ok_or_else(|| {
@@ -709,12 +743,21 @@ pub(crate) fn verify_github_pr_review(
             "GITHUB_PR_APPROVAL_REPO_UNSUPPORTED: origin remote '{remote_url}' is not a canonical github.com repository"
         ))
     })?;
+    if !subject.repo.eq_ignore_ascii_case(&slug) {
+        return Err(DecapodError::ValidationError(
+            "GITHUB_PR_APPROVAL_REPO_MISMATCH: recorded decision belongs to another repository"
+                .into(),
+        ));
+    }
+    let authenticated_user: GitHubReviewUser = gh_api_json(root, "user", &[])?;
     let pr: GitHubPullRequestPayload =
-        gh_api_json(root, &format!("repos/{slug}/pulls/{pr_number}"))?;
-    let reviews: Vec<GitHubPullReviewPayload> = gh_api_json(
+        gh_api_json(root, &format!("repos/{slug}/pulls/{pr_number}"), &[])?;
+    let pages: Vec<Vec<GitHubPullReviewPayload>> = gh_api_json(
         root,
         &format!("repos/{slug}/pulls/{pr_number}/reviews?per_page=100"),
+        &["--paginate", "--slurp"],
     )?;
+    let reviews: Vec<_> = pages.into_iter().flatten().collect();
     let now = time::OffsetDateTime::now_utc().unix_timestamp();
     verify_github_pr_review_payload(
         &slug,
@@ -723,11 +766,19 @@ pub(crate) fn verify_github_pr_review(
         pr_number,
         &pr,
         &reviews,
-        |login| {
+        authenticated_user.id,
+        expected_review_id,
+        |reviewer_id, login| {
             let payload: GitHubCollaboratorPermissionPayload = gh_api_json(
                 root,
                 &format!("repos/{slug}/collaborators/{login}/permission"),
+                &[],
             )?;
+            if payload.user.id != reviewer_id {
+                return Err(DecapodError::ValidationError(
+                    "GITHUB_PR_APPROVAL_IDENTITY_CHANGED: repository permission belongs to another account".into(),
+                ));
+            }
             Ok(payload.permission)
         },
         now,
@@ -1411,231 +1462,130 @@ mod tests {
     }
 
     #[test]
-    fn github_pr_review_verifier_enforces_maintainer_commit_base_state_and_transition_id() {
-        let base_sha = "a".repeat(40);
-        let head_sha = "b".repeat(40);
-        let tree_oid = "c".repeat(40);
-        let tid = "d".repeat(64);
+    fn github_pr_review_requires_live_independent_exact_decision() {
         let subject = ResolvedTransitionSubject {
             repo: "DecapodLabs/decapod".into(),
-            base_sha: base_sha.clone(),
-            head_sha: head_sha.clone(),
-            tree_oid: tree_oid.clone(),
-            transition_id: tid.clone(),
+            base_sha: "a".repeat(40),
+            head_sha: "b".repeat(40),
+            tree_oid: "c".repeat(40),
+            transition_id: "d".repeat(64),
         };
-        let valid_pr = GitHubPullRequestPayload {
+        let account = |id, login: &str| GitHubReviewUser {
+            id,
+            login: login.into(),
+            user_type: Some("User".into()),
+        };
+        let mut pr = GitHubPullRequestPayload {
             number: 42,
             state: "open".into(),
             head: GitHubPrRef {
-                sha: head_sha.clone(),
-                repo: Some(GitHubPrRepo {
-                    full_name: "DecapodLabs/decapod".into(),
-                }),
+                sha: subject.head_sha.clone(),
+                repo: None,
             },
             base: GitHubPrRef {
-                sha: base_sha.clone(),
+                sha: subject.base_sha.clone(),
                 repo: Some(GitHubPrRepo {
-                    full_name: "DecapodLabs/decapod".into(),
+                    full_name: subject.repo.clone(),
                 }),
             },
+            user: Some(account(17, "contributor")),
         };
-        let valid_review = GitHubPullReviewPayload {
+        let now = crate::core::time::parse_rfc3339("2026-12-08T17:10:00Z")
+            .unwrap()
+            .unix_timestamp();
+        let review = GitHubPullReviewPayload {
             id: 1001,
             state: "APPROVED".into(),
-            commit_id: Some(head_sha.clone()),
-            body: Some(format!("Approved policy transition {tid}")),
-            user: Some(GitHubReviewUser {
-                login: "alice".into(),
-                user_type: Some("User".into()),
-            }),
+            commit_id: Some(subject.head_sha.clone()),
+            body: Some(format!(
+                "Approved policy transition {}",
+                subject.transition_id
+            )),
+            user: Some(account(18, "maintainer")),
+            submitted_at: Some("2026-12-08T17:00:00Z".into()),
         };
-
-        // 1. Valid maintainer APPROVED review passes with separated human_decision_maker.
-        let ok = verify_github_pr_review_payload(
-            "DecapodLabs/decapod",
-            &subject,
-            "repo.pr-readiness.v1",
-            42,
-            &valid_pr,
-            &[valid_review],
-            |_| Ok("maintain".into()),
-            1_800_000_000,
-        )
-        .expect("valid maintainer APPROVED review must succeed");
-        assert_eq!(ok.human_decision_maker, "github:alice(MAINTAIN)");
-        assert_eq!(ok.authority_basis, "github_pr_review");
-        assert_eq!(ok.github_pr_number, Some(42));
-        assert_eq!(ok.github_review_id, Some(1001));
-
-        // 2. Non-maintainer (read/triage) fails closed.
-        let non_maint_review = GitHubPullReviewPayload {
-            id: 1002,
-            state: "APPROVED".into(),
-            commit_id: Some(head_sha.clone()),
-            body: Some(format!("Approved {tid}")),
-            user: Some(GitHubReviewUser {
-                login: "bob".into(),
-                user_type: Some("User".into()),
-            }),
-        };
-        assert!(
+        let verify = |pr: &GitHubPullRequestPayload,
+                      reviews: &[GitHubPullReviewPayload],
+                      reader_id,
+                      expected_id,
+                      permission: &str,
+                      now| {
             verify_github_pr_review_payload(
-                "DecapodLabs/decapod",
+                &subject.repo,
                 &subject,
                 "repo.pr-readiness.v1",
                 42,
-                &valid_pr,
-                &[non_maint_review],
-                |_| Ok("read".into()),
-                1_800_000_000,
+                pr,
+                reviews,
+                reader_id,
+                expected_id,
+                |_, _| Ok(permission.into()),
+                now,
             )
-            .is_err()
-        );
-
-        // 3. COMMENTED review fails closed.
-        let commented = GitHubPullReviewPayload {
-            id: 1003,
-            state: "COMMENTED".into(),
-            commit_id: Some(head_sha.clone()),
-            body: Some(format!("Looks fine {tid}")),
-            user: Some(GitHubReviewUser {
-                login: "alice".into(),
-                user_type: Some("User".into()),
-            }),
         };
-        assert!(
-            verify_github_pr_review_payload(
-                "DecapodLabs/decapod",
-                &subject,
-                "repo.pr-readiness.v1",
-                42,
-                &valid_pr,
-                &[commented],
-                |_| Ok("admin".into()),
-                1_800_000_000,
-            )
-            .is_err()
+        let original_review = std::slice::from_ref(&review);
+        let receipt = verify(&pr, original_review, 19, None, "maintain", now).unwrap();
+        assert_eq!(receipt.human_decision_maker, "github:maintainer(MAINTAIN)");
+        assert_eq!(receipt.authority_basis, "github_pr_review");
+        assert_eq!(receipt.github_pr_number, Some(42));
+        assert_eq!(receipt.github_review_id, Some(1001));
+        assert_eq!(receipt.issued_at_epoch, now - 600);
+        assert_eq!(receipt.expires_at_epoch, now + 3_000);
+        assert_eq!(
+            verify(&pr, original_review, 19, Some(1001), "maintain", now + 30).unwrap(),
+            receipt,
         );
+        assert!(verify(&pr, original_review, 18, None, "maintain", now).is_err());
+        assert!(verify(&pr, original_review, 0, None, "maintain", now).is_err());
+        assert!(verify(&pr, original_review, 19, Some(1002), "maintain", now).is_err());
+        assert!(verify(&pr, original_review, 19, None, "read", now).is_err());
+        assert!(verify(&pr, original_review, 19, None, "admin", now - 601).is_err());
+        assert!(verify(&pr, original_review, 19, None, "admin", now + 3_000).is_err());
 
-        // 4. Dismissed review (APPROVED followed by DISMISSED) fails closed.
-        let approved_then_dismissed = vec![
+        for invalid in [
             GitHubPullReviewPayload {
-                id: 1004,
-                state: "APPROVED".into(),
-                commit_id: Some(head_sha.clone()),
-                body: Some(format!("Approved {tid}")),
-                user: Some(GitHubReviewUser {
-                    login: "alice".into(),
-                    user_type: Some("User".into()),
-                }),
+                user: Some(account(17, "contributor")),
+                ..review.clone()
             },
             GitHubPullReviewPayload {
-                id: 1005,
-                state: "DISMISSED".into(),
-                commit_id: Some(head_sha.clone()),
-                body: Some("Dismissed".into()),
-                user: Some(GitHubReviewUser {
-                    login: "alice".into(),
-                    user_type: Some("User".into()),
-                }),
+                state: "COMMENTED".into(),
+                ..review.clone()
             },
-        ];
-        assert!(
-            verify_github_pr_review_payload(
-                "DecapodLabs/decapod",
-                &subject,
-                "repo.pr-readiness.v1",
-                42,
-                &valid_pr,
-                &approved_then_dismissed,
-                |_| Ok("admin".into()),
-                1_800_000_000,
-            )
-            .is_err()
-        );
-
-        // 5. Stale commit_id fails closed.
-        let stale = GitHubPullReviewPayload {
-            id: 1006,
-            state: "APPROVED".into(),
-            commit_id: Some("e".repeat(40)),
-            body: Some(format!("Approved {tid}")),
-            user: Some(GitHubReviewUser {
-                login: "alice".into(),
-                user_type: Some("User".into()),
-            }),
-        };
-        assert!(
-            verify_github_pr_review_payload(
-                "DecapodLabs/decapod",
-                &subject,
-                "repo.pr-readiness.v1",
-                42,
-                &valid_pr,
-                &[stale],
-                |_| Ok("admin".into()),
-                1_800_000_000,
-            )
-            .is_err()
-        );
-
-        // 6. Missing transition_id in review body fails closed.
-        let missing_tid = GitHubPullReviewPayload {
-            id: 1007,
-            state: "APPROVED".into(),
-            commit_id: Some(head_sha.clone()),
-            body: Some("LGTM!".into()),
-            user: Some(GitHubReviewUser {
-                login: "alice".into(),
-                user_type: Some("User".into()),
-            }),
-        };
-        assert!(
-            verify_github_pr_review_payload(
-                "DecapodLabs/decapod",
-                &subject,
-                "repo.pr-readiness.v1",
-                42,
-                &valid_pr,
-                &[missing_tid],
-                |_| Ok("admin".into()),
-                1_800_000_000,
-            )
-            .is_err()
-        );
-
-        // 7. Wrong PR base SHA fails closed.
-        let wrong_base_pr = GitHubPullRequestPayload {
-            base: GitHubPrRef {
-                sha: "f".repeat(40),
-                repo: Some(GitHubPrRepo {
-                    full_name: "DecapodLabs/decapod".into(),
-                }),
+            GitHubPullReviewPayload {
+                commit_id: Some("e".repeat(40)),
+                ..review.clone()
             },
-            ..valid_pr
-        };
-        let valid_review2 = GitHubPullReviewPayload {
-            id: 1008,
-            state: "APPROVED".into(),
-            commit_id: Some(head_sha),
-            body: Some(format!("Approved {tid}")),
-            user: Some(GitHubReviewUser {
-                login: "alice".into(),
-                user_type: Some("User".into()),
-            }),
-        };
-        assert!(
-            verify_github_pr_review_payload(
-                "DecapodLabs/decapod",
-                &subject,
-                "repo.pr-readiness.v1",
-                42,
-                &wrong_base_pr,
-                &[valid_review2],
-                |_| Ok("admin".into()),
-                1_800_000_000,
-            )
-            .is_err()
-        );
+            GitHubPullReviewPayload {
+                body: Some("LGTM".into()),
+                ..review.clone()
+            },
+            GitHubPullReviewPayload {
+                submitted_at: None,
+                ..review.clone()
+            },
+        ] {
+            assert!(verify(&pr, &[invalid], 19, None, "admin", now).is_err());
+        }
+
+        for state in ["DISMISSED", "CHANGES_REQUESTED"] {
+            let superseding_review = GitHubPullReviewPayload {
+                id: 1002,
+                state: state.into(),
+                user: Some(account(18, "renamed-maintainer")),
+                ..review.clone()
+            };
+            let reviews = [review.clone(), superseding_review];
+            assert!(verify(&pr, &reviews, 19, Some(1001), "admin", now).is_err());
+        }
+        let mut paginated_reviews = vec![review.clone(); 100];
+        paginated_reviews.push(GitHubPullReviewPayload {
+            id: 1101,
+            state: "DISMISSED".into(),
+            ..review.clone()
+        });
+        assert!(verify(&pr, &paginated_reviews, 19, Some(1001), "admin", now).is_err());
+
+        pr.base.sha = "f".repeat(40);
+        assert!(verify(&pr, original_review, 19, None, "admin", now).is_err());
     }
 }
