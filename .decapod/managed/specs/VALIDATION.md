@@ -3155,3 +3155,7 @@ The linked-checkout fixture preserves retained Local bytes across Cloud cutover 
 ## Linux setup proof artifacts
 
 The Linux Bazel setup executable omits debug sections to fit the authenticated archive’s existing member limit. The archive tests exercise the accepted limits and identify whether the compressed or expanded size exceeded its bound. Hosted proof must validate the exact provider output before publication.
+
+## Portable source-CI policy fixtures
+
+The carrier fixture compares canonical paths when checking the executor location. The policy tests keep Linux x86-64 execution cases on that architecture and assert unsupported-platform refusal on ARM64. The same fixture file passed 60 applicable macOS tests and 65 native Linux ARM64 tests.
