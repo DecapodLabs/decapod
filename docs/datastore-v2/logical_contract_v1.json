@@ -1,9 +1,30 @@
 {
   "schema": "decapod.logical-storage-inventory.v1",
-  "status": "provisional_source_inventory_requires_effective_runtime_and_postgres_catalog_proof",
-  "release": "0.169.1",
-  "pinned_source_sha": "74ecb590874080fd201c168de6e55e663b03bda1",
+  "status": "local_runtime_catalog_verified_remote_postgres_catalog_pending",
+  "release": "0.181.4",
+  "pinned_source_sha": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
+  "abi_version": "decapod.logical_storage_abi.v1",
+  "storage_format_version": 2,
+  "storage_min_reader_version": "0.144.2",
+  "storage_min_writer_version": "0.144.2",
+  "schema_versions": {
+    "todo": 18,
+    "events_storage": 2,
+    "memory": 1,
+    "federation": 1,
+    "decide": 1,
+    "storage_scope": 1
+  },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
+  "inventory_digest": "sha256:17b283afaf55b4ab54b6b4dc9269a90c7da28292ed7af0d0a3df6b1922212bfe",
+  "qualification_boundary": {
+    "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_4",
+    "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
+    "new_graph_db_introduced": false,
+    "new_event_store_introduced": false,
+    "fifth_invariant_introduced": false,
+    "authority_note": "Descriptive release-bound semantic inventory; never grants authorization, elevates advisory links to proof, or substitutes for runtime validation."
+  },
   "field_policy": "explicit_utf8_byte_json_and_collection_bounds_enforced_fail_closed_on_writes_historical_reads_lossless",
   "field_contracts": {
     "schema": "decapod.storage-field-contracts.v1",
@@ -57,6 +78,59 @@
     "postgresql": "server_derived_compact_repository_key",
     "service_extension": "identity_auth_entitlement_billing_not_local_kernel"
   },
+  "coordinate_systems": {
+    "event_seq": {
+      "columns": [
+        "events.stream",
+        "events.seq"
+      ],
+      "ordering": "strict_monotonic_total_order_within_repository_and_stream",
+      "cross_stream_comparable": false,
+      "clock_authoritative": false
+    },
+    "task_revision": {
+      "columns": [
+        "tasks.revision"
+      ],
+      "ordering": "strict_monotonic_cas_counter_per_task",
+      "cross_task_comparable": false
+    },
+    "lease_generation": {
+      "columns": [
+        "tasks.lease_generation",
+        "authoring_bindings.lease_generation"
+      ],
+      "ordering": "strict_monotonic_fencing_epoch_per_task",
+      "cross_task_comparable": false
+    },
+    "effective_from": {
+      "columns": [
+        "nodes.effective_from",
+        "nodes.effective_to"
+      ],
+      "ordering": "advisory_validity_window_rfc3339_nullable",
+      "authoritative_for_proof": false
+    },
+    "git_sha": {
+      "columns": [
+        "obligations.state_commit_root",
+        "events.subject_id (when subject_kind='commit')"
+      ],
+      "ordering": "immutable_content_addressed_commit_anchor",
+      "cross_repo_comparable": false
+    },
+    "wall_clock_rfc3339": {
+      "columns": [
+        "created_at",
+        "updated_at",
+        "ts",
+        "expires_at",
+        "last_verified_at"
+      ],
+      "ordering": "observational_timestamp_skew_tolerant_never_total_order",
+      "clock_authoritative": false
+    }
+  },
   "invariants": [
     "same stable IDs and logical event bytes across backends",
     "task revision CAS and lease generation fenced transactionally",
@@ -68,11 +142,56 @@
     "cloud tenant scope derives from authenticated trusted server authority only"
   ],
   "ambiguity_notes": [
-    "SQLite TEXT PRIMARY KEY does not universally imply NOT NULL; verify live historical data before tightening",
-    "sessions is decision history locally; Propodus sessions is authentication and must be physically disjoint",
-    "inventory covers 31 exercised fixture tables; request_dedupe is lazily initialized and defined from source",
-    "production cardinalities and per-column value distributions remain unmeasured",
-    "some retired compatibility schemas are migration inputs, not runtime authorities"
+    "SQLite rowid TEXT PRIMARY KEY columns report PRAGMA table_info notnull=0 unless declared NOT NULL or WITHOUT ROWID; verify historical rows before tightening.",
+    "Local SQLite sessions stores decision-tree session history; machine-private cloud-sessions and Propodus authentication sessions are physically disjoint.",
+    "All 36 active and lazy runtime tables (including lazily initialized request_dedupe, repository_scope, storage_components, storage_component_refs, storage_migration_manifests, and legacy_event_imports) are verified against a live initialized SQLite catalog; hosted PostgreSQL catalog verification remains separate.",
+    "Five legacy redundant non-unique indexes (idx_categories_name, idx_risk_zones_name, idx_task_owners_task, idx_task_dependencies_task, idx_preferences_category) are retired in runtime and dropped by migrate_compact_redundant_relational_indexes because covering UNIQUE constraints exist.",
+    "Retired compatibility DDL constants in src/decapod/core/schemas.rs are migration inputs only, not active runtime authorities.",
+    "Production cardinalities and per-column value distributions remain environment-dependent and unmeasured in static source fixtures."
+  ],
+  "sqlite_triggers": [
+    {
+      "name": "trg_decapod_tasks_ins_contract",
+      "table": "tasks",
+      "timing": "BEFORE",
+      "event": "INSERT",
+      "purpose": "Fail-closed UTF-8 byte-length and NUL-byte (0x00) admission guard on tasks inserts."
+    },
+    {
+      "name": "trg_decapod_tasks_upd_contract",
+      "table": "tasks",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "purpose": "Fail-closed UTF-8 byte-length and NUL-byte (0x00) guard on mutated tasks columns while preserving lossless patching of unrelated columns on historical oversized rows."
+    },
+    {
+      "name": "trg_decapod_task_verification_ins_contract",
+      "table": "task_verification",
+      "timing": "BEFORE",
+      "event": "INSERT",
+      "purpose": "Fail-closed UTF-8 byte-length and NUL-byte guard on task_verification inserts."
+    },
+    {
+      "name": "trg_decapod_task_verification_upd_contract",
+      "table": "task_verification",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "purpose": "Fail-closed UTF-8 byte-length and NUL-byte guard on mutated task_verification columns."
+    },
+    {
+      "name": "trg_decapod_events_ins_contract",
+      "table": "events",
+      "timing": "BEFORE",
+      "event": "INSERT",
+      "purpose": "Fail-closed UTF-8 byte-length and NUL-byte guard on events inserts."
+    },
+    {
+      "name": "trg_decapod_events_upd_contract",
+      "table": "events",
+      "timing": "BEFORE",
+      "event": "UPDATE",
+      "purpose": "Fail-closed UTF-8 byte-length and NUL-byte guard on mutated events columns."
+    }
   ],
   "tables": [
     {
@@ -156,7 +275,34 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "agent_prompt",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "advisory_configuration",
+        "field_authority_overrides": {
+          "usage_count": "derived_counter",
+          "last_shown_at": "derived_observational_timestamp"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_advisory_redacted_on_inventory_export",
+        "supported_read_operations": [
+          "aptitude.prompt.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "agents",
@@ -246,7 +392,44 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "agent",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "agent_id"
+        ],
+        "authority_class": "mixed_operational_and_advisory",
+        "field_authority_overrides": {
+          "trust_level": "authoritative_policy_input",
+          "trust_granted_at": "authoritative_policy_audit",
+          "trust_granted_by": "authoritative_policy_audit",
+          "category_claims_json": "authoritative_operational_claim",
+          "last_seen": "transient_presence_observation",
+          "status": "transient_presence_observation",
+          "expertise_json": "advisory_capability_metadata",
+          "updated_at": "derived_observational_timestamp"
+        },
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "expertise_json",
+            "category_claims_json"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_redacted_on_inventory_export",
+        "supported_read_operations": [
+          "agent.registry.query",
+          "observe.timeline",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "approvals",
@@ -308,7 +491,34 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "approval",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "approval_id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {
+          "expires_at": "authoritative_validity_bound"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_audit_preserving_revoked_and_expired_records",
+        "supported_read_operations": [
+          "policy.list",
+          "observe.timeline",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "archives",
@@ -355,7 +565,31 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "archive_ref",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "immutable_artifact_reference",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_content_hash_reference",
+        "supported_read_operations": [
+          "archive.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "authoring_bindings",
@@ -409,14 +643,71 @@
           "not_null": true,
           "pk_ordinal": 0,
           "default_sql": null
+        },
+        {
+          "name": "ownership_kind",
+          "sqlite_type": "TEXT",
+          "not_null": true,
+          "pk_ordinal": 0,
+          "default_sql": "'decapod_managed'"
+        },
+        {
+          "name": "external_ref",
+          "sqlite_type": "TEXT",
+          "not_null": false,
+          "pk_ordinal": 0,
+          "default_sql": null
         }
       ],
       "primary_key": [
         "worktree_id"
       ],
-      "unique": [],
+      "unique": [
+        [
+          "task_id"
+        ]
+      ],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [
+        {
+          "name": "idx_authoring_bindings_task_id",
+          "columns": [
+            "task_id"
+          ],
+          "unique": true
+        }
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "authoring_binding",
+        "scope_kind": "repository_and_worktree",
+        "key_columns": [
+          "worktree_id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {
+          "lease_generation": "authoritative_fencing_epoch",
+          "ownership_kind": "authoritative_workspace_ownership_mode",
+          "external_ref": "recorded_external_checkout_reference"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "lease_generation",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_custody_fence_redacted_paths_on_inventory_export",
+        "supported_read_operations": [
+          "observe.workspace",
+          "observe.timeline",
+          "workspace.status",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "categories",
@@ -467,15 +758,31 @@
         ]
       ],
       "foreign_keys": [],
-      "indexes": [
-        {
-          "name": "idx_categories_name",
-          "columns": [
-            "name"
-          ],
-          "unique": false
-        }
-      ]
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "category",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "operational_policy",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_policy_metadata",
+        "supported_read_operations": [
+          "todo.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "claims",
@@ -522,7 +829,34 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "health_claim",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "authoritative_claim_definition",
+        "field_authority_overrides": {
+          "provenance": "recorded_claim_provenance_nullable_legacy"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_distinct_from_pr_governance_claims",
+        "supported_read_operations": [
+          "health.get",
+          "observe.specs",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "cron_jobs",
@@ -625,7 +959,34 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "cron_job",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "operational_automation_configuration",
+        "field_authority_overrides": {
+          "last_run": "derived_observational_timestamp",
+          "next_run": "derived_schedule_projection"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_automation_redacted_on_inventory_export",
+        "supported_read_operations": [
+          "cron.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "decisions",
@@ -747,7 +1108,36 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "decision",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "decision_history",
+        "field_authority_overrides": {
+          "rationale": "authoritative_human_or_agent_rationale",
+          "user_note": "authoritative_human_input",
+          "federation_node_id": "advisory_optional_node_link"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_decision_audit_history",
+        "supported_read_operations": [
+          "decide.list",
+          "observe.context_provenance",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "events",
@@ -837,14 +1227,60 @@
           "unique": true
         },
         {
-          "name": "idx_events_subject",
+          "name": "idx_events_stream_subject_seq",
           "columns": [
+            "stream",
             "subject_kind",
-            "subject_id"
+            "subject_id",
+            "seq"
           ],
-          "unique": false
+          "unique": false,
+          "partial": true,
+          "where_sql": "subject_kind IS NOT NULL AND subject_id IS NOT NULL"
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "event",
+        "scope_kind": "repository_and_stream",
+        "key_columns": [
+          "event_id"
+        ],
+        "authority_class": "immutable_history",
+        "field_authority_overrides": {
+          "event_id": "immutable_identity",
+          "stream": "authoritative_stream_partition",
+          "seq": "authoritative_stream_order_coordinate",
+          "ts": "observational_wall_clock_not_ordering_authority",
+          "subject_kind": "nullable_polymorphic_subject_namespace",
+          "subject_id": "nullable_polymorphic_subject_ref_not_fk",
+          "event_type": "immutable_event_classifier",
+          "payload": "immutable_canonical_event_body_ce_v1_encoded",
+          "actor": "recorded_actor_label"
+        },
+        "codec": {
+          "encoding": "compact_envelope_ce_v1",
+          "encoded_columns": [
+            "payload"
+          ],
+          "lossless_reconstruct": true,
+          "reconstruct_symbol": "decapod::core::events::reconstruct_stored_payload"
+        },
+        "temporal_and_revision_coordinates": [
+          "event_seq",
+          "git_sha",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_append_only_redacted_on_inventory_export",
+        "supported_read_operations": [
+          "events.query",
+          "observe.timeline",
+          "observe.telemetry",
+          "observe.context_provenance",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "feedback",
@@ -891,7 +1327,31 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "feedback_entry",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "advisory_user_input",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_advisory_user_input",
+        "supported_read_operations": [
+          "feedback.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "health_cache",
@@ -942,7 +1402,34 @@
           "on_delete": "no_action"
         }
       ],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "health_cache_entry",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "claim_id"
+        ],
+        "authority_class": "derived",
+        "field_authority_overrides": {
+          "computed_state": "derived_non_authoritative_cache_never_independent_proof",
+          "reason": "derived_diagnostic_summary"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_disposable_projection_recomputable_from_claims_and_proof_events",
+        "supported_read_operations": [
+          "health.get",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "knowledge",
@@ -1090,7 +1577,38 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "knowledge_entry",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "advisory_knowledge",
+        "field_authority_overrides": {
+          "provenance": "recorded_source_provenance",
+          "claim_id": "advisory_optional_claim_link",
+          "supersedes_id": "advisory_supersession_chain_link",
+          "status": "advisory_lifecycle_state",
+          "expires_ts": "advisory_ttl_bound"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_advisory_never_overrides_policy_or_proof",
+        "supported_read_operations": [
+          "knowledge.search",
+          "observe.context_provenance",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "legacy_event_imports",
@@ -1130,7 +1648,30 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "legacy_event_import_receipt",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "filename"
+        ],
+        "authority_class": "authoritative_compatibility_receipt",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "internal_migration_receipt_retain_to_prevent_replay",
+        "supported_read_operations": [
+          "specified_unsupported"
+        ]
+      }
     },
     {
       "logical_name": "meta",
@@ -1164,7 +1705,42 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": true,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "meta_entry",
+        "scope_kind": "repository_and_namespace",
+        "key_columns": [
+          "namespace",
+          "key"
+        ],
+        "authority_class": "mixed_by_namespace",
+        "field_authority_overrides": {
+          "namespace=storage": "authoritative_storage_format_compatibility_boundary",
+          "namespace=event_retention": "authoritative_cryptographic_retention_watermark",
+          "namespace=todo": "authoritative_subsystem_schema_version",
+          "namespace=memory": "authoritative_subsystem_schema_version",
+          "namespace=federation": "authoritative_subsystem_schema_version",
+          "namespace=lcm": "authoritative_subsystem_schema_version",
+          "namespace=aptitude": "advisory_folded_pattern_and_observation_json"
+        },
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "value (for aptitude and event_retention namespaces; scalar strings for schema_version/storage keys)"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "event_seq",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "namespace_scoped_redacted_on_inventory_export",
+        "supported_read_operations": [
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "node_edges",
@@ -1247,7 +1823,36 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "federation_node_edge",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "advisory_knowledge_relationship",
+        "field_authority_overrides": {
+          "metadata": "advisory_edge_metadata_json"
+        },
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "metadata"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_advisory_graph_never_elevates_authority",
+        "supported_read_operations": [
+          "federation.query",
+          "observe.context_provenance",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "nodes",
@@ -1400,7 +2005,37 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "federation_node",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "advisory_knowledge",
+        "field_authority_overrides": {
+          "effective_from": "advisory_validity_window_start",
+          "effective_to": "advisory_validity_window_end",
+          "confidence": "advisory_epistemic_label_not_proof"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "effective_from",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_advisory_knowledge",
+        "supported_read_operations": [
+          "federation.query",
+          "observe.context_provenance",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "obligation_edges",
@@ -1473,7 +2108,32 @@
           "on_delete": "cascade"
         }
       ],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "obligation_edge",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "edge_id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_authoritative_obligation_dependency_graph",
+        "supported_read_operations": [
+          "obligation.list",
+          "observe.validation_plan",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "obligations",
@@ -1548,7 +2208,51 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [
+        {
+          "name": "obligation_intent_ref_v1",
+          "columns": [
+            "intent_ref",
+            "id"
+          ],
+          "unique": false
+        }
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "obligation",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {
+          "required_proofs": "authoritative_required_proof_specification_json",
+          "state_commit_root": "git_sha_bound_commit_anchor",
+          "status": "operational_status_not_independent_completion_proof",
+          "metadata": "advisory_extension_json"
+        },
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "required_proofs",
+            "metadata"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "git_sha",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_governance_obligation",
+        "supported_read_operations": [
+          "obligation.list",
+          "observe.validation_plan",
+          "observe.specs",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "originals_index",
@@ -1624,7 +2328,31 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "lcm_original_index",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "content_hash"
+        ],
+        "authority_class": "derived_reference_index",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_rebuildable_from_lcm_event_stream",
+        "supported_read_operations": [
+          "lcm.show",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "preferences",
@@ -1727,20 +2455,41 @@
           "unique": false
         },
         {
-          "name": "idx_preferences_category",
-          "columns": [
-            "category"
-          ],
-          "unique": false
-        },
-        {
           "name": "idx_preferences_key",
           "columns": [
             "key"
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "preference",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "advisory_user_input",
+        "field_authority_overrides": {
+          "value": "authoritative_user_preference_input",
+          "access_count": "derived_counter",
+          "last_accessed_at": "derived_observational_timestamp"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_advisory_user_preferences",
+        "supported_read_operations": [
+          "aptitude.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "proof_events",
@@ -1805,7 +2554,32 @@
           "on_delete": "no_action"
         }
       ],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "proof_event",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "event_id"
+        ],
+        "authority_class": "immutable_history",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_immutable_proof_evidence_never_disposable_cache",
+        "supported_read_operations": [
+          "health.get",
+          "observe.timeline",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "reflexes",
@@ -1908,7 +2682,34 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "reflex",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "operational_automation_configuration",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "trigger_config",
+            "action_config"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_automation_redacted_on_inventory_export",
+        "supported_read_operations": [
+          "reflex.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "repository_scope",
@@ -1983,7 +2784,33 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "repository_scope",
+        "scope_kind": "repository_singleton",
+        "key_columns": [
+          "repository_key"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {
+          "repository_key": "singleton_local_key_always_1",
+          "stable_id": "immutable_26_char_repository_identity",
+          "organization_id": "routing_metadata_never_authorization_grant"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [],
+        "visibility_and_redaction_policy": "repo_local_identity_opaque_to_cloud_tenant_placement",
+        "supported_read_operations": [
+          "observe.workspace",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "request_dedupe",
@@ -1993,7 +2820,7 @@
         {
           "name": "request_id",
           "sqlite_type": "TEXT",
-          "not_null": true,
+          "not_null": false,
           "pk_ordinal": 1,
           "default_sql": null
         },
@@ -2053,7 +2880,40 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "semantic": {
+        "entity_kind": "request_dedupe_receipt",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "request_id"
+        ],
+        "authority_class": "authoritative_operation_outcome",
+        "field_authority_overrides": {
+          "request_id": "authoritative_idempotency_and_action_admission_prefix_key",
+          "payload_hash": "authoritative_request_fingerprint_sha256",
+          "status": "authoritative_commit_outcome_state",
+          "commit_marker": "authoritative_commit_receipt_anchor",
+          "result_envelope": "authoritative_serialized_receipt_witness_or_taint_json",
+          "retry_after_ms_hint": "advisory_retry_backoff_hint"
+        },
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "result_envelope"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "internal_idempotency_and_action_admission_receipt_store_never_disposable_while_uncertain",
+        "supported_read_operations": [
+          "action.status",
+          "action.audit",
+          "specified_unsupported"
+        ]
+      }
     },
     {
       "logical_name": "risk_zones",
@@ -2111,15 +2971,31 @@
         ]
       ],
       "foreign_keys": [],
-      "indexes": [
-        {
-          "name": "idx_risk_zones_name",
-          "columns": [
-            "zone_name"
-          ],
-          "unique": false
-        }
-      ]
+      "indexes": [],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "risk_zone",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "authoritative_policy",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_policy_definition",
+        "supported_read_operations": [
+          "policy.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "sessions",
@@ -2230,7 +3106,34 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "decision_session",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "decision_history",
+        "field_authority_overrides": {
+          "federation_node_id": "advisory_optional_node_link"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_decision_history_disjoint_from_authentication_sessions",
+        "supported_read_operations": [
+          "decide.list",
+          "observe.context_provenance",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "storage_component_refs",
@@ -2317,7 +3220,33 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": true,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "storage_component_ref",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "ref_scope",
+          "ref_id",
+          "component_kind",
+          "codec_version",
+          "byte_len",
+          "content_sha256"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [],
+        "visibility_and_redaction_policy": "internal_gc_reachability_index",
+        "supported_read_operations": [
+          "specified_unsupported"
+        ]
+      }
     },
     {
       "logical_name": "storage_components",
@@ -2374,7 +3303,35 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": true,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "storage_component",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "component_kind",
+          "codec_version",
+          "byte_len",
+          "content_sha256"
+        ],
+        "authority_class": "immutable_artifact_reference",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "content_addressed_blob",
+          "encoded_columns": [
+            "stored_bytes"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "internal_content_addressed_compaction_blob_store",
+        "supported_read_operations": [
+          "specified_unsupported"
+        ]
+      }
     },
     {
       "logical_name": "storage_migration_manifests",
@@ -2383,7 +3340,7 @@
         {
           "name": "migration_id",
           "sqlite_type": "TEXT",
-          "not_null": false,
+          "not_null": true,
           "pk_ordinal": 1,
           "default_sql": null
         },
@@ -2435,7 +3392,33 @@
       ],
       "unique": [],
       "foreign_keys": [],
-      "indexes": []
+      "indexes": [],
+      "without_rowid": true,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "storage_migration_manifest",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "migration_id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "manifest_json"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "internal_redacted_migration_checksum_receipt",
+        "supported_read_operations": [
+          "data.database.inspect",
+          "specified_unsupported"
+        ]
+      }
     },
     {
       "logical_name": "summaries",
@@ -2497,7 +3480,38 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "lcm_summary",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "summary_hash"
+        ],
+        "authority_class": "derived_advisory",
+        "field_authority_overrides": {
+          "summary_text": "derived_advisory_summary_dcplcm1_zlib_or_plain",
+          "original_hashes": "recorded_source_hash_list_json"
+        },
+        "codec": {
+          "encoding": "zlib_dcplcm1_or_plain",
+          "encoded_columns": [
+            "summary_text",
+            "original_hashes"
+          ],
+          "lossless_reconstruct": true,
+          "reconstruct_symbol": "decapod::core::storage_codec::decode"
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_advisory_derived_summary",
+        "supported_read_operations": [
+          "lcm.show",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "task_dependencies",
@@ -2570,15 +3584,34 @@
             "depends_on_task_id"
           ],
           "unique": false
-        },
-        {
-          "name": "idx_task_dependencies_task",
-          "columns": [
-            "task_id"
-          ],
-          "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "task_dependency",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_resolved_fk_dependency_edges",
+        "supported_read_operations": [
+          "todo.get",
+          "todo.list",
+          "observe.workspace",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "task_owners",
@@ -2643,13 +3676,6 @@
       ],
       "indexes": [
         {
-          "name": "idx_task_owners_task",
-          "columns": [
-            "task_id"
-          ],
-          "unique": false
-        },
-        {
           "name": "idx_task_owners_task_agent",
           "columns": [
             "task_id",
@@ -2657,7 +3683,35 @@
           ],
           "unique": true
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "task_owner",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {
+          "claim_type": "authoritative_role_qualifier_secondary_never_grants_primary_custody"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_task_ownership_metadata",
+        "supported_read_operations": [
+          "todo.get",
+          "todo.list",
+          "observe.timeline",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "task_tags",
@@ -2703,7 +3757,31 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": true,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "task_tag",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "task_id",
+          "tag"
+        ],
+        "authority_class": "derived_compatibility",
+        "field_authority_overrides": {},
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [],
+        "visibility_and_redaction_policy": "repo_local_normalized_junction_converged_with_tasks_tags_csv",
+        "supported_read_operations": [
+          "todo.get",
+          "todo.list",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "task_verification",
@@ -2790,7 +3868,43 @@
           ],
           "unique": false
         }
-      ]
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "task_verification",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "todo_id"
+        ],
+        "authority_class": "historical_binding_and_operational_projection",
+        "field_authority_overrides": {
+          "proof_plan": "authoritative_required_proof_plan_json",
+          "verification_artifacts": "historical_bound_verification_artifact_refs_json",
+          "verification_policy_days": "authoritative_freshness_policy_bound",
+          "last_verified_status": "operational_projection_flag_never_standalone_proof",
+          "last_verified_at": "operational_projection_timestamp",
+          "last_verified_notes": "advisory_verification_notes"
+        },
+        "codec": {
+          "encoding": "json",
+          "encoded_columns": [
+            "proof_plan",
+            "verification_artifacts"
+          ],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_proof_binding_never_disposable_cache",
+        "supported_read_operations": [
+          "todo.get",
+          "observe.timeline",
+          "observe.validation_plan",
+          "data.database.inspect"
+        ]
+      }
     },
     {
       "logical_name": "tasks",
@@ -3034,7 +4148,907 @@
           ],
           "unique": false
         }
+      ],
+      "without_rowid": false,
+      "bootstrap": "active",
+      "semantic": {
+        "entity_kind": "task",
+        "scope_kind": "repository_local",
+        "key_columns": [
+          "id"
+        ],
+        "authority_class": "authoritative_operational",
+        "field_authority_overrides": {
+          "id": "immutable_stable_task_identity",
+          "status": "authoritative_lifecycle_state",
+          "assigned_to": "authoritative_primary_custody_holder",
+          "lease_expires_at": "authoritative_lease_expiry_bound",
+          "lease_generation": "authoritative_monotonic_fencing_epoch",
+          "lease_lifecycle": "authoritative_lease_state",
+          "revision": "authoritative_monotonic_cas_revision",
+          "intent_anchor": "authoritative_intent_binding_ref",
+          "depends_on": "recorded_authored_dependency_refs_may_include_unresolved_ids",
+          "blocks": "advisory_authored_reverse_hint_csv",
+          "tags": "canonical_sorted_unique_csv_converged_with_task_tags",
+          "owner": "advisory_authored_owner_label_not_primary_custody_lease",
+          "title": "authored_task_metadata",
+          "description": "authored_task_metadata",
+          "priority": "authored_task_metadata",
+          "ref": "recorded_external_issue_or_pr_ref"
+        },
+        "codec": {
+          "encoding": "scalar",
+          "encoded_columns": [],
+          "lossless_reconstruct": true
+        },
+        "temporal_and_revision_coordinates": [
+          "task_revision",
+          "lease_generation",
+          "wall_clock_rfc3339"
+        ],
+        "visibility_and_redaction_policy": "repo_local_redacted_on_inventory_export",
+        "supported_read_operations": [
+          "todo.list",
+          "todo.get",
+          "observe.workspace",
+          "observe.timeline",
+          "data.database.inspect"
+        ]
+      }
+    }
+  ],
+  "graph_model": {
+    "kind": "typed_directed_multigraph",
+    "cycles_allowed": true,
+    "preserve_orphaned_historical_refs": true,
+    "cross_namespace_auto_linking_forbidden": true,
+    "cross_repository_auto_linking_forbidden": true,
+    "new_graph_db_forbidden": true,
+    "relationship_bases": [
+      "explicit_fk",
+      "validated_ref",
+      "recorded_assertion",
+      "advisory_link",
+      "witnessed_effect"
+    ]
+  },
+  "relationships": [
+    {
+      "id": "task_dependency_resolved_fk",
+      "from_entity": "task_dependency",
+      "from_table": "task_dependencies",
+      "from_columns": [
+        "task_id",
+        "depends_on_task_id"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": true,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_cascade_delete",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Resolved relational FK edge between existing tasks inside one repository; enforced transactionally on task completion."
+    },
+    {
+      "id": "task_depends_on_authored_ref",
+      "from_entity": "task",
+      "from_table": "tasks",
+      "from_columns": [
+        "depends_on"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": true,
+      "relationship_basis": "recorded_assertion",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Authored canonical CSV dependency declarations; intentionally preserves unresolved future or historical task IDs distinct from FK-resolved task_dependencies."
+    },
+    {
+      "id": "task_parent_hierarchy",
+      "from_entity": "task",
+      "from_table": "tasks",
+      "from_columns": [
+        "parent_task_id"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "recorded_assertion",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Optional parent task pointer; never creates implicit primary custody or proof inheritance."
+    },
+    {
+      "id": "task_owner_membership",
+      "from_entity": "task_owner",
+      "from_table": "task_owners",
+      "from_columns": [
+        "task_id"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_cascade_delete",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Primary or secondary task ownership record; secondary claim_type NEVER grants primary custody or exclusive lease rights held on tasks.assigned_to."
+    },
+    {
+      "id": "task_owner_agent_ref",
+      "from_entity": "task_owner",
+      "from_table": "task_owners",
+      "from_columns": [
+        "agent_id"
+      ],
+      "to_entity": "agent",
+      "to_table": "agents",
+      "to_columns": [
+        "agent_id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "recorded_assertion",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Links task ownership to agent registry identity without requiring presence row retention."
+    },
+    {
+      "id": "task_tag_projection",
+      "from_entity": "task_tag",
+      "from_table": "task_tags",
+      "from_columns": [
+        "task_id"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_cascade_delete",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Normalized junction table converged atomically on write with tasks.tags canonical sorted unique CSV."
+    },
+    {
+      "id": "task_verification_binding",
+      "from_entity": "task_verification",
+      "from_table": "task_verification",
+      "from_columns": [
+        "todo_id"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "one_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_cascade_delete",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Binds proof_plan and verification_artifacts to a task; last_verified_status alone is never standalone proof without bound revision/policy/artifacts."
+    },
+    {
+      "id": "authoring_binding_task_custody",
+      "from_entity": "authoring_binding",
+      "from_table": "authoring_bindings",
+      "from_columns": [
+        "task_id",
+        "agent_id",
+        "lease_generation"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "id",
+        "assigned_to",
+        "lease_generation"
+      ],
+      "direction": "directed",
+      "cardinality": "one_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "validated_ref",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Enforces 1-to-1 worktree-to-task custody fence verified against matching task_id, primary holder agent_id, and monotonic lease_generation."
+    },
+    {
+      "id": "obligation_dependency_edge",
+      "from_entity": "obligation_edge",
+      "from_table": "obligation_edges",
+      "from_columns": [
+        "from_id",
+        "to_id"
+      ],
+      "to_entity": "obligation",
+      "to_table": "obligations",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": true,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_cascade_delete",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Authoritative operational dependency graph between obligations (cycles permitted in multigraph storage; traversal must terminate cleanly without infinite recursion). Distinct from advisory node_edges."
+    },
+    {
+      "id": "obligation_intent_binding",
+      "from_entity": "obligation",
+      "from_table": "obligations",
+      "from_columns": [
+        "intent_ref"
+      ],
+      "to_entity": "task",
+      "to_table": "tasks",
+      "to_columns": [
+        "intent_anchor"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": false,
+      "relationship_basis": "validated_ref",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Binds obligations to canonical intent anchors (intent:todo:<id> or governance.json intent IDs) without cross-namespace auto-linking."
+    },
+    {
+      "id": "obligation_required_proof_ref",
+      "from_entity": "obligation",
+      "from_table": "obligations",
+      "from_columns": [
+        "required_proofs"
+      ],
+      "to_entity": "health_claim",
+      "to_table": "claims",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": false,
+      "relationship_basis": "recorded_assertion",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "JSON array of required claim IDs or proof labels; obligation status alone does not satisfy missing proof_events."
+    },
+    {
+      "id": "proof_event_claim_fk",
+      "from_entity": "proof_event",
+      "from_table": "proof_events",
+      "from_columns": [
+        "claim_id"
+      ],
+      "to_entity": "health_claim",
+      "to_table": "claims",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_no_action",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Immutable historical proof evidence bound to a health claim."
+    },
+    {
+      "id": "health_cache_claim_fk",
+      "from_entity": "health_cache_entry",
+      "from_table": "health_cache",
+      "from_columns": [
+        "claim_id"
+      ],
+      "to_entity": "health_claim",
+      "to_table": "claims",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "one_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_no_action",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Derived cache row recomputable from claims + proof_events + evaluation time; stale health_cache never confers proof."
+    },
+    {
+      "id": "decision_session_fk",
+      "from_entity": "decision",
+      "from_table": "decisions",
+      "from_columns": [
+        "session_id"
+      ],
+      "to_entity": "decision_session",
+      "to_table": "sessions",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_no_action",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Binds a recorded architectural/product decision to its local decision-tree session (never an authentication session)."
+    },
+    {
+      "id": "decision_federation_node_link",
+      "from_entity": "decision",
+      "from_table": "decisions",
+      "from_columns": [
+        "federation_node_id"
+      ],
+      "to_entity": "federation_node",
+      "to_table": "nodes",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "advisory_link",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Optional advisory projection from a recorded decision to a federation knowledge node."
+    },
+    {
+      "id": "federation_node_edge_advisory",
+      "from_entity": "federation_node_edge",
+      "from_table": "node_edges",
+      "from_columns": [
+        "source_id",
+        "target_id"
+      ],
+      "to_entity": "federation_node",
+      "to_table": "nodes",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": true,
+      "relationship_basis": "advisory_link",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Advisory typed multigraph edge between federation nodes (or source URIs for edge_type='source'); cycles allowed; NEVER confers authoritative obligation or proof status."
+    },
+    {
+      "id": "knowledge_supersession_link",
+      "from_entity": "knowledge_entry",
+      "from_table": "knowledge",
+      "from_columns": [
+        "supersedes_id"
+      ],
+      "to_entity": "knowledge_entry",
+      "to_table": "knowledge",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": true,
+      "relationship_basis": "advisory_link",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Advisory replacement lineage between repository knowledge records; preserves historical superseded rows by ID."
+    },
+    {
+      "id": "knowledge_claim_advisory_link",
+      "from_entity": "knowledge_entry",
+      "from_table": "knowledge",
+      "from_columns": [
+        "claim_id"
+      ],
+      "to_entity": "health_claim",
+      "to_table": "claims",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "advisory_link",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Optional advisory citation from a knowledge entry to a health claim; never auto-links across namespaces."
+    },
+    {
+      "id": "event_polymorphic_subject_ref",
+      "from_entity": "event",
+      "from_table": "events",
+      "from_columns": [
+        "subject_kind",
+        "subject_id"
+      ],
+      "to_entity": "polymorphic_subject",
+      "to_table": "*",
+      "to_columns": [
+        "id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "recorded_assertion",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Generic stream event subject scoped strictly by (repository, subject_kind, subject_id); never forced to reference tasks and never auto-joined across distinct subject_kind namespaces."
+    },
+    {
+      "id": "action_admission_witnessed_effect",
+      "from_entity": "request_dedupe_receipt",
+      "from_table": "request_dedupe",
+      "from_columns": [
+        "request_id",
+        "commit_marker"
+      ],
+      "to_entity": "event",
+      "to_table": "events",
+      "to_columns": [
+        "event_id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": false,
+      "relationship_basis": "witnessed_effect",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Kernel-recorded execution witness, reconcile receipt, and durable flow taint linking admitted confined actions to observed filesystem/process effects and audit events."
+    },
+    {
+      "id": "storage_component_ref_fk",
+      "from_entity": "storage_component_ref",
+      "from_table": "storage_component_refs",
+      "from_columns": [
+        "component_kind",
+        "codec_version",
+        "byte_len",
+        "content_sha256"
+      ],
+      "to_entity": "storage_component",
+      "to_table": "storage_components",
+      "to_columns": [
+        "component_kind",
+        "codec_version",
+        "byte_len",
+        "content_sha256"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "explicit_fk",
+      "orphaned_ref_policy": "fk_restrict_delete",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Reference-counted content-addressed reachability edge preventing GC deletion of live compacted components."
+    },
+    {
+      "id": "lcm_original_event_ref",
+      "from_entity": "lcm_original_index",
+      "from_table": "originals_index",
+      "from_columns": [
+        "event_id"
+      ],
+      "to_entity": "event",
+      "to_table": "events",
+      "to_columns": [
+        "event_id"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_one",
+      "cycles_allowed": false,
+      "relationship_basis": "validated_ref",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Links indexed LCM original content hash to its immutable events(stream='lcm') ingest record."
+    },
+    {
+      "id": "lcm_summary_original_hashes_ref",
+      "from_entity": "lcm_summary",
+      "from_table": "summaries",
+      "from_columns": [
+        "original_hashes"
+      ],
+      "to_entity": "lcm_original_index",
+      "to_table": "originals_index",
+      "to_columns": [
+        "content_hash"
+      ],
+      "direction": "directed",
+      "cardinality": "many_to_many",
+      "cycles_allowed": false,
+      "relationship_basis": "advisory_link",
+      "orphaned_ref_policy": "preserve_historical_ref_never_fabricate_target",
+      "cross_namespace_auto_link": false,
+      "authority_semantics": "Advisory summary lineage referencing one or more LCM original content hashes."
+    }
+  ],
+  "non_db_artifacts_and_exclusions": {
+    "authoritative_artifacts": [
+      {
+        "artifact_id": "governance_document",
+        "path_pattern": ".decapod/governance.json",
+        "carrier": "git_tracked_json",
+        "authority_class": "authoritative_pr_governance_journal",
+        "schema_versions": [
+          "1.0.0",
+          "1.1.0"
+        ],
+        "role": "Single tracked PR governance document holding baseline policy/claims, change identity, intent lineage, approved plan, current-PR falsifiable claims, trajectory, checkpoints, and validation receipts.",
+        "supported_read_operations": [
+          "observe.specs",
+          "observe.pr_manifest",
+          "observe.validation_plan",
+          "observe.telemetry"
+        ]
+      },
+      {
+        "artifact_id": "project_config",
+        "path_pattern": ".decapod/config.toml",
+        "carrier": "git_tracked_toml",
+        "authority_class": "authoritative_human_editable_policy_config",
+        "schema_versions": [
+          "1.0.0"
+        ],
+        "role": "Human-editable repository configuration: backend mode (local|cloud), proof profile, RBAC actor roles, custody isolation, and tracker settings.",
+        "supported_read_operations": [
+          "observe.specs",
+          "observe.workspace",
+          "observe.validation_plan"
+        ]
+      },
+      {
+        "artifact_id": "living_specs_and_manifest",
+        "path_pattern": ".decapod/managed/specs/*.md + .decapod/managed/.manifest.json",
+        "carrier": "git_tracked_markdown_and_manifest_json",
+        "authority_class": "mixed_authored_prose_and_machine_attestation",
+        "schema_versions": [
+          "1.0.0"
+        ],
+        "role": "Authored semantic specifications (INTENT, ARCHITECTURE, INTERFACES, SEMANTICS, OPERATIONS, SECURITY, VALIDATION, README) paired with CLI-refreshed codebase attestations and release-bound .manifest.json digests.",
+        "supported_read_operations": [
+          "observe.specs",
+          "observe.pr_manifest"
+        ]
+      },
+      {
+        "artifact_id": "action_admission_durable_records",
+        "path_pattern": "request_dedupe prefixes (action_admission_nonce:, action_admission_decision:, action_execution_witness:, action_reconcile_receipt:, action_flow_taint:, action_task_flow_taint:) + events streams",
+        "carrier": "sqlite_request_dedupe_and_events",
+        "authority_class": "witnessed_effect_and_admission_authority",
+        "schema_versions": [
+          "decapod.action-effect-receipt.v1",
+          "decapod.kernel-execution-witness.v1",
+          "decapod.durable-flow-taint.v1"
+        ],
+        "role": "Durable nonces, admission decisions, causal kernel execution witnesses, post-effect reconciliation receipts, and durable flow taints.",
+        "supported_read_operations": [
+          "action.status",
+          "action.audit",
+          "observe.timeline"
+        ]
+      },
+      {
+        "artifact_id": "observe_read_only_projections",
+        "path_pattern": "RPC/CLI observe.{specs,timeline,workspace,validation_plan,pr_manifest,context_provenance,telemetry}",
+        "carrier": "ephemeral_read_only_projection",
+        "authority_class": "derived_read_only_projection",
+        "schema_versions": [
+          "beta"
+        ],
+        "role": "Deterministic read-only projections over Git, governance.json, living specs, and decapod.db. Strictly read-only: never initialize stores, mutate state, or confer independent proof.",
+        "supported_read_operations": [
+          "observe.specs",
+          "observe.timeline",
+          "observe.workspace",
+          "observe.validation_plan",
+          "observe.pr_manifest",
+          "observe.context_provenance",
+          "observe.telemetry"
+        ]
+      }
+    ],
+    "machine_private_exclusions": [
+      {
+        "exclusion_id": "cloud_sessions",
+        "path_pattern": "<user_config_or_state>/cloud-sessions",
+        "reason": "Machine-private authenticated Cloud session credentials and DPoP/refresh custody; strictly outside .decapod/data/ and physically disjoint from local SQLite decision sessions.",
+        "portable_repo_authority": false
+      },
+      {
+        "exclusion_id": "workspace_leases",
+        "path_pattern": ".decapod/data/workspace-leases/*.lock",
+        "reason": "Machine-local runtime ephemeral filesystem lease locks; never portable repository authority or synced to Cloud.",
+        "portable_repo_authority": false
+      },
+      {
+        "exclusion_id": "cloud_custody_store",
+        "path_pattern": "<user_config_or_state>/cloud-custody (CloudCustodyStore)",
+        "reason": "Machine-private Cloud worktree custody metadata outside .decapod/data/; keeps Cloud mode free of local SQLite files.",
+        "portable_repo_authority": false
+      },
+      {
+        "exclusion_id": "retired_migration_inputs",
+        "path_pattern": ".decapod/data/.retired-jsonl/* and legacy *.db sidecars (todo.db, governance.db, memory.db, automation.db, lcm.db, feedback.db, broker.dedupe.db)",
+        "reason": "One-shot historical migration inputs only; never runtime authorities or write targets.",
+        "portable_repo_authority": false
+      }
+    ]
+  },
+  "canonical_relationship_paths": [
+    {
+      "path_id": "intent_to_proof_lifecycle",
+      "description": "Canonical engineering chain from human intent through obligation, task custody, witnessed execution effect, and commit/policy-bound proof.",
+      "steps": [
+        {
+          "node": "intent",
+          "carrier": ".decapod/governance.json#/intents/*",
+          "relationship_basis": "recorded_assertion"
+        },
+        {
+          "node": "obligation",
+          "carrier": "obligations (indexed by obligation_intent_ref_v1)",
+          "relationship_basis": "validated_ref"
+        },
+        {
+          "node": "task",
+          "carrier": "tasks (id, intent_anchor, revision, lease_generation)",
+          "relationship_basis": "validated_ref"
+        },
+        {
+          "node": "custody",
+          "carrier": "authoring_bindings (worktree_id, task_id, agent_id, lease_generation)",
+          "relationship_basis": "validated_ref"
+        },
+        {
+          "node": "observed_effect",
+          "carrier": "events (stream, seq) + request_dedupe action_execution_witness",
+          "relationship_basis": "witnessed_effect"
+        },
+        {
+          "node": "proof",
+          "carrier": "task_verification + proof_events + .decapod/governance.json validation receipt",
+          "relationship_basis": "explicit_fk"
+        }
+      ],
+      "invariants": [
+        "Secondary task_owners never confer primary custody.",
+        "Stale health_cache or last_verified_status alone never confers proof.",
+        "Mismatched candidate SHA, task revision, policy revision, or lease generation fails closed."
+      ]
+    },
+    {
+      "path_id": "decision_and_supersession",
+      "description": "Traceability from decision-tree sessions to recorded decisions, optional federation projections, and superseded knowledge revisions.",
+      "steps": [
+        {
+          "node": "decision_session",
+          "carrier": "sessions (local decision history, never auth)",
+          "relationship_basis": "recorded_assertion"
+        },
+        {
+          "node": "decision",
+          "carrier": "decisions (FK session_id -> sessions.id)",
+          "relationship_basis": "explicit_fk"
+        },
+        {
+          "node": "advisory_node",
+          "carrier": "nodes (via optional federation_node_id)",
+          "relationship_basis": "advisory_link"
+        },
+        {
+          "node": "knowledge_supersession",
+          "carrier": "knowledge (supersedes_id chain preserving historic rows)",
+          "relationship_basis": "advisory_link"
+        },
+        {
+          "node": "provenance_event",
+          "carrier": "events (stream in ['knowledge','federation'])",
+          "relationship_basis": "recorded_assertion"
+        }
+      ],
+      "invariants": [
+        "Revoked or superseded decisions/approvals do not confer current proof or authorization.",
+        "Historical rows remain inspectable by ID without rewriting history."
+      ]
+    },
+    {
+      "path_id": "advisory_context_graph",
+      "description": "Advisory knowledge and LCM summarization graph projected read-only into context provenance.",
+      "steps": [
+        {
+          "node": "knowledge_or_node",
+          "carrier": "knowledge / nodes (with advisory effective_from/effective_to)",
+          "relationship_basis": "advisory_link"
+        },
+        {
+          "node": "advisory_edge",
+          "carrier": "node_edges (typed directed multigraph, cycles allowed)",
+          "relationship_basis": "advisory_link"
+        },
+        {
+          "node": "lcm_summary",
+          "carrier": "summaries (DCPLCM1/plain) -> originals_index -> events(stream='lcm')",
+          "relationship_basis": "validated_ref"
+        },
+        {
+          "node": "read_only_projection",
+          "carrier": "observe.context_provenance",
+          "relationship_basis": "advisory_link"
+        }
+      ],
+      "invariants": [
+        "Advisory links and cycles never elevate into authoritative obligations or proof.",
+        "Cross-namespace and cross-repository auto-linking are forbidden."
+      ]
+    },
+    {
+      "path_id": "historical_evidence_after_workspace_retirement",
+      "description": "Preserving immutable audit and proof evidence after a worktree and its live authoring_bindings row are retired.",
+      "steps": [
+        {
+          "node": "retired_worktree",
+          "carrier": "authoring_bindings deleted on clean workspace retirement",
+          "relationship_basis": "validated_ref"
+        },
+        {
+          "node": "completed_task",
+          "carrier": "tasks (status='completed', revision preserved)",
+          "relationship_basis": "recorded_assertion"
+        },
+        {
+          "node": "immutable_event_history",
+          "carrier": "events (streams todo, workspace_lifecycle, verification; ordered by (stream, seq))",
+          "relationship_basis": "recorded_assertion"
+        },
+        {
+          "node": "bound_proof_artifacts",
+          "carrier": "task_verification + proof_events + .decapod/governance.json",
+          "relationship_basis": "explicit_fk"
+        }
+      ],
+      "invariants": [
+        "Orphaned worktree/branch references are preserved historically and never fabricate active custody.",
+        "Gapped rowids, equal/out-of-order wall clocks, or missing legacy provenance never silently synthesize fake history."
       ]
     }
-  ]
+  ],
+  "local_cloud_coverage_matrix": {
+    "source_symbol": "decapod::core::cloud_parity_matrix::build_parity_matrix",
+    "blanket_parity_claimed": false,
+    "cloud_sqlite_fallback_permitted": false,
+    "supported_operations": [
+      {
+        "operation_id": "todo.add",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Dactyl SQLite `.decapod/data/decapod.db`",
+        "cloud_carrier": "Dactyl `/rest/v1/rpc/dactyl_batch_v1` scoped to authorized `repository_key`"
+      },
+      {
+        "operation_id": "todo.list",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Dactyl SQLite ReadOnly query on `.decapod/data/decapod.db`",
+        "cloud_carrier": "Dactyl `/rest/v1/rpc/dactyl_query_v1` ReadOnly query"
+      },
+      {
+        "operation_id": "todo.get",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Dactyl SQLite ReadOnly lookup on `.decapod/data/decapod.db`",
+        "cloud_carrier": "Dactyl `/rest/v1/rpc/dactyl_query_v1` ReadOnly lookup"
+      },
+      {
+        "operation_id": "todo.claim",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Dactyl SQLite transaction on `.decapod/data/decapod.db` + `authoring_bindings`",
+        "cloud_carrier": "Dactyl `/rest/v1/rpc/dactyl_batch_v1` CAS update + `task.claim` event"
+      },
+      {
+        "operation_id": "todo.release",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Dactyl SQLite transaction on `.decapod/data/decapod.db`",
+        "cloud_carrier": "Dactyl `/rest/v1/rpc/dactyl_batch_v1` CAS release + `task.release` event"
+      },
+      {
+        "operation_id": "todo.done",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Dactyl SQLite transaction on `.decapod/data/decapod.db`",
+        "cloud_carrier": "Dactyl `/rest/v1/rpc/dactyl_batch_v1` CAS completion + `task.done` event"
+      },
+      {
+        "operation_id": "workspace.custody.bind",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "`.decapod/data/decapod.db` `authoring_bindings` + `.decapod/data/workspace-leases/`",
+        "cloud_carrier": "`propodus_proof_acceptance_v1` + private machine `CloudCustodyStore` (outside `.decapod/data/`)"
+      },
+      {
+        "operation_id": "cloud.project.select",
+        "support_class": "supported_cloud_boundary",
+        "local_carrier": "Not applicable (local checkout is single-repo offline authority)",
+        "cloud_carrier": "Propodus `account-status` + private `SessionStore` project selection (`--org` disambiguation)"
+      },
+      {
+        "operation_id": "proof.lifecycle.bind",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "Local `.decapod/governance.json` + validation history bound to exact commit SHA and policy fingerprint",
+        "cloud_carrier": "Propodus `propodus_proof_acceptance_v1` (`todo done --validated`) bound to exact `source_commit`, `target_commit`, `policy_revision`, and `task_revision`"
+      },
+      {
+        "operation_id": "context.repository_snapshot",
+        "support_class": "supported_cloud_boundary",
+        "local_carrier": "Local advisory knowledge projection, typed federation, and Git-owned context",
+        "cloud_carrier": "Device-bound Dactyl repository context profile"
+      },
+      {
+        "operation_id": "knowledge.repository_revision",
+        "support_class": "supported_cloud_boundary",
+        "local_carrier": "SQLite knowledge records and replacement edges in `.decapod/data/decapod.db`",
+        "cloud_carrier": "Immutable repository context revisions through Dactyl"
+      },
+      {
+        "operation_id": "backend.isolation.no_local_sqlite",
+        "support_class": "supported_cloud_boundary",
+        "local_carrier": "Uses `.decapod/data/decapod.db` locally offline",
+        "cloud_carrier": "Uses Dactyl HTTP transport only; tenant DB placement remains completely opaque to Decapod"
+      },
+      {
+        "operation_id": "todo.lease.lifecycle",
+        "support_class": "supported_logical_parity",
+        "local_carrier": "`.decapod/data/decapod.db` lease columns + monotonic `lease_generation` + `authoring_bindings`",
+        "cloud_carrier": "Propodus `propodus_proof_acceptance_v1` (`custody_bind`/`custody_renew`/`custody_handoff`/`custody_release`) + `proof_task_fences`"
+      }
+    ],
+    "unsupported_cloud_operations": [
+      "todo.claim.shared",
+      "todo.edit",
+      "todo.comment",
+      "todo.archive",
+      "todo.transfer.export_import",
+      "todo.journal.reconcile_legacy",
+      "qa.verify.commit",
+      "data.database.maintenance",
+      "knowledge.promotion_feedback",
+      "federation.store",
+      "decide.store",
+      "health.store",
+      "aptitude.store",
+      "archive.store",
+      "feedback.store",
+      "cron.store",
+      "reflex.store",
+      "lcm.store",
+      "primitives.store",
+      "map.store",
+      "policy.store",
+      "data.broker",
+      "data.compact",
+      "store.upsert",
+      "store.query"
+    ]
+  }
 }
