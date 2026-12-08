@@ -3181,3 +3181,10 @@ The carrier fixture compares canonical paths when checking the executor location
 ## Synthetic Git and GitHub CLI fixture writes
 
 The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
+
+### Datastore inventory qualification and package versions
+
+The logical datastore inventory names the release and accepted source that
+qualified it. The conformance test pins that pair and independently checks
+the live SQLite schema, format versions, and canonical inventory digest.
+A package-only version bump preserves the reviewed inventory identity.
