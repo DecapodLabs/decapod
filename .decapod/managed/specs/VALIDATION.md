@@ -3163,3 +3163,7 @@ The native socket regression sets an accepted stream to nonblocking mode before 
 ## Pinned mdBook installation
 
 Deploy Docs checks the pinned Linux mdBook archive before exposing its executable to later steps. A transient response can recover within the request retry limit. Unavailable and corrupt archives leave the runner path untouched.
+
+## Rollout for shared Rustup download recovery
+
+The controller recognizes the exact reviewed retry action at its registered GitHub Actions carrier path. The released controller precedes the carrier rollout so existing source CI remains verifiable during deployment. The catalog, check exclusions, stages, and carrier mode remain bound to the accepted validation contract. Hosted verification of the new action follows activation.
