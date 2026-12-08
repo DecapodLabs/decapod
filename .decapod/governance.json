@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
+    "accepted_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,148 +1075,36 @@
     }
   },
   "change": {
-    "id": "change_01M96QSMSSJRET87YDK2CDBY91",
-    "base_commit": "9510281d275f391bd5a62c7fd38a6509d1a8a158",
+    "id": "change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
+    "base_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "issue-2257-after-2183-composed-evidence": {
-      "statement": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The applicable focused tests passed on the composition.",
-      "falsifier": "An accepted connection inherits a nonblocking read failure or weakens caller admission.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-stream-mode": {
-      "statement": "An accepted connection with inherited nonblocking mode delivers the existing framed response after normalizing its stream mode.",
-      "falsifier": "The stream retains O_NONBLOCK or the typed response changes.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-v01800-composed-evidence": {
-      "statement": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The applicable focused tests passed on the composition.",
-      "falsifier": "An admitted relay request fails because its accepted socket inherits nonblocking behavior, or the handler changes relay admission.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-v01801-composed-evidence": {
-      "statement": "Read each admitted host signer stream in blocking mode without changing polling or request admission. The applicable focused tests passed on the composition.",
-      "falsifier": "An admitted relay request fails because its accepted socket inherits nonblocking behavior, or the handler changes relay admission.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    },
-    "issue-2257-v01802-composed-evidence": {
-      "statement": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks. The applicable focused tests passed on the composition.",
-      "falsifier": "An accepted connection inherits a nonblocking read failure or weakens caller admission.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/unit/core/container_signer_tests.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "issue-2257-scope",
-      "summary": "Record the container relay stream-mode scope",
-      "input_digest": "sha256:f0edfdb03b67c33ba98d3acd8261a82955fb567612883fbfb5bed9dc6f68cb65"
-    },
-    {
-      "id": "issue-2257-reviews",
-      "summary": "Record the host signer stream proof and reviews",
-      "input_digest": "sha256:dee7c51a1b480aafe04d4a2ca35b033af4563ef68a6d4e52ab25732303bff8df"
-    },
-    {
-      "id": "issue-2257-v01800-merge",
-      "summary": "Integrate signed master after PR #2259",
-      "input_digest": "sha256:0985629a343b726d650faf5d093628d42ac176692ef13bf9980cf860886cf4e0"
-    },
-    {
-      "id": "issue-2257-v01800-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:5ecf2d334c69615de61e78ce2e0970c5593ff321258c8d29e5999ba9768044ab"
-    },
-    {
-      "id": "issue-2257-v01800-reviews",
-      "summary": "Record exact v0.179.1 reviews for issue #2257",
-      "input_digest": "sha256:7f0567e5082c9bd49646dfe7585ab806315620dbd0d4790248235ee3c3e45b47"
-    },
-    {
-      "id": "issue-2257-v01801-merge",
-      "summary": "Integrate signed master after PR #2262",
-      "input_digest": "sha256:a8b12c081139295b62746295876c1f16b4c0b70643a159fb185a1bbfcc641f56"
-    },
-    {
-      "id": "issue-2257-v01801-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:608418e69755d6ffcaeac1cedfccf5b8e13801a44041ee05ec6c35171b1cd00a"
-    },
-    {
-      "id": "issue-2257-v01801-reviews",
-      "summary": "Record exact v0.180.1 reviews for issue #2257",
-      "input_digest": "sha256:d5551de7520b97d5e0c0c0d0fe37001542181b376b53f1bc4890096a0c0d42d7"
-    },
-    {
-      "id": "issue-2257-v01802-merge",
-      "summary": "Integrate signed master after PR #2264",
-      "input_digest": "sha256:ebb419c30687803b28c193e2c1af0d47fd3bad7c85d9fb6197433847acbb6f89"
-    },
-    {
-      "id": "issue-2257-v01802-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:71f1bef48bc883fa9620581c8e05ac5a489ce40919747662538e088999ec275f"
-    },
-    {
-      "id": "issue-2257-v01802-reviews",
-      "summary": "Record exact v0.180.2 reviews for issue #2257",
-      "input_digest": "sha256:cb19918f388a817e6c5ae7462fd768f9cf5b6d1e91f961ffe67399cc468ed9f5"
-    },
-    {
-      "id": "issue-2257-after-2183-merge",
-      "summary": "Integrate signed master after the Cloud cutover release",
-      "input_digest": "sha256:983da73fd5ea837392108e1ee50bac502487d09ee675bcefa37721332b3b0430"
-    },
-    {
-      "id": "issue-2257-after-2183-scope",
-      "summary": "Record the rebased scope for issue #2257",
-      "input_digest": "sha256:b1dca7b51d11632d3bdecdf5ec4931fc09414887774fc325f70dc9b1849a4bc7"
-    },
-    {
-      "id": "issue-2257-after-2183-reviews",
-      "summary": "Record reviews for the signer socket fix for issue #2257",
-      "input_digest": "sha256:5b3043ba3b990a64dfe7719e03086b45a095079b8156ce66b2af0334d83a94b1"
+      "id": "issue-2286-v01814-scope",
+      "summary": "Record scoped targeted init repair",
+      "input_digest": "sha256:5e64aac8e80c8a68335211f3152019e5e5c2d537b36e3e85514cc677e1df4d9d"
     }
   ],
   "intents": {
-    "intent:change_01M96QSMSSJRET87YDK2CDBY91": {
+    "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/container_signer.rs",
-        "tests/unit/core/container_signer_tests.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+      "id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Normalize container relay accepted socket mode (#2257)\n\nPreserve ordinary framed requests on Apple Silicon where an accepted Unix socket inherits listener nonblocking mode. Keep signer admission, repository scope, and proof behavior.",
-      "refined_intent": "Normalize container relay accepted socket mode (#2257)\n\nPreserve ordinary framed requests on Apple Silicon where an accepted Unix socket inherits listener nonblocking mode. Keep signer admission, repository scope, and proof behavior.",
+      "raw_intent": "Keep unselected agent entrypoints active during targeted init (#2286)\n\nUse the same entrypoint selection for backups and regeneration. Preserve unselected authored files and test targeted and all-entrypoint modes.",
+      "refined_intent": "Keep unselected agent entrypoints active during targeted init (#2286)\n\nUse the same entrypoint selection for backups and regeneration. Preserve unselected authored files and test targeted and all-entrypoint modes.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1229,66 +1117,40 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks.",
+      "intent": "Apply the same selected entrypoint set to backup and regeneration in targeted init.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
+        "Verify targeted AGENTS-only, implicit AGENTS with CLAUDE, and all-entrypoint modes using existing authored files."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
-          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.181.3.",
-          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
-          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
-          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129",
-          "reviewed_diff_fingerprint": "ca852f5105490a335f4dfe735eda8ba4950948edf7bda288cdc48907c8e75ee3",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Normalize container relay accepted socket mode (#2257)",
+      "title": "Keep unselected agent entrypoints active during targeted init (#2286)",
       "todo_ids": [
-        "code_01m96qhs64pw4trc"
+        "bugs_01m9a26f6z40pbxv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796701013Z"
+      "updated_at": "1796708116Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:212990ed2f9db4d964b95fd5ea589b76fa739704f7cf086368b06591b712e1c6",
+      "artifact_hash": "sha256:cffffea87a10b7a4987b3450ddfef2b33b6f9454de616827302e271e2eb88caa",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+            "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+            "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
             "kind": "refined",
             "sequence": 3
           }
@@ -1302,23 +1164,18 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M96QSMSSJRET87YDK2CDBY91",
+      "intent_id": "intent:change_01M9A2BDC4JD8KZ7CQXYXKKHC2",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/container_signer.rs",
-        "tests/unit/core/container_signer_tests.rs"
+        "root"
       ],
-      "run_id": "branch_01M96QSMYJ1BNQ0B7R9J9CZXCT",
+      "run_id": "branch_01M9A2BDFXNFCXGYZA5KWA5GW2",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m96qhs64pw4trc",
+      "task_id": "bugs_01m9a26f6z40pbxv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
