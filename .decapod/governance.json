@@ -1373,6 +1373,11 @@
       "id": "issue-2176-scope-cloud-only",
       "summary": "Record the isolated Cloud cutover scope",
       "input_digest": "sha256:997402d005afa6b0b4f6ddff27d5ec49f3cd910c5875c9ae8fea3306f58db76d"
+    },
+    {
+      "id": "issue-2176-cloud-only-review",
+      "summary": "Bind the three spec reviews to the Cloud-only candidate",
+      "input_digest": "sha256:00e67820992fae830692951f65b453b8cae406e9cdb123515d43e436de3ba26a"
     }
   ],
   "intents": {
@@ -1416,25 +1421,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.181.1.",
+          "reason": "Rebind the Cloud-only source diff and verified Cloud tests to the current ARCHITECTURE contract.",
           "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
-          "reviewed_diff_fingerprint": "39fddad8cfe2679ff091a52e78011fdc98750ff5861a1d8fcba818e1878a70f8",
+          "reviewed_diff_fingerprint": "6afa315540f01bec24a204f3f3d3699195b3889b9bc6194c10160ce995239dbf",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.181.1.",
+          "reason": "Rebind the Cloud-only source diff and verified Cloud tests to the current INTERFACES contract.",
           "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
-          "reviewed_diff_fingerprint": "39fddad8cfe2679ff091a52e78011fdc98750ff5861a1d8fcba818e1878a70f8",
+          "reviewed_diff_fingerprint": "6afa315540f01bec24a204f3f3d3699195b3889b9bc6194c10160ce995239dbf",
           "spec_material_hash": "b487952f1ccef1895a42fc6fb4607944b4b06a4cdc6a5ae0a4f08d7438ed817d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.181.1.",
+          "reason": "Rebind the Cloud-only source diff and verified Cloud tests to the current SECURITY contract.",
           "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
-          "reviewed_diff_fingerprint": "39fddad8cfe2679ff091a52e78011fdc98750ff5861a1d8fcba818e1878a70f8",
+          "reviewed_diff_fingerprint": "6afa315540f01bec24a204f3f3d3699195b3889b9bc6194c10160ce995239dbf",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1446,7 +1451,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796691070Z"
+      "updated_at": "1796691164Z"
     },
     "trajectory": {
       "active_boundaries": [
