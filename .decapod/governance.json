@@ -1648,6 +1648,11 @@
       "id": "chk-2236-merge-127a23a29",
       "summary": "Integrate origin/master 127a23a29 (v0.181.1 release metadata)",
       "input_digest": "sha256:8961ef2a0fbfa0f96947fa642e37eca9fa0ebaa87a606b551b643b32ea90f2bc"
+    },
+    {
+      "id": "chk-2236-v01811-dockerfile-decapod",
+      "summary": "Refresh Dockerfile.decapod on signed v0.181.1 (#2236)",
+      "input_digest": "sha256:09b4dfa402879afc9000fbd224475cd4aa2a33053d1e1a509289841d0f3c8893"
     }
   ],
   "intents": {
