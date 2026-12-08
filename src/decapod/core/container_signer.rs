@@ -516,6 +516,9 @@ fn handle_signer_connection(
 ) -> std::io::Result<()> {
     // Some platforms inherit the listener's nonblocking mode on accept.
     stream.set_nonblocking(false)?;
+    let idle_timeout = Some(std::time::Duration::from_secs(15));
+    stream.set_read_timeout(idle_timeout)?;
+    stream.set_write_timeout(idle_timeout)?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut line = String::new();
     reader.read_line(&mut line)?;
