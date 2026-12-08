@@ -1070,11 +1070,26 @@
     "base_commit": "1cdac9aa5ebd591f8f2846c48093240fff207c04",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2214-verified-guide": {
+      "statement": "The linked Rust rollout guidance matches the pinned v0.181.9 API and measured Local fixture, and renders with the pinned documentation build.",
+      "falsifier": "The rendering omits the rollout instructions or the text asserts unverified operations or broader timing outcomes.",
+      "status": "supported",
+      "proof_refs": [
+        "docs/book/src/concepts/interoperability.md"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2214-guide-plan",
       "summary": "Record the approved pinned Rust host guidance plan",
       "input_digest": "sha256:b5358b19555299823e234a3d7382d77a5fd3b844320a92d557fcc1de0ffeb23b"
+    },
+    {
+      "id": "issue-2214-guide-verified",
+      "summary": "Record verified Rust host guidance and specification review",
+      "input_digest": "sha256:01a363f9eb150855a6b8b9cea377e2eb2f6cd1a8ce7351d6f14ee3ec861f09ca"
     }
   ],
   "intents": {
@@ -1197,6 +1212,40 @@
         "Compare guidance to accepted library API and signed v0.181.9 example, independently built consumer results and read-only overhead measurements."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The public guide describes the independently verified example and retains the established host and repository authority boundary.",
+          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
+          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
+          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Document host compatibility and storage-safe rollback guidance for the linked Rust SDK.",
+          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
+          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
+          "spec_material_hash": "dc710e089f9411328b3a1715377082280b04932f0c0bf91061f1acc9de46425c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The public guide describes the independently verified example and retains the established host and repository authority boundary.",
+          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
+          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The public guide describes the independently verified example and retains the established host and repository authority boundary.",
+          "reviewed_code_fingerprint": "93fdd09c98c58f734009b0928c294726b16e91a5cc7bcdd2b940ab853fcbc95a",
+          "reviewed_diff_fingerprint": "c83eda0011f252d60b73f6aa28959eccf49320feec7b0b68034cfe4e15a7ba23",
+          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Document the pinned Rust host rollout and rollback procedure",
@@ -1205,15 +1254,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796738289Z"
+      "updated_at": "1796738580Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d5321aa038f327e862f34d1615083b3fd0cce82c00c22eb6d0c3e601551d332f",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:af252d4c2e96eaab5da1dfb910338a7fdb8eec99ab63407a6fffbe2cc5de374e",
+      "checks": [
+        {
+          "name": "exact-native-transport-observation",
+          "status": "passed"
+        },
+        {
+          "name": "pinned-mdbook-render",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1227,17 +1285,55 @@
             "intent_id": "intent:change_01M9AZ1TVYNMSKKHNNNPTZH2PP",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9AZ1TZNF8HQDTKKS1ZZ5XQ2",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9AZ1TVYNMSKKHNNNPTZH2PP",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9AZ1TZNF8HQDTKKS1ZZ5XQ2": {
+            "evidence_only": true,
+            "id": "branch_01M9AZ1TZNF8HQDTKKS1ZZ5XQ2",
+            "intent_id": "intent:change_01M9AZ1TVYNMSKKHNNNPTZH2PP",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "docs/book/src/concepts/interoperability.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Pinned mdBook v0.4.40 built the book offline in the disposable Linux runtime. The rendered guidance describes the signed v0.181.9 example and its individually measured Local schema probe."
+                ],
+                "proof_refs": [
+                  "pinned-mdbook-render",
+                  "exact-native-transport-observation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "Pinned mdBook v0.4.40 built the book offline in the disposable Linux runtime. The rendered guidance describes the signed v0.181.9 example and its individually measured Local schema probe."
+      ],
+      "inspected_files": [
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/book/src/concepts/interoperability.md"
+      ],
       "intent_id": "intent:change_01M9AZ1TVYNMSKKHNNNPTZH2PP",
       "modified_files": [],
       "next_transitions": [
