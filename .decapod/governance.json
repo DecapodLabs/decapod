@@ -1868,6 +1868,11 @@
       "id": "chk-2236-post2288--manifest-json",
       "summary": "Refresh .manifest.json attestation on signed v0.181.5 after integrating #2288 (#2236)",
       "input_digest": "sha256:288c76da975e1f5d26f968e7c3faffdd99dfae2386bdc365c36b34d0183d3c74"
+    },
+    {
+      "id": "chk-2236-post2288-architecture-md",
+      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
+      "input_digest": "sha256:37c9bcd87e4624ac6473baa0f5b7b516eca43c7eda93e03a1be05df1b7640ea2"
     }
   ],
   "intents": {
@@ -1915,9 +1920,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md on signed v0.181.5 (982019ab3) with #2236 explicit actor threading, supervised worker isolation, and full upper scaffold.",
-          "reviewed_code_fingerprint": "88f45eae87bcaea3290e7b00534399e4af5118eaba6990b57b409b5951ba9eac",
-          "reviewed_diff_fingerprint": "5130e68fa0f8d9e43040c1de30e704ada928bce51c9dfad702d750888d1da2aa",
+          "reason": "Verified ARCHITECTURE.md on signed v0.181.5 after integrating f5e42d2fb (#2288) alongside #2236 explicit actor threading and worker isolation.",
+          "reviewed_code_fingerprint": "ffcdc8c2d88e1f3ac806b553e0a58b3199bf29aa60b55a8494bac353abe91c94",
+          "reviewed_diff_fingerprint": "c582b045390223b444b7808db90e706208d611aa39dac9fbd5eae70365e8182c",
           "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
         },
         {
@@ -1945,7 +1950,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796714658Z"
+      "updated_at": "1796715522Z"
     },
     "trajectory": {
       "active_boundaries": [
