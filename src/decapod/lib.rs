@@ -6647,26 +6647,35 @@ fn renew_agent_session_core(
     Ok((updated, password_delivery))
 }
 
-/// Detect privileged or reserved identities whose sessions MUST NOT be
-/// auto-acquired (#2294). Automatic session acquisition is strictly limited to
-/// normal `basic`-trust agent identities and never grants privileges or elevates trust.
-fn is_privileged_session_identity(store_root: &Path, agent_id: &str) -> bool {
+/// Classify automatic session eligibility using the configured policy store.
+/// A clean bootstrap has no store. An unavailable store cannot authorize issuance.
+fn is_privileged_session_identity(
+    store_root: &Path,
+    agent_id: &str,
+) -> Result<bool, error::DecapodError> {
     if matches!(agent_id, "operator" | "decapod" | "cli") {
-        return true;
+        return Ok(true);
     }
+    let unavailable = || {
+        error::DecapodError::ValidationError(format!(
+            "SESSION_TRUST_UNAVAILABLE: could not confirm automatic session eligibility for agent '{agent_id}' from the policy datastore"
+        ))
+    };
     let db_path = plugins::policy::policy_db_path(store_root);
-    if !db_path.is_file() {
-        return false;
+    match std::fs::symlink_metadata(&db_path) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+        Ok(meta) if meta.is_file() || meta.file_type().is_symlink() => {}
+        _ => return Err(unavailable()),
     }
-    let Some(db_str) = db_path.to_str() else {
-        return false;
-    };
-    let Ok(conn) = core::db::db_connect_for_validate(db_str) else {
-        return false;
-    };
-    let trust = plugins::policy::actor_trust_level_on_conn(&conn, agent_id)
-        .unwrap_or_else(|_| "basic".to_string());
-    plugins::policy::trust_level_to_int(&trust) > plugins::policy::trust_level_to_int("basic")
+    let db_str = db_path.to_str().ok_or_else(unavailable)?;
+    let conn = core::db::db_connect_for_validate(db_str).map_err(|_| unavailable())?;
+    let trust =
+        plugins::policy::actor_trust_level_on_conn(&conn, agent_id).map_err(|_| unavailable())?;
+    match trust.as_str() {
+        "untrusted" | "basic" => Ok(false),
+        "verified" | "core" => Ok(true),
+        _ => Err(unavailable()),
+    }
 }
 
 fn privileged_auto_acquire_denied(agent_id: &str, detail: &str) -> error::DecapodError {
@@ -6685,7 +6694,12 @@ fn ensure_session_valid_in_dir(
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
-    let is_privileged = is_privileged_session_identity(&store_root, agent_id);
+    // A valid existing session can be authenticated independently. The
+    // auto-acquire path itself must obtain the current policy classification.
+    let is_privileged = matches!(
+        is_privileged_session_identity(&store_root, agent_id),
+        Ok(true)
+    );
     let strict_no_auto = !allow_process_cache || no_auto_acquire || is_privileged;
     let is_cloud = core::cloud_workspace::is_cloud_project(project_root);
     let expired_local_agents = if is_cloud {
@@ -6824,7 +6838,7 @@ fn auto_acquire_session_with_cache(
     let store_root = find_governance_root(project_root)
         .join(".decapod")
         .join("data");
-    if is_privileged_session_identity(&store_root, agent_id) {
+    if is_privileged_session_identity(&store_root, agent_id)? {
         return Err(privileged_auto_acquire_denied(
             agent_id,
             "auto-acquisition is prohibited for privileged or reserved identities",
