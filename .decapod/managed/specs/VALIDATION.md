@@ -3159,3 +3159,7 @@ The Linux Bazel setup executable omits debug sections to fit the authenticated a
 ## Host signer stream mode
 
 The native socket regression sets an accepted stream to nonblocking mode before the production handler runs. It checks that the handler enables blocking reads with read and write idle timeouts and returns the existing typed invalid-request result. The authenticated loopback custody suite covers ordinary Cloud relay admission.
+
+## Synthetic Git and GitHub CLI fixture writes
+
+The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
