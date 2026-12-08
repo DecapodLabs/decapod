@@ -1898,6 +1898,11 @@
       "id": "chk-2236-post2288-security-md",
       "summary": "Refresh SECURITY.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
       "input_digest": "sha256:1d28f5bdf5dd813a6a11a6ca93a536cbc2090e5507b44339382ef8a53f32b3b9"
+    },
+    {
+      "id": "chk-2236-post2288-semantics-md",
+      "summary": "Refresh SEMANTICS.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
+      "input_digest": "sha256:d2a53c82720d3d13c8641a69284805b68c0a664933f033b142bf861f7d760b3f"
     }
   ],
   "intents": {
