@@ -3185,3 +3185,12 @@ The request-failure tests write their synthetic Git and GitHub CLI scripts in a 
 ## GitHub workflow and run metadata recovery
 
 An authenticated validation read for GitHub workflow or run metadata can retry a classified temporary response once within the original request budget. The retry checks authorization again and retains the existing immutable source, workflow, run, and attempt validation. Access denials, cancellation, and output limits terminate the read. Foreign or superseded runs remain ineligible as proof.
+
+### Incomplete GitHub custody upload observations
+
+For a required job already reported successful in the authenticated GitHub
+attempt, source custody may recheck the same attempt's jobs once if its upload
+step is absent or still pending. The recheck preserves the existing deadline,
+job identity, other job evidence, and original archive inventory. It accepts
+only one completed, successful upload step. The archive and its inner
+producer evidence still require independent verification.
