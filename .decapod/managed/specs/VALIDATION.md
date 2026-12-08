@@ -3155,3 +3155,7 @@ The linked-checkout fixture preserves retained Local bytes across Cloud cutover 
 ## Linux setup proof artifacts
 
 The Linux Bazel setup executable omits debug sections to fit the authenticated archive’s existing member limit. The archive tests exercise the accepted limits and identify whether the compressed or expanded size exceeded its bound. Hosted proof must validate the exact provider output before publication.
+
+## Synthetic Git and GitHub CLI fixture writes
+
+The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so a parallel fork of the parent cannot retain its writable file descriptor. The eight focused tests cover provider responses, including quota, retry and cache handling.
