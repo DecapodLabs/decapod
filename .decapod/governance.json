@@ -1079,11 +1079,26 @@
     "base_commit": "127a23a29031139ece604597fb69f15b41c74783",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2275-archive-size-contract": {
+      "statement": "The isolated Bazel target omits debug sections on Linux and the verifier reports bounded size failures. Local tests checked the established import and the new diagnostic.",
+      "falsifier": "The applicable hosted Linux output exceeds the member bound, an invalid member is imported, or the refusal omits its member and limits.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/artifact_archive.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2275-proof-archive-scope",
       "summary": "Record the proof archive repair scope",
       "input_digest": "sha256:8483f83096684d3e5d4535f50b4fdcb6ce310a4e13ccdd24ae474cd19ff19962"
+    },
+    {
+      "id": "issue-2275-reviewed-proof",
+      "summary": "Record the source inventory and archive spec reviews",
+      "input_digest": "sha256:c8cf51b619e19b5ab60c11330958179ba128c82fad7599a7fb322e81c33e2bca"
     }
   ],
   "intents": {
@@ -1123,6 +1138,32 @@
         "Check the Linux-only Bazel compiler flag, confirm the reviewed source inventory, run archive unit tests, and require actual hosted custody to resume the exact candidate."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Linux build and diagnostics preserve the existing authenticated archive contract and its hard bounds.",
+          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
+          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
+          "spec_material_hash": "5d1b0321be8277468990771754e6be957262df8cd9209c5c4e084828a82c5be8"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The Linux build and diagnostics preserve the existing authenticated archive contract and its hard bounds.",
+          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
+          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
+          "spec_material_hash": "411128336ecf22fc3baae450fc91fc99a98757bb7d356c430994be8586d3a777"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The Linux build and diagnostics preserve the existing authenticated archive contract and its hard bounds.",
+          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
+          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
+          "spec_material_hash": "3f62ac4ddaaa7c7b575e29da4023fbebb32ce21bc2fa412711029ef9fcd7dc1c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Fit the Linux Bazel setup binary in the native proof archive (#2275)",
@@ -1131,7 +1172,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796692453Z"
+      "updated_at": "1796692491Z"
     },
     "trajectory": {
       "active_boundaries": [
