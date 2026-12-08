@@ -1099,6 +1099,11 @@
       "id": "issue-2275-reviewed-proof",
       "summary": "Record the source inventory and archive spec reviews",
       "input_digest": "sha256:c8cf51b619e19b5ab60c11330958179ba128c82fad7599a7fb322e81c33e2bca"
+    },
+    {
+      "id": "issue-2275-all-current-spec-reviews",
+      "summary": "Bind the operating specs to the archive repair",
+      "input_digest": "sha256:08927fe79bd90589098149763fac6e16ffeecbf265a7d064fc6d04c9332df4e8"
     }
   ],
   "intents": {
@@ -1142,7 +1147,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Linux build and diagnostics preserve the existing authenticated archive contract and its hard bounds.",
+          "reason": "Reviewed the isolated Bazel flag, source inventory, and import diagnostic. The current contract remains applicable to the exact implementation.",
           "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
           "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
           "spec_material_hash": "5d1b0321be8277468990771754e6be957262df8cd9209c5c4e084828a82c5be8"
@@ -1150,15 +1155,23 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The Linux build and diagnostics preserve the existing authenticated archive contract and its hard bounds.",
+          "reason": "Bind current prose to the Linux Bazel artifact, unchanged import limits, and byte-count diagnostic.",
           "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
           "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
           "spec_material_hash": "411128336ecf22fc3baae450fc91fc99a98757bb7d356c430994be8586d3a777"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The Linux target produces a smaller executable through the same hosted build and authenticated import. Existing operator commands and deployment steps still apply.",
+          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
+          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
+          "spec_material_hash": "c03a78e8579add3c54bc292544fc70857cf7c15b2cd472d6cb6dd0e25121ce7c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The Linux build and diagnostics preserve the existing authenticated archive contract and its hard bounds.",
+          "reason": "Reviewed the isolated Bazel flag, source inventory, and import diagnostic. The current contract remains applicable to the exact implementation.",
           "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
           "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
           "spec_material_hash": "3f62ac4ddaaa7c7b575e29da4023fbebb32ce21bc2fa412711029ef9fcd7dc1c"
@@ -1172,7 +1185,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796692491Z"
+      "updated_at": "1796692762Z"
     },
     "trajectory": {
       "active_boundaries": [
