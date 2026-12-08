@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "accepted_commit": "c9636ac7ac550af6e5ae697a842dc90549380539",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,156 +1075,38 @@
     }
   },
   "change": {
-    "id": "change_01M93PJ2BV0N4W4C4YKB229CAF",
-    "base_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
+    "id": "change_01M9B7T2H95NYZSJPXB4YCHDVA",
+    "base_commit": "c9636ac7ac550af6e5ae697a842dc90549380539",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "issue-2111-2181-exact-provider": {
-      "statement": "Bounded authenticated read retry preserves provider identity and known refusals, and atomic fixture installation permits stable concurrent launches.",
-      "falsifier": "A retry skips authorization, replaces run identity, repeats a known denial, or concurrent execution observes a partially created synthetic command.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/mod.rs"
-      ]
-    },
-    "issue-2111-after-actor-isolation-composed-evidence": {
-      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. The exact composed product passed 127 snapshot-provider tests and four worker-isolation tests. It reauthorizes temporary failures, preserves denial, and refuses stale or foreign runs.",
-      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/mod.rs"
-      ]
-    },
-    "issue-2111-after-datastore-qualification-composed-evidence": {
-      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. The exact composed provider source passed 127 non-Buildkite provider tests under the prospective v0.181.10 package version. It reauthorizes temporary failures, preserves denial, and refuses stale or foreign runs.",
-      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/mod.rs"
-      ]
-    },
-    "issue-2111-after-provider-fixtures-composed-evidence": {
-      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. All ten request-failure cases and three identity controls passed on the same source, including temporary failures, reauthorization, permanent denial, and refusal of stale or foreign runs.",
-      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/mod.rs"
-      ]
-    },
-    "issue-2111-v01791-composed-evidence": {
-      "statement": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures. The applicable focused tests passed on the composition.",
-      "falsifier": "The read retry bypasses authorization or snapshot identity checks, retries a known denial, or the Linux test runner receives ETXTBSY launching the synthetic CLI.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/mod.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "issue-2111-2181-proof",
-      "summary": "Record exact GitHub provider and concurrent fixture evidence",
-      "input_digest": "sha256:f523c8f4ad91f9dac13b4f70a529fc97878ed9cb72cecf557f432b712523f05d"
-    },
-    {
-      "id": "issue-2111-2181-reviews",
-      "summary": "Record GitHub provider retry specification reviews",
-      "input_digest": "sha256:cc6ab8f115982bf738a880e810ebbcd0e337565f1ecb0b15913c1390d53f769a"
-    },
-    {
-      "id": "issue-2111-2181-v01753-merge",
-      "summary": "Integrate signed v0.175.3",
-      "input_digest": "sha256:5f929b40c00c12f44dd601fe4097d559ec59ea74fe1389fec87fe1e3ecb6a48d"
-    },
-    {
-      "id": "issue-2111-2181-v01753-reviews",
-      "summary": "Record scope and specification reviews against v0.175.3",
-      "input_digest": "sha256:1171b8129af4ad425160cecee40c1e801dbb8e64987e0ed66bb8f411da67805e"
-    },
-    {
-      "id": "issue-2111-v01791-merge",
-      "summary": "Integrate signed master after PR #2252",
-      "input_digest": "sha256:7da969188265b483e420fab65204120097135da49bc702afe088900cac45de70"
-    },
-    {
-      "id": "issue-2111-v01791-scope",
-      "summary": "Record the rebased scope for issue #2111",
-      "input_digest": "sha256:247a79b3407322a0a7d4000c919b3a9c85b14b853af00f449c1a92474614901f"
-    },
-    {
-      "id": "issue-2111-v01791-reviews",
-      "summary": "Record exact v0.179.1 reviews for issue #2111",
-      "input_digest": "sha256:7ed62b324e484c6a0a52066e13cae42a5f447d18ef106073362acc577f8a1744"
-    },
-    {
-      "id": "issue-2111-after-provider-fixtures-merge",
-      "summary": "Integrate the released provider fixture fix",
-      "input_digest": "sha256:390e10b5d562032e523a880a617603921069c93c22d9cea252d30c4d3b9f5588"
-    },
-    {
-      "id": "issue-2111-after-provider-fixtures-scope",
-      "summary": "Record current-base review for GitHub metadata recovery",
-      "input_digest": "sha256:583a4e68c88511579052c8958b88cd4566af53411cbeea5f55894824a417c9b0"
-    },
-    {
-      "id": "issue-2111-after-provider-fixtures-reviews",
-      "summary": "Record verified GitHub metadata recovery evidence",
-      "input_digest": "sha256:6349858e9a5b052a36c7bf55dbaf4a3b4bbd750edfd42b937593478c01646ed7"
-    },
-    {
-      "id": "issue-2111-after-actor-isolation-merge",
-      "summary": "Integrate the released actor isolation fix",
-      "input_digest": "sha256:38a66530091261d554c198a8d7ebfa87210f2817d0e0977afccfc212cf5a9a0f"
-    },
-    {
-      "id": "issue-2111-after-actor-isolation-scope",
-      "summary": "Record current-base review for GitHub metadata recovery",
-      "input_digest": "sha256:ec3e093cf2d31b6231dc1d0000e6e2ffc7084d1dbb8c6b3ad1f0189c8afb8e11"
-    },
-    {
-      "id": "issue-2111-after-actor-isolation-reviews",
-      "summary": "Record verified GitHub metadata recovery evidence",
-      "input_digest": "sha256:f06ba34e4616dba6789deed825a67e69f13235c41084d15efd7069107f337a31"
-    },
-    {
-      "id": "issue-2111-after-datastore-qualification-merge",
-      "summary": "Integrate the released datastore qualification",
-      "input_digest": "sha256:b50307b05425e09c64a1bfc64075a80f0fb9bd26882585dd14ddb0f713c50ca7"
-    },
-    {
-      "id": "issue-2111-after-datastore-qualification-scope",
-      "summary": "Record current-base review for GitHub metadata recovery",
-      "input_digest": "sha256:906076d53414ec08c992093ace4b6ba36b171d4978d9ee995b60aedda46c174a"
-    },
-    {
-      "id": "issue-2111-after-datastore-qualification-reviews",
-      "summary": "Record verified GitHub metadata recovery evidence",
-      "input_digest": "sha256:941b44c7b5ea09396541963ff56a1a6eeff72308cc99d63f61a3bef2d160cd8d"
+      "id": "issue-2303-upload-confirmation-plan",
+      "summary": "Record the GitHub custody upload verification plan",
+      "input_digest": "sha256:e57ee4e5ecb38588ec9e3d0ee4fcaab04b7574a03b1d1dcd12b7997f8d077922"
     }
   ],
   "intents": {
-    "intent:change_01M93PJ2BV0N4W4C4YKB229CAF": {
+    "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/snapshot_provider/mod.rs",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
+        "allow:[src/decapod/core/snapshot_provider/github_artifacts.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
         ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
+      "id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Recover exact GitHub metadata reads and stabilize concurrent proof fixtures\n\nGitHub #2111 and #2181. Combine the two verified changes to the same provider module against the current signed source.",
-      "refined_intent": "Recover exact GitHub metadata reads and stabilize concurrent proof fixtures\n\nGitHub #2111 and #2181. Combine the two verified changes to the same provider module against the current signed source.",
+      "raw_intent": "Confirm transient missing GitHub custody upload metadata (#2303)\n\nConfirm one incomplete observation of a required GitHub Actions custody upload using the same repository, workflow, run, attempt and job inside the existing deadline. Require successful completion and authenticate the uploaded archive independently.",
+      "refined_intent": "Confirm transient missing GitHub custody upload metadata (#2303)\n\nConfirm one incomplete observation of a required GitHub Actions custody upload using the same repository, workflow, run, attempt and job inside the existing deadline. Require successful completion and authenticate the uploaded archive independently.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1258,104 +1140,124 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
+          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
+          "duty_id": "duty:product:ux_problem_acceptance",
+          "evidence_kind": "interactive_observation",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+          "owner": "codex-issue-iteration-custody-read",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
         },
         {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
+          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
+          "duty_id": "duty:ux:spatial_discoverability_context",
+          "evidence_kind": "interactive_observation",
+          "function": "design_ux",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+          "owner": "codex-issue-iteration-custody-read",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
+        },
+        {
+          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
+          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:ux_implementation_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+          "owner": "codex-issue-iteration-custody-read",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
         },
         {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
+          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
+          "duty_id": "duty:qa:behavior_negative_control_tests",
           "evidence_kind": "failing_baseline_control",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+          "owner": "codex-issue-iteration-custody-read",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
         },
         {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
+          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
-          "owner": "codex-issue-iteration",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
+          "duty_id": "duty:docs:affected_ux_guidance",
           "evidence_kind": "docs_alignment_check",
           "function": "docs_support",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+          "owner": "codex-issue-iteration-custody-read",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
+        },
+        {
+          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
+          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:ops:ux_runtime_reliability",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+          "owner": "codex-issue-iteration-custody-read",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1369,156 +1271,78 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
-          "owner": "codex-issue-iteration",
+          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+          "owner": "codex-issue-iteration-custody-read",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
         }
       ],
       "human_questions": [],
-      "intent": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline.",
-      "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
+      "intent": "Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
+      "original_request": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes.",
       "phases": [],
       "proof_hooks": [
-        "Verify transient metadata recovery, denial, retry authorization, and immutable run identity."
+        "Prove a single same-attempt recovery for an incomplete required upload. Preserve authoritative failure, ambiguity, immutable identity, archive verification and the original provider budget."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
-          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
-          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
-          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
-          "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
-          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
-          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
-          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
-          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Recover temporary GitHub proof metadata reads",
+      "title": "Confirm incomplete GitHub measured custody upload status",
       "todo_ids": [
-        "bugs_01m93pf4exzfk5v3"
+        "code_01m9b7p23yy2jet9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796742245Z"
+      "updated_at": "1796747402Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cf0005308fd8ab0586c05a41822ad666d696e1ab246f3f3d28e7838a09d198f9",
-      "checks": [
-        {
-          "name": "macos-and-twelve-linux-arm64-provider-runs",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:88c2f07534b12d3c597a74a0f33dc8852c35454fc78c04866db2d27c3fba0d78",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
+            "intent_id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
+            "intent_id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M93PJ2F97142J1DZ4YT3954N",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M93PJ2F97142J1DZ4YT3954N": {
-            "evidence_only": true,
-            "id": "branch_01M93PJ2F97142J1DZ4YT3954N",
-            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
-            "steps": [
-              {
-                "action": "verification",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/snapshot_provider/mod.rs",
-                  "On signed v0.175.2 the exact candidate passed all ten focused provider tests on Apple Silicon and in all twelve eight-worker runs on offline Linux ARM64. Live run 47545992734 attempt 1 recovered on the exact metadata read with no authority or artifact change."
-                ],
-                "proof_refs": [
-                  "macos-and-twelve-linux-arm64-provider-runs"
-                ],
-                "scope": [
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md]",
-                  "allow:[src/decapod/core/snapshot_provider/mod.rs"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "On signed v0.175.2 the exact candidate passed all ten focused provider tests on Apple Silicon and in all twelve eight-worker runs on offline Linux ARM64. Live run 47545992734 attempt 1 recovered on the exact metadata read with no authority or artifact change."
-      ],
-      "inspected_files": [
-        "src/decapod/core/snapshot_provider/mod.rs"
-      ],
-      "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/snapshot_provider/mod.rs"
+        "allow:[src/decapod/core/snapshot_provider/github_artifacts.rs",
+        "src/decapod/core/validation_runtime/snapshot/source_import.rs"
       ],
-      "run_id": "branch_01M93PJ2F97142J1DZ4YT3954N",
+      "run_id": "branch_01M9B7T2MH255E05XSJ5T8CYPM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m93pf4exzfk5v3",
+      "task_id": "code_01m9b7p23yy2jet9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
