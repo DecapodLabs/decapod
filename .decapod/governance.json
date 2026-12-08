@@ -1127,6 +1127,11 @@
       "id": "issue-2278-after-2079-merge",
       "summary": "Integrate signed master after the Docs release",
       "input_digest": "sha256:1cf06db65aace3bfbc29545fe9e2278e2addd3d4325be3708060804e14f1baa8"
+    },
+    {
+      "id": "issue-2278-after-2079-scope",
+      "summary": "Record current-base review for TOML materiality",
+      "input_digest": "sha256:85fe3e1a99d6363bfe173f356bd6df792dd9af04215b9b3ff843216bd1193c64"
     }
   ],
   "intents": {
@@ -1208,7 +1213,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796706255Z"
+      "updated_at": "1796712725Z"
     },
     "trajectory": {
       "active_boundaries": [
