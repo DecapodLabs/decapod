@@ -1104,6 +1104,11 @@
       "id": "issue-2241-after-2278-merge",
       "summary": "Integrate signed master after the signed TOML materiality release",
       "input_digest": "sha256:e62f53906cb6731c07f3e506ef299c486ce732fe9856613dd3a6a3fcc06a11fd"
+    },
+    {
+      "id": "issue-2241-after-2278-scope",
+      "summary": "Record current-base review for the Rustup controller prerequisite",
+      "input_digest": "sha256:386bab2524bd37b653e255dba2019e6038922f635ce3117628e4009fa732c1d0"
     }
   ],
   "intents": {
@@ -1137,10 +1142,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Admit only the exact reviewed shared Rustup action digest on GitHub Actions before activating the retry.",
+      "intent": "Recognize the reviewed retry action digest at its existing GitHub Actions path ahead of activation.",
       "phases": [],
       "proof_hooks": [
-        "Verify the previous action remains active and the reviewed bytes preserve the required check catalog at their original path."
+        "Verify the proposed carrier digest at only its original path and preserve the existing source proof catalog."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796714018Z"
+      "updated_at": "1796718637Z"
     },
     "trajectory": {
       "active_boundaries": [
