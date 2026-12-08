@@ -386,6 +386,9 @@ fn signer_reads_a_nonblocking_accepted_stream_in_blocking_mode() {
     let flags = unsafe { libc::fcntl(observer.as_raw_fd(), libc::F_GETFL) };
     assert!(flags >= 0, "failed to read accepted socket flags");
     assert_eq!(flags & libc::O_NONBLOCK, 0);
+    let idle_timeout = Some(std::time::Duration::from_secs(15));
+    assert_eq!(observer.read_timeout().unwrap(), idle_timeout);
+    assert_eq!(observer.write_timeout().unwrap(), idle_timeout);
 
     let mut response = String::new();
     BufReader::new(client)
