@@ -17916,7 +17916,12 @@ mod rpc_handlers {
                 let result = ValidateRunResult {
                     success: true,
                     report: "All validation gates passed".to_string(),
-                    scope: if invocation.target.is_some() {
+                    scope: if invocation.target.is_some()
+                        || matches!(
+                            readiness.scope,
+                            core::repository_profile::READINESS_SCOPE
+                                | core::repository_profile::LOCAL_GIT_READINESS_SCOPE
+                        ) {
                         readiness.scope.into()
                     } else {
                         scope.label().into()
