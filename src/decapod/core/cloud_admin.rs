@@ -686,20 +686,26 @@ pub fn orgs(
                     let matching_projects: Vec<&Value> = projects
                         .iter()
                         .filter(|p| {
-                            let p_org = p.get("organization_id").and_then(Value::as_str);
-                            let p_cloud_org = p.get("cloud_org_id").and_then(Value::as_str);
-                            (!org_id.is_empty() && p_org == Some(org_id.as_str()))
-                                || (cloud_org_id.is_some()
-                                    && p_cloud_org == cloud_org_id.as_deref())
+                            project_belongs_to_org(
+                                p,
+                                &org_id,
+                                cloud_org_id.as_deref(),
+                                slug.as_deref(),
+                            )
                         })
                         .collect();
 
-                    let authorized_repo_count = matching_projects
+                    let derived_authorized_repo_count = matching_projects
                         .iter()
-                        .filter(|p| {
-                            p.get("backend_authorized").and_then(Value::as_bool) == Some(true)
-                        })
+                        .filter(|p| project_backend_authorization(p) == Some(true))
                         .count() as u64;
+
+                    let authorized_repo_count = org
+                        .get("authorized_project_count")
+                        .and_then(Value::as_u64)
+                        .map_or(derived_authorized_repo_count, |server_count| {
+                            server_count.max(derived_authorized_repo_count)
+                        });
 
                     let paid_repo_seat_assigned = org
                         .get("paid_repo_seat_assigned")
@@ -709,9 +715,7 @@ pub fn orgs(
                                 matching_projects
                                     .iter()
                                     .find(|p| project_matches_id(p, pid))
-                                    .and_then(|p| {
-                                        p.get("backend_authorized").and_then(Value::as_bool)
-                                    })
+                                    .and_then(|p| project_backend_authorization(p))
                             })
                         })
                         .unwrap_or(authorized_repo_count > 0);
@@ -2714,6 +2718,47 @@ fn find_member_account_id_for_slot(
     Err(DecapodError::ValidationError(format!(
         "Seat slot {target_slot} was not found among active members in organization `{org_id}` (run `decapod cloud members list`)."
     )))
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn project_belongs_to_org(
+    project: &Value,
+    org_id: &str,
+    cloud_org_id: Option<&str>,
+    slug: Option<&str>,
+) -> bool {
+    let p_org = project
+        .get("organization_id")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty());
+    let p_cloud_org = project
+        .get("cloud_org_id")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty());
+    if (!org_id.is_empty() && p_org == Some(org_id))
+        || (cloud_org_id.is_some() && p_cloud_org == cloud_org_id)
+    {
+        return true;
+    }
+    if p_org.is_some() || p_cloud_org.is_some() {
+        return false;
+    }
+    ["project_id", "id", "canonical_name", "repo_id"]
+        .into_iter()
+        .filter_map(|key| project.get(key).and_then(Value::as_str))
+        .filter_map(|value| value.split_once('/'))
+        .any(|(owner, _repo)| {
+            (!org_id.is_empty() && owner.eq_ignore_ascii_case(org_id))
+                || slug.is_some_and(|s| !s.is_empty() && owner.eq_ignore_ascii_case(s))
+        })
+}
+
+#[cfg(feature = "supabase-cloud")]
+fn project_backend_authorization(project: &Value) -> Option<bool> {
+    project
+        .get("backend_authorized")
+        .and_then(Value::as_bool)
+        .or_else(|| project.get("authorized").and_then(Value::as_bool))
 }
 
 #[cfg(feature = "supabase-cloud")]

@@ -910,6 +910,7 @@ impl RuleRegistry {
                 required_steps: vec![
                     "Inspect the exact candidate diff, transition ID (`<transition-id>`), and changed proof-relevant paths before PR review/merge.".to_string(),
                     "Preserve the accepted proof policy or provide an independently verified exact transition approval for `<transition-id>` under scope `repo.pr-readiness.v1`.".to_string(),
+                    "For local canonical-ledger authorization, a human maintainer must execute under an authenticated core-trust operator identity (for example `DECAPOD_AGENT_ID=operator`, distinct from `--actor <maintainer>` human attribution) bound to the exact candidate commit.".to_string(),
                     "For CI, pass a maintainer-signed receipt in DECAPOD_REPO_TRANSITION_APPROVAL; for Cloud validation, pass an authenticated Cloud decision ID in DECAPOD_REPO_TRANSITION_DECISION_ID (or merge via PR review when configured).".to_string(),
                 ],
                 autonomous_remediation_permitted: false,
