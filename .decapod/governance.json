@@ -1087,6 +1087,15 @@
       "proof_refs": [
         "tests/workspace_gc_storage_2034_2035.rs"
       ]
+    },
+    "issue-2281-directory-scan-evidence": {
+      "statement": "The exact composed v0.181.8 checkout passed one directory-scan regression and all thirteen GC and storage integration tests. It stops recursive accounting at the existing deadline and preserves incomplete candidates for retry.",
+      "falsifier": "An expired scan supplies partial bytes to a cleanup effect, or an unbounded retry changes normal accounting or custody behavior.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/workspace_storage.rs",
+        "tests/workspace_gc_storage_2034_2035.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1104,6 +1113,11 @@
       "id": "issue-2281-scan-scope",
       "summary": "Record deadline scope for GC directory traversal",
       "input_digest": "sha256:62f346e34622679b422b5dc45d55063237d6331aab22ea1394d4e0880d3227f3"
+    },
+    {
+      "id": "issue-2281-directory-scan-evidence-recorded",
+      "summary": "Record tested scan and reclamation evidence",
+      "input_digest": "sha256:b91e6e7aa860f8057416e08c20cdc0542e5a0534e048ce8329664f79200df76f"
     }
   ],
   "intents": {
