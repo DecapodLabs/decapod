@@ -1079,11 +1079,26 @@
     "base_commit": "d04e0a2c6f98677812dd199ae32a6a006c531f0a",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2306-reviewed-pair-proof": {
+      "statement": "The finite proof controller keeps the existing source obligations and exclusions for the reviewed archive/image workflow pair. All 36 local readiness tests passed, including missing, duplicate, and foreign workflow controls.",
+      "falsifier": "The current approved configuration changes obligations, or an absent companion, duplicate image publisher, wrong workflow bytes, or foreign path is admitted.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2306-workflow-pair-plan",
       "summary": "Record the reviewed release workflow pair qualification plan",
       "input_digest": "sha256:7a14a8f573ee5f19ce7a7b316fff30892ea52f944914d2f9860572a001fb34fa"
+    },
+    {
+      "id": "issue-2306-workflow-pair-evidence",
+      "summary": "Record passing paired release workflow controller tests",
+      "input_digest": "sha256:7e09bb475f25ed51bb44dabc741523217a892f47a6e19ddfb0e7570077369234"
     }
   ],
   "intents": {
