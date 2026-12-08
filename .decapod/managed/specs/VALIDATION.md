@@ -3175,3 +3175,7 @@ The carrier fixture compares canonical paths when checking the executor location
 ## Synthetic Git and GitHub CLI fixture writes
 
 The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
+
+## GitHub workflow and run metadata recovery
+
+An authenticated validation read for GitHub workflow or run metadata can retry a classified temporary response once within the original request budget. The retry checks authorization again and retains the existing immutable source, workflow, run, and attempt validation. Access denials, cancellation, and output limits terminate the read. Foreign or superseded runs remain ineligible as proof.
