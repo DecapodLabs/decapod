@@ -1137,6 +1137,11 @@
       "id": "issue-2111-after-provider-fixtures-merge",
       "summary": "Integrate the released provider fixture fix",
       "input_digest": "sha256:390e10b5d562032e523a880a617603921069c93c22d9cea252d30c4d3b9f5588"
+    },
+    {
+      "id": "issue-2111-after-provider-fixtures-scope",
+      "summary": "Record current-base review for GitHub metadata recovery",
+      "input_digest": "sha256:583a4e68c88511579052c8958b88cd4566af53411cbeea5f55894824a417c9b0"
     }
   ],
   "intents": {
@@ -1315,11 +1320,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures.",
+      "intent": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline.",
       "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
+        "Verify transient metadata recovery, denial, retry authorization, and immutable run identity."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1353,7 +1358,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796598547Z"
+      "updated_at": "1796728985Z"
     },
     "trajectory": {
       "active_boundaries": [
