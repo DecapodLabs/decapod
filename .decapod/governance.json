@@ -1863,6 +1863,11 @@
       "id": "chk-2236-merge-f5e42d2fb",
       "summary": "Integrate origin/master f5e42d2fb (PR #2288 TOML parser in spec materiality checks) while preserving #2236 source, tests, and full living specs",
       "input_digest": "sha256:75719a2405abdb46714e4ff1279f11bc59c99bd7a8dc737763a52191140aae48"
+    },
+    {
+      "id": "chk-2236-post2288--manifest-json",
+      "summary": "Refresh .manifest.json attestation on signed v0.181.5 after integrating #2288 (#2236)",
+      "input_digest": "sha256:288c76da975e1f5d26f968e7c3faffdd99dfae2386bdc365c36b34d0183d3c74"
     }
   ],
   "intents": {
