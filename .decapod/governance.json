@@ -1178,6 +1178,11 @@
       "id": "cp-merge-master-01819",
       "summary": "Merge origin/master (1cdac9aa5, v0.181.9) into #2277 branch",
       "input_digest": "sha256:79f555957d42e8c3ea2e2c5450a8b756f2fee1976a40c81cd79858a9fd55a2f5"
+    },
+    {
+      "id": "cp-rebind-reviews-01819",
+      "summary": "Re-bind spec reviews for v0.181.9",
+      "input_digest": "sha256:607789846288ae0829623ea5d518b8b1f0942343e6b605d0df7353a9fbc2c73b"
     }
   ],
   "intents": {
@@ -1221,33 +1226,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture spec with v0.181.8 reconciled 36-table semantic inventory, directed multigraph relationships, non-DB artifacts, and runtime catalog conformance while preserving #2236 actor isolation.",
-          "reviewed_code_fingerprint": "5f4ae2f0b502e12a200f08f5f72f99f08819b220d44a6265e8ade131f5907a63",
-          "reviewed_diff_fingerprint": "2298737c6070be44b22cf5910029d67517b1469cccfc070d91f700d535c7deb7",
+          "reason": "Updated architecture spec with v0.181.9 reconciled 36-table semantic inventory, directed multigraph relationships, non-DB artifacts, and runtime catalog conformance while preserving #2236 actor isolation.",
+          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
+          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
           "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated interfaces spec with v0.181.8 semantic inventory contract, read-only reconstruction surface, cloud parity carrier alignment, and conformance suite while preserving #2236 native actor interfaces.",
-          "reviewed_code_fingerprint": "5f4ae2f0b502e12a200f08f5f72f99f08819b220d44a6265e8ade131f5907a63",
-          "reviewed_diff_fingerprint": "2298737c6070be44b22cf5910029d67517b1469cccfc070d91f700d535c7deb7",
+          "reason": "Updated interfaces spec with v0.181.9 semantic inventory contract, read-only reconstruction surface, cloud parity carrier alignment, and conformance suite while preserving #2236 native actor interfaces.",
+          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
+          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
           "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational topology change; v0.181.8 local runtime SQLite catalog is verified while remote Postgres catalog proof remains explicitly pending.",
-          "reviewed_code_fingerprint": "5f4ae2f0b502e12a200f08f5f72f99f08819b220d44a6265e8ade131f5907a63",
-          "reviewed_diff_fingerprint": "2298737c6070be44b22cf5910029d67517b1469cccfc070d91f700d535c7deb7",
+          "reason": "No operational topology change; v0.181.9 local runtime SQLite catalog is verified while remote Postgres catalog proof remains explicitly pending.",
+          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
+          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary weakened; descriptive v0.181.8 semantic inventory preserves #2236 actor isolation and fail-closed write/custody/approval boundaries while excluding machine-private secrets.",
-          "reviewed_code_fingerprint": "5f4ae2f0b502e12a200f08f5f72f99f08819b220d44a6265e8ade131f5907a63",
-          "reviewed_diff_fingerprint": "2298737c6070be44b22cf5910029d67517b1469cccfc070d91f700d535c7deb7",
+          "reason": "No security boundary weakened; descriptive v0.181.9 semantic inventory preserves #2236 actor isolation and fail-closed write/custody/approval boundaries while excluding machine-private secrets.",
+          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
+          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
           "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
@@ -1259,7 +1264,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796734156Z"
+      "updated_at": "1796737029Z"
     },
     "trajectory": {
       "active_boundaries": [
