@@ -1753,6 +1753,11 @@
       "id": "chk-2236-v01814-validation-md",
       "summary": "Refresh VALIDATION.md on signed v0.181.4 (#2236)",
       "input_digest": "sha256:51fdc02168ad45eb0a9b0d73e34262e449d5b2901e4247eb9074fe681c162e47"
+    },
+    {
+      "id": "chk-2236-merge-e8afaba6a",
+      "summary": "Integrate origin/master e8afaba6a (PR #2287 verified mdBook download) while preserving #2236 source, tests, and full living specs",
+      "input_digest": "sha256:f9db9cf9328089df6d87f8aa76746d58d4fbf3da784159c82d66600db171c041"
     }
   ],
   "intents": {
