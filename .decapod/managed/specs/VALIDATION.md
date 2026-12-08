@@ -3154,4 +3154,4 @@ The linked-checkout fixture preserves retained Local bytes across Cloud cutover 
 
 ## Workspace GC candidate budget
 
-The workspace GC integration fixture uses an owned standalone clone and a slow authenticated merge lookup. It checks that the collector reports an exhausted budget and preserves the candidate. A retry protects a unique local ref, then reclaims the eligible clone with a receipt after that ref is removed. Matching canonical refs and tags use exact names and object IDs.
+The workspace GC integration fixture uses an owned standalone clone and a slow authenticated merge lookup. It checks that the collector reports an exhausted budget and preserves the candidate. A retry protects a unique local ref, then reclaims the eligible clone with a receipt after that ref is removed. Matching canonical refs and tags use exact names and object IDs. The directory-scan regression exercises partial traversal, checks that an expired deadline produces no measurement, and verifies complete byte accounting on an unbounded retry.
