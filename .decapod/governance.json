@@ -1123,6 +1123,11 @@
       "id": "issue-2277-p1-v01815-reviews",
       "summary": "Re-bind spec reviews for release v0.181.5 (982019ab3)",
       "input_digest": "sha256:c2a3495538c4c8b997837e1ae745537b4c32ca89d346835e4a9a7603883247c4"
+    },
+    {
+      "id": "issue-2277-p1-merge-f5e42d2fb",
+      "summary": "Integrate signed master (f5e42d2fb)",
+      "input_digest": "sha256:b72d77d5fbbd271c8abd5a6fec5b90d8265c6d77fd5dabdffeac034316cd25fd"
     }
   ],
   "intents": {
