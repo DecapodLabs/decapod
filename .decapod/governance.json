@@ -1663,6 +1663,11 @@
       "id": "chk-2236-v01811-intent-md",
       "summary": "Refresh INTENT.md on signed v0.181.1 (#2236)",
       "input_digest": "sha256:315f8e021b0be6e87c1d0123c112948bc9e707d0a2a1c3847032e3f25c3a5aec"
+    },
+    {
+      "id": "chk-2236-v01811-interfaces-md",
+      "summary": "Refresh INTERFACES.md on signed v0.181.1 (#2236)",
+      "input_digest": "sha256:6ac02267bc7153babb425017f59c565a0f88d9fc5893c22d366a9f07557d57fc"
     }
   ],
   "intents": {
@@ -1718,9 +1723,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md on signed v0.181.0 after integrating a94708938 (#2172) alongside #2236 native actor and worker contracts.",
-          "reviewed_code_fingerprint": "0ae084fe7ddfd5c7425c49f6ddab2766973d02c093cb41ebdebb3eb987fa187a",
-          "reviewed_diff_fingerprint": "219007005bca89347fd911c00c7a5e1055ed42a3ee15e1020ab4a06b0a02a0d1",
+          "reason": "Verified INTERFACES.md on signed v0.181.1 (127a23a29) with #2236 native actor and supervised worker contracts and full upper scaffold.",
+          "reviewed_code_fingerprint": "17095b6a6f254d31d012bafbe93974464ee1032ee8e24c4a04ee550f46e886af",
+          "reviewed_diff_fingerprint": "4a1989b206672f47477ec4084bdecf138eeeba64a3aef7fe90dce913899a575d",
           "spec_material_hash": "93ccb4f7399442661ff0c646ff12b87e1b9ce5295ad24053db927eca2d88d2ab"
         },
         {
@@ -1740,7 +1745,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796690904Z"
+      "updated_at": "1796690912Z"
     },
     "trajectory": {
       "active_boundaries": [
