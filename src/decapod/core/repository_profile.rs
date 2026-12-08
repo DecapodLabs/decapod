@@ -885,6 +885,12 @@ pub(crate) fn verify_accepted_transition(
             accepted_base_sha,
             &accepted_decl.reviewed_sources_digest,
             &candidate_decl.reviewed_sources_digest,
+        ) || qualifies_candidate_self_version_bump_transition(
+            checkout_root,
+            accepted_base_sha,
+            candidate_head_sha,
+            &accepted_decl.reviewed_sources_digest,
+            &candidate_decl.reviewed_sources_digest,
         ) || qualifies_non_proof_source_inventory_transition(
             checkout_root,
             accepted_base_sha,
@@ -1517,6 +1523,426 @@ pub(crate) fn qualifies_release_only_inventory_transition(
     }
 
     false
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct CargoSelfVersionBump {
+    /// `Some(name)` for root `[package].version`; `None` for `[workspace.package].version`.
+    root_package_name: Option<String>,
+    old_version: String,
+    new_version: String,
+}
+
+fn parse_candidate_cargo_toml_self_version_bump(
+    old_toml: &str,
+    new_toml: &str,
+) -> Option<CargoSelfVersionBump> {
+    let old_doc: toml::Value = toml::from_str(old_toml).ok()?;
+    let new_doc: toml::Value = toml::from_str(new_toml).ok()?;
+    if old_doc == new_doc {
+        return None;
+    }
+
+    // Case 1: `[package].version` self-version bump.
+    if let (Some(old_pkg), Some(new_pkg)) = (
+        old_doc.get("package").and_then(toml::Value::as_table),
+        new_doc.get("package").and_then(toml::Value::as_table),
+    ) {
+        let old_name = old_pkg.get("name").and_then(toml::Value::as_str);
+        let new_name = new_pkg.get("name").and_then(toml::Value::as_str);
+        let old_ver = old_pkg.get("version").and_then(toml::Value::as_str);
+        let new_ver = new_pkg.get("version").and_then(toml::Value::as_str);
+        if let (Some(pkg_name), Some(new_pkg_name), Some(old_ver), Some(new_ver)) =
+            (old_name, new_name, old_ver, new_ver)
+            && !pkg_name.is_empty()
+            && pkg_name == new_pkg_name
+            && old_ver != new_ver
+            && parse_strict_semver(old_ver).is_some()
+            && parse_strict_semver(new_ver).is_some()
+        {
+            let mut patched = old_doc.clone();
+            patched
+                .get_mut("package")?
+                .as_table_mut()?
+                .insert("version".into(), toml::Value::String(new_ver.to_owned()));
+            if patched == new_doc {
+                return Some(CargoSelfVersionBump {
+                    root_package_name: Some(pkg_name.to_owned()),
+                    old_version: old_ver.to_owned(),
+                    new_version: new_ver.to_owned(),
+                });
+            }
+        }
+    }
+
+    // Case 2: `[workspace.package].version` self-version bump.
+    if let (Some(old_ws_pkg), Some(new_ws_pkg)) = (
+        old_doc
+            .get("workspace")
+            .and_then(|w| w.get("package"))
+            .and_then(toml::Value::as_table),
+        new_doc
+            .get("workspace")
+            .and_then(|w| w.get("package"))
+            .and_then(toml::Value::as_table),
+    ) {
+        let old_ver = old_ws_pkg.get("version").and_then(toml::Value::as_str);
+        let new_ver = new_ws_pkg.get("version").and_then(toml::Value::as_str);
+        if let (Some(old_ver), Some(new_ver)) = (old_ver, new_ver)
+            && old_ver != new_ver
+            && parse_strict_semver(old_ver).is_some()
+            && parse_strict_semver(new_ver).is_some()
+        {
+            let mut patched = old_doc.clone();
+            patched
+                .get_mut("workspace")?
+                .get_mut("package")?
+                .as_table_mut()?
+                .insert("version".into(), toml::Value::String(new_ver.to_owned()));
+            if patched == new_doc {
+                return Some(CargoSelfVersionBump {
+                    root_package_name: None,
+                    old_version: old_ver.to_owned(),
+                    new_version: new_ver.to_owned(),
+                });
+            }
+        }
+    }
+
+    None
+}
+
+fn is_candidate_cargo_lock_self_version_bump(
+    old_lock: &str,
+    new_lock: &str,
+    bump: &CargoSelfVersionBump,
+) -> bool {
+    let (Ok(mut old_doc), Ok(new_doc)) = (
+        toml::from_str::<toml::Value>(old_lock),
+        toml::from_str::<toml::Value>(new_lock),
+    ) else {
+        return false;
+    };
+    let (Some(old_pkgs), Some(new_pkgs)) = (
+        old_doc.get("package").and_then(toml::Value::as_array),
+        new_doc.get("package").and_then(toml::Value::as_array),
+    ) else {
+        return false;
+    };
+    if old_pkgs.len() != new_pkgs.len() {
+        return false;
+    }
+
+    let mut diff_indices = Vec::new();
+    for (idx, (old_pkg, new_pkg)) in old_pkgs.iter().zip(new_pkgs).enumerate() {
+        if old_pkg != new_pkg {
+            diff_indices.push(idx);
+        }
+    }
+    if diff_indices.is_empty() {
+        return false;
+    }
+    if bump.root_package_name.is_some() && diff_indices.len() != 1 {
+        return false;
+    }
+
+    for &pkg_idx in &diff_indices {
+        let (Some(old_pkg), Some(new_pkg)) =
+            (old_pkgs[pkg_idx].as_table(), new_pkgs[pkg_idx].as_table())
+        else {
+            return false;
+        };
+        let Some(old_name) = old_pkg.get("name").and_then(toml::Value::as_str) else {
+            return false;
+        };
+        let Some(new_name) = new_pkg.get("name").and_then(toml::Value::as_str) else {
+            return false;
+        };
+        if old_name.is_empty() || old_name != new_name {
+            return false;
+        }
+        if let Some(expected_name) = bump.root_package_name.as_deref()
+            && old_name != expected_name
+        {
+            return false;
+        }
+        // Only local workspace/root packages (no `source` and no `checksum`) may update.
+        if old_pkg.contains_key("source")
+            || new_pkg.contains_key("source")
+            || old_pkg.contains_key("checksum")
+            || new_pkg.contains_key("checksum")
+            || old_pkg.get("version").and_then(toml::Value::as_str)
+                != Some(bump.old_version.as_str())
+            || new_pkg.get("version").and_then(toml::Value::as_str)
+                != Some(bump.new_version.as_str())
+        {
+            return false;
+        }
+    }
+
+    if let Some(pkgs) = old_doc
+        .get_mut("package")
+        .and_then(toml::Value::as_array_mut)
+    {
+        for pkg_idx in diff_indices {
+            let Some(pkg_table) = pkgs.get_mut(pkg_idx).and_then(toml::Value::as_table_mut) else {
+                return false;
+            };
+            pkg_table.insert(
+                "version".into(),
+                toml::Value::String(bump.new_version.clone()),
+            );
+        }
+    } else {
+        return false;
+    }
+
+    old_doc == new_doc
+}
+
+fn is_candidate_cargo_self_version_bump(
+    checkout_root: &Path,
+    base_tree: &GitTreeInventory,
+    head_tree: &GitTreeInventory,
+    changed_paths: &[String],
+) -> bool {
+    if changed_paths.is_empty()
+        || !changed_paths
+            .iter()
+            .all(|p| p == "Cargo.toml" || p == "Cargo.lock")
+        || !changed_paths.iter().any(|p| p == "Cargo.toml")
+    {
+        return false;
+    }
+
+    let (Some(base_toml_entry), Some(head_toml_entry)) = (
+        base_tree.entries.get("Cargo.toml"),
+        head_tree.entries.get("Cargo.toml"),
+    ) else {
+        return false;
+    };
+    if base_toml_entry.mode != head_toml_entry.mode || base_toml_entry.oid == head_toml_entry.oid {
+        return false;
+    }
+    let (Some(old_toml), Some(new_toml)) = (
+        read_bounded_utf8_blob(checkout_root, base_toml_entry),
+        read_bounded_utf8_blob(checkout_root, head_toml_entry),
+    ) else {
+        return false;
+    };
+    let Some(bump) = parse_candidate_cargo_toml_self_version_bump(&old_toml, &new_toml) else {
+        return false;
+    };
+
+    if changed_paths.iter().any(|p| p == "Cargo.lock") {
+        let (Some(base_lock_entry), Some(head_lock_entry)) = (
+            base_tree.entries.get("Cargo.lock"),
+            head_tree.entries.get("Cargo.lock"),
+        ) else {
+            return false;
+        };
+        if base_lock_entry.mode != head_lock_entry.mode
+            || base_lock_entry.oid == head_lock_entry.oid
+        {
+            return false;
+        }
+        let (Some(old_lock), Some(new_lock)) = (
+            read_bounded_utf8_blob(checkout_root, base_lock_entry),
+            read_bounded_utf8_blob(checkout_root, head_lock_entry),
+        ) else {
+            return false;
+        };
+        if !is_candidate_cargo_lock_self_version_bump(&old_lock, &new_lock, &bump) {
+            return false;
+        }
+    }
+
+    true
+}
+
+fn is_candidate_node_self_version_bump(
+    checkout_root: &Path,
+    base_tree: &GitTreeInventory,
+    head_tree: &GitTreeInventory,
+    changed_paths: &[String],
+) -> bool {
+    if changed_paths.is_empty()
+        || !changed_paths
+            .iter()
+            .all(|p| p == "package.json" || p == "package-lock.json")
+        || !changed_paths.iter().any(|p| p == "package.json")
+    {
+        return false;
+    }
+
+    let (Some(base_pkg_entry), Some(head_pkg_entry)) = (
+        base_tree.entries.get("package.json"),
+        head_tree.entries.get("package.json"),
+    ) else {
+        return false;
+    };
+    if base_pkg_entry.mode != head_pkg_entry.mode || base_pkg_entry.oid == head_pkg_entry.oid {
+        return false;
+    }
+    let (Some(old_pkg_raw), Some(new_pkg_raw)) = (
+        read_bounded_utf8_blob(checkout_root, base_pkg_entry),
+        read_bounded_utf8_blob(checkout_root, head_pkg_entry),
+    ) else {
+        return false;
+    };
+    let (Ok(mut old_pkg), Ok(new_pkg)) = (
+        serde_json::from_str::<serde_json::Value>(&old_pkg_raw),
+        serde_json::from_str::<serde_json::Value>(&new_pkg_raw),
+    ) else {
+        return false;
+    };
+    let (Some(old_obj), Some(new_obj)) = (old_pkg.as_object(), new_pkg.as_object()) else {
+        return false;
+    };
+    let Some(pkg_name) = old_obj
+        .get("name")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+    else {
+        return false;
+    };
+    if pkg_name.is_empty()
+        || new_obj.get("name").and_then(serde_json::Value::as_str) != Some(pkg_name.as_str())
+    {
+        return false;
+    }
+    let Some(old_ver) = old_obj
+        .get("version")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+    else {
+        return false;
+    };
+    let Some(new_ver) = new_obj
+        .get("version")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+    else {
+        return false;
+    };
+    if old_ver == new_ver
+        || parse_strict_semver(&old_ver).is_none()
+        || parse_strict_semver(&new_ver).is_none()
+    {
+        return false;
+    }
+    if let Some(obj) = old_pkg.as_object_mut() {
+        obj.insert("version".into(), serde_json::Value::String(new_ver.clone()));
+    } else {
+        return false;
+    }
+    if old_pkg != new_pkg {
+        return false;
+    }
+
+    if changed_paths.iter().any(|p| p == "package-lock.json") {
+        let (Some(base_lock_entry), Some(head_lock_entry)) = (
+            base_tree.entries.get("package-lock.json"),
+            head_tree.entries.get("package-lock.json"),
+        ) else {
+            return false;
+        };
+        if base_lock_entry.mode != head_lock_entry.mode
+            || base_lock_entry.oid == head_lock_entry.oid
+        {
+            return false;
+        }
+        let (Some(old_lock_raw), Some(new_lock_raw)) = (
+            read_bounded_utf8_blob(checkout_root, base_lock_entry),
+            read_bounded_utf8_blob(checkout_root, head_lock_entry),
+        ) else {
+            return false;
+        };
+        let (Ok(mut old_lock), Ok(new_lock)) = (
+            serde_json::from_str::<serde_json::Value>(&old_lock_raw),
+            serde_json::from_str::<serde_json::Value>(&new_lock_raw),
+        ) else {
+            return false;
+        };
+        let (Some(old_lobj), Some(new_lobj)) = (old_lock.as_object(), new_lock.as_object()) else {
+            return false;
+        };
+        if old_lobj.get("name").and_then(serde_json::Value::as_str) != Some(pkg_name.as_str())
+            || new_lobj.get("name").and_then(serde_json::Value::as_str) != Some(pkg_name.as_str())
+        {
+            return false;
+        }
+        if old_lobj.get("version").and_then(serde_json::Value::as_str) != Some(old_ver.as_str())
+            || new_lobj.get("version").and_then(serde_json::Value::as_str) != Some(new_ver.as_str())
+        {
+            return false;
+        }
+        if let Some(obj) = old_lock.as_object_mut() {
+            obj.insert("version".into(), serde_json::Value::String(new_ver.clone()));
+            if let Some(root_pkg) = obj
+                .get_mut("packages")
+                .and_then(serde_json::Value::as_object_mut)
+                .and_then(|pkgs| pkgs.get_mut(""))
+                .and_then(serde_json::Value::as_object_mut)
+                && root_pkg.get("version").and_then(serde_json::Value::as_str)
+                    == Some(old_ver.as_str())
+            {
+                root_pkg.insert("version".into(), serde_json::Value::String(new_ver.clone()));
+            }
+        } else {
+            return false;
+        }
+        if old_lock != new_lock {
+            return false;
+        }
+    }
+
+    true
+}
+
+/// Qualify an automatic `repo.pr-readiness.v1` source-inventory transition when
+/// a candidate PR performs a pure repository self-version bump (`Cargo.toml` /
+/// `Cargo.lock` or `package.json` / `package-lock.json`) with ZERO dependency,
+/// feature, build-script, workflow, or command changes.
+pub(crate) fn qualifies_candidate_self_version_bump_transition(
+    checkout_root: &Path,
+    accepted_base_sha: &str,
+    candidate_head_sha: &str,
+    accepted_sources_digest: &str,
+    candidate_sources_digest: &str,
+) -> bool {
+    if accepted_sources_digest == candidate_sources_digest
+        || accepted_base_sha == candidate_head_sha
+    {
+        return false;
+    }
+    let mut blob_cache = BTreeMap::new();
+    let Some(base_tree) =
+        compute_git_tree_source_inventory(checkout_root, accepted_base_sha, &mut blob_cache)
+    else {
+        return false;
+    };
+    let Some(head_tree) =
+        compute_git_tree_source_inventory(checkout_root, candidate_head_sha, &mut blob_cache)
+    else {
+        return false;
+    };
+    if base_tree.inventory.digest().ok().as_deref() != Some(accepted_sources_digest)
+        || head_tree.inventory.digest().ok().as_deref() != Some(candidate_sources_digest)
+    {
+        return false;
+    }
+    let changed_paths = compute_inventory_diff_paths(&base_tree, &head_tree);
+    if changed_paths.is_empty() {
+        return false;
+    }
+    is_candidate_cargo_self_version_bump(checkout_root, &base_tree, &head_tree, &changed_paths)
+        || is_candidate_node_self_version_bump(
+            checkout_root,
+            &base_tree,
+            &head_tree,
+            &changed_paths,
+        )
 }
 
 /// Qualify an automatic `repo.pr-readiness.v1` source-inventory reconciliation
