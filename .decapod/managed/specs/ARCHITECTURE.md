@@ -59,6 +59,13 @@ imports, flushes staged output, and verifies each imported blob's `hash-object`
 OID so legitimate blobs larger than `git_output_limit` stay within O(64 KiB)
 in-memory bounds.
 
+## Checkout-Scoped Cloud Cutover Resolution and Custody Isolation (#2176)
+
+- **Effective Cloud config vs custody store keys (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/authoring.rs`, `src/decapod/core/todo.rs`, `src/decapod/plan_governance.rs`)**: `admit_cloud_checkout`, `check_cloud_authoring`, `hosted_tasks_for_governance_seed`, `check_cloud_resource_conflicts`, `authoring::check_authoring`, `authoring::release_authoring_binding`, hosted `todo` lease control operations, and `plan_governance` resolve backend selection and control transport from `resolve_cloud_config_root(main_root, checkout_root)` while keeping machine-private `CloudCustodyStore` records keyed on `(main_root, worktree_path)` so custody persists cleanly across the cutover PR and after merge to `main`.
+- **Cloud lifecycle and validation routing (`src/decapod/core/workspace.rs`, `src/decapod/core/workspace_lifecycle.rs`, `src/decapod/core/validate.rs`)**: `workspace_lifecycle::is_cloud_workspace_target` and `reserve_with_backend` route Cloud cutover and Cloud-base worktree lifecycle locks/receipts to machine-private `cloud_lifecycle_dir` without opening `main_root/.decapod/data/decapod.db`. `run_validation` computes `is_cloud_backend` from both `store.root` and `working_root` and threads it through SQLite-only validation gates so a Cloud cutover worktree never opens or mutates historical SQLite files while `gate.todo.active_task` validates hosted tasks against `resolve_cloud_config_root`.
+
+Capacity admission uses the exact selected committed Cloud revision. Inventory reads the machine-private Cloud resource ledger, including when the canonical checkout still selects Local. Reclamation stays within that accepted backend's authority.
+
 ## Nested checkout admission (#2122)
 
 `get_workspace_status` in `src/decapod/core/workspace.rs` identifies the
@@ -2444,8 +2451,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `db36131157326afb5f73792c5905b1cfa9475d5db16197d5beaf284964e0f531`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (316 files)
+- Repository signal fingerprint: `af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

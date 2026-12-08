@@ -705,11 +705,18 @@ pub fn measure_checkout_breakdown(
 /// Measure full #2035 storage report across the canonical repo, all managed
 /// workspaces under `.decapod/workspaces/`, and registered build scratch directories.
 pub fn measure_repo_storage(repo_root: &Path) -> Result<StorageReport, DecapodError> {
+    measure_repo_storage_for_backend(repo_root, false)
+}
+
+pub(crate) fn measure_repo_storage_for_backend(
+    repo_root: &Path,
+    cloud_mode: bool,
+) -> Result<StorageReport, DecapodError> {
     let main_repo = workspace::get_main_repo_root(repo_root)?;
     let canonical_main = main_repo
         .canonicalize()
         .unwrap_or_else(|_| main_repo.clone());
-    let is_cloud = workspace_lifecycle::is_cloud_workspace_root(&canonical_main);
+    let is_cloud = cloud_mode || workspace_lifecycle::is_cloud_workspace_root(&canonical_main);
     let fs_stats = inspect_filesystem(&canonical_main)?;
 
     let mut seen_inodes = HashSet::<(u64, u64)>::new();
@@ -726,7 +733,8 @@ pub fn measure_repo_storage(repo_root: &Path) -> Result<StorageReport, DecapodEr
         .saturating_add(categories.tracked_checkout.physical_bytes)
         .max(1);
 
-    let ledger_records = workspace_ledger::list_resources(&canonical_main).unwrap_or_default();
+    let ledger_records =
+        workspace_ledger::list_resources_for_backend(&canonical_main, is_cloud).unwrap_or_default();
     let mut record_by_path = BTreeMap::<PathBuf, workspace_ledger::ManagedResourceRecord>::new();
     for rec in &ledger_records {
         let p = rec
