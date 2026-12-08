@@ -1070,11 +1070,26 @@
     "base_commit": "1cdac9aa5ebd591f8f2846c48093240fff207c04",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2300-exact-scope-parity": {
+      "statement": "The standalone Rust host and direct CLI agree on the Local Git scope for the exact admitted candidate. Both return publication_ready false. All five external workspace tests passed.",
+      "falsifier": "Either carrier reports publication readiness or disagrees on the Local Git scope for the same accepted ref, candidate, and custody.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/external_workspace_2215.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2300-plan",
       "summary": "Record approved native Local validation scope plan",
       "input_digest": "sha256:a55528daa2efc2e7d983414efe5e2b4dd3f17c12a24bccfe755a35207cf8b8da"
+    },
+    {
+      "id": "issue-2300-verified",
+      "summary": "Record verified native Local scope parity and specification review",
+      "input_digest": "sha256:5568ad2207983473ed8d684b77a528b8ee72c78455756463a5b2907fd8dc4458"
     }
   ],
   "intents": {
@@ -1257,6 +1272,40 @@
         "Compare direct CLI and native RPC scopes on the same admitted canonical Local fixture."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The Local RPC response uses the existing verified scope and retains the same execution authority and publication verdict.",
+          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
+          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
+          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Document the Local readiness scopes returned by successful native validate.run requests.",
+          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
+          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
+          "spec_material_hash": "0a8578fa4fbccb9d8ff5d7193840f6a1c082d9db76268259c6afb30e08c47578"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The Local RPC response uses the existing verified scope and retains the same execution authority and publication verdict.",
+          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
+          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The Local RPC response uses the existing verified scope and retains the same execution authority and publication verdict.",
+          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
+          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
+          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Return the proven Local scope in native validate.run",
@@ -1265,15 +1314,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796737504Z"
+      "updated_at": "1796738300Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f7a1c060cadda04f6d5fa485b0577fc9dc3bc58a406fb61372d21914aa257b81",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:6ddb045c7f461ffb0f5fa1357c255b56174ab85f3c17e9f67d2002798e662e28",
+      "checks": [
+        {
+          "name": "external-workspace-scope-case",
+          "status": "passed"
+        },
+        {
+          "name": "standalone-host-scope-parity",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -1287,17 +1345,55 @@
             "intent_id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9AY6NPERN7V0684QWJX6JXA",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9AY6NPERN7V0684QWJX6JXA": {
+            "evidence_only": true,
+            "id": "branch_01M9AY6NPERN7V0684QWJX6JXA",
+            "intent_id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/lib.rs",
+                  "tests/external_workspace_2215.rs",
+                  "Both separately linked hosts ran without a Decapod executable on PATH. The released host mislabeled the scope and the patched host matches the released CLI. The signed fixture refs and false publication verdict stayed the same."
+                ],
+                "proof_refs": [
+                  "external-workspace-scope-case",
+                  "standalone-host-scope-parity"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
+      "evidence": [
+        "Both separately linked hosts ran without a Decapod executable on PATH. The released host mislabeled the scope and the patched host matches the released CLI. The signed fixture refs and false publication verdict stayed the same."
+      ],
+      "inspected_files": [
+        "src/decapod/lib.rs",
+        "tests/external_workspace_2215.rs"
+      ],
       "intent_id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
       "modified_files": [],
       "next_transitions": [
