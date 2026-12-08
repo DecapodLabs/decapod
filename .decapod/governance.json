@@ -2033,6 +2033,11 @@
       "id": "chk-2236-merge-3591456eb",
       "summary": "Integrate origin/master 3591456eb (v0.181.8 release metadata)",
       "input_digest": "sha256:5eefa3e9f73c75bda66b788295f122fff1d5da05ae9db2a4cf43128cfd4ffb45"
+    },
+    {
+      "id": "chk-2236-v01818--manifest-json",
+      "summary": "Refresh .manifest.json on signed v0.181.8 (#2236)",
+      "input_digest": "sha256:a3a2655b708b8ce29983c2a058bb21c69223f09c87230f51db33485280750bee"
     }
   ],
   "intents": {
