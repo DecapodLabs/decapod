@@ -1079,11 +1079,26 @@
     "base_commit": "982019ab30202b84a76b7a8cd92150b912a445e5",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2241-controller-receipt": {
+      "statement": "The reviewed shared retry action digest at its registered GitHub Actions path preserves the required source check catalog, exclusions, and stages. The existing action is still active.",
+      "falsifier": "The digest is admitted at another action path or changes the required catalog, exclusions, or stages.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/readiness_profile/tests.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2241-controller-scope",
       "summary": "Scope the controller prerequisite for shared Rustup retries",
       "input_digest": "sha256:eda72f2fbdfa3f3c30222f35e669bb3c2e8ba506d6d04df0c9e95df8f6e59df7"
+    },
+    {
+      "id": "issue-2241-controller-evidence",
+      "summary": "Record the verified Rustup controller scope and catalog",
+      "input_digest": "sha256:e3360ab3811142eeb90b368b89ebd016b45e8f4554a059ae189615e9a83e8d32"
     }
   ],
   "intents": {
@@ -1123,6 +1138,40 @@
         "Verify the previous action remains active and the reviewed bytes preserve the required check catalog at their original path."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The controller recognizes one reviewed digest for the existing GitHub Actions carrier path. Carrier mode and active workflow bytes are preserved.",
+          "reviewed_code_fingerprint": "9c01b4005f869c52a9018bade4df2bcad97c2a926d7b8aa145ab4dca0f439862",
+          "reviewed_diff_fingerprint": "c202d098cfc1dc7ecc0a7e0a7a484167c2546cf2545a22d427aada4cc19250b3",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The controller recognizes one reviewed digest for the existing GitHub Actions carrier path. Carrier mode and active workflow bytes are preserved.",
+          "reviewed_code_fingerprint": "9c01b4005f869c52a9018bade4df2bcad97c2a926d7b8aa145ab4dca0f439862",
+          "reviewed_diff_fingerprint": "c202d098cfc1dc7ecc0a7e0a7a484167c2546cf2545a22d427aada4cc19250b3",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The controller recognizes one reviewed digest for the existing GitHub Actions carrier path. Carrier mode and active workflow bytes are preserved.",
+          "reviewed_code_fingerprint": "9c01b4005f869c52a9018bade4df2bcad97c2a926d7b8aa145ab4dca0f439862",
+          "reviewed_diff_fingerprint": "c202d098cfc1dc7ecc0a7e0a7a484167c2546cf2545a22d427aada4cc19250b3",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The controller recognizes one reviewed digest for the existing GitHub Actions carrier path. Carrier mode and active workflow bytes are preserved.",
+          "reviewed_code_fingerprint": "9c01b4005f869c52a9018bade4df2bcad97c2a926d7b8aa145ab4dca0f439862",
+          "reviewed_diff_fingerprint": "c202d098cfc1dc7ecc0a7e0a7a484167c2546cf2545a22d427aada4cc19250b3",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Prepare the released controller for the reviewed shared Rustup retry (#2241)",
@@ -1131,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796713896Z"
+      "updated_at": "1796714018Z"
     },
     "trajectory": {
       "active_boundaries": [
