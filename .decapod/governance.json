@@ -1097,6 +1097,11 @@
       "id": "issue-2301-plan",
       "summary": "Record approved datastore inventory version compatibility plan",
       "input_digest": "sha256:113c042a9b85fcd12e94ef292c1cc0a85cfd10fb81aae8284e992ed1868fae91"
+    },
+    {
+      "id": "issue-2301-release-base",
+      "summary": "Integrate signed v0.181.10 release metadata",
+      "input_digest": "sha256:d78dda0fe8ffdab4352c85815f56707da1f3acd1be6a89bfcd99c63a79fc9408"
     }
   ],
   "intents": {
