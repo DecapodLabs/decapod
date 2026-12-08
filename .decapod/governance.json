@@ -1100,6 +1100,14 @@
       "proof_refs": [
         "tests/datastore_contract.rs"
       ]
+    },
+    "issue-2301-v18111-current-base-composed-evidence": {
+      "statement": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes. All 16 datastore conformance tests passed with the signed v0.181.11 manifest bytes while preserving the v0.181.9 qualification pair.",
+      "falsifier": "The test accepts a different qualification release or source, or its live schema, encoding and digest checks fail after a package-only bump.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/datastore_contract.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1127,6 +1135,11 @@
       "id": "issue-2301-v18111-current-base-scope",
       "summary": "Record the datastore test scope on the signed release",
       "input_digest": "sha256:df039afe98fbdbe085ca89d9d3eb5561a628d2213dff9ea074c0b21ef1f5aa82"
+    },
+    {
+      "id": "issue-2301-v18111-current-base-reviews",
+      "summary": "Record the 16 datastore conformance results",
+      "input_digest": "sha256:51a5e682fd59a122ece18961e61064659ddda19924870198fb4e8cfdf7ccb3d1"
     }
   ],
   "intents": {
@@ -1314,33 +1327,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
-          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
-          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "1e7c45e7e26843690be832f6841dc5c0942e200055870ad18a1f110c42f80587",
+          "reviewed_diff_fingerprint": "d2aaa45b67d9114df3b9cdc90cb9d8a1b5e9399f64ae6c8e16c9cec865f04e40",
           "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
-          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
-          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "1e7c45e7e26843690be832f6841dc5c0942e200055870ad18a1f110c42f80587",
+          "reviewed_diff_fingerprint": "d2aaa45b67d9114df3b9cdc90cb9d8a1b5e9399f64ae6c8e16c9cec865f04e40",
           "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
-          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
-          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "1e7c45e7e26843690be832f6841dc5c0942e200055870ad18a1f110c42f80587",
+          "reviewed_diff_fingerprint": "d2aaa45b67d9114df3b9cdc90cb9d8a1b5e9399f64ae6c8e16c9cec865f04e40",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
-          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
-          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "1e7c45e7e26843690be832f6841dc5c0942e200055870ad18a1f110c42f80587",
+          "reviewed_diff_fingerprint": "d2aaa45b67d9114df3b9cdc90cb9d8a1b5e9399f64ae6c8e16c9cec865f04e40",
           "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
@@ -1352,7 +1365,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796748672Z"
+      "updated_at": "1796748809Z"
     },
     "trajectory": {
       "active_boundaries": [
