@@ -168,6 +168,7 @@ fn setup_governed_repo(dir: &Path, with_proof_cmd: bool) {
             }],
             executions,
             targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
         };
         contract.reviewed_commands_digest =
             repository_profile::command_contract_digest(&commands, &contract)
