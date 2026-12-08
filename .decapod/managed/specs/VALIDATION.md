@@ -3035,7 +3035,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `30ff35617d2c2e3265b180ec42ac55ee661083d12b688b22ac13f3021540243c`
+- Repository signal fingerprint: `7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3164,6 +3164,6 @@ The native socket regression sets an accepted stream to nonblocking mode before 
 
 Deploy Docs checks the pinned Linux mdBook archive before exposing its executable to later steps. A transient response can recover within the request retry limit. Unavailable and corrupt archives leave the runner path untouched.
 
-## Synthetic Git and GitHub CLI fixture writes
+## Material project configuration changes
 
-The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
+Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.

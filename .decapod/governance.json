@@ -1145,6 +1145,11 @@
       "id": "issue-2181-v01815-reviews",
       "summary": "Record verified synthetic provider fixture evidence",
       "input_digest": "sha256:ad1d0fd8179c205f660443deb4a8679d05849b648d723c33618740b715812e40"
+    },
+    {
+      "id": "issue-2181-after-2278-merge",
+      "summary": "Integrate signed master after the signed TOML materiality release",
+      "input_digest": "sha256:228424349ff1fa75299cdf232832c62af674b09b212249a3f68dda56af7c7b2e"
     }
   ],
   "intents": {
