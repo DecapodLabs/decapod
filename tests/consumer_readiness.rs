@@ -2609,12 +2609,18 @@ fn source_inventory_change_succeeds_after_policy_control_approval_and_full_valid
     );
     assert!(detail.contains("repo.pr-readiness.v1"), "{detail}");
     assert!(
-        detail.contains("DECAPOD_REPO_TRANSITION_APPROVAL"),
-        "{detail}"
+        detail.contains("decapod govern policy consume"),
+        "expected agent-executed receipt consumption guidance (#2294): {detail}"
     );
     assert!(
-        detail.contains("DECAPOD_REPO_TRANSITION_DECISION_ID"),
-        "{detail}"
+        detail.contains("proof_relevant_changed_paths="),
+        "expected proof_relevant_changed_paths diagnostic (#2294): {detail}"
+    );
+    assert!(
+        !detail.contains("DECAPOD_REPO_TRANSITION_APPROVAL")
+            && !detail.contains("DECAPOD_REPO_TRANSITION_DECISION_ID")
+            && !detail.contains("DECAPOD_AGENT_ID=operator"),
+        "must not prompt humans with raw operator/transition env vars (#2294): {detail}"
     );
     assert!(detail.contains("scripts/check_source.py"), "{detail}");
     assert!(

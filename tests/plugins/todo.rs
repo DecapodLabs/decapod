@@ -627,9 +627,26 @@ fn run_raw(repo_root: &Path, args: &[&str]) -> std::process::Output {
     run_raw_as(repo_root, args, "unknown")
 }
 
-fn run_raw_as(repo_root: &Path, args: &[&str], actor: &str) -> std::process::Output {
-    Command::new(resolve_decapod_bin())
-        .current_dir(repo_root)
+fn extract_session_password(output: &std::process::Output) -> String {
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    stdout
+        .lines()
+        .find_map(|line| {
+            line.trim()
+                .strip_prefix("Password:")
+                .map(|pw| pw.trim().to_string())
+        })
+        .unwrap_or_else(|| panic!("expected Password: in session acquire stdout:\n{stdout}"))
+}
+
+fn run_raw_as_with_password(
+    repo_root: &Path,
+    args: &[&str],
+    actor: &str,
+    password: Option<&str>,
+) -> std::process::Output {
+    let mut cmd = Command::new(resolve_decapod_bin());
+    cmd.current_dir(repo_root)
         .args(args)
         .env("DECAPOD_AGENT_ID", actor)
         .stdin(std::process::Stdio::null())
@@ -640,11 +657,18 @@ fn run_raw_as(repo_root: &Path, args: &[&str], actor: &str) -> std::process::Out
         .env("GIT_AUTHOR_NAME", "Decapod Test")
         .env("GIT_AUTHOR_EMAIL", "decapod-test@example.com")
         .env("GIT_COMMITTER_NAME", "Decapod Test")
-        .env("GIT_COMMITTER_EMAIL", "decapod-test@example.com")
-        .bounded_output(Duration::from_secs(120))
+        .env("GIT_COMMITTER_EMAIL", "decapod-test@example.com");
+    if let Some(pw) = password {
+        cmd.env("DECAPOD_SESSION_PASSWORD", pw);
+    }
+    cmd.bounded_output(Duration::from_secs(120))
         .unwrap_or_else(|error| {
             panic!("decapod {args:?} did not finish within the plugin command budget: {error}")
         })
+}
+
+fn run_raw_as(repo_root: &Path, args: &[&str], actor: &str) -> std::process::Output {
+    run_raw_as_with_password(repo_root, args, actor, None)
 }
 
 fn bootstrap_repo(repo: &Path) {
@@ -766,10 +790,33 @@ fn test_risk_zones_and_trust_tiers_enforced() {
     let repo = tmp.path();
     // Keep one actual caller throughout this isolated CLI session, including
     // bootstrap; --from is only the expected previous owner.
-    let run_raw = |repo: &Path, args: &[&str]| run_raw_as(repo, args, "agent-b");
-    let run_cmd = |repo: &Path, args: &[&str]| run_cmd_as(repo, args, "agent-b");
-    assert!(run_raw(repo, &["init", "--force"]).status.success());
-    assert!(run_raw(repo, &["session", "acquire"]).status.success());
+    assert!(
+        run_raw_as(repo, &["init", "--force"], "agent-b")
+            .status
+            .success()
+    );
+    let acquired = run_raw_as(repo, &["session", "acquire"], "agent-b");
+    assert!(
+        acquired.status.success(),
+        "{}",
+        String::from_utf8_lossy(&acquired.stderr)
+    );
+    let session_pw = extract_session_password(&acquired);
+    let run_raw = |repo: &Path, args: &[&str]| {
+        run_raw_as_with_password(repo, args, "agent-b", Some(&session_pw))
+    };
+    let run_cmd = |repo: &Path, args: &[&str]| {
+        let output = run_raw(repo, args);
+        assert!(
+            output.status.success(),
+            "command failed: {:?}\nstderr: {}",
+            args,
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        let json_start = stdout.find('{').expect("json output start");
+        serde_json::from_str::<Value>(&stdout[json_start..]).expect("parse json")
+    };
 
     let added = run_cmd(
         repo,
@@ -2048,9 +2095,9 @@ fn operator_recovery_requires_exact_one_use_authority() {
 fn cli_handoff_without_from_uses_active_caller() {
     let tmp = tempdir().unwrap();
     let repo = tmp.path();
-    let run = |args: &[&str]| {
-        Command::new(resolve_decapod_bin())
-            .current_dir(repo)
+    let run = |args: &[&str], password: Option<&str>| {
+        let mut cmd = Command::new(resolve_decapod_bin());
+        cmd.current_dir(repo)
             .args(args)
             .env("GIT_AUTHOR_NAME", "Decapod Test")
             .env("GIT_AUTHOR_EMAIL", "decapod-test@example.com")
@@ -2059,16 +2106,25 @@ fn cli_handoff_without_from_uses_active_caller() {
             .env("DECAPOD_AGENT_ID", "active-owner")
             .env("DECAPOD_CLAIM_AUTORUN", "0")
             .env("DECAPOD_VALIDATE_SKIP_GIT_GATES", "1")
-            .stdin(std::process::Stdio::null())
-            .output()
-            .unwrap()
+            .stdin(std::process::Stdio::null());
+        if let Some(pw) = password {
+            cmd.env("DECAPOD_SESSION_PASSWORD", pw);
+        }
+        cmd.output().unwrap()
     };
-    let init = run(&["init", "--force"]);
+    let init = run(&["init", "--force"], None);
     assert!(
         init.status.success(),
         "{}",
         String::from_utf8_lossy(&init.stderr)
     );
+    let acquired = run(&["session", "acquire"], None);
+    assert!(
+        acquired.status.success(),
+        "{}",
+        String::from_utf8_lossy(&acquired.stderr)
+    );
+    let session_pw = extract_session_password(&acquired);
     let root = repo.join(".decapod/data");
     initialize_todo_db(&root).unwrap();
     let id = add_scoped_task(
@@ -2085,18 +2141,21 @@ fn cli_handoff_without_from_uses_active_caller() {
         root: root.clone(),
     };
     policy::approve_action(&store, "todo.handoff", Some(&id), "operator", "global").unwrap();
-    let output = run(&[
-        "todo",
-        "--format",
-        "json",
-        "handoff",
-        "--id",
-        &id,
-        "--to",
-        "receiver",
-        "--summary",
-        "ordinary handoff",
-    ]);
+    let output = run(
+        &[
+            "todo",
+            "--format",
+            "json",
+            "handoff",
+            "--id",
+            &id,
+            "--to",
+            "receiver",
+            "--summary",
+            "ordinary handoff",
+        ],
+        Some(&session_pw),
+    );
     assert!(
         output.status.success(),
         "{}",

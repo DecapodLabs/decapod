@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3881321c7c967718fb6b83201fa9d31539594159",
+    "accepted_commit": "de74af0b0c882a0f255065e5beeddf910221b52a",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1088,103 +1088,188 @@
     }
   },
   "change": {
-    "id": "change_01M9B170KNAYVGTXR83FP5N3GS",
-    "base_commit": "3881321c7c967718fb6b83201fa9d31539594159",
+    "id": "change_01M9AKP2W13HZW5HWHRZWMZ3KY",
+    "base_commit": "de74af0b0c882a0f255065e5beeddf910221b52a",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2301-release-bump-conformance": {
-      "statement": "The historical tuple keeps the conformance test valid across a package-only v0.181.10 bump while all live schema, format and digest checks remain in the same test suite.",
-      "falsifier": "The tested record claims a different release/source, or the live datastore conformance checks no longer execute under a version-only bump.",
+    "claim-2294-auth": {
+      "statement": "Verification-source classification eliminates Bible Within Reach false positives without weakening proof/workflow protection, removes all DECAPOD_AGENT_ID=operator and human CLI instructions, enables basic-trust agent receipt consumption with 5-way principal separation, and denies privileged session auto-acquisition",
+      "falsifier": "Any regression in repository_profile unit tests, plugins_policy_tests, policy_self_authorization_1776, doc_alignment, or source_ci_profile_policy",
       "status": "supported",
       "proof_refs": [
-        "tests/datastore_contract.rs"
+        "cargo-clippy",
+        "cargo-test:plugins_policy_tests",
+        "cargo-test:repository_profile"
       ]
     },
-    "issue-2301-v18111-current-base-composed-evidence": {
-      "statement": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes. All 16 datastore conformance tests passed with the signed v0.181.11 manifest bytes while preserving the v0.181.9 qualification pair.",
-      "falsifier": "The test accepts a different qualification release or source, or its live schema, encoding and digest checks fail after a package-only bump.",
+    "issue-2294-v18112-live-forge-review": {
+      "statement": "All 47 focused policy tests passed for the preserved source, including live exact review binding and verified issuer expiry, distinct account identity, and revocation cases.",
+      "falsifier": "An expired, withdrawn, nonindependent or different review authorizes validation, or a live independently authenticated exact review is refused in the positive fixture.",
       "status": "supported",
       "proof_refs": [
-        "tests/datastore_contract.rs"
+        "src/decapod/core/repository_policy_approval.rs"
       ]
     },
-    "issue-2301-v18112-current-base-composed-evidence": {
-      "statement": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes. All 16 datastore conformance tests passed with the signed v0.181.12 manifest bytes while preserving the v0.181.9 qualification pair.",
-      "falsifier": "The test accepts a different qualification release or source, or its live schema, encoding and digest checks fail after a package-only bump.",
+    "issue-2294-v18112-session-store-failure": {
+      "statement": "The focused regression passed for the unchanged automatic session implementation and test inputs from this PR. An unavailable Local policy store results in a typed failure and no session issuance.",
+      "falsifier": "Automatic session issuance succeeds despite an unreadable initialized policy datastore, or reserved identity handling and fresh bootstrap classification change.",
       "status": "supported",
       "proof_refs": [
-        "tests/datastore_contract.rs"
+        "tests/unit/lib_init_prompt_tests.rs"
+      ]
+    },
+    "issue-2294-v18113-interop-awareness": {
+      "statement": "All 13 interoperability scenarios passed. The same authenticated fixture actor receives constitutional_awareness_required both before and after successful negotiation, and its rejected publish leaves the Git head and todo unchanged.",
+      "falsifier": "Publish succeeds without awareness, accepts negotiation as authority, returns another denial code, or changes the checked task or Git head.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/interop_conformance.rs"
+      ]
+    },
+    "issue-2294-v18113-live-forge-review": {
+      "statement": "The prior 47 focused policy tests passed for unchanged review-source bytes, including exact review binding, original submission expiry, distinct accounts and dismissal controls.",
+      "falsifier": "An expired, withdrawn, nonindependent or different review authorizes validation, or a live independently authenticated exact review is refused in the positive fixture.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/repository_policy_approval.rs"
+      ]
+    },
+    "issue-2294-v18113-session-store-failure": {
+      "statement": "The isolated regression suite passed for the unchanged session implementation. A readable Local datastore before agent registration permits ordinary bootstrap, a valid existing session remains usable during contention, and unavailable policy refuses new issuance.",
+      "falsifier": "An unreadable policy store authorizes automatic issuance, a readable bootstrap is refused, or an established valid session must read policy before authenticating.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/lib_init_prompt_tests.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2301-plan",
-      "summary": "Record approved datastore inventory version compatibility plan",
-      "input_digest": "sha256:113c042a9b85fcd12e94ef292c1cc0a85cfd10fb81aae8284e992ed1868fae91"
+      "id": "cp-2294-001",
+      "summary": "feat(events): index policy_transition subjects for consumed transition receipts (#2294)",
+      "input_digest": "sha256:ac2eb654a4c2c0b56ce7c12e0aa1a04dbb9052ebe1a1f38d6b0a0c6bf318647f"
     },
     {
-      "id": "issue-2301-release-base",
-      "summary": "Integrate signed v0.181.10 release metadata",
-      "input_digest": "sha256:d78dda0fe8ffdab4352c85815f56707da1f3acd1be6a89bfcd99c63a79fc9408"
+      "id": "cp-2294-merge-01818",
+      "summary": "chore(merge): integrate origin/master v0.181.8 into #1949/#2294 branch",
+      "input_digest": "sha256:f7a4bda3fc6529e537c13e2e87e81126b0b270d1f510595853c253b80e9d0c63"
     },
     {
-      "id": "issue-2301-released-evidence",
-      "summary": "Record proven datastore qualification through a version bump",
-      "input_digest": "sha256:4e1e4d81b081a40dbe85b2e297b38057bade721b1b4508eb642919a8b00dd0fb"
+      "id": "cp-2294-01818-gov",
+      "summary": "chore(specs): record spec reviews and refresh .decapod/managed/.manifest.json for v0.181.8",
+      "input_digest": "sha256:6ddfe886bb7b67f68e72395d9222e16fcbd27aa768e9fca5a87069c6216ec6ff"
     },
     {
-      "id": "issue-2301-v18111-current-base-merge",
-      "summary": "Integrate signed v0.181.11 source and release",
-      "input_digest": "sha256:344fb7e0445a5cf5d08c155fd9e8d34700aa1f07ce846daff7fc0a833f3c6550"
+      "id": "cp-2294-merge-v01819",
+      "summary": "Integrate origin/master 1cdac9aa5 (v0.181.9)",
+      "input_digest": "sha256:e4d49a6b7b23a30b970d252ced704cfb8cb4d4d9cd58a2903b78c2649570f95e"
     },
     {
-      "id": "issue-2301-v18111-current-base-scope",
-      "summary": "Record the datastore test scope on the signed release",
-      "input_digest": "sha256:df039afe98fbdbe085ca89d9d3eb5561a628d2213dff9ea074c0b21ef1f5aa82"
+      "id": "cp-2294-final-governance",
+      "summary": "Record final living-spec reviews and cumulative governance checkpoint after v0.181.9 merge (#1949, #2294)",
+      "input_digest": "sha256:91407a6a73d6b137648fa259734ff7e61320029f6f111e0dd731d857a748846c"
     },
     {
-      "id": "issue-2301-v18111-current-base-reviews",
-      "summary": "Record the 16 datastore conformance results",
-      "input_digest": "sha256:51a5e682fd59a122ece18961e61064659ddda19924870198fb4e8cfdf7ccb3d1"
+      "id": "cp-2294-final-1819",
+      "summary": "Record final v0.181.9 living-spec reviews and cumulative governance checkpoint (#1949, #2294)",
+      "input_digest": "sha256:0cac442343562c177c17d95373204fbb55169c22768e33b5cbd9274b28a7e860"
     },
     {
-      "id": "issue-2301-v18112-current-base-merge",
-      "summary": "Integrate signed v0.181.12 source and release",
-      "input_digest": "sha256:aa5b42480d67bdf32cd5afd067d5a3b51c0623d2bb6c218afdeacc04f43f6c20"
+      "id": "cp-2294-final-opt1",
+      "summary": "Record final living-spec reviews and cumulative governance checkpoint after profile.dev update (#1949, #2294)",
+      "input_digest": "sha256:2d226cea94c9b353c93849858827ecc805b5b1ece910bb7cf669d3aea4e9e387"
     },
     {
-      "id": "issue-2301-v18112-current-base-scope",
-      "summary": "Record the datastore test scope on the signed release",
-      "input_digest": "sha256:698b4b2c48e496f5979d63d5da8af91d7b50260dba69647bb4fce2b29e2abe2a"
+      "id": "cp-2294-final-inv",
+      "summary": "Record final living-spec reviews and cumulative checkpoint after reviewed_sources_digest reconciliation (#1949, #2294)",
+      "input_digest": "sha256:bc512fe686441d26e1c17706b48f5db3a8584c2c74bc0283c9c6a88a791e8f9b"
     },
     {
-      "id": "issue-2301-v18112-current-base-reviews",
-      "summary": "Record the 16 datastore conformance results",
-      "input_digest": "sha256:db0e1e63541c846f2d83b839b29c6b217162508fbd0867b7aacd1ae50edcdbc2"
+      "id": "cp-2294-merge-3881321c7",
+      "summary": "Integrate origin/master 3881321c7 (PR #2295 / #2277 semantic inventory)",
+      "input_digest": "sha256:f6f277b5b3915a0a4526be52d92d3aac7249376b0283c46d3058c2106d024eea"
+    },
+    {
+      "id": "cp-2294-final-3881",
+      "summary": "Record final living-spec reviews and cumulative checkpoint after PR #2295 merge (#1949, #2294)",
+      "input_digest": "sha256:839af6397250df8275ff8882384704ff029db8262de55dd462343ece80028297"
+    },
+    {
+      "id": "cp-2294-merge-v018110",
+      "summary": "Integrate origin/master 780d43142 (v0.181.10)",
+      "input_digest": "sha256:541bae298bc020507014f3863f56bc9a12c450fe627c222de30f3eefe0d81b31"
+    },
+    {
+      "id": "cp-2294-final-18110",
+      "summary": "Record final v0.181.10 living-spec reviews and cumulative governance checkpoint (#1949, #2294)",
+      "input_digest": "sha256:53b2a940b9db96e068092b47f540b1e7b254bc05f864a015249d5c4f2696c21b"
+    },
+    {
+      "id": "issue-2294-refresh-trust-plan",
+      "summary": "Record the scoped session trust recovery plan",
+      "input_digest": "sha256:ecfa6b7f0afa51736ac0af43375fff7bde6aa700d81e84781efaff012c17fe03"
+    },
+    {
+      "id": "issue-2294-live-review-plan",
+      "summary": "Record the independent live review verification boundary",
+      "input_digest": "sha256:3af20b3e44e9d54c7549f426673e5e6739f3516676a4bf6f2cc2ab031a569b23"
+    },
+    {
+      "id": "issue-2294-v18112-base-merge",
+      "summary": "Integrate the signed v0.181.12 base into the authorization PR",
+      "input_digest": "sha256:1d00f4c6819fe151e803f32406a5301e2c584aaec8bd51194ed5c00e24e262fa"
+    },
+    {
+      "id": "issue-2294-v18112-reviews",
+      "summary": "Record the authorization proof and living-spec reviews",
+      "input_digest": "sha256:24588b061250d3511dcfe4ff63a4b701b44d97e50309896beb098a39d3f81190"
+    },
+    {
+      "id": "issue-2294-hosted-bootstrap-recovery-plan",
+      "summary": "Record the hosted session compatibility regression",
+      "input_digest": "sha256:82587fdbc817429e7d8ac49408e8c5a5aa56081c4f056858633041626cbcf46a"
+    },
+    {
+      "id": "issue-2294-v18113-base-merge",
+      "summary": "Integrate the signed v0.181.13 base into the authorization PR",
+      "input_digest": "sha256:f4bc98f1f9c5d2797748c9a2da6373e7d735e71934b559f617cf3354cf3b3445"
+    },
+    {
+      "id": "issue-2294-v18113-reviews",
+      "summary": "Record the authorization proof and living-spec reviews",
+      "input_digest": "sha256:4e070a0c93344ed5e7e5f404628aa75703e9f4db5e46f12458f4dabff9a8d98d"
+    },
+    {
+      "id": "issue-2294-v18113-interop-recovery-plan",
+      "summary": "Record the hosted interoperability fixture regression",
+      "input_digest": "sha256:7b7c717b071a0dd44c762a25ef9be5b697f9c2b1e3dfa525e1e59ffbde709d1c"
+    },
+    {
+      "id": "issue-2294-v18113-interop-proof",
+      "summary": "Record typed interoperability refusal evidence",
+      "input_digest": "sha256:2ecf3f1875ec7307276677e5ddd2bdd373e0694ed46a64f9a87a7abbe98a994e"
     }
   ],
   "intents": {
-    "intent:change_01M9B170KNAYVGTXR83FP5N3GS": {
+    "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[tests/datastore_contract.rs",
-        ".decapod/managed/specs/VALIDATION.md]"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
+      "id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep the reviewed datastore inventory valid across version bumps (#2301)\n\nPin the inventory qualification release and source together in the conformance test while retaining exact live SQLite catalog, format and digest checks.",
-      "refined_intent": "Keep the reviewed datastore inventory valid across version bumps (#2301)\n\nPin the inventory qualification release and source together in the conformance test while retaining exact live SQLite catalog, format and digest checks.",
+      "raw_intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
+      "refined_intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1196,244 +1281,172 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
-          "owner": "codex-issue-iteration-inventory-version",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
-          "owner": "codex-issue-iteration-inventory-version",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
-          "owner": "codex-issue-iteration-inventory-version",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
-          "owner": "codex-issue-iteration-inventory-version",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
-          "owner": "codex-issue-iteration-inventory-version",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
-          "owner": "codex-issue-iteration-inventory-version",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
-        }
-      ],
       "human_questions": [],
-      "intent": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes.",
-      "original_request": "Continue merging qualifying work and isolate the smallest repair for any discovered regression.",
+      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap. Require a distinct authenticated forge reviewer and fresh exact review evidence at both consumption and validation. Keep the Cloud and signed decision carriers independently verified. Preserve established session authentication during validation datastore contention and qualify ordinary Local bootstrap through the policy store. Verify constitutional-awareness refusal using an authenticated fixture actor without awareness rather than session rotation.",
       "phases": [],
       "proof_hooks": [
-        "Run the datastore contract and semantic inventory conformance suites with byte-identical v0.181.12 manifests and the reviewed historical inventory."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
-          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
-          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
-          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
+          "reason": "Preserve the authorization contract already documented in this candidate. The fixture now exercises the existing constitutional-awareness control with an explicitly authenticated actor.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
+          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
-          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
-          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
-          "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
+          "reason": "Preserve the authorization contract already documented in this candidate. The fixture now exercises the existing constitutional-awareness control with an explicitly authenticated actor.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
+          "spec_material_hash": "314572d9e4691fe371396e9201e9b2cc1168b337af26d9b65f36097ec95c81b5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
-          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
-          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
+          "reason": "The interoperability fixture corrects the test identity. Operations guidance and release procedure continue to apply.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
-          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
-          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
-          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+          "reason": "Preserve the authorization contract already documented in this candidate. The fixture now exercises the existing constitutional-awareness control with an explicitly authenticated actor.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
+          "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep the reviewed datastore inventory valid across package bumps",
+      "title": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire",
       "todo_ids": [
-        "code_01m9b11wn1kppcjb"
+        "bugs_01m9akeh845474cm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796755190Z"
+      "updated_at": "1796761165Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:32ca893aea474b0d6355d863b96db063e58e877ac9a0f0c4196857bb43b20417",
-      "checks": [],
+      "artifact_hash": "sha256:973f04947679af2bb1a7db2d79c3f9d04b06ed0b69e4f8df4b91d396e0be22f7",
+      "checks": [
+        {
+          "name": "cargo-clippy",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt",
+          "status": "passed"
+        },
+        {
+          "name": "plugins-policy-integration-tests",
+          "status": "passed"
+        },
+        {
+          "name": "repository-profile-unit-tests",
+          "status": "passed"
+        },
+        {
+          "name": "source-ci-profile-policy",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M9AKP30M3MF697TC64G68PWT",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M9AKP30M3MF697TC64G68PWT": {
+            "evidence_only": true,
+            "id": "branch_01M9AKP30M3MF697TC64G68PWT",
+            "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/decapod/core/repository_profile.rs",
+                  "src/decapod/core/repository_policy_approval.rs",
+                  "src/decapod/core/validation_rules.rs",
+                  "src/decapod/core/recovery_plan.rs",
+                  "src/decapod/core/validation_runtime.rs",
+                  "src/decapod/plugins/policy.rs",
+                  "src/decapod/lib.rs",
+                  "45/45 repository_profile unit tests, 24/24 plugins_policy_tests, 5/5 doc_alignment, 9/9 minimal_recovery_plan_2011, 9/9 policy_self_authorization_1776, 60/60 source_ci_profile_policy, and cargo clippy -D warnings passed"
+                ],
+                "proof_refs": [
+                  "cargo-fmt",
+                  "cargo-clippy",
+                  "repository-profile-unit-tests",
+                  "plugins-policy-integration-tests",
+                  "source-ci-profile-policy"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
+      "evidence": [
+        "45/45 repository_profile unit tests, 24/24 plugins_policy_tests, 5/5 doc_alignment, 9/9 minimal_recovery_plan_2011, 9/9 policy_self_authorization_1776, 60/60 source_ci_profile_policy, and cargo clippy -D warnings passed"
+      ],
+      "inspected_files": [
+        "src/decapod/core/recovery_plan.rs",
+        "src/decapod/core/repository_policy_approval.rs",
+        "src/decapod/core/repository_profile.rs",
+        "src/decapod/core/validation_rules.rs",
+        "src/decapod/core/validation_runtime.rs",
+        "src/decapod/lib.rs",
+        "src/decapod/plugins/policy.rs"
+      ],
+      "intent_id": "intent:change_01M9AKP2W13HZW5HWHRZWMZ3KY",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[tests/datastore_contract.rs"
+        "root"
       ],
-      "run_id": "branch_01M9B170QDZ6K9QQKH381EVAJE",
+      "run_id": "branch_01M9AKP30M3MF697TC64G68PWT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9b11wn1kppcjb",
+      "task_id": "bugs_01m9akeh845474cm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

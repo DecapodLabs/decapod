@@ -1159,40 +1159,49 @@ fn denied_mutation() {
         vec![format!("todo_id={tid}")],
     );
 
-    // 2. A mutating RPC op (workspace.publish) is refused for the active
-    //    session: the constitutional-awareness gate is bound to the session
-    //    token, and the `unknown` entrypoint funnel rotates the session every
-    //    process, so the mutation fails closed with a typed refusal and no
-    //    success envelope.
-    let (pub_resp, pub_out) = h.rpc_raw(json!({"op": "workspace.publish", "params": {}}));
-    let pub_text = combined(&pub_out);
-    let pub_refused = pub_resp["success"] != true && pub_text.contains("Constitutional awareness");
+    // 2. The authenticated intruder has no constitutional awareness. Publish
+    //    must refuse this actor even when its existing session stays valid.
+    let publish = json!({"op": "workspace.publish", "params": {}});
+    let (pub_resp, _) = h.rpc_payload_raw("intruder", Some(&intruder_pw), publish.clone());
+    let pub_refused = pub_resp["success"] == false
+        && pub_resp["error"]["code"] == "constitutional_awareness_required";
     h.check(
         "denied.mutating_rpc_refused",
-        "rpc-stdin:workspace.publish",
-        "no success envelope; typed constitutional-awareness refusal",
-        pub_text.chars().take(200).collect::<String>(),
+        "rpc-stdin:workspace.publish as authenticated intruder",
+        "failure envelope with constitutional_awareness_required",
+        format!(
+            "success={} code={}",
+            pub_resp["success"], pub_resp["error"]["code"]
+        ),
         pub_refused,
-        Some("mutating op produced a success envelope".into()).filter(|_| !pub_refused),
+        Some("expected a typed constitutional-awareness refusal".into()).filter(|_| !pub_refused),
         vec![format!("head_before={head_before}")],
     );
 
-    // 3. Successful negotiation of a mutating op grants no authority: the
-    //    same publish is still refused afterwards.
-    let neg = h.rpc(
-        "interop.negotiate",
-        json!({"required_ops": ["workspace.publish"]}),
+    // 3. The same actor can negotiate the operation, then gets the same refusal.
+    let (neg, _) = h.rpc_payload_raw(
+        "intruder",
+        Some(&intruder_pw),
+        json!({
+            "op": "interop.negotiate",
+            "params": {"required_ops": ["workspace.publish"]}
+        }),
     );
-    let (pub2_resp, _pub2_out) = h.rpc_raw(json!({"op": "workspace.publish", "params": {}}));
+    let (pub2_resp, _) = h.rpc_payload_raw("intruder", Some(&intruder_pw), publish);
     h.check(
         "denied.negotiation_grants_no_authority",
         "rpc-stdin:interop.negotiate + rpc-stdin:workspace.publish",
-        "negotiated=true yet the publish is still refused",
+        "negotiation succeeds and publish still requires constitutional awareness",
         format!(
-            "negotiated={} publish_success={}",
-            neg["result"]["outcome"]["negotiated"], pub2_resp["success"]
+            "negotiated={} publish_success={} code={}",
+            neg["result"]["outcome"]["negotiated"],
+            pub2_resp["success"],
+            pub2_resp["error"]["code"]
         ),
-        neg["result"]["outcome"]["negotiated"] == true && pub2_resp["success"] != true,
+        neg["success"] == true
+            && neg["result"]["outcome"]["negotiated"] == true
+            && pub2_resp["success"] == false
+            && pub2_resp["error"]["code"] == "constitutional_awareness_required",
         None,
         vec![
             neg["result"]["outcome"]["authority_note"]

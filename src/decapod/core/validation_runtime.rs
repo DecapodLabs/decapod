@@ -255,10 +255,10 @@ impl ValidationGuidance {
 
     pub fn for_human_authorization_required() -> Self {
         Self {
-            owner: "human",
+            owner: "agent",
             next_action: "request_human_authorization",
-            instruction: "Human authorization is required for this blocked transition. Preserve the exact blocker, transition ID, digests, and changed paths for maintainer review/authorization rather than bypassing validation or repeating unchanged commands.",
-            human_input_when: "Stop and request maintainer review/merge or exact transition authorization for the reported transition ID and changed paths.",
+            instruction: "Human authorization is required for this blocked transition. Agent: present the bounded decision gate (transition ID, digests, and proof-relevant changed paths) to a human maintainer, then consume the resulting independently authenticated decision receipt via `decapod govern policy consume` (or re-run `decapod validate` after Cloud approval) to resume validation. Never ask the human to run terminal CLI commands or impersonate a privileged operator identity.",
+            human_input_when: "Present the bounded decision subject (transition ID, digests, and proof-relevant changed paths) for maintainer review and obtain an independently authenticated decision receipt (signed Ed25519 receipt, live maintainer GitHub PR approval, or Decapod Cloud decision).",
             ..Self::for_outcome(false)
         }
     }
