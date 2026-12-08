@@ -7,6 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.13](https://github.com/DecapodLabs/decapod/compare/v0.181.12...v0.181.13) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for the v0.181.12 inventory validation
+- Refresh VALIDATION.md for the v0.181.12 inventory validation
+- Refresh SEMANTICS.md for the v0.181.12 inventory validation
+- Refresh SECURITY.md for the v0.181.12 inventory validation
+- Refresh README.md for the v0.181.12 inventory validation
+- Refresh OPERATIONS.md for the v0.181.12 inventory validation
+- Refresh INTERFACES.md for the v0.181.12 inventory validation
+- Refresh INTENT.md for the v0.181.12 inventory validation
+- Refresh ARCHITECTURE.md for the v0.181.12 inventory validation
+- Refresh Dockerfile.decapod for the v0.181.12 inventory validation
+- Record the 16 datastore conformance results
+- Document independence of qualification and package versions
+- Keep historical datastore qualification across package versions
+- Record the datastore test scope on the signed release
+- Integrate signed v0.181.12 source and release
+- Refresh .manifest.json for the v0.181.11 inventory validation
+- Refresh VALIDATION.md for the v0.181.11 inventory validation
+- Refresh SEMANTICS.md for the v0.181.11 inventory validation
+- Refresh SECURITY.md for the v0.181.11 inventory validation
+- Refresh README.md for the v0.181.11 inventory validation
+- Refresh OPERATIONS.md for the v0.181.11 inventory validation
+- Refresh INTERFACES.md for the v0.181.11 inventory validation
+- Refresh INTENT.md for the v0.181.11 inventory validation
+- Refresh ARCHITECTURE.md for the v0.181.11 inventory validation
+- Refresh Dockerfile.decapod for the v0.181.11 inventory validation
+- Record the 16 datastore conformance results
+- Document independence of qualification and package versions
+- Keep historical datastore qualification across package versions
+- Record the datastore test scope on the signed release
+- Integrate signed v0.181.11 source and release
+- Refresh .manifest.json for v0.181.10
+- Refresh VALIDATION.md for v0.181.10
+- Refresh SEMANTICS.md for v0.181.10
+- Refresh SECURITY.md for v0.181.10
+- Refresh README.md for v0.181.10
+- Refresh OPERATIONS.md for v0.181.10
+- Refresh INTERFACES.md for v0.181.10
+- Refresh INTENT.md for v0.181.10
+- Refresh ARCHITECTURE.md for v0.181.10
+- Refresh Dockerfile.decapod for v0.181.10
+- Record proven datastore qualification through a version bump
+- Integrate signed v0.181.10 release metadata
+- Document the datastore inventory qualification identity
+- Verify the historical datastore inventory qualification tuple ([#2301](https://github.com/DecapodLabs/decapod/pull/2301))
+- Record approved datastore inventory version compatibility plan
+
 ## [0.181.12](https://github.com/DecapodLabs/decapod/compare/v0.181.11...v0.181.12) - 2026-12-08
 
 ### Other
