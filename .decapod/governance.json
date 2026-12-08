@@ -1156,6 +1156,11 @@
       "id": "issue-2294-refresh-trust-plan",
       "summary": "Record the scoped session trust recovery plan",
       "input_digest": "sha256:ecfa6b7f0afa51736ac0af43375fff7bde6aa700d81e84781efaff012c17fe03"
+    },
+    {
+      "id": "issue-2294-live-review-plan",
+      "summary": "Record the independent live review verification boundary",
+      "input_digest": "sha256:3af20b3e44e9d54c7549f426673e5e6739f3516676a4bf6f2cc2ab031a569b23"
     }
   ],
   "intents": {
@@ -1189,7 +1194,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap.",
+      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap. Require a distinct authenticated forge reviewer and fresh exact review evidence at both consumption and validation. Keep the Cloud and signed decision carriers independently verified.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1237,7 +1242,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796753732Z"
+      "updated_at": "1796754762Z"
     },
     "trajectory": {
       "active_boundaries": [
