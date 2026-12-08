@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "127a23a29031139ece604597fb69f15b41c74783",
+    "accepted_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,59 +1075,19 @@
     }
   },
   "change": {
-    "id": "change_01M99KB06JJ1XY67H4BWMV2ADS",
-    "base_commit": "127a23a29031139ece604597fb69f15b41c74783",
+    "id": "change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+    "base_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "issue-2275-archive-size-contract": {
-      "statement": "The isolated Bazel target omits debug sections on Linux and the verifier reports bounded size failures. Local tests checked the established import and the new diagnostic.",
-      "falsifier": "The applicable hosted Linux output exceeds the member bound, an invalid member is imported, or the refusal omits its member and limits.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/snapshot_provider/artifact_archive.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "issue-2275-proof-archive-scope",
-      "summary": "Record the proof archive repair scope",
-      "input_digest": "sha256:8483f83096684d3e5d4535f50b4fdcb6ce310a4e13ccdd24ae474cd19ff19962"
-    },
-    {
-      "id": "issue-2275-reviewed-proof",
-      "summary": "Record the source inventory and archive spec reviews",
-      "input_digest": "sha256:c8cf51b619e19b5ab60c11330958179ba128c82fad7599a7fb322e81c33e2bca"
-    },
-    {
-      "id": "issue-2275-all-current-spec-reviews",
-      "summary": "Bind the operating specs to the archive repair",
-      "input_digest": "sha256:08927fe79bd90589098149763fac6e16ffeecbf265a7d064fc6d04c9332df4e8"
-    },
-    {
-      "id": "issue-2275-ops-contract-review",
-      "summary": "Bind the operations contract to the reviewed build inventory",
-      "input_digest": "sha256:bb2520fcaf682eb2101b09db4f36d0f2b82ee97b7ccbd9e271b4fede6c9239fa"
-    },
-    {
-      "id": "issue-2275-accepted-release-merge",
-      "summary": "Integrate signed v0.181.2 before measuring the Linux setup archive",
-      "input_digest": "sha256:6a0a4ed32c690e0fdb362ddaaf57c70e4a0dba320775949f75466941d8507038"
-    },
-    {
-      "id": "issue-2275-new-release-scope",
-      "summary": "Record the archive proof against the new signed release",
-      "input_digest": "sha256:c6568657b5e9694d688db2e91066c660b5cd64827c09e5606c9add5b68ca321d"
-    },
-    {
-      "id": "issue-2275-new-release-reviews",
-      "summary": "Record the archive spec reviews against the accepted release",
-      "input_digest": "sha256:ce9e18d2d33e7e7692d2f2c3b2f4965c62a3f7db307de1fbe50c52124791bead"
+      "id": "issue-2212-2213-v01813-scope",
+      "summary": "Record scope for portable source-CI fixtures",
+      "input_digest": "sha256:49677f0d1e4611e87d73233d76863f260a034b9433997901afedeeb7c7234447"
     }
   ],
   "intents": {
-    "intent:change_01M99KB06JJ1XY67H4BWMV2ADS": {
+    "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1137,14 +1097,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M99KB06JJ1XY67H4BWMV2ADS",
+      "id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Fit the Linux Bazel setup binary in the native proof archive (#2275)\n\nKeep the Linux setup executable within the existing proof archive limit by omitting its debug sections. Retain authenticated provider and execution checks. Name the oversized member and its actual and allowed size in the native refusal.",
-      "refined_intent": "Fit the Linux Bazel setup binary in the native proof archive (#2275)\n\nKeep the Linux setup executable within the existing proof archive limit by omitting its debug sections. Retain authenticated provider and execution checks. Name the oversized member and its actual and allowed size in the native refusal.",
+      "raw_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
+      "refined_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1157,74 +1117,40 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Keep the existing authenticated proof archive limit and report the exact size when a producer exceeds it. Apply the reviewed Linux-specific build flags, then verify the new source inventory and provider receipts.",
+      "intent": "Make architecture-sensitive fixture expectations explicit and compare canonical executor paths on macOS.",
       "phases": [],
       "proof_hooks": [
-        "Compare the audited producer input and use the current release’s exact native publication gates with real GitHub Actions artifacts."
+        "Verify the executor fixture assertions on macOS with a temporary directory alias and on native Linux ARM64 with the accepted package versions."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
-          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
-          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
-          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
-          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
-          "spec_material_hash": "50e3063c31a15ab0309eee09a37d8927ce676834ec4f3847c59765384565ce34"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
-          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
-          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
-          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
-          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
-          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Fit the Linux Bazel setup binary in the native proof archive (#2275)",
+      "title": "Keep the source-CI policy fixtures portable (#2212 and #2213)",
       "todo_ids": [
-        "cicd_01m99k2emaxn6dyc"
+        "bugs_01m99y0amzv9vy0y"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796695560Z"
+      "updated_at": "1796703740Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5360666e278b66fa060f2d57f2b62dfda9acf938752f7f1d3e1efcbcfbab1871",
+      "artifact_hash": "sha256:541f89d2cc67b893f9aeea6591ab6e9f3f14f6996607085459b2d44dbf438cef",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M99KB06JJ1XY67H4BWMV2ADS",
+            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M99KB06JJ1XY67H4BWMV2ADS",
+            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
             "kind": "refined",
             "sequence": 3
           }
@@ -1238,7 +1164,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M99KB06JJ1XY67H4BWMV2ADS",
+      "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1246,10 +1172,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M99KB0HQN48GM40GHAV2AW06",
+      "run_id": "branch_01M99Y5NNE19GT8ERVP2G6B1NZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m99k2emaxn6dyc",
+      "task_id": "bugs_01m99y0amzv9vy0y",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
