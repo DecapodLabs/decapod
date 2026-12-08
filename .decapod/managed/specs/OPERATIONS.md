@@ -1,5 +1,11 @@
 # Operations
 
+## Managing Workspace Storage, Post-Merge GC, Dactyl 0.24.0 Cleanup Drivers, and Legacy Backfill (#2034, #2035)
+
+- **Inspect physical storage & amplification**: Run `decapod workspace storage --json` (or RPC `workspace.storage`) to inspect allocated physical bytes (`blocks * 512`), apparent vs shared/COW bytes, hardlink deduplication, and all nine #2035 categories without modifying repository state.
+- **Inspect and apply post-merge reclamation**: Run `decapod workspace gc --dry-run --json --legacy-plan` to preview eligible merged workspaces, finished `BuildScratch` directories, preserved safety-gated workspaces, and pre-receipt `LegacyUnverified` directories with operator review steps (no receipts are forged). Run `decapod workspace gc --apply --include-scratch [--before YYYY-MM-DD]` to execute verified reclamation with digest-bound Dactyl `0.24.0` `CleanupEffectReceipt` records and Propodus `#299` Cloud custody reconciliation.
+- **Bounded daemonless maintenance**: Ordinary lifecycle calls (`todo done|archive|claim`, `workspace ensure`, `agent.init`, `validate`, container exit, and capacity-pressured admission) execute bounded, debounced `workspace_gc::reconcile_bounded` synchronously within wall-clock budgets, preventing 120s timeout storms on 150+ workspaces while preserving `.decapod/data/decapod.db` (plus active WAL/SHM) in Local mode and never creating shadow SQLite files in Cloud mode.
+
 ## Building and Auditing Documentation (`#1977`, `#1978`, `#1995`)
 
 - **Local preview build & static discovery verification**: Run `mdbook build docs/book -d /tmp/decapod-book-preview && python3 assets/tools/docs_seo.py /tmp/decapod-book-preview` (using native arm64 `mdbook 0.4.40` on Apple Silicon) to verify 31 public rendered HTML pages, versioned `src/custom.css?v=20261128-docs-ia`, self-hosted `fonts/Geist*.woff2`, `sitemap.xml`, `llms.txt`, and canonical/JSON-LD tags without polluting the Git working tree.
@@ -574,8 +580,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bc1e2bc5190a2dc1ee8593824654c364103ac921e2042a74d18c45813c67de35`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `packages/` (4 files), `src/` (297 files), `tests/` (313 files)
+- Repository signal fingerprint: `bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -595,3 +601,7 @@ jittered retries capped by `ReadRetryPolicy::bounded()` and clamped
 acknowledgements after dispatch surface `unknown_mutation_outcome` with
 `readback_required: true` and stable request/operation identities so operators
 reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-todo-recovery.md`).
+
+## Review Linux setup build input changes
+
+When the Linux Bazel setup target changes, review and record the new complete source inventory under `proof.required_profile.reviewed_sources_digest`. Verify the exact setup artifact through native publication and check that its executable fits the existing member limit. An oversized-member refusal names the archive member and its declared count in bytes so the producer can be corrected.

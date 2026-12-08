@@ -141,8 +141,12 @@ pub mod validation_rules;
 pub mod validation_runtime;
 pub mod work_claim;
 pub mod workspace;
+pub mod workspace_capacity;
 pub(crate) mod workspace_diagnostic;
+pub mod workspace_gc;
+pub mod workspace_ledger;
 pub mod workspace_lifecycle;
+pub mod workspace_storage;
 pub mod workunit;
 
 pub mod laya_runtime;
@@ -152,6 +156,7 @@ pub mod laya_assets;
 pub mod laya_protocol;
 pub mod laya_readiness;
 pub mod laya_setup;
+pub mod library_seam;
 
 #[cfg(unix)]
 pub(crate) mod local_socket;

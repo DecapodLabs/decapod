@@ -45,15 +45,31 @@ pub struct DecapodProjectConfig {
 }
 ```
 
-## Minimum disk space for new linked worktrees
+## Minimum disk space and capacity budgets for managed workspaces (#2035)
 
 Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
-that holds the managed worktree directory. Decapod reads the value from the
-exact committed base selected for the new worktree. An absent or zero value
-leaves the check disabled. A configured floor denies new allocation when the
-available bytes fall below it or the filesystem measurement is unavailable.
-Reusing an existing registered worktree does not allocate another checkout.
-The measurement is a point-in-time check. It does not reserve filesystem space.
+that holds the managed worktree or container clone directory. Decapod reads the
+value from the exact committed base selected for the new workspace. An absent or
+zero value leaves the check disabled. A configured floor denies new allocation
+when the available bytes fall below it or the filesystem measurement is
+unavailable. Reusing an existing registered worktree does not allocate another
+checkout. The measurement is a point-in-time check. It does not reserve
+filesystem space.
+
+Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
+budgets and N-agent admission:
+- `workspace.soft_free_bytes`: soft free-space threshold that triggers bounded automatic GC before admission.
+- `workspace.repo_budget_bytes`: physical byte budget across the repository and managed workspaces.
+- `workspace.workstream_budget_bytes`: physical byte budget per workstream.
+- `workspace.max_concurrent_workspaces`: concurrent active workspace cap.
+- `workspace.isolation_mode`: `auto | linked_worktree | standalone_clone | reflink_clone | trusted_alternates | sparse_worktree`.
+- `workspace.gc_debounce_seconds`: minimum interval between opportunistic bounded GC passes (bypassed under capacity pressure).
+- `workspace.override_authority`: explicit authority label required to override soft/budget capacity denials.
+
+When pressure exceeds a configured budget or floor, admission runs bounded #2034
+GC once before denying with `WORKSPACE_CAPACITY_EXCEEDED` or
+`WORKSPACE_DISK_SPACE_LOW` diagnostics carrying `reclaimable_bytes`, `live_bytes`,
+and `uncertain_bytes`.
 
 ## Invalid configuration and repair (#1771)
 

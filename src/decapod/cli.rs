@@ -223,6 +223,36 @@ pub(crate) enum WorkspaceCommand {
     },
     /// Release Decapod authoring custody for an externally provisioned worktree without deleting files or branches (#2215)
     Detach,
+    /// Garbage-collect merged workspaces and expired build scratch (#2034)
+    Gc {
+        /// Compute exact reclamation decisions without mutating disk or ledger
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Apply eligible reclamations (default is dry-run unless --apply is set)
+        #[clap(long)]
+        apply: bool,
+        /// Only consider candidates modified on or before YYYY-MM-DD (UTC)
+        #[clap(long, value_name = "YYYY-MM-DD")]
+        before: Option<String>,
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+        /// Include explicit operator review plan for pre-receipt LegacyUnverified directories
+        #[clap(long = "legacy-plan")]
+        legacy_plan: bool,
+        /// Include finished task-scoped BuildScratch directories
+        #[clap(long = "include-scratch")]
+        include_scratch: bool,
+        /// Force flag (never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work)
+        #[clap(long)]
+        force: bool,
+    },
+    /// Report physical byte accounting and storage amplification by category (#2035)
+    Storage {
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -760,14 +790,43 @@ pub struct WorkspaceConfigSection {
         skip_serializing_if = "crate::core::container_signer::WorkspaceCredentialsConfig::is_default"
     )]
     pub credentials: crate::core::container_signer::WorkspaceCredentialsConfig,
-    /// Minimum available bytes on the local worktree destination filesystem.
+    /// Minimum available bytes on the local worktree/clone destination filesystem (hard floor).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_free_bytes: Option<u64>,
+    /// Soft free-space threshold that triggers bounded automatic GC before admission.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soft_free_bytes: Option<u64>,
+    /// Maximum physical byte budget across the repository and its managed workspaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repo_budget_bytes: Option<u64>,
+    /// Maximum physical byte budget per workstream.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workstream_budget_bytes: Option<u64>,
+    /// Maximum number of concurrent active managed workspaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_concurrent_workspaces: Option<usize>,
+    /// Preferred workspace isolation mode (`auto|linked_worktree|standalone_clone|reflink_clone|trusted_alternates|sparse_worktree`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub isolation_mode: Option<crate::core::workspace_ledger::IsolationMode>,
+    /// Minimum seconds between opportunistic bounded GC passes (bypassed under capacity pressure).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gc_debounce_seconds: Option<u64>,
+    /// Explicit authority role/token required to override soft/budget capacity denials.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub override_authority: Option<String>,
 }
 
 impl WorkspaceConfigSection {
     pub fn is_default(&self) -> bool {
-        self.credentials.is_default() && self.min_free_bytes.is_none()
+        self.credentials.is_default()
+            && self.min_free_bytes.is_none()
+            && self.soft_free_bytes.is_none()
+            && self.repo_budget_bytes.is_none()
+            && self.workstream_budget_bytes.is_none()
+            && self.max_concurrent_workspaces.is_none()
+            && self.isolation_mode.is_none()
+            && self.gc_debounce_seconds.is_none()
+            && self.override_authority.is_none()
     }
 }
 

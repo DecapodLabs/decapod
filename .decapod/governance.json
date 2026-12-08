@@ -1168,6 +1168,11 @@
       "id": "issue-2257-v01802-reviews",
       "summary": "Record exact v0.180.2 reviews for issue #2257",
       "input_digest": "sha256:cb19918f388a817e6c5ae7462fd768f9cf5b6d1e91f961ffe67399cc468ed9f5"
+    },
+    {
+      "id": "issue-2257-after-2183-merge",
+      "summary": "Integrate signed master after the Cloud cutover release",
+      "input_digest": "sha256:983da73fd5ea837392108e1ee50bac502487d09ee675bcefa37721332b3b0430"
     }
   ],
   "intents": {
