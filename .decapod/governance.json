@@ -1098,6 +1098,11 @@
       "id": "issue-2277-p1-scope",
       "summary": "Record governed plan and falsifiable claim for #2277 Phase 1 on v0.181.4",
       "input_digest": "sha256:3f2cdfa70289682df5b48702e9239471ce9ae56376593b86cd16e2e0e3297699"
+    },
+    {
+      "id": "issue-2277-p1-reviews",
+      "summary": "Record content-bound spec reviews and trajectory evidence for #2277 Phase 1 (v0.181.4)",
+      "input_digest": "sha256:0d23fcc6dbf2b2f483d96db820b70871a339c05cc653dddcd117ab0b48ddf8e2"
     }
   ],
   "intents": {
@@ -1137,6 +1142,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented #2277 Phase 1 release-bound semantic inventory (v0.181.4 / 6ff10ff9a), reconciled SQLite runtime DDL drifts across all 36 tables, typed directed multigraph relationship model, non-DB artifacts, and machine-private exclusions without adding a graph DB, event store, or fifth invariant.",
+          "reviewed_code_fingerprint": "d8dbe80d81c92e4bd730b8a2bc600db12868087cc5d7c3179ee10b3a12767584",
+          "reviewed_diff_fingerprint": "65bd6b9afca7a1888662e5630616ea06af8155892abc679ea75d99e2bf8a4fab",
+          "spec_material_hash": "62ea471c98fb7a5e1588bdb16020a7195e5f8c11c6cc6ebb4332ee82d2c0cc0a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented additive backward-compatible logical_contract_v1.json semantic descriptors, canonical inventory_digest, read-only operation mapping, and fixed local_carrier decapod.db paths in cloud_parity_matrix.rs.",
+          "reviewed_code_fingerprint": "d8dbe80d81c92e4bd730b8a2bc600db12868087cc5d7c3179ee10b3a12767584",
+          "reviewed_diff_fingerprint": "65bd6b9afca7a1888662e5630616ea06af8155892abc679ea75d99e2bf8a4fab",
+          "spec_material_hash": "779d718f36b9cbf66b7dc05f8a19bb91473a9e3e0fd3787cccbb7bf0dcfb25de"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No operational deployment workflow, CI pipeline, Dockerfile runtime behavior, or operator runbook changed; local datastore remains single-file .decapod/data/decapod.db with remote Postgres catalog verification explicitly preserved as pending.",
+          "reviewed_code_fingerprint": "d8dbe80d81c92e4bd730b8a2bc600db12868087cc5d7c3179ee10b3a12767584",
+          "reviewed_diff_fingerprint": "65bd6b9afca7a1888662e5630616ea06af8155892abc679ea75d99e2bf8a4fab",
+          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No security enforcement profile, trust boundary, authentication surface, or approval policy weakened; phase 1 reconciles descriptive logical_contract_v1.json metadata, fixes stale local_carrier strings in cloud_parity_matrix.rs, and adds adversarial negative-control conformance tests in tests/semantic_inventory_conformance_2277.rs proving revoked/expired approvals, secondary owners, stale health_cache, and cross-namespace ID overlaps fail closed.",
+          "reviewed_code_fingerprint": "d8dbe80d81c92e4bd730b8a2bc600db12868087cc5d7c3179ee10b3a12767584",
+          "reviewed_diff_fingerprint": "65bd6b9afca7a1888662e5630616ea06af8155892abc679ea75d99e2bf8a4fab",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify release-bound semantic inventory of engineering state, relationships and evolution (#2277 Phase 1)",
@@ -1145,14 +1184,39 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796708724Z"
+      "updated_at": "1796709025Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:19c87b6998b89ddfc7cbc32530aa371a588d0fa12d110ce6f18bd2852c4d36e2",
-      "checks": [],
+      "artifact_hash": "sha256:ce1026d2e55d03584d07f101817a3e743fcfa7d7f8fcec634e19efd612efaea9",
+      "checks": [
+        {
+          "name": "cargo_clippy_tests",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt_check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_datastore_contract",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_lib_cloud_parity_matrix",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_semantic_inventory_conformance_2277",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_single_datastore",
+          "status": "passed"
+        }
+      ],
       "custody": {
         "events": [
           {
@@ -1166,19 +1230,89 @@
             "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M99JS7R4N5CB7RVTPJK0YAEM",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M99JS7R4N5CB7RVTPJK0YAEM": {
+            "evidence_only": true,
+            "id": "branch_01M99JS7R4N5CB7RVTPJK0YAEM",
+            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "src/decapod/core/cloud_parity_matrix.rs",
+                  "src/decapod/core/schemas.rs",
+                  "src/decapod/core/migration.rs",
+                  "src/decapod/core/storage_contracts.rs",
+                  "tests/datastore_contract.rs",
+                  "tests/single_datastore.rs",
+                  "docs/datastore-v2/logical_contract_v1.json",
+                  "src/decapod/core/cloud_parity_matrix.rs",
+                  "tests/datastore_contract.rs",
+                  "tests/single_datastore.rs",
+                  "tests/semantic_inventory_conformance_2277.rs",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt_check",
+                  "cargo_clippy_tests",
+                  "cargo_test_datastore_contract",
+                  "cargo_test_single_datastore",
+                  "cargo_test_semantic_inventory_conformance_2277",
+                  "cargo_test_lib_cloud_parity_matrix"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Remote Postgres catalog proof remains pending live hosted catalog verification; full PR readiness requires plain decapod validate passing against exact HEAD and origin/master."
+                ]
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
+      "inspected_files": [
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "src/decapod/core/migration.rs",
+        "src/decapod/core/schemas.rs",
+        "src/decapod/core/storage_contracts.rs",
+        "tests/datastore_contract.rs",
+        "tests/single_datastore.rs"
+      ],
       "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/datastore-v2/logical_contract_v1.json",
+        "src/decapod/core/cloud_parity_matrix.rs",
+        "tests/datastore_contract.rs",
+        "tests/semantic_inventory_conformance_2277.rs",
+        "tests/single_datastore.rs"
+      ],
       "repo_scope": [
         "root"
       ],
@@ -1187,7 +1321,9 @@
       "shortcut_risk_signals": [],
       "task_id": "data_01m99jeqyjmb50d5",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Remote Postgres catalog proof remains pending live hosted catalog verification; full PR readiness requires plain decapod validate passing against exact HEAD and origin/master."
+      ]
     }
   },
   "legacy_digests": {
