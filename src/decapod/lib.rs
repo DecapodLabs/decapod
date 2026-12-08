@@ -4161,6 +4161,7 @@ pub fn run() -> Result<(), error::DecapodError> {
             agent_id: "cli",
             session_password: None,
             allow_process_session_cache: true,
+            cancelled: None,
         })?;
         println!(
             "{}",
@@ -9297,7 +9298,6 @@ fn render_validation_text(
     }
 }
 
-#[derive(Default)]
 pub(crate) struct ReadinessInvocation {
     snapshot_prepare: bool,
     snapshot_resume: Option<std::path::PathBuf>,
@@ -9305,9 +9305,32 @@ pub(crate) struct ReadinessInvocation {
     provider_artifacts: Option<std::path::PathBuf>,
     target: Option<String>,
     agent_id: Option<String>,
+    allow_cli_worker_exec: bool,
+}
+
+impl Default for ReadinessInvocation {
+    fn default() -> Self {
+        Self {
+            snapshot_prepare: false,
+            snapshot_resume: None,
+            snapshot_adopt: None,
+            provider_artifacts: None,
+            target: None,
+            agent_id: None,
+            allow_cli_worker_exec: true,
+        }
+    }
 }
 
 impl ReadinessInvocation {
+    pub(crate) fn resolved_agent_id(&self) -> String {
+        self.agent_id
+            .as_deref()
+            .filter(|value| !value.trim().is_empty())
+            .map(str::to_owned)
+            .unwrap_or_else(current_agent_id)
+    }
+
     fn validate(&self) -> Result<(), error::DecapodError> {
         if (self.snapshot_prepare && self.snapshot_resume.is_some())
             || (self.provider_artifacts.is_some() && self.snapshot_resume.is_none())
@@ -9523,6 +9546,7 @@ fn run_validate_command_remote(
         provider_artifacts: cli.provider_artifacts,
         target: cli.target,
         agent_id: None,
+        allow_cli_worker_exec: true,
     };
     invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &invocation)?;
@@ -9589,6 +9613,7 @@ fn run_validate_command_local(
         provider_artifacts: validate_cli.provider_artifacts.clone(),
         target: validate_cli.target.clone(),
         agent_id: None,
+        allow_cli_worker_exec: true,
     };
     readiness_invocation.validate()?;
     reject_remote_arguments_in_partial_scope(scope, &readiness_invocation)?;
@@ -10142,10 +10167,17 @@ fn run_current_workbranch_readiness_with(
                 "REPOSITORY_PROFILE_PROVIDER_UNSUPPORTED: repo.pr-readiness.v1 proves the reviewed local repository commands; hosted execution needs its own supported provider contract".into(),
             ));
         }
+        let actor = invocation.resolved_agent_id();
         if config.proof.uses_remote_preflight() {
-            core::workspace::verify_readiness_transport_prerequisites(workspace_root)?;
+            core::workspace::verify_readiness_transport_prerequisites_for_agent(
+                workspace_root,
+                &actor,
+            )?;
         } else {
-            core::workspace::verify_current_publication_prerequisites(workspace_root)?;
+            core::workspace::verify_current_publication_prerequisites_for_agent(
+                workspace_root,
+                &actor,
+            )?;
         }
         let (mut options, repository) = readiness_environment(workspace_root)?;
         options.target = invocation.target.clone();
@@ -10158,18 +10190,15 @@ fn run_current_workbranch_readiness_with(
         };
         // Guard against mid-validation lease expiry, then capture task custody
         // before the potentially long proof run.
-        let history_binding = core::validation_history::capture_task_binding_with_budget(
+        let history_binding = core::validation_history::capture_task_binding_with_budget_for_actor(
             &history_store,
             workspace_root,
+            &actor,
             options.timeout,
         )?;
-        let resolved_agent_id = invocation
-            .agent_id
-            .as_deref()
-            .map(str::to_string)
-            .unwrap_or_else(current_agent_id);
         if history_binding.is_some()
-            && let Ok(Some(session)) = read_agent_session(workspace_root, &resolved_agent_id)
+            && let Ok(Some((session, _))) =
+                read_agent_session_with_governance_fallback(workspace_root, &actor)
             && let Some(advisory) = validation_session_budget_advisory(
                 session.expires_at_epoch_secs,
                 now_epoch_secs(),
@@ -10319,7 +10348,7 @@ fn run_current_workbranch_readiness_with(
             finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
-                &current_agent_id(),
+                &actor,
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -10358,7 +10387,7 @@ fn run_current_workbranch_readiness_with(
             finalize_workbranch_readiness(
                 &history_store,
                 workspace_root,
-                &current_agent_id(),
+                &actor,
                 history_binding.as_ref(),
                 &mut report,
             );
@@ -10397,7 +10426,7 @@ fn run_current_workbranch_readiness_with(
         finalize_workbranch_readiness(
             &history_store,
             workspace_root,
-            &current_agent_id(),
+            &actor,
             history_binding.as_ref(),
             &mut report,
         );
@@ -10517,14 +10546,18 @@ pub(crate) fn enforce_workbranch_readiness_before_push(
         .proof
         .uses_remote_preflight()
     {
-        let project = run_validation_bounded_with_receipt(
+        let actor = invocation.resolved_agent_id();
+        let project = run_validation_bounded_with_receipt_for_actor(
             &store,
             &governance_root,
             workspace_root,
+            &actor,
             false,
             true,
             false,
             false,
+            invocation.allow_cli_worker_exec,
+            None,
         )?;
         if project.fail_count != 0 {
             return Err(publication_failure("PUBLICATION_NOT_READY: project prerequisite checks failed; continue working on the branch".into()));
@@ -10764,17 +10797,49 @@ fn run_validation_bounded_with_receipt(
     projections: bool,
     record_receipt: bool,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
-    core::workspace::initialize_workbranch_governance(workspace_root, &current_agent_id(), None)?;
-    let timeout_secs = validate_timeout_secs();
-    let started = std::time::Instant::now();
-    let result = run_validation_in_child_process(
+    let actor = current_agent_id();
+    run_validation_bounded_with_receipt_for_actor(
         store,
         governance_root,
         workspace_root,
+        &actor,
+        verbose,
+        refresh_specs,
+        projections,
+        record_receipt,
+        true,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_validation_bounded_with_receipt_for_actor(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    agent_id: &str,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    record_receipt: bool,
+    allow_cli_worker_exec: bool,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
+    let timeout_secs = validate_timeout_secs();
+    let started = std::time::Instant::now();
+    let result = run_validation_in_child_process_for_actor(
+        store,
+        governance_root,
+        workspace_root,
+        agent_id,
         verbose,
         refresh_specs,
         projections,
         std::time::Duration::from_secs(timeout_secs),
+        allow_cli_worker_exec,
+        cancelled,
     )
     .map_err(normalize_validate_error);
     let result = result.map_err(|err| {
@@ -10789,7 +10854,7 @@ fn run_validation_bounded_with_receipt(
         Ok(mut report) if report.fail_count == 0 => {
             report.temporary_artifacts_cleaned = validate::cleanup_validation_temp_paths()?;
             if record_receipt {
-                record_validation_proof(workspace_root, &report)?;
+                record_validation_proof_for_actor(workspace_root, agent_id, &report)?;
                 write_validation_receipt(workspace_root, &report)?;
             }
             Ok(report)
@@ -10801,6 +10866,7 @@ fn run_validation_bounded_with_receipt(
 /// Execute canonical Decapod validation in-process for native Rust library
 /// callers without spawning `std::env::current_exe() __project-check-worker`
 /// and without reading `DECAPOD_AGENT_ID` from process-global environment.
+#[allow(clippy::too_many_arguments)]
 fn run_validation_in_process_for_library(
     store: &Store,
     governance_root: &Path,
@@ -10809,7 +10875,9 @@ fn run_validation_in_process_for_library(
     verbose: bool,
     refresh_specs: bool,
     projections: bool,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
 ) -> Result<validate::ValidationReport, error::DecapodError> {
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
     core::workspace::initialize_workbranch_governance(workspace_root, agent_id, None)?;
     let is_cloud = core::broker::DbBroker::new(&store.root).is_cloud()
         || core::cloud_workspace::is_cloud_project(workspace_root)
@@ -10823,10 +10891,11 @@ fn run_validation_in_process_for_library(
     }
     let timeout_secs = validate_timeout_secs();
     let started = std::time::Instant::now();
-    let result = validate::run_validation(
+    let result = validate::run_validation_for_actor(
         store,
         governance_root,
         workspace_root,
+        agent_id,
         verbose,
         refresh_specs,
         projections,
@@ -10849,29 +10918,40 @@ fn run_validation_in_process_for_library(
     }
 }
 
-/// Run the expensive validation body in a killable child process. A Rust
-/// thread cannot be safely cancelled, so the previous timeout wrapper could
-/// return an error while its worker continued reading the datastore and kept
-/// the process alive (#1280, #1281). The parent owns the timeout and always
-/// reaps or kills the child before returning.
-///
-/// Fix for #1526: read stdout/stderr concurrently to prevent pipe deadlock
-/// when worker output exceeds pipe capacity.
-fn run_validation_in_child_process(
+/// Environment variables scrubbed from supervised validation workers so ambient
+/// host identity, credentials, or tracing context can never bleed into a worker.
+const VALIDATION_WORKER_SCRUBBED_ENV_VARS: &[&str] = &[
+    "DECAPOD_AGENT_ID",
+    "DECAPOD_AGENT_PROVIDER",
+    "DECAPOD_SESSION_ID",
+    "DECAPOD_SESSION_PASSWORD",
+    "DECAPOD_TASK_ID",
+    "DECAPOD_CORRELATION_ID",
+    "DECAPOD_CAUSATION_ID",
+    "DECAPOD_IDEMPOTENCY_KEY",
+];
+
+#[allow(clippy::too_many_arguments)]
+fn build_validation_worker_command(
+    executable: &Path,
     store: &Store,
     governance_root: &Path,
     workspace_root: &Path,
+    agent_id: &str,
     verbose: bool,
     refresh_specs: bool,
     projections: bool,
-    timeout: std::time::Duration,
-) -> Result<validate::ValidationReport, error::DecapodError> {
-    let executable = std::env::current_exe().map_err(error::DecapodError::IoError)?;
+    progress_path: &Path,
+) -> std::process::Command {
     let store_kind = match store.kind {
         StoreKind::User => "user",
         StoreKind::Repo => "repo",
     };
     let mut command = std::process::Command::new(executable);
+    // Scrub ambient identity/credential/correlation env before pinning explicit request actor.
+    for name in VALIDATION_WORKER_SCRUBBED_ENV_VARS {
+        command.env_remove(name);
+    }
     command
         .current_dir(workspace_root)
         .args([
@@ -10882,6 +10962,8 @@ fn run_validation_in_child_process(
             "json",
         ])
         .env("DECAPOD_VALIDATE_WORKER", "1")
+        .env("DECAPOD_VALIDATE_ACTOR", agent_id)
+        .env("DECAPOD_AGENT_ID", agent_id)
         .env("DECAPOD_VALIDATE_SKIP_IMAGE_PRUNE", "1")
         .env("DECAPOD_VALIDATE_SKIP_CONTAINER_CLEANUP", "1")
         .env(
@@ -10896,6 +10978,10 @@ fn run_validation_in_child_process(
             "DECAPOD_VALIDATE_WORKING_ROOT",
             workspace_root.to_string_lossy().as_ref(),
         )
+        .env(
+            "DECAPOD_VALIDATE_PROGRESS_PATH",
+            progress_path.to_string_lossy().as_ref(),
+        )
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     if verbose {
@@ -10907,22 +10993,68 @@ fn run_validation_in_child_process(
     if projections {
         command.arg("--projections");
     }
+    command
+}
 
+/// Run the expensive validation body in a killable child process. A Rust
+/// thread cannot be safely cancelled, so the previous timeout wrapper could
+/// return an error while its worker continued reading the datastore and kept
+/// the process alive (#1280, #1281). The parent owns the timeout and always
+/// reaps or kills the child before returning.
+///
+/// Fix for #1526: read stdout/stderr concurrently to prevent pipe deadlock
+/// when worker output exceeds pipe capacity.
+/// Fix for #2236: isolate worker identity from ambient host env, require explicit
+/// request actor pinning, refuse unsupported embedded-host self-exec, and enforce
+/// cooperative cancellation during child supervision.
+#[allow(clippy::too_many_arguments)]
+fn run_validation_in_child_process_for_actor(
+    store: &Store,
+    governance_root: &Path,
+    workspace_root: &Path,
+    agent_id: &str,
+    verbose: bool,
+    refresh_specs: bool,
+    projections: bool,
+    timeout: std::time::Duration,
+    allow_cli_worker_exec: bool,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
+) -> Result<validate::ValidationReport, error::DecapodError> {
+    core::library_seam::check_cancelled_pre_effect(cancelled)?;
+    if !allow_cli_worker_exec {
+        return Err(error::DecapodError::ValidationError(
+            "VALIDATE_WORKER_UNSUPPORTED_PROFILE: supervised validation worker requires a qualified decapod CLI executable; embedded native library callers cannot spawn their host binary as __project-check-worker".to_string(),
+        ));
+    }
+    let executable = std::env::current_exe().map_err(error::DecapodError::IoError)?;
     let progress_path = std::env::temp_dir().join(format!(
         "decapod-validate-progress-{}.json",
         crate::core::ulid::new_ulid()
     ));
-    command.env(
-        "DECAPOD_VALIDATE_PROGRESS_PATH",
-        progress_path.to_string_lossy().as_ref(),
+    let mut command = build_validation_worker_command(
+        &executable,
+        store,
+        governance_root,
+        workspace_root,
+        agent_id,
+        verbose,
+        refresh_specs,
+        projections,
+        &progress_path,
     );
     core::bounded_process::configure_child_nofile_limit(&mut command);
     let child = command.spawn().map_err(error::DecapodError::IoError)?;
-    match supervise_piped_child(child, timeout)? {
+    match supervise_piped_child_with_cancellation(child, timeout, cancelled)? {
         PipedChildOutput::Exited { stdout, stderr } => {
             let result = decode_validation_worker_output(&stdout, &stderr);
             let _ = fs::remove_file(&progress_path);
             result
+        }
+        PipedChildOutput::Cancelled => {
+            let _ = fs::remove_file(&progress_path);
+            Err(error::DecapodError::ValidationError(
+                "CANCELLED_UNCERTAIN_EFFECT: supervised validation worker terminated after caller cancellation; inspect workspace/store state before retrying".to_string(),
+            ))
         }
         PipedChildOutput::TimedOut => {
             let progress_hint = fs::read_to_string(&progress_path)
@@ -10955,15 +11087,27 @@ enum PipedChildOutput {
     Exited { stdout: Vec<u8>, stderr: Vec<u8> },
     /// Timeout hit; the child was killed and reaped and readers joined.
     TimedOut,
+    /// Cooperative caller cancellation fired; child killed and reaped.
+    Cancelled,
 }
 
 /// Supervise a piped child: drain stdout/stderr on dedicated threads while
 /// polling for exit so the child never deadlocks on a full pipe (#1526). On
-/// timeout the child is killed and reaped and the reader threads are joined
-/// before returning, so no child process or reader thread outlives this call.
+/// timeout or cooperative cancellation the child is killed and reaped and the
+/// reader threads are joined before returning, so no child process or reader
+/// thread outlives this call.
+#[cfg(test)]
 fn supervise_piped_child(
+    child: std::process::Child,
+    timeout: std::time::Duration,
+) -> Result<PipedChildOutput, error::DecapodError> {
+    supervise_piped_child_with_cancellation(child, timeout, None)
+}
+
+fn supervise_piped_child_with_cancellation(
     mut child: std::process::Child,
     timeout: std::time::Duration,
+    cancelled: Option<&std::sync::atomic::AtomicBool>,
 ) -> Result<PipedChildOutput, error::DecapodError> {
     // Take stdout and stderr handles to read them concurrently (#1526)
     let mut stdout = child.stdout.take().ok_or_else(|| {
@@ -11020,6 +11164,13 @@ fn supervise_piped_child(
                 stdout: stdout_bytes,
                 stderr: stderr_bytes,
             });
+        }
+        if cancelled.is_some_and(|flag| flag.load(std::sync::atomic::Ordering::Acquire)) {
+            let _ = child.kill();
+            let _ = child.wait();
+            let _ = stdout_handle.join();
+            let _ = stderr_handle.join();
+            return Ok(PipedChildOutput::Cancelled);
         }
         if std::time::Instant::now() >= deadline {
             let _ = child.kill();
@@ -11090,13 +11241,28 @@ fn validation_worker_lock_preflight(store: &Store) -> Result<(), error::DecapodE
 
 fn run_validation_worker_command(validate_cli: ValidateCli) -> Result<(), error::DecapodError> {
     let required = |name: &str| {
-        std::env::var(name).map_err(|_| {
-            error::DecapodError::ValidationError(format!("VALIDATE_WORKER_FAILED: missing {name}"))
-        })
+        std::env::var(name)
+            .ok()
+            .map(|value| value.trim().to_string())
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                error::DecapodError::ValidationError(format!(
+                    "VALIDATE_WORKER_FAILED: missing {name}"
+                ))
+            })
     };
     let store_root = PathBuf::from(required("DECAPOD_VALIDATE_STORE_ROOT")?);
     let governance_root = PathBuf::from(required("DECAPOD_VALIDATE_MAIN_ROOT")?);
     let workspace_root = PathBuf::from(required("DECAPOD_VALIDATE_WORKING_ROOT")?);
+    let worker_actor = required("DECAPOD_VALIDATE_ACTOR")?;
+    if let Ok(env_agent) = std::env::var("DECAPOD_AGENT_ID") {
+        let env_agent = env_agent.trim();
+        if !env_agent.is_empty() && env_agent != worker_actor {
+            return Err(error::DecapodError::ValidationError(format!(
+                "VALIDATE_WORKER_ACTOR_MISMATCH: conflicting DECAPOD_AGENT_ID ('{env_agent}') and DECAPOD_VALIDATE_ACTOR ('{worker_actor}')"
+            )));
+        }
+    }
     let store = Store {
         kind: if validate_cli.store == "user" {
             StoreKind::User
@@ -11127,10 +11293,11 @@ fn run_validation_worker_command(validate_cli: ValidateCli) -> Result<(), error:
             return Ok(());
         }
     }
-    let result = validate::run_validation(
+    let result = validate::run_validation_for_actor(
         &store,
         &governance_root,
         &workspace_root,
+        &worker_actor,
         validate_cli.verbose,
         validate_cli.refresh_specs,
         validate_cli.projections,
@@ -11148,11 +11315,20 @@ fn run_validation_worker_command(validate_cli: ValidateCli) -> Result<(), error:
 /// Every successful validation completion must leave a fresh, bound pair of
 /// tracked proof artifacts. The trajectory is the durable run record; the
 /// validation receipt binds the evaluator result to that trajectory hash.
+#[allow(dead_code)]
 fn record_validation_proof(
     project_root: &Path,
     report: &validate::ValidationReport,
 ) -> Result<core::trajectory::TrajectoryArtifact, error::DecapodError> {
-    let current_branch = core::workspace::get_workspace_status(project_root)
+    record_validation_proof_for_actor(project_root, &current_agent_id(), report)
+}
+
+fn record_validation_proof_for_actor(
+    project_root: &Path,
+    agent_id: &str,
+    report: &validate::ValidationReport,
+) -> Result<core::trajectory::TrajectoryArtifact, error::DecapodError> {
+    let current_branch = core::workspace::get_workspace_status_for_actor(project_root, agent_id)
         .map(|status| status.git.current_branch)
         .unwrap_or_default();
     let existing = core::trajectory::load_trajectory_cookie(project_root)?;
@@ -15707,6 +15883,7 @@ fn run_workspace_command(
                 provider_artifacts,
                 target: None,
                 agent_id: None,
+                allow_cli_worker_exec: true,
             };
             let result =
                 workspace::publish_workspace_with_options(workspace_root, options, &invocation)?;
@@ -16000,6 +16177,39 @@ struct RpcCtx<'a> {
     agent_id: &'a str,
     session_password: Option<&'a str>,
     allow_process_session_cache: bool,
+    cancelled: Option<&'a std::sync::atomic::AtomicBool>,
+}
+
+/// Resolve the effective actor for read-only workspace/init inspection without
+/// ever trusting an unauthenticated actor string in native library mode (#2236):
+/// - CLI RPC (`allow_process_session_cache == true`): preserves explicit CLI
+///   boundary translation (`ctx.agent_id` resolved from `DECAPOD_AGENT_ID`).
+/// - Native library call with `session_password: Some(pw)`: strictly verifies
+///   the session credential; wrong/missing/expired sessions are refused.
+/// - Native library discovery call (`session_password: None`): degrades to
+///   `"unknown"` so actor strings alone never grant authoring scope.
+fn resolve_authenticated_workspace_actor<'a>(
+    ctx: &'a RpcCtx<'a>,
+) -> Result<&'a str, error::DecapodError> {
+    if ctx.allow_process_session_cache {
+        return Ok(ctx.agent_id);
+    }
+    if let Some(password) = ctx.session_password {
+        let main = find_governance_root(ctx.project_root);
+        verify_strict_agent_session_for_backend(
+            ctx.project_root,
+            &main,
+            ctx.agent_id,
+            password,
+            configured_session_backend(ctx.project_root),
+        )
+        .map_err(|(code, message)| {
+            error::DecapodError::ValidationError(format!("INVALID_SESSION ({code}): {message}"))
+        })?;
+        Ok(ctx.agent_id)
+    } else {
+        Ok("unknown")
+    }
 }
 
 mod rpc_handlers {
@@ -16050,10 +16260,12 @@ mod rpc_handlers {
             "has_password_file": params.password_file.is_some(),
         });
         let existing_active =
-            read_agent_session(ctx.project_root, ctx.agent_id)?.filter(|existing| {
-                session_token_matches_backend(&existing.token, session_backend)
-                    && existing.expires_at_epoch_secs > now_epoch_secs()
-            });
+            read_agent_session_with_governance_fallback(ctx.project_root, ctx.agent_id)?
+                .map(|(existing, _)| existing)
+                .filter(|existing| {
+                    session_token_matches_backend(&existing.token, session_backend)
+                        && existing.expires_at_epoch_secs > now_epoch_secs()
+                });
         let (status, rec) = if let Some(existing) = existing_active {
             ("already_active", existing)
         } else {
@@ -16176,21 +16388,22 @@ mod rpc_handlers {
         let _params: AgentInitParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
-        let workspace_status = workspace::get_workspace_status(ctx.project_root)?;
+        let actor = resolve_authenticated_workspace_actor(ctx)?;
+        let workspace_status = workspace::get_workspace_status_for_actor(ctx.project_root, actor)?;
         // Bounded debounced daemonless GC pass on agent.init (#2034).
         let _ = crate::core::workspace_gc::reconcile_bounded(ctx.project_root, "agent.init", false);
         if workspace_status.git.in_worktree && workspace_status.can_work {
             ensure_session_valid_in_dir(
                 ctx.project_root,
-                ctx.agent_id,
+                actor,
                 ctx.session_password,
                 ctx.allow_process_session_cache,
             )?;
-            workspace::initialize_workbranch_governance(ctx.project_root, ctx.agent_id, None)?;
+            workspace::initialize_workbranch_governance(ctx.project_root, actor, None)?;
         }
         let mut allowed_ops = workspace::get_allowed_ops(&workspace_status);
 
-        let agent_id = ctx.agent_id;
+        let agent_id = actor;
         let is_cloud = core::cloud_workspace::is_cloud_project(ctx.project_root);
         if agent_id != "unknown"
             && !is_cloud
@@ -16308,24 +16521,7 @@ mod rpc_handlers {
         let _params: WorkspaceStatusParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
-        let actor = if ctx.allow_process_session_cache {
-            ctx.agent_id
-        } else if let Some(password) = ctx.session_password {
-            let main = find_governance_root(ctx.project_root);
-            verify_strict_agent_session_for_backend(
-                ctx.project_root,
-                &main,
-                ctx.agent_id,
-                password,
-                configured_session_backend(ctx.project_root),
-            )
-            .map_err(|(code, message)| {
-                error::DecapodError::ValidationError(format!("{code}: {message}"))
-            })?;
-            ctx.agent_id
-        } else {
-            "unknown"
-        };
+        let actor = resolve_authenticated_workspace_actor(ctx)?;
         let status = workspace::get_workspace_status_for_actor(ctx.project_root, actor)?;
         let blocked_by = status.blockers.clone();
         let allowed_ops = workspace::get_allowed_ops(&status);
@@ -16384,7 +16580,7 @@ mod rpc_handlers {
         if !core::cloud_workspace::is_cloud_project(ctx.project_root) {
             subsystems::initialize_all_dbs(&ctx.store.root)?;
         }
-        let outcome = todo::add_task(&ctx.store.root, &cmd)?;
+        let outcome = todo::add_task_for_actor(&ctx.store.root, &cmd, Some(ctx.agent_id))?;
         Ok(success_response(
             ctx.request.id.clone(),
             ctx.request.op.clone(),
@@ -16460,10 +16656,12 @@ mod rpc_handlers {
                         false,
                         true,
                         false,
+                        None,
                     )?;
                     let passed = if report.fail_count == 0 {
                         let invocation = super::ReadinessInvocation {
                             agent_id: Some(agent_clone.clone()),
+                            allow_cli_worker_exec: false,
                             ..Default::default()
                         };
                         let readiness =
@@ -16714,6 +16912,7 @@ mod rpc_handlers {
             provider_artifacts: params.provider_artifacts,
             target: None,
             agent_id: Some(ctx.agent_id.to_string()),
+            allow_cli_worker_exec: ctx.allow_process_session_cache,
         };
         let result = workspace::publish_workspace_with_readiness(
             ctx.project_root,
@@ -17269,7 +17468,7 @@ mod rpc_handlers {
                     parent: None,
                     one_shot: 0,
                 };
-                let res = todo::add_task(&ctx.store.root, &args)?;
+                let res = todo::add_task_for_actor(&ctx.store.root, &args, Some(ctx.agent_id))?;
                 let result = StoreUpsertResult {
                     id: res
                         .get("id")
@@ -17576,6 +17775,7 @@ mod rpc_handlers {
             provider_artifacts: params.provider_artifacts,
             target: params.target,
             agent_id: Some(ctx.agent_id.to_string()),
+            allow_cli_worker_exec: ctx.allow_process_session_cache,
         };
         invocation.validate()?;
         ensure_session_valid_in_dir(
@@ -17636,6 +17836,7 @@ mod rpc_handlers {
             provider_artifacts: params.provider_artifacts,
             target: params.target,
             agent_id: Some(ctx.agent_id.to_string()),
+            allow_cli_worker_exec: ctx.allow_process_session_cache,
         };
         invocation.validate()?;
         let scope = super::ValidationScope::public_validate();
@@ -17646,6 +17847,7 @@ mod rpc_handlers {
             ));
         }
 
+        core::library_seam::check_cancelled_pre_effect(ctx.cancelled)?;
         ensure_session_valid_in_dir(
             ctx.project_root,
             ctx.agent_id,
@@ -17653,6 +17855,29 @@ mod rpc_handlers {
             ctx.allow_process_session_cache,
         )?;
         let workspace_root = &ctx.project_root;
+        if !ctx.allow_process_session_cache {
+            let workspace_status =
+                workspace::get_workspace_status_for_actor(workspace_root, ctx.agent_id)?;
+            if !workspace_status.can_work {
+                let reason = workspace_status
+                    .blockers
+                    .first()
+                    .map(|b| b.message.clone())
+                    .unwrap_or_else(|| {
+                        "WORKSPACE_REQUIRED: active isolated workspace custody is required for validation"
+                            .to_string()
+                    });
+                return Ok(error_response(
+                    ctx.request.id.clone(),
+                    ctx.request.op.clone(),
+                    ctx.request.params.clone(),
+                    "workspace_protection".to_string(),
+                    reason,
+                    workspace_status.blockers.first().cloned(),
+                    ctx.mandates.clone(),
+                ));
+            }
+        }
         let governance_root = super::find_governance_root(workspace_root);
         let project_store = Store {
             kind: StoreKind::Repo,
@@ -17667,16 +17892,20 @@ mod rpc_handlers {
                 false,
                 true,
                 false,
+                ctx.cancelled,
             )
         } else {
-            super::run_validation_bounded_with_receipt(
+            super::run_validation_bounded_with_receipt_for_actor(
                 &project_store,
                 &governance_root,
                 workspace_root,
+                ctx.agent_id,
                 false,
                 true,
                 false,
                 false,
+                ctx.allow_process_session_cache,
+                ctx.cancelled,
             )
         };
 
@@ -18265,40 +18494,30 @@ mod rpc_handlers {
         let _params: AgentRegistryQueryParams = serde_json::from_value(ctx.request.params.clone())
             .map_err(|e| error::DecapodError::ValidationError(format!("Invalid params: {e}")))?;
 
+        let actor = resolve_authenticated_workspace_actor(ctx)?;
         let mut agents = Vec::new();
-        if !ctx.allow_process_session_cache {
-            if ctx.agent_id != "unknown" {
-                let session_token = read_agent_session(ctx.project_root, ctx.agent_id)
-                    .ok()
-                    .flatten()
-                    .map(|s| s.token)
-                    .unwrap_or_else(|| "none".to_string());
-                agents.push(AgentSessionInfo {
-                    agent_id: ctx.agent_id.to_string(),
-                    provider: "native-library".to_string(),
-                    session_id: session_token,
-                    active_task_id: None,
-                    last_heartbeat: crate::core::time::now_epoch_z(),
-                });
-            }
-        } else if ctx.agent_id != "unknown" {
+        if actor != "unknown" {
+            let (provider, session_id, active_task_id) = if ctx.allow_process_session_cache {
+                (
+                    std::env::var("DECAPOD_AGENT_PROVIDER")
+                        .unwrap_or_else(|_| "unknown".to_string()),
+                    std::env::var("DECAPOD_SESSION_ID").unwrap_or_else(|_| "unknown".to_string()),
+                    std::env::var("DECAPOD_TASK_ID").ok(),
+                )
+            } else {
+                let session_token =
+                    read_agent_session_with_governance_fallback(ctx.project_root, actor)
+                        .ok()
+                        .flatten()
+                        .map(|(rec, _)| rec.token)
+                        .unwrap_or_else(|| "none".to_string());
+                ("native-library".to_string(), session_token, None)
+            };
             agents.push(AgentSessionInfo {
-                agent_id: ctx.agent_id.to_string(),
-                provider: std::env::var("DECAPOD_AGENT_PROVIDER")
-                    .unwrap_or_else(|_| "unknown".to_string()),
-                session_id: std::env::var("DECAPOD_SESSION_ID")
-                    .unwrap_or_else(|_| "unknown".to_string()),
-                active_task_id: std::env::var("DECAPOD_TASK_ID").ok(),
-                last_heartbeat: crate::core::time::now_epoch_z(),
-            });
-        } else if let Ok(agent_id) = std::env::var("DECAPOD_AGENT_ID") {
-            agents.push(AgentSessionInfo {
-                agent_id,
-                provider: std::env::var("DECAPOD_AGENT_PROVIDER")
-                    .unwrap_or_else(|_| "unknown".to_string()),
-                session_id: std::env::var("DECAPOD_SESSION_ID")
-                    .unwrap_or_else(|_| "unknown".to_string()),
-                active_task_id: std::env::var("DECAPOD_TASK_ID").ok(),
+                agent_id: actor.to_string(),
+                provider,
+                session_id,
+                active_task_id,
                 last_heartbeat: crate::core::time::now_epoch_z(),
             });
         }
@@ -21035,6 +21254,7 @@ fn execute_library_rpc_inner(
             agent_id: &req.agent_id,
             session_password: req.session_password.as_deref(),
             allow_process_session_cache: false,
+            cancelled,
         })?;
         core::library_seam::check_cancelled_post_effect(cancelled, false)?;
         return Ok(response);
@@ -21178,6 +21398,7 @@ fn dispatch_rpc_request_internal(
         agent_id,
         session_password: supplied_password,
         allow_process_session_cache,
+        cancelled,
     };
 
     core::library_seam::check_cancelled_pre_effect(cancelled)?;
@@ -22676,3 +22897,7 @@ mod ci_scope_tests;
 #[cfg(test)]
 #[path = "../../tests/unit/lib_version_check_tests.rs"]
 mod version_check_tests;
+
+#[cfg(test)]
+#[path = "../../tests/unit/lib_worker_isolation_2236_tests.rs"]
+mod worker_isolation_2236_tests;

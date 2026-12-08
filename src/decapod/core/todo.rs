@@ -176,19 +176,35 @@ pub(crate) enum ValidationLeaseTtl {
 /// Guard against mid-validation `VALIDATION_HISTORY_TASK_STALE` by checking the
 /// remaining exclusive lease TTL before expensive validation starts. Only the
 /// explicit `Renew` mode mutates custody.
+#[allow(dead_code)]
 pub(crate) fn ensure_validation_lease_ttl(
     store_root: &Path,
     task_id: &str,
     min_remaining_secs: u64,
     mode: ValidationLeaseTtlMode,
 ) -> Result<ValidationLeaseTtl, error::DecapodError> {
-    let broker = DbBroker::new(store_root);
+    ensure_validation_lease_ttl_for_actor(
+        store_root,
+        task_id,
+        &crate::current_agent_id(),
+        min_remaining_secs,
+        mode,
+    )
+}
+
+pub(crate) fn ensure_validation_lease_ttl_for_actor(
+    store_root: &Path,
+    task_id: &str,
+    agent_id: &str,
+    min_remaining_secs: u64,
+    mode: ValidationLeaseTtlMode,
+) -> Result<ValidationLeaseTtl, error::DecapodError> {
+    let broker = DbBroker::new(store_root).with_caller_agent_id(agent_id);
     if broker.is_cloud() {
         return Err(error::DecapodError::NotImplemented(
             "VALIDATION_HISTORY_BACKEND_UNSUPPORTED: historical task proof requires the local canonical journal".into(),
         ));
     }
-    let agent_id = crate::current_agent_id();
     let now_ts = now_iso();
     let now_secs = parse_epoch_z(&now_ts).unwrap_or_else(now_unix_secs);
     let required_secs = min_remaining_secs.clamp(1, MAX_CLAIM_LEASE_SECS);
@@ -271,7 +287,14 @@ pub(crate) fn ensure_validation_lease_ttl(
         ValidationLeaseTtlMode::Renew => {}
     }
     let renew_secs = required_secs.clamp(DEFAULT_CLAIM_LEASE_SECS, MAX_CLAIM_LEASE_SECS);
-    heartbeat_claim_lease(store_root, task_id, &agent_id, Some(renew_secs), Some(lease_generation))
+    heartbeat_claim_lease_for_authenticated_actor_at(
+        store_root,
+        task_id,
+        agent_id,
+        Some(renew_secs),
+        Some(lease_generation),
+        &now_iso(),
+    )
         .map_err(|detail| error::DecapodError::ValidationError(format!(
             "VALIDATION_LEASE_TTL_INSUFFICIENT: remaining task claim lease ({remaining_secs}s) for '{task_id}' is shorter than validation budget ({required_secs}s) and explicit renewal failed: {detail}"
         )))?;
@@ -3797,6 +3820,14 @@ fn set_task_owners(
 }
 
 pub fn add_task(root: &Path, args: &TodoCommand) -> Result<serde_json::Value, error::DecapodError> {
+    add_task_for_actor(root, args, None)
+}
+
+pub fn add_task_for_actor(
+    root: &Path,
+    args: &TodoCommand,
+    explicit_actor: Option<&str>,
+) -> Result<serde_json::Value, error::DecapodError> {
     if let Some((cloud, identity)) = cloud_runtime(root)? {
         let project_root = project_root_from_store_root(root)?;
         let factory = inline_cloud_todo_factory(&project_root);
@@ -3811,12 +3842,20 @@ pub fn add_task(root: &Path, args: &TodoCommand) -> Result<serde_json::Value, er
             Some(&journal),
         );
     }
-    add_task_local(root, args)
+    add_task_local_for_actor(root, args, explicit_actor)
 }
 
 pub(crate) fn add_task_local(
     root: &Path,
     args: &TodoCommand,
+) -> Result<serde_json::Value, error::DecapodError> {
+    add_task_local_for_actor(root, args, None)
+}
+
+pub(crate) fn add_task_local_for_actor(
+    root: &Path,
+    args: &TodoCommand,
+    explicit_actor: Option<&str>,
 ) -> Result<serde_json::Value, error::DecapodError> {
     let TodoCommand::Add {
         title,
@@ -3908,10 +3947,15 @@ pub(crate) fn add_task_local(
     let normalized_depends_on = validated_collections.depends_on_csv;
     let normalized_blocks = validated_collections.blocks_csv;
 
-    let broker = DbBroker::new(root);
+    let actor = explicit_actor
+        .filter(|value| !value.trim().is_empty())
+        .map(str::to_owned)
+        .unwrap_or_else(|| mutation_actor(None));
+    let broker = match explicit_actor.filter(|value| !value.trim().is_empty()) {
+        Some(caller) => DbBroker::new(root).with_caller_agent_id(caller),
+        None => DbBroker::new(root),
+    };
     let db_path = todo_db_path(root);
-
-    let actor = mutation_actor(None);
     let store = Store {
         kind: crate::core::store::StoreKind::Repo,
         root: root.to_path_buf(),
@@ -4757,7 +4801,7 @@ pub(crate) fn claim_task_with_lease_local(
         .filter(|s| !s.trim().is_empty())
         .or_else(|| resolve_default_intent_anchor(root, id))
         .unwrap_or_else(|| fleet_coord::default_intent_anchor(id));
-    let broker = DbBroker::new(root);
+    let broker = DbBroker::new(root).with_caller_agent_id(agent_id);
     let db_path = todo_db_path(root);
 
     // Snapshot the opt-in before the ownership write transaction so a slow or
@@ -5386,7 +5430,28 @@ pub(crate) fn heartbeat_claim_lease_at(
     if authoring::is_missing_or_unknown_actor(agent_id) || agent_id != crate::current_agent_id() {
         return Err(authoring::authoring_actor_required_error());
     }
-    let broker = DbBroker::new(root);
+    heartbeat_claim_lease_for_authenticated_actor_at(
+        root,
+        id,
+        agent_id,
+        lease_seconds,
+        expected_generation,
+        now_ts,
+    )
+}
+
+fn heartbeat_claim_lease_for_authenticated_actor_at(
+    root: &Path,
+    id: &str,
+    agent_id: &str,
+    lease_seconds: Option<u64>,
+    expected_generation: Option<i64>,
+    now_ts: &str,
+) -> Result<JsonValue, error::DecapodError> {
+    if authoring::is_missing_or_unknown_actor(agent_id) {
+        return Err(authoring::authoring_actor_required_error());
+    }
+    let broker = DbBroker::new(root).with_caller_agent_id(agent_id);
     if broker.is_cloud() {
         return cloud_heartbeat_or_renew_lease(
             root,
