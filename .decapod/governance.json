@@ -1953,6 +1953,11 @@
       "id": "chk-2236-v01816-security-md",
       "summary": "Refresh SECURITY.md on signed v0.181.6 (#2236)",
       "input_digest": "sha256:078d7e2aa928827ed6f3a3c471f5e20c892cde8412f3d34863c73fca0aeedabb"
+    },
+    {
+      "id": "chk-2236-v01816-semantics-md",
+      "summary": "Refresh SEMANTICS.md on signed v0.181.6 (#2236)",
+      "input_digest": "sha256:b7e751d392d0d81fb33970a7f8467d4c54bd9a6d8d94a429d87bdbc12b6b1968"
     }
   ],
   "intents": {
