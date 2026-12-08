@@ -3035,7 +3035,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `522f21f42ef563f3e8cab6f225b655da48db7c15559bdee6df218d6932b303da`
+- Repository signal fingerprint: `990b22706b2398aa69917848403da86cbee0d3cf44351d6e860890d185994dd8`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (318 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3172,4 +3172,8 @@ Materiality checks parse both project configuration files as complete TOML docum
 
 - **Live SQLite runtime catalog conformance (`tests/datastore_contract.rs`, `tests/single_datastore.rs`)**: Initializes all 13 active local subsystems plus `storage_scope`, `storage_compaction`, `events::ensure_tables` (`legacy_event_imports`), `migration::check_and_migrate`, and lazy `request_dedupe` (via `action_admission::execute_mediated_workspace_write`), removes hardcoded table-count assertions, and asserts exact catalog equality against `docs/datastore-v2/logical_contract_v1.json` across all 36 tables (column names, SQLite types, `not_null`, `pk_ordinal`, `default_sql`, primary keys, foreign keys, explicit indexes, partial `WHERE` predicates, `UNIQUE` constraint sets, live SQLite write-boundary triggers, canonical `inventory_digest`, semantic entity descriptors, multigraph relationships, non-DB artifacts/exclusions, canonical paths, and `core::cloud_parity_matrix` operation coverage with zero stale `.decapod/data/todo.db` carriers).
 - **Adversarial `#2277` conformance suite (`tests/semantic_inventory_conformance_2277.rs`, 10 tests)**: Verifies cross-repo and cross-entity-kind ID overlap non-auto-linking, unresolved `tasks.depends_on` vs FK-enforced `task_dependencies`, secondary `task_owners` non-custody (`reason = "not_assignee"`), mismatched `tasks.revision` (`stale_task_revision`) / `lease_generation` / candidate / policy binding drift, identical `seq` across streams with equal/out-of-order wall clocks and gapped rowids, cycles in `obligation_edges` and `node_edges` without advisory elevation, revoked/expired `approvals` and abandoned `decisions` never conferring proof, lossless read of legacy records missing `provenance`, stale poisoned `health_cache` ignored by `health::get_health`, and strictly read-only byte-preserving `storage_inventory::inspect` / CLI `data database inspect` + `todo list` reconstruction parity.
-- **Explicit scope boundary**: Local SQLite runtime catalog conformance is verified against `v0.181.5` (`982019ab3`); hosted PostgreSQL catalog verification remains explicitly pending (`local_runtime_catalog_verified_remote_postgres_catalog_pending`). Remote CI (`decapod validate`) executes on the committed candidate before any PR creation.
+- **Explicit scope boundary**: Local SQLite runtime catalog conformance is verified against `v0.181.6` (`fd602825c`); hosted PostgreSQL catalog verification remains explicitly pending (`local_runtime_catalog_verified_remote_postgres_catalog_pending`). Remote CI (`decapod validate`) executes on the committed candidate before any PR creation.
+
+## Portable source-CI policy fixtures
+
+The carrier fixture compares canonical paths when checking the executor location. Linux x86-64 execution cases stay on that architecture. The policy asserts unsupported-platform refusal on ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.
