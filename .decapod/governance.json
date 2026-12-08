@@ -1150,6 +1150,11 @@
       "id": "issue-2181-after-2278-merge",
       "summary": "Integrate signed master after the signed TOML materiality release",
       "input_digest": "sha256:228424349ff1fa75299cdf232832c62af674b09b212249a3f68dda56af7c7b2e"
+    },
+    {
+      "id": "issue-2181-after-2278-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:f68116f9ba37237427521882ed63afe88f4c53dbcd18d6d4a0fea081a81a0a97"
     }
   ],
   "intents": {
@@ -1231,7 +1236,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796712758Z"
+      "updated_at": "1796717694Z"
     },
     "trajectory": {
       "active_boundaries": [
