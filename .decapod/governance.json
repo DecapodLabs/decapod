@@ -1803,6 +1803,11 @@
       "id": "chk-2236-post2287-validation-md",
       "summary": "Refresh VALIDATION.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
       "input_digest": "sha256:96058bea25543e25703083093fe8795ab6d5bbf33ed152c0b323afdc7ec30b09"
+    },
+    {
+      "id": "chk-2236-merge-982019ab3",
+      "summary": "Integrate origin/master 982019ab3 (v0.181.5 release metadata)",
+      "input_digest": "sha256:a7275e698adde8d967ee728446f2dc904330a551f1f3e8a44cb443adac7e5878"
     }
   ],
   "intents": {

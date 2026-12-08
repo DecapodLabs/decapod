@@ -7,6 +7,62 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.5](https://github.com/DecapodLabs/decapod/compare/v0.181.4...v0.181.5) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for the reviewed Docs installer
+- Record the reviewed Docs operating contract
+- Document the Docs runner install and recovery contract
+- Refresh .manifest.json after the signed relay release
+- Refresh VALIDATION.md after the signed relay release
+- Refresh SEMANTICS.md after the signed relay release
+- Refresh SECURITY.md after the signed relay release
+- Refresh README.md after the signed relay release
+- Refresh OPERATIONS.md after the signed relay release
+- Refresh INTERFACES.md after the signed relay release
+- Refresh INTENT.md after the signed relay release
+- Refresh ARCHITECTURE.md after the signed relay release
+- Refresh Dockerfile.decapod after the signed relay release
+- Record verified evidence for the pinned mdBook installer
+- Document the reviewed mdBook installer
+- Review the exact Docs workflow inventory on signed master
+- Record current-base review for the pinned mdBook installer
+- Integrate signed master after the signed relay release
+- Refresh .manifest.json for v0.175.3
+- Refresh VALIDATION.md for v0.175.3
+- Refresh SEMANTICS.md for v0.175.3
+- Refresh SECURITY.md for v0.175.3
+- Refresh README.md for v0.175.3
+- Refresh OPERATIONS.md for v0.175.3
+- Refresh INTERFACES.md for v0.175.3
+- Refresh INTENT.md for v0.175.3
+- Refresh ARCHITECTURE.md for v0.175.3
+- Refresh Dockerfile.decapod for v0.175.3
+- Record scope and specification reviews against v0.175.3
+- Reapply the reviewed VALIDATION content on v0.175.3
+- Reapply the reviewed INTERFACES content on v0.175.3
+- Reapply the reviewed ARCHITECTURE content on v0.175.3
+- Review the v0.175.3 proof input inventory
+- Integrate signed v0.175.3
+- Refresh .manifest.json for v0.175.2
+- Refresh VALIDATION.md for v0.175.2
+- Refresh SEMANTICS.md for v0.175.2
+- Refresh SECURITY.md for v0.175.2
+- Refresh README.md for v0.175.2
+- Refresh OPERATIONS.md for v0.175.2
+- Refresh INTERFACES.md for v0.175.2
+- Refresh INTENT.md for v0.175.2
+- Refresh ARCHITECTURE.md for v0.175.2
+- Refresh Dockerfile.decapod for v0.175.2
+- Record reviews of the verified Docs installer
+- Document successful and refused mdBook downloads
+- Describe Docs installer errors and bounded retries
+- Document the verified mdBook installation boundary
+- Record the reviewed Docs workflow source inventory
+- Verify the mdBook archive before installing it
+- Record exact mdBook installer and source inventory evidence
+
 ## [0.181.4](https://github.com/DecapodLabs/decapod/compare/v0.181.3...v0.181.4) - 2026-12-08
 
 ### Other
