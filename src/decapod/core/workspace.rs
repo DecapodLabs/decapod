@@ -795,19 +795,21 @@ pub(crate) fn initialize_workbranch_governance_with_task(
     let store_root = main.join(".decapod/data");
     // In Cloud mode, never read or create `.decapod/data/decapod.db` when seeding
     // workbranch governance; source task metadata comes from Cloud custody.
+    let is_cloud = crate::core::cloud_workspace::is_cloud_project(repo_root)
+        || crate::core::cloud_workspace::is_cloud_project(&main);
     let bound_task_id = explicit_task_id
         .map(str::to_owned)
         .or_else(|| verified_external_authoring_binding(repo_root).map(|b| b.task_id));
     let mut explicit_selected: Option<todo::Task> = None;
     if let Some(ref task_id) = bound_task_id
-        && !crate::core::cloud_workspace::is_cloud_project(&main)
+        && !is_cloud
         && store_root.join("decapod.db").exists()
     {
         explicit_selected = todo::get_task(&store_root, task_id)?;
     }
     let tasks = if explicit_selected.is_some() {
         Vec::new()
-    } else if crate::core::cloud_workspace::is_cloud_project(&main) {
+    } else if is_cloud {
         crate::core::cloud_workspace::hosted_tasks_for_governance_seed(&main, repo_root, agent_id)?
     } else if store_root.join("decapod.db").exists() {
         todo::list_tasks(&store_root, Some("open".into()), None, None, None, None)?
@@ -992,7 +994,14 @@ pub fn ensure_workspace(
     if todo::is_missing_or_unknown_actor(agent_id) {
         return Err(todo::authoring_actor_required_error());
     }
-    if crate::core::cloud_workspace::is_cloud_project(repo_root) {
+    let requested_base_is_cloud = config
+        .as_ref()
+        .and_then(|c| c.base_branch.as_deref())
+        .zip(get_main_repo_root(repo_root).ok())
+        .is_some_and(|(base, main)| {
+            crate::core::cloud_workspace::committed_ref_is_cloud_project(&main, base)
+        });
+    if crate::core::cloud_workspace::is_cloud_project(repo_root) || requested_base_is_cloud {
         return ensure_cloud_workspace(repo_root, config, agent_id);
     }
     let main_repo = get_main_repo_root(repo_root)?;
@@ -1312,8 +1321,18 @@ fn ensure_cloud_workspace(
         return Ok(ensured);
     }
 
-    let hosted_tasks =
-        crate::core::cloud_workspace::list_hosted_open_tasks_blocking(&main_repo, &identity)?;
+    let base_branch = resolve_base_branch(&main_repo, config.base_branch.as_deref());
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, repo_root);
+    let hosted_tasks = if crate::core::cloud_workspace::is_cloud_project(config_root) {
+        crate::core::cloud_workspace::list_hosted_open_tasks_blocking(config_root, &identity)?
+    } else {
+        crate::core::cloud_workspace::list_hosted_open_tasks_for_cloud_ref_blocking(
+            &main_repo,
+            &base_branch,
+            &identity,
+        )?
+    };
     let claimed_for_actor: Vec<_> = hosted_tasks
         .iter()
         .filter(|t| t.status == "in_progress" && t.assignee.as_deref() == Some(agent_id))
@@ -1345,7 +1364,6 @@ fn ensure_cloud_workspace(
         )));
     }
 
-    let base_branch = resolve_base_branch(&main_repo, config.base_branch.as_deref());
     let (worktree_path, created_base) =
         if status.git.in_worktree && is_canonical_decapod_workspace_path(repo_root) {
             if let Some(ref wt_path) = status.git.worktree_path {
@@ -1517,8 +1535,14 @@ fn create_worktree(
         false,
         None,
     )?;
-    let mut ownership =
-        crate::core::workspace_lifecycle::reserve(&main_repo, &worktree_path, false)?;
+    let is_cloud_base = crate::core::cloud_workspace::is_cloud_project(&main_repo)
+        || crate::core::cloud_workspace::committed_ref_is_cloud_project(&main_repo, &base_commit);
+    let mut ownership = crate::core::workspace_lifecycle::reserve_with_backend(
+        &main_repo,
+        &worktree_path,
+        false,
+        is_cloud_base,
+    )?;
 
     // git worktree add [--no-checkout] <path> -b <branch> <base-ref>
     let use_sparse =
@@ -3920,7 +3944,9 @@ pub(crate) fn publish_workspace_with_options(
     let base_branch = resolve_base_branch(repo_root, None);
     let main_repo = get_main_repo_root(repo_root)?;
     let base_integration_resource = format!("resource:integration:{base_branch}");
-    if crate::core::cloud_workspace::is_cloud_project(&main_repo) {
+    if crate::core::cloud_workspace::is_cloud_project(repo_root)
+        || crate::core::cloud_workspace::is_cloud_project(&main_repo)
+    {
         crate::core::cloud_workspace::enforce_cloud_shared_resources(
             repo_root,
             &["resource:integration", &base_integration_resource],
@@ -4894,6 +4920,11 @@ fn prune_workspaces_report_with_process_dir(
     let workspaces_dir = main_repo.join(".decapod").join("workspaces");
     let store_root = main_repo.join(".decapod").join("data");
     let is_cloud = crate::core::cloud_workspace::is_cloud_project(&main_repo);
+    if !is_cloud && crate::core::cloud_workspace::is_cloud_project(repo_root) {
+        return Err(DecapodError::ValidationError(
+            "CLOUD_WORKSPACE_CUTOVER_PRUNE_UNAVAILABLE: run workspace prune from the accepted Local checkout".into(),
+        ));
+    }
     let external_bindings = if !is_cloud && store_root.exists() {
         todo::list_externally_provisioned_bindings(&store_root).unwrap_or_default()
     } else {

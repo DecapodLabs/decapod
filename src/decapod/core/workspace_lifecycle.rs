@@ -33,6 +33,7 @@ struct Receipt {
 #[derive(Debug)]
 pub struct OwnedWorkspace {
     root: PathBuf,
+    cloud_mode: bool,
     receipt: Receipt,
     _lease: WorkspaceLease,
     _directory: File,
@@ -137,7 +138,7 @@ impl OwnedWorkspace {
     fn persist(&mut self) -> Result<(), DecapodError> {
         self.receipt.event_id = crate::core::ulid::new_ulid();
         self.receipt.ts = time::now_epoch_z();
-        if is_cloud_workspace_root(&self.root) {
+        if self.cloud_mode || is_cloud_workspace_target(&self.root, &self.receipt.path) {
             let dir = cloud_lifecycle_dir(&self.root)?;
             fs_permissions::ensure_private_dir(&dir)?;
             let path = dir.join(format!("{}.receipt.json", key(&self.receipt.path)));
@@ -189,6 +190,10 @@ pub(crate) fn is_cloud_workspace_root(root: &Path) -> bool {
         || crate::cli::DecapodProjectConfig::load(root)
             .ok()
             .is_some_and(|cfg| cfg.repo.effective_backend().is_cloud())
+}
+
+fn is_cloud_workspace_target(root: &Path, target: &Path) -> bool {
+    is_cloud_workspace_root(root) || is_cloud_workspace_root(target)
 }
 
 pub(crate) fn cloud_lifecycle_dir(root: &Path) -> Result<PathBuf, DecapodError> {
@@ -273,8 +278,12 @@ impl Drop for WorkspaceLease {
     }
 }
 
-fn lease(root: &Path, target: &Path) -> Result<WorkspaceLease, DecapodError> {
-    let locks = if is_cloud_workspace_root(root) {
+fn lease_with_mode(
+    root: &Path,
+    target: &Path,
+    cloud_mode: bool,
+) -> Result<WorkspaceLease, DecapodError> {
+    let locks = if cloud_mode || is_cloud_workspace_target(root, target) {
         cloud_lifecycle_dir(root)?.join("leases")
     } else {
         root.join(".decapod/data/workspace-leases")
@@ -293,8 +302,16 @@ fn lease(root: &Path, target: &Path) -> Result<WorkspaceLease, DecapodError> {
     Ok(WorkspaceLease(file))
 }
 
-fn lookup(root: &Path, target: &Path) -> Result<Option<Receipt>, DecapodError> {
-    if is_cloud_workspace_root(root) {
+fn lease(root: &Path, target: &Path) -> Result<WorkspaceLease, DecapodError> {
+    lease_with_mode(root, target, false)
+}
+
+fn lookup_with_mode(
+    root: &Path,
+    target: &Path,
+    cloud_mode: bool,
+) -> Result<Option<Receipt>, DecapodError> {
+    if cloud_mode || is_cloud_workspace_target(root, target) {
         let dir = cloud_lifecycle_dir(root)?;
         let path = dir.join(format!("{}.receipt.json", key(target)));
         if !path.exists() {
@@ -358,6 +375,10 @@ fn lookup(root: &Path, target: &Path) -> Result<Option<Receipt>, DecapodError> {
         },
     )
     .transpose()
+}
+
+fn lookup(root: &Path, target: &Path) -> Result<Option<Receipt>, DecapodError> {
+    lookup_with_mode(root, target, false)
 }
 
 #[cfg(unix)]
@@ -463,13 +484,25 @@ pub fn reserve(
     target: &Path,
     container_expected: bool,
 ) -> Result<OwnedWorkspace, DecapodError> {
+    reserve_with_backend(repo, target, container_expected, false)
+}
+
+/// Reserve a workspace path with explicit Cloud backend mode (used when
+/// creating a new worktree off a committed Cloud branch before its files exist).
+pub fn reserve_with_backend(
+    repo: &Path,
+    target: &Path,
+    container_expected: bool,
+    cloud_mode: bool,
+) -> Result<OwnedWorkspace, DecapodError> {
     let (root, target) = canonical_target(repo, target)?;
-    let lease = lease(&root, &target)?;
+    let effective_cloud = cloud_mode || is_cloud_workspace_target(&root, &target);
+    let lease = lease_with_mode(&root, &target, effective_cloud)?;
     if fs::symlink_metadata(&target).is_ok() {
         return Err(failure("target already exists; refusing adoption"));
     }
     // Recover a death after durable intent but before the no-replace rename.
-    if let Some(receipt) = lookup(&root, &target)?
+    if let Some(receipt) = lookup_with_mode(&root, &target, effective_cloud)?
         && receipt.path == target
         && receipt.staging.parent() == Some(root.join(".decapod/workspaces/.staging").as_path())
         && matches_identity(&receipt.staging, &receipt)
@@ -477,6 +510,7 @@ pub fn reserve(
         publish_directory(&receipt.staging, &target)?;
         return Ok(OwnedWorkspace {
             root,
+            cloud_mode: effective_cloud,
             receipt,
             _directory: File::open(&target)?,
             _lease: lease,
@@ -508,6 +542,7 @@ pub fn reserve(
     }
     let mut owned = OwnedWorkspace {
         root,
+        cloud_mode: effective_cloud,
         receipt,
         _lease: lease,
         _directory: File::open(stage.path())?,
@@ -530,8 +565,10 @@ pub fn acquire(repo: &Path, target: &Path) -> Result<Option<OwnedWorkspace>, Dec
     if receipt.path != target || !matches_identity(&target, &receipt) {
         return Ok(None);
     }
+    let cloud_mode = is_cloud_workspace_target(&root, &target);
     Ok(Some(OwnedWorkspace {
         root,
+        cloud_mode,
         receipt,
         _directory: File::open(&target)?,
         _lease: lease,
@@ -543,12 +580,14 @@ pub fn acquire_registered(repo: &Path, target: &Path) -> Result<OwnedWorkspace, 
     use crate::core::bounded_process::{BoundedCommand, CONTROL_TIMEOUT};
     let (root, target) = canonical_target(repo, target)?;
     let lease = lease(&root, &target)?;
-    if let Some(receipt) = lookup(&root, &target)?
+    let cloud_mode = is_cloud_workspace_target(&root, &target);
+    if let Some(receipt) = lookup_with_mode(&root, &target, cloud_mode)?
         && receipt.path == target
         && matches_identity(&target, &receipt)
     {
         return Ok(OwnedWorkspace {
             root,
+            cloud_mode,
             receipt,
             _directory: File::open(&target)?,
             _lease: lease,
@@ -598,6 +637,7 @@ pub fn acquire_registered(repo: &Path, target: &Path) -> Result<OwnedWorkspace, 
     }
     let mut owned = OwnedWorkspace {
         root,
+        cloud_mode,
         _directory: File::open(&receipt.path)?,
         receipt,
         _lease: lease,

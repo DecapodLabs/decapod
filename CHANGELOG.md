@@ -7,6 +7,223 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.4](https://github.com/DecapodLabs/decapod/compare/v0.181.3...v0.181.4) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json after the Cloud cutover release
+- Refresh VALIDATION.md after the Cloud cutover release
+- Refresh SEMANTICS.md after the Cloud cutover release
+- Refresh SECURITY.md after the Cloud cutover release
+- Refresh README.md after the Cloud cutover release
+- Refresh OPERATIONS.md after the Cloud cutover release
+- Refresh INTERFACES.md after the Cloud cutover release
+- Refresh INTENT.md after the Cloud cutover release
+- Refresh ARCHITECTURE.md after the Cloud cutover release
+- Refresh Dockerfile.decapod after the Cloud cutover release
+- Record reviews for the signer socket fix for issue #2257
+- Reconcile VALIDATION for signed v0.181.3
+- Reconcile INTERFACES for signed v0.181.3
+- Integrate verified container_signer_tests.rs for issue #2257
+- Integrate verified container_signer.rs for issue #2257
+- Record the rebased scope for issue #2257
+- Integrate signed master after the Cloud cutover release
+- Refresh .manifest.json after PR #2264
+- Refresh VALIDATION.md after PR #2264
+- Refresh SEMANTICS.md after PR #2264
+- Refresh SECURITY.md after PR #2264
+- Refresh README.md after PR #2264
+- Refresh OPERATIONS.md after PR #2264
+- Refresh INTERFACES.md after PR #2264
+- Refresh INTENT.md after PR #2264
+- Refresh ARCHITECTURE.md after PR #2264
+- Refresh Dockerfile.decapod after PR #2264
+- Record exact v0.180.2 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.2
+- Reconcile INTERFACES for signed v0.180.2
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2264
+- Refresh .manifest.json after PR #2262
+- Refresh VALIDATION.md after PR #2262
+- Refresh SEMANTICS.md after PR #2262
+- Refresh SECURITY.md after PR #2262
+- Refresh README.md after PR #2262
+- Refresh OPERATIONS.md after PR #2262
+- Refresh INTERFACES.md after PR #2262
+- Refresh INTENT.md after PR #2262
+- Refresh ARCHITECTURE.md after PR #2262
+- Refresh Dockerfile.decapod after PR #2262
+- Record exact v0.180.1 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.1
+- Reconcile INTERFACES for signed v0.180.1
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2262
+- Refresh .manifest.json after PR #2259
+- Refresh VALIDATION.md after PR #2259
+- Refresh SEMANTICS.md after PR #2259
+- Refresh SECURITY.md after PR #2259
+- Refresh README.md after PR #2259
+- Refresh OPERATIONS.md after PR #2259
+- Refresh INTERFACES.md after PR #2259
+- Refresh INTENT.md after PR #2259
+- Refresh ARCHITECTURE.md after PR #2259
+- Refresh Dockerfile.decapod after PR #2259
+- Record exact v0.179.1 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.0
+- Reconcile INTERFACES for signed v0.180.0
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2259
+- Refresh .manifest.json for the signer stream fix
+- Refresh VALIDATION.md for the signer stream fix
+- Refresh SEMANTICS.md for the signer stream fix
+- Refresh SECURITY.md for the signer stream fix
+- Refresh README.md for the signer stream fix
+- Refresh OPERATIONS.md for the signer stream fix
+- Refresh INTERFACES.md for the signer stream fix
+- Refresh INTENT.md for the signer stream fix
+- Refresh ARCHITECTURE.md for the signer stream fix
+- Refresh Dockerfile.decapod for the signer stream fix
+- Record the host signer stream proof and reviews
+- Describe the host signer stream regression
+- Describe accepted host signer stream framing
+- Use blocking reads for accepted signer connections
+- Cover inherited nonblocking signer streams
+- Record the container relay stream-mode scope
+
+## [0.181.3](https://github.com/DecapodLabs/decapod/compare/v0.181.2...v0.181.3) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for the accepted release archive proof
+- Refresh VALIDATION.md for the accepted release archive proof
+- Refresh SEMANTICS.md for the accepted release archive proof
+- Refresh SECURITY.md for the accepted release archive proof
+- Refresh README.md for the accepted release archive proof
+- Refresh OPERATIONS.md for the accepted release archive proof
+- Refresh INTERFACES.md for the accepted release archive proof
+- Refresh INTENT.md for the accepted release archive proof
+- Refresh ARCHITECTURE.md for the accepted release archive proof
+- Refresh Dockerfile.decapod for the accepted release archive proof
+- Record the archive spec reviews against the accepted release
+- Bind VALIDATION to the Linux setup archive on the accepted release
+- Bind OPERATIONS to the Linux setup archive on the accepted release
+- Bind INTERFACES to the Linux setup archive on the accepted release
+- Review the Linux build inventory on the accepted release
+- Record the archive proof against the new signed release
+- Integrate signed v0.181.2 before measuring the Linux setup archive
+- Refresh .manifest.json for the reviewed operations contract
+- Bind the operations contract to the reviewed build inventory
+- Document how operators review the Linux build inventory
+- Bind the operating specs to the archive repair
+- Refresh .manifest.json for the archive repair
+- Refresh VALIDATION.md for the archive repair
+- Refresh SEMANTICS.md for the archive repair
+- Refresh SECURITY.md for the archive repair
+- Refresh README.md for the archive repair
+- Refresh OPERATIONS.md for the archive repair
+- Refresh INTERFACES.md for the archive repair
+- Refresh INTENT.md for the archive repair
+- Refresh ARCHITECTURE.md for the archive repair
+- Refresh Dockerfile.decapod for the archive repair
+- Record the source inventory and archive spec reviews
+- Describe the Linux setup proof in VALIDATION
+- Describe the Linux setup proof in INTERFACES
+- Name the proof archive member and exceeded size limit
+- Review the new Linux Bazel source inventory
+- Keep the Linux Bazel executable within the proof archive cap
+- Record the proof archive repair scope
+
+## [0.181.2](https://github.com/DecapodLabs/decapod/compare/v0.181.1...v0.181.2) - 2026-12-08
+
+### Fixed
+
+- *(cloud)* resolve checkout cloud config root for hosted resource checks
+- *(todo)* resolve checkout cloud config root for hosted lease control calls
+- *(workspace)* reserve Cloud lifecycle state when branching off committed Cloud base ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(workspace)* support explicit Cloud backend mode in workspace_lifecycle::reserve ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(cloud)* handle enriched org seat counts and owner-prefixed project IDs in cloud orgs ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(plan)* resolve checkout Cloud config root for hosted task lookups ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(validate)* preserve historical local SQLite and honor worktree Cloud backend ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(authoring)* honor checkout Cloud backend during Local-to-Cloud cutover ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(workspace)* support Cloud cutover and inherited Cloud base worktrees ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(workspace)* isolate Cloud cutover worktree lifecycle state from local SQLite ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(cloud)* resolve checkout-scoped Cloud config root for cutover custody ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+
+### Other
+
+- Bind the three spec reviews to the Cloud-only candidate
+- Refresh .manifest.json for the isolated Cloud change
+- Record the isolated Cloud cutover scope
+- Scope Cloud validation to Cloud custody and capacity
+- Keep the Bazel producer review in issue #2275
+- Refresh .manifest.json after the patched release
+- Refresh VALIDATION.md after the patched release
+- Refresh SEMANTICS.md after the patched release
+- Refresh SECURITY.md after the patched release
+- Refresh README.md after the patched release
+- Refresh OPERATIONS.md after the patched release
+- Refresh INTERFACES.md after the patched release
+- Refresh INTENT.md after the patched release
+- Refresh ARCHITECTURE.md after the patched release
+- Refresh Dockerfile.decapod after the patched release
+- Record the Cloud cutover and capacity reviews for issue #2176
+- Reconcile VALIDATION for signed v0.181.1
+- Reconcile SECURITY for signed v0.181.1
+- Reconcile INTERFACES for signed v0.181.1
+- Reconcile INTENT for signed v0.181.1
+- Reconcile ARCHITECTURE for signed v0.181.1
+- Keep cutover and authority boundary regressions together
+- Provide contributor account registration in the custody fixture
+- Exercise committed Cloud capacity from an inherited worktree
+- Verify enriched seat counts and explicit project ownership
+- Inventory the exact Cloud resource ledger during cutover
+- Preserve Cloud lifecycle reservation and ledger visibility
+- Select the authoritative workspace resource ledger by backend
+- Enforce headroom against the selected committed Cloud ledger
+- Preserve Cloud reservation and capacity before allocation
+- Combine checkout-scoped Cloud routing with accepted custody
+- Preserve Cloud organization seat attribution across the merge
+- Keep the Linux Bazel setup executable within the proof archive limit
+- Record the rebased scope for issue #2176
+- Integrate signed master after workspace storage convergence
+- *(specs)* refresh .manifest.json for v0.173.11
+- *(specs)* refresh VALIDATION.md for v0.173.11
+- *(specs)* refresh SEMANTICS.md for v0.173.11
+- *(specs)* refresh SECURITY.md for v0.173.11
+- *(specs)* refresh README.md for v0.173.11
+- *(specs)* refresh OPERATIONS.md for v0.173.11
+- *(specs)* refresh INTERFACES.md for v0.173.11
+- *(specs)* refresh INTENT.md for v0.173.11
+- *(specs)* refresh ARCHITECTURE.md for v0.173.11
+- *(specs)* refresh Dockerfile.decapod for v0.173.11
+- Integrate current signed master
+- apply rustfmt to tests/cloud_cutover_2176.rs
+- apply rustfmt to tests/cloud_admin_boundary.rs
+- apply rustfmt to src/decapod/core/workspace.rs
+- apply rustfmt to src/decapod/core/validate.rs
+- apply rustfmt to src/decapod/core/todo.rs
+- apply rustfmt to src/decapod/core/cloud_admin.rs
+- apply rustfmt to src/decapod/core/authoring.rs
+- *(specs)* refresh .manifest.json for v0.173.10 and finalize governance evidence
+- *(specs)* refresh VALIDATION.md attestation for v0.173.10
+- *(specs)* refresh SEMANTICS.md attestation for v0.173.10
+- *(specs)* refresh SECURITY.md attestation for v0.173.10
+- *(specs)* refresh README.md attestation for v0.173.10
+- *(specs)* refresh OPERATIONS.md attestation for v0.173.10
+- *(specs)* refresh INTERFACES.md attestation for v0.173.10
+- *(specs)* refresh INTENT.md attestation for v0.173.10
+- *(specs)* refresh ARCHITECTURE.md attestation for v0.173.10
+- *(specs)* document Local-to-Cloud cutover verification in VALIDATION.md
+- *(specs)* document Local-to-Cloud cutover security boundaries in SECURITY.md
+- *(specs)* document Local-to-Cloud cutover architecture in ARCHITECTURE.md
+- *(specs)* specify Local-to-Cloud cutover interfaces in INTERFACES.md
+- *(specs)* specify Local-to-Cloud cutover intent in INTENT.md
+- Integrate current signed master
+- *(validate)* pass explicit local backend flag in validate unit tests
+- *(cloud)* add Local-to-Cloud cutover custody and SQLite preservation integration tests
+- *(cloud)* verify enriched org seat counts and owner-prefixed project IDs ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+- *(cloud)* add unit tests for cutover config root and committed Cloud base ref ([#2176](https://github.com/DecapodLabs/decapod/pull/2176))
+
 ## [0.181.1](https://github.com/DecapodLabs/decapod/compare/v0.181.0...v0.181.1) - 2026-12-07
 
 ### Other

@@ -61,6 +61,11 @@ stream/scan/write error, and checks `git hash-object` OID equality against the
 frozen index entry so truncated or failing `git cat-file blob` streams fail closed
 without leaving partial files in the snapshot.
 
+## Fail-Closed Backend Boundary and Historical SQLite Custody During Cloud Cutover (#2176)
+
+- **Zero silent SQLite fallback and non-destructive preservation**: When a cutover worktree or committed base branch selects `backend = "cloud"`, hosted custody binding, workspace lifecycle reservation, authoring checks, `todo` commands, and `run_validation` never open, mutate, overwrite, or delete a pre-existing `main_root/.decapod/data/decapod.db`. Historical SQLite files remain preserved untouched until an explicit migration or archival decision is executed.
+- **Non-cutover Local fail-closed refusal**: `BackendSelection::route` continues rejecting remote datastore routes on Local repositories, `resolve_cloud_config_root` only activates Cloud config when the checkout explicitly declares `backend = "cloud"`, `committed_ref_is_cloud_project` requires exact committed `<base_ref>:.decapod/config.toml` verification, and governed SQLite maintenance continues enforcing `BACKEND_MISMATCH` on Cloud checkouts.
+
 ## Exact review readback (#2054)
 
 The review observation binds GitHub's reported decision to the existing PR
@@ -1747,8 +1752,8 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `17095b6a6f254d31d012bafbe93974464ee1032ee8e24c4a04ee550f46e886af`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (318 files)
+- Repository signal fingerprint: `eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

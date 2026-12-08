@@ -343,10 +343,17 @@ fn persist_record(repo_root: &Path, record: &ManagedResourceRecord) -> Result<()
 /// Project all latest-generation managed resource records for a repository.
 /// Read-only: never creates `.decapod/data/decapod.db` when missing or in Cloud mode.
 pub fn list_resources(repo_root: &Path) -> Result<Vec<ManagedResourceRecord>, DecapodError> {
+    list_resources_for_backend(repo_root, false)
+}
+
+pub(crate) fn list_resources_for_backend(
+    repo_root: &Path,
+    cloud_mode: bool,
+) -> Result<Vec<ManagedResourceRecord>, DecapodError> {
     let main_repo = crate::core::workspace::get_main_repo_root(repo_root)
         .unwrap_or_else(|_| repo_root.to_path_buf());
     let root = main_repo.canonicalize().unwrap_or(main_repo);
-    if is_cloud_workspace_root(&root) {
+    if cloud_mode || is_cloud_workspace_root(&root) {
         let dir = cloud_ledger_dir(&root)?;
         if !dir.is_dir() {
             return Ok(Vec::new());

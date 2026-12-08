@@ -1,4 +1,5 @@
 use super::*;
+use crate::core::backend::BackendSelection;
 use crate::core::container_signer::HostContainerSignerServer;
 use std::cell::RefCell;
 use std::sync::Mutex;
@@ -1230,4 +1231,126 @@ fn cloud_custody_keeps_native_task_version_distinct_from_task_revision() {
                 .contains("CLOUD_CUSTODY_DRIFT"),
         "expected fencing_generation mismatch failure on live authoring check, got: {gen_mismatch_live}"
     );
+}
+
+fn write_test_config(root: &Path, backend: &str) {
+    fs::create_dir_all(root.join(".decapod")).unwrap();
+    fs::write(
+        root.join(".decapod/config.toml"),
+        format!(
+            "schema_version = \"1.0.0\"\n\n[repo]\nproduct_name = \"cutover-test\"\nbase_branch = \"master\"\nbackend = \"{backend}\"\n"
+        ),
+    )
+    .unwrap();
+}
+
+#[test]
+fn resolve_cloud_config_root_prefers_cutover_worktree_and_keeps_local_fail_closed() {
+    let tmp = tempdir().unwrap();
+    let main_root = tmp.path().join("repo");
+    let cutover_wt = main_root.join(".decapod/workspaces/wt-cloud-cutover");
+    let local_wt = main_root.join(".decapod/workspaces/wt-local");
+
+    fs::create_dir_all(&main_root).unwrap();
+    assert!(
+        std::process::Command::new("git")
+            .args(["init", "-q", "-b", "master"])
+            .current_dir(&main_root)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(
+        std::process::Command::new("git")
+            .args([
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/example/cutover-unit.git",
+            ])
+            .current_dir(&main_root)
+            .status()
+            .unwrap()
+            .success()
+    );
+    write_test_config(&main_root, "local");
+    write_test_config(&cutover_wt, "cloud");
+    assert!(
+        std::process::Command::new("git")
+            .args(["init", "-q", "-b", "agent/a/cutover"])
+            .current_dir(&cutover_wt)
+            .status()
+            .unwrap()
+            .success()
+    );
+    assert!(
+        std::process::Command::new("git")
+            .args([
+                "remote",
+                "add",
+                "origin",
+                "https://github.com/example/cutover-unit.git",
+            ])
+            .current_dir(&cutover_wt)
+            .status()
+            .unwrap()
+            .success()
+    );
+    write_test_config(&local_wt, "local");
+
+    assert_eq!(
+        resolve_cloud_config_root(&main_root, &cutover_wt),
+        cutover_wt.as_path()
+    );
+    assert_eq!(
+        resolve_cloud_config_root(&main_root, &local_wt),
+        main_root.as_path()
+    );
+
+    let cloud_sel = BackendSelection::from_project(&cutover_wt).expect("cloud cutover selection");
+    let cloud_route = cloud_sel
+        .route(Some("https://service.example"))
+        .expect("cutover worktree routes to cloud");
+    assert_eq!(cloud_route.cloud_uri(), Some("https://service.example"));
+
+    let local_sel = BackendSelection::from_project(&main_root).expect("local root selection");
+    let err = local_sel
+        .route(Some("https://service.example"))
+        .expect_err("non-cutover local repo must reject remote datastore route");
+    assert!(
+        err.to_string()
+            .contains("local backend must not receive a remote datastore route"),
+        "unexpected error: {err}"
+    );
+}
+
+#[test]
+fn committed_ref_is_cloud_project_detects_cloud_and_local_branches() {
+    let tmp = tempdir().unwrap();
+    let repo = tmp.path().join("repo");
+    fs::create_dir_all(&repo).unwrap();
+    let git = |args: &[&str]| {
+        let status = std::process::Command::new("git")
+            .args(args)
+            .current_dir(&repo)
+            .status()
+            .unwrap();
+        assert!(status.success(), "git {:?} failed", args);
+    };
+    git(&["init", "-q", "-b", "master"]);
+    git(&["config", "user.name", "Test"]);
+    git(&["config", "user.email", "test@example.com"]);
+    write_test_config(&repo, "local");
+    git(&["add", ".decapod/config.toml"]);
+    git(&["commit", "-q", "-m", "init local"]);
+
+    git(&["checkout", "-q", "-b", "feat/cloud-base"]);
+    write_test_config(&repo, "cloud");
+    git(&["add", ".decapod/config.toml"]);
+    git(&["commit", "-q", "-m", "switch to cloud"]);
+    git(&["checkout", "-q", "master"]);
+
+    assert!(!committed_ref_is_cloud_project(&repo, "master"));
+    assert!(committed_ref_is_cloud_project(&repo, "feat/cloud-base"));
+    assert!(!committed_ref_is_cloud_project(&repo, "nonexistent-ref"));
 }

@@ -1806,4 +1806,98 @@ mod cloud_admin_proofs {
         );
         assert_no_sqlite_created(root.path());
     }
+
+    #[test]
+    fn cloud_orgs_honors_enriched_seat_counts_and_owner_prefixed_project_ids() {
+        let root = setup_cloud_repo();
+        let machine = TempDir::new().unwrap();
+        let server = MockServer::start_sequence(vec![(
+            "/account-status",
+            MockReply::json(
+                200,
+                json!({
+                    "version": 1,
+                    "organizations": [
+                        {
+                            "id": "org-enriched-1",
+                            "cloud_org_id": "cloud_org_enriched",
+                            "scm_provider": "github",
+                            "scm_owner_slug": "enriched-org",
+                            "admin": true,
+                            "paid_repo_id": "org-enriched-1/primary",
+                            "authorized_project_count": 2,
+                            "paid_repo_count": 2
+                        },
+                        {
+                            "id": "org-prefix-2",
+                            "cloud_org_id": "cloud_org_prefix",
+                            "scm_provider": "github",
+                            "scm_owner_slug": "prefix-slug",
+                            "admin": true,
+                            "paid_repo_count": 1
+                        },
+                        {
+                            "id": "org-unseated-3",
+                            "cloud_org_id": "cloud_org_unseated",
+                            "scm_provider": "github",
+                            "scm_owner_slug": "unseated-org",
+                            "admin": true,
+                            "paid_repo_count": 1
+                        }
+                    ],
+                    "projects": [
+                        {
+                            "project_id": "org-enriched-1/primary"
+                        },
+                        {
+                            "project_id": "org-prefix-2/service-repo",
+                            "authorized": true
+                        },
+                        {
+                            "project_id": "org-unseated-3/explicitly-foreign",
+                            "organization_id": "another-org",
+                            "backend_authorized": true
+                        }
+                    ]
+                }),
+            ),
+        )]);
+        seed_bearer(root.path(), machine.path(), &server.origin, managed::ACCESS);
+
+        let orgs_out = run_decapod(
+            root.path(),
+            machine.path(),
+            &server.origin,
+            &["cloud", "--format", "json", "orgs"],
+            None,
+        );
+        assert!(
+            orgs_out.status.success(),
+            "stderr: {}",
+            String::from_utf8_lossy(&orgs_out.stderr)
+        );
+        let parsed: Value = serde_json::from_slice(&orgs_out.stdout).unwrap();
+        let orgs = parsed["organizations"].as_array().unwrap();
+        assert_eq!(orgs.len(), 3);
+
+        // Enriched server response honored without false org_admin_without_paid_seat
+        assert_eq!(orgs[0]["organization_id"], "org-enriched-1");
+        assert_eq!(orgs[0]["authorized_project_count"], 2);
+        assert_eq!(orgs[0]["paid_repo_seat_assigned"], true);
+        assert_eq!(orgs[0]["org_admin_without_paid_seat"], false);
+
+        // Owner-prefixed project_id (`<org_id>/<repo>`) attributed cleanly
+        assert_eq!(orgs[1]["organization_id"], "org-prefix-2");
+        assert_eq!(orgs[1]["authorized_project_count"], 1);
+        assert_eq!(orgs[1]["paid_repo_seat_assigned"], true);
+        assert_eq!(orgs[1]["org_admin_without_paid_seat"], false);
+
+        // Admin without any paid seat continues to report org_admin_without_paid_seat = true
+        assert_eq!(orgs[2]["organization_id"], "org-unseated-3");
+        assert_eq!(orgs[2]["authorized_project_count"], 0);
+        assert_eq!(orgs[2]["paid_repo_seat_assigned"], false);
+        assert_eq!(orgs[2]["org_admin_without_paid_seat"], true);
+
+        assert_no_sqlite_created(root.path());
+    }
 }

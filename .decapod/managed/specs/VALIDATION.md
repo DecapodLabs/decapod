@@ -29,6 +29,12 @@
   - `prod_2174_toctou_reclamation_preserves_active_and_reclaims_retired_isolated_clone`: exercises real Git worktrees, `workspace_lifecycle::OwnedWorkspace::verify` inode-swap refusal, `git clone --no-local` object-store isolation (no alternates), and `workspace::prune_workspaces_report`.
 - **Toolchain decision (#2174)**: Keep the pure-Rust bounded executable state-machine and seeded adversarial explorer in `tests/` instead of adding an external P toolchain. It requires zero new Cargo/Bazel/CI dependencies, runs in under 100ms in standard `cargo test`, maps directly to Rust source symbols, replays minimal traces deterministically, and pairs directly with real SQLite/Git regression tests. Expand to an external checker only if future multi-node distributed consensus protocols exceed bounded in-process exploration.
 
+## Governed Local-to-Cloud Cutover, SQLite Preservation, and Cloud Orgs Seat Verification (#2176)
+
+- `tests/cloud_cutover_2176.rs` (`local_to_cloud_cutover_worktree_binds_custody_and_preserves_historical_sqlite`, `new_worktree_from_cloud_branch_inherits_cloud_custody_and_non_cutover_local_fails_closed`): verifies end-to-end `decapod workspace ensure`, `decapod todo list --status all`, `check_cloud_authoring`, and `run_validation` in a Cloud cutover worktree off a Local `main_root` with sentinel `decapod.db` SHA-256 unchanged, verifies Cloud base branch inheritance via `workspace::ensure_workspace`, and confirms non-cutover Local repos still refuse remote datastore routes fail-closed.
+- The committed Cloud capacity fixture sets a one-workspace limit. A second admission from a linked Cloud worktree returns `WORKSPACE_CAPACITY_EXCEEDED` with `active_workspaces = 1` and `gc_invoked = false`. It compares the historical Local SQLite bytes before and after the attempt.
+- The Cloud admin loopback fixture covers server counts, owner-prefixed project IDs, explicit foreign organization precedence, and missing authorization fields. The workspace custody fixture includes contributor registration. First-party hosted cutover acceptance remains tracked in #2176.
+
 ## Integrated security lifecycle, Dactyl `0.23.0` transport, and assurance verification (#2145, #2031, #2032, #1964, #2047)
 
 - `tests/action_admission_2031.rs` (`lifecycle_security_2145_orientation_validate_policy_downgrade_witness_and_cross_agent_continuation`, `lifecycle_security_2145_oci_confined_refuses_host_downgrade_and_executes_real_container`, plus all 7 existing admission/replay/OCI/race/taint tests): verifies orientation surfacing (`infer orientation`, `agent.init`, `action status`), unmediated direct-edit refusal at `decapod validate`, candidate `[security]` policy downgrade refusal (`SECURITY_POLICY_DOWNGRADE`), post-witness disk tamper refusal, kernel-mediated `decapod action write` & real rootless Podman `decapod action exec` (`--network=none`, `--cap-drop=ALL`, `--read-only`), cross-agent continuation from durable state, and `oci_confined` host-downgrade refusal.
@@ -3029,8 +3035,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `17095b6a6f254d31d012bafbe93974464ee1032ee8e24c4a04ee550f46e886af`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (318 files)
+- Repository signal fingerprint: `eac30acaeb1c370a3c8819d580e58dea0ea0bb6e40f50de5a72894c3b15b3129`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -3145,3 +3151,11 @@ The supported native and external workspace fixtures run together. The public cu
 ## Keep Cloud security evidence separate from retained Local storage
 
 The linked-checkout fixture preserves retained Local bytes across Cloud cutover and requires hosted evidence for mandatory execution witnesses. The existing Local action admission suite covers the Local checks.
+
+## Linux setup proof artifacts
+
+The Linux Bazel setup executable omits debug sections to fit the authenticated archive’s existing member limit. The archive tests exercise the accepted limits and identify whether the compressed or expanded size exceeded its bound. Hosted proof must validate the exact provider output before publication.
+
+## Host signer stream mode
+
+The native socket regression sets an accepted stream to nonblocking mode before the production handler runs. It checks that the handler enables blocking reads with read and write idle timeouts and returns the existing typed invalid-request result. The authenticated loopback custody suite covers ordinary Cloud relay admission.
