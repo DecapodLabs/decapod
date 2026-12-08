@@ -1173,6 +1173,11 @@
       "id": "issue-2257-after-2183-merge",
       "summary": "Integrate signed master after the Cloud cutover release",
       "input_digest": "sha256:983da73fd5ea837392108e1ee50bac502487d09ee675bcefa37721332b3b0430"
+    },
+    {
+      "id": "issue-2257-after-2183-scope",
+      "summary": "Record the rebased scope for issue #2257",
+      "input_digest": "sha256:b1dca7b51d11632d3bdecdf5ec4931fc09414887774fc325f70dc9b1849a4bc7"
     }
   ],
   "intents": {
@@ -1211,7 +1216,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Read admitted Unix signer connections in blocking mode while preserving the existing admission, scope and timeout checks.",
+      "intent": "Normalize accepted Unix signer streams before framing, with bounded idle I/O and the same scope and admission checks.",
       "phases": [],
       "proof_hooks": [
         "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
@@ -1251,7 +1256,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796634500Z"
+      "updated_at": "1796700882Z"
     },
     "trajectory": {
       "active_boundaries": [
