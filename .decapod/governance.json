@@ -1126,6 +1126,11 @@
       "id": "cp-2294-final-opt1",
       "summary": "Record final living-spec reviews and cumulative governance checkpoint after profile.dev update (#1949, #2294)",
       "input_digest": "sha256:2d226cea94c9b353c93849858827ecc805b5b1ece910bb7cf669d3aea4e9e387"
+    },
+    {
+      "id": "cp-2294-final-inv",
+      "summary": "Record final living-spec reviews and cumulative checkpoint after reviewed_sources_digest reconciliation (#1949, #2294)",
+      "input_digest": "sha256:bc512fe686441d26e1c17706b48f5db3a8584c2c74bc0283c9c6a88a791e8f9b"
     }
   ],
   "intents": {
@@ -1171,7 +1176,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated ARCHITECTURE.md for #1949/#2294 verification-source classification, candidate self-version bump qualification, 5-way separated receipt consumption, and privileged session guard (v0.181.9).",
           "reviewed_code_fingerprint": "cd1e141296814ef524f9b842c4515860bb7613279d311c82b26a3137528cc202",
-          "reviewed_diff_fingerprint": "d34908d41cf9e8731c0d984761723492ceb19dfaeaeaa57095c8257ef055c347",
+          "reviewed_diff_fingerprint": "6f408d25b5bc4d3b8b22fb9d6986d4e5931e4c59af727a3d490d75f47fbf8c15",
           "spec_material_hash": "ba98ecdda2628e03b99cfb95179f4e04c19dd034e211fb1b014833329845b459"
         },
         {
@@ -1179,15 +1184,15 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated INTERFACES.md for decapod govern policy consume, RepositoryContract.non_verification_paths, agent-owned human authorization guidance, and PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED (v0.181.9).",
           "reviewed_code_fingerprint": "cd1e141296814ef524f9b842c4515860bb7613279d311c82b26a3137528cc202",
-          "reviewed_diff_fingerprint": "d34908d41cf9e8731c0d984761723492ceb19dfaeaeaa57095c8257ef055c347",
+          "reviewed_diff_fingerprint": "6f408d25b5bc4d3b8b22fb9d6986d4e5931e4c59af727a3d490d75f47fbf8c15",
           "spec_material_hash": "c5637f139184b6e4327d8535b086467ef93079037ba2e51d251450d20594dd76"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "OPERATIONS.md runtime lifecycle invariants remain valid; .cargo/config.toml profile.dev opt-level=1 keeps retained standalone-validation binaries under the 128 MiB custody archive limit while preserving dev assertions.",
+          "reason": "OPERATIONS.md runtime lifecycle invariants remain valid; .cargo/config.toml profile.dev opt-level=1 and reviewed_sources_digest reconciliation keep retained standalone-validation binaries under the 128 MiB custody archive limit.",
           "reviewed_code_fingerprint": "cd1e141296814ef524f9b842c4515860bb7613279d311c82b26a3137528cc202",
-          "reviewed_diff_fingerprint": "d34908d41cf9e8731c0d984761723492ceb19dfaeaeaa57095c8257ef055c347",
+          "reviewed_diff_fingerprint": "6f408d25b5bc4d3b8b22fb9d6986d4e5931e4c59af727a3d490d75f47fbf8c15",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
@@ -1195,7 +1200,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Updated SECURITY.md for 5-way principal separation, fail-closed receipt verification & revocation replay rejection, protected-base non_verification_paths, and privileged session auto-acquire denial (v0.181.9).",
           "reviewed_code_fingerprint": "cd1e141296814ef524f9b842c4515860bb7613279d311c82b26a3137528cc202",
-          "reviewed_diff_fingerprint": "d34908d41cf9e8731c0d984761723492ceb19dfaeaeaa57095c8257ef055c347",
+          "reviewed_diff_fingerprint": "6f408d25b5bc4d3b8b22fb9d6986d4e5931e4c59af727a3d490d75f47fbf8c15",
           "spec_material_hash": "b1c61b662e5cd75a501a5df0923e4ba4ec93f92485df46af8cbf5578df363b2a"
         }
       ],
@@ -1207,7 +1212,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796739730Z"
+      "updated_at": "1796739976Z"
     },
     "trajectory": {
       "active_boundaries": [
