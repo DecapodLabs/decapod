@@ -1818,6 +1818,11 @@
       "id": "chk-2236-v01815-dockerfile-decapod",
       "summary": "Refresh Dockerfile.decapod on signed v0.181.5 (#2236)",
       "input_digest": "sha256:79b517612728951c2f8d3b7708e06cece70a2149985ba5e901b613368b8f388b"
+    },
+    {
+      "id": "chk-2236-v01815-architecture-md",
+      "summary": "Refresh ARCHITECTURE.md on signed v0.181.5 (#2236)",
+      "input_digest": "sha256:3c38911618becb36e07969f9785870f2ecd828ab61f3293a62ac366c3540d84a"
     }
   ],
   "intents": {
@@ -1865,9 +1870,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md on signed v0.181.4 after integrating e8afaba6a (#2287) alongside #2236 explicit actor threading and worker isolation.",
-          "reviewed_code_fingerprint": "9c10ac3aad1f1f3713fa71268b68ed4833353c213cab02f46ab19eacd5d86834",
-          "reviewed_diff_fingerprint": "8e5daf4842cf2e83e2016843e161f064bde0afb77adadf9886fc8168ca552160",
+          "reason": "Verified ARCHITECTURE.md on signed v0.181.5 (982019ab3) with #2236 explicit actor threading, supervised worker isolation, and full upper scaffold.",
+          "reviewed_code_fingerprint": "88f45eae87bcaea3290e7b00534399e4af5118eaba6990b57b409b5951ba9eac",
+          "reviewed_diff_fingerprint": "5130e68fa0f8d9e43040c1de30e704ada928bce51c9dfad702d750888d1da2aa",
           "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
         },
         {
@@ -1895,7 +1900,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796710713Z"
+      "updated_at": "1796714643Z"
     },
     "trajectory": {
       "active_boundaries": [
