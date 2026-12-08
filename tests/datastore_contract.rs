@@ -1,7 +1,88 @@
-//! Fail-closed inventory smoke checks on source-controlled logical schema.
-use decapod::core::{db::Connection, schemas, todo};
-use serde_json::Value;
+//! Fail-closed inventory and runtime catalog conformance checks on source-controlled logical schema.
+use decapod::core::{
+    action_admission, cloud_parity_matrix, db, db::Connection, events, migration, obligation,
+    schemas, storage_compaction, storage_scope, todo,
+};
+use serde_json::{Map, Value};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
+
+fn canonical_json_value(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => {
+            let mut sorted = Map::new();
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort();
+            for key in keys {
+                sorted.insert(key.clone(), canonical_json_value(&map[key]));
+            }
+            Value::Object(sorted)
+        }
+        Value::Array(items) => Value::Array(items.iter().map(canonical_json_value).collect()),
+        other => other.clone(),
+    }
+}
+
+fn compute_inventory_digest(contract: &Value) -> String {
+    let mut stripped = contract.as_object().expect("contract root object").clone();
+    stripped.remove("inventory_digest");
+    let canonical = canonical_json_value(&Value::Object(stripped));
+    let bytes = serde_json::to_vec(&canonical).expect("canonical contract serialization");
+    format!("sha256:{:x}", Sha256::digest(bytes))
+}
+
+fn initialize_full_runtime_catalog(scratch_root: &std::path::Path) -> std::path::PathBuf {
+    let decapod_root = scratch_root.join(".decapod");
+    let data = decapod_root.join("data");
+    std::fs::create_dir_all(&data).unwrap();
+
+    // Run migration fold first (as on fresh repository startup) so plugin initializers
+    // then establish the complete post-migration runtime schema including health_cache & summaries.
+    todo::initialize_todo_db(&data).unwrap();
+    migration::check_and_migrate(&decapod_root).unwrap();
+
+    // Initialize all 13 active local subsystems.
+    todo::initialize_todo_db(&data).unwrap();
+    decapod::plugins::health::initialize_health_db(&data).unwrap();
+    decapod::plugins::federation::initialize_federation_db(&data).unwrap();
+    decapod::plugins::decide::initialize_decide_db(&data).unwrap();
+    decapod::plugins::cron::initialize_cron_db(&data).unwrap();
+    decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
+    decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
+    decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
+    decapod::plugins::archive::initialize_archive_db(&data).unwrap();
+    decapod::plugins::feedback::initialize_feedback_db(&data).unwrap();
+    decapod::plugins::policy::initialize_policy_db(&data).unwrap();
+    obligation::initialize_obligation_db(&data).unwrap();
+    db::initialize_knowledge_db(&data).unwrap();
+
+    // Ensure repository_scope, events + legacy_event_imports + triggers, and compaction tables.
+    {
+        let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
+        storage_scope::ensure(&conn, &data).unwrap();
+        events::ensure_tables(&conn).unwrap();
+    }
+    storage_compaction::compact_datastore_lossless(&data, false, false).unwrap();
+
+    // Exercise the live lazy request_dedupe initializer via kernel action admission.
+    let ctx = action_admission::KernelCustodyContext {
+        project_root: scratch_root.to_path_buf(),
+        store_root: data.clone(),
+        agent_id: "contract-audit".to_string(),
+        active_session_token: None,
+        task_id: None,
+        now_epoch: 1_796_000_000,
+    };
+    let _ = action_admission::execute_mediated_workspace_write(
+        &ctx,
+        "audit_probe.txt",
+        "probe",
+        "initialize lazy request_dedupe table for schema audit",
+        None,
+    );
+
+    data
+}
 
 #[test]
 fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
@@ -10,20 +91,70 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
     ))
     .expect("reviewed JSON contract");
     assert_eq!(contract["schema"], "decapod.logical-storage-inventory.v1");
+    assert_eq!(
+        contract["status"],
+        "local_runtime_catalog_verified_remote_postgres_catalog_pending"
+    );
     let contract_release = contract["release"].as_str().expect("contract release");
-    let parse_semver = |v: &str| -> (u64, u64, u64) {
-        let mut parts = v.split('.').map(|p| p.parse::<u64>().expect("semver int"));
-        (
-            parts.next().expect("major"),
-            parts.next().expect("minor"),
-            parts.next().expect("patch"),
-        )
-    };
-    assert!(
-        parse_semver(contract_release) >= (0, 166, 1)
-            && parse_semver(contract_release) <= parse_semver(env!("CARGO_PKG_VERSION")),
-        "contract release {contract_release} must stay within [0.166.1, {}]",
-        env!("CARGO_PKG_VERSION")
+    assert_eq!(
+        contract_release,
+        env!("CARGO_PKG_VERSION"),
+        "release-bound inventory must pin exact CARGO_PKG_VERSION"
+    );
+    let pinned_sha = contract["pinned_source_sha"]
+        .as_str()
+        .expect("pinned_source_sha");
+    assert_eq!(pinned_sha.len(), 40);
+    assert!(pinned_sha.chars().all(|c| c.is_ascii_hexdigit()));
+    assert_eq!(contract["abi_version"], "decapod.logical_storage_abi.v1");
+    assert_eq!(
+        contract["storage_format_version"],
+        schemas::STORAGE_FORMAT_VERSION
+    );
+    assert_eq!(
+        contract["storage_min_reader_version"],
+        schemas::STORAGE_MIN_READER_VERSION
+    );
+    assert_eq!(
+        contract["storage_min_writer_version"],
+        schemas::STORAGE_MIN_WRITER_VERSION
+    );
+    assert_eq!(
+        contract["schema_versions"]["todo"],
+        schemas::TODO_SCHEMA_VERSION
+    );
+    assert_eq!(
+        contract["schema_versions"]["events_storage"],
+        schemas::EVENTS_STORAGE_VERSION
+    );
+    assert_eq!(
+        contract["schema_versions"]["memory"],
+        schemas::MEMORY_SCHEMA_VERSION
+    );
+    assert_eq!(
+        contract["schema_versions"]["federation"],
+        schemas::FEDERATION_SCHEMA_VERSION
+    );
+    assert_eq!(
+        contract["schema_versions"]["decide"],
+        schemas::DECIDE_SCHEMA_VERSION
+    );
+    assert_eq!(
+        contract["inventory_digest"].as_str(),
+        Some(compute_inventory_digest(&contract).as_str()),
+        "logical_contract_v1.json inventory_digest mismatch — recompute canonical SHA-256"
+    );
+    assert_eq!(
+        contract["qualification_boundary"]["new_graph_db_introduced"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        contract["qualification_boundary"]["new_event_store_introduced"],
+        Value::Bool(false)
+    );
+    assert_eq!(
+        contract["qualification_boundary"]["fifth_invariant_introduced"],
+        Value::Bool(false)
     );
 
     // Keep reviewed JSON limits exactly aligned with runtime storage_contracts::contract_manifest().
@@ -129,12 +260,27 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
         contract["field_contracts"]["sql_boundary_parity"],
         runtime_manifest["sql_boundary_parity"]
     );
+
     let tables = contract["tables"].as_array().expect("tables");
-    assert!(tables.len() >= 32, "missing current logical inventory");
-    let mut names = BTreeSet::new();
+    let mut contract_names = BTreeSet::new();
+    let mut entity_kinds = BTreeSet::new();
+    let mixed_tables: BTreeSet<&str> = [
+        "meta",
+        "agents",
+        "tasks",
+        "task_verification",
+        "request_dedupe",
+        "events",
+    ]
+    .into_iter()
+    .collect();
+
     for table in tables {
         let name = table["logical_name"].as_str().expect("table name");
-        assert!(names.insert(name), "duplicate table {name}");
+        assert!(
+            contract_names.insert(name.to_string()),
+            "duplicate table {name}"
+        );
         assert!(
             table["authority"]
                 .as_str()
@@ -160,72 +306,468 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
                 "{name}: unknown FK target {target}"
             );
         }
+
+        // Validate semantic entity descriptors.
+        let semantic = table["semantic"]
+            .as_object()
+            .unwrap_or_else(|| panic!("{name}: missing semantic entity descriptor"));
+        let entity_kind = semantic["entity_kind"]
+            .as_str()
+            .expect("semantic.entity_kind");
+        assert!(
+            entity_kinds.insert(entity_kind.to_string()),
+            "duplicate entity_kind {entity_kind}"
+        );
+        assert!(
+            semantic["scope_kind"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty()),
+            "{name}: missing scope_kind"
+        );
+        assert_eq!(
+            semantic["key_columns"], table["primary_key"],
+            "{name}: semantic.key_columns must match primary_key"
+        );
+        assert_eq!(
+            semantic["authority_class"], table["authority"],
+            "{name}: semantic.authority_class must match table authority"
+        );
+        let overrides = semantic["field_authority_overrides"]
+            .as_object()
+            .expect("field_authority_overrides");
+        if mixed_tables.contains(name) {
+            assert!(
+                !overrides.is_empty(),
+                "{name}: mixed-semantics table must declare per-field authority overrides"
+            );
+        }
+        assert!(
+            semantic["codec"]["encoding"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty()),
+            "{name}: missing codec.encoding"
+        );
+        assert!(
+            semantic["temporal_and_revision_coordinates"].is_array(),
+            "{name}: missing temporal_and_revision_coordinates"
+        );
+        assert!(
+            semantic["visibility_and_redaction_policy"]
+                .as_str()
+                .is_some_and(|s| !s.is_empty()),
+            "{name}: missing visibility_and_redaction_policy"
+        );
+        let read_ops = semantic["supported_read_operations"]
+            .as_array()
+            .expect("supported_read_operations");
+        assert!(
+            !read_ops.is_empty(),
+            "{name}: supported_read_operations must be non-empty"
+        );
     }
 
+    // Initialize every active + lazy runtime table in a fresh SQLite datastore and verify exact catalog equality.
     let scratch = tempfile::tempdir().unwrap();
-    let data = scratch.path().join("data");
-    todo::initialize_todo_db(&data).unwrap();
-    decapod::plugins::health::initialize_health_db(&data).unwrap();
-    decapod::plugins::federation::initialize_federation_db(&data).unwrap();
-    decapod::plugins::decide::initialize_decide_db(&data).unwrap();
-    decapod::plugins::cron::initialize_cron_db(&data).unwrap();
-    decapod::plugins::reflex::initialize_reflex_db(&data).unwrap();
-    decapod::plugins::lcm::initialize_lcm_db(&data).unwrap();
-    decapod::plugins::aptitude::initialize_aptitude_db(&data).unwrap();
-
+    let data = initialize_full_runtime_catalog(scratch.path());
     let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
-    let required: BTreeSet<&str> = [
-        "tasks",
-        "events",
-        "task_owners",
-        "task_dependencies",
-        "task_tags",
-        "task_verification",
-        "agents",
-        "meta",
-        "risk_zones",
-        "categories",
-        "nodes",
-        "node_edges",
-        "claims",
-        "proof_events",
-        "decisions",
-        "sessions",
-        "preferences",
-    ]
-    .into_iter()
-    .collect();
-    let mut observed = BTreeMap::new();
+
+    let runtime_tables: BTreeSet<String> = {
+        let mut stmt = conn
+            .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+            .unwrap();
+        stmt.query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    assert_eq!(
+        runtime_tables, contract_names,
+        "live initialized SQLite table catalog must match logical_contract_v1.json exactly"
+    );
+
     for table in tables {
         let name = table["logical_name"].as_str().unwrap();
-        if !conn.has_table(name).unwrap() {
-            assert!(
-                !required.contains(name),
-                "current core table missing: {name}"
-            );
-            // Optional and lazily created tables are audited when initialized.
-            continue;
-        }
-        let sql = format!("PRAGMA table_info(\"{name}\")");
-        let mut statement = conn.prepare(&sql).unwrap();
-        let fields: Vec<String> = statement
-            .query_map([], |row| row.get::<_, String>(1))
+
+        // 1. Exact PRAGMA table_info verification: column names, types, not_null, pk_ordinal, default_sql.
+        let mut stmt = conn
+            .prepare(&format!("PRAGMA table_info(\"{name}\")"))
+            .unwrap();
+        let observed_cols: Vec<(String, String, bool, i64, Option<String>)> = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, i64>(3)? != 0,
+                    row.get::<_, i64>(5)?,
+                    row.get::<_, Option<String>>(4)?,
+                ))
+            })
             .unwrap()
             .collect::<Result<_, _>>()
             .unwrap();
-        let declared: Vec<&str> = table["columns"]
+        let declared_cols: Vec<(String, String, bool, i64, Option<String>)> = table["columns"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|c| c["name"].as_str().unwrap())
+            .map(|c| {
+                (
+                    c["name"].as_str().unwrap().to_string(),
+                    c["sqlite_type"].as_str().unwrap().to_string(),
+                    c["not_null"].as_bool().unwrap(),
+                    c["pk_ordinal"].as_i64().unwrap(),
+                    c["default_sql"].as_str().map(str::to_string),
+                )
+            })
             .collect();
-        let field_refs: Vec<&str> = fields.iter().map(String::as_str).collect();
-        assert_eq!(field_refs, declared, "{name}: local schema drift");
-        observed.insert(name.to_owned(), fields.len());
+        assert_eq!(
+            observed_cols, declared_cols,
+            "{name}: PRAGMA table_info drift (name, type, not_null, pk_ordinal, default_sql)"
+        );
+
+        let mut pk_pairs: Vec<(i64, String)> = observed_cols
+            .iter()
+            .filter(|(_, _, _, pk, _)| *pk > 0)
+            .map(|(col, _, _, pk, _)| (*pk, col.clone()))
+            .collect();
+        pk_pairs.sort_by_key(|(pk, _)| *pk);
+        let observed_pk: Vec<String> = pk_pairs.into_iter().map(|(_, col)| col).collect();
+        let declared_pk: Vec<String> = table["primary_key"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect();
+        assert_eq!(observed_pk, declared_pk, "{name}: primary key drift");
+
+        // 2. Exact PRAGMA foreign_key_list verification.
+        type ForeignKeyGroup = (String, String, Vec<(i64, String, String)>);
+        let mut fk_stmt = conn
+            .prepare(&format!("PRAGMA foreign_key_list(\"{name}\")"))
+            .unwrap();
+        let mut fk_groups: BTreeMap<i64, ForeignKeyGroup> = BTreeMap::new();
+        let fk_rows = fk_stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, i64>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                    row.get::<_, String>(4)?,
+                    row.get::<_, String>(6)?,
+                ))
+            })
+            .unwrap();
+        for row in fk_rows {
+            let (id, seq, ref_table, from_col, to_col, on_delete) = row.unwrap();
+            let norm_del = on_delete.to_ascii_lowercase().replace(' ', "_");
+            fk_groups
+                .entry(id)
+                .or_insert_with(|| (ref_table, norm_del, Vec::new()))
+                .2
+                .push((seq, from_col, to_col));
+        }
+        let mut observed_fks: BTreeSet<(Vec<String>, String, Vec<String>, String)> =
+            BTreeSet::new();
+        for (_id, (ref_table, on_delete, mut cols)) in fk_groups {
+            cols.sort_by_key(|(seq, _, _)| *seq);
+            let from: Vec<String> = cols.iter().map(|(_, f, _)| f.clone()).collect();
+            let to: Vec<String> = cols.iter().map(|(_, _, t)| t.clone()).collect();
+            observed_fks.insert((from, ref_table, to, on_delete));
+        }
+        let declared_fks: BTreeSet<(Vec<String>, String, Vec<String>, String)> =
+            table["foreign_keys"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|fk| {
+                    (
+                        fk["from"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|v| v.as_str().unwrap().to_string())
+                            .collect(),
+                        fk["ref_table"].as_str().unwrap().to_string(),
+                        fk["ref_columns"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|v| v.as_str().unwrap().to_string())
+                            .collect(),
+                        fk["on_delete"].as_str().unwrap().to_string(),
+                    )
+                })
+                .collect();
+        assert_eq!(observed_fks, declared_fks, "{name}: foreign key drift");
+
+        // 3. Exact PRAGMA index_list + index_info + UNIQUE constraint + partial WHERE predicate verification.
+        let mut idx_stmt = conn
+            .prepare(&format!("PRAGMA index_list(\"{name}\")"))
+            .unwrap();
+        let idx_rows: Vec<(String, bool, String, bool)> = idx_stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(1)?,
+                    row.get::<_, i64>(2)? != 0,
+                    row.get::<_, String>(3)?,
+                    row.get::<_, i64>(4)? != 0,
+                ))
+            })
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+
+        let mut observed_explicit_indexes: BTreeMap<String, (Vec<String>, bool, bool)> =
+            BTreeMap::new();
+        let mut observed_uniques: BTreeSet<Vec<String>> = BTreeSet::new();
+        for (idx_name, unique, origin, partial) in idx_rows {
+            let mut info_stmt = conn
+                .prepare(&format!("PRAGMA index_info(\"{idx_name}\")"))
+                .unwrap();
+            let mut idx_cols: Vec<(i64, String)> = info_stmt
+                .query_map([], |row| {
+                    Ok((row.get::<_, i64>(0)?, row.get::<_, String>(2)?))
+                })
+                .unwrap()
+                .collect::<Result<_, _>>()
+                .unwrap();
+            idx_cols.sort_by_key(|(seqno, _)| *seqno);
+            let cols: Vec<String> = idx_cols.into_iter().map(|(_, col)| col).collect();
+            if origin == "c" {
+                observed_explicit_indexes.insert(idx_name, (cols.clone(), unique, partial));
+            }
+            if unique && (origin == "u" || origin == "c") {
+                observed_uniques.insert(cols);
+            }
+        }
+
+        let mut declared_explicit_indexes: BTreeMap<String, (Vec<String>, bool, bool)> =
+            BTreeMap::new();
+        for idx in table["indexes"].as_array().unwrap() {
+            let idx_name = idx["name"].as_str().unwrap().to_string();
+            let cols: Vec<String> = idx["columns"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_str().unwrap().to_string())
+                .collect();
+            let unique = idx["unique"].as_bool().unwrap();
+            let partial = idx.get("partial").and_then(Value::as_bool).unwrap_or(false);
+            if partial {
+                let expected_where = idx["where_sql"].as_str().expect("partial index where_sql");
+                let ddl: String = conn
+                    .query_row(
+                        "SELECT sql FROM sqlite_master WHERE type='index' AND name=?1",
+                        [&idx_name],
+                        |row| row.get(0),
+                    )
+                    .unwrap();
+                assert!(
+                    ddl.contains(expected_where),
+                    "{name}.{idx_name}: partial WHERE predicate mismatch in DDL: {ddl}"
+                );
+            }
+            declared_explicit_indexes.insert(idx_name, (cols, unique, partial));
+        }
+        assert_eq!(
+            observed_explicit_indexes, declared_explicit_indexes,
+            "{name}: runtime index catalog drift"
+        );
+
+        let declared_uniques: BTreeSet<Vec<String>> = table["unique"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|u| {
+                u.as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|v| v.as_str().unwrap().to_string())
+                    .collect()
+            })
+            .collect();
+        assert_eq!(
+            observed_uniques, declared_uniques,
+            "{name}: UNIQUE constraint set drift"
+        );
     }
-    for name in required {
-        assert!(observed.contains_key(name), "{name}: not verified");
+
+    // 4. Exact live SQLite trigger verification.
+    let observed_triggers: BTreeSet<String> = {
+        let mut stmt = conn
+            .prepare("SELECT name FROM sqlite_master WHERE type='trigger' ORDER BY name")
+            .unwrap();
+        stmt.query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    let declared_triggers: BTreeSet<String> = contract["sqlite_triggers"]
+        .as_array()
+        .expect("sqlite_triggers")
+        .iter()
+        .map(|t| t["name"].as_str().unwrap().to_string())
+        .collect();
+    assert_eq!(
+        observed_triggers, declared_triggers,
+        "live SQLite write-boundary triggers must match logical_contract_v1.json"
+    );
+
+    // 5. Typed directed multigraph relationship descriptors validation.
+    let valid_bases: BTreeSet<&str> = [
+        "explicit_fk",
+        "validated_ref",
+        "recorded_assertion",
+        "advisory_link",
+        "witnessed_effect",
+    ]
+    .into_iter()
+    .collect();
+    let rels = contract["relationships"].as_array().expect("relationships");
+    assert!(rels.len() >= 15);
+    let mut rel_ids = BTreeSet::new();
+    for rel in rels {
+        let id = rel["id"].as_str().expect("rel id");
+        assert!(rel_ids.insert(id), "duplicate relationship id {id}");
+        let from_table = rel["from_table"].as_str().expect("from_table");
+        let to_table = rel["to_table"].as_str().expect("to_table");
+        assert!(
+            contract_names.contains(from_table),
+            "{id}: unknown from_table {from_table}"
+        );
+        assert!(
+            to_table == "*" || contract_names.contains(to_table),
+            "{id}: unknown to_table {to_table}"
+        );
+        let basis = rel["relationship_basis"]
+            .as_str()
+            .expect("relationship_basis");
+        assert!(
+            valid_bases.contains(basis),
+            "{id}: invalid relationship_basis {basis}"
+        );
+        assert_eq!(
+            rel["cross_namespace_auto_link"],
+            Value::Bool(false),
+            "{id}: cross-namespace auto-linking must be forbidden"
+        );
     }
+    assert_eq!(
+        rels.iter()
+            .find(|r| r["id"] == "task_dependency_resolved_fk")
+            .unwrap()["relationship_basis"],
+        "explicit_fk"
+    );
+    assert_eq!(
+        rels.iter()
+            .find(|r| r["id"] == "task_depends_on_authored_ref")
+            .unwrap()["relationship_basis"],
+        "recorded_assertion"
+    );
+    assert_eq!(
+        rels.iter()
+            .find(|r| r["id"] == "obligation_dependency_edge")
+            .unwrap()["relationship_basis"],
+        "explicit_fk"
+    );
+    assert_eq!(
+        rels.iter()
+            .find(|r| r["id"] == "federation_node_edge_advisory")
+            .unwrap()["relationship_basis"],
+        "advisory_link"
+    );
+
+    // 6. Non-DB authoritative artifacts, machine-private exclusions, and canonical paths.
+    let artifacts = contract["non_db_artifacts_and_exclusions"]["authoritative_artifacts"]
+        .as_array()
+        .expect("authoritative_artifacts");
+    let artifact_ids: BTreeSet<&str> = artifacts
+        .iter()
+        .map(|a| a["artifact_id"].as_str().unwrap())
+        .collect();
+    for required_art in [
+        "governance_document",
+        "project_config",
+        "living_specs_and_manifest",
+        "action_admission_durable_records",
+        "observe_read_only_projections",
+    ] {
+        assert!(
+            artifact_ids.contains(required_art),
+            "missing non-DB artifact descriptor {required_art}"
+        );
+    }
+    let exclusions = contract["non_db_artifacts_and_exclusions"]["machine_private_exclusions"]
+        .as_array()
+        .expect("machine_private_exclusions");
+    let exclusion_ids: BTreeSet<&str> = exclusions
+        .iter()
+        .map(|e| e["exclusion_id"].as_str().unwrap())
+        .collect();
+    assert!(exclusion_ids.contains("cloud_sessions"));
+    assert!(exclusion_ids.contains("workspace_leases"));
+
+    let paths = contract["canonical_relationship_paths"]
+        .as_array()
+        .expect("canonical_relationship_paths");
+    let path_ids: BTreeSet<&str> = paths
+        .iter()
+        .map(|p| p["path_id"].as_str().unwrap())
+        .collect();
+    for required_path in [
+        "intent_to_proof_lifecycle",
+        "decision_and_supersession",
+        "advisory_context_graph",
+        "historical_evidence_after_workspace_retirement",
+    ] {
+        assert!(
+            path_ids.contains(required_path),
+            "missing canonical relationship path {required_path}"
+        );
+    }
+
+    // 7. Cross-check local_cloud_coverage_matrix against live core::cloud_parity_matrix.
+    let matrix = cloud_parity_matrix::build_parity_matrix();
+    assert!(!matrix.summary.blanket_parity_claimed);
+    for op in &matrix.operations {
+        assert!(
+            !op.local_carrier.contains(".decapod/data/todo.db"),
+            "stale todo.db local_carrier in cloud_parity_matrix for {}",
+            op.operation_id
+        );
+    }
+    let contract_supported: BTreeSet<String> =
+        contract["local_cloud_coverage_matrix"]["supported_operations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|o| o["operation_id"].as_str().unwrap().to_string())
+            .collect();
+    let runtime_supported: BTreeSet<String> = matrix
+        .operations
+        .iter()
+        .map(|o| o.operation_id.clone())
+        .collect();
+    assert_eq!(
+        contract_supported, runtime_supported,
+        "local_cloud_coverage_matrix supported_operations drift"
+    );
+    let contract_unsupported: BTreeSet<String> =
+        contract["local_cloud_coverage_matrix"]["unsupported_cloud_operations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_str().unwrap().to_string())
+            .collect();
+    let runtime_unsupported: BTreeSet<String> = matrix
+        .unsupported_cloud_operations
+        .iter()
+        .map(|o| o.operation_id.clone())
+        .collect();
+    assert_eq!(
+        contract_unsupported, runtime_unsupported,
+        "local_cloud_coverage_matrix unsupported_cloud_operations drift"
+    );
 }
 
 #[test]

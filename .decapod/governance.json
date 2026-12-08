@@ -1131,6 +1131,11 @@
       "id": "cp-2294-final-inv",
       "summary": "Record final living-spec reviews and cumulative checkpoint after reviewed_sources_digest reconciliation (#1949, #2294)",
       "input_digest": "sha256:bc512fe686441d26e1c17706b48f5db3a8584c2c74bc0283c9c6a88a791e8f9b"
+    },
+    {
+      "id": "cp-2294-merge-3881321c7",
+      "summary": "Integrate origin/master 3881321c7 (PR #2295 / #2277 semantic inventory)",
+      "input_digest": "sha256:f6f277b5b3915a0a4526be52d92d3aac7249376b0283c46d3058c2106d024eea"
     }
   ],
   "intents": {
