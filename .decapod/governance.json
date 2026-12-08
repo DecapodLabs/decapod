@@ -1231,6 +1231,11 @@
       "id": "issue-2294-v18113-reviews",
       "summary": "Record the authorization proof and living-spec reviews",
       "input_digest": "sha256:4e070a0c93344ed5e7e5f404628aa75703e9f4db5e46f12458f4dabff9a8d98d"
+    },
+    {
+      "id": "issue-2294-v18113-interop-recovery-plan",
+      "summary": "Record the hosted interoperability fixture regression",
+      "input_digest": "sha256:7b7c717b071a0dd44c762a25ef9be5b697f9c2b1e3dfa525e1e59ffbde709d1c"
     }
   ],
   "intents": {
@@ -1264,7 +1269,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap. Require a distinct authenticated forge reviewer and fresh exact review evidence at both consumption and validation. Keep the Cloud and signed decision carriers independently verified. Preserve established session authentication during validation datastore contention and qualify ordinary Local bootstrap through the policy store.",
+      "intent": "Fix #1949/#2294: verification-source classification, eliminate human CLI/operator instructions, 5-way principal separation with agent receipt consumption, deny privileged session auto-acquire. Before automatic session acquisition, require an authoritative policy classification. Preserve valid existing session authentication and ordinary fresh Local bootstrap. Require a distinct authenticated forge reviewer and fresh exact review evidence at both consumption and validation. Keep the Cloud and signed decision carriers independently verified. Preserve established session authentication during validation datastore contention and qualify ordinary Local bootstrap through the policy store. Verify constitutional-awareness refusal using an authenticated fixture actor without awareness rather than session rotation.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -1312,7 +1317,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796759876Z"
+      "updated_at": "1796760755Z"
     },
     "trajectory": {
       "active_boundaries": [
