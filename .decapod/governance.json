@@ -1122,6 +1122,11 @@
       "id": "issue-2301-v18111-current-base-merge",
       "summary": "Integrate signed v0.181.11 source and release",
       "input_digest": "sha256:344fb7e0445a5cf5d08c155fd9e8d34700aa1f07ce846daff7fc0a833f3c6550"
+    },
+    {
+      "id": "issue-2301-v18111-current-base-scope",
+      "summary": "Record the datastore test scope on the signed release",
+      "input_digest": "sha256:df039afe98fbdbe085ca89d9d3eb5561a628d2213dff9ea074c0b21ef1f5aa82"
     }
   ],
   "intents": {
@@ -1298,11 +1303,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
+      "intent": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes.",
       "original_request": "Continue merging qualifying work and isolate the smallest repair for any discovered regression.",
       "phases": [],
       "proof_hooks": [
-        "Compare the normal v0.181.9 baseline and prospectively bumped v0.181.10; pass all 16 datastore conformance tests against the preserved historical tuple."
+        "Run the datastore contract and semantic inventory conformance suites with byte-identical v0.181.11 manifests and the reviewed historical inventory."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1347,7 +1352,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796742148Z"
+      "updated_at": "1796748672Z"
     },
     "trajectory": {
       "active_boundaries": [
