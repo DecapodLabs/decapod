@@ -1122,6 +1122,11 @@
       "id": "issue-2181-v01814-reviews",
       "summary": "Record verified synthetic provider fixture evidence",
       "input_digest": "sha256:8bb14bd4ef0fae9aa822c9bcba084a68078cd6ddfaf5fb98c0b806636ee7bbea"
+    },
+    {
+      "id": "issue-2181-v01815-merge",
+      "summary": "Integrate signed master after the signed Docs release",
+      "input_digest": "sha256:2fb1a7a0a5b21f14165343888a140793b8c33019581ccfb80961808805f3d4fd"
     }
   ],
   "intents": {
