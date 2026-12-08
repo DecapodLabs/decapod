@@ -1087,6 +1087,14 @@
       "proof_refs": [
         ".github/workflows/docs.yml"
       ]
+    },
+    "issue-2079-v01814-composed-evidence": {
+      "statement": "Verify and safely install the pinned mdBook archive after bounded request retries. The official asset and the HTTPS retry and refusal controls passed.",
+      "falsifier": "An unavailable or corrupt archive is installed, an unverified path is exposed, or an HTTP 503 fails without a retry.",
+      "status": "supported",
+      "proof_refs": [
+        ".github/workflows/docs.yml"
+      ]
     }
   },
   "checkpoints": [
@@ -1119,6 +1127,11 @@
       "id": "issue-2079-v01814-scope",
       "summary": "Record current-base review for the pinned mdBook installer",
       "input_digest": "sha256:bca1847d7cc5ca5e1f647dc86e5330ed30fc6859fc28c6ad924836d49a29ca28"
+    },
+    {
+      "id": "issue-2079-v01814-reviews",
+      "summary": "Record verified evidence for the pinned mdBook installer",
+      "input_digest": "sha256:01fa792a2fd53245694b4f122ae93f6bf67a0eb13fde50de98d758edef151100"
     }
   ],
   "intents": {
@@ -1307,25 +1320,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The v0.175.3 spec retains the already reviewed authored ARCHITECTURE change at the same verified implementation boundary.",
-          "reviewed_code_fingerprint": "1a52a45e3f71de95b9e9f79e33982d2fd46605c7b8dd9e69becce02ecb37966c",
-          "spec_material_hash": "741c6c9109a0bfbb89dbc4f2c2c5e0b55f69650628776fc534682fefc801c478"
+          "reason": "The installer change is confined to the pinned download, integrity verification, and binary extraction in the existing Docs workflow.",
+          "reviewed_code_fingerprint": "5552717df0090c01570cb40e0b8cd8036e17bce276518cf68a6449b719072c82",
+          "reviewed_diff_fingerprint": "1de1fe8b16ad60edba835af9eaf41325872a9f8b954719f1faeeda6745b41b95",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The v0.175.3 spec retains the already reviewed authored INTERFACES change at the same verified implementation boundary.",
-          "reviewed_code_fingerprint": "1a52a45e3f71de95b9e9f79e33982d2fd46605c7b8dd9e69becce02ecb37966c",
-          "spec_material_hash": "f6afe7dbf2a35876225d0b1633fa84ad51ea2f4741e97f73fcf53eb9f38190d9"
+          "reason": "The installer change is confined to the pinned download, integrity verification, and binary extraction in the existing Docs workflow.",
+          "reviewed_code_fingerprint": "5552717df0090c01570cb40e0b8cd8036e17bce276518cf68a6449b719072c82",
+          "reviewed_diff_fingerprint": "1de1fe8b16ad60edba835af9eaf41325872a9f8b954719f1faeeda6745b41b95",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The installer change is confined to the pinned download, integrity verification, and binary extraction in the existing Docs workflow.",
+          "reviewed_code_fingerprint": "5552717df0090c01570cb40e0b8cd8036e17bce276518cf68a6449b719072c82",
+          "reviewed_diff_fingerprint": "1de1fe8b16ad60edba835af9eaf41325872a9f8b954719f1faeeda6745b41b95",
+          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The reviewed scoped implementation is unchanged and the v0.175.3 release introduces no new SECURITY obligations for this change.",
-          "reviewed_code_fingerprint": "1a52a45e3f71de95b9e9f79e33982d2fd46605c7b8dd9e69becce02ecb37966c",
-          "spec_material_hash": "6f5b89783fe98f2287e266bf1d6b8d8326d925251cbdc18141ccec005064e0d7"
+          "reason": "The installer change is confined to the pinned download, integrity verification, and binary extraction in the existing Docs workflow.",
+          "reviewed_code_fingerprint": "5552717df0090c01570cb40e0b8cd8036e17bce276518cf68a6449b719072c82",
+          "reviewed_diff_fingerprint": "1de1fe8b16ad60edba835af9eaf41325872a9f8b954719f1faeeda6745b41b95",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
@@ -1336,7 +1360,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796706178Z"
+      "updated_at": "1796706325Z"
     },
     "trajectory": {
       "active_boundaries": [
