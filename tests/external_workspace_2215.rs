@@ -616,6 +616,31 @@ fn external_workspace_before_attach_fails_closed_and_after_attach_supports_failu
         val_repaired_json["report"]["fail_count"], 0,
         "repaired candidate must have zero validation failures: {val_repaired_json}"
     );
+
+    let rpc_validation = run_decapod(
+        &ext_wt,
+        "agent-alpha",
+        Some(&pw_a),
+        &["rpc", "--op", "validate.run", "--params", "{}"],
+        &[],
+    );
+    assert!(
+        rpc_validation.status.success(),
+        "Local RPC validation failed: stdout={} stderr={}",
+        String::from_utf8_lossy(&rpc_validation.stdout),
+        String::from_utf8_lossy(&rpc_validation.stderr)
+    );
+    let rpc_json: Value =
+        serde_json::from_slice(&rpc_validation.stdout).expect("Local RPC response");
+    assert_eq!(
+        val_repaired_json["readiness"]["scope"],
+        repository_profile::LOCAL_GIT_READINESS_SCOPE
+    );
+    assert_eq!(
+        rpc_json["result"]["scope"],
+        val_repaired_json["readiness"]["scope"]
+    );
+    assert_eq!(rpc_json["result"]["publication_ready"], false);
 }
 
 #[test]

@@ -3052,7 +3052,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f`
+- Repository signal fingerprint: `87fc00fe01f5c9f53bda815b8f75720ab97eea0f3e6439cfca8f033073a5879b`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3254,3 +3254,11 @@ The host signer reads each Unix connection in blocking mode before decoding the 
 - **Additive contract surface (`docs/datastore-v2/logical_contract_v1.json`)**: Preserves backward compatibility for all `decapod.logical-storage-inventory.v1` top-level and per-table DDL fields while adding `abi_version`, `storage_format_version`, `storage_min_reader_version`, `storage_min_writer_version`, `schema_versions`, `inventory_digest`, `qualification_boundary`, `coordinate_systems`, `sqlite_triggers`, per-table `without_rowid` + `bootstrap` + `semantic` entity descriptors (stable `entity_kind`, `scope_kind`, `key_columns`, `authority_class`, `field_authority_overrides`, `codec`, `temporal_and_revision_coordinates`, `visibility_and_redaction_policy`, `supported_read_operations`), `graph_model`, `relationships`, `non_db_artifacts_and_exclusions`, `canonical_relationship_paths`, and `local_cloud_coverage_matrix`.
 - **Canonical Local datastore carrier in `src/decapod/core/cloud_parity_matrix.rs`**: Replaces stale `.decapod/data/todo.db` carrier strings on `workspace.custody.bind` and `todo.lease.lifecycle` with `.decapod/data/decapod.db`, matching the single-SQLite runtime and cross-checked directly against `logical_contract_v1.json["local_cloud_coverage_matrix"]` without claiming blanket Local/Cloud parity.
 - **Read-only inspection parity**: Maps each logical entity to its supported read surfaces (`observe.{specs,timeline,workspace,validation_plan,pr_manifest,context_provenance,telemetry}`, `todo.{list,get}`, `events.query`, `data.database.inspect` / `core::storage_inventory::inspect`) or `specified_unsupported` for internal receipt/compaction tables.
+
+### Local validation scope in native RPC
+
+A successful `validate.run` returns the verified Local scope as
+`repository_local_readiness` or `repository_local_git_readiness`. These
+scopes prove the accepted repository contract and return
+`publication_ready: false`. The same Local scope appears in the direct
+CLI validation report.
