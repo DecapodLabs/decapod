@@ -1128,6 +1128,11 @@
       "id": "issue-2277-p1-merge-f5e42d2fb",
       "summary": "Integrate signed master (f5e42d2fb)",
       "input_digest": "sha256:b72d77d5fbbd271c8abd5a6fec5b90d8265c6d77fd5dabdffeac034316cd25fd"
+    },
+    {
+      "id": "issue-2277-p1-f5e4-reviews",
+      "summary": "Re-bind spec reviews after integrating signed master (f5e42d2fb)",
+      "input_digest": "sha256:9cccd74dacfafb36526fe9fcfeeadd82050477c9cbf25ad0e8cdc3a6ba135775"
     }
   ],
   "intents": {
@@ -1172,32 +1177,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #2277 Phase 1 release-bound semantic inventory (v0.181.5 / 982019ab3), reconciled SQLite runtime DDL drifts across all 36 tables, typed directed multigraph relationship model, non-DB artifacts, and machine-private exclusions without adding a graph DB, event store, or fifth invariant.",
-          "reviewed_code_fingerprint": "67bbcd4cc80c44274d9e0a258f963bcbce90f0dc6d3538c643fe80bcc39c324f",
-          "reviewed_diff_fingerprint": "a269db4ad203c5087047eec0fb4b86aff639e990a1aa911f52bc770776a2e4f9",
+          "reviewed_code_fingerprint": "c32f29a0bf863537cf9e2777671ad0c4df833061538371064d10483a47748d70",
+          "reviewed_diff_fingerprint": "35d4f58a9eb4566aecce5caff8969a38979b64b80d7ec4608d1bf3beacf7064d",
           "spec_material_hash": "4ffc761ee96df74e72924bc17939379275d38f1f6b9ff73087401a92a335268e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented additive backward-compatible logical_contract_v1.json semantic descriptors, canonical inventory_digest, read-only operation mapping, and fixed local_carrier decapod.db paths in cloud_parity_matrix.rs.",
-          "reviewed_code_fingerprint": "67bbcd4cc80c44274d9e0a258f963bcbce90f0dc6d3538c643fe80bcc39c324f",
-          "reviewed_diff_fingerprint": "a269db4ad203c5087047eec0fb4b86aff639e990a1aa911f52bc770776a2e4f9",
+          "reviewed_code_fingerprint": "c32f29a0bf863537cf9e2777671ad0c4df833061538371064d10483a47748d70",
+          "reviewed_diff_fingerprint": "35d4f58a9eb4566aecce5caff8969a38979b64b80d7ec4608d1bf3beacf7064d",
           "spec_material_hash": "779d718f36b9cbf66b7dc05f8a19bb91473a9e3e0fd3787cccbb7bf0dcfb25de"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational deployment workflow, CI pipeline, Dockerfile runtime behavior, or operator runbook changed by this branch after integrating release v0.181.5 (982019ab3); local datastore remains single-file .decapod/data/decapod.db with remote Postgres catalog verification explicitly preserved as pending.",
-          "reviewed_code_fingerprint": "67bbcd4cc80c44274d9e0a258f963bcbce90f0dc6d3538c643fe80bcc39c324f",
-          "reviewed_diff_fingerprint": "a269db4ad203c5087047eec0fb4b86aff639e990a1aa911f52bc770776a2e4f9",
+          "reason": "No operational deployment workflow, CI pipeline, Dockerfile runtime behavior, or operator runbook changed by this branch after integrating signed master f5e42d2fb; local datastore remains single-file .decapod/data/decapod.db with remote Postgres catalog verification explicitly preserved as pending.",
+          "reviewed_code_fingerprint": "c32f29a0bf863537cf9e2777671ad0c4df833061538371064d10483a47748d70",
+          "reviewed_diff_fingerprint": "35d4f58a9eb4566aecce5caff8969a38979b64b80d7ec4608d1bf3beacf7064d",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security enforcement profile, trust boundary, authentication surface, or approval policy weakened; phase 1 reconciles descriptive logical_contract_v1.json metadata, fixes stale local_carrier strings in cloud_parity_matrix.rs, and adds adversarial negative-control conformance tests in tests/semantic_inventory_conformance_2277.rs proving revoked/expired approvals, secondary owners, stale health_cache, and cross-namespace ID overlaps fail closed.",
-          "reviewed_code_fingerprint": "67bbcd4cc80c44274d9e0a258f963bcbce90f0dc6d3538c643fe80bcc39c324f",
-          "reviewed_diff_fingerprint": "a269db4ad203c5087047eec0fb4b86aff639e990a1aa911f52bc770776a2e4f9",
+          "reviewed_code_fingerprint": "c32f29a0bf863537cf9e2777671ad0c4df833061538371064d10483a47748d70",
+          "reviewed_diff_fingerprint": "35d4f58a9eb4566aecce5caff8969a38979b64b80d7ec4608d1bf3beacf7064d",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1209,7 +1214,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796712259Z"
+      "updated_at": "1796715546Z"
     },
     "trajectory": {
       "active_boundaries": [
