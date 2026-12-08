@@ -1150,6 +1150,11 @@
       "id": "issue-2118-v01814-merge",
       "summary": "Integrate signed master after the signed relay release",
       "input_digest": "sha256:c7976baade4c8ba2e20c80978b27a65dab1f2d03d1def9c4d06bd3a885d22a8b"
+    },
+    {
+      "id": "issue-2118-v01814-scope",
+      "summary": "Record current-base review for the completion receipt",
+      "input_digest": "sha256:9d56c73e455c2d905a83a942d56e24e04b440dce7b94b1b70e3990ca0394d1c8"
     }
   ],
   "intents": {
@@ -1325,11 +1330,11 @@
         }
       ],
       "human_questions": [],
-      "intent": "Persist the typed denial receipt for Local completion after the task lease has been yielded.",
+      "intent": "Keep a durable typed refusal when ordinary todo completion follows a task yield.",
       "original_request": "Complete GitHub issue #2118 through signed one-file commits and exact GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "Retain the exact integrated source checked by the focused Rust integration suite and authenticate hosted GitHub Actions against the signed base."
+        "Verify signature and exact tested bytes, then reproduce durable refusal and idempotent replay on the native Unix broker."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1363,7 +1368,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796597257Z"
+      "updated_at": "1796706899Z"
     },
     "trajectory": {
       "active_boundaries": [
