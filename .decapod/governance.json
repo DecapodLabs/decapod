@@ -1080,6 +1080,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2212-2213-after-2278-composed-evidence": {
+      "statement": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.",
+      "falsifier": "The fixture accepts an executor outside the canonical scratch directory or expects x86-64 behavior on an ARM64 runner.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
+    },
     "issue-2212-2213-v01813-portable": {
       "statement": "The same fixture file passes the applicable macOS and native Linux ARM64 tests with root containment and unsupported-context refusals exercised.",
       "falsifier": "The executor escapes the canonical scratch directory or an unsupported architecture runs a reviewed recipe.",
@@ -1109,6 +1117,11 @@
       "id": "issue-2212-2213-after-2278-scope",
       "summary": "Record current-base review for the source-CI fixtures",
       "input_digest": "sha256:75722a73db50a6eff8185b967c5f1e481576d10d9961b0e9aaf4f89e9d87cd23"
+    },
+    {
+      "id": "issue-2212-2213-after-2278-reviews",
+      "summary": "Record reviews for the portable source-CI fixtures",
+      "input_digest": "sha256:a5e9c88c3c70b59372ae4c91bdae596942838ede6ac8f3f59be90f14f771e6d4"
     }
   ],
   "intents": {
@@ -1152,33 +1165,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
-          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
-          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
-          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
-          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
-          "spec_material_hash": "50e3063c31a15ab0309eee09a37d8927ce676834ec4f3847c59765384565ce34"
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
-          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
-          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
-          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
-          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
-          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
+          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
+          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
+          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1190,7 +1203,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796717877Z"
+      "updated_at": "1796717980Z"
     },
     "trajectory": {
       "active_boundaries": [
