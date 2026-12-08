@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "src/decapod/core/snapshot_provider/github_artifacts.rs"
       ]
+    },
+    "issue-2303-v18111-confirmation": {
+      "statement": "At the signed v0.181.11 release manifest, 13 provider and nine source-import tests pass and preserve exact run, attempt, job and archive authentication.",
+      "falsifier": "In the same release source, confirmation accepts a failed, ambiguous, foreign or replaced upload or another source-custody input changes.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/github_artifacts.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1104,6 +1112,11 @@
       "id": "issue-2303-v18111-merge",
       "summary": "Integrate signed v0.181.11 release metadata",
       "input_digest": "sha256:78a51dcbac010de3a663581ee8fc481966353cc9557b56dde590440583a983af"
+    },
+    {
+      "id": "issue-2303-v18111-evidence",
+      "summary": "Record reviewed GitHub custody recovery on v0.181.11",
+      "input_digest": "sha256:f77eabf464db176d890cae01fd97f0004cf1d4d8af0889de346ff87c9171d921"
     }
   ],
   "intents": {
@@ -1308,6 +1321,40 @@
         "Prove a single same-attempt recovery for an incomplete required upload. Preserve authoritative failure, ambiguity, immutable identity, archive verification and the original provider budget."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
+          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
+          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
+          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
+          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
+          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
+          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
+          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
+          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Confirm incomplete GitHub measured custody upload status",
@@ -1316,7 +1363,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796747402Z"
+      "updated_at": "1796748927Z"
     },
     "trajectory": {
       "active_boundaries": [
