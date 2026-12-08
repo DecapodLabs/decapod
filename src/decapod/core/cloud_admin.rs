@@ -697,7 +697,7 @@ pub fn orgs(
 
                     let derived_authorized_repo_count = matching_projects
                         .iter()
-                        .filter(|p| project_is_backend_authorized(p))
+                        .filter(|p| project_backend_authorization(p) == Some(true))
                         .count() as u64;
 
                     let authorized_repo_count = org
@@ -715,7 +715,7 @@ pub fn orgs(
                                 matching_projects
                                     .iter()
                                     .find(|p| project_matches_id(p, pid))
-                                    .map(|p| project_is_backend_authorized(p))
+                                    .and_then(|p| project_backend_authorization(p))
                             })
                         })
                         .unwrap_or(authorized_repo_count > 0);
@@ -2754,12 +2754,11 @@ fn project_belongs_to_org(
 }
 
 #[cfg(feature = "supabase-cloud")]
-fn project_is_backend_authorized(project: &Value) -> bool {
+fn project_backend_authorization(project: &Value) -> Option<bool> {
     project
         .get("backend_authorized")
-        .or_else(|| project.get("authorized"))
         .and_then(Value::as_bool)
-        == Some(true)
+        .or_else(|| project.get("authorized").and_then(Value::as_bool))
 }
 
 #[cfg(feature = "supabase-cloud")]
