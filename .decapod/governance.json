@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
+    "accepted_commit": "1cdac9aa5ebd591f8f2846c48093240fff207c04",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1066,1027 +1066,19 @@
     }
   },
   "change": {
-    "id": "change_01M95F6H7HW4S6WBSDN0V2TRKH",
-    "base_commit": "0f27ba589b905a99dfa7f2f027789ad2b13fdb93",
+    "id": "change_01M9AY6NJJVQ1YCD88SDPNEHNB",
+    "base_commit": "1cdac9aa5ebd591f8f2846c48093240fff207c04",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:native-actor-workspace-status-2236": {
-      "statement": "Native execute_library_rpc calls resolve workspace.status, agent.init, agent.registry.query, todo.claim, and mandate evaluation strictly from explicit request-scoped actor and verified session credentials without ambient DECAPOD_AGENT_ID escalation or unauthenticated actor-string authority.",
-      "falsifier": "A separate-process native call with conflicting ambient DECAPOD_AGENT_ID or DECAPOD_SESSION_PASSWORD grants can_work=true to an unauthenticated caller or wrong actor, accepts a wrong/cross-actor password, leaks ambient env fields, shadows a main-repo session from a linked worktree, or attributes broker audit events to the ambient actor.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/native_actor_isolation_2236.rs"
-      ]
-    },
-    "claim:supervised-worker-identity-isolation-2236": {
-      "statement": "Supervised validation workers scrub ambient identity, credential, and correlation environment variables, require explicit matching DECAPOD_VALIDATE_ACTOR, kill and reap child workers on cooperative cancellation with CANCELLED_UNCERTAIN_EFFECT, and fail closed with VALIDATE_WORKER_UNSUPPORTED_PROFILE for embedded native hosts.",
-      "falsifier": "A supervised validation worker inherits DECAPOD_SESSION_PASSWORD or ambient DECAPOD_AGENT_ID, runs with missing or mismatched DECAPOD_VALIDATE_ACTOR, fails to terminate promptly on AtomicBool cancellation, or attempts to spawn an embedded native host executable as __project-check-worker.",
-      "status": "supported",
-      "proof_refs": [
-        "src/decapod/core/validate.rs",
-        "src/decapod/lib.rs",
-        "tests/native_actor_isolation_2236.rs",
-        "tests/unit/lib_worker_isolation_2236_tests.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "issue-2236-01-broker",
-      "summary": "feat(broker): support explicit caller_agent_id attribution on DbBroker (#2236)",
-      "input_digest": "sha256:8a0aa4ef05029ebb221b0c7abc9d9aaeecdafc2a4f932df9c37417a01a5e5387"
-    },
-    {
-      "id": "issue-2236-02-todo",
-      "summary": "feat(todo): thread explicit actor through add_task, claim, and validation lease TTL (#2236)",
-      "input_digest": "sha256:b5df95f63b3dc6a3a45b3e4094bd3a9289e8baeb80b327c542a46e2d4216eca0"
-    },
-    {
-      "id": "issue-2236-03-valhist",
-      "summary": "feat(validation-history): add capture_task_binding_with_budget_for_actor (#2236)",
-      "input_digest": "sha256:4be108d8a5b85957c55467429704854f6c35accbb9bc3397de5eb894cf121da1"
-    },
-    {
-      "id": "issue-2236-04-workspace",
-      "summary": "feat(workspace): add get_workspace_status_for_agent and thread explicit actor (#2236)",
-      "input_digest": "sha256:3efb250e2587fe6ecda9ced5e57b46b8613ed29b7387f936f66f0eba58aaa66e"
-    },
-    {
-      "id": "issue-2236-05-validate",
-      "summary": "feat(validate): thread explicit actor through evaluate_mandates and run_validation (#2236)",
-      "input_digest": "sha256:509050dc6d5dff0401ac39c9bd443bd15223167a1c1d5ba2a1b22551d21534a3"
-    },
-    {
-      "id": "issue-2236-06-lib",
-      "summary": "fix(lib): remove ambient actor lookup in native RPC and isolate validation workers (#2236)",
-      "input_digest": "sha256:405c4ca420c16bc85951a0cbb12520e4318ad6e03810215592bb57022575e979"
-    },
-    {
-      "id": "issue-2236-07-unit-tests",
-      "summary": "test(worker): add unit tests for validation worker env scrubbing and cancellation (#2236)",
-      "input_digest": "sha256:524e8bded860d45bae655b65944e62bdc823ef42eb5c91ec58e4a92ab5c2a742"
-    },
-    {
-      "id": "issue-2236-08-integ-tests",
-      "summary": "test(native-embed): add multi-actor, parity, custody, and worker isolation suite (#2236)",
-      "input_digest": "sha256:65ec96e1044d90949ebf98b6b1261dc2859c48591262963e3c1ead15f19c0f3f"
-    },
-    {
-      "id": "issue-2236-09-spec-security",
-      "summary": "docs(specs): document native actor and validation worker isolation in SECURITY.md (#2236)",
-      "input_digest": "sha256:d6820e6578e70a5c88863da74126cd59156a0348066aa8f939193a8471aa813a"
-    },
-    {
-      "id": "issue-2236-10-spec-arch",
-      "summary": "docs(specs): document explicit actor threading and worker boundaries in ARCHITECTURE.md (#2236)",
-      "input_digest": "sha256:2acd37fddb6751042bd0cd22833b92a574f27fceee29f1f0ff752302772c8f16"
-    },
-    {
-      "id": "issue-2236-11-spec-ifaces",
-      "summary": "docs(specs): document native actor and worker contracts in INTERFACES.md (#2236)",
-      "input_digest": "sha256:a990472096e7d1fe87801805f48d3d13401b61f5c809995b512b59ccd9ff888b"
-    },
-    {
-      "id": "issue-2236-12-refresh-arch",
-      "summary": "chore(managed): refresh ARCHITECTURE.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:89f2007fa3d5be2407263d71f7b73635fd0d673bff819632ac4c1b74c056588a"
-    },
-    {
-      "id": "issue-2236-13-refresh-intent",
-      "summary": "chore(managed): refresh INTENT.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:abb9bcc548422508e440de1a8b853d859ddc7d442c5a8d75fed4d10a562d5870"
-    },
-    {
-      "id": "issue-2236-14-refresh-ifaces",
-      "summary": "chore(managed): refresh INTERFACES.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:ed551ac2fe0efe7d0767618170fd2850f2d1c30d0ee7f9953c00d9031422a59d"
-    },
-    {
-      "id": "issue-2236-15-refresh-ops",
-      "summary": "chore(managed): refresh OPERATIONS.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:72f0d198f7d1e8a70d4c5751f55114b3b623b006fd5047f89683d77c78ae8840"
-    },
-    {
-      "id": "issue-2236-16-refresh-readme",
-      "summary": "chore(managed): refresh README.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:8d35759a97dd02b38085e5da88512d38a92d86b3235018b9769bd9d2b8519c79"
-    },
-    {
-      "id": "issue-2236-17-refresh-sec",
-      "summary": "chore(managed): refresh SECURITY.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:e43d271eabc0aee12c41fa5d2b52efec93a98cbed13c464824893cea275321d1"
-    },
-    {
-      "id": "issue-2236-18-refresh-sem",
-      "summary": "chore(managed): refresh SEMANTICS.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:051ac222d1611021e9d5a0b331a91bf2b9e2aaead224d24d7caee329d2d3a7de"
-    },
-    {
-      "id": "issue-2236-19-refresh-val",
-      "summary": "chore(managed): refresh VALIDATION.md attestations for v0.178.0 (#2236)",
-      "input_digest": "sha256:46c8d2ea52b7c4b1ac51fa483729224856370e7abaaa111b66b42324fb3abbe7"
-    },
-    {
-      "id": "issue-2236-20-refresh-manifest",
-      "summary": "chore(managed): refresh specs manifest and record living-spec reviews for v0.178.0 (#2236)",
-      "input_digest": "sha256:7a271c3d482e7ba78ef28fa7a18bde994f5e39be8104713695573a89eeb0f7b6"
-    },
-    {
-      "id": "issue-2236-21-dockerfile-v01780",
-      "summary": "chore(managed): refresh Dockerfile.decapod pin for v0.178.0 (#2236)",
-      "input_digest": "sha256:b6b4e63b0d7fbf956f2faa5f9e156feef1769da400f46320ca54d1c6a8015eb0"
-    },
-    {
-      "id": "issue-2236-22-merge-master",
-      "summary": "chore(merge): integrate origin/master 24bdcd3e7 (#2243)",
-      "input_digest": "sha256:437246f78b1f6434cb212b2b745244c8d64593d7840efa7a239ed83d6ea4e84a"
-    },
-    {
-      "id": "issue-2236-23-pm-arch",
-      "summary": "chore(managed): refresh ARCHITECTURE.md after #2243 merge (#2236)",
-      "input_digest": "sha256:67bc827e982284a7c142cf151ca1aff00168731c7c8998e74942edb19a22b029"
-    },
-    {
-      "id": "issue-2236-24-pm-intent",
-      "summary": "chore(managed): refresh INTENT.md after #2243 merge (#2236)",
-      "input_digest": "sha256:01bd7d0623ff420659ab21fe71ffbc1ed0f34893a0f66186017722d663e4b37a"
-    },
-    {
-      "id": "issue-2236-25-pm-ifaces",
-      "summary": "chore(managed): refresh INTERFACES.md after #2243 merge (#2236)",
-      "input_digest": "sha256:9d167fcf17ddd5a1c21c0e5263e478a09d389ba3fb36f9cf4c38698155b3efe3"
-    },
-    {
-      "id": "issue-2236-26-pm-ops",
-      "summary": "chore(managed): refresh OPERATIONS.md after #2243 merge (#2236)",
-      "input_digest": "sha256:9d42408250788d4186a87908106fd599048ad5bb7e7d1ce405c9481e1220e246"
-    },
-    {
-      "id": "issue-2236-27-pm-readme",
-      "summary": "chore(managed): refresh README.md after #2243 merge (#2236)",
-      "input_digest": "sha256:07b2acae8e45933a8f187f35d4b6237a5ece50fda86702f2445aa10661aae23f"
-    },
-    {
-      "id": "issue-2236-28-pm-sec",
-      "summary": "chore(managed): refresh SECURITY.md after #2243 merge (#2236)",
-      "input_digest": "sha256:0abd708383a67bb016b933dacbf450137b659f8b563575dc257bdbff0ceba116"
-    },
-    {
-      "id": "issue-2236-29-pm-sem",
-      "summary": "chore(managed): refresh SEMANTICS.md after #2243 merge (#2236)",
-      "input_digest": "sha256:3daecd2c5e3f2d7a85d7e691e1ccc6fde9417ad2219e4bd247d2642d10433879"
-    },
-    {
-      "id": "issue-2236-30-pm-val",
-      "summary": "chore(managed): refresh VALIDATION.md after #2243 merge (#2236)",
-      "input_digest": "sha256:b93539a4b3237dcd5af177efafbdd8b3edeb2f08fe9b9746b41323b79f3cc96c"
-    },
-    {
-      "id": "issue-2236-31-pm-manifest",
-      "summary": "chore(managed): refresh specs manifest and post-merge spec reviews (#2236)",
-      "input_digest": "sha256:212cd3f4ea739c6f044fd2f79b6b961f8cd587d95030b951ff8ab5ae4b14a8dd"
-    },
-    {
-      "id": "issue-2236-32-merge-v01790",
-      "summary": "chore(merge): integrate origin/master 839a20520 (v0.179.0)",
-      "input_digest": "sha256:866f3d0642fb018d0f0ccb4b0de5246a53cad81ef894f02476342c9281630b48"
-    },
-    {
-      "id": "issue-2236-33-v179-arch",
-      "summary": "chore(managed): refresh ARCHITECTURE.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:790829537621ed9c8ae959da1869edb9d3f37c29c5f1f10ded916b85e3a6c94f"
-    },
-    {
-      "id": "issue-2236-34-v179-intent",
-      "summary": "chore(managed): refresh INTENT.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:d891d9d68e6da2ac42367b9b5a8d3414b079cf8909bb3bfe25e6c28a7927cc6c"
-    },
-    {
-      "id": "issue-2236-35-v179-ifaces",
-      "summary": "chore(managed): refresh INTERFACES.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:ef2902ad7b947862b6c85a8ea95ef22339ae4505614c57f88a88c24ba3c6cc39"
-    },
-    {
-      "id": "issue-2236-36-v179-ops",
-      "summary": "chore(managed): refresh OPERATIONS.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:d8b84f2f5caf051c987fe855086420da291f2939f5da25263f530f6f05eaa47e"
-    },
-    {
-      "id": "issue-2236-37-v179-readme",
-      "summary": "chore(managed): refresh README.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:48c9bd1b86d7d39353c71e3ede37c9b5bf13586760fa6d73e3bac361de4df49c"
-    },
-    {
-      "id": "issue-2236-38-v179-sec",
-      "summary": "chore(managed): refresh SECURITY.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:f6ccbbf19c349862c242da76b08f89060dc619dc6900ca84649631c6c4869627"
-    },
-    {
-      "id": "issue-2236-39-v179-sem",
-      "summary": "chore(managed): refresh SEMANTICS.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:a07f785273182e2bbff7e94f41080ff2c4209e9025247c96aab120f14d53edd8"
-    },
-    {
-      "id": "issue-2236-40-v179-val",
-      "summary": "chore(managed): refresh VALIDATION.md after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:040c7b237dfdf02d3fb5e6da118967f48077d4330c6b82855cb835bb676f1331"
-    },
-    {
-      "id": "issue-2236-41-v179-manifest",
-      "summary": "chore(managed): refresh specs manifest and spec reviews after v0.179.0 merge (#2236)",
-      "input_digest": "sha256:47968866faf1cd5f9c376246cf79f19806cf0eee6c846e1f7672c43ccc4ded03"
-    },
-    {
-      "id": "issue-2236-42-merge-v01791",
-      "summary": "chore(merge): integrate origin/master 9510281d2 (v0.179.1, #2240, #2252)",
-      "input_digest": "sha256:74500ac2139f5d5d2d1af91f51952105d4e94bcbea1b36d09fb7fb3904bb154e"
-    },
-    {
-      "id": "issue-2236-43-v1791-docker",
-      "summary": "chore(managed): refresh Dockerfile.decapod pin for v0.179.1 (#2236)",
-      "input_digest": "sha256:9b8970786af3c6962541ac39ca1768485a6f9400ae836a1bd15832a4cf2e3159"
-    },
-    {
-      "id": "issue-2236-44-v1791-arch",
-      "summary": "chore(managed): refresh ARCHITECTURE.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:30b7d2f6e1a04a2a5616778fe90d77a1cbdbbd6d674821d6d3b62dc4f3d573e2"
-    },
-    {
-      "id": "issue-2236-45-v1791-intent",
-      "summary": "chore(managed): refresh INTENT.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:ebb70acf7a08257768ff39b46e70db8cdeb97225f6cb3407c2ec15216d6b7086"
-    },
-    {
-      "id": "issue-2236-46-v1791-ifaces",
-      "summary": "chore(managed): refresh INTERFACES.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:23fc93984dcaaa8bc551607c5fc747e133ed771b96b610903fe62da183c4e08b"
-    },
-    {
-      "id": "issue-2236-47-v1791-ops",
-      "summary": "chore(managed): refresh OPERATIONS.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:e9515eb62370d88b56a28c76963ace35801cf49b1758f9288268fc2dc067af87"
-    },
-    {
-      "id": "issue-2236-48-v1791-readme",
-      "summary": "chore(managed): refresh README.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:736551a2b0a84a25fe194bc363b17633f94ac5db714b3849563354c8ffa683c9"
-    },
-    {
-      "id": "issue-2236-49-v1791-sec",
-      "summary": "chore(managed): refresh SECURITY.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:61140df76a3f37fb52845368711f6906e547f432bcf6aa74d0239b95b123f8fb"
-    },
-    {
-      "id": "issue-2236-50-v1791-sem",
-      "summary": "chore(managed): refresh SEMANTICS.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:5a862b0ab0b50b05e41c4bfc0e7f1f0d50a045828658698fcb7913d5a9b49441"
-    },
-    {
-      "id": "issue-2236-51-v1791-val",
-      "summary": "chore(managed): refresh VALIDATION.md for v0.179.1 (#2236)",
-      "input_digest": "sha256:216050aaf11982d096b6cc740e5f5799d4b4bab08b43801f0ecb664762d27a48"
-    },
-    {
-      "id": "issue-2236-52-v1791-manifest",
-      "summary": "chore(managed): refresh specs manifest and v0.179.1 living-spec reviews (#2236)",
-      "input_digest": "sha256:ac42de88c706513fd7dbfde5004f3aea7e1e661ceff9e0cbd8f5d6faf861bb85"
-    },
-    {
-      "id": "chk-2236-restore-architecture-spec",
-      "summary": "Restore full ARCHITECTURE.md scaffold and master history alongside #2236 explicit actor threading prose",
-      "input_digest": "sha256:3289a16938530fe163e48447659a82f910b5613598c9c5fa099214e580115e88"
-    },
-    {
-      "id": "chk-2236-restore-interfaces-spec",
-      "summary": "Restore full INTERFACES.md required sections and master history alongside #2236 contracts",
-      "input_digest": "sha256:7fdab7291abffa395fd90af97c8f3f384900d23f593397797e646b1157f23298"
-    },
-    {
-      "id": "chk-2236-restore-security-spec",
-      "summary": "Restore full SECURITY.md required sections and master history alongside #2236 security boundaries",
-      "input_digest": "sha256:a600fcc4a8ffdaee7f9ac0da8f784167069d92dd418c3633e8a6c8287b6c6b19"
-    },
-    {
-      "id": "chk-2236-refresh-manifest-after-spec-restore",
-      "summary": "Refresh .decapod/managed/.manifest.json for restored full living specs on v0.179.1",
-      "input_digest": "sha256:de9a29332e3e1a8cee03e20ef86bda3d6853540c7afbfacad9d2d22fa6cbef25"
-    },
-    {
-      "id": "chk-2236-merge-0d360c5e3",
-      "summary": "Integrate origin/master 0d360c5e3 (#2242) while preserving #2236 source, tests, and full living specs",
-      "input_digest": "sha256:734682508d609ada547e55a03f1ce2fb239a9722b699ba88247e90786fec9f35"
-    },
-    {
-      "id": "chk-2236-post2242-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:c7fbaeb8ed9199373fd22c073bab6ef3242efc670b77f9c45f95d98de412a8c2"
-    },
-    {
-      "id": "chk-2236-post2242-intent-md",
-      "summary": "Refresh INTENT.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:990a89c5f4941c11749473bf6428a8945914c1ab459fa57acb426baad8bd9d63"
-    },
-    {
-      "id": "chk-2236-post2242-interfaces-md",
-      "summary": "Refresh INTERFACES.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:36da3cf1be7c32793997b61012576d26c3a6f65b9705bf56c18339ae46cc3b37"
-    },
-    {
-      "id": "chk-2236-post2242-operations-md",
-      "summary": "Refresh OPERATIONS.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:b1bbd7d769e610442985c38f0addfaf099d603bbdcc410cbed4c4845e6babeb9"
-    },
-    {
-      "id": "chk-2236-post2242-readme-md",
-      "summary": "Refresh README.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:80b6ba017a80fd472c132089b45c7af86e61851c70e8bcf04dfaa254de984350"
-    },
-    {
-      "id": "chk-2236-post2242-security-md",
-      "summary": "Refresh SECURITY.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:0d77694e8088b26c2d938700df6620b6c12e1660cc74a58f964957d2b17dabc9"
-    },
-    {
-      "id": "chk-2236-post2242-semantics-md",
-      "summary": "Refresh SEMANTICS.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:4ab140d1adfb30749d54731f858db9c592a44fdbc03081bf314b6ee80883a37a"
-    },
-    {
-      "id": "chk-2236-post2242-validation-md",
-      "summary": "Refresh VALIDATION.md attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:82faaad5883dddd5256dbbf912b0fca3ed97a09388ff3456c4fec7cf13ab6c1a"
-    },
-    {
-      "id": "chk-2236-post2242--manifest-json",
-      "summary": "Refresh .manifest.json attestation after merging origin/master 0d360c5e3 (#2242)",
-      "input_digest": "sha256:53e3da2b0fd7d1ab9de0bad67d2995fd502db19d3d9020aab62936b6f066bcf8"
-    },
-    {
-      "id": "chk-2236-validation-scope-test",
-      "summary": "Align validation_scope::tests::provider_readiness_routes_only_transport_authorization_before_submission with explicit-actor _for_agent readiness calls",
-      "input_digest": "sha256:c9ad4ec140e91ebe4e3bda2d9da8c93efe25bb5c95025efb1cb2325d333c9c22"
-    },
-    {
-      "id": "chk-2236-post-valscope--manifest-json",
-      "summary": "Refresh .manifest.json attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:c63ae01b8d757d1bbd8208fa495b347556c71fdde6ddcd2b0cbad734daaa312f"
-    },
-    {
-      "id": "chk-2236-post-valscope-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:11e18b0c4c5f2f40693b02bd9b44e7cd68c45a2898dd7cf8396316b1eedd5900"
-    },
-    {
-      "id": "chk-2236-post-valscope-intent-md",
-      "summary": "Refresh INTENT.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:86a9a91363c2074414ac12b228720bd300bba20a948c6efdf57e3658ba463241"
-    },
-    {
-      "id": "chk-2236-post-valscope-interfaces-md",
-      "summary": "Refresh INTERFACES.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:c1bc7b953f85bab577ed375f3f10167e3510d09bebe30b80c2922bbc9a7a09d2"
-    },
-    {
-      "id": "chk-2236-post-valscope-operations-md",
-      "summary": "Refresh OPERATIONS.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:925c9d380bad621cf3f5ae4e55ef39fba830312859d4c6a6915c8dc924dd9533"
-    },
-    {
-      "id": "chk-2236-post-valscope-readme-md",
-      "summary": "Refresh README.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:45e5c32212f60bd9aa32d1b9b6c0723fe93826abd6ac78f369157452f2991a29"
-    },
-    {
-      "id": "chk-2236-post-valscope-security-md",
-      "summary": "Refresh SECURITY.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:f71e02835054995a0182795f8289e8a91257e99e95d034f85b854b76c3e13dad"
-    },
-    {
-      "id": "chk-2236-post-valscope-semantics-md",
-      "summary": "Refresh SEMANTICS.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:8249ee91753576994ab8732d760496c53fbc601b2957c94ff64eb58b8b16a20d"
-    },
-    {
-      "id": "chk-2236-post-valscope-validation-md",
-      "summary": "Refresh VALIDATION.md attestation after validation_scope test update (#2236)",
-      "input_digest": "sha256:cd96ddd0cfeddac3a16bf4db6f1cd086b4bc7b1253593778c680f7e2f3964e16"
-    },
-    {
-      "id": "chk-2236-merge-0f121d125",
-      "summary": "Integrate origin/master 0f121d125 (v0.180.0 release metadata)",
-      "input_digest": "sha256:4c4c244cd6b716ce89d2257c7231ddcd99d6dd44e0fdc5339f31e3aba717e570"
-    },
-    {
-      "id": "chk-2236-merge-84d5a341e",
-      "summary": "Integrate origin/master 84d5a341e (v0.180.0, #2250, #2261) while preserving #2236 source, tests, and full living specs",
-      "input_digest": "sha256:903dcb5b99000805d652d0d6a5d4387a2835de8445d38ce2b1c43774264ffde3"
-    },
-    {
-      "id": "chk-2236-finalize-readiness-actor",
-      "summary": "Thread explicit invocation actor into finalize_workbranch_readiness instead of process-global current_agent_id",
-      "input_digest": "sha256:f935191a49c7537275b9011b28ee25b33b65efe0e0587850e9b2221aa2ef464e"
-    },
-    {
-      "id": "chk-2236-v01800-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:52e33eb411fb6efe88d82a3d73249f15bc4dba88f370b1fad6bf4d84cf1cec73"
-    },
-    {
-      "id": "chk-2236-v01800-intent-md",
-      "summary": "Refresh INTENT.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:7502e4a237ca3c623b5fecb84b41075bffd9b62f1a01b42155135ed68a31ea18"
-    },
-    {
-      "id": "chk-2236-v01800-interfaces-md",
-      "summary": "Refresh INTERFACES.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:0454b2974b989a68987be5f09a175244ad52e817b04fd8f37ae405c1701f6d81"
-    },
-    {
-      "id": "chk-2236-v01800-operations-md",
-      "summary": "Refresh OPERATIONS.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:c698d2714cc541ce8e362438469c2c247bc82f5ac87d7e8b28e7c26a9958bf74"
-    },
-    {
-      "id": "chk-2236-v01800-readme-md",
-      "summary": "Refresh README.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:e9d718f60498425a44b9b4dc7b6fa6e83ecdd8a51ea19582c698dc9671b4411d"
-    },
-    {
-      "id": "chk-2236-v01800-security-md",
-      "summary": "Refresh SECURITY.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:a602ff01f3291affa2d9ee1ffe52ec86853abb058e7de4f1703e467ab1d4e7e2"
-    },
-    {
-      "id": "chk-2236-v01800-semantics-md",
-      "summary": "Refresh SEMANTICS.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:6208d47d895780f70f7d340c308f431a640a64bb7255cef5faf353d48cef10b7"
-    },
-    {
-      "id": "chk-2236-v01800-validation-md",
-      "summary": "Refresh VALIDATION.md attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:137d3e292103debf0854c3f9721daeb2438535e5b0ee543ee12b0420809dc184"
-    },
-    {
-      "id": "chk-2236-v01800--manifest-json",
-      "summary": "Refresh .manifest.json attestation on signed v0.180.0 after integrating 84d5a341e (#2236)",
-      "input_digest": "sha256:dad8dea9712640ba3a3af0551ac66ac238a2e8baf9f36531ebb46d5bebfe3dd4"
-    },
-    {
-      "id": "chk-2236-merge-6054f1cc7",
-      "summary": "Integrate origin/master 6054f1cc7 (v0.180.1 release metadata)",
-      "input_digest": "sha256:6750fb495b7714663d60f95851ebc32a17642da75c01b9fbe9054958690d74d2"
-    },
-    {
-      "id": "chk-2236-merge-19a32bd0b",
-      "summary": "Integrate origin/master 19a32bd0b (v0.181.0, #2224, #2227, #2232, #2263), deduplicate onto get_workspace_status_for_actor and evaluate_mandates_for_agent, preserve all #2236 isolation and full living specs",
-      "input_digest": "sha256:1f535cd8e399e2797d0b7449d464fb8040147b7f5424856642fc1b92207409d5"
-    },
-    {
-      "id": "chk-2236-v01810--manifest-json",
-      "summary": "Refresh .manifest.json attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:e7dd81f5cf6834ed95a22e5a96fb252dc15517e0b12acf5f0a9c1d5352027b54"
-    },
-    {
-      "id": "chk-2236-v01810-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:7d8e1fc985d2e98ce54ccfacd1aecfdb99da3f94e1f3ad6045535aa7fd9331cb"
-    },
-    {
-      "id": "chk-2236-v01810-intent-md",
-      "summary": "Refresh INTENT.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:4c08bea0ca137a4833fb430226adf73918647f6c78d8e02a7873d16189725098"
-    },
-    {
-      "id": "chk-2236-v01810-interfaces-md",
-      "summary": "Refresh INTERFACES.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:d162824171520465f31d04db7e8a887132366be9cbc13e6d7f65223f9df10daf"
-    },
-    {
-      "id": "chk-2236-v01810-operations-md",
-      "summary": "Refresh OPERATIONS.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:bbc9db6ce9a06db89703a17aa238d2a3b494419c95dbbeb4b621885a679b97f7"
-    },
-    {
-      "id": "chk-2236-v01810-readme-md",
-      "summary": "Refresh README.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:759e31f329fbf12f91c128e6b90fc0c29c81bc8896e087d724e7e3e97951285c"
-    },
-    {
-      "id": "chk-2236-v01810-security-md",
-      "summary": "Refresh SECURITY.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:2c79c1e64d9d27c3d8fb2327fd08fbf1e6a7c55a9f833583ee21f3ec106755ed"
-    },
-    {
-      "id": "chk-2236-v01810-semantics-md",
-      "summary": "Refresh SEMANTICS.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:0a2fcd9a523a7a97a96aa95dd8b7d9e841374a933ed3c511a93fe92f1893ceb9"
-    },
-    {
-      "id": "chk-2236-v01810-validation-md",
-      "summary": "Refresh VALIDATION.md attestation on signed v0.181.0 (#2236)",
-      "input_digest": "sha256:ba650c0fec3543dcd89c0ecdb815e1be041d59fabbf29238d2283b4a0b4c5398"
-    },
-    {
-      "id": "chk-2236-v01810-dockerfile-pin",
-      "summary": "Pin .decapod/managed/Dockerfile.decapod to signed v0.181.0 (#2236)",
-      "input_digest": "sha256:2e55a49245df26b67688a41fc5cc96a18491da788169cd9c5722d3cdf4104c0c"
-    },
-    {
-      "id": "chk-2236-merge-a94708938",
-      "summary": "Integrate origin/master a94708938 (#2172 workspace GC/storage) while preserving #2236 actor/worker isolation and full living specs",
-      "input_digest": "sha256:deb732a9b50a68ae5df02849aa1a61b9c559113786f28494a93138bda700c4e3"
-    },
-    {
-      "id": "chk-2236-post2172--manifest-json",
-      "summary": "Refresh .manifest.json attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:3dbd4c12a64802fb54fed74faeb8a5eadfc8c3a37e650b97b8de6db43f363dc7"
-    },
-    {
-      "id": "chk-2236-post2172-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:2de8bd602171e7a84135aa7d2eeee84fcf58cab1a861b7148627eab4df5add16"
-    },
-    {
-      "id": "chk-2236-post2172-intent-md",
-      "summary": "Refresh INTENT.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:8ec0d804d7b42ebdaccb4c86044dd81503226b1e952cb26ca98b1479477c5451"
-    },
-    {
-      "id": "chk-2236-post2172-interfaces-md",
-      "summary": "Refresh INTERFACES.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:d97d9a545ae3ac5659bb208a687ff696fe8b751883261df2614a3ace8a6640fe"
-    },
-    {
-      "id": "chk-2236-post2172-operations-md",
-      "summary": "Refresh OPERATIONS.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:d9726f390ae3acd9b52a60d73b84c5444c5a55a08996a64519267c0a297c82e5"
-    },
-    {
-      "id": "chk-2236-post2172-readme-md",
-      "summary": "Refresh README.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:b92e7376ed298373236eb44560b69e912e21c54fc82e9ff033a46706d8a24bc2"
-    },
-    {
-      "id": "chk-2236-post2172-security-md",
-      "summary": "Refresh SECURITY.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:be9dfd9d80caab950ac9968d7e1ab15bd0359c6e9526dd6fd1d04dc13d5d2453"
-    },
-    {
-      "id": "chk-2236-post2172-semantics-md",
-      "summary": "Refresh SEMANTICS.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:aaef148f607ae0b05f443cf3f0b2601bec28cef348467b8562aeccd21bf1736a"
-    },
-    {
-      "id": "chk-2236-post2172-validation-md",
-      "summary": "Refresh VALIDATION.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
-      "input_digest": "sha256:e3b4bd5e58a2b5fb54b7222c11bd7706c37aa63637c99d9d0b7385905ca1f961"
-    },
-    {
-      "id": "chk-2236-merge-127a23a29",
-      "summary": "Integrate origin/master 127a23a29 (v0.181.1 release metadata)",
-      "input_digest": "sha256:8961ef2a0fbfa0f96947fa642e37eca9fa0ebaa87a606b551b643b32ea90f2bc"
-    },
-    {
-      "id": "chk-2236-v01811-dockerfile-decapod",
-      "summary": "Refresh Dockerfile.decapod on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:09b4dfa402879afc9000fbd224475cd4aa2a33053d1e1a509289841d0f3c8893"
-    },
-    {
-      "id": "chk-2236-v01811-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:7140664bd6d429ccf97d3974caa7a8c975edd5e57087f86bb268104374ea3166"
-    },
-    {
-      "id": "chk-2236-v01811-intent-md",
-      "summary": "Refresh INTENT.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:315f8e021b0be6e87c1d0123c112948bc9e707d0a2a1c3847032e3f25c3a5aec"
-    },
-    {
-      "id": "chk-2236-v01811-interfaces-md",
-      "summary": "Refresh INTERFACES.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:6ac02267bc7153babb425017f59c565a0f88d9fc5893c22d366a9f07557d57fc"
-    },
-    {
-      "id": "chk-2236-v01811-operations-md",
-      "summary": "Refresh OPERATIONS.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:46a01a395704be4a3a7a08ac0679b57917228630c2dde171d86cdb6569b8d9e1"
-    },
-    {
-      "id": "chk-2236-v01811-readme-md",
-      "summary": "Refresh README.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:552c6a39b40ad7d9c637e374f51e00f9a0521be555a54e886cdfd27978a8add7"
-    },
-    {
-      "id": "chk-2236-v01811-security-md",
-      "summary": "Refresh SECURITY.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:e0c60ffb665c4223740b63ee2c1bd1ff20904ed8b3a5cf0622d9b3196562bd62"
-    },
-    {
-      "id": "chk-2236-v01811-semantics-md",
-      "summary": "Refresh SEMANTICS.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:dc3cee5bed61fcbac4d1185450ad00d4b1fc663323b8580478e5c0d0d3fb99f4"
-    },
-    {
-      "id": "chk-2236-v01811-validation-md",
-      "summary": "Refresh VALIDATION.md on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:138009dedaeb29ac844978873d3f19ed145c53aa620350aa9f3540732c691d72"
-    },
-    {
-      "id": "chk-2236-v01811--manifest-json",
-      "summary": "Refresh .manifest.json on signed v0.181.1 (#2236)",
-      "input_digest": "sha256:d081056af8d51e8c8e7aa5eb2b2b581e769edf097e03306c235edfc442b2253a"
-    },
-    {
-      "id": "chk-2236-merge-6ff10ff9a",
-      "summary": "Integrate origin/master 6ff10ff9a (v0.181.4, #2282/#2275 Bazel artifact-size fix, #2176) while preserving #2236 isolation and full living specs",
-      "input_digest": "sha256:f5a65b71f6ccaf5db8af926be1c1e59f917cade98534a7650341949b85300334"
-    },
-    {
-      "id": "chk-2236-v01814--manifest-json",
-      "summary": "Refresh .manifest.json on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:c68de97b50a748435b14e1466b0994992184865174acdbfe62dcc1337be1e766"
-    },
-    {
-      "id": "chk-2236-v01814-dockerfile-decapod",
-      "summary": "Refresh Dockerfile.decapod on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:76ecb4331dab6c9ce445d11a23bc40367492dfd483222236e70f5f3de72e7184"
-    },
-    {
-      "id": "chk-2236-v01814-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:abdd19a44f63e39cf5182973216ff5cfd72429407cfc39f7ee4ec9d52610e0fe"
-    },
-    {
-      "id": "chk-2236-v01814-intent-md",
-      "summary": "Refresh INTENT.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:34f855722d2af21ad3e29a7a89e8d7ba3c343f6cefc2013aeb31f48eead611b7"
-    },
-    {
-      "id": "chk-2236-v01814-interfaces-md",
-      "summary": "Refresh INTERFACES.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:6b06ef3016d183db15a68f87287bf4dbe788d372ad4e3b3731d218053e05fd4f"
-    },
-    {
-      "id": "chk-2236-v01814-operations-md",
-      "summary": "Refresh OPERATIONS.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:1ed4fd713cd4980e0c6c3cbcc7ad01611e5c0bd98731e16cdf8046971d220cb2"
-    },
-    {
-      "id": "chk-2236-v01814-readme-md",
-      "summary": "Refresh README.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:02a8584308876dac7d8448baf3f77a0f332f7a6b1f29ecba69bd3ba10afd2631"
-    },
-    {
-      "id": "chk-2236-v01814-security-md",
-      "summary": "Refresh SECURITY.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:cf628bb5f610dffd36635daf359e0f47e268cb3a071aa7edeadfb4db9e1fed91"
-    },
-    {
-      "id": "chk-2236-v01814-semantics-md",
-      "summary": "Refresh SEMANTICS.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:3d2986453a06a192fef15f7a1da8186bc0008a95e8c3ed6ce018d264a99cb456"
-    },
-    {
-      "id": "chk-2236-v01814-validation-md",
-      "summary": "Refresh VALIDATION.md on signed v0.181.4 (#2236)",
-      "input_digest": "sha256:51fdc02168ad45eb0a9b0d73e34262e449d5b2901e4247eb9074fe681c162e47"
-    },
-    {
-      "id": "chk-2236-merge-e8afaba6a",
-      "summary": "Integrate origin/master e8afaba6a (PR #2287 verified mdBook download) while preserving #2236 source, tests, and full living specs",
-      "input_digest": "sha256:f9db9cf9328089df6d87f8aa76746d58d4fbf3da784159c82d66600db171c041"
-    },
-    {
-      "id": "chk-2236-post2287--manifest-json",
-      "summary": "Refresh .manifest.json attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:cf10608d41aa4f49c73fedaf7a16f9ea159672558cf95d8f7c9aca19e4c0574b"
-    },
-    {
-      "id": "chk-2236-post2287-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:86407745b510d82780aaeb4eb5ba32ff90b12e770841aec98033f5874d277ba6"
-    },
-    {
-      "id": "chk-2236-post2287-intent-md",
-      "summary": "Refresh INTENT.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:37dc79dd2ed2109e65a0818a3542c6328812e52ebbf7d3a98eea04685f987ff8"
-    },
-    {
-      "id": "chk-2236-post2287-interfaces-md",
-      "summary": "Refresh INTERFACES.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:bb5765e349cd985f5297bcf6c7f0d1acc05bb5e4e9354c289248335a5df123d3"
-    },
-    {
-      "id": "chk-2236-post2287-operations-md",
-      "summary": "Refresh OPERATIONS.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:c37f5f62bca511c5419ce4803797c6093959967bc3880d51dd379f83c5b22d9f"
-    },
-    {
-      "id": "chk-2236-post2287-readme-md",
-      "summary": "Refresh README.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:9f0860dc847da9e16b59f6eb06dd810b786d1ffd05e19748fde516a704b7613a"
-    },
-    {
-      "id": "chk-2236-post2287-security-md",
-      "summary": "Refresh SECURITY.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:0ac43426b1ad78436398ead5e23a2e1066ef605d681fc05a2ad97c178a53d69f"
-    },
-    {
-      "id": "chk-2236-post2287-semantics-md",
-      "summary": "Refresh SEMANTICS.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:a54aa39e145fb231714c90bbcf730d213384a68e764c6d97f6b7275524c8e73b"
-    },
-    {
-      "id": "chk-2236-post2287-validation-md",
-      "summary": "Refresh VALIDATION.md attestation on signed v0.181.4 after integrating #2287 (#2236)",
-      "input_digest": "sha256:96058bea25543e25703083093fe8795ab6d5bbf33ed152c0b323afdc7ec30b09"
-    },
-    {
-      "id": "chk-2236-merge-982019ab3",
-      "summary": "Integrate origin/master 982019ab3 (v0.181.5 release metadata)",
-      "input_digest": "sha256:a7275e698adde8d967ee728446f2dc904330a551f1f3e8a44cb443adac7e5878"
-    },
-    {
-      "id": "chk-2236-v01815--manifest-json",
-      "summary": "Refresh .manifest.json on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:f6c8675ae10c1cea0b6b943f8a2dac22e967e151eca2025d1988d840674068f0"
-    },
-    {
-      "id": "chk-2236-v01815-dockerfile-decapod",
-      "summary": "Refresh Dockerfile.decapod on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:79b517612728951c2f8d3b7708e06cece70a2149985ba5e901b613368b8f388b"
-    },
-    {
-      "id": "chk-2236-v01815-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:3c38911618becb36e07969f9785870f2ecd828ab61f3293a62ac366c3540d84a"
-    },
-    {
-      "id": "chk-2236-v01815-intent-md",
-      "summary": "Refresh INTENT.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:d592574885dde08e7f0f59694b3c84e6e7405e7fa02aaa0f38b19ea22daf815f"
-    },
-    {
-      "id": "chk-2236-v01815-interfaces-md",
-      "summary": "Refresh INTERFACES.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:d98abdd593e874d0faee4a1a52d2d78131a6112e63e4b26d205f279377aca09c"
-    },
-    {
-      "id": "chk-2236-v01815-operations-md",
-      "summary": "Refresh OPERATIONS.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:af0aaeba0927300fb9a02db52ed611b0d5411afdf1f57090e85b12d34ef5109f"
-    },
-    {
-      "id": "chk-2236-v01815-readme-md",
-      "summary": "Refresh README.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:58140f3c27becde665f7d453e019f2dbadd23295dc18f212c1d778d66d88d6d9"
-    },
-    {
-      "id": "chk-2236-v01815-security-md",
-      "summary": "Refresh SECURITY.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:98045c36b5f9bf20fbd0c8fb19fb707e6f35f885fce1da02e85ad8690c210ca3"
-    },
-    {
-      "id": "chk-2236-v01815-semantics-md",
-      "summary": "Refresh SEMANTICS.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:92ce4de8b4a03303509edb1c6f2de8df38c9402478aa4023a3c5ffa19bf52c53"
-    },
-    {
-      "id": "chk-2236-v01815-validation-md",
-      "summary": "Refresh VALIDATION.md on signed v0.181.5 (#2236)",
-      "input_digest": "sha256:11942bbf471cf3c339ff340fdd24e761999d5f57fdb5ddd42f315f88fee1ac17"
-    },
-    {
-      "id": "chk-2236-merge-f5e42d2fb",
-      "summary": "Integrate origin/master f5e42d2fb (PR #2288 TOML parser in spec materiality checks) while preserving #2236 source, tests, and full living specs",
-      "input_digest": "sha256:75719a2405abdb46714e4ff1279f11bc59c99bd7a8dc737763a52191140aae48"
-    },
-    {
-      "id": "chk-2236-post2288--manifest-json",
-      "summary": "Refresh .manifest.json attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:288c76da975e1f5d26f968e7c3faffdd99dfae2386bdc365c36b34d0183d3c74"
-    },
-    {
-      "id": "chk-2236-post2288-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:37c9bcd87e4624ac6473baa0f5b7b516eca43c7eda93e03a1be05df1b7640ea2"
-    },
-    {
-      "id": "chk-2236-post2288-intent-md",
-      "summary": "Refresh INTENT.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:612e8cb464efafeb9fea4ccb06f212ea0f00e1504039da867bbd1e59ae378814"
-    },
-    {
-      "id": "chk-2236-post2288-interfaces-md",
-      "summary": "Refresh INTERFACES.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:68c762cb698f175dd671d019f3d8938cc02643891bd387363753dc430824e641"
-    },
-    {
-      "id": "chk-2236-post2288-operations-md",
-      "summary": "Refresh OPERATIONS.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:6fcd79fae0a61c93901da9f83d643c714116354d1c87e5c9b2328157e6df01b3"
-    },
-    {
-      "id": "chk-2236-post2288-readme-md",
-      "summary": "Refresh README.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:30851da599944561c9d268f5b8c1542d2baa1a312e96c9050e67fe430980927d"
-    },
-    {
-      "id": "chk-2236-post2288-security-md",
-      "summary": "Refresh SECURITY.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:1d28f5bdf5dd813a6a11a6ca93a536cbc2090e5507b44339382ef8a53f32b3b9"
-    },
-    {
-      "id": "chk-2236-post2288-semantics-md",
-      "summary": "Refresh SEMANTICS.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:d2a53c82720d3d13c8641a69284805b68c0a664933f033b142bf861f7d760b3f"
-    },
-    {
-      "id": "chk-2236-post2288-validation-md",
-      "summary": "Refresh VALIDATION.md attestation on signed v0.181.5 after integrating #2288 (#2236)",
-      "input_digest": "sha256:c8fb164c86c0b20cecf9d346a57017c075489c983bbbb23028be3830a99dee31"
-    },
-    {
-      "id": "chk-2236-merge-fd602825c",
-      "summary": "Integrate origin/master fd602825c (v0.181.6 release metadata)",
-      "input_digest": "sha256:24d99777503f643f0bf92a8c28037ecfa203c6a25ad7e35f1156f7b7f5b738b0"
-    },
-    {
-      "id": "chk-2236-v01816--manifest-json",
-      "summary": "Refresh .manifest.json on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:f5cf973fd940e16b742737eb06f4bcc11671b1503bda0120ef8dafd68540e17f"
-    },
-    {
-      "id": "chk-2236-v01816-dockerfile-decapod",
-      "summary": "Refresh Dockerfile.decapod on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:74901aff44b0964039f65902aea42e4f53b8efc0029b4e13281d01615d9fd5c4"
-    },
-    {
-      "id": "chk-2236-v01816-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:33afceed31d3e76a14a844283ab335c279de1e3b34317b8d0a01583d81c2d06e"
-    },
-    {
-      "id": "chk-2236-v01816-intent-md",
-      "summary": "Refresh INTENT.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:1f4ab7bb2f27209b8a0574821499d2fbf37cb15a716195cc0e2d7523b4f4e2f3"
-    },
-    {
-      "id": "chk-2236-v01816-interfaces-md",
-      "summary": "Refresh INTERFACES.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:1e42a072b9db81b539f70289f11399ccba30785dc9d6c7cd5f249e077f57bb81"
-    },
-    {
-      "id": "chk-2236-v01816-operations-md",
-      "summary": "Refresh OPERATIONS.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:782e194745080fa84f5174a0b5b1c7de636decb26bc98e6415e0cf47b856a717"
-    },
-    {
-      "id": "chk-2236-v01816-readme-md",
-      "summary": "Refresh README.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:68842aeda6925c9a8c0d9fa13e60e7601ac5bb6be299dd7523a1ba3072fa9afd"
-    },
-    {
-      "id": "chk-2236-v01816-security-md",
-      "summary": "Refresh SECURITY.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:078d7e2aa928827ed6f3a3c471f5e20c892cde8412f3d34863c73fca0aeedabb"
-    },
-    {
-      "id": "chk-2236-v01816-semantics-md",
-      "summary": "Refresh SEMANTICS.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:b7e751d392d0d81fb33970a7f8467d4c54bd9a6d8d94a429d87bdbc12b6b1968"
-    },
-    {
-      "id": "chk-2236-v01816-validation-md",
-      "summary": "Refresh VALIDATION.md on signed v0.181.6 (#2236)",
-      "input_digest": "sha256:68b4b407acba0d8f3a3a6a9d781695a2206093e8777287218d6c54a2da1c1138"
-    },
-    {
-      "id": "chk-2236-merge-d671e95ff",
-      "summary": "Integrate origin/master d671e95ff (PR #2291 source-ci fixtures) while preserving #2236 source, tests, and full living specs",
-      "input_digest": "sha256:c834b6996365e84617cdecfafc3188d3d96dd4183e6773bb273902a69256aaca"
-    },
-    {
-      "id": "chk-2236-merge-de74af0b0",
-      "summary": "Integrate origin/master de74af0b0 (v0.181.7 release metadata)",
-      "input_digest": "sha256:0af310b45b69e47fd4062d1d2bf6f28425c4f0600fd0142c13c7f7ec3557cf3f"
-    },
-    {
-      "id": "chk-2236-v01817--manifest-json",
-      "summary": "Refresh .manifest.json on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:5631d43415439cb759bc4324fb28ede33dfcc0d278f85e5573dda003153c0518"
-    },
-    {
-      "id": "chk-2236-v01817-dockerfile-decapod",
-      "summary": "Refresh Dockerfile.decapod on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:d2fc08c9f09a2823730e63db725b96f3fa447e071067711bb72ac85643536319"
-    },
-    {
-      "id": "chk-2236-v01817-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:beac734bde4a6515639f88ebe58a37e1f11f017b855e0e7a4ab53ce9c4af0d5a"
-    },
-    {
-      "id": "chk-2236-v01817-intent-md",
-      "summary": "Refresh INTENT.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:55f30fce9e1368903f7d55877bb6004a4cb105f19bcfc790b3abf90e00ee58ce"
-    },
-    {
-      "id": "chk-2236-v01817-interfaces-md",
-      "summary": "Refresh INTERFACES.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:f986b65a9f286c129b091a882caa721d449d65f3f560aa7516b305718ba821f9"
-    },
-    {
-      "id": "chk-2236-v01817-operations-md",
-      "summary": "Refresh OPERATIONS.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:30884ae3caf1af44912d4fa05267ef1cb121e686e6bddeddcddaa33b0302919b"
-    },
-    {
-      "id": "chk-2236-v01817-readme-md",
-      "summary": "Refresh README.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:b1acfe362a2b8e7773719f029a69d895b6b8a6825fa88319358488c8daab2c8a"
-    },
-    {
-      "id": "chk-2236-v01817-security-md",
-      "summary": "Refresh SECURITY.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:981db49a96272d76e488ef45561e5d547083e4ecdf969fab18b21f05570c35f1"
-    },
-    {
-      "id": "chk-2236-v01817-semantics-md",
-      "summary": "Refresh SEMANTICS.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:b42a50f30be6eac83087788044112f696a009f0771f3bf05ffe8631aa56ccb0d"
-    },
-    {
-      "id": "chk-2236-v01817-validation-md",
-      "summary": "Refresh VALIDATION.md on signed v0.181.7 (#2236)",
-      "input_digest": "sha256:29449dc983e1444d19492fc011896d8cb13d859e1ba074fcf1ac7e5385c184f9"
-    },
-    {
-      "id": "chk-2236-merge-82fe3e14f",
-      "summary": "Integrate origin/master 82fe3e14f (PR #2293 synthetic provider executable fixtures) while preserving #2236 source, tests, and full living specs",
-      "input_digest": "sha256:e25fd742408fc3de223e52b6d87a729313b207659e2397ad5739398e1e2250c9"
-    },
-    {
-      "id": "chk-2236-merge-3591456eb",
-      "summary": "Integrate origin/master 3591456eb (v0.181.8 release metadata)",
-      "input_digest": "sha256:5eefa3e9f73c75bda66b788295f122fff1d5da05ae9db2a4cf43128cfd4ffb45"
-    },
-    {
-      "id": "chk-2236-v01818--manifest-json",
-      "summary": "Refresh .manifest.json on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:a3a2655b708b8ce29983c2a058bb21c69223f09c87230f51db33485280750bee"
-    },
-    {
-      "id": "chk-2236-v01818-dockerfile-decapod",
-      "summary": "Refresh Dockerfile.decapod on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:dff4ef9d35e9818b4089639889028ce82a5b1df4cc2913308f09de20f54fe143"
-    },
-    {
-      "id": "chk-2236-v01818-architecture-md",
-      "summary": "Refresh ARCHITECTURE.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:3132c235ead28d09502687abf552cd9dae24248a8e7771032f8785c29c6558f0"
-    },
-    {
-      "id": "chk-2236-v01818-intent-md",
-      "summary": "Refresh INTENT.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:4dbd6c9adb395a5234c9a79e769f7c27d2b134c1ea30db20b77692946143f818"
-    },
-    {
-      "id": "chk-2236-v01818-interfaces-md",
-      "summary": "Refresh INTERFACES.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:62096942325e2283b7d1cc55fb5820f6f0816e36e8e35805ef0a10a31e657401"
-    },
-    {
-      "id": "chk-2236-v01818-operations-md",
-      "summary": "Refresh OPERATIONS.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:d45c84d1d8b4ed905fefe7d173b86a3c8cbb3994c749ad159445528d8c2ed1c0"
-    },
-    {
-      "id": "chk-2236-v01818-readme-md",
-      "summary": "Refresh README.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:71aac04381a27dfacfedd682e59c034820e7e85e4e031d25dc2faf14143d33d2"
-    },
-    {
-      "id": "chk-2236-v01818-security-md",
-      "summary": "Refresh SECURITY.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:b5d6b1ae387c739260d7dfaa95e215cd2c7ed336898b2c510ef3a75fa9280bf0"
-    },
-    {
-      "id": "chk-2236-v01818-semantics-md",
-      "summary": "Refresh SEMANTICS.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:38c46b2f427ad1a525b9494ee12589fc8ca1416a9429d12b74ddc709dd7c26c9"
-    },
-    {
-      "id": "chk-2236-v01818-validation-md",
-      "summary": "Refresh VALIDATION.md on signed v0.181.8 (#2236)",
-      "input_digest": "sha256:38f35d0e1dff79a5e88c454fbeef545ff6fb67039832695813dada6d235324dd"
+      "id": "issue-2300-plan",
+      "summary": "Record approved native Local validation scope plan",
+      "input_digest": "sha256:a55528daa2efc2e7d983414efe5e2b4dd3f17c12a24bccfe755a35207cf8b8da"
     }
   ],
   "intents": {
-    "intent:change_01M95F6H7HW4S6WBSDN0V2TRKH": {
+    "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -2096,14 +1088,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M95F6H7HW4S6WBSDN0V2TRKH",
+      "id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Remove process-global actor lookup from native workspace status and qualify worker identity isolation (#2236)",
-      "refined_intent": "Remove process-global actor lookup from native workspace status and qualify worker identity isolation (#2236)",
+      "raw_intent": "Return the authoritative native Local validation scope (#2300)\n\nUse the verified Local readiness scope in the native validate.run success payload while preserving the report verdict, publication flag, authorization, and hosted behavior.",
+      "refined_intent": "Return the authoritative native Local validation scope (#2300)\n\nUse the verified Local readiness scope in the native validate.run success payload while preserving the report verdict, publication flag, authorization, and hosted behavior.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -2115,209 +1107,209 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
-      "human_questions": [],
-      "intent": "Remove process-global DECAPOD_AGENT_ID and ambient credential/session bleed across native workspace.status, reachable native RPC handlers, mandate evaluation, and supervised validation workers while preserving CLI boundary compatibility (#2236, #2214).",
-      "phases": [],
-      "proof_hooks": [
-        "decapod validate",
-        "cargo fmt --check",
-        "cargo clippy --tests -- -D warnings",
-        "cargo test --test native_actor_isolation_2236",
-        "cargo test --lib worker_isolation_2236_tests"
-      ],
-      "schema_version": "1.1.0",
-      "spec_reviews": [
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md on signed v0.181.8 (3591456eb) with #2236 explicit actor threading, supervised worker isolation, and full upper scaffold.",
-          "reviewed_code_fingerprint": "3c91d30e81c78cf7f3b35964553c4c4e5b7b127f6dce76a0ee1df889b8e4d08a",
-          "reviewed_diff_fingerprint": "ddc6d4623bf7dbd09aae1b15dd775d24fb13a19bae6e03ad06ae048cfe1da013",
-          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue closing Decapod GitHub issues, with exact green GitHub Actions before merging. | Return the proven Local scope in native validate.run | Use the existing repository readiness scope for successful Local validation while keeping existing CI, remote and publication semantics.",
+          "owner": "codex-issue-iteration-native-scope",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1cdac9aa5ebd591f8f2846c48093240fff207c04"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md on signed v0.181.8 (3591456eb) with #2236 native actor and supervised worker contracts and full upper scaffold.",
-          "reviewed_code_fingerprint": "3c91d30e81c78cf7f3b35964553c4c4e5b7b127f6dce76a0ee1df889b8e4d08a",
-          "reviewed_diff_fingerprint": "ddc6d4623bf7dbd09aae1b15dd775d24fb13a19bae6e03ad06ae048cfe1da013",
-          "spec_material_hash": "970deb1a06375f05be04816c496d7bc98da3ad89c501812f80483006b0a9bf5e"
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue closing Decapod GitHub issues, with exact green GitHub Actions before merging. | Return the proven Local scope in native validate.run | Use the existing repository readiness scope for successful Local validation while keeping existing CI, remote and publication semantics.",
+          "owner": "codex-issue-iteration-native-scope",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1cdac9aa5ebd591f8f2846c48093240fff207c04"
         },
         {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md on signed v0.181.8 (3591456eb) with #2236 request-scoped actor and worker isolation boundaries and full upper scaffold.",
-          "reviewed_code_fingerprint": "3c91d30e81c78cf7f3b35964553c4c4e5b7b127f6dce76a0ee1df889b8e4d08a",
-          "reviewed_diff_fingerprint": "ddc6d4623bf7dbd09aae1b15dd775d24fb13a19bae6e03ad06ae048cfe1da013",
-          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue closing Decapod GitHub issues, with exact green GitHub Actions before merging. | Return the proven Local scope in native validate.run | Use the existing repository readiness scope for successful Local validation while keeping existing CI, remote and publication semantics.",
+          "owner": "codex-issue-iteration-native-scope",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1cdac9aa5ebd591f8f2846c48093240fff207c04"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue closing Decapod GitHub issues, with exact green GitHub Actions before merging. | Return the proven Local scope in native validate.run | Use the existing repository readiness scope for successful Local validation while keeping existing CI, remote and publication semantics.",
+          "owner": "codex-issue-iteration-native-scope",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1cdac9aa5ebd591f8f2846c48093240fff207c04"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue closing Decapod GitHub issues, with exact green GitHub Actions before merging. | Return the proven Local scope in native validate.run | Use the existing repository readiness scope for successful Local validation while keeping existing CI, remote and publication semantics.",
+          "owner": "codex-issue-iteration-native-scope",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1cdac9aa5ebd591f8f2846c48093240fff207c04"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Continue closing Decapod GitHub issues, with exact green GitHub Actions before merging. | Return the proven Local scope in native validate.run | Use the existing repository readiness scope for successful Local validation while keeping existing CI, remote and publication semantics.",
+          "owner": "codex-issue-iteration-native-scope",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "1cdac9aa5ebd591f8f2846c48093240fff207c04"
         }
       ],
-      "state": "EXECUTING",
+      "human_questions": [],
+      "intent": "Use the existing repository readiness scope for successful Local validation while keeping existing CI, remote and publication semantics.",
+      "original_request": "Continue closing Decapod GitHub issues, with exact green GitHub Actions before merging.",
+      "phases": [],
+      "proof_hooks": [
+        "Compare direct CLI and native RPC scopes on the same admitted canonical Local fixture."
+      ],
+      "schema_version": "1.1.0",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Remove process-global actor lookup from native workspace status and qualify worker identity isolation (#2236)",
+      "title": "Return the proven Local scope in native validate.run",
       "todo_ids": [
-        "code_01m95ez6nwtngwf9"
+        "secu_01m9ay2fn4jzys65"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796730490Z"
+      "updated_at": "1796737504Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c24450f1da82287bb02409d262be68b396250ccb097cfe50c715fa375976fa3e",
-      "checks": [
-        {
-          "name": "agent_rpc_suite",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "core_validate_tests",
-          "status": "passed"
-        },
-        {
-          "name": "core_workspace_tests",
-          "status": "passed"
-        },
-        {
-          "name": "native_actor_isolation_2236",
-          "status": "passed"
-        },
-        {
-          "name": "worker_isolation_2236_tests",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:f7a1c060cadda04f6d5fa485b0577fc9dc3bc58a406fb61372d21914aa257b81",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M95F6H7HW4S6WBSDN0V2TRKH",
+            "intent_id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M95F6H7HW4S6WBSDN0V2TRKH",
+            "intent_id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M95F6HMGJ9S3PBQM0KNA42V3",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M95F6H7HW4S6WBSDN0V2TRKH",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M95F6HMGJ9S3PBQM0KNA42V3": {
-            "evidence_only": true,
-            "id": "branch_01M95F6HMGJ9S3PBQM0KNA42V3",
-            "intent_id": "intent:change_01M95F6H7HW4S6WBSDN0V2TRKH",
-            "steps": [
-              {
-                "action": "verification",
-                "command": "cargo fmt --check",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/lib.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/broker.rs",
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/storage_owner.rs",
-                  "src/decapod/core/broker.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/validation_history.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/lib.rs",
-                  "tests/native_actor_isolation_2236.rs",
-                  "tests/unit/lib_worker_isolation_2236_tests.rs",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "cargo fmt --check passed; cargo clippy --tests -- -D warnings passed with 0 warnings; worker_isolation_2236_tests 4/4 passed; native_actor_isolation_2236 4/4 passed; agent_rpc_suite 7/7 passed; core::workspace::tests 42/42 passed; core::validate::tests 63/63 passed."
-                ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy",
-                  "worker_isolation_2236_tests",
-                  "native_actor_isolation_2236",
-                  "agent_rpc_suite",
-                  "core_workspace_tests",
-                  "core_validate_tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
-      "declared_commands": [
-        "cargo clippy --tests -- -D warnings",
-        "cargo fmt --check",
-        "cargo test --lib worker_isolation_2236_tests",
-        "cargo test --test agent_rpc_suite",
-        "cargo test --test native_actor_isolation_2236"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "cargo fmt --check passed; cargo clippy --tests -- -D warnings passed with 0 warnings; worker_isolation_2236_tests 4/4 passed; native_actor_isolation_2236 4/4 passed; agent_rpc_suite 7/7 passed; core::workspace::tests 42/42 passed; core::validate::tests 63/63 passed."
-      ],
-      "inspected_files": [
-        "src/decapod/core/broker.rs",
-        "src/decapod/core/storage_owner.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs"
-      ],
-      "intent_id": "intent:change_01M95F6H7HW4S6WBSDN0V2TRKH",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "src/decapod/core/broker.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/validation_history.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/lib.rs",
-        "tests/native_actor_isolation_2236.rs",
-        "tests/unit/lib_worker_isolation_2236_tests.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M9AY6NJJVQ1YCD88SDPNEHNB",
+      "modified_files": [],
       "next_transitions": [
-        "Commit authored changes with one-file checkpoints, refresh v0.178.0 specs, record spec reviews, and run decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M95F6HMGJ9S3PBQM0KNA42V3",
+      "run_id": "branch_01M9AY6NPERN7V0684QWJX6JXA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m95ez6nwtngwf9",
+      "task_id": "secu_01m9ay2fn4jzys65",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
