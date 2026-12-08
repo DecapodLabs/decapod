@@ -1088,6 +1088,14 @@
         "src/decapod/core/snapshot_provider/mod.rs"
       ]
     },
+    "issue-2111-after-provider-fixtures-composed-evidence": {
+      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. All ten request-failure cases and three identity controls passed on the same source, including temporary failures, reauthorization, permanent denial, and refusal of stale or foreign runs.",
+      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
     "issue-2111-v01791-composed-evidence": {
       "statement": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures. The applicable focused tests passed on the composition.",
       "falsifier": "The read retry bypasses authorization or snapshot identity checks, retries a known denial, or the Linux test runner receives ETXTBSY launching the synthetic CLI.",
@@ -1142,6 +1150,11 @@
       "id": "issue-2111-after-provider-fixtures-scope",
       "summary": "Record current-base review for GitHub metadata recovery",
       "input_digest": "sha256:583a4e68c88511579052c8958b88cd4566af53411cbeea5f55894824a417c9b0"
+    },
+    {
+      "id": "issue-2111-after-provider-fixtures-reviews",
+      "summary": "Record verified GitHub metadata recovery evidence",
+      "input_digest": "sha256:6349858e9a5b052a36c7bf55dbaf4a3b4bbd750edfd42b937593478c01646ed7"
     }
   ],
   "intents": {
@@ -1329,25 +1342,36 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.179.1.",
-          "reviewed_code_fingerprint": "7193e1461efeecd0834fe9d54dfa43d041941f0d0d11bf894f5b7b2f6b782b28",
-          "spec_material_hash": "d4e9359edfdf2387f73150237d8452d38775164fa486369c7805a41c23dd9c1c"
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "84b1f77425bbeb8033b5e8330ade46c9cb3e994acef50590fff8e31094a2aea0",
+          "reviewed_diff_fingerprint": "21fa427d81d83866e509cc0cae8b2fe15a61e7351f7b746ceff4f915a2d01091",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
-          "reviewed_code_fingerprint": "7193e1461efeecd0834fe9d54dfa43d041941f0d0d11bf894f5b7b2f6b782b28",
-          "spec_material_hash": "1609c32cb92e00e7c7ec74f0c57f8a7798afd58aaf438a57e738904ab04ef3bb"
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "84b1f77425bbeb8033b5e8330ade46c9cb3e994acef50590fff8e31094a2aea0",
+          "reviewed_diff_fingerprint": "21fa427d81d83866e509cc0cae8b2fe15a61e7351f7b746ceff4f915a2d01091",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "84b1f77425bbeb8033b5e8330ade46c9cb3e994acef50590fff8e31094a2aea0",
+          "reviewed_diff_fingerprint": "21fa427d81d83866e509cc0cae8b2fe15a61e7351f7b746ceff4f915a2d01091",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "7193e1461efeecd0834fe9d54dfa43d041941f0d0d11bf894f5b7b2f6b782b28",
-          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "84b1f77425bbeb8033b5e8330ade46c9cb3e994acef50590fff8e31094a2aea0",
+          "reviewed_diff_fingerprint": "21fa427d81d83866e509cc0cae8b2fe15a61e7351f7b746ceff4f915a2d01091",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
@@ -1358,7 +1382,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796728985Z"
+      "updated_at": "1796729104Z"
     },
     "trajectory": {
       "active_boundaries": [
