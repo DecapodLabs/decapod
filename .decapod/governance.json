@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b3dc52a095e7f9ac04054a2859d653fabb9e958b",
+    "accepted_commit": "9d0c740351e2d713b465748c97c7326ae32c3f73",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,313 +1075,19 @@
     }
   },
   "change": {
-    "id": "change_01M90KCM50BGK5J1QRSRK573TA",
-    "base_commit": "b3dc52a095e7f9ac04054a2859d653fabb9e958b",
+    "id": "change_01M99RAH3HCGXVQMRDS6HD6EBB",
+    "base_commit": "9d0c740351e2d713b465748c97c7326ae32c3f73",
     "target_base": "origin/master"
-  },
-  "claims": {
-    "claim:cloud-cutover-custody-2176": {
-      "statement": "A governed worktree switching .decapod/config.toml from backend=local to backend=cloud (or branching from a committed cloud branch) binds hosted Cloud custody without CLOUD_CUSTODY_UNBOUND or local-route refusal, preserves historical .decapod/data/decapod.db untouched without silent SQLite fallback, and keeps non-cutover Local repositories fail-closed.",
-      "falsifier": "Any cutover worktree or cloud-base worktree fails with CLOUD_CUSTODY_UNBOUND or local-route refusal, opens or mutates main_root/.decapod/data/decapod.db, or permits a non-cutover Local repository to receive a remote datastore route or bypass BACKEND_MISMATCH.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_cutover_2176.rs",
-        "tests/sqlite_maintenance.rs",
-        "tests/unit/core/cloud_workspace_tests.rs"
-      ]
-    },
-    "claim:cloud-orgs-seat-attribution": {
-      "statement": "decapod cloud orgs accurately computes paid_repo_seat_assigned and authorized_project_count from enriched server payloads and owner-prefixed project IDs without false org_admin_without_paid_seat flags.",
-      "falsifier": "decapod cloud orgs reports org_admin_without_paid_seat=true when enriched server fields or <org_id>/<repo> project IDs establish an authorized repo seat.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
-      ]
-    },
-    "issue-2176-after-2172-composed-evidence": {
-      "statement": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior. The applicable focused Rust tests passed on this composition.",
-      "falsifier": "A Cloud worktree uses retained Local evidence, applies the wrong repository custody, charges capacity to the wrong ledger, or admits an ordinary Local checkout to the Cloud datastore.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/cloud_cutover_2176.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-2176-01-cloud-workspace",
-      "summary": "Resolve checkout-scoped Cloud config root and committed Cloud base ref lookup in cloud_workspace.rs (#2176)",
-      "input_digest": "sha256:fbd7496c6344bf523ecf3b23f980da11b6d1718f5ccfe74355fc9974ec2ce28d"
-    },
-    {
-      "id": "cp-2176-02-workspace-lifecycle",
-      "summary": "Store Cloud cutover worktree lifecycle locks and receipts in machine-private cloud dir without mutating local decapod.db (#2176)",
-      "input_digest": "sha256:1604ad1bdce7dacd3c4ed8f331dc5ab8959decc29983227ab84c5fd3a46556d9"
-    },
-    {
-      "id": "cp-2176-03-workspace",
-      "summary": "Route Cloud cutover and inherited Cloud base worktrees through Cloud ensure/governance/publish without touching local SQLite (#2176)",
-      "input_digest": "sha256:b8e7f8e59c47729317557935f97af4c3cf8091d36525faf2a3913300cd236b17"
-    },
-    {
-      "id": "cp-2176-04-authoring",
-      "summary": "Route Cloud cutover checkout authoring checks and binding release to Cloud custody without local SQLite fallback (#2176)",
-      "input_digest": "sha256:5b37f9b0a097ff63e38e87ff2a088cc7ad36df13b24a92626d28926fd48ae3ba"
-    },
-    {
-      "id": "cp-2176-05-validate",
-      "summary": "Skip local SQLite gates and route mandate hosted task lookup through checkout Cloud config during Local-to-Cloud cutover validation (#2176)",
-      "input_digest": "sha256:c9d0c26a313514d0f66c3ffa1c45138d67bcf82da8c30d2f1a0d872668ca488c"
-    },
-    {
-      "id": "cp-2176-06-plan-governance",
-      "summary": "Use checkout-scoped Cloud config root for hosted task verification in plan_governance.rs (#2176)",
-      "input_digest": "sha256:fc25554e8d436efbb962cc53ba657c2b0044283717d952e42224d2374306892a"
-    },
-    {
-      "id": "cp-2176-07-cloud-admin",
-      "summary": "Honor server-enriched authorized_project_count and owner-prefixed project IDs in decapod cloud orgs seat attribution (#2176)",
-      "input_digest": "sha256:1279be672810b26a52bdc4bdd367fe738952f6d77b4d1d43bbf2bfb9bb424a43"
-    },
-    {
-      "id": "cp-2176-08-cloud-workspace-unit-tests",
-      "summary": "Add unit tests for checkout-scoped Cloud config root, committed Cloud ref detection, and Local fail-closed route refusal (#2176)",
-      "input_digest": "sha256:0567f87ff2645234087056f96c3ba16b496fbff768375da8bf4b53aaacc55272",
-      "proof_refs": [
-        "tests/unit/core/cloud_workspace_tests.rs"
-      ]
-    },
-    {
-      "id": "cp-2176-09-cloud-admin-orgs-test",
-      "summary": "Add integration test for enriched cloud orgs seat attribution and owner-prefixed project IDs (#2176)",
-      "input_digest": "sha256:dd0b2d45dbdf6755d62dc6d7c3c085891966b49482af933456535bfcc309eb93",
-      "proof_refs": [
-        "tests/cloud_admin_boundary.rs"
-      ]
-    },
-    {
-      "id": "cp-2176-10-lifecycle-cloud-mode",
-      "summary": "Add reserve_with_backend in workspace_lifecycle.rs so creating a worktree off a committed Cloud base never opens local SQLite (#2176)",
-      "input_digest": "sha256:5c58de7d4d1d4dbb004057f7277574e558ced9c259aa558ccf21da609492a4af"
-    },
-    {
-      "id": "cp-2176-11-create-worktree-cloud-reserve",
-      "summary": "Use reserve_with_backend(is_cloud_base) in create_worktree so creating worktrees from committed Cloud branches never touches local decapod.db (#2176)",
-      "input_digest": "sha256:cd75da689b73b030154b3d98bd863076eea9304f852c5d0996a46581b45202a4"
-    },
-    {
-      "id": "cp-2176-12-cutover-integration-tests",
-      "summary": "Add end-to-end integration tests for governed Local-to-Cloud cutover worktrees, Cloud base branch custody inheritance, historical SQLite preservation, and non-cutover Local fail-closed refusal",
-      "input_digest": "sha256:d57f10da1d64558836a55544a108d93a975b1d9645a3e8f1074f3eb72b78840d"
-    },
-    {
-      "id": "cp-2176-13-todo-cloud-config-root",
-      "summary": "Resolve checkout Cloud config root in hosted todo claim-status, lease renew/heartbeat, release, and handoff control transport calls (#2176)",
-      "input_digest": "sha256:dfb723f24784e56e144aac393b170351cf9064ed02ed770ccac630a2f1722eb5"
-    },
-    {
-      "id": "cp-2176-14-cloud-workspace-resource-check",
-      "summary": "Resolve checkout Cloud config root in hosted resource-conflict check control transport (#2176)",
-      "input_digest": "sha256:36804567933e73c37e160f9dc8d4f13f70851b790ce6d6c6dd4028023aa2f1d7"
-    },
-    {
-      "id": "cp-2176-15-validate-unit-tests",
-      "summary": "Pass explicit local backend flag in validate_tests unit calls to SQLite validation helpers (#2176)",
-      "input_digest": "sha256:d19558e2f0a6f08315a8fd1664ca067b88e40e6665d37c980b8621796f41124d"
-    },
-    {
-      "id": "cp-2176-16-merge-master",
-      "summary": "Integrate current signed master cc8659cca",
-      "input_digest": "sha256:b33949c790f82c376178bd658d2384deb0eebab07fbed63348f895180f6710d4"
-    },
-    {
-      "id": "cp-2176-17-spec-intent",
-      "summary": "Specify governed Local-to-Cloud cutover intent, historical SQLite preservation, and cloud orgs seat attribution in INTENT.md (#2176)",
-      "input_digest": "sha256:8babe0189aff38c4490cd30744b0882c291ef31b79bdc05bae3060a9ed9880cd"
-    },
-    {
-      "id": "cp-2176-18-spec-interfaces",
-      "summary": "Specify checkout-scoped Cloud cutover helpers, Cloud base inheritance, and cloud orgs seat attribution contracts in INTERFACES.md (#2176)",
-      "input_digest": "sha256:6b91cdae04df07e65b03be91ec93ad2a57b3f0aa188f11730d308ecbef89a345"
-    },
-    {
-      "id": "cp-2176-19-spec-architecture",
-      "summary": "Document checkout-scoped Cloud cutover resolution, lifecycle isolation, and validation routing in ARCHITECTURE.md (#2176)",
-      "input_digest": "sha256:74557488fff27c5619459ca1b73e93790410520908da16c53daa2bb804ed401a"
-    },
-    {
-      "id": "cp-2176-20-spec-security",
-      "summary": "Document fail-closed Local backend refusal and non-destructive SQLite preservation during Cloud cutover in SECURITY.md (#2176)",
-      "input_digest": "sha256:a05aefda999f56393dd659ab55e4d34a318be45d59e76359c08f620382932f5d"
-    },
-    {
-      "id": "cp-2176-21-spec-validation",
-      "summary": "Document Local-to-Cloud cutover, SQLite preservation, and cloud orgs verification coverage in VALIDATION.md (#2176)",
-      "input_digest": "sha256:acc9be04af995a9331d551a1479ad3bbcd543829c005421729d582395c205470"
-    },
-    {
-      "id": "cp-2176-22-refresh-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:952d084c4877996a31e2db842107243efa69b3ee333799d04ba3ab350abf14d5"
-    },
-    {
-      "id": "cp-2176-23-refresh-INTENT",
-      "summary": "Refresh INTENT.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:495f3fe7f4a3c47950b85f3e300f1c7760080bf9a223a596b742d5930e399dfd"
-    },
-    {
-      "id": "cp-2176-24-refresh-INTERFACES",
-      "summary": "Refresh INTERFACES.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:caf5f80653090c56e297316be73dad810fb43d59d5f766a1ad063db37bdf424e"
-    },
-    {
-      "id": "cp-2176-25-refresh-OPERATIONS",
-      "summary": "Refresh OPERATIONS.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:a8d48756342a7e2d0c3d76f447b4fe84f9a978b28ff5c3a1f6cde1b9441a0cf7"
-    },
-    {
-      "id": "cp-2176-26-refresh-README",
-      "summary": "Refresh README.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:46ec8bcb0b05ba2c34807f79efdc64f76d1c97d503ebd7adfea954463a607e42"
-    },
-    {
-      "id": "cp-2176-27-refresh-SECURITY",
-      "summary": "Refresh SECURITY.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:492ff6e9cd0d63549ed63f7fdc728361c697423a36ad1b4adc436b42624df18b"
-    },
-    {
-      "id": "cp-2176-28-refresh-SEMANTICS",
-      "summary": "Refresh SEMANTICS.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:0b0a57a1c6ae987004975484c26f4bee7984cc2fea271ccd41817d4cb7abf4c6"
-    },
-    {
-      "id": "cp-2176-29-refresh-VALIDATION",
-      "summary": "Refresh VALIDATION.md attestation for v0.173.10 (#2176)",
-      "input_digest": "sha256:31a09df46f89cc370b7eff1f7f72600bc96647473561debb60fb687bee87cdd1"
-    },
-    {
-      "id": "cp-2176-30-refresh-manifest",
-      "summary": "Refresh .manifest.json for v0.173.10 and record #2176 governance claims, trajectory evidence, and canonical spec reviews",
-      "input_digest": "sha256:ba00d7108d0670a9f795d6d13efe7b8f61e62feea162d3de22e1d62deb7cd32d"
-    },
-    {
-      "id": "cp-2176-31-fmt-authoring",
-      "summary": "Apply rustfmt formatting to src/decapod/core/authoring.rs (#2176)",
-      "input_digest": "sha256:62c3114aeb54f99a670df076bfd831169f4fadd2697c6a9e2587b3edbd5cf1c8"
-    },
-    {
-      "id": "cp-2176-32-fmt-cloud_admin",
-      "summary": "Apply rustfmt formatting to src/decapod/core/cloud_admin.rs (#2176)",
-      "input_digest": "sha256:064446da0411ec4b2fb3e8a443e2476e9adecb5cb03dfec28d1564ba1dd49520"
-    },
-    {
-      "id": "cp-2176-33-fmt-todo",
-      "summary": "Apply rustfmt formatting to src/decapod/core/todo.rs (#2176)",
-      "input_digest": "sha256:54049ed5b3a9166d3da85227b0e3bb24c7108b03ca1b023c7ed8312c4876e996"
-    },
-    {
-      "id": "cp-2176-34-fmt-validate",
-      "summary": "Apply rustfmt formatting to src/decapod/core/validate.rs (#2176)",
-      "input_digest": "sha256:cb7b51300abdd161029cf0265760dd4002574c9042edf5330937a2d8336fe303"
-    },
-    {
-      "id": "cp-2176-35-fmt-workspace",
-      "summary": "Apply rustfmt formatting to src/decapod/core/workspace.rs (#2176)",
-      "input_digest": "sha256:aaa7977ea0c9c04f4338a46afbf73e3b3b7fb1eadf1f1351541a0663a9d3c47d"
-    },
-    {
-      "id": "cp-2176-36-fmt-cloud_admin_boundary",
-      "summary": "Apply rustfmt formatting to tests/cloud_admin_boundary.rs (#2176)",
-      "input_digest": "sha256:0c7d1b90fcd82a011973facf54b116ea7ffa61f5edf0cead475e9bb2803d6ad3"
-    },
-    {
-      "id": "cp-2176-37-fmt-cloud_cutover_2176",
-      "summary": "Apply rustfmt formatting to tests/cloud_cutover_2176.rs (#2176)",
-      "input_digest": "sha256:60f2480234be5684f73a90e82a2afb6a2e14f3626d9f02a7fb5e524081315c42"
-    },
-    {
-      "id": "cp-2176-merge-v017311",
-      "summary": "Integrate current signed master 662fa0642 (v0.173.11)",
-      "input_digest": "sha256:7bf8c5ecdf570c59751d8152aae90838181d92fe467e985ce2a174b09b49352d"
-    },
-    {
-      "id": "cp-2176-41-v017311-Dockerfile.decapod",
-      "summary": "Refresh Dockerfile.decapod for v0.173.11 (#2176)",
-      "input_digest": "sha256:8657f8b0491d72b7cbde0df2601156e65765ed6ddacb7262699ceb08f7b76a2e"
-    },
-    {
-      "id": "cp-2176-42-v017311-ARCHITECTURE",
-      "summary": "Refresh ARCHITECTURE.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:642a780dec34c8bf15ef6acdb89fa3a00f79f2e614a82f38b0d972a4968f39eb"
-    },
-    {
-      "id": "cp-2176-43-v017311-INTENT",
-      "summary": "Refresh INTENT.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:d0dd3eea853b6c3dc62a41ef78b715308f015f8419f61e21dfed1b9970a13b85"
-    },
-    {
-      "id": "cp-2176-44-v017311-INTERFACES",
-      "summary": "Refresh INTERFACES.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:2e7254ef717dc313b3fb4ef3246e5870b50eaf8aded6e88324d6b78ccb88e9a7"
-    },
-    {
-      "id": "cp-2176-45-v017311-OPERATIONS",
-      "summary": "Refresh OPERATIONS.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:6a1c658c237bdbc5997e93890954d0359d7c07d35c3ab3461f0f60c6291c36b4"
-    },
-    {
-      "id": "cp-2176-46-v017311-README",
-      "summary": "Refresh README.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:48263f4b80796dd3b6e26bb6f769f213553f90cccadbb95fd6d26fce97a543a5"
-    },
-    {
-      "id": "cp-2176-47-v017311-SECURITY",
-      "summary": "Refresh SECURITY.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:552348a63df314a28b7ca4ed38e24d409b7945804f074bcf464a7e1aaba4ffc6"
-    },
-    {
-      "id": "cp-2176-48-v017311-SEMANTICS",
-      "summary": "Refresh SEMANTICS.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:63fb4cc22b0d26bf3ef9c259301237d4503240193d85d7b446dabe64ee780bd2"
-    },
-    {
-      "id": "cp-2176-49-v017311-VALIDATION",
-      "summary": "Refresh VALIDATION.md for v0.173.11 (#2176)",
-      "input_digest": "sha256:552d72cae3d0bf13f852a250f128c91b00bcdb2bca9ff8df2eb0a463a82925c8"
-    },
-    {
-      "id": "cp-2176-50-v017311-manifest",
-      "summary": "Refresh .manifest.json for v0.173.11 and bind canonical spec reviews (#2176)",
-      "input_digest": "sha256:40de119e92bcf2376de4a950eeedaa7f3b6baeb6308520d1bbc9b96b1342a80e"
-    },
-    {
-      "id": "issue-2176-after-2172-merge",
-      "summary": "Integrate signed master after workspace storage convergence",
-      "input_digest": "sha256:f82319c24742e4550e1432db3591227881f78505e4d922efbd498fc3e4e85661"
-    },
-    {
-      "id": "issue-2176-after-2172-scope",
-      "summary": "Record the rebased scope for issue #2176",
-      "input_digest": "sha256:4d343604586049f64fc6db5377cce28147410b34f1dbece02c12959eac8c2be0"
-    },
-    {
-      "id": "issue-2176-after-2172-reviews",
-      "summary": "Record the Cloud cutover and capacity reviews for issue #2176",
-      "input_digest": "sha256:8e603e2305e6874327ce45fb9352bbf44602b47ead3c1e13f24c98fffc1d70f0"
-    },
-    {
-      "id": "issue-2176-scope-cloud-only",
-      "summary": "Record the isolated Cloud cutover scope",
-      "input_digest": "sha256:997402d005afa6b0b4f6ddff27d5ec49f3cd910c5875c9ae8fea3306f58db76d"
-    },
-    {
-      "id": "issue-2176-cloud-only-review",
-      "summary": "Bind the three spec reviews to the Cloud-only candidate",
-      "input_digest": "sha256:00e67820992fae830692951f65b453b8cae406e9cdb123515d43e436de3ba26a"
+      "id": "issue-2281-scope",
+      "summary": "Record scope for bounded workspace reclamation",
+      "input_digest": "sha256:d20f527afde39599cf53967f49a050796e9ef82e119b8548d97cd12256d226b4"
     }
   ],
   "intents": {
-    "intent:change_01M90KCM50BGK5J1QRSRK573TA": {
+    "intent:change_01M99RAH3HCGXVQMRDS6HD6EBB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1391,14 +1097,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
+      "id": "intent:change_01M99RAH3HCGXVQMRDS6HD6EBB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement governed Local to Cloud cutover without CLOUD_CUSTODY_UNBOUND preserving historical SQLite (#2176)",
-      "refined_intent": "Implement governed Local to Cloud cutover without CLOUD_CUSTODY_UNBOUND preserving historical SQLite (#2176)",
+      "raw_intent": "Bound the workspace GC clone ref scan and report expired budgets (#2281)\n\nRemove the repeated Git ref lookup cost from standalone clone retirement and preserve candidates when the elapsed bound expires before an effect. Keep ownership, merge, custody, uniqueness and receipt checks.",
+      "refined_intent": "Bound the workspace GC clone ref scan and report expired budgets (#2281)\n\nRemove the repeated Git ref lookup cost from standalone clone retirement and preserve candidates when the elapsed bound expires before an effect. Keep ownership, merge, custody, uniqueness and receipt checks.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1411,199 +1117,65 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior.",
+      "intent": "Compare canonical and standalone refs in batches and defer a GC candidate that runs out of wall-clock budget before its effect. Preserve the exact ownership, merged source, custody and unique work checks.",
       "phases": [],
       "proof_hooks": [
-        "Retain the integrated Cloud source checked by the focused Rust tests and authenticate the exact GitHub Actions against the signed base."
+        "Reproduce a single slow authenticated candidate, verify preserved data and a truthful budget report, and retry with matching tags and a unique local ref."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rebind the Cloud-only source diff and verified Cloud tests to the current ARCHITECTURE contract.",
-          "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
-          "reviewed_diff_fingerprint": "6afa315540f01bec24a204f3f3d3699195b3889b9bc6194c10160ce995239dbf",
-          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the Cloud-only source diff and verified Cloud tests to the current INTERFACES contract.",
-          "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
-          "reviewed_diff_fingerprint": "6afa315540f01bec24a204f3f3d3699195b3889b9bc6194c10160ce995239dbf",
-          "spec_material_hash": "b487952f1ccef1895a42fc6fb4607944b4b06a4cdc6a5ae0a4f08d7438ed817d"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rebind the Cloud-only source diff and verified Cloud tests to the current SECURITY contract.",
-          "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
-          "reviewed_diff_fingerprint": "6afa315540f01bec24a204f3f3d3699195b3889b9bc6194c10160ce995239dbf",
-          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement governed Local to Cloud cutover without CLOUD_CUSTODY_UNBOUND preserving historical SQLite (#2176)",
+      "title": "Bound the workspace GC clone ref scan and report expired budgets (#2281)",
       "todo_ids": [
-        "feat_01m90k8ch6r9qf4g"
+        "code_01m99r5ws2m962mq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796691164Z"
+      "updated_at": "1796697626Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5d9e65a2697b1fc8066b2ee6cce9e0039aff560d26e40ca2d727441e0823e0a6",
-      "checks": [
-        {
-          "name": "clippy",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_admin_boundary",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_cutover_2176",
-          "status": "passed"
-        },
-        {
-          "name": "cloud_workspace_unit",
-          "status": "passed"
-        },
-        {
-          "name": "doc_alignment",
-          "status": "passed"
-        },
-        {
-          "name": "sqlite_maintenance_backend_mismatch",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:2792009d3cb6e1000dca56ceb4328044d6cc58814b1678131faa04e4c3795688",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
+            "intent_id": "intent:change_01M99RAH3HCGXVQMRDS6HD6EBB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
+            "intent_id": "intent:change_01M99RAH3HCGXVQMRDS6HD6EBB",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01M90KCMAH8WJ0V8KDYY8MV55N",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01M90KCMAH8WJ0V8KDYY8MV55N": {
-            "evidence_only": true,
-            "id": "branch_01M90KCMAH8WJ0V8KDYY8MV55N",
-            "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/workspace_lifecycle.rs",
-                  "src/decapod/core/authoring.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plan_governance.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/cloud_admin.rs",
-                  "src/decapod/core/cloud_workspace.rs",
-                  "src/decapod/core/workspace.rs",
-                  "src/decapod/core/workspace_lifecycle.rs",
-                  "src/decapod/core/authoring.rs",
-                  "src/decapod/core/validate.rs",
-                  "src/decapod/plan_governance.rs",
-                  "src/decapod/core/todo.rs",
-                  "src/decapod/core/cloud_admin.rs",
-                  "tests/cloud_cutover_2176.rs",
-                  "tests/unit/core/cloud_workspace_tests.rs",
-                  "tests/cloud_admin_boundary.rs",
-                  "tests/unit/core/validate_tests.rs",
-                  "cargo clippy --all-targets --all-features -- -D warnings: 0 warnings",
-                  "tests/cloud_cutover_2176.rs: 3/3 passed (cutover custody, SQLite SHA-256 unchanged, cloud base inheritance, local fail-closed)",
-                  "tests/cloud_admin_boundary.rs: 8/8 passed; tests/unit/core/cloud_workspace_tests.rs: 5/5 passed; sqlite_maintenance backend_mismatch: 1/1 passed; doc_alignment: 5/5 passed"
-                ],
-                "proof_refs": [
-                  "clippy",
-                  "cloud_cutover_2176",
-                  "cloud_admin_boundary",
-                  "cloud_workspace_unit",
-                  "sqlite_maintenance_backend_mismatch",
-                  "doc_alignment"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "cargo clippy --all-targets --all-features -- -D warnings: 0 warnings",
-        "tests/cloud_admin_boundary.rs: 8/8 passed; tests/unit/core/cloud_workspace_tests.rs: 5/5 passed; sqlite_maintenance backend_mismatch: 1/1 passed; doc_alignment: 5/5 passed",
-        "tests/cloud_cutover_2176.rs: 3/3 passed (cutover custody, SQLite SHA-256 unchanged, cloud base inheritance, local fail-closed)"
-      ],
-      "inspected_files": [
-        "src/decapod/core/authoring.rs",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_lifecycle.rs",
-        "src/decapod/plan_governance.rs"
-      ],
-      "intent_id": "intent:change_01M90KCM50BGK5J1QRSRK573TA",
-      "modified_files": [
-        "src/decapod/core/authoring.rs",
-        "src/decapod/core/cloud_admin.rs",
-        "src/decapod/core/cloud_workspace.rs",
-        "src/decapod/core/todo.rs",
-        "src/decapod/core/validate.rs",
-        "src/decapod/core/workspace.rs",
-        "src/decapod/core/workspace_lifecycle.rs",
-        "src/decapod/plan_governance.rs",
-        "tests/cloud_admin_boundary.rs",
-        "tests/cloud_cutover_2176.rs",
-        "tests/unit/core/cloud_workspace_tests.rs",
-        "tests/unit/core/validate_tests.rs"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01M99RAH3HCGXVQMRDS6HD6EBB",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M90KCMAH8WJ0V8KDYY8MV55N",
+      "run_id": "branch_01M99RAH9YQMNX1Q4Z7PNYNCKP",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m90k8ch6r9qf4g",
+      "task_id": "code_01m99r5ws2m962mq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
