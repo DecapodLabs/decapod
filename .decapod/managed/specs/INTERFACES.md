@@ -3236,3 +3236,12 @@ Native publication reports the archive member, declared size kind, byte count, a
 ## Host signer stream framing
 
 The host signer reads each Unix connection in blocking mode before decoding the newline-framed request. The accepted socket uses a 15-second read and write idle timeout. The listener continues nonblocking polling. Each framed request passes the existing signer or Cloud relay admission checks.
+
+### Pinned Rust host rollout and rollback
+
+The host negotiates the independently reviewed kernel range, operations, and
+profiles before repository effects. Read-only project discovery checks the
+repository separately. Recovering an older host for a migrated store requires
+compatibility with the resulting state or restoration of a consistent
+pre-upgrade repository and store snapshot. The interoperability guide records
+the pinned Rust example, release evidence, and the scope of the Local proof.
