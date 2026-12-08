@@ -67,11 +67,15 @@ validation_bypass_roles = [] # set to ["maintainer"] only for reviewed exception
 operator = ["maintainer"]
 ```
 
-Callers must assert an exact configured actor label using
-`DECAPOD_AGENT_ID=operator`. These are **cooperative local role labels**, not
+Callers must hold an explicitly pre-established authenticated session for the
+configured local actor role label (privileged or reserved identities never
+auto-acquire sessions). These are **cooperative local role labels**, not
 cryptographic authentication; the local developer trusts their own workspace, and a process that can edit the main configuration
 or assert another actor label remains inside the local trust boundary. Protect
-the config with human review and file-system access controls.
+the config with human review and file-system access controls. For repository
+policy transitions, humans decide out-of-band (signed Ed25519 receipt, live
+maintainer GitHub PR approval, or Decapod Cloud decision) and requesting agents
+consume the verified receipt via `decapod govern policy consume`.
 
 In Decapod Cloud mode, these local role labels never authorize remote operations. The cloud
 backend authenticates the session bearer and resolves repository roles using
