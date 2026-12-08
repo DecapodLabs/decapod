@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
+    "accepted_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -1075,135 +1075,156 @@
     }
   },
   "change": {
-    "id": "change_01M99JS7J3G70C8BHM08G3ZSGB",
-    "base_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
+    "id": "change_01M93PJ2BV0N4W4C4YKB229CAF",
+    "base_commit": "2633f01f8191dad09cd4df34355a4b3af58ff289",
     "target_base": "origin/master"
   },
   "claims": {
-    "semantic-inventory-2277-phase1": {
-      "statement": "Release-bound logical_contract_v1.json (v0.181.4 / 6ff10ff9a) matches the live initialized SQLite catalog across all 36 runtime tables (columns, types, nullability, PKs, FKs, indexes, partial predicates, triggers), stamps a verified inventory_digest, enriches semantic entity/relationship/artifact/path/coverage descriptors without introducing a new graph DB, event store, or fifth invariant, fixes stale todo.db local_carrier refs in cloud_parity_matrix.rs, and passes executable conformance and #2277 adversarial reconstruction tests.",
-      "falsifier": "Any live SQLite column/type/notnull/PK/FK/index/trigger/digest drift passes datastore_contract or single_datastore; unresolved depends_on is conflated with FK task_dependencies; secondary task_owners grants primary custody; mismatched revision/policy/lease, revoked decision/approval, stale health_cache, or cross-repo ID collision passes as valid proof; or cloud_parity_matrix still advertises todo.db for local_carrier.",
-      "status": "open",
+    "issue-2111-2181-exact-provider": {
+      "statement": "Bounded authenticated read retry preserves provider identity and known refusals, and atomic fixture installation permits stable concurrent launches.",
+      "falsifier": "A retry skips authorization, replaces run identity, repeats a known denial, or concurrent execution observes a partially created synthetic command.",
+      "status": "supported",
       "proof_refs": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/cloud_parity_matrix.rs",
-        "tests/datastore_contract.rs",
-        "tests/semantic_inventory_conformance_2277.rs",
-        "tests/single_datastore.rs"
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
+    "issue-2111-after-actor-isolation-composed-evidence": {
+      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. The exact composed product passed 127 snapshot-provider tests and four worker-isolation tests. It reauthorizes temporary failures, preserves denial, and refuses stale or foreign runs.",
+      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
+    "issue-2111-after-datastore-qualification-composed-evidence": {
+      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. The exact composed provider source passed 127 non-Buildkite provider tests under the prospective v0.181.10 package version. It reauthorizes temporary failures, preserves denial, and refuses stale or foreign runs.",
+      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
+    "issue-2111-after-provider-fixtures-composed-evidence": {
+      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. All ten request-failure cases and three identity controls passed on the same source, including temporary failures, reauthorization, permanent denial, and refusal of stale or foreign runs.",
+      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
+    "issue-2111-v01791-composed-evidence": {
+      "statement": "Recover eligible transient GitHub read failures inside existing authorization and retry bounds, with stable atomic publication of synthetic CLI fixtures. The applicable focused tests passed on the composition.",
+      "falsifier": "The read retry bypasses authorization or snapshot identity checks, retries a known denial, or the Linux test runner receives ETXTBSY launching the synthetic CLI.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2277-p1-scope",
-      "summary": "Record governed plan and falsifiable claim for #2277 Phase 1 on v0.181.4",
-      "input_digest": "sha256:3f2cdfa70289682df5b48702e9239471ce9ae56376593b86cd16e2e0e3297699"
+      "id": "issue-2111-2181-proof",
+      "summary": "Record exact GitHub provider and concurrent fixture evidence",
+      "input_digest": "sha256:f523c8f4ad91f9dac13b4f70a529fc97878ed9cb72cecf557f432b712523f05d"
     },
     {
-      "id": "issue-2277-p1-reviews",
-      "summary": "Record content-bound spec reviews and trajectory evidence for #2277 Phase 1 (v0.181.4)",
-      "input_digest": "sha256:0d23fcc6dbf2b2f483d96db820b70871a339c05cc653dddcd117ab0b48ddf8e2"
+      "id": "issue-2111-2181-reviews",
+      "summary": "Record GitHub provider retry specification reviews",
+      "input_digest": "sha256:cc6ab8f115982bf738a880e810ebbcd0e337565f1ecb0b15913c1390d53f769a"
     },
     {
-      "id": "issue-2277-p1-merge-e8afaba6a",
-      "summary": "Integrate signed master (e8afaba6a)",
-      "input_digest": "sha256:6e232e7fbf51ffce6b57366af4bca03248e08888b28f075a027445227c2837a8"
+      "id": "issue-2111-2181-v01753-merge",
+      "summary": "Integrate signed v0.175.3",
+      "input_digest": "sha256:5f929b40c00c12f44dd601fe4097d559ec59ea74fe1389fec87fe1e3ecb6a48d"
     },
     {
-      "id": "issue-2277-p1-merge-reviews",
-      "summary": "Re-bind spec reviews after integrating signed master (e8afaba6a)",
-      "input_digest": "sha256:d9396ce3ec6f207e314cea47df5a033b87adbaf0fa27bae7df48726343f35bdc"
+      "id": "issue-2111-2181-v01753-reviews",
+      "summary": "Record scope and specification reviews against v0.175.3",
+      "input_digest": "sha256:1171b8129af4ad425160cecee40c1e801dbb8e64987e0ed66bb8f411da67805e"
     },
     {
-      "id": "issue-2277-p1-merge-982019ab3",
-      "summary": "Integrate signed master release v0.181.5 (982019ab3)",
-      "input_digest": "sha256:d7460699920c8a6dff34d0019d9a13d970b0170ba88d362bbf8fd4c9a37599e3"
+      "id": "issue-2111-v01791-merge",
+      "summary": "Integrate signed master after PR #2252",
+      "input_digest": "sha256:7da969188265b483e420fab65204120097135da49bc702afe088900cac45de70"
     },
     {
-      "id": "issue-2277-p1-v01815-reviews",
-      "summary": "Re-bind spec reviews for release v0.181.5 (982019ab3)",
-      "input_digest": "sha256:c2a3495538c4c8b997837e1ae745537b4c32ca89d346835e4a9a7603883247c4"
+      "id": "issue-2111-v01791-scope",
+      "summary": "Record the rebased scope for issue #2111",
+      "input_digest": "sha256:247a79b3407322a0a7d4000c919b3a9c85b14b853af00f449c1a92474614901f"
     },
     {
-      "id": "issue-2277-p1-merge-f5e42d2fb",
-      "summary": "Integrate signed master (f5e42d2fb)",
-      "input_digest": "sha256:b72d77d5fbbd271c8abd5a6fec5b90d8265c6d77fd5dabdffeac034316cd25fd"
+      "id": "issue-2111-v01791-reviews",
+      "summary": "Record exact v0.179.1 reviews for issue #2111",
+      "input_digest": "sha256:7ed62b324e484c6a0a52066e13cae42a5f447d18ef106073362acc577f8a1744"
     },
     {
-      "id": "issue-2277-p1-f5e4-reviews",
-      "summary": "Re-bind spec reviews after integrating signed master (f5e42d2fb)",
-      "input_digest": "sha256:9cccd74dacfafb36526fe9fcfeeadd82050477c9cbf25ad0e8cdc3a6ba135775"
+      "id": "issue-2111-after-provider-fixtures-merge",
+      "summary": "Integrate the released provider fixture fix",
+      "input_digest": "sha256:390e10b5d562032e523a880a617603921069c93c22d9cea252d30c4d3b9f5588"
     },
     {
-      "id": "cp-merge-master-01816",
-      "summary": "Merge origin/master (v0.181.6 release bump) into #2277 branch",
-      "input_digest": "sha256:b6a054d4b996c2bb61b357e6d8a773957695aa8a963978052a691f23fdde869a"
+      "id": "issue-2111-after-provider-fixtures-scope",
+      "summary": "Record current-base review for GitHub metadata recovery",
+      "input_digest": "sha256:583a4e68c88511579052c8958b88cd4566af53411cbeea5f55894824a417c9b0"
     },
     {
-      "id": "cp-rebind-reviews-01816",
-      "summary": "Re-bind spec reviews for v0.181.6",
-      "input_digest": "sha256:5d5f6c47d84c338f22185f1e4705f7a4a2a69e9e39826f0df37ec8d1c809b06a"
+      "id": "issue-2111-after-provider-fixtures-reviews",
+      "summary": "Record verified GitHub metadata recovery evidence",
+      "input_digest": "sha256:6349858e9a5b052a36c7bf55dbaf4a3b4bbd750edfd42b937593478c01646ed7"
     },
     {
-      "id": "cp-merge-master-d671e95ff",
-      "summary": "Merge origin/master (d671e95ff, PR #2291) into #2277 branch",
-      "input_digest": "sha256:b0aff1cf5c4793ad734a6bc03911c8e87689deb29ac31fa72c210dde7a38e48c"
+      "id": "issue-2111-after-actor-isolation-merge",
+      "summary": "Integrate the released actor isolation fix",
+      "input_digest": "sha256:38a66530091261d554c198a8d7ebfa87210f2817d0e0977afccfc212cf5a9a0f"
     },
     {
-      "id": "cp-rebind-reviews-d671e95ff",
-      "summary": "Re-bind spec reviews after integrating origin/master d671e95ff",
-      "input_digest": "sha256:ad6471fad376b52c66a2b700f3c0654ce28ccde3021b1b009becfc6b177f2459"
+      "id": "issue-2111-after-actor-isolation-scope",
+      "summary": "Record current-base review for GitHub metadata recovery",
+      "input_digest": "sha256:ec3e093cf2d31b6231dc1d0000e6e2ffc7084d1dbb8c6b3ad1f0189c8afb8e11"
     },
     {
-      "id": "cp-merge-master-01817",
-      "summary": "Merge origin/master (de74af0b0, v0.181.7) into #2277 branch",
-      "input_digest": "sha256:3338395a54c10ef53ecd524f74213c847bb84430f3064d61a84317adbcd8e7fc"
+      "id": "issue-2111-after-actor-isolation-reviews",
+      "summary": "Record verified GitHub metadata recovery evidence",
+      "input_digest": "sha256:f06ba34e4616dba6789deed825a67e69f13235c41084d15efd7069107f337a31"
     },
     {
-      "id": "cp-rebind-reviews-01817",
-      "summary": "Re-bind spec reviews for v0.181.7",
-      "input_digest": "sha256:7bc05949c1ddca3354ab141db9ed0af8118d36a4cdacd96a1d12f55563d28e42"
+      "id": "issue-2111-after-datastore-qualification-merge",
+      "summary": "Integrate the released datastore qualification",
+      "input_digest": "sha256:b50307b05425e09c64a1bfc64075a80f0fb9bd26882585dd14ddb0f713c50ca7"
     },
     {
-      "id": "cp-merge-master-01818",
-      "summary": "Merge origin/master (2a3f12123, PR #2296 / v0.181.8) into #2277 branch",
-      "input_digest": "sha256:5f7b0b275c267fbcc9e4c93a3f4e8b03c565f8d0453c9d25907f6cf7251e9a93"
+      "id": "issue-2111-after-datastore-qualification-scope",
+      "summary": "Record current-base review for GitHub metadata recovery",
+      "input_digest": "sha256:906076d53414ec08c992093ace4b6ba36b171d4978d9ee995b60aedda46c174a"
     },
     {
-      "id": "cp-rebind-reviews-01818",
-      "summary": "Re-bind spec reviews for v0.181.8 after integrating PR #2296",
-      "input_digest": "sha256:05220084e7a334fccd8ea368a658f569f526f97c29e1a3be06f459809fc8cbc9"
-    },
-    {
-      "id": "cp-merge-master-01819",
-      "summary": "Merge origin/master (1cdac9aa5, v0.181.9) into #2277 branch",
-      "input_digest": "sha256:79f555957d42e8c3ea2e2c5450a8b756f2fee1976a40c81cd79858a9fd55a2f5"
-    },
-    {
-      "id": "cp-rebind-reviews-01819",
-      "summary": "Re-bind spec reviews for v0.181.9",
-      "input_digest": "sha256:607789846288ae0829623ea5d518b8b1f0942343e6b605d0df7353a9fbc2c73b"
+      "id": "issue-2111-after-datastore-qualification-reviews",
+      "summary": "Record verified GitHub metadata recovery evidence",
+      "input_digest": "sha256:941b44c7b5ea09396541963ff56a1a6eeff72308cc99d63f61a3bef2d160cd8d"
     }
   ],
   "intents": {
-    "intent:change_01M99JS7J3G70C8BHM08G3ZSGB": {
+    "intent:change_01M93PJ2BV0N4W4C4YKB229CAF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "allow:[src/decapod/core/snapshot_provider/mod.rs",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
+      "id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify release-bound semantic inventory of engineering state, relationships and evolution (#2277 Phase 1)",
-      "refined_intent": "Reconcile logical_contract_v1.json against live SQLite v0.181.4 catalog, fix stale cloud_parity_matrix local_carrier paths, upgrade conformance tests and add #2277 adversarial suite, and update living specs",
+      "raw_intent": "Recover exact GitHub metadata reads and stabilize concurrent proof fixtures\n\nGitHub #2111 and #2181. Combine the two verified changes to the same provider module against the current signed source.",
+      "refined_intent": "Recover exact GitHub metadata reads and stabilize concurrent proof fixtures\n\nGitHub #2111 and #2181. Combine the two verified changes to the same provider module against the current signed source.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1215,106 +1236,230 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions. | Recover temporary GitHub proof metadata reads | Recover authorized transient metadata reads during hosted snapshot collection and install synthetic command fixtures atomically before workers execute them.",
+          "owner": "codex-issue-iteration",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "2633f01f8191dad09cd4df34355a4b3af58ff289"
+        }
+      ],
       "human_questions": [],
-      "intent": "Qualify release-bound semantic inventory of engineering state, relationships and evolution (#2277 Phase 1)",
+      "intent": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline.",
+      "original_request": "Keep resolving Decapod issues, publish exact green changes, and merge each through GitHub Actions.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "Verify transient metadata recovery, denial, retry authorization, and immutable run identity."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated architecture spec with v0.181.9 reconciled 36-table semantic inventory, directed multigraph relationships, non-DB artifacts, and runtime catalog conformance while preserving #2236 actor isolation.",
-          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
-          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
           "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated interfaces spec with v0.181.9 semantic inventory contract, read-only reconstruction surface, cloud parity carrier alignment, and conformance suite while preserving #2236 native actor interfaces.",
-          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
-          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
           "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational topology change; v0.181.9 local runtime SQLite catalog is verified while remote Postgres catalog proof remains explicitly pending.",
-          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
-          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary weakened; descriptive v0.181.9 semantic inventory preserves #2236 actor isolation and fail-closed write/custody/approval boundaries while excluding machine-private secrets.",
-          "reviewed_code_fingerprint": "afadd487f36d78e8f0d733b974e0debf6b6c0f3f07f6b10aa4148e574ab1de4e",
-          "reviewed_diff_fingerprint": "954c3e085be5e7e57d3b4ed4b4056ea667699270841cbfc591c60a358d9021a5",
+          "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
           "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify release-bound semantic inventory of engineering state, relationships and evolution (#2277 Phase 1)",
+      "title": "Recover temporary GitHub proof metadata reads",
       "todo_ids": [
-        "data_01m99jeqyjmb50d5"
+        "bugs_01m93pf4exzfk5v3"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796737029Z"
+      "updated_at": "1796742245Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ce1026d2e55d03584d07f101817a3e743fcfa7d7f8fcec634e19efd612efaea9",
+      "artifact_hash": "sha256:cf0005308fd8ab0586c05a41822ad666d696e1ab246f3f3d28e7838a09d198f9",
       "checks": [
         {
-          "name": "cargo_clippy_tests",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt_check",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_datastore_contract",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_lib_cloud_parity_matrix",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_semantic_inventory_conformance_2277",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_single_datastore",
+          "name": "macos-and-twelve-linux-arm64-provider-runs",
           "status": "passed"
         }
       ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
+            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
+            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M99JS7R4N5CB7RVTPJK0YAEM",
+            "detail": "trajectory:branch_01M93PJ2F97142J1DZ4YT3954N",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
+            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -1323,47 +1468,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M99JS7R4N5CB7RVTPJK0YAEM": {
+          "branch_01M93PJ2F97142J1DZ4YT3954N": {
             "evidence_only": true,
-            "id": "branch_01M99JS7R4N5CB7RVTPJK0YAEM",
-            "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
+            "id": "branch_01M93PJ2F97142J1DZ4YT3954N",
+            "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "src/decapod/core/cloud_parity_matrix.rs",
-                  "src/decapod/core/schemas.rs",
-                  "src/decapod/core/migration.rs",
-                  "src/decapod/core/storage_contracts.rs",
-                  "tests/datastore_contract.rs",
-                  "tests/single_datastore.rs",
-                  "docs/datastore-v2/logical_contract_v1.json",
-                  "src/decapod/core/cloud_parity_matrix.rs",
-                  "tests/datastore_contract.rs",
-                  "tests/single_datastore.rs",
-                  "tests/semantic_inventory_conformance_2277.rs",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/decapod/core/snapshot_provider/mod.rs",
+                  "On signed v0.175.2 the exact candidate passed all ten focused provider tests on Apple Silicon and in all twelve eight-worker runs on offline Linux ARM64. Live run 47545992734 attempt 1 recovered on the exact metadata read with no authority or artifact change."
                 ],
                 "proof_refs": [
-                  "cargo_fmt_check",
-                  "cargo_clippy_tests",
-                  "cargo_test_datastore_contract",
-                  "cargo_test_single_datastore",
-                  "cargo_test_semantic_inventory_conformance_2277",
-                  "cargo_test_lib_cloud_parity_matrix"
+                  "macos-and-twelve-linux-arm64-provider-runs"
                 ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md]",
+                  "allow:[src/decapod/core/snapshot_provider/mod.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Remote Postgres catalog proof remains pending live hosted catalog verification; full PR readiness requires plain decapod validate passing against exact HEAD and origin/master."
-                ]
+                "validation_findings": []
               }
             ]
           }
@@ -1371,39 +1498,29 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/cloud_parity_matrix.rs",
-        "src/decapod/core/migration.rs",
-        "src/decapod/core/schemas.rs",
-        "src/decapod/core/storage_contracts.rs",
-        "tests/datastore_contract.rs",
-        "tests/single_datastore.rs"
+      "evidence": [
+        "On signed v0.175.2 the exact candidate passed all ten focused provider tests on Apple Silicon and in all twelve eight-worker runs on offline Linux ARM64. Live run 47545992734 attempt 1 recovered on the exact metadata read with no authority or artifact change."
       ],
-      "intent_id": "intent:change_01M99JS7J3G70C8BHM08G3ZSGB",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/datastore-v2/logical_contract_v1.json",
-        "src/decapod/core/cloud_parity_matrix.rs",
-        "tests/datastore_contract.rs",
-        "tests/semantic_inventory_conformance_2277.rs",
-        "tests/single_datastore.rs"
+      "inspected_files": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ],
+      "intent_id": "intent:change_01M93PJ2BV0N4W4C4YKB229CAF",
+      "modified_files": [],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md]",
+        "allow:[src/decapod/core/snapshot_provider/mod.rs"
       ],
-      "run_id": "branch_01M99JS7R4N5CB7RVTPJK0YAEM",
+      "run_id": "branch_01M93PJ2F97142J1DZ4YT3954N",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01m99jeqyjmb50d5",
+      "task_id": "bugs_01m93pf4exzfk5v3",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Remote Postgres catalog proof remains pending live hosted catalog verification; full PR readiness requires plain decapod validate passing against exact HEAD and origin/master."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {
