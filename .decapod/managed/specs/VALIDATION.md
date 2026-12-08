@@ -3035,7 +3035,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e55a4eab3808c0ec179b8a4ec591043ea5881c84af6bba3396920c1d4bd40034`
+- Repository signal fingerprint: `5552717df0090c01570cb40e0b8cd8036e17bce276518cf68a6449b719072c82`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3160,6 +3160,6 @@ The Linux Bazel setup executable omits debug sections to fit the authenticated a
 
 The native socket regression sets an accepted stream to nonblocking mode before the production handler runs. It checks that the handler enables blocking reads with read and write idle timeouts and returns the existing typed invalid-request result. The authenticated loopback custody suite covers ordinary Cloud relay admission.
 
-## Material project configuration changes
+## Pinned mdBook installation
 
-Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document retains the conservative spec review requirement.
+Deploy Docs checks the pinned Linux mdBook archive before exposing its executable to later steps. A transient response can recover within the request retry limit. Unavailable and corrupt archives leave the runner path untouched.

@@ -1122,6 +1122,11 @@
       "id": "issue-2278-after-2257-reviews",
       "summary": "Record reviews for the TOML materiality fix for issue #2278",
       "input_digest": "sha256:9ad52862f2ec501891936be6432642be197a55a5eb33b1c3f95ce133c3f98395"
+    },
+    {
+      "id": "issue-2278-after-2079-merge",
+      "summary": "Integrate signed master after the Docs release",
+      "input_digest": "sha256:1cf06db65aace3bfbc29545fe9e2278e2addd3d4325be3708060804e14f1baa8"
     }
   ],
   "intents": {
