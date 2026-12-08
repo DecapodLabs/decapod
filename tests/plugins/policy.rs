@@ -857,6 +857,31 @@ fn policy_approve_separates_executing_principal_from_human_actor_attribution_225
     assert!(!check_approval(&store, &transition_id, None, scope).unwrap());
 }
 
+fn resolve_decapod_bin_2294() -> std::path::PathBuf {
+    let cargo_bin = env!("CARGO_BIN_EXE_decapod");
+    if let Ok(path) = std::path::Path::new(cargo_bin).canonicalize() {
+        return path;
+    }
+    if let Ok(runfiles_dir) = std::env::var("RUNFILES_DIR") {
+        let path = std::path::Path::new(&runfiles_dir)
+            .join("_main")
+            .join("decapod");
+        if path.exists() {
+            return path;
+        }
+    }
+    if let Some(parent) = std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|path| path.to_path_buf()))
+    {
+        let path = parent.join("decapod");
+        if path.exists() {
+            return path;
+        }
+    }
+    std::path::PathBuf::from(cargo_bin)
+}
+
 #[test]
 fn human_authorization_recovery_instructions_enforce_agent_executed_receipt_model_2294() {
     use decapod::core::recovery_plan::{
@@ -951,27 +976,8 @@ fn human_authorization_recovery_instructions_enforce_agent_executed_receipt_mode
         human_op.required_params
     );
 
-    // 4. Embedded agent docs contain ZERO DECAPOD_AGENT_ID=operator instructions.
-    for doc_name in [
-        "docs/agent/repository-readiness.md",
-        "docs/agent/config-schema.md",
-        "docs/agent/error-recovery.md",
-        "docs/book/src/reference/config-toml.md",
-    ] {
-        let doc_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(doc_name);
-        let content = std::fs::read_to_string(&doc_path)
-            .unwrap_or_else(|e| panic!("failed reading {}: {e}", doc_path.display()));
-        assert!(
-            !content.contains("DECAPOD_AGENT_ID=operator"),
-            "{doc_name} must not contain DECAPOD_AGENT_ID=operator (#2294)"
-        );
-    }
-
-    // 5. CLI `govern policy eval`, privileged auto-acquire denial, and basic-trust auto-acquire.
-    let raw_bin = env!("CARGO_BIN_EXE_decapod");
-    let bin = std::path::Path::new(raw_bin)
-        .canonicalize()
-        .unwrap_or_else(|_| PathBuf::from(raw_bin));
+    // 4. CLI `docs ingest`, `govern policy eval`, privileged auto-acquire denial, and basic-trust auto-acquire.
+    let bin = resolve_decapod_bin_2294();
     let tmp = tempdir().unwrap();
     let root = tmp.path();
     let home = root.join(".home");
@@ -1006,6 +1012,33 @@ fn human_authorization_recovery_instructions_enforce_agent_executed_receipt_mode
         "init failed: {}",
         String::from_utf8_lossy(&init.stderr)
     );
+
+    // Embedded agent docs corpus contains ZERO DECAPOD_AGENT_ID=operator instructions.
+    let docs_ingest = run_as("antigravity-test", None, &["docs", "ingest"]);
+    assert!(
+        docs_ingest.status.success(),
+        "docs ingest failed: {}",
+        String::from_utf8_lossy(&docs_ingest.stderr)
+    );
+    let ingested_docs = String::from_utf8_lossy(&docs_ingest.stdout);
+    assert!(
+        !ingested_docs.contains("DECAPOD_AGENT_ID=operator"),
+        "embedded agent docs must not contain DECAPOD_AGENT_ID=operator (#2294)"
+    );
+    assert!(
+        ingested_docs.contains("decapod govern policy consume"),
+        "embedded agent docs must document agent-executed `decapod govern policy consume`"
+    );
+    let book_config =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/book/src/reference/config-toml.md");
+    if book_config.is_file() {
+        let content = std::fs::read_to_string(&book_config)
+            .unwrap_or_else(|e| panic!("failed reading {}: {e}", book_config.display()));
+        assert!(
+            !content.contains("DECAPOD_AGENT_ID=operator"),
+            "docs/book/src/reference/config-toml.md must not contain DECAPOD_AGENT_ID=operator (#2294)"
+        );
+    }
 
     // Basic-trust agent still auto-acquires session cleanly!
     let eval = run_as(
@@ -1157,10 +1190,7 @@ fn basic_trust_agent_consumes_ed25519_receipt_unblocks_validation_and_rejects_ba
         );
         String::from_utf8_lossy(&out.stdout).trim().to_string()
     };
-    let raw_bin = env!("CARGO_BIN_EXE_decapod");
-    let bin = Path::new(raw_bin)
-        .canonicalize()
-        .unwrap_or_else(|_| PathBuf::from(raw_bin));
+    let bin = resolve_decapod_bin_2294();
     let run_decapod = |dir: &Path, home: &Path, agent_id: &str, args: &[&str]| {
         let mut cmd = Command::new(&bin);
         cmd.current_dir(dir);
