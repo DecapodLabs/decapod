@@ -1127,6 +1127,11 @@
       "id": "issue-2181-v01815-merge",
       "summary": "Integrate signed master after the signed Docs release",
       "input_digest": "sha256:2fb1a7a0a5b21f14165343888a140793b8c33019581ccfb80961808805f3d4fd"
+    },
+    {
+      "id": "issue-2181-v01815-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:a095de2de47dc7f5203cf684fbcebc362e19b4c286648902fa9d9aebb51077f4"
     }
   ],
   "intents": {
@@ -1208,7 +1213,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796707992Z"
+      "updated_at": "1796712649Z"
     },
     "trajectory": {
       "active_boundaries": [
