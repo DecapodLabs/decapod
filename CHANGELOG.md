@@ -7,6 +7,108 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.10](https://github.com/DecapodLabs/decapod/compare/v0.181.9...v0.181.10) - 2026-12-08
+
+### Other
+
+- Re-bind spec reviews for v0.181.9
+- Refresh .decapod/managed/.manifest.json for v0.181.9
+- Refresh .decapod/managed/specs/VALIDATION.md for v0.181.9
+- Refresh .decapod/managed/specs/SEMANTICS.md for v0.181.9
+- Refresh .decapod/managed/specs/SECURITY.md for v0.181.9
+- Refresh .decapod/managed/specs/README.md for v0.181.9
+- Refresh .decapod/managed/specs/OPERATIONS.md for v0.181.9
+- Refresh .decapod/managed/specs/INTERFACES.md for v0.181.9
+- Refresh .decapod/managed/specs/INTENT.md for v0.181.9
+- Refresh .decapod/managed/specs/ARCHITECTURE.md for v0.181.9
+- Refresh .decapod/managed/Dockerfile.decapod for v0.181.9
+- Pin logical_contract_v1.json to v0.181.9 (1cdac9aa5)
+- Merge origin/master (1cdac9aa5, v0.181.9) into #2277 branch
+- Re-bind spec reviews for v0.181.8 after integrating PR #2296
+- Pin logical_contract_v1.json to v0.181.8 (2a3f12123)
+- Merge origin/master (2a3f12123, PR #2296 / v0.181.8) into #2277 branch
+- Re-bind spec reviews for v0.181.7
+- Refresh .decapod/managed/.manifest.json for v0.181.7
+- Refresh .decapod/managed/specs/VALIDATION.md for v0.181.7
+- Refresh .decapod/managed/specs/SEMANTICS.md for v0.181.7
+- Refresh .decapod/managed/specs/SECURITY.md for v0.181.7
+- Refresh .decapod/managed/specs/README.md for v0.181.7
+- Refresh .decapod/managed/specs/OPERATIONS.md for v0.181.7
+- Refresh .decapod/managed/specs/INTERFACES.md for v0.181.7
+- Refresh .decapod/managed/specs/INTENT.md for v0.181.7
+- Refresh .decapod/managed/specs/ARCHITECTURE.md for v0.181.7
+- Refresh .decapod/managed/Dockerfile.decapod for v0.181.7
+- Pin logical_contract_v1.json to v0.181.7 (de74af0b0)
+- Merge origin/master (de74af0b0, v0.181.7) into #2277 branch
+- Re-bind spec reviews after integrating origin/master d671e95ff
+- Merge origin/master (d671e95ff, PR #2291) into #2277 branch
+- Re-bind spec reviews for v0.181.6
+- Refresh .decapod/managed/.manifest.json for v0.181.6
+- Refresh .decapod/managed/specs/VALIDATION.md for v0.181.6
+- Refresh .decapod/managed/specs/SEMANTICS.md for v0.181.6
+- Refresh .decapod/managed/specs/SECURITY.md for v0.181.6
+- Refresh .decapod/managed/specs/README.md for v0.181.6
+- Refresh .decapod/managed/specs/OPERATIONS.md for v0.181.6
+- Refresh .decapod/managed/specs/INTERFACES.md for v0.181.6
+- Refresh .decapod/managed/specs/INTENT.md for v0.181.6
+- Refresh .decapod/managed/specs/ARCHITECTURE.md for v0.181.6
+- Refresh .decapod/managed/Dockerfile.decapod for v0.181.6
+- Pin logical_contract_v1.json to v0.181.6 (fd602825c)
+- merge origin/master (v0.181.6) into #2277 branch
+- Re-bind spec reviews after integrating signed master (f5e42d2fb)
+- Refresh VALIDATION.md after integrating signed master (f5e42d2fb)
+- Refresh SEMANTICS.md after integrating signed master (f5e42d2fb)
+- Refresh SECURITY.md after integrating signed master (f5e42d2fb)
+- Refresh README.md after integrating signed master (f5e42d2fb)
+- Refresh OPERATIONS.md after integrating signed master (f5e42d2fb)
+- Refresh INTERFACES.md after integrating signed master (f5e42d2fb)
+- Refresh INTENT.md after integrating signed master (f5e42d2fb)
+- Refresh ARCHITECTURE.md after integrating signed master (f5e42d2fb)
+- Refresh .manifest.json after integrating signed master (f5e42d2fb)
+- Integrate signed master (f5e42d2fb)
+- Refresh Dockerfile.decapod projection for Decapod v0.181.5
+- Refresh .manifest.json projection for Decapod v0.181.5
+- Re-bind spec reviews for release v0.181.5 (982019ab3)
+- Refresh VALIDATION.md for release v0.181.5 (982019ab3)
+- Refresh SEMANTICS.md for release v0.181.5 (982019ab3)
+- Refresh SECURITY.md for release v0.181.5 (982019ab3)
+- Refresh README.md for release v0.181.5 (982019ab3)
+- Refresh OPERATIONS.md for release v0.181.5 (982019ab3)
+- Refresh INTERFACES.md for release v0.181.5 (982019ab3)
+- Refresh INTENT.md for release v0.181.5 (982019ab3)
+- Refresh ARCHITECTURE.md for release v0.181.5 (982019ab3)
+- Refresh .manifest.json for release v0.181.5 (982019ab3)
+- Pin logical_contract_v1.json to release v0.181.5 (982019ab3)
+- Integrate signed master release v0.181.5 (982019ab3)
+- Re-bind spec reviews after integrating signed master (e8afaba6a)
+- Refresh VALIDATION.md after integrating signed master (e8afaba6a)
+- Refresh SEMANTICS.md after integrating signed master (e8afaba6a)
+- Refresh SECURITY.md after integrating signed master (e8afaba6a)
+- Refresh README.md after integrating signed master (e8afaba6a)
+- Refresh OPERATIONS.md after integrating signed master (e8afaba6a)
+- Refresh INTERFACES.md after integrating signed master (e8afaba6a)
+- Refresh INTENT.md after integrating signed master (e8afaba6a)
+- Refresh ARCHITECTURE.md after integrating signed master (e8afaba6a)
+- Refresh .manifest.json after integrating signed master (e8afaba6a)
+- Integrate signed master (e8afaba6a)
+- Refresh Dockerfile.decapod projection for Decapod v0.181.4
+- Record content-bound spec reviews and trajectory evidence for #2277 Phase 1 (v0.181.4)
+- Update VALIDATION.md with live catalog conformance and #2277 adversarial verification (v0.181.4)
+- Update SEMANTICS.md with per-field authority, coordinates, and multigraph relationship bases
+- Refresh SECURITY.md codebase attestation for #2277 Phase 1 (v0.181.4)
+- Refresh README.md codebase attestation for #2277 Phase 1 (v0.181.4)
+- Refresh OPERATIONS.md codebase attestation for #2277 Phase 1 (v0.181.4)
+- Update INTERFACES.md with semantic inventory and cloud_parity_matrix carrier contracts
+- Refresh INTENT.md codebase attestation for #2277 Phase 1 (v0.181.4)
+- Update ARCHITECTURE.md with #2277 Phase 1 release-bound semantic inventory (v0.181.4)
+- Refresh managed specs .manifest.json for #2277 Phase 1 (v0.181.4)
+- Add adversarial semantic inventory conformance test suite for #2277
+- Compare discovered active and lazy runtime SQLite tables against logical_contract_v1.json
+- Upgrade datastore_contract.rs to verify full live SQLite catalog and semantic descriptors
+- Fix stale todo.db local_carrier paths in cloud_parity_matrix.rs
+- Reconcile and enrich release-bound logical_contract_v1.json for #2277 Phase 1 (v0.181.4)
+- Record governed plan and falsifiable claim for #2277 Phase 1 on v0.181.4
+
 ## [0.181.9](https://github.com/DecapodLabs/decapod/compare/v0.181.8...v0.181.9) - 2026-12-08
 
 ### Added

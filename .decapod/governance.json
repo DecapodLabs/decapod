@@ -1178,6 +1178,11 @@
       "id": "issue-2111-after-actor-isolation-reviews",
       "summary": "Record verified GitHub metadata recovery evidence",
       "input_digest": "sha256:f06ba34e4616dba6789deed825a67e69f13235c41084d15efd7069107f337a31"
+    },
+    {
+      "id": "issue-2111-after-datastore-qualification-merge",
+      "summary": "Integrate the released datastore qualification",
+      "input_digest": "sha256:b50307b05425e09c64a1bfc64075a80f0fb9bd26882585dd14ddb0f713c50ca7"
     }
   ],
   "intents": {
