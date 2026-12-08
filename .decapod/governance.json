@@ -1132,6 +1132,11 @@
       "id": "issue-2079-v01814-reviews",
       "summary": "Record verified evidence for the pinned mdBook installer",
       "input_digest": "sha256:01fa792a2fd53245694b4f122ae93f6bf67a0eb13fde50de98d758edef151100"
+    },
+    {
+      "id": "issue-2079-v01814-operational-proof",
+      "summary": "Record the reviewed Docs operating contract",
+      "input_digest": "sha256:5c85d7bb9ead441bc84f4bd646e01e74b317371db917311d3276413f5a475e5d"
     }
   ],
   "intents": {
@@ -1336,12 +1341,12 @@
           "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The installer change is confined to the pinned download, integrity verification, and binary extraction in the existing Docs workflow.",
+          "reason": "The Docs operator now has a pinned installer sequence, a bounded recovery rule, and a terminal failure diagnosis before the runner path is exposed.",
           "reviewed_code_fingerprint": "5552717df0090c01570cb40e0b8cd8036e17bce276518cf68a6449b719072c82",
           "reviewed_diff_fingerprint": "1de1fe8b16ad60edba835af9eaf41325872a9f8b954719f1faeeda6745b41b95",
-          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -1360,7 +1365,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796706325Z"
+      "updated_at": "1796706601Z"
     },
     "trajectory": {
       "active_boundaries": [
