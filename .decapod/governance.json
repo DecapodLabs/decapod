@@ -1119,6 +1119,11 @@
       "id": "issue-2275-new-release-scope",
       "summary": "Record the archive proof against the new signed release",
       "input_digest": "sha256:c6568657b5e9694d688db2e91066c660b5cd64827c09e5606c9add5b68ca321d"
+    },
+    {
+      "id": "issue-2275-new-release-reviews",
+      "summary": "Record the archive spec reviews against the accepted release",
+      "input_digest": "sha256:ce9e18d2d33e7e7692d2f2c3b2f4965c62a3f7db307de1fbe50c52124791bead"
     }
   ],
   "intents": {
@@ -1162,34 +1167,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed the isolated Bazel flag, source inventory, and import diagnostic. The current contract remains applicable to the exact implementation.",
-          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
-          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
-          "spec_material_hash": "5d1b0321be8277468990771754e6be957262df8cd9209c5c4e084828a82c5be8"
+          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
+          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
+          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Bind current prose to the Linux Bazel artifact, unchanged import limits, and byte-count diagnostic.",
-          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
-          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
-          "spec_material_hash": "411128336ecf22fc3baae450fc91fc99a98757bb7d356c430994be8586d3a777"
+          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
+          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
+          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
+          "spec_material_hash": "50e3063c31a15ab0309eee09a37d8927ce676834ec4f3847c59765384565ce34"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The operations spec now records how to review the changed Bazel inventory and authenticate the proposed Linux setup output.",
-          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
-          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
+          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
+          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
+          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
           "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed the isolated Bazel flag, source inventory, and import diagnostic. The current contract remains applicable to the exact implementation.",
-          "reviewed_code_fingerprint": "4db6be88609d24ac896e7028e0b6a76dbff1590507e91f6dddea338e4da1bfda",
-          "reviewed_diff_fingerprint": "5a095a7c9fa36093523fc3eced5cbbe5b2486303794d477a6c94302093f794b4",
-          "spec_material_hash": "3f62ac4ddaaa7c7b575e29da4023fbebb32ce21bc2fa412711029ef9fcd7dc1c"
+          "reason": "Rebind the verified Linux build input, archive size diagnostic, and unchanged provider contract to the current release.",
+          "reviewed_code_fingerprint": "bfb1cf2e3ed07f62db86842eb383d634c14604c565c115e3206c52de28fb3f09",
+          "reviewed_diff_fingerprint": "39de84b56a379ba3faabf66585e1364f6b007762d0c97ad6925ee6f4848c7f7a",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
@@ -1200,7 +1205,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796695430Z"
+      "updated_at": "1796695560Z"
     },
     "trajectory": {
       "active_boundaries": [
