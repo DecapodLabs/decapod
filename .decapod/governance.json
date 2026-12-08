@@ -1103,6 +1103,14 @@
       "proof_refs": [
         "tests/group_broker.rs"
       ]
+    },
+    "issue-2118-v01814-composed-evidence": {
+      "statement": "Keep a durable typed refusal when ordinary todo completion follows a task yield. The native Unix broker fixture passed and verified the terminal receipt, unchanged task state, and same-request replay.",
+      "falsifier": "The broker emits an unknown outcome, changes the unclaimed task, loses the terminal receipt, or reruns an identical refused request.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/group_broker.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1155,6 +1163,11 @@
       "id": "issue-2118-v01814-scope",
       "summary": "Record current-base review for the completion receipt",
       "input_digest": "sha256:9d56c73e455c2d905a83a942d56e24e04b440dce7b94b1b70e3990ca0394d1c8"
+    },
+    {
+      "id": "issue-2118-v01814-reviews",
+      "summary": "Record verified completion receipt evidence",
+      "input_digest": "sha256:a8bf4a078adc309e248da54319a23a79fa9b66a5150dd08a28d766e1d4f57d16"
     }
   ],
   "intents": {
@@ -1341,23 +1354,34 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Persist the typed denial receipt for Local completion after the task lease has been yielded. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "53ec1769adbdc61935274fe9b54f5748cf6b998a0b40a238ce7ef7d069189e9a",
-          "spec_material_hash": "4464fe3a9bc6080098a03edbb6d6ec3789606f7ea1e58d36a4254a88e2849687"
+          "reason": "The change preserves the existing task lease and proof requirements for governed completion.",
+          "reviewed_code_fingerprint": "e425ef8d98d54f3b1cc1cd2655b2802e76289b37f4cd04525a15f0a5b05442c6",
+          "reviewed_diff_fingerprint": "383096207451c2057961d7ab7be0a75cd7b97c3d573941f1dd80c1076677eac4",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.179.1.",
-          "reviewed_code_fingerprint": "53ec1769adbdc61935274fe9b54f5748cf6b998a0b40a238ce7ef7d069189e9a",
-          "spec_material_hash": "520a5ecccc3aa0bfda85d7c26be519a2d7569fc03baa7f4d72342e30d0ac565b"
+          "reason": "The change preserves the existing task lease and proof requirements for governed completion.",
+          "reviewed_code_fingerprint": "e425ef8d98d54f3b1cc1cd2655b2802e76289b37f4cd04525a15f0a5b05442c6",
+          "reviewed_diff_fingerprint": "383096207451c2057961d7ab7be0a75cd7b97c3d573941f1dd80c1076677eac4",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The change preserves the existing task lease and proof requirements for governed completion.",
+          "reviewed_code_fingerprint": "e425ef8d98d54f3b1cc1cd2655b2802e76289b37f4cd04525a15f0a5b05442c6",
+          "reviewed_diff_fingerprint": "383096207451c2057961d7ab7be0a75cd7b97c3d573941f1dd80c1076677eac4",
+          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Persist the typed denial receipt for Local completion after the task lease has been yielded. The prior reviewed contract remains applicable to this exact source.",
-          "reviewed_code_fingerprint": "53ec1769adbdc61935274fe9b54f5748cf6b998a0b40a238ce7ef7d069189e9a",
-          "spec_material_hash": "cbcd4f74f55a96146b7c0093c7cd57535dcaa3ca9facc0f4336a28d4e8c3f2fa"
+          "reason": "The change preserves the existing task lease and proof requirements for governed completion.",
+          "reviewed_code_fingerprint": "e425ef8d98d54f3b1cc1cd2655b2802e76289b37f4cd04525a15f0a5b05442c6",
+          "reviewed_diff_fingerprint": "383096207451c2057961d7ab7be0a75cd7b97c3d573941f1dd80c1076677eac4",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
@@ -1368,7 +1392,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796706899Z"
+      "updated_at": "1796706926Z"
     },
     "trajectory": {
       "active_boundaries": [
