@@ -3155,3 +3155,7 @@ The linked-checkout fixture preserves retained Local bytes across Cloud cutover 
 ## Linux setup proof artifacts
 
 The Linux Bazel setup executable omits debug sections to fit the authenticated archive’s existing member limit. The archive tests exercise the accepted limits and identify whether the compressed or expanded size exceeded its bound. Hosted proof must validate the exact provider output before publication.
+
+## Host signer stream mode
+
+The native socket regression sets an accepted stream to nonblocking mode before the production handler runs. It checks that the handler enables blocking reads with read and write idle timeouts and returns the existing typed invalid-request result. The authenticated loopback custody suite covers ordinary Cloud relay admission.
