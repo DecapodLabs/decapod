@@ -1173,6 +1173,11 @@
       "id": "issue-2181-after-2212-2213-merge",
       "summary": "Integrate signed master after the signed portable source-CI fixture release",
       "input_digest": "sha256:58c8275c757b639df8e1c56000e166c749ca79f61f8821e40d284c070c472abb"
+    },
+    {
+      "id": "issue-2181-after-2212-2213-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:507d4d963fb678da49c3eb52e83bb6b55d8fd7be8be1b89d5c42d0bdf532ba76"
     }
   ],
   "intents": {
@@ -1254,7 +1259,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796717798Z"
+      "updated_at": "1796722917Z"
     },
     "trajectory": {
       "active_boundaries": [
