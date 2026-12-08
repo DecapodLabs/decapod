@@ -7,6 +7,92 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.1](https://github.com/DecapodLabs/decapod/compare/v0.181.0...v0.181.1) - 2026-12-07
+
+### Other
+
+- Refresh .manifest.json after the patched release
+- Refresh VALIDATION.md after the patched release
+- Refresh SEMANTICS.md after the patched release
+- Refresh SECURITY.md after the patched release
+- Refresh README.md after the patched release
+- Refresh OPERATIONS.md after the patched release
+- Refresh INTERFACES.md after the patched release
+- Refresh INTENT.md after the patched release
+- Refresh ARCHITECTURE.md after the patched release
+- Refresh Dockerfile.decapod after the patched release
+- Record reviews of the patched release for issue #2034
+- Reconcile SECURITY for signed v0.181.0
+- Reconcile OPERATIONS for signed v0.181.0
+- Reconcile INTERFACES for signed v0.181.0
+- Reconcile INTENT for signed v0.181.0
+- Reconcile ARCHITECTURE for signed v0.181.0
+- Integrate verified lib.rs for issue #2034
+- Integrate verified workspace.rs for issue #2034
+- Integrate verified interop.rs for issue #2034
+- Record the rebased scope for issue #2034
+- Integrate signed master after the patched release
+- Refresh .manifest.json after PR #2264
+- Refresh VALIDATION.md after PR #2264
+- Refresh SEMANTICS.md after PR #2264
+- Refresh SECURITY.md after PR #2264
+- Refresh README.md after PR #2264
+- Refresh OPERATIONS.md after PR #2264
+- Refresh INTERFACES.md after PR #2264
+- Refresh INTENT.md after PR #2264
+- Refresh ARCHITECTURE.md after PR #2264
+- Refresh Dockerfile.decapod after PR #2264
+- Record exact v0.180.2 reviews for issue #2034
+- Reconcile SECURITY for signed v0.180.2
+- Reconcile OPERATIONS for signed v0.180.2
+- Reconcile INTERFACES for signed v0.180.2
+- Reconcile INTENT for signed v0.180.2
+- Reconcile ARCHITECTURE for signed v0.180.2
+- Record the rebased scope for issue #2034
+- Integrate signed master after PR #2264
+- Refresh .manifest.json after PR #2262
+- Refresh VALIDATION.md after PR #2262
+- Refresh SEMANTICS.md after PR #2262
+- Refresh SECURITY.md after PR #2262
+- Refresh README.md after PR #2262
+- Refresh OPERATIONS.md after PR #2262
+- Refresh INTERFACES.md after PR #2262
+- Refresh INTENT.md after PR #2262
+- Refresh ARCHITECTURE.md after PR #2262
+- Refresh Dockerfile.decapod after PR #2262
+- Record exact v0.180.1 reviews for issue #2034
+- Reconcile SECURITY for signed v0.180.1
+- Reconcile OPERATIONS for signed v0.180.1
+- Reconcile INTERFACES for signed v0.180.1
+- Reconcile INTENT for signed v0.180.1
+- Reconcile ARCHITECTURE for signed v0.180.1
+- Integrate verified workspace_gc_storage_2034_2035.rs for issue #2034
+- Integrate verified lib.rs for issue #2034
+- Integrate verified workspace_gc.rs for issue #2034
+- Integrate verified workspace.rs for issue #2034
+- Integrate verified validate.rs for issue #2034
+- Integrate verified interop.rs for issue #2034
+- Integrate verified cli.rs for issue #2034
+- Record the rebased scope for issue #2034
+- Integrate signed master after PR #2262
+- Refresh 0.173.7 projections and spec reviews
+- Reconcile reviewed_sources_digest for v0.173.7
+- Update MODULE.bazel.lock for v0.173.7
+- Merge origin/master (v0.173.7)
+- Merge origin/master (PR #2068) and reconcile docs, specs, and governance
+- Refresh 0.173.6 projections and spec reviews
+- Reconcile reviewed_sources_digest for v0.173.6
+- Update MODULE.bazel.lock for v0.173.6
+- Merge origin/master (PR #2164 and v0.173.6) and reconcile governance journal
+- Avoid creating .decapod/data/ during rust_worker runs on uninitialized checkouts
+- Refresh spec reviews for v0.173.5 code fingerprint
+- Merge origin/master (v0.173.5), update MODULE.bazel.lock, and refresh 0.173.5 projections
+- Merge origin/master (PR #2104) and reconcile governance and specs
+- Sync generated docs/agent/command-contracts.md via decapod docs build
+- Refresh release-bound projections for Decapod 0.173.4
+- Update MODULE.bazel.lock for dactyl-db 0.24.0 and reconcile proof source inventory
+- Implement #2034 workspace GC and #2035 storage accounting & capacity admission
+
 ## [0.181.0](https://github.com/DecapodLabs/decapod/compare/v0.180.4...v0.181.0) - 2026-12-07
 
 ### Other

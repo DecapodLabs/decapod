@@ -1643,6 +1643,11 @@
       "id": "chk-2236-post2172-validation-md",
       "summary": "Refresh VALIDATION.md attestation on signed v0.181.0 after integrating #2172 (#2236)",
       "input_digest": "sha256:e3b4bd5e58a2b5fb54b7222c11bd7706c37aa63637c99d9d0b7385905ca1f961"
+    },
+    {
+      "id": "chk-2236-merge-127a23a29",
+      "summary": "Integrate origin/master 127a23a29 (v0.181.1 release metadata)",
+      "input_digest": "sha256:8961ef2a0fbfa0f96947fa642e37eca9fa0ebaa87a606b551b643b32ea90f2bc"
     }
   ],
   "intents": {
