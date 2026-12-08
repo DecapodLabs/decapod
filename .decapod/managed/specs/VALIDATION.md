@@ -3151,3 +3151,7 @@ The supported native and external workspace fixtures run together. The public cu
 ## Keep Cloud security evidence separate from retained Local storage
 
 The linked-checkout fixture preserves retained Local bytes across Cloud cutover and requires hosted evidence for mandatory execution witnesses. The existing Local action admission suite covers the Local checks.
+
+## Material project configuration changes
+
+Materiality checks parse both project configuration files as complete TOML documents. They identify changed contract sections, including `[proof]`. An unreadable document keeps the conservative spec review requirement.
