@@ -1,3 +1,11 @@
+## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
+
+- **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
+  - `policy.control` (`policy.approve`, `policy.revoke`, `policy.riskmap`) remains strictly `core`-trust; `policy.transition.consume_receipt` is admissible for `basic`-trust agents solely because cryptographic (Ed25519), live GitHub PR maintainer (`ADMIN`/`MAINTAIN`/`WRITE`), or Decapod Cloud verification executes fail-closed BEFORE any canonical DB mutation.
+  - `ensure_session_valid_in_dir` and `auto_acquire_session_with_cache` deny automatic session creation for `operator`, `decapod`, `cli`, and any `agents` entry with `trust_level > "basic"` (`PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED`), closing the `DECAPOD_AGENT_ID=operator` session auto-acquire escalation vector while preserving zero-friction session acquisition for `basic`-trust agents.
+  - Consumed receipts bind exact `(scope, repo, base_sha, head_sha, tree_oid, transition_id)` and bounded expiry; Ed25519 receipts are re-verified cryptographically at validation time; revoking an approval immediately blocks validation and permanently blocks replay of the revoked `receipt_digest` (`POLICY_APPROVAL_RECEIPT_REVOKED`); and machine-local `~/.config/decapod/maintainer-signers.json` is never consulted in `ci_local` mode or when `{base}:.decapod/repository-policy-signers.json` pins repository signers.
+- **Protected-base authority for `non_verification_paths` and workflow preservation (`src/decapod/core/repository_profile.rs`)**: `non_verification_paths` is read strictly from `accepted_contract` on the protected base commit (candidate additions/edits fail `preserve_accepted` with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`), rejected on any overlap with `.decapod/`, workflows, or accepted commands/executions, and `ci_only = true` workflows remain proof-relevant whenever modified directly while their bodies no longer falsely taint unrelated helper scripts.
+
 ## Fail-closed workspace reclamation, identity pinning, Dactyl 0.25.0 privacy sanitization, and Propodus #299 custody safety (#2034, #2035, #2161)
 
 - **Committed-base capacity authority (`src/decapod/core/workspace_capacity.rs`)**: `[workspace]` disk floors (`min_free_bytes`) and budgets are read strictly from `{base_commit}:.decapod/config.toml` via `history_git` so unaccepted candidate edits cannot weaken host capacity bounds.
@@ -1746,7 +1754,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549`
+- Repository signal fingerprint: `3b5c27981f52d973963a870740fe528da7f241795f8402dc2b77b3f00ab970b2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
