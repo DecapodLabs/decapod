@@ -1734,7 +1734,7 @@ pub fn consume_transition_receipt_in_workspace(
             false,
         )?
     } else if let Some(pr_number) = github_pr {
-        transition_approval::verify_github_pr_review(workspace, &subject, scope, pr_number)?
+        transition_approval::verify_github_pr_review(workspace, &subject, scope, pr_number, None)?
     } else if let Some(decision_id) = cloud_decision_id {
         transition_approval::verify_cloud_receipt(workspace, &subject, scope, Some(decision_id))?
     } else {
@@ -1748,7 +1748,7 @@ pub fn consume_transition_receipt_in_workspace(
 /// with strict 5-way separation (`requesting_agent`, `executing_principal`,
 /// `human_decision_maker`, `decision_subject`, `resulting_effect`), rejecting
 /// replay of previously revoked receipts fail-closed.
-pub fn persist_verified_transition_receipt(
+fn persist_verified_transition_receipt(
     store: &Store,
     requesting_agent: &str,
     executing_principal: &str,
