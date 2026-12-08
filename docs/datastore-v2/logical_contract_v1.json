@@ -1,8 +1,8 @@
 {
   "schema": "decapod.logical-storage-inventory.v1",
   "status": "local_runtime_catalog_verified_remote_postgres_catalog_pending",
-  "release": "0.181.5",
-  "pinned_source_sha": "982019ab30202b84a76b7a8cd92150b912a445e5",
+  "release": "0.181.6",
+  "pinned_source_sha": "fd602825cb7b7dfe071766b20b01187463ceb308",
   "abi_version": "decapod.logical_storage_abi.v1",
   "storage_format_version": 2,
   "storage_min_reader_version": "0.144.2",
@@ -16,9 +16,9 @@
     "storage_scope": 1
   },
   "inventory_blob_sha": "f409aa80ea5cfa17aa82365b2dab7c69ace15160",
-  "inventory_digest": "sha256:5d0d90df96b00b2aef5541ee6a9976165d35e524bdbe5fc6aa3f0388cb1ce634",
+  "inventory_digest": "sha256:6280b6187a3d170af49a74ec7e7921372b1fdaa3b14ffc33fe4335a9549f29d9",
   "qualification_boundary": {
-    "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_5",
+    "local_sqlite_runtime_catalog": "verified_against_live_initialized_decapod_db_v0_181_6",
     "remote_postgres_catalog": "pending_live_hosted_catalog_proof",
     "new_graph_db_introduced": false,
     "new_event_store_introduced": false,
