@@ -1119,6 +1119,14 @@
         "tests/unit/lib_init_prompt_tests.rs"
       ]
     },
+    "issue-2294-v18113-interop-awareness": {
+      "statement": "All 13 interoperability scenarios passed. The same authenticated fixture actor receives constitutional_awareness_required both before and after successful negotiation, and its rejected publish leaves the Git head and todo unchanged.",
+      "falsifier": "Publish succeeds without awareness, accepts negotiation as authority, returns another denial code, or changes the checked task or Git head.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/interop_conformance.rs"
+      ]
+    },
     "issue-2294-v18113-live-forge-review": {
       "statement": "The prior 47 focused policy tests passed for unchanged review-source bytes, including exact review binding, original submission expiry, distinct accounts and dismissal controls.",
       "falsifier": "An expired, withdrawn, nonindependent or different review authorizes validation, or a live independently authenticated exact review is refused in the positive fixture.",
@@ -1236,6 +1244,11 @@
       "id": "issue-2294-v18113-interop-recovery-plan",
       "summary": "Record the hosted interoperability fixture regression",
       "input_digest": "sha256:7b7c717b071a0dd44c762a25ef9be5b697f9c2b1e3dfa525e1e59ffbde709d1c"
+    },
+    {
+      "id": "issue-2294-v18113-interop-proof",
+      "summary": "Record typed interoperability refusal evidence",
+      "input_digest": "sha256:2ecf3f1875ec7307276677e5ddd2bdd373e0694ed46a64f9a87a7abbe98a994e"
     }
   ],
   "intents": {
@@ -1279,33 +1292,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
-          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
-          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
+          "reason": "Preserve the authorization contract already documented in this candidate. The fixture now exercises the existing constitutional-awareness control with an explicitly authenticated actor.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
           "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
-          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
-          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
+          "reason": "Preserve the authorization contract already documented in this candidate. The fixture now exercises the existing constitutional-awareness control with an explicitly authenticated actor.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
           "spec_material_hash": "314572d9e4691fe371396e9201e9b2cc1168b337af26d9b65f36097ec95c81b5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The tracked operations guidance is unchanged, and the agent-executed recovery commands are documented in the interface spec.",
-          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
-          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
+          "reason": "The interoperability fixture corrects the test identity. Operations guidance and release procedure continue to apply.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
-          "reviewed_code_fingerprint": "49025fc2a7cf3f4d9fb59bb35bf6ff0e1618b94b2228581d9ca060dd0dff7712",
-          "reviewed_diff_fingerprint": "54db0c526a07865ec25bb86541d75760d37494b8991086aefac32127cda25b28",
+          "reason": "Preserve the authorization contract already documented in this candidate. The fixture now exercises the existing constitutional-awareness control with an explicitly authenticated actor.",
+          "reviewed_code_fingerprint": "e6260d8ee5442d1b081038b6af20f8604154bd598894a57b4a5c48877f102b3f",
+          "reviewed_diff_fingerprint": "2dd4865ebf38f01e97cee87647e76b7dde5f2f6974dee6d6d9684ee94bdcbbd9",
           "spec_material_hash": "3d38243c520508aede5bd7578d4bc1c7cbfff8ee62dcc56ebcc9676de699b8e6"
         }
       ],
@@ -1317,7 +1330,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796760755Z"
+      "updated_at": "1796761165Z"
     },
     "trajectory": {
       "active_boundaries": [
