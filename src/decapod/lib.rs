@@ -3622,40 +3622,10 @@ fn run_init_apply_with_verbosity(
     }
 
     use sha2::{Digest, Sha256};
-    let mut existing_agent_files = vec![];
-    for file in ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEX.md"] {
-        if target_dir.join(file).exists() {
-            existing_agent_files.push(file);
-        }
-    }
-
-    let mut created_backups = false;
-    let mut backup_count = 0usize;
-    let mut preserved_agent_content = vec![];
-
-    if !init_with.dry_run {
-        for file in &existing_agent_files {
-            let path = target_dir.join(file);
-            let template_content = core::assets::get_template(file).unwrap_or_default();
-            let mut hasher = Sha256::new();
-            hasher.update(template_content.as_bytes());
-            let template_hash = format!("{:x}", hasher.finalize());
-            let existing_content = fs::read_to_string(&path).unwrap_or_default();
-            let mut hasher = Sha256::new();
-            hasher.update(existing_content.as_bytes());
-            let existing_hash = format!("{:x}", hasher.finalize());
-            if template_hash != existing_hash {
-                created_backups = true;
-                backup_count += 1;
-                preserved_agent_content.push((file.to_string(), existing_content));
-                let backup_path = target_dir.join(format!("{file}.bak"));
-                fs::rename(&path, &backup_path).map_err(error::DecapodError::IoError)?;
-            }
-        }
-    }
-
     let mut agent_files_to_generate =
-        if init_with.claude || init_with.gemini || init_with.cdx_ep || init_with.agents {
+        if !init_with.all
+            && (init_with.claude || init_with.gemini || init_with.cdx_ep || init_with.agents)
+        {
             let mut files = vec![];
             if init_with.claude {
                 files.push("CLAUDE.md".to_string());
@@ -3683,6 +3653,34 @@ fn run_init_apply_with_verbosity(
         && !agent_files_to_generate.iter().any(|f| f == "AGENTS.md")
     {
         agent_files_to_generate.push("AGENTS.md".to_string());
+    }
+
+    let mut created_backups = false;
+    let mut backup_count = 0usize;
+    let mut preserved_agent_content = vec![];
+
+    if !init_with.dry_run {
+        for file in &agent_files_to_generate {
+            let path = target_dir.join(file);
+            if !path.exists() {
+                continue;
+            }
+            let template_content = core::assets::get_template(file).unwrap_or_default();
+            let mut hasher = Sha256::new();
+            hasher.update(template_content.as_bytes());
+            let template_hash = format!("{:x}", hasher.finalize());
+            let existing_content = fs::read_to_string(&path).unwrap_or_default();
+            let mut hasher = Sha256::new();
+            hasher.update(existing_content.as_bytes());
+            let existing_hash = format!("{:x}", hasher.finalize());
+            if template_hash != existing_hash {
+                created_backups = true;
+                backup_count += 1;
+                preserved_agent_content.push((file.to_string(), existing_content));
+                let backup_path = target_dir.join(format!("{file}.bak"));
+                fs::rename(&path, &backup_path).map_err(error::DecapodError::IoError)?;
+            }
+        }
     }
 
     // Living specs are project-authored state. A forced init may reconcile
