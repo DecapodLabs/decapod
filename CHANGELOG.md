@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.3](https://github.com/DecapodLabs/decapod/compare/v0.181.2...v0.181.3) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for the accepted release archive proof
+- Refresh VALIDATION.md for the accepted release archive proof
+- Refresh SEMANTICS.md for the accepted release archive proof
+- Refresh SECURITY.md for the accepted release archive proof
+- Refresh README.md for the accepted release archive proof
+- Refresh OPERATIONS.md for the accepted release archive proof
+- Refresh INTERFACES.md for the accepted release archive proof
+- Refresh INTENT.md for the accepted release archive proof
+- Refresh ARCHITECTURE.md for the accepted release archive proof
+- Refresh Dockerfile.decapod for the accepted release archive proof
+- Record the archive spec reviews against the accepted release
+- Bind VALIDATION to the Linux setup archive on the accepted release
+- Bind OPERATIONS to the Linux setup archive on the accepted release
+- Bind INTERFACES to the Linux setup archive on the accepted release
+- Review the Linux build inventory on the accepted release
+- Record the archive proof against the new signed release
+- Integrate signed v0.181.2 before measuring the Linux setup archive
+- Refresh .manifest.json for the reviewed operations contract
+- Bind the operations contract to the reviewed build inventory
+- Document how operators review the Linux build inventory
+- Bind the operating specs to the archive repair
+- Refresh .manifest.json for the archive repair
+- Refresh VALIDATION.md for the archive repair
+- Refresh SEMANTICS.md for the archive repair
+- Refresh SECURITY.md for the archive repair
+- Refresh README.md for the archive repair
+- Refresh OPERATIONS.md for the archive repair
+- Refresh INTERFACES.md for the archive repair
+- Refresh INTENT.md for the archive repair
+- Refresh ARCHITECTURE.md for the archive repair
+- Refresh Dockerfile.decapod for the archive repair
+- Record the source inventory and archive spec reviews
+- Describe the Linux setup proof in VALIDATION
+- Describe the Linux setup proof in INTERFACES
+- Name the proof archive member and exceeded size limit
+- Review the new Linux Bazel source inventory
+- Keep the Linux Bazel executable within the proof archive cap
+- Record the proof archive repair scope
+
 ## [0.181.2](https://github.com/DecapodLabs/decapod/compare/v0.181.1...v0.181.2) - 2026-12-08
 
 ### Fixed
