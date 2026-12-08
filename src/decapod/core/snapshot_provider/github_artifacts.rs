@@ -834,7 +834,7 @@ pub fn discover_workflow_status(
     check_discovered_run(&run, snapshot, &workflow)?;
     Ok(Some(GithubWorkflowStatus { run, workflow }))
 }
-/// Collect one full inventory after polling. Never writes evidence directories.
+
 fn read_jobs(
     runner: &mut impl Runner,
     root: &Path,
@@ -916,6 +916,7 @@ fn confirms_upload(
             .eq(after.steps.iter().filter(|step| step.name != upload_name))
 }
 
+/// Collect one full inventory after polling. Never writes evidence directories.
 pub fn discover_workflow(
     runner: &mut impl Runner,
     snapshot: &snapshot::PreparedSnapshot,
