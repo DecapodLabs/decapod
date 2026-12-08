@@ -1099,6 +1099,11 @@
       "id": "issue-2306-workflow-pair-evidence",
       "summary": "Record passing paired release workflow controller tests",
       "input_digest": "sha256:7e09bb475f25ed51bb44dabc741523217a892f47a6e19ddfb0e7570077369234"
+    },
+    {
+      "id": "issue-2306-paired-controller-review",
+      "summary": "Record source proof review for the release workflow pair",
+      "input_digest": "sha256:203768ef8c5cd99ee08a6f4d19c536f3f0d64b07745baf93ffd62630ba72f967"
     }
   ],
   "intents": {
@@ -1283,6 +1288,40 @@
         "Compare the exact source proof obligations and exclusions before and after the reviewed pair. Reject a missing companion, the normal publisher plus its duplicate, wrong digest, and another workflow path."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
+          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
+          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
+          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
+          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
+          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
+          "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
+          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
+          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The staged controller accepts only one exactly reviewed workflow pair and retains existing source obligations, publisher authority and repository interfaces.",
+          "reviewed_code_fingerprint": "7f5f1ddfac8073d200a12c62cca144b13a5333329a2254359129cb146844407d",
+          "reviewed_diff_fingerprint": "3e3170166f4deee3d499f668609d882948558afe2042328f575cac8997cf35af",
+          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Recognize the independently reviewed paired release workflows",
@@ -1291,7 +1330,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796750928Z"
+      "updated_at": "1796751601Z"
     },
     "trajectory": {
       "active_boundaries": [
