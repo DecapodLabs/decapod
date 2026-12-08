@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.7](https://github.com/DecapodLabs/decapod/compare/v0.181.6...v0.181.7) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json after the TOML materiality release
+- Refresh VALIDATION.md after the TOML materiality release
+- Refresh SEMANTICS.md after the TOML materiality release
+- Refresh SECURITY.md after the TOML materiality release
+- Refresh README.md after the TOML materiality release
+- Refresh OPERATIONS.md after the TOML materiality release
+- Refresh INTERFACES.md after the TOML materiality release
+- Refresh INTENT.md after the TOML materiality release
+- Refresh ARCHITECTURE.md after the TOML materiality release
+- Refresh Dockerfile.decapod after the TOML materiality release
+- Record reviews for the portable source-CI fixtures
+- Restore the reviewed source-CI fixture specification
+- Record current-base review for the source-CI fixtures
+- Integrate signed master after the TOML materiality release
+- Refresh .manifest.json after portable source-CI fixture repair
+- Refresh VALIDATION.md after portable source-CI fixture repair
+- Refresh SEMANTICS.md after portable source-CI fixture repair
+- Refresh SECURITY.md after portable source-CI fixture repair
+- Refresh README.md after portable source-CI fixture repair
+- Refresh OPERATIONS.md after portable source-CI fixture repair
+- Refresh INTERFACES.md after portable source-CI fixture repair
+- Refresh INTENT.md after portable source-CI fixture repair
+- Refresh ARCHITECTURE.md after portable source-CI fixture repair
+- Refresh Dockerfile.decapod after portable source-CI fixture repair
+- Record portable source-CI fixture evidence
+- Document portable source-CI fixture verification
+- Compare canonical paths in the macOS carrier fixture
+- Exercise source-CI expectations on Linux ARM64
+- Record scope for portable source-CI fixtures
+
 ## [0.181.6](https://github.com/DecapodLabs/decapod/compare/v0.181.5...v0.181.6) - 2026-12-08
 
 ### Other
