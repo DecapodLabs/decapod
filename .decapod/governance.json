@@ -2008,6 +2008,11 @@
       "id": "chk-2236-v01817-readme-md",
       "summary": "Refresh README.md on signed v0.181.7 (#2236)",
       "input_digest": "sha256:b1acfe362a2b8e7773719f029a69d895b6b8a6825fa88319358488c8daab2c8a"
+    },
+    {
+      "id": "chk-2236-v01817-security-md",
+      "summary": "Refresh SECURITY.md on signed v0.181.7 (#2236)",
+      "input_digest": "sha256:981db49a96272d76e488ef45561e5d547083e4ecdf969fab18b21f05570c35f1"
     }
   ],
   "intents": {
@@ -2071,9 +2076,9 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md on signed v0.181.6 (fd602825c) with #2236 request-scoped actor and worker isolation boundaries and full upper scaffold.",
-          "reviewed_code_fingerprint": "d0ef1dcfc5d63c39efe9f326c4e37e55f59ee66d2df2cc2dde36ab8be8317a7d",
-          "reviewed_diff_fingerprint": "5b48b1f65c19de7fd90f4cfe9be61c91f030642d01b83ae154cb1099f5ed2aaf",
+          "reason": "Verified SECURITY.md on signed v0.181.7 (de74af0b0) with #2236 request-scoped actor and worker isolation boundaries and full upper scaffold.",
+          "reviewed_code_fingerprint": "c871ea4117bbce4be15cb824b6a1eafc28a109542af2575fd052e39ce9b2f100",
+          "reviewed_diff_fingerprint": "9eeaa8c0d0b204fdb64b00130529c64c8015a2c8383b8b8fe7feb3f278257e3c",
           "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
@@ -2085,7 +2090,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796724199Z"
+      "updated_at": "1796724208Z"
     },
     "trajectory": {
       "active_boundaries": [
