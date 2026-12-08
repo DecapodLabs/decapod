@@ -88,7 +88,8 @@ pub(super) fn github_sources(
         .collect();
     let mut known_inputs = integration::Dependencies::default();
     for workflow in workflows {
-        let Some(inventory) = github::discover_workflow(runner, snapshot, workflow, budget)? else {
+        let Some(mut inventory) = github::discover_workflow(runner, snapshot, workflow, budget)?
+        else {
             for obligation in obligations.iter().filter(|o| o.key.workflow == workflow) {
                 collection.failure(
                     &obligation.key,
@@ -150,6 +151,20 @@ pub(super) fn github_sources(
             "integration-status" | "test-core-status" | "test-cli-status" => 3,
             _ => 2,
         });
+        let required_job_names = jobs
+            .iter()
+            .filter_map(|((logical, matrix), _)| {
+                job_name_with_counts(workflow, logical, matrix.as_deref(), core_total, cli_total)
+                    .ok()
+            })
+            .collect();
+        inventory.recheck_incomplete_uploads(
+            runner,
+            snapshot.root(),
+            &required_job_names,
+            source::custody::UPLOAD_STEP_NAME,
+            budget,
+        )?;
         enum JobPlan<'a> {
             Missing(Vec<&'a profile::Obligation>, io::Error),
             Ready {
@@ -190,13 +205,25 @@ pub(super) fn github_sources(
                     .iter()
                     .filter(|s| s.name() == source::custody::UPLOAD_STEP_NAME)
                     .collect();
-                if uploads.len() != 1
-                    || uploads[0].status() != "completed"
-                    || uploads[0].conclusion() != Some("success")
-                {
-                    return Err(invalid(
-                        "reviewed measured-custody upload step missing/skipped/failed",
-                    ));
+                match uploads.as_slice() {
+                    [] => return Err(invalid("required measured-custody upload step is missing")),
+                    [upload] if upload.status() != "completed" => {
+                        return Err(invalid(
+                            "required measured-custody upload step is incomplete",
+                        ));
+                    }
+                    [upload] if upload.conclusion() != Some("success") => {
+                        return Err(invalid(format!(
+                            "required measured-custody upload step completed without success: {:?}",
+                            upload.conclusion()
+                        )));
+                    }
+                    [_] => {}
+                    _ => {
+                        return Err(invalid(
+                            "required measured-custody upload step is ambiguous",
+                        ));
+                    }
                 }
                 source::custody::artifact_name(
                     &logical,
