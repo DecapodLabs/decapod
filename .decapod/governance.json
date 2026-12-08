@@ -1080,6 +1080,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2286-after-2278-composed-evidence": {
+      "statement": "Use the same targeted entrypoint selection for backup and regeneration. Both targeted and default backup tests passed on the exact composition, including implicit AGENTS.md and all-entrypoint precedence in the targeted fixture.",
+      "falsifier": "Targeted init removes an unselected authored entrypoint or breaks the default backup path.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/init_config_behavior.rs"
+      ]
+    },
     "issue-2286-v01814-targeted-init-proof": {
       "statement": "Targeting AGENTS or CLAUDE preserves the authored bytes and active paths for all unselected entrypoints. All-entrypoint mode adopts all four, and default-mode backup still passes.",
       "falsifier": "A targeted init removes an unselected active file or its authored bytes, or all-entrypoint mode misses a selected file.",
@@ -1109,6 +1117,11 @@
       "id": "issue-2286-after-2278-scope",
       "summary": "Record current-base review for targeted entrypoint initialization",
       "input_digest": "sha256:5fad1baea50a6c123aa4e1dbd40229884d1f80a41bcdfadf8cd71e1bfb14af2e"
+    },
+    {
+      "id": "issue-2286-after-2278-reviews",
+      "summary": "Record verified targeted initialization evidence",
+      "input_digest": "sha256:4fb6bc58329bb898766cc0a0438160b036279b3713e6ced409e2b1fa415be86f"
     }
   ],
   "intents": {
@@ -1152,33 +1165,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The selection changes which existing agent files init backs up. It does not change the contract templates, public flags, or authorization.",
-          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
-          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
+          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
+          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
+          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The selection changes which existing agent files init backs up. It does not change the contract templates, public flags, or authorization.",
-          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
-          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
+          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
+          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
+          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
           "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document exact matching of backup targets to targeted and all-entrypoint initialization.",
-          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
-          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
-          "spec_material_hash": "79a403b2187a810136d10422acc1bbc87b9792ddc91502b2458e733636481d26"
+          "reason": "Document the selected entrypoint backup behavior, implicit AGENTS.md and all-entrypoint mode.",
+          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
+          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
+          "spec_material_hash": "c375ac9473e1dfbca4b88cdc4fd44277dda7249ef85e513928226d09b10161ae"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The selection changes which existing agent files init backs up. It does not change the contract templates, public flags, or authorization.",
-          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
-          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
+          "reason": "The change aligns backups with existing CLI selection and leaves the command interface and access controls intact.",
+          "reviewed_code_fingerprint": "a40a23e17fe4cfff499a91678cebc482b763a6279625942e38a4f20b8faa324a",
+          "reviewed_diff_fingerprint": "374854d3a93fcc6e71e101221508f17fccabfa40a6406bbfcd1dfd35211fa04c",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1190,7 +1203,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796718961Z"
+      "updated_at": "1796718988Z"
     },
     "trajectory": {
       "active_boundaries": [
