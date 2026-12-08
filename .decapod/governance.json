@@ -1097,6 +1097,14 @@
       "proof_refs": [
         "tests/cloud_admin_boundary.rs"
       ]
+    },
+    "issue-2176-after-2172-composed-evidence": {
+      "statement": "Reconcile checkout-scoped Cloud cutover and capacity with accepted storage ownership. Preserve historical SQLite, authenticated Cloud custody, and existing account behavior. Keep the Linux setup artifact within the existing native custody archive bound. The applicable focused tests passed on the composition.",
+      "falsifier": "A Cloud worktree uses retained Local evidence, applies the wrong repository custody, charges capacity to the wrong ledger, or admits an ordinary Local checkout to the Cloud datastore.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_cutover_2176.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1355,6 +1363,11 @@
       "id": "issue-2176-after-2172-scope",
       "summary": "Record the rebased scope for issue #2176",
       "input_digest": "sha256:4d343604586049f64fc6db5377cce28147410b34f1dbece02c12959eac8c2be0"
+    },
+    {
+      "id": "issue-2176-after-2172-reviews",
+      "summary": "Record the Cloud cutover and capacity reviews for issue #2176",
+      "input_digest": "sha256:8e603e2305e6874327ce45fb9352bbf44602b47ead3c1e13f24c98fffc1d70f0"
     }
   ],
   "intents": {
@@ -1398,23 +1411,26 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified refreshed ARCHITECTURE.md for v0.173.11 (#2176)",
-          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
-          "spec_material_hash": "3185913e4090e315c3e54aad2a20b59242e94d2af4fdde2d4eb82246cd803597"
+          "reason": "Rebind the reviewed ARCHITECTURE contract and verified source to signed v0.181.1.",
+          "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
+          "reviewed_diff_fingerprint": "39fddad8cfe2679ff091a52e78011fdc98750ff5861a1d8fcba818e1878a70f8",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified refreshed INTERFACES.md for v0.173.11 (#2176)",
-          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
-          "spec_material_hash": "54088d6cd6ad5f16540cc3828dcd48486cac87623e1e0f4a5031b5ad1a2bdcb0"
+          "reason": "Rebind the reviewed INTERFACES contract and verified source to signed v0.181.1.",
+          "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
+          "reviewed_diff_fingerprint": "39fddad8cfe2679ff091a52e78011fdc98750ff5861a1d8fcba818e1878a70f8",
+          "spec_material_hash": "b487952f1ccef1895a42fc6fb4607944b4b06a4cdc6a5ae0a4f08d7438ed817d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified refreshed SECURITY.md for v0.173.11 (#2176)",
-          "reviewed_code_fingerprint": "b15b9a7075271a4ebe65e6926e29e66459bcba4bd3ab197d81a37ccfdf1e7c2e",
-          "spec_material_hash": "f61042571bd3d7c4c217e8a01d3c7e25e5725a9b00c8570c2ae219a55ac9c1a8"
+          "reason": "Rebind the reviewed SECURITY contract and verified source to signed v0.181.1.",
+          "reviewed_code_fingerprint": "af8e49bf7f02b5c2b89a1641225af6c8fbf1d08d7bf1bc3cea13ea917db7061f",
+          "reviewed_diff_fingerprint": "39fddad8cfe2679ff091a52e78011fdc98750ff5861a1d8fcba818e1878a70f8",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
@@ -1425,7 +1441,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796688850Z"
+      "updated_at": "1796689240Z"
     },
     "trajectory": {
       "active_boundaries": [
