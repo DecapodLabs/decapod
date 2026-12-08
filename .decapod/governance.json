@@ -1104,6 +1104,11 @@
       "id": "issue-2212-2213-after-2278-merge",
       "summary": "Integrate signed master after the TOML materiality release",
       "input_digest": "sha256:656836574442daf34cdbc16eb06cb7c002a4bd9ffacb11a32b2ed5f7cfd19a0d"
+    },
+    {
+      "id": "issue-2212-2213-after-2278-scope",
+      "summary": "Record current-base review for the source-CI fixtures",
+      "input_digest": "sha256:75722a73db50a6eff8185b967c5f1e481576d10d9961b0e9aaf4f89e9d87cd23"
     }
   ],
   "intents": {
@@ -1137,10 +1142,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Make architecture-sensitive fixture expectations explicit and compare canonical executor paths on macOS.",
+      "intent": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64.",
       "phases": [],
       "proof_hooks": [
-        "Verify the executor fixture assertions on macOS with a temporary directory alias and on native Linux ARM64 with the accepted package versions."
+        "Preserve the exact tested fixture bytes and locked dependencies when integrating signed master."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
@@ -1185,7 +1190,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796703774Z"
+      "updated_at": "1796717877Z"
     },
     "trajectory": {
       "active_boundaries": [
