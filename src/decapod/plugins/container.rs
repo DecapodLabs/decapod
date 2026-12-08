@@ -385,6 +385,16 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         workspace.ownership.invocation(),
         &mut spec,
     )?;
+    let _ = crate::core::workspace_ledger::register_container_artifact(
+        &repo,
+        &workspace.path,
+        crate::core::workspace_ledger::ManagedResourceKind::Container,
+        workspace.ownership.invocation(),
+        &docker,
+        &spec.container_name,
+        Some(workspace.branch.clone()),
+        task_id.map(str::to_string),
+    );
 
     let start = Instant::now();
     let output = execute_container_with_timeout(&docker, &spec.args, timeout_seconds).map_err(
@@ -452,6 +462,8 @@ Agent must clear the disable marker through Decapod self-heal before retrying.",
         output.status.success(),
         branch_returned_to_host,
     )?;
+    // Bounded daemonless reconciliation on container exit (#2034).
+    let _ = crate::core::workspace_gc::reconcile_bounded(&repo, "container.exit", false);
 
     let summary = json!({
         "ts": time::now_epoch_z(),
@@ -1379,6 +1391,13 @@ fn prepare_workspace_clone(
     let workspaces_root = repo.join(".decapod").join("workspaces");
     crate::core::fs_permissions::ensure_private_dir(&workspaces_root)
         .map_err(error::DecapodError::IoError)?;
+    let admission = crate::core::workspace_capacity::admit_new_workspace(
+        repo,
+        &workspaces_root,
+        &start_oid,
+        true,
+        None,
+    )?;
 
     let suffix = crate::core::ulid::new_ulid().to_lowercase();
     let dir_name = format!("{}-{}", sanitize_branch_component(branch), &suffix);
@@ -1390,6 +1409,9 @@ fn prepare_workspace_clone(
     let mut ownership = crate::core::workspace_lifecycle::reserve(repo, &workspace_path, true)?;
     ownership.require_container(runtime)?;
     let base_ref = format!("refs/heads/{base_branch}");
+    // Never use mutable hardlink aliasing (--local). Prefer COW reflink object
+    // copy when configured/capable, falling back to isolated --no-local clone.
+    let mut actual_isolation = crate::core::workspace_ledger::IsolationMode::StandaloneClone;
     let clone_output = if git_ref_exists(repo, &base_ref)? {
         Command::new("git")
             .arg("clone")
@@ -1415,6 +1437,23 @@ fn prepare_workspace_clone(
             "git clone failed: {}",
             String::from_utf8_lossy(&clone_output.stderr).trim()
         )));
+    }
+    if admission.isolation_mode == crate::core::workspace_ledger::IsolationMode::ReflinkClone {
+        let src_objects = repo.join(".git").join("objects");
+        let dst_objects = workspace_path.join(".git").join("objects");
+        let staged_objects = workspace_path.join(".git").join("objects.reflink");
+        if src_objects.is_dir()
+            && crate::core::workspace_capacity::try_reflink_copy_dir(&src_objects, &staged_objects)
+                .unwrap_or(false)
+        {
+            if std::fs::remove_dir_all(&dst_objects).is_ok()
+                && std::fs::rename(&staged_objects, &dst_objects).is_ok()
+            {
+                actual_isolation = crate::core::workspace_ledger::IsolationMode::ReflinkClone;
+            } else {
+                let _ = std::fs::remove_dir_all(&staged_objects);
+            }
+        }
     }
 
     // A single-branch clone can copy a stale local base. Fetch the captured
@@ -1455,13 +1494,32 @@ fn prepare_workspace_clone(
     )?;
     let initial_refs = workspace_refs(&workspace_path)?;
     ownership.mark_ready()?;
+    let task_id = workspace::extract_task_ids_from_branch(branch)
+        .into_iter()
+        .next();
+    let _ = crate::core::workspace_ledger::register_clone_resource(
+        repo,
+        &workspace_path,
+        ownership.invocation(),
+        ownership.directory_identity(),
+        actual_isolation,
+        branch,
+        base_commit.trim(),
+        task_id,
+        Some(crate::current_agent_id()),
+        Some(runtime.to_string()),
+    );
 
     Ok(WorkspaceSpec {
         branch: branch.to_string(),
         path: workspace_path,
         base_branch: base_branch.to_string(),
         base_commit: base_commit.trim().to_string(),
-        backend: "local-clone".to_string(),
+        backend: if actual_isolation == crate::core::workspace_ledger::IsolationMode::ReflinkClone {
+            "reflink-clone".to_string()
+        } else {
+            "local-clone".to_string()
+        },
         ownership,
         initial_refs,
     })
@@ -2306,8 +2364,29 @@ fn prepare_container_signer_server(
     if origin.is_empty() || repo_id.is_empty() {
         return Ok(None);
     }
+    let cloud_record = if is_cloud
+        && let Ok(custody_store) = crate::core::cloud_workspace::CloudCustodyStore::machine()
+        && let Ok(Some(record)) = custody_store.load(repo_root, workspace)
+    {
+        if let Some(bound_repo) = record.repository.as_deref()
+            && bound_repo != repo_id
+        {
+            return Err(error::DecapodError::ValidationError(format!(
+                "CLOUD_CUSTODY_PROJECT_MISMATCH: container custody record belongs to repository '{}' rather than '{}'",
+                bound_repo, repo_id
+            )));
+        }
+        Some((custody_store, record))
+    } else {
+        None
+    };
+    let signer_scope = cloud_record
+        .as_ref()
+        .map(|(_, record)| record.project_id.clone())
+        .unwrap_or_else(|| repo_id.clone());
     let key_store =
-        crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, &repo_id, repo_root).ok();
+        crate::core::cloud_dpop::DeviceKeyStore::for_project(&origin, &signer_scope, repo_root)
+            .ok();
     let sock_name = format!(
         "signer-{}.sock",
         crate::core::ulid::new_ulid().to_lowercase()
@@ -2323,7 +2402,7 @@ fn prepare_container_signer_server(
     };
     let agent = crate::current_agent_id();
     let policy = crate::core::container_signer::ContainerSignerPolicy {
-        allowed_repository: repo_id.clone(),
+        allowed_repository: signer_scope.clone(),
         allowed_origin: origin,
         allowed_agent_id: agent,
         credentials: creds.clone(),
@@ -2337,11 +2416,10 @@ fn prepare_container_signer_server(
         std::sync::Arc<dyn crate::core::container_signer::ContainerCloudRelayHandler>,
     > = None;
     let mut handoff_envs: Vec<String> = Vec::new();
-    if is_cloud
-        && let Ok(custody_store) = crate::core::cloud_workspace::CloudCustodyStore::machine()
-        && let Ok(Some(mut record)) = custody_store.load(repo_root, workspace)
+    if let Some((custody_store, mut record)) = cloud_record
         && let Some(id) = identity
     {
+        record.repository = Some(id.canonical_name.clone());
         record.container_expected = true;
         record.container_runtime = Some(runtime.to_string());
         record.container_name = Some(spec.container_name.clone());
@@ -2359,11 +2437,13 @@ fn prepare_container_signer_server(
         let executor =
             std::sync::Arc::new(crate::core::cloud_workspace::LiveHostCloudRelayExecutor {
                 project_root: repo_root.to_path_buf(),
-                identity: id,
+                identity: id.clone(),
+                expected_project_id: Some(record.project_id.clone()),
             });
         relay = Some(std::sync::Arc::new(
             crate::core::cloud_workspace::HostCloudRelayHandler {
                 project_id: record.project_id.clone(),
+                repository: Some(id.canonical_name.clone()),
                 workspace_id: record.workspace_id.clone(),
                 worktree_path: workspace
                     .canonicalize()
@@ -2410,7 +2490,7 @@ fn prepare_container_signer_server(
         "-e".to_string(),
         format!("DECAPOD_CONTAINER_SIGNER_SOCKET={sock_str}"),
         "-e".to_string(),
-        format!("DECAPOD_CONTAINER_SIGNER_REPO={repo_id}"),
+        format!("DECAPOD_CONTAINER_SIGNER_REPO={signer_scope}"),
     ];
     spliced.extend(handoff_envs);
     spec.args.splice(insert_idx..insert_idx, spliced);

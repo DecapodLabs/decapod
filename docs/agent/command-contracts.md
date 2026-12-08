@@ -325,6 +325,10 @@ always stops at a decision gate; Decapod never force-pushes silently.
 
 ### Operation: `AgentInit`
 ### Operation: `WorkspaceStatus`
+### Operation: `TodoClaim`
+### Operation: `TodoAdd`
+### Operation: `TodoDone`
+### Operation: `TodoList`
 ### Operation: `WorkspaceEnsure`
 ### Operation: `WorkspacePublish`
 ### Operation: `ContextResolve`
@@ -635,6 +639,10 @@ which requires the prior journal to be archived in Git (`SCOPE_RECONCILIATION_AR
 rejects ambiguous task or scope matches (`SCOPE_RECONCILIATION_AMBIGUOUS`), preserves
 original intent, custody events, checks, and checkpoints, resets plan approval to `DRAFT`,
 and is idempotent once canonical.
+
+- `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`: Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034). Defaults to dry-run unless `--apply` is specified. Verifies merge ancestry/patch-equivalence or authenticated PR merge evidence, Cloud custody resolution (fail-closed when unresolved/offline), directory identity `(dev, ino, birth/xattr)` under flock, and full uniqueness preservation (dirty state, hidden index flags `ls-files -v`, submodules, stashes, extra local refs/tags, reflog-only unique commits, ignored non-reproducible assets). `--force` never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work.
+- `decapod workspace storage [--json]`: Reports physical byte accounting (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, never following symlinks), apparent vs physical vs shared/COW bytes, storage amplification ratio, and #2035 category attribution (`git_packs`, `tracked_checkout`, `reproducible_build_outputs`, `ignored_nonreproducible`, `model_assets`, `evidence`, `decapod_state`, `shared_caches`, `container_runtime`).
+- RPC ops `workspace.gc` and `workspace.storage` expose the same contracts structurally.
 
 ## `decapod todo journal reconcile-legacy`
 

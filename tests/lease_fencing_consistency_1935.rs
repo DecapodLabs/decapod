@@ -1662,6 +1662,7 @@ fn fencing_1935_clock_anomaly_preserves_monotonic_fences_and_cloud_custody_rejec
         version: 1,
         origin: "https://propodus.example.invalid".into(),
         project_id: "proj_1".into(),
+        repository: None,
         task_id: "t_fenced".into(),
         task_title: "Fenced cloud task".into(),
         native_task_version: 3,

@@ -183,6 +183,11 @@ def decapod_targets():
         srcs = ["src/main.rs"],
         edition = "2024",
         crate_features = ["supabase-cloud"],
+        # The CI setup receipt includes this executable within a 128 MiB member limit.
+        rustc_flags = select({
+            "@bazel_tools//src/conditions:linux": ["-Cstrip=debuginfo"],
+            "//conditions:default": [],
+        }),
         deps = [
             ":decapod_lib",
         ] + all_crate_deps(normal = True),

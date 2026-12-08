@@ -2565,6 +2565,19 @@ pub(crate) fn prepare_verified_completion(
     prepare_verified_completion_for_cli(store, repo_root, todo_id, artifact_paths, false)
 }
 
+/// Prepare verified completion using an explicit in-process kernel validator
+/// collector rather than spawning `std::env::current_exe()`.
+pub(crate) fn prepare_verified_completion_with_collector(
+    store: &Store,
+    repo_root: &Path,
+    todo_id: &str,
+    artifact_paths: Vec<String>,
+    collect: impl FnOnce() -> Result<(bool, String), error::DecapodError>,
+) -> Result<PreparedTodoVerification, error::DecapodError> {
+    crate::core::validation_runtime::require_full_readiness_environment()?;
+    prepare_verified_completion_with(store, repo_root, todo_id, artifact_paths, collect)
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct PreparedDoneHandoff {

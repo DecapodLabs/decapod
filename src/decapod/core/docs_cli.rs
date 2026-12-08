@@ -453,7 +453,11 @@ with `decapod govern trajectory reconcile-scope [--task-id <id>] [--run-id <id>]
 which requires the prior journal to be archived in Git (`SCOPE_RECONCILIATION_ARCHIVE_REQUIRED`),
 rejects ambiguous task or scope matches (`SCOPE_RECONCILIATION_AMBIGUOUS`), preserves
 original intent, custody events, checks, and checkpoints, resets plan approval to `DRAFT`,
-and is idempotent once canonical."#
+and is idempotent once canonical.
+
+- `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]`: Unified daemonless post-merge workspace and execution-scratch garbage collector (#2034). Defaults to dry-run unless `--apply` is specified. Verifies merge ancestry/patch-equivalence or authenticated PR merge evidence, Cloud custody resolution (fail-closed when unresolved/offline), directory identity `(dev, ino, birth/xattr)` under flock, and full uniqueness preservation (dirty state, hidden index flags `ls-files -v`, submodules, stashes, extra local refs/tags, reflog-only unique commits, ignored non-reproducible assets). `--force` never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work.
+- `decapod workspace storage [--json]`: Reports physical byte accounting (`blocks * 512`, hardlink-deduplicated by `(st_dev, st_ino)`, never following symlinks), apparent vs physical vs shared/COW bytes, storage amplification ratio, and #2035 category attribution (`git_packs`, `tracked_checkout`, `reproducible_build_outputs`, `ignored_nonreproducible`, `model_assets`, `evidence`, `decapod_state`, `shared_caches`, `container_runtime`).
+- RPC ops `workspace.gc` and `workspace.storage` expose the same contracts structurally."#
 }
 
 pub fn readiness_config_contract() -> &'static str {
@@ -869,15 +873,31 @@ fn backend_selection_config_contract() -> &'static str {
 }
 
 fn shared_claim_config_contract() -> &'static str {
-    r#"## Minimum disk space for new linked worktrees
+    r#"## Minimum disk space and capacity budgets for managed workspaces (#2035)
 
 Set `workspace.min_free_bytes` to an optional floor in bytes on the filesystem
-that holds the managed worktree directory. Decapod reads the value from the
-exact committed base selected for the new worktree. An absent or zero value
-leaves the check disabled. A configured floor denies new allocation when the
-available bytes fall below it or the filesystem measurement is unavailable.
-Reusing an existing registered worktree does not allocate another checkout.
-The measurement is a point-in-time check. It does not reserve filesystem space.
+that holds the managed worktree or container clone directory. Decapod reads the
+value from the exact committed base selected for the new workspace. An absent or
+zero value leaves the check disabled. A configured floor denies new allocation
+when the available bytes fall below it or the filesystem measurement is
+unavailable. Reusing an existing registered worktree does not allocate another
+checkout. The measurement is a point-in-time check. It does not reserve
+filesystem space.
+
+Additional optional committed-base `[workspace]` keys govern #2034/#2035 storage
+budgets and N-agent admission:
+- `workspace.soft_free_bytes`: soft free-space threshold that triggers bounded automatic GC before admission.
+- `workspace.repo_budget_bytes`: physical byte budget across the repository and managed workspaces.
+- `workspace.workstream_budget_bytes`: physical byte budget per workstream.
+- `workspace.max_concurrent_workspaces`: concurrent active workspace cap.
+- `workspace.isolation_mode`: `auto | linked_worktree | standalone_clone | reflink_clone | trusted_alternates | sparse_worktree`.
+- `workspace.gc_debounce_seconds`: minimum interval between opportunistic bounded GC passes (bypassed under capacity pressure).
+- `workspace.override_authority`: explicit authority label required to override soft/budget capacity denials.
+
+When pressure exceeds a configured budget or floor, admission runs bounded #2034
+GC once before denying with `WORKSPACE_CAPACITY_EXCEEDED` or
+`WORKSPACE_DISK_SPACE_LOW` diagnostics carrying `reclaimable_bytes`, `live_bytes`,
+and `uncertain_bytes`.
 
 ## Invalid configuration and repair (#1771)
 

@@ -212,6 +212,47 @@ pub(crate) enum WorkspaceCommand {
         #[clap(long)]
         force: bool,
     },
+    /// Attach an externally provisioned Git worktree into Decapod authoring custody (#2215)
+    Attach {
+        /// Actively claimed Decapod task ID to bind to this worktree
+        #[clap(long = "task-id")]
+        task_id: String,
+        /// Optional non-authoritative external correlation reference (never confers authority)
+        #[clap(long = "external-ref")]
+        external_ref: Option<String>,
+    },
+    /// Release Decapod authoring custody for an externally provisioned worktree without deleting files or branches (#2215)
+    Detach,
+    /// Garbage-collect merged workspaces and expired build scratch (#2034)
+    Gc {
+        /// Compute exact reclamation decisions without mutating disk or ledger
+        #[clap(long = "dry-run")]
+        dry_run: bool,
+        /// Apply eligible reclamations (default is dry-run unless --apply is set)
+        #[clap(long)]
+        apply: bool,
+        /// Only consider candidates modified on or before YYYY-MM-DD (UTC)
+        #[clap(long, value_name = "YYYY-MM-DD")]
+        before: Option<String>,
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+        /// Include explicit operator review plan for pre-receipt LegacyUnverified directories
+        #[clap(long = "legacy-plan")]
+        legacy_plan: bool,
+        /// Include finished task-scoped BuildScratch directories
+        #[clap(long = "include-scratch")]
+        include_scratch: bool,
+        /// Force flag (never bypasses identity, ownership, custody, Cloud unresolved state, or unique unpublished work)
+        #[clap(long)]
+        force: bool,
+    },
+    /// Report physical byte accounting and storage amplification by category (#2035)
+    Storage {
+        /// Output machine-readable JSON
+        #[clap(long)]
+        json: bool,
+    },
 }
 
 #[derive(clap::Args, Debug)]
@@ -749,14 +790,43 @@ pub struct WorkspaceConfigSection {
         skip_serializing_if = "crate::core::container_signer::WorkspaceCredentialsConfig::is_default"
     )]
     pub credentials: crate::core::container_signer::WorkspaceCredentialsConfig,
-    /// Minimum available bytes on the local worktree destination filesystem.
+    /// Minimum available bytes on the local worktree/clone destination filesystem (hard floor).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_free_bytes: Option<u64>,
+    /// Soft free-space threshold that triggers bounded automatic GC before admission.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub soft_free_bytes: Option<u64>,
+    /// Maximum physical byte budget across the repository and its managed workspaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repo_budget_bytes: Option<u64>,
+    /// Maximum physical byte budget per workstream.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workstream_budget_bytes: Option<u64>,
+    /// Maximum number of concurrent active managed workspaces.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_concurrent_workspaces: Option<usize>,
+    /// Preferred workspace isolation mode (`auto|linked_worktree|standalone_clone|reflink_clone|trusted_alternates|sparse_worktree`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub isolation_mode: Option<crate::core::workspace_ledger::IsolationMode>,
+    /// Minimum seconds between opportunistic bounded GC passes (bypassed under capacity pressure).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gc_debounce_seconds: Option<u64>,
+    /// Explicit authority role/token required to override soft/budget capacity denials.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub override_authority: Option<String>,
 }
 
 impl WorkspaceConfigSection {
     pub fn is_default(&self) -> bool {
-        self.credentials.is_default() && self.min_free_bytes.is_none()
+        self.credentials.is_default()
+            && self.min_free_bytes.is_none()
+            && self.soft_free_bytes.is_none()
+            && self.repo_budget_bytes.is_none()
+            && self.workstream_budget_bytes.is_none()
+            && self.max_concurrent_workspaces.is_none()
+            && self.isolation_mode.is_none()
+            && self.gc_debounce_seconds.is_none()
+            && self.override_authority.is_none()
     }
 }
 
@@ -1181,6 +1251,16 @@ pub struct RepoContext {
     /// release is only reported (#1533).
     #[serde(default, skip_serializing_if = "is_false")]
     pub session_auto_update: bool,
+    /// Optional explicit forge-independent Git delivery remote URL (e.g. non-GitHub
+    /// SSH/HTTPS remote or explicitly opted-in bare Git delivery remote). Must match
+    /// accepted base policy; candidate-only edits cannot redirect delivery (#2216).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delivery_remote_url: Option<String>,
+    /// Explicit opt-in permitting a verified bare local filesystem Git repository
+    /// (never a non-bare local worktree parent) as a Tier 2 (`git_published`)
+    /// delivery endpoint under accepted `repo.pr-readiness.v1` local proof (#2216).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub allow_local_git_delivery_remote: bool,
 }
 
 impl RepoContext {
@@ -1520,14 +1600,23 @@ pub(crate) enum CloudProjectCommand {
     },
     /// Enroll a repository project into Decapod Cloud (`AccountOperation::RepositoryEnroll`).
     Enroll {
-        /// Optional managed project identifier (defaults to the current checkout repository).
-        #[clap(long)]
-        project_id: Option<String>,
+        /// Target repository `<owner>/<repo>` slug (defaults to the current checkout repository).
+        #[clap(long, alias = "project-id")]
+        repository: Option<String>,
         /// Target cloud organization identifier.
         #[clap(long, alias = "org")]
         organization_id: Option<String>,
-        /// Optional target plan tier for enrollment.
+        /// SCM provider (`github` or `gitlab`; inferred from git origin when omitted).
         #[clap(long)]
+        provider: Option<String>,
+        /// Read the verified SCM provider token strictly from standard input (never via argv).
+        #[clap(long = "provider-token-stdin", alias = "secret-stdin")]
+        provider_token_stdin: bool,
+        /// Optional canonical UUID request identifier for idempotent enrollment retries.
+        #[clap(long)]
+        request_id: Option<String>,
+        /// Deprecated compatibility flag; ignored on wire (Propodus rejects `plan_tier`).
+        #[clap(long, hide = true)]
         plan_tier: Option<String>,
     },
 }
@@ -1693,9 +1782,12 @@ pub(crate) enum CloudBillingCommand {
         #[clap(long, alias = "org")]
         organization_id: Option<String>,
     },
-    /// Inspect live included usage and spend-cap warning state for a cloud project.
+    /// Inspect live included usage and spend-cap warning state for a cloud organization or project.
     Limits {
-        /// Optional managed project identifier (uses the routed project when omitted).
+        /// Target cloud organization identifier (queries `/resource-limits` directly when provided or resolved).
+        #[clap(long, alias = "org")]
+        organization_id: Option<String>,
+        /// Optional managed project identifier (queries `/account-status` with `operation="resource_limits"` when given without `--org`).
         #[clap(long)]
         project_id: Option<String>,
     },
@@ -1852,7 +1944,32 @@ pub(crate) enum CloudUpgradesCommand {
 #[derive(Subcommand, Debug)]
 pub(crate) enum SessionCommand {
     /// Acquire a new session token (required before using other commands)
-    Acquire,
+    Acquire {
+        /// Read caller-provided session password from stdin (refuses empty/oversized secrets; never echoed)
+        #[clap(long, conflicts_with = "password_file")]
+        password_stdin: bool,
+        /// Write generated session password atomically (mode 0600 on Unix) to this file and suppress stdout secret
+        #[clap(long, value_name = "PATH", conflicts_with = "password_stdin")]
+        password_file: Option<PathBuf>,
+        /// Output format: 'text' or 'json'. JSON output never includes plaintext password.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
+    /// Renew an active authenticated session's TTL (and optionally rotate its secret)
+    Renew {
+        /// Read session password from stdin instead of DECAPOD_SESSION_PASSWORD (never echoed)
+        #[clap(long)]
+        password_stdin: bool,
+        /// Rotate the session password atomically while renewing TTL
+        #[clap(long)]
+        rotate: bool,
+        /// Write rotated session password atomically (mode 0600 on Unix) to this file and suppress stdout secret
+        #[clap(long, value_name = "PATH", requires = "rotate")]
+        password_file: Option<PathBuf>,
+        /// Output format: 'text' or 'json'. JSON output never includes plaintext password.
+        #[clap(long, default_value = "text", value_parser = ["text", "json"])]
+        format: String,
+    },
     /// Show current session status
     Status,
     /// Release the current session token

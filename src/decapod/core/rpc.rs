@@ -157,6 +157,70 @@ pub struct TodoClaimParams {
     pub intent_anchor: Option<String>,
 }
 
+/// Add a task over RPC under explicit caller directory and actor scope.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoAddParams {
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default = "default_todo_priority")]
+    pub priority: String,
+    #[serde(default)]
+    pub tags: String,
+    #[serde(default)]
+    pub owner: String,
+    #[serde(default)]
+    pub due: Option<String>,
+    #[serde(default, rename = "ref")]
+    pub ref_id: String,
+    #[serde(default)]
+    pub scope: String,
+    #[serde(default)]
+    pub dir: Option<String>,
+    #[serde(default)]
+    pub depends_on: String,
+    #[serde(default)]
+    pub blocks: String,
+    #[serde(default)]
+    pub parent: Option<String>,
+    #[serde(default)]
+    pub one_shot: i32,
+}
+
+fn default_todo_priority() -> String {
+    "medium".to_string()
+}
+
+/// Complete a task over RPC under explicit caller actor scope.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoDoneParams {
+    pub id: String,
+    #[serde(default)]
+    pub validated: bool,
+    #[serde(default)]
+    pub commit: Option<String>,
+    #[serde(default)]
+    pub artifact: Vec<String>,
+}
+
+/// Read-only task listing over RPC.
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TodoListParams {
+    #[serde(default)]
+    pub status: Option<String>,
+    #[serde(default)]
+    pub scope: Option<String>,
+    #[serde(default)]
+    pub tags: Option<String>,
+    #[serde(default)]
+    pub title_search: Option<String>,
+    #[serde(default)]
+    pub dir: Option<String>,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct WorkspaceStatusResult {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -196,7 +260,13 @@ pub struct WorkspacePublishResult {
     pub remote_url: String,
     pub pr_url: Option<String>,
     #[serde(default)]
+    pub delivery_tier: crate::core::workspace::DeliveryTier,
+    #[serde(default)]
     pub remote_verified: bool,
+    #[serde(default)]
+    pub git_published: bool,
+    #[serde(default)]
+    pub forge_admitted: bool,
     #[serde(default)]
     pub pr_verified: bool,
     #[serde(default)]
@@ -1001,13 +1071,21 @@ pub struct CloudBillingParams {
     pub project_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CloudEnrollParams {
     #[serde(default)]
     pub organization_id: Option<String>,
     #[serde(default)]
+    pub repository: Option<String>,
+    #[serde(default)]
     pub project_id: Option<String>,
+    #[serde(default)]
+    pub provider: Option<String>,
+    #[serde(default)]
+    pub provider_token: Option<crate::core::cloud_admin::RedactedSecret>,
+    #[serde(default)]
+    pub request_id: Option<String>,
     #[serde(default)]
     pub plan_tier: Option<String>,
 }
@@ -1655,6 +1733,21 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "workspace.gc".to_string(),
+                description: "Inspect or reclaim verified merged workspaces and expired build scratch"
+                    .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "workspace.storage".to_string(),
+                description:
+                    "Measure physical byte accounting, storage amplification, and category breakdown"
+                        .to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "eval.gate".to_string(),
                 description: "Run variance-aware statistical promotion gate over eval aggregates"
                     .to_string(),
@@ -1684,14 +1777,38 @@ pub(crate) fn static_capabilities() -> CapabilitiesReport {
                 cost: "low".to_string(),
             },
             Capability {
+                name: "todo.add".to_string(),
+                description: "Create a TODO task under authenticated RPC actor scope".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "todo.claim".to_string(),
                 description: "Attempt an authenticated exclusive TODO claim over RPC".to_string(),
                 stability: "beta".to_string(),
                 cost: "low".to_string(),
             },
             Capability {
+                name: "todo.done".to_string(),
+                description: "Complete a TODO task under authenticated RPC actor scope".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "todo.list".to_string(),
+                description: "List TODO tasks read-only over RPC".to_string(),
+                stability: "beta".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
                 name: "session.acquire".to_string(),
-                description: "Acquire or renew an agent session token".to_string(),
+                description: "Acquire a bounded agent session token (supports non-TTY password file or stdin without plaintext stdout leakage)".to_string(),
+                stability: "stable".to_string(),
+                cost: "low".to_string(),
+            },
+            Capability {
+                name: "session.renew".to_string(),
+                description: "Renew an active authenticated agent session TTL and optionally rotate its secret atomically".to_string(),
                 stability: "stable".to_string(),
                 cost: "low".to_string(),
             },
@@ -2494,6 +2611,7 @@ fn is_read_only_rpc_op(op: &str) -> bool {
         || matches!(
             op,
             "workspace.status"
+                | "workspace.storage"
                 | "context.resolve"
                 | "context.scope"
                 | "context.capsule.query"

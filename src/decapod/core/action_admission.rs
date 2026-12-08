@@ -4963,6 +4963,9 @@ pub struct SecurityReadinessReport {
     pub ready: bool,
     pub enforcement_profile: String,
     pub policy_source: String,
+    /// The hosted route has no authoritative action-evidence inspection contract.
+    #[serde(default)]
+    pub cloud_evidence_unavailable: bool,
     pub minimum_qualification: Option<BoundaryQualification>,
     pub require_causal_witness: bool,
     pub require_forge_protection: bool,
@@ -5256,7 +5259,17 @@ pub fn verify_security_readiness_for_candidate(
     };
     let require_causal_witness = effective_cfg.security.effective_require_causal_witness();
 
-    // 3. Load persisted admissions, execution claims, witnesses, receipts, and durable flow taint.
+    // Local action receipts belong to the Local backend, including when the
+    // checkout is cutting over to Cloud and the main checkout remains Local.
+    let cloud_evidence_unavailable = effective_cfg.repo.effective_backend().is_cloud()
+        || crate::core::cloud_workspace::is_cloud_project(&canonical_root);
+    if cloud_evidence_unavailable && require_causal_witness {
+        blockers.push(SecurityReadinessBlocker {
+            code: "SECURITY_CLOUD_EVIDENCE_UNAVAILABLE".to_string(),
+            detail: "The current Cloud contract cannot supply the required action execution witnesses and reconciliation receipts.".to_string(),
+            recovery: "Use an authoritative Cloud security evidence capability before validating this mandatory security profile.".to_string(),
+        });
+    }
     let db_path = store_root.join(schemas::LOCAL_DB_NAME);
 
     let mut persisted_admissions: BTreeMap<String, PersistedAdmissionRecord> = BTreeMap::new();
@@ -5265,7 +5278,7 @@ pub fn verify_security_readiness_for_candidate(
     let mut persisted_receipts: BTreeMap<String, ActionEffectReceipt> = BTreeMap::new();
     let mut active_taint_labels: BTreeSet<String> = BTreeSet::new();
 
-    if db_path.exists() {
+    if !cloud_evidence_unavailable && db_path.exists() {
         let taint_wt_key = format!(
             "{ACTION_FLOW_TAINT_DEDUPE_PREFIX}{}",
             compute_flow_taint_scope_hash(&org_id, &repo_id, &worktree_id)
@@ -5594,6 +5607,7 @@ pub fn verify_security_readiness_for_candidate(
         ready: blockers.is_empty(),
         enforcement_profile: profile.as_str().to_string(),
         policy_source,
+        cloud_evidence_unavailable,
         minimum_qualification: min_qual,
         require_causal_witness,
         require_forge_protection: effective_cfg.security.require_forge_protection,

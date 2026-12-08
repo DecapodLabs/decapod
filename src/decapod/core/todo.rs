@@ -39,7 +39,10 @@ mod legacy_todo_recovery;
 #[path = "task_journal.rs"]
 mod task_journal;
 pub use authoring::{
-    admit_authoring, check_authoring, enforce_shared_resource_available, release_authoring_binding,
+    AuthoringBindingInfo, OWNERSHIP_KIND_DECAPOD_MANAGED, OWNERSHIP_KIND_EXTERNALLY_PROVISIONED,
+    admit_authoring, admit_external_authoring, check_authoring, detach_external_authoring,
+    enforce_shared_resource_available, is_externally_provisioned_worktree,
+    list_externally_provisioned_bindings, lookup_authoring_binding, release_authoring_binding,
 };
 pub(crate) use authoring::{authoring_actor_required_error, is_missing_or_unknown_actor};
 #[cfg(test)]
@@ -1456,7 +1459,9 @@ fn ensure_schema(conn: &Connection) -> Result<(), error::DecapodError> {
         "CREATE TABLE IF NOT EXISTS authoring_bindings (
         worktree_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, agent_id TEXT NOT NULL,
         lease_generation INTEGER NOT NULL, branch TEXT NOT NULL,
-        repository_id TEXT NOT NULL, updated_at TEXT NOT NULL);
+        repository_id TEXT NOT NULL, updated_at TEXT NOT NULL,
+        ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed',
+        external_ref TEXT);
         DELETE FROM authoring_bindings
         WHERE rowid NOT IN (
             SELECT MAX(rowid) FROM authoring_bindings GROUP BY task_id
@@ -1464,6 +1469,15 @@ fn ensure_schema(conn: &Connection) -> Result<(), error::DecapodError> {
         CREATE UNIQUE INDEX IF NOT EXISTS idx_authoring_bindings_task_id
         ON authoring_bindings(task_id);",
     )?;
+    // Idempotent column migrations for existing authoring_bindings schemas (#2215).
+    let _ = conn.execute(
+        "ALTER TABLE authoring_bindings ADD COLUMN ownership_kind TEXT NOT NULL DEFAULT 'decapod_managed'",
+        [],
+    );
+    let _ = conn.execute(
+        "ALTER TABLE authoring_bindings ADD COLUMN external_ref TEXT",
+        [],
+    );
     conn.execute_batch(schemas::STORAGE_COMPONENTS_SCHEMA)
         .map_err(error::DecapodError::StorageError)?;
     conn.execute_batch(schemas::STORAGE_COMPONENT_REFS_SCHEMA)
@@ -9321,7 +9335,10 @@ async fn run_cloud_todo_command_with_store_async(
                     crate::core::repo_identity::resolve_repository_identity(&_project_root)
                 && let Ok((transport, routed)) =
                     crate::core::cloud_proof::DactylProofControlTransport::from_context(
-                        &main_repo, &identity,
+                        crate::core::cloud_workspace::resolve_cloud_config_root(
+                            &main_repo, &toplevel,
+                        ),
+                        &identity,
                     )
             {
                 let live = crate::core::cloud_proof::custody_get(
@@ -9675,8 +9692,12 @@ fn cloud_heartbeat_or_renew_lease(
     }
 
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let custody_store = CloudCustodyStore::machine()?;
     let mut record = custody_store
         .find_custody_for_task(
@@ -9774,8 +9795,12 @@ fn cloud_release_custody_if_bound(
         let _ = custody_store.remove_lease_metadata(&identity.canonical_name, id);
         return Ok(());
     }
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     custody_release_or_reconcile(
         &transport,
         &custody_store,
@@ -9833,8 +9858,12 @@ fn cloud_handoff_task(
     }
     let (project_root, main_repo, toplevel) = resolve_cloud_repo_roots(root);
     let identity = crate::core::repo_identity::resolve_repository_identity(&project_root)?;
-    let (transport, routed) =
-        crate::core::cloud_proof::DactylProofControlTransport::from_context(&main_repo, &identity)?;
+    let config_root =
+        crate::core::cloud_workspace::resolve_cloud_config_root(&main_repo, &toplevel);
+    let (transport, routed) = crate::core::cloud_proof::DactylProofControlTransport::from_context(
+        config_root,
+        &identity,
+    )?;
     let custody_store = CloudCustodyStore::machine()?;
     let bound = custody_store.find_custody_for_task(
         &main_repo,
@@ -10257,6 +10286,9 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 out["verification_status"] = serde_json::json!("CLAIMED");
                 out["remediation"] = serde_json::json!(remediation);
             }
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ = crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.done", false);
+            }
             out
         }
         TodoCommand::Archive { id, id_positional } => {
@@ -10264,7 +10296,7 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
             let current = get_task_local(root, &task_id)?.ok_or_else(|| {
                 error::DecapodError::ValidationError(format!("Task {task_id} not found"))
             })?;
-            update_status(
+            let out = update_status(
                 store,
                 &task_id,
                 current.revision,
@@ -10280,7 +10312,12 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                     error::DecapodError::MutationRejectedBeforeWrite(reason)
                 }
                 other => other,
-            })?
+            })?;
+            if let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.archive", false);
+            }
+            out
         }
         TodoCommand::Comment { id, comment } => comment_task(root, id, comment)?,
         TodoCommand::Edit {
@@ -10315,14 +10352,15 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 *lease_seconds,
                 intent_anchor.clone(),
             )?;
-            let status = out
+            let claim_ok = out
                 .get("status")
                 .and_then(|v| v.as_str())
-                .unwrap_or("error");
+                .unwrap_or("error")
+                == "ok";
             let in_container = env_bool("DECAPOD_CONTAINER", false);
             let autorun_enabled = env_bool("DECAPOD_CLAIM_AUTORUN", true);
 
-            if *mode == ClaimMode::Exclusive && status == "ok" && !in_container && autorun_enabled {
+            if *mode == ClaimMode::Exclusive && claim_ok && !in_container && autorun_enabled {
                 let launch = if crate::core::group_broker::is_internal_invocation() {
                     serde_json::json!({"status": "pending", "code": "claim_container_followup"})
                 } else {
@@ -10339,6 +10377,11 @@ pub fn run_todo_cli_with_cloud_factory_in_workspace<F: CloudTodoStoreFactory>(
                 if let Some(obj) = out.as_object_mut() {
                     obj.insert("container".to_string(), launch);
                 }
+            }
+
+            if claim_ok && let Some(repo_root) = root.parent().and_then(|p| p.parent()) {
+                let _ =
+                    crate::core::workspace_gc::reconcile_bounded(repo_root, "todo.claim", false);
             }
 
             out
@@ -10787,6 +10830,158 @@ fn mark_todo_claimed_pending_proof(
             )
         },
     )
+}
+
+/// Complete a task for an explicit actor and workspace root without reading
+/// process-global environment variables or spawning `std::env::current_exe()`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn complete_task_for_actor<F>(
+    store: &Store,
+    workspace_root: &Path,
+    actor: &str,
+    task_id: &str,
+    validated: bool,
+    commit: Option<&str>,
+    artifact: &[String],
+    in_process_validator: Option<F>,
+) -> Result<serde_json::Value, error::DecapodError>
+where
+    F: FnOnce() -> Result<(bool, String), error::DecapodError>,
+{
+    let root = &store.root;
+    if let Some((cloud, identity)) = cloud_runtime(root)? {
+        let project_root = project_root_from_store_root(root)?;
+        let factory = inline_cloud_todo_factory(&project_root);
+        let journal = CloudTodoJournal::machine()?;
+        let cmd = TodoCommand::Done {
+            id: Some(task_id.to_string()),
+            id_positional: None,
+            validated,
+            commit: commit.map(str::to_string),
+            artifact: artifact.to_vec(),
+        };
+        return run_cloud_todo_command_with_factory(
+            &project_root,
+            &cmd,
+            &cloud,
+            &identity,
+            &factory,
+            None,
+            Some(&journal),
+        );
+    }
+
+    let project_root = workspace_root.to_path_buf();
+    if commit.is_none() {
+        crate::core::effective_grant::enforce_task_operation_if_delegated(
+            &project_root,
+            root,
+            "todo.done",
+            actor,
+            task_id,
+            None,
+            &[],
+        )?;
+        if crate::plan_governance::load_plan(&project_root)?.is_some() {
+            crate::plan_governance::ensure_execute_ready(
+                crate::plan_governance::ExecuteCheckInput {
+                    project_root: &project_root,
+                    store_root: root,
+                    todo_id: Some(task_id),
+                },
+            )?;
+        }
+    }
+    if commit.is_some() && (!validated || !artifact.is_empty()) {
+        return Err(error::DecapodError::ValidationError(
+            "Historical completion requires --validated and cannot capture replacement --artifact inputs".into(),
+        ));
+    }
+    let prepared = if let Some(sha) = commit {
+        Some(verify::prepare_historical_completion(
+            store,
+            &project_root,
+            task_id,
+            sha,
+        )?)
+    } else if validated {
+        if let Some(collector) = in_process_validator {
+            Some(verify::prepare_verified_completion_with_collector(
+                store,
+                &project_root,
+                task_id,
+                artifact.to_vec(),
+                collector,
+            )?)
+        } else {
+            Some(verify::prepare_verified_completion(
+                store,
+                &project_root,
+                task_id,
+                artifact.to_vec(),
+            )?)
+        }
+    } else {
+        None
+    };
+
+    let current = get_task_local(root, task_id)?
+        .ok_or_else(|| error::DecapodError::ValidationError(format!("Task {task_id} not found")))?;
+    let mut out = if commit.is_some() && current.status == "done" {
+        let proof = prepared.as_ref().ok_or_else(|| {
+            error::DecapodError::ValidationError("Historical completion proof is missing".into())
+        })?;
+        verify::complete_historical_done_task(store, proof)?;
+        serde_json::json!({
+            "ts": now_iso(),
+            "cmd": "todo.done",
+            "status": "ok",
+            "id": task_id,
+            "revision": current.revision,
+            "completion": "historical_validation",
+            "publication_ready": false,
+            "candidate_sha": commit,
+            "result": {"status": "ok", "id": task_id, "revision": current.revision},
+        })
+    } else {
+        let (revision, status) = prepared
+            .as_ref()
+            .map_or((current.revision, current.status.as_str()), |proof| {
+                (proof.expected_revision(), proof.expected_status())
+            });
+        update_status_with_verification(
+            store,
+            task_id,
+            revision,
+            status,
+            "done",
+            "task.done",
+            serde_json::json!({ "actor": actor }),
+            prepared.as_ref(),
+        )?
+    };
+    if commit.is_some() && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
+        out["completion"] = "historical_validation".into();
+        out["publication_ready"] = false.into();
+        out["candidate_sha"] = serde_json::json!(commit);
+    }
+    if !validated && out.get("status").and_then(|v| v.as_str()) == Some("ok") {
+        mark_todo_claimed_pending_proof(store, task_id)?;
+        let remediation = if let Some(sha) =
+            crate::core::validation_history::latest_candidate_for_task(store, task_id)
+        {
+            format!(
+                "Task closed without --validated (status=CLAIMED); subsequent `decapod validate` runs will require proof. Recover with `decapod todo done {task_id} --validated --commit {sha}` (if integrated into the accepted branch), `decapod qa verify regen {task_id}`, or `decapod qa verify recover --artifact {task_id}=<file>`."
+            )
+        } else {
+            format!(
+                "Task closed without --validated (status=CLAIMED); subsequent `decapod validate` runs will require proof. Recover with `decapod qa verify regen {task_id}` or `decapod qa verify recover --artifact {task_id}=<file>` (or `decapod todo done {task_id} --validated --commit <sha>` once validated)."
+            )
+        };
+        out["verification_status"] = serde_json::json!("CLAIMED");
+        out["remediation"] = serde_json::json!(remediation);
+    }
+    Ok(out)
 }
 
 /// Originating CLI admission inspects completion intent without exposing parser state.

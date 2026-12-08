@@ -456,36 +456,37 @@ pub fn evaluate(repo_root: &Path) -> PreBuildValidateReport {
                 &["diff", "--name-only", &format!("{base_ref}...HEAD")],
             )
             .unwrap_or_default();
-            let impl_changed = diff_files
+            let subject_changed = diff_files
                 .lines()
-                .any(project_specs::is_implementation_path);
-            if impl_changed {
-                match project_specs::material_specs_change_vs_base(repo_root, &base_ref) {
-                    Ok(res) if res.has_material_change => {
-                        push_pass(
-                            &mut checks,
-                            "material_specs_diff",
-                            format!("Material living spec change detected against {base_ref}"),
-                        );
-                    }
-                    Ok(_) => {
-                        push_fail(
-                            &mut checks,
-                            &mut failures,
-                            "material_specs_diff",
-                            format!(
-                                "FINGERPRINT_ONLY_SPECS: implementation changed vs {base_ref} without a material authored update to .decapod/managed/specs/*.md"
+                .any(project_specs::is_materiality_subject_path);
+            if subject_changed {
+                match project_specs::verify_spec_materiality_or_reviewed_attestation(
+                    repo_root, &base_ref, None,
+                ) {
+                    Ok(verdict) => {
+                        let detail = match verdict.outcome {
+                            project_specs::SpecMaterialityOutcome::MaterialAuthoredChange {
+                                ..
+                            } => format!("Material living spec change detected against {base_ref}"),
+                            project_specs::SpecMaterialityOutcome::ReviewedUnchangedAttested {
+                                attested_paths,
+                                reviewed_diff_fingerprint,
+                            } => format!(
+                                "Reviewed unchanged-with-reason attestation verified against {base_ref} ({} specs; diff_fingerprint={})",
+                                attested_paths.len(),
+                                &reviewed_diff_fingerprint
+                                    [..12.min(reviewed_diff_fingerprint.len())]
                             ),
-                            "Update relevant prose in .decapod/managed/specs/*.md and run `decapod rpc --op specs.refresh`",
-                        );
+                        };
+                        push_pass(&mut checks, "material_specs_diff", detail);
                     }
                     Err(err) => {
                         push_fail(
                             &mut checks,
                             &mut failures,
                             "material_specs_diff",
-                            format!("Unable to verify material living specs vs {base_ref}: {err}"),
-                            "Ensure git base ref and living specs are intact",
+                            err.to_string(),
+                            "Update relevant prose in .decapod/managed/specs/*.md (or, for routine contract-preserving changes, record fresh substantive unchanged-with-reason reviews via `decapod govern plan review-spec`), refresh projections, and revalidate",
                         );
                     }
                 }
