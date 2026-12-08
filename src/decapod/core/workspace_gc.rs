@@ -1079,6 +1079,9 @@ fn run_gc_started(
     let main_repo = workspace::get_main_repo_root(repo_root)?;
     let canonical_main = main_repo.canonicalize().map_err(DecapodError::IoError)?;
     let is_cloud = is_cloud_workspace_root(&canonical_main);
+    let scan_deadline = options
+        .max_wall_clock
+        .and_then(|budget| started.checked_add(budget));
     let cutoff_epoch = match options.before_date.as_deref() {
         Some(raw) => Some(parse_yyyy_mm_dd_end_of_day(raw)?),
         None => None,
@@ -1128,6 +1131,7 @@ fn run_gc_started(
             options,
             cutoff_epoch,
             started,
+            scan_deadline,
             &mut report,
         );
     }
@@ -1418,9 +1422,14 @@ fn run_gc_started(
                 .is_some_and(|r| r.state != ManagedResourceState::LegacyUnverified);
         if !has_trusted_ownership {
             if options.legacy_plan {
-                report
-                    .legacy_plan
-                    .push(build_legacy_backfill_entry(&dir_path, &persisted_path));
+                let Some(entry) =
+                    build_legacy_backfill_entry(&dir_path, &persisted_path, scan_deadline)
+                else {
+                    report.budget_exhausted = true;
+                    report.remaining_candidates += total_entries - idx;
+                    break;
+                };
+                report.legacy_plan.push(entry);
             }
             report.skipped.push(SkippedWorkspace {
                 path: persisted_path,
@@ -1483,17 +1492,13 @@ fn run_gc_started(
             continue;
         }
 
-        if wall_clock_expired(started, options) {
+        let Some(usage) =
+            workspace_storage::measure_directory_bytes_before(&dir_path, scan_deadline)
+        else {
             report.budget_exhausted = true;
             report.remaining_candidates += total_entries - idx;
             break;
-        }
-        let usage = workspace_storage::measure_directory_bytes(&dir_path);
-        if wall_clock_expired(started, options) {
-            report.budget_exhausted = true;
-            report.remaining_candidates += total_entries - idx;
-            break;
-        }
+        };
         let kind_str = if matching_wt.is_some() {
             "linked_worktree"
         } else if is_standalone_clone {
@@ -1775,6 +1780,7 @@ fn reclaim_build_scratch_candidates(
     options: &GcOptions,
     cutoff_epoch: Option<u64>,
     started: Instant,
+    scan_deadline: Option<Instant>,
     report: &mut GcReport,
 ) {
     for (index, rec) in candidates.iter().enumerate() {
@@ -1888,12 +1894,12 @@ fn reclaim_build_scratch_candidates(
             continue;
         }
 
-        let usage = workspace_storage::measure_directory_bytes(path);
-        if wall_clock_expired(started, options) {
+        let Some(usage) = workspace_storage::measure_directory_bytes_before(path, scan_deadline)
+        else {
             report.budget_exhausted = true;
             report.remaining_candidates += candidates.len() - index;
             return;
-        }
+        };
         if options.dry_run {
             report.would_reclaim.push(ReclaimedResourceSummary {
                 path: display_path,
@@ -3141,7 +3147,11 @@ fn check_reflog_unique_commits(
     None
 }
 
-fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyBackfillEntry {
+fn build_legacy_backfill_entry(
+    dir_path: &Path,
+    persisted_path: &str,
+    scan_deadline: Option<Instant>,
+) -> Option<LegacyBackfillEntry> {
     let detected_kind = if dir_path.join(".git").is_file() {
         "linked_worktree"
     } else if dir_path.join(".git").is_dir() {
@@ -3153,8 +3163,8 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
     let dirty = workspace::worktree_is_dirty(dir_path).unwrap_or(true);
     let ignored_assets =
         !workspace_storage::find_ignored_nonreproducible_assets(dir_path).is_empty();
-    let usage = workspace_storage::measure_directory_bytes(dir_path);
-    LegacyBackfillEntry {
+    let usage = workspace_storage::measure_directory_bytes_before(dir_path, scan_deadline)?;
+    Some(LegacyBackfillEntry {
         path: persisted_path.to_string(),
         detected_kind: detected_kind.to_string(),
         state: ManagedResourceState::LegacyUnverified,
@@ -3171,7 +3181,7 @@ fn build_legacy_backfill_entry(dir_path: &Path, persisted_path: &str) -> LegacyB
                 "Archive needed artifacts, then remove `{persisted_path}` explicitly if no longer required."
             ),
         ],
-    }
+    })
 }
 
 fn load_worktree_index(main_repo: &Path) -> Result<HashMap<PathBuf, WorktreeInfo>, DecapodError> {
