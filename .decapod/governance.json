@@ -1146,6 +1146,11 @@
       "id": "cp-2294-merge-v018110",
       "summary": "Integrate origin/master 780d43142 (v0.181.10)",
       "input_digest": "sha256:541bae298bc020507014f3863f56bc9a12c450fe627c222de30f3eefe0d81b31"
+    },
+    {
+      "id": "cp-2294-final-18110",
+      "summary": "Record final v0.181.10 living-spec reviews and cumulative governance checkpoint (#1949, #2294)",
+      "input_digest": "sha256:53b2a940b9db96e068092b47f540b1e7b254bc05f864a015249d5c4f2696c21b"
     }
   ],
   "intents": {
@@ -1189,33 +1194,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #1949/#2294 verification-source classification, candidate self-version bump qualification, 5-way separated receipt consumption, and privileged session guard (merged with #2295).",
-          "reviewed_code_fingerprint": "c0a27a98a7ded04d17ef23ed0b973da53b699cd448df31e0bea824c67fb6a6f6",
-          "reviewed_diff_fingerprint": "008f9d0a15ae95d1170953754a2f8f7f8e50080360d99216324921a6191c4a5c",
+          "reason": "Updated ARCHITECTURE.md for #1949/#2294 verification-source classification, candidate self-version bump qualification, 5-way separated receipt consumption, and privileged session guard (v0.181.10).",
+          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
+          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
           "spec_material_hash": "6be75d1bf86f41c4dab4ebbb8ce1fc299fd9c2ae483a7dd38193a6ccc620a478"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for decapod govern policy consume, RepositoryContract.non_verification_paths, agent-owned human authorization guidance, and PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED (merged with #2295).",
-          "reviewed_code_fingerprint": "c0a27a98a7ded04d17ef23ed0b973da53b699cd448df31e0bea824c67fb6a6f6",
-          "reviewed_diff_fingerprint": "008f9d0a15ae95d1170953754a2f8f7f8e50080360d99216324921a6191c4a5c",
+          "reason": "Updated INTERFACES.md for decapod govern policy consume, RepositoryContract.non_verification_paths, agent-owned human authorization guidance, and PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED (v0.181.10).",
+          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
+          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
           "spec_material_hash": "61ab99fd960137f6be024131c48f2e3761dc2590273dfac6d20de3b42adaa556"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "OPERATIONS.md runtime lifecycle invariants remain valid; .cargo/config.toml profile.dev opt-level=1 keeps retained standalone-validation binaries under the 128 MiB custody archive limit.",
-          "reviewed_code_fingerprint": "c0a27a98a7ded04d17ef23ed0b973da53b699cd448df31e0bea824c67fb6a6f6",
-          "reviewed_diff_fingerprint": "008f9d0a15ae95d1170953754a2f8f7f8e50080360d99216324921a6191c4a5c",
+          "reason": "OPERATIONS.md runtime lifecycle invariants remain valid; .cargo/config.toml profile.dev opt-level=1 keeps retained standalone-validation binaries under the 128 MiB custody archive limit (v0.181.10).",
+          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
+          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for 5-way principal separation, fail-closed receipt verification & revocation replay rejection, protected-base non_verification_paths, and privileged session auto-acquire denial (merged with #2295).",
-          "reviewed_code_fingerprint": "c0a27a98a7ded04d17ef23ed0b973da53b699cd448df31e0bea824c67fb6a6f6",
-          "reviewed_diff_fingerprint": "008f9d0a15ae95d1170953754a2f8f7f8e50080360d99216324921a6191c4a5c",
+          "reason": "Updated SECURITY.md for 5-way principal separation, fail-closed receipt verification & revocation replay rejection, protected-base non_verification_paths, and privileged session auto-acquire denial (v0.181.10).",
+          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
+          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
           "spec_material_hash": "b1c61b662e5cd75a501a5df0923e4ba4ec93f92485df46af8cbf5578df363b2a"
         }
       ],
@@ -1227,7 +1232,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796740351Z"
+      "updated_at": "1796742412Z"
     },
     "trajectory": {
       "active_boundaries": [
