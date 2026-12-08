@@ -6648,7 +6648,8 @@ fn renew_agent_session_core(
 }
 
 /// Classify automatic session eligibility using the configured policy store.
-/// A clean bootstrap has no store. An unavailable store cannot authorize issuance.
+/// Bootstrap may precede the agent registry. An unreadable store or registry
+/// cannot authorize issuance.
 fn is_privileged_session_identity(
     store_root: &Path,
     agent_id: &str,
@@ -6669,6 +6670,21 @@ fn is_privileged_session_identity(
     }
     let db_str = db_path.to_str().ok_or_else(unavailable)?;
     let conn = core::db::db_connect_for_validate(db_str).map_err(|_| unavailable())?;
+    // Local initialization can open the canonical database before it creates
+    // the agent registry. Require a successful schema read before treating
+    // this state as ordinary bootstrap.
+    let registry_kind: Option<String> = conn
+        .query_row(
+            "SELECT (SELECT type FROM sqlite_master WHERE name = 'agents' COLLATE NOCASE)",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|_| unavailable())?;
+    match registry_kind.as_deref() {
+        None => return Ok(false),
+        Some("table") => {}
+        Some(_) => return Err(unavailable()),
+    }
     let trust =
         plugins::policy::actor_trust_level_on_conn(&conn, agent_id).map_err(|_| unavailable())?;
     match trust.as_str() {
