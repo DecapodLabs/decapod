@@ -1808,6 +1808,11 @@
       "id": "chk-2236-merge-982019ab3",
       "summary": "Integrate origin/master 982019ab3 (v0.181.5 release metadata)",
       "input_digest": "sha256:a7275e698adde8d967ee728446f2dc904330a551f1f3e8a44cb443adac7e5878"
+    },
+    {
+      "id": "chk-2236-v01815--manifest-json",
+      "summary": "Refresh .manifest.json on signed v0.181.5 (#2236)",
+      "input_digest": "sha256:f6c8675ae10c1cea0b6b943f8a2dac22e967e151eca2025d1988d840674068f0"
     }
   ],
   "intents": {
