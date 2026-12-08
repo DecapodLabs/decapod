@@ -582,8 +582,12 @@ fn all_subsystems_share_single_db_with_reconciled_table_inventory() {
     let temp = tempdir().unwrap();
     let decapod_root = temp.path().join(".decapod");
     let data = decapod_root.join("data");
+    std::fs::create_dir_all(&data).unwrap();
 
-    // Initialize every active subsystem initializer (#1118).
+    // Run initial migration fold first (as on repo startup), then initialize every active subsystem (#1118, #2277).
+    todo::initialize_todo_db(&data).unwrap();
+    migration::check_and_migrate(&decapod_root).unwrap();
+
     todo::initialize_todo_db(&data).unwrap();
     decapod::plugins::health::initialize_health_db(&data).unwrap();
     decapod::plugins::federation::initialize_federation_db(&data).unwrap();
@@ -597,9 +601,15 @@ fn all_subsystems_share_single_db_with_reconciled_table_inventory() {
     decapod::plugins::policy::initialize_policy_db(&data).unwrap();
     decapod::core::obligation::initialize_obligation_db(&data).unwrap();
     db::initialize_knowledge_db(&data).unwrap();
-    migration::check_and_migrate(&decapod_root).unwrap();
 
-    // Ensure compaction storage tables and request_dedupe exist as in live production stores.
+    // Ensure repository_scope and events/legacy_event_imports before compaction.
+    {
+        let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
+        decapod::core::storage_scope::ensure(&conn, &data).unwrap();
+        events::ensure_tables(&conn).unwrap();
+    }
+
+    // Ensure compaction storage tables exist as in live production stores.
     decapod::core::storage_compaction::compact_datastore_lossless(&data, false, false).unwrap();
 
     // Verify ONLY canonical decapod.db (plus optional lock/WAL sidecars) exists in data/ — zero legacy *.db or *.events.jsonl files.
@@ -622,37 +632,80 @@ fn all_subsystems_share_single_db_with_reconciled_table_inventory() {
         "unexpected .events.jsonl files: {jsonl_files:?}"
     );
 
-    // Every runtime table in decapod.db must appear in docs/datastore-v2/logical_contract_v1.json (#1132).
+    // Compare discovered runtime catalog against active/lazy sets in docs/datastore-v2/logical_contract_v1.json (#1132, #2277).
     let contract: serde_json::Value = serde_json::from_str(include_str!(
         "../docs/datastore-v2/logical_contract_v1.json"
     ))
     .unwrap();
-    let contract_tables: std::collections::BTreeSet<String> = contract["tables"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|t| t["logical_name"].as_str().unwrap().to_string())
-        .collect();
-    assert_eq!(contract_tables.len(), 36);
-
-    let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
-    let mut stmt = conn
-        .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
-        .unwrap();
-    let runtime_tables: std::collections::BTreeSet<String> = stmt
-        .query_map([], |row| row.get::<_, String>(0))
-        .unwrap()
-        .collect::<Result<_, _>>()
-        .unwrap();
-    let unexpected: Vec<_> = runtime_tables.difference(&contract_tables).collect();
+    let mut active_contract_tables = std::collections::BTreeSet::new();
+    let mut lazy_contract_tables = std::collections::BTreeSet::new();
+    for table in contract["tables"].as_array().unwrap() {
+        let name = table["logical_name"].as_str().unwrap().to_string();
+        if table.get("bootstrap").and_then(|v| v.as_str()) == Some("lazy") {
+            lazy_contract_tables.insert(name);
+        } else {
+            active_contract_tables.insert(name);
+        }
+    }
     assert!(
-        unexpected.is_empty(),
-        "runtime tables absent from logical_contract_v1.json: {unexpected:?}"
+        !active_contract_tables.is_empty(),
+        "contract must enumerate active runtime tables"
     );
-    // Patterns/observations/consolidations exist as legacy/aptitude optional tables; check core active set is present.
+
+    let discover_runtime_tables = || -> std::collections::BTreeSet<String> {
+        let conn = Connection::open(data.join(schemas::LOCAL_DB_NAME)).unwrap();
+        let mut stmt = conn
+            .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+            .unwrap();
+        stmt.query_map([], |row| row.get::<_, String>(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+
+    // All active contract tables must be present after startup migration + subsystem initialization,
+    // and every discovered runtime table must belong to the reconciled active+lazy contract set.
+    let all_contract_tables: std::collections::BTreeSet<String> = active_contract_tables
+        .union(&lazy_contract_tables)
+        .cloned()
+        .collect();
+    let startup_runtime_tables = discover_runtime_tables();
     assert!(
-        runtime_tables.len() >= 30,
-        "expected >= 30 active consolidated runtime tables, got {}",
-        runtime_tables.len()
+        active_contract_tables.is_subset(&startup_runtime_tables),
+        "missing active contract tables: {:?}",
+        active_contract_tables
+            .difference(&startup_runtime_tables)
+            .collect::<Vec<_>>()
+    );
+    assert!(
+        startup_runtime_tables.is_subset(&all_contract_tables),
+        "unexpected runtime tables absent from logical_contract_v1.json: {:?}",
+        startup_runtime_tables
+            .difference(&all_contract_tables)
+            .collect::<Vec<_>>()
+    );
+
+    // Exercise live lazy request_dedupe initialization through kernel action admission as well,
+    // and assert exact full-catalog equality across active + lazy tables.
+    let ctx = decapod::core::action_admission::KernelCustodyContext {
+        project_root: temp.path().to_path_buf(),
+        store_root: data.clone(),
+        agent_id: "single-datastore-audit".to_string(),
+        active_session_token: None,
+        task_id: None,
+        now_epoch: 1_796_000_000,
+    };
+    let _ = decapod::core::action_admission::execute_mediated_workspace_write(
+        &ctx,
+        "lazy_probe.txt",
+        "probe",
+        "exercise lazy request_dedupe table creation",
+        None,
+    );
+
+    let full_runtime_tables = discover_runtime_tables();
+    assert_eq!(
+        full_runtime_tables, all_contract_tables,
+        "full initialized SQLite catalog (active + lazy) must match logical_contract_v1.json exactly"
     );
 }
