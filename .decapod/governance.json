@@ -1099,6 +1099,11 @@
       "id": "issue-2212-2213-v01813-reviewed",
       "summary": "Record portable source-CI fixture evidence",
       "input_digest": "sha256:cba91e1fc4fc11a86052f7a2bc300d05ed5c846674b0ed4ebe02b619053483de"
+    },
+    {
+      "id": "issue-2212-2213-after-2278-merge",
+      "summary": "Integrate signed master after the TOML materiality release",
+      "input_digest": "sha256:656836574442daf34cdbc16eb06cb7c002a4bd9ffacb11a32b2ed5f7cfd19a0d"
     }
   ],
   "intents": {

@@ -7,6 +7,193 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.6](https://github.com/DecapodLabs/decapod/compare/v0.181.5...v0.181.6) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json after the Docs release
+- Refresh VALIDATION.md after the Docs release
+- Refresh SEMANTICS.md after the Docs release
+- Refresh SECURITY.md after the Docs release
+- Refresh README.md after the Docs release
+- Refresh OPERATIONS.md after the Docs release
+- Refresh INTERFACES.md after the Docs release
+- Refresh INTENT.md after the Docs release
+- Refresh ARCHITECTURE.md after the Docs release
+- Refresh Dockerfile.decapod after the Docs release
+- Record reviews for the TOML materiality fix for issue #2278
+- Restore the reviewed TOML materiality specification
+- Record current-base review for TOML materiality
+- Integrate signed master after the Docs release
+- Refresh .manifest.json after the signer release
+- Refresh VALIDATION.md after the signer release
+- Refresh SEMANTICS.md after the signer release
+- Refresh SECURITY.md after the signer release
+- Refresh README.md after the signer release
+- Refresh OPERATIONS.md after the signer release
+- Refresh INTERFACES.md after the signer release
+- Refresh INTENT.md after the signer release
+- Refresh ARCHITECTURE.md after the signer release
+- Refresh Dockerfile.decapod after the signer release
+- Record reviews for the TOML materiality fix for issue #2278
+- Restore the reviewed TOML materiality specification
+- Record current-base review for TOML materiality
+- Integrate signed master after the signer release
+- Refresh .manifest.json for the TOML materiality repair
+- Refresh VALIDATION.md for the TOML materiality repair
+- Refresh SEMANTICS.md for the TOML materiality repair
+- Refresh SECURITY.md for the TOML materiality repair
+- Refresh README.md for the TOML materiality repair
+- Refresh OPERATIONS.md for the TOML materiality repair
+- Refresh INTERFACES.md for the TOML materiality repair
+- Refresh INTENT.md for the TOML materiality repair
+- Refresh ARCHITECTURE.md for the TOML materiality repair
+- Refresh Dockerfile.decapod for the TOML materiality repair
+- Record tests and spec reviews for the TOML parser
+- Document how the validator reads project configuration
+- Verify valid contract changes and malformed configuration
+- Parse complete project TOML in the materiality gate
+- Record the TOML materiality repair scope
+
+## [0.181.5](https://github.com/DecapodLabs/decapod/compare/v0.181.4...v0.181.5) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for the reviewed Docs installer
+- Record the reviewed Docs operating contract
+- Document the Docs runner install and recovery contract
+- Refresh .manifest.json after the signed relay release
+- Refresh VALIDATION.md after the signed relay release
+- Refresh SEMANTICS.md after the signed relay release
+- Refresh SECURITY.md after the signed relay release
+- Refresh README.md after the signed relay release
+- Refresh OPERATIONS.md after the signed relay release
+- Refresh INTERFACES.md after the signed relay release
+- Refresh INTENT.md after the signed relay release
+- Refresh ARCHITECTURE.md after the signed relay release
+- Refresh Dockerfile.decapod after the signed relay release
+- Record verified evidence for the pinned mdBook installer
+- Document the reviewed mdBook installer
+- Review the exact Docs workflow inventory on signed master
+- Record current-base review for the pinned mdBook installer
+- Integrate signed master after the signed relay release
+- Refresh .manifest.json for v0.175.3
+- Refresh VALIDATION.md for v0.175.3
+- Refresh SEMANTICS.md for v0.175.3
+- Refresh SECURITY.md for v0.175.3
+- Refresh README.md for v0.175.3
+- Refresh OPERATIONS.md for v0.175.3
+- Refresh INTERFACES.md for v0.175.3
+- Refresh INTENT.md for v0.175.3
+- Refresh ARCHITECTURE.md for v0.175.3
+- Refresh Dockerfile.decapod for v0.175.3
+- Record scope and specification reviews against v0.175.3
+- Reapply the reviewed VALIDATION content on v0.175.3
+- Reapply the reviewed INTERFACES content on v0.175.3
+- Reapply the reviewed ARCHITECTURE content on v0.175.3
+- Review the v0.175.3 proof input inventory
+- Integrate signed v0.175.3
+- Refresh .manifest.json for v0.175.2
+- Refresh VALIDATION.md for v0.175.2
+- Refresh SEMANTICS.md for v0.175.2
+- Refresh SECURITY.md for v0.175.2
+- Refresh README.md for v0.175.2
+- Refresh OPERATIONS.md for v0.175.2
+- Refresh INTERFACES.md for v0.175.2
+- Refresh INTENT.md for v0.175.2
+- Refresh ARCHITECTURE.md for v0.175.2
+- Refresh Dockerfile.decapod for v0.175.2
+- Record reviews of the verified Docs installer
+- Document successful and refused mdBook downloads
+- Describe Docs installer errors and bounded retries
+- Document the verified mdBook installation boundary
+- Record the reviewed Docs workflow source inventory
+- Verify the mdBook archive before installing it
+- Record exact mdBook installer and source inventory evidence
+
+## [0.181.4](https://github.com/DecapodLabs/decapod/compare/v0.181.3...v0.181.4) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json after the Cloud cutover release
+- Refresh VALIDATION.md after the Cloud cutover release
+- Refresh SEMANTICS.md after the Cloud cutover release
+- Refresh SECURITY.md after the Cloud cutover release
+- Refresh README.md after the Cloud cutover release
+- Refresh OPERATIONS.md after the Cloud cutover release
+- Refresh INTERFACES.md after the Cloud cutover release
+- Refresh INTENT.md after the Cloud cutover release
+- Refresh ARCHITECTURE.md after the Cloud cutover release
+- Refresh Dockerfile.decapod after the Cloud cutover release
+- Record reviews for the signer socket fix for issue #2257
+- Reconcile VALIDATION for signed v0.181.3
+- Reconcile INTERFACES for signed v0.181.3
+- Integrate verified container_signer_tests.rs for issue #2257
+- Integrate verified container_signer.rs for issue #2257
+- Record the rebased scope for issue #2257
+- Integrate signed master after the Cloud cutover release
+- Refresh .manifest.json after PR #2264
+- Refresh VALIDATION.md after PR #2264
+- Refresh SEMANTICS.md after PR #2264
+- Refresh SECURITY.md after PR #2264
+- Refresh README.md after PR #2264
+- Refresh OPERATIONS.md after PR #2264
+- Refresh INTERFACES.md after PR #2264
+- Refresh INTENT.md after PR #2264
+- Refresh ARCHITECTURE.md after PR #2264
+- Refresh Dockerfile.decapod after PR #2264
+- Record exact v0.180.2 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.2
+- Reconcile INTERFACES for signed v0.180.2
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2264
+- Refresh .manifest.json after PR #2262
+- Refresh VALIDATION.md after PR #2262
+- Refresh SEMANTICS.md after PR #2262
+- Refresh SECURITY.md after PR #2262
+- Refresh README.md after PR #2262
+- Refresh OPERATIONS.md after PR #2262
+- Refresh INTERFACES.md after PR #2262
+- Refresh INTENT.md after PR #2262
+- Refresh ARCHITECTURE.md after PR #2262
+- Refresh Dockerfile.decapod after PR #2262
+- Record exact v0.180.1 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.1
+- Reconcile INTERFACES for signed v0.180.1
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2262
+- Refresh .manifest.json after PR #2259
+- Refresh VALIDATION.md after PR #2259
+- Refresh SEMANTICS.md after PR #2259
+- Refresh SECURITY.md after PR #2259
+- Refresh README.md after PR #2259
+- Refresh OPERATIONS.md after PR #2259
+- Refresh INTERFACES.md after PR #2259
+- Refresh INTENT.md after PR #2259
+- Refresh ARCHITECTURE.md after PR #2259
+- Refresh Dockerfile.decapod after PR #2259
+- Record exact v0.179.1 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.0
+- Reconcile INTERFACES for signed v0.180.0
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2259
+- Refresh .manifest.json for the signer stream fix
+- Refresh VALIDATION.md for the signer stream fix
+- Refresh SEMANTICS.md for the signer stream fix
+- Refresh SECURITY.md for the signer stream fix
+- Refresh README.md for the signer stream fix
+- Refresh OPERATIONS.md for the signer stream fix
+- Refresh INTERFACES.md for the signer stream fix
+- Refresh INTENT.md for the signer stream fix
+- Refresh ARCHITECTURE.md for the signer stream fix
+- Refresh Dockerfile.decapod for the signer stream fix
+- Record the host signer stream proof and reviews
+- Describe the host signer stream regression
+- Describe accepted host signer stream framing
+- Use blocking reads for accepted signer connections
+- Cover inherited nonblocking signer streams
+- Record the container relay stream-mode scope
+
 ## [0.181.3](https://github.com/DecapodLabs/decapod/compare/v0.181.2...v0.181.3) - 2026-12-08
 
 ### Other
