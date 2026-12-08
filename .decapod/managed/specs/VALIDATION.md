@@ -3185,3 +3185,12 @@ The request-failure tests write their synthetic Git and GitHub CLI scripts in a 
 ## GitHub workflow and run metadata recovery
 
 An authenticated validation read for GitHub workflow or run metadata can retry a classified temporary response once within the original request budget. The retry checks authorization again and retains the existing immutable source, workflow, run, and attempt validation. Access denials, cancellation, and output limits terminate the read. Foreign or superseded runs remain ineligible as proof.
+
+### Independently retryable release workflows
+
+The reviewed release workflow transition moves the existing tag-only container
+jobs to their own workflow. The source proof controller accepts the current
+single workflow or the exact pair of reviewed archive and image workflows.
+A missing companion, unknown workflow, changed digest, or duplicate image
+publisher remains a planning error. The existing source proof obligations
+and provider evidence remain required.
