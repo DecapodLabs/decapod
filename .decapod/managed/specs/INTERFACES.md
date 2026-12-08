@@ -1,13 +1,3 @@
-## Agent-Executed Policy Receipt Consumption & Transition Diagnostics (#1949, #2294)
-
-- **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Consume`)**: Adds `decapod govern policy consume [--transition-id <64-hex>] [--scope <scope>] (--receipt <path-or-json> | --github-pr <number> | --cloud-lookup | --cloud-decision-id <uuid>) [--format text|json]`, executable by any `basic`-trust agent without `DECAPOD_AGENT_ID=operator` or `core` trust. Emits `ConsumedTransitionReceipt` (`schema = "decapod.transition-approval-receipt.v1"`) separating `requesting_agent`, `executing_principal`, `human_decision_maker`, `decision_subject` (`scope`, `repo`, `base_sha`, `head_sha`, `tree_oid`, `transition_id`), and `resulting_effect`.
-- **Configuration schema (`src/decapod/core/repository_profile.rs::RepositoryContract`)**: Adds optional `non_verification_paths: Vec<String>` (default empty, omitted from `command_contract_digest` when empty so existing digests stay byte-identical, `#[serde(deny_unknown_fields)]` preserved).
-- **Recovery, guidance & error surfaces (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/recovery_plan.rs`, `src/decapod/core/validation_rules.rs`, `src/decapod/plugins/policy.rs`, `docs/agent/{repository-readiness,config-schema,error-recovery}.md`, `docs/book/src/reference/config-toml.md`)**:
-  - `ValidationGuidance::for_human_authorization_required()` sets `owner: "agent"` and `next_action: "request_human_authorization"`.
-  - `build_recovery_input_from_symptoms` emits `op: "policy.transition.consume_receipt"` with `required_params: ["transition_id", "decision_receipt"]` (removing `govern.policy.approve` and `operator_identity`).
-  - `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` and `PolicyTransitionDiagnostic` include `proof_relevant_changed_paths` with explicit classification reasons and zero `DECAPOD_AGENT_ID=operator` or raw `DECAPOD_REPO_TRANSITION_*` instructions.
-- **Session boundary (`src/decapod/lib.rs`)**: `ensure_session_valid_in_dir` emits `PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED` whenever a privileged/reserved identity (`operator`, `decapod`, `cli`, or `trust_level > "basic"`) attempts execution without a pre-established authenticated session.
-
 ## Native actor isolation & supervised validation-worker contract (#2236)
 
 - **Rust library APIs (`src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`, `src/decapod/core/todo.rs`, `src/decapod/core/broker.rs`)**: Exposes `pub fn workspace::get_workspace_status_for_actor(invocation_dir, agent_id)`, `validate::evaluate_mandates_for_agent(project_root, store, mandates, agent_id)`, `validate::run_validation_for_actor(store, main_root, working_root, actor_id, verbose, refresh_specs, projections)`, `todo::add_task_for_actor(root, args, explicit_actor)`, and `DbBroker::with_caller_agent_id(agent_id)` while preserving existing CLI-boundary functions (`get_workspace_status`, `evaluate_mandates`, `run_validation`, `add_task`) unchanged.
@@ -3050,7 +3040,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61`
+- Repository signal fingerprint: `ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

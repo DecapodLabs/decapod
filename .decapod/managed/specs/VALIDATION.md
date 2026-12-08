@@ -3035,7 +3035,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61`
+- Repository signal fingerprint: `ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3181,3 +3181,16 @@ The carrier fixture compares canonical paths when checking the executor location
 ## Synthetic Git and GitHub CLI fixture writes
 
 The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.
+
+## GitHub workflow and run metadata recovery
+
+An authenticated validation read for GitHub workflow or run metadata can retry a classified temporary response once within the original request budget. The retry checks authorization again and retains the existing immutable source, workflow, run, and attempt validation. Access denials, cancellation, and output limits terminate the read. Foreign or superseded runs remain ineligible as proof.
+
+### Incomplete GitHub custody upload observations
+
+For a required job already reported successful in the authenticated GitHub
+attempt, source custody may recheck the same attempt's jobs once if its upload
+step is absent or still pending. The recheck preserves the existing deadline,
+job identity, other job evidence, and original archive inventory. It accepts
+only one completed, successful upload step. The archive and its inner
+producer evidence still require independent verification.

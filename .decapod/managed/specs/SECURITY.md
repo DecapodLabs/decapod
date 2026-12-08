@@ -1,11 +1,3 @@
-## 5-Way Principal Separation, Anti-Escalation Sessions, and Base-Pinned Non-Verification Paths (#1949, #2294)
-
-- **Zero agent self-approval and zero privileged session auto-acquisition (`src/decapod/lib.rs`, `src/decapod/plugins/policy.rs`)**:
-  - `policy.control` (`policy.approve`, `policy.revoke`, `policy.riskmap`) remains strictly `core`-trust; `policy.transition.consume_receipt` is admissible for `basic`-trust agents solely because cryptographic (Ed25519), live GitHub PR maintainer (`ADMIN`/`MAINTAIN`/`WRITE`), or Decapod Cloud verification executes fail-closed BEFORE any canonical DB mutation.
-  - `ensure_session_valid_in_dir` and `auto_acquire_session_with_cache` deny automatic session creation for `operator`, `decapod`, `cli`, and any `agents` entry with `trust_level > "basic"` (`PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED`), closing the `DECAPOD_AGENT_ID=operator` session auto-acquire escalation vector while preserving zero-friction session acquisition for `basic`-trust agents.
-  - Consumed receipts bind exact `(scope, repo, base_sha, head_sha, tree_oid, transition_id)` and bounded expiry; Ed25519 receipts are re-verified cryptographically at validation time; revoking an approval immediately blocks validation and permanently blocks replay of the revoked `receipt_digest` (`POLICY_APPROVAL_RECEIPT_REVOKED`); and machine-local `~/.config/decapod/maintainer-signers.json` is never consulted in `ci_local` mode or when `{base}:.decapod/repository-policy-signers.json` pins repository signers.
-- **Protected-base authority for `non_verification_paths` and workflow preservation (`src/decapod/core/repository_profile.rs`)**: `non_verification_paths` is read strictly from `accepted_contract` on the protected base commit (candidate additions/edits fail `preserve_accepted` with `ACCEPTED_REPOSITORY_CONTRACT_CHANGED`), rejected on any overlap with `.decapod/`, workflows, or accepted commands/executions, and `ci_only = true` workflows remain proof-relevant whenever modified directly while their bodies no longer falsely taint unrelated helper scripts.
-
 ## Request-scoped native actor & supervised validation-worker isolation (#2236)
 
 - **No ambient actor authority in native library calls (`src/decapod/lib.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/validate.rs`)**: `resolve_authenticated_workspace_actor` enforces that native `execute_library_rpc` callers (`allow_process_session_cache == false`) never inherit process-global `DECAPOD_AGENT_ID` or elevate authority from an unauthenticated actor string. Authenticated calls strictly verify `session_password` against `(project_root, agent_id)` (refusing wrong/expired/cross-actor credentials with `INVALID_SESSION`); unauthenticated discovery requests degrade to `"unknown"` with zero authoring scope (`can_work = false`); `run_validation_in_process_for_library` and `finalize_workbranch_readiness` thread explicit request actors; and CLI RPC preserves explicit `DECAPOD_AGENT_ID` boundary translation.
@@ -1760,7 +1752,7 @@ The independent JSON encoding vectors remain a bounded parser compatibility chec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61`
+- Repository signal fingerprint: `ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (320 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

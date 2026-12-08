@@ -1161,6 +1161,11 @@
       "id": "issue-2294-live-review-plan",
       "summary": "Record the independent live review verification boundary",
       "input_digest": "sha256:3af20b3e44e9d54c7549f426673e5e6739f3516676a4bf6f2cc2ab031a569b23"
+    },
+    {
+      "id": "issue-2294-v18112-base-merge",
+      "summary": "Integrate the signed v0.181.12 base into the authorization PR",
+      "input_digest": "sha256:1d00f4c6819fe151e803f32406a5301e2c584aaec8bd51194ed5c00e24e262fa"
     }
   ],
   "intents": {
