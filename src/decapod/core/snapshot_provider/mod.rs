@@ -1009,14 +1009,18 @@ fn write_curl_fixture(path: &Path, script: &str) {
     // Write in a child so a parallel fork of the test process cannot retain
     // the write descriptor and prevent Linux from executing the fixture.
     let written = Command::new("/bin/sh")
-        .args(["-c", "printf '%s' \"$1\" > \"$2\"", "write-curl-fixture"])
+        .args([
+            "-c",
+            "printf '%s' \"$1\" > \"$2\"",
+            "write-executable-fixture",
+        ])
         .arg(script)
         .arg(path)
         .output()
-        .expect("write synthetic curl fixture in child process");
+        .expect("write synthetic executable in child process");
     assert!(
         written.status.success(),
-        "write curl fixture {}: {}",
+        "write executable fixture {}: {}",
         path.display(),
         String::from_utf8_lossy(&written.stderr)
     );
@@ -1025,6 +1029,8 @@ fn write_curl_fixture(path: &Path, script: &str) {
 
 #[cfg(test)]
 mod request_failure_tests {
+    #[cfg(unix)]
+    use super::write_curl_fixture as write_executable_fixture;
     use super::*;
     struct Failed(usize);
     impl Runner for Failed {
@@ -1156,7 +1162,7 @@ mod request_failure_tests {
             let script = format!(
                 "#!/bin/sh\ncase \"$*\" in *'--dump-header - --suppress-connect-headers'*) ;; *) exit 99;; esac\nprintf 'HTTP/2 {status}\\r\\nRetry-After: 60\\r\\nX-RateLimit-Reset: 1791787200\\r\\nSet-Cookie: private-cookie\\r\\n\\r\\n{{}}'\nprintf 'private-stderr' >&2\nexit {exit}\n"
             );
-            write_curl_fixture(&curl, &script);
+            write_executable_fixture(&curl, &script);
             let mut runner = PublicGithubReads::new(
                 curl,
                 Repository::new("org", "repo").unwrap(),
@@ -1189,18 +1195,14 @@ mod request_failure_tests {
     #[cfg(unix)]
     #[test]
     fn official_cli_execute_batch_runs_concurrently_preserving_order_and_failures() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
         let git = temp.path().join("fake-git");
         let gh = temp.path().join("fake-gh");
-        std::fs::write(&git, "#!/bin/sh\nexit 0\n").unwrap();
-        std::fs::write(
+        write_executable_fixture(&git, "#!/bin/sh\nexit 0\n");
+        write_executable_fixture(
             &gh,
             "#!/bin/sh\nsleep 0.05\ncase \"$*\" in *'/artifacts/2/'*) echo fail >&2; exit 22;; esac\nprintf 'ok-%s' \"$*\"\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git, gh, None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())
@@ -1241,15 +1243,14 @@ mod request_failure_tests {
     #[cfg(unix)]
     #[test]
     fn official_cli_github_get_uses_etag_304_cache_and_quota_observation() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
         let git = temp.path().join("fake-git");
         let gh = temp.path().join("fake-gh");
         let state = temp.path().join("calls");
-        std::fs::write(&git, "#!/bin/sh\nexit 0\n").unwrap();
-        std::fs::write(
+        write_executable_fixture(&git, "#!/bin/sh\nexit 0\n");
+        write_executable_fixture(
             &gh,
-            format!(
+            &format!(
                 "#!/bin/sh\n\
                 case \"$*\" in *'api -i '*) ;; *) exit 98;; esac\n\
                 n=$(($(cat \"{}\" 2>/dev/null || echo 0) + 1))\n\
@@ -1265,10 +1266,7 @@ mod request_failure_tests {
                 state.display(),
                 state.display()
             ),
-        )
-        .unwrap();
-        std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git, gh, None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())
@@ -1296,18 +1294,14 @@ mod request_failure_tests {
     #[cfg(unix)]
     #[test]
     fn official_cli_github_get_rejects_unpaired_304_and_records_rate_limit() {
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
         let git = temp.path().join("fake-git");
         let gh = temp.path().join("fake-gh");
-        std::fs::write(&git, "#!/bin/sh\nexit 0\n").unwrap();
-        std::fs::write(
+        write_executable_fixture(&git, "#!/bin/sh\nexit 0\n");
+        write_executable_fixture(
             &gh,
             "#!/bin/sh\nprintf 'HTTP/2.0 304 Not Modified\\nETag: W/\"x\"\\r\\n\\r\\n'\nexit 1\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&git, std::fs::Permissions::from_mode(0o700)).unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git.clone(), gh.clone(), None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())
@@ -1328,12 +1322,10 @@ mod request_failure_tests {
         );
 
         // 403 rate-limit exhaustion blocks subsequent request immediately until reset.
-        std::fs::write(
+        write_executable_fixture(
             &gh,
             "#!/bin/sh\nprintf 'HTTP/2.0 403 Forbidden\\nX-RateLimit-Remaining: 0\\r\\nX-RateLimit-Reset: 1899999999\\r\\n\\r\\n{\"message\":\"API rate limit exceeded\"}'\nexit 1\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(&gh, std::fs::Permissions::from_mode(0o700)).unwrap();
+        );
         let mut runner = OfficialCli::new(git, gh, None, |spec, _| {
             spec.authorize_provider_read()?;
             Ok(())

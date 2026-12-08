@@ -1096,6 +1096,11 @@
       "id": "cp-2294-001",
       "summary": "feat(events): index policy_transition subjects for consumed transition receipts (#2294)",
       "input_digest": "sha256:ac2eb654a4c2c0b56ce7c12e0aa1a04dbb9052ebe1a1f38d6b0a0c6bf318647f"
+    },
+    {
+      "id": "cp-2294-merge-01818",
+      "summary": "chore(merge): integrate origin/master v0.181.8 into #1949/#2294 branch",
+      "input_digest": "sha256:f7a4bda3fc6529e537c13e2e87e81126b0b270d1f510595853c253b80e9d0c63"
     }
   ],
   "intents": {
