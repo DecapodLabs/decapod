@@ -1,3 +1,13 @@
+## Agent-Executed Policy Receipt Consumption & Transition Diagnostics (#1949, #2294)
+
+- **CLI (`src/decapod/plugins/policy.rs::PolicyCommand::Consume`)**: Adds `decapod govern policy consume [--transition-id <64-hex>] [--scope <scope>] (--receipt <path-or-json> | --github-pr <number> | --cloud-lookup | --cloud-decision-id <uuid>) [--format text|json]`, executable by any `basic`-trust agent without `DECAPOD_AGENT_ID=operator` or `core` trust. Emits `ConsumedTransitionReceipt` (`schema = "decapod.transition-approval-receipt.v1"`) separating `requesting_agent`, `executing_principal`, `human_decision_maker`, `decision_subject` (`scope`, `repo`, `base_sha`, `head_sha`, `tree_oid`, `transition_id`), and `resulting_effect`.
+- **Configuration schema (`src/decapod/core/repository_profile.rs::RepositoryContract`)**: Adds optional `non_verification_paths: Vec<String>` (default empty, omitted from `command_contract_digest` when empty so existing digests stay byte-identical, `#[serde(deny_unknown_fields)]` preserved).
+- **Recovery, guidance & error surfaces (`src/decapod/core/validation_runtime.rs`, `src/decapod/core/recovery_plan.rs`, `src/decapod/core/validation_rules.rs`, `src/decapod/plugins/policy.rs`, `docs/agent/{repository-readiness,config-schema,error-recovery}.md`, `docs/book/src/reference/config-toml.md`)**:
+  - `ValidationGuidance::for_human_authorization_required()` sets `owner: "agent"` and `next_action: "request_human_authorization"`.
+  - `build_recovery_input_from_symptoms` emits `op: "policy.transition.consume_receipt"` with `required_params: ["transition_id", "decision_receipt"]` (removing `govern.policy.approve` and `operator_identity`).
+  - `ACCEPTED_REPOSITORY_CONTRACT_CHANGED` and `PolicyTransitionDiagnostic` include `proof_relevant_changed_paths` with explicit classification reasons and zero `DECAPOD_AGENT_ID=operator` or raw `DECAPOD_REPO_TRANSITION_*` instructions.
+- **Session boundary (`src/decapod/lib.rs`)**: `ensure_session_valid_in_dir` emits `PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED` whenever a privileged/reserved identity (`operator`, `decapod`, `cli`, or `trust_level > "basic"`) attempts execution without a pre-established authenticated session.
+
 ## Workspace GC, physical storage accounting, Dactyl 0.25.0 drivers, Propodus #299 retirement, and capacity policy contracts (#2034, #2035, #2072, #2161)
 
 - **CLI (`src/decapod/cli.rs`, `src/decapod/lib.rs`)**: Adds `decapod workspace gc [--dry-run] [--apply] [--before YYYY-MM-DD] [--json] [--legacy-plan] [--include-scratch] [--force]` (defaulting to dry-run unless `--apply` is set). The command preserves the existing `decapod workspace prune` ownership checks and `decapod workspace storage [--json]`.
@@ -3032,7 +3042,7 @@ The accepted v0.154.0 package epoch (`0f44f780`) is integrated before encoding v
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549`
+- Repository signal fingerprint: `3b5c27981f52d973963a870740fe528da7f241795f8402dc2b77b3f00ab970b2`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
