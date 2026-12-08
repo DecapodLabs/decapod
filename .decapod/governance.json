@@ -2028,6 +2028,11 @@
       "id": "chk-2236-merge-82fe3e14f",
       "summary": "Integrate origin/master 82fe3e14f (PR #2293 synthetic provider executable fixtures) while preserving #2236 source, tests, and full living specs",
       "input_digest": "sha256:e25fd742408fc3de223e52b6d87a729313b207659e2397ad5739398e1e2250c9"
+    },
+    {
+      "id": "chk-2236-merge-3591456eb",
+      "summary": "Integrate origin/master 3591456eb (v0.181.8 release metadata)",
+      "input_digest": "sha256:5eefa3e9f73c75bda66b788295f122fff1d5da05ae9db2a4cf43128cfd4ffb45"
     }
   ],
   "intents": {

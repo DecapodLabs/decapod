@@ -7,6 +7,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.8](https://github.com/DecapodLabs/decapod/compare/v0.181.7...v0.181.8) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json after the signed portable source-CI fixture release
+- Refresh VALIDATION.md after the signed portable source-CI fixture release
+- Refresh SEMANTICS.md after the signed portable source-CI fixture release
+- Refresh SECURITY.md after the signed portable source-CI fixture release
+- Refresh README.md after the signed portable source-CI fixture release
+- Refresh OPERATIONS.md after the signed portable source-CI fixture release
+- Refresh INTERFACES.md after the signed portable source-CI fixture release
+- Refresh INTENT.md after the signed portable source-CI fixture release
+- Refresh ARCHITECTURE.md after the signed portable source-CI fixture release
+- Refresh Dockerfile.decapod after the signed portable source-CI fixture release
+- Record verified synthetic provider fixture evidence
+- Restore the reviewed synthetic provider fixture specification
+- Record current-base review for the synthetic provider fixtures
+- Integrate signed master after the signed portable source-CI fixture release
+- Refresh .manifest.json after the signed TOML materiality release
+- Refresh VALIDATION.md after the signed TOML materiality release
+- Refresh SEMANTICS.md after the signed TOML materiality release
+- Refresh SECURITY.md after the signed TOML materiality release
+- Refresh README.md after the signed TOML materiality release
+- Refresh OPERATIONS.md after the signed TOML materiality release
+- Refresh INTERFACES.md after the signed TOML materiality release
+- Refresh INTENT.md after the signed TOML materiality release
+- Refresh ARCHITECTURE.md after the signed TOML materiality release
+- Refresh Dockerfile.decapod after the signed TOML materiality release
+- Record verified synthetic provider fixture evidence
+- Restore the reviewed synthetic provider fixture specification
+- Record current-base review for the synthetic provider fixtures
+- Integrate signed master after the signed TOML materiality release
+- Refresh .manifest.json after the signed Docs release
+- Refresh VALIDATION.md after the signed Docs release
+- Refresh SEMANTICS.md after the signed Docs release
+- Refresh SECURITY.md after the signed Docs release
+- Refresh README.md after the signed Docs release
+- Refresh OPERATIONS.md after the signed Docs release
+- Refresh INTERFACES.md after the signed Docs release
+- Refresh INTENT.md after the signed Docs release
+- Refresh ARCHITECTURE.md after the signed Docs release
+- Refresh Dockerfile.decapod after the signed Docs release
+- Record verified synthetic provider fixture evidence
+- Restore the reviewed synthetic provider fixture specification
+- Record current-base review for the synthetic provider fixtures
+- Integrate signed master after the signed Docs release
+- Refresh .manifest.json after the signed relay release
+- Refresh VALIDATION.md after the signed relay release
+- Refresh SEMANTICS.md after the signed relay release
+- Refresh SECURITY.md after the signed relay release
+- Refresh README.md after the signed relay release
+- Refresh OPERATIONS.md after the signed relay release
+- Refresh INTERFACES.md after the signed relay release
+- Refresh INTENT.md after the signed relay release
+- Refresh ARCHITECTURE.md after the signed relay release
+- Refresh Dockerfile.decapod after the signed relay release
+- Record verified synthetic provider fixture evidence
+- Restore the reviewed synthetic provider fixture specification
+- Record current-base review for the synthetic provider fixtures
+- Integrate signed master after the signed relay release
+- Refresh .manifest.json after provider fixture repair
+- Refresh VALIDATION.md after provider fixture repair
+- Refresh SEMANTICS.md after provider fixture repair
+- Refresh SECURITY.md after provider fixture repair
+- Refresh README.md after provider fixture repair
+- Refresh OPERATIONS.md after provider fixture repair
+- Refresh INTERFACES.md after provider fixture repair
+- Refresh INTENT.md after provider fixture repair
+- Refresh ARCHITECTURE.md after provider fixture repair
+- Refresh Dockerfile.decapod after provider fixture repair
+- Record request-failure test evidence
+- Document synthetic provider executable verification
+- Write synthetic provider executables in the fixture subprocess
+- Record synthetic provider fixture scope
+
 ## [0.181.7](https://github.com/DecapodLabs/decapod/compare/v0.181.6...v0.181.7) - 2026-12-08
 
 ### Other
