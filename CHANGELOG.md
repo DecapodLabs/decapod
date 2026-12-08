@@ -7,6 +7,89 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.181.4](https://github.com/DecapodLabs/decapod/compare/v0.181.3...v0.181.4) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json after the Cloud cutover release
+- Refresh VALIDATION.md after the Cloud cutover release
+- Refresh SEMANTICS.md after the Cloud cutover release
+- Refresh SECURITY.md after the Cloud cutover release
+- Refresh README.md after the Cloud cutover release
+- Refresh OPERATIONS.md after the Cloud cutover release
+- Refresh INTERFACES.md after the Cloud cutover release
+- Refresh INTENT.md after the Cloud cutover release
+- Refresh ARCHITECTURE.md after the Cloud cutover release
+- Refresh Dockerfile.decapod after the Cloud cutover release
+- Record reviews for the signer socket fix for issue #2257
+- Reconcile VALIDATION for signed v0.181.3
+- Reconcile INTERFACES for signed v0.181.3
+- Integrate verified container_signer_tests.rs for issue #2257
+- Integrate verified container_signer.rs for issue #2257
+- Record the rebased scope for issue #2257
+- Integrate signed master after the Cloud cutover release
+- Refresh .manifest.json after PR #2264
+- Refresh VALIDATION.md after PR #2264
+- Refresh SEMANTICS.md after PR #2264
+- Refresh SECURITY.md after PR #2264
+- Refresh README.md after PR #2264
+- Refresh OPERATIONS.md after PR #2264
+- Refresh INTERFACES.md after PR #2264
+- Refresh INTENT.md after PR #2264
+- Refresh ARCHITECTURE.md after PR #2264
+- Refresh Dockerfile.decapod after PR #2264
+- Record exact v0.180.2 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.2
+- Reconcile INTERFACES for signed v0.180.2
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2264
+- Refresh .manifest.json after PR #2262
+- Refresh VALIDATION.md after PR #2262
+- Refresh SEMANTICS.md after PR #2262
+- Refresh SECURITY.md after PR #2262
+- Refresh README.md after PR #2262
+- Refresh OPERATIONS.md after PR #2262
+- Refresh INTERFACES.md after PR #2262
+- Refresh INTENT.md after PR #2262
+- Refresh ARCHITECTURE.md after PR #2262
+- Refresh Dockerfile.decapod after PR #2262
+- Record exact v0.180.1 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.1
+- Reconcile INTERFACES for signed v0.180.1
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2262
+- Refresh .manifest.json after PR #2259
+- Refresh VALIDATION.md after PR #2259
+- Refresh SEMANTICS.md after PR #2259
+- Refresh SECURITY.md after PR #2259
+- Refresh README.md after PR #2259
+- Refresh OPERATIONS.md after PR #2259
+- Refresh INTERFACES.md after PR #2259
+- Refresh INTENT.md after PR #2259
+- Refresh ARCHITECTURE.md after PR #2259
+- Refresh Dockerfile.decapod after PR #2259
+- Record exact v0.179.1 reviews for issue #2257
+- Reconcile VALIDATION for signed v0.180.0
+- Reconcile INTERFACES for signed v0.180.0
+- Record the rebased scope for issue #2257
+- Integrate signed master after PR #2259
+- Refresh .manifest.json for the signer stream fix
+- Refresh VALIDATION.md for the signer stream fix
+- Refresh SEMANTICS.md for the signer stream fix
+- Refresh SECURITY.md for the signer stream fix
+- Refresh README.md for the signer stream fix
+- Refresh OPERATIONS.md for the signer stream fix
+- Refresh INTERFACES.md for the signer stream fix
+- Refresh INTENT.md for the signer stream fix
+- Refresh ARCHITECTURE.md for the signer stream fix
+- Refresh Dockerfile.decapod for the signer stream fix
+- Record the host signer stream proof and reviews
+- Describe the host signer stream regression
+- Describe accepted host signer stream framing
+- Use blocking reads for accepted signer connections
+- Cover inherited nonblocking signer streams
+- Record the container relay stream-mode scope
+
 ## [0.181.3](https://github.com/DecapodLabs/decapod/compare/v0.181.2...v0.181.3) - 2026-12-08
 
 ### Other
