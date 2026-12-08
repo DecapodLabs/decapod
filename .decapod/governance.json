@@ -1096,6 +1096,14 @@
         "src/decapod/core/snapshot_provider/mod.rs"
       ]
     },
+    "issue-2111-after-datastore-qualification-composed-evidence": {
+      "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. The exact composed provider source passed 127 non-Buildkite provider tests under the prospective v0.181.10 package version. It reauthorizes temporary failures, preserves denial, and refuses stale or foreign runs.",
+      "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
     "issue-2111-after-provider-fixtures-composed-evidence": {
       "statement": "Retry a classified transient GitHub workflow or run metadata read once inside the existing deadline. All ten request-failure cases and three identity controls passed on the same source, including temporary failures, reauthorization, permanent denial, and refusal of stale or foreign runs.",
       "falsifier": "The retry repeats a permanent denial, loses cancellation or exact run identity, or uses a new deadline.",
@@ -1188,6 +1196,11 @@
       "id": "issue-2111-after-datastore-qualification-scope",
       "summary": "Record current-base review for GitHub metadata recovery",
       "input_digest": "sha256:906076d53414ec08c992093ace4b6ba36b171d4978d9ee995b60aedda46c174a"
+    },
+    {
+      "id": "issue-2111-after-datastore-qualification-reviews",
+      "summary": "Record verified GitHub metadata recovery evidence",
+      "input_digest": "sha256:941b44c7b5ea09396541963ff56a1a6eeff72308cc99d63f61a3bef2d160cd8d"
     }
   ],
   "intents": {
@@ -1378,32 +1391,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "9a25c835b94cb7c98e644f1823e2ea96f327223a00cdd8c5ab78fe52fa95addb",
-          "reviewed_diff_fingerprint": "c8624d3e5c61424dd348499e42583d92678a69c7da2c61cc9cf15a9b294aa10e",
-          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
+          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "9a25c835b94cb7c98e644f1823e2ea96f327223a00cdd8c5ab78fe52fa95addb",
-          "reviewed_diff_fingerprint": "c8624d3e5c61424dd348499e42583d92678a69c7da2c61cc9cf15a9b294aa10e",
-          "spec_material_hash": "970deb1a06375f05be04816c496d7bc98da3ad89c501812f80483006b0a9bf5e"
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
+          "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "9a25c835b94cb7c98e644f1823e2ea96f327223a00cdd8c5ab78fe52fa95addb",
-          "reviewed_diff_fingerprint": "c8624d3e5c61424dd348499e42583d92678a69c7da2c61cc9cf15a9b294aa10e",
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Bounded retry preserves the provider interface and all existing authorization and identity checks.",
-          "reviewed_code_fingerprint": "9a25c835b94cb7c98e644f1823e2ea96f327223a00cdd8c5ab78fe52fa95addb",
-          "reviewed_diff_fingerprint": "c8624d3e5c61424dd348499e42583d92678a69c7da2c61cc9cf15a9b294aa10e",
+          "reviewed_code_fingerprint": "fd9f36e7de4fcb4800f0ee693b139de5abdfc1c1d2aa1f51690746124ab01bb1",
+          "reviewed_diff_fingerprint": "afca765ba767e67f690400ffc5cc9d5ed3ae8a18db293a62b799a20480d278af",
           "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
@@ -1415,7 +1428,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796742133Z"
+      "updated_at": "1796742245Z"
     },
     "trajectory": {
       "active_boundaries": [
