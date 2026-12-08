@@ -1168,6 +1168,11 @@
       "id": "issue-2181-after-2278-reviews",
       "summary": "Record verified synthetic provider fixture evidence",
       "input_digest": "sha256:3501754872b8e946f565f844c98123ba45f0fa305eeb30a9cb79e037a4770803"
+    },
+    {
+      "id": "issue-2181-after-2212-2213-merge",
+      "summary": "Integrate signed master after the signed portable source-CI fixture release",
+      "input_digest": "sha256:58c8275c757b639df8e1c56000e166c749ca79f61f8821e40d284c070c472abb"
     }
   ],
   "intents": {
