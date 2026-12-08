@@ -7,6 +7,228 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.0](https://github.com/DecapodLabs/decapod/compare/v0.181.13...v0.182.0) - 2026-12-08
+
+### Added
+
+- *(policy)* qualify pure candidate self-version bumps in Cargo and Node manifests ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* add basic-trust govern policy consume with 5-way separation and remove operator CLI hints ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* verify Ed25519, GitHub PR, and Cloud live-decision transition receipts ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(events)* index policy_transition subjects for consumed transition receipts ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+
+### Fixed
+
+- *(session)* deny automatic session acquisition for privileged or reserved identities ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(validation)* set agent ownership on human authorization guidance ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(recovery)* route human authority recovery to policy.transition.consume_receipt ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(validation)* emit proof_relevant_changed_paths diagnostics and remove operator CLI steps ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(readiness)* fix verification-source false positives, base-only non_verification_paths, and consumed receipts (#1949, #2294)
+
+### Other
+
+- Refresh .manifest.json after the interoperability test correction
+- Refresh VALIDATION.md after the interoperability test correction
+- Refresh SEMANTICS.md after the interoperability test correction
+- Refresh SECURITY.md after the interoperability test correction
+- Refresh README.md after the interoperability test correction
+- Refresh OPERATIONS.md after the interoperability test correction
+- Refresh INTERFACES.md after the interoperability test correction
+- Refresh INTENT.md after the interoperability test correction
+- Refresh ARCHITECTURE.md after the interoperability test correction
+- Record typed interoperability refusal evidence
+- Test awareness refusal with an authenticated unwarmed actor
+- Record the hosted interoperability fixture regression
+- Refresh .manifest.json for the authorization candidate
+- Refresh VALIDATION.md for the authorization candidate
+- Refresh SEMANTICS.md for the authorization candidate
+- Refresh SECURITY.md for the authorization candidate
+- Refresh README.md for the authorization candidate
+- Refresh OPERATIONS.md for the authorization candidate
+- Refresh INTERFACES.md for the authorization candidate
+- Refresh INTENT.md for the authorization candidate
+- Refresh ARCHITECTURE.md for the authorization candidate
+- Refresh Dockerfile.decapod for the authorization candidate
+- Record the authorization proof and living-spec reviews
+- Preserve the authorization contract in SECURITY
+- Preserve the authorization contract in INTERFACES
+- Preserve the authorization contract in INTENT
+- Preserve the authorization contract in ARCHITECTURE
+- Reconcile the authorization candidate source inventory
+- Integrate the signed v0.181.13 base into the authorization PR
+- Verify bootstrap and existing-session compatibility under trust checks
+- Allow ordinary bootstrap before agent registry initialization
+- Authenticate valid sessions before consulting issuance policy
+- Record the hosted session compatibility regression
+- Refresh .manifest.json for the authorization candidate
+- Refresh VALIDATION.md for the authorization candidate
+- Refresh SEMANTICS.md for the authorization candidate
+- Refresh SECURITY.md for the authorization candidate
+- Refresh README.md for the authorization candidate
+- Refresh OPERATIONS.md for the authorization candidate
+- Refresh INTERFACES.md for the authorization candidate
+- Refresh INTENT.md for the authorization candidate
+- Refresh ARCHITECTURE.md for the authorization candidate
+- Refresh Dockerfile.decapod for the authorization candidate
+- Record the authorization proof and living-spec reviews
+- Preserve the authorization contract in SECURITY
+- Preserve the authorization contract in INTERFACES
+- Preserve the authorization contract in INTENT
+- Preserve the authorization contract in ARCHITECTURE
+- Reconcile the authorization candidate source inventory
+- Integrate the signed v0.181.12 base into the authorization PR
+- Document authenticated live review verification
+- Document authenticated live review verification
+- Recheck live decision receipts at transition validation
+- Keep verified receipt persistence behind agent admission
+- Bind GitHub decisions to independent live reviewer evidence
+- Record the independent live review verification boundary
+- Verify automatic sessions refuse an unavailable policy datastore
+- Require trustworthy classification before automatic session issuance
+- Record the scoped session trust recovery plan
+- *(governance)* record final v0.181.10 living-spec reviews and checkpoint (#1949, #2294)
+- *(managed)* refresh VALIDATION.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh SEMANTICS.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh SECURITY.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh README.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh OPERATIONS.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh INTERFACES.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh INTENT.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh ARCHITECTURE.md projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh Dockerfile.decapod projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh .manifest.json projection for v0.181.10 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(proof)* reconcile reviewed_sources_digest for v0.181.10 + profile.dev opt-level=1 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(merge)* integrate origin/master 780d43142 (v0.181.10)
+- *(governance)* record final living-spec reviews and checkpoint after PR #2295 merge (#1949, #2294)
+- *(managed)* refresh VALIDATION.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh SEMANTICS.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh SECURITY.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh README.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh OPERATIONS.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh INTERFACES.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh INTENT.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh ARCHITECTURE.md after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh .manifest.json after PR #2295 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(merge)* integrate origin/master 3881321c7 (PR #2295 / #2277)
+- *(governance)* record final living-spec reviews and checkpoint after inventory reconciliation (#1949, #2294)
+- *(proof)* reconcile reviewed_sources_digest after .cargo/config.toml profile.dev opt-level=1 update ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(governance)* record final living-spec reviews and checkpoint after profile.dev update (#1949, #2294)
+- *(build)* use opt-level=1 in profile.dev to keep standalone-validation decapod binary under 128 MiB custody bound ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(governance)* record final v0.181.9 living-spec reviews and checkpoint (#1949, #2294)
+- *(managed)* refresh Dockerfile.decapod projection for v0.181.9 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh .manifest.json projection for v0.181.9 ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(governance)* record final living-spec reviews and checkpoint after v0.181.9 merge (#1949, #2294)
+- *(managed)* refresh VALIDATION.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh SEMANTICS.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh SECURITY.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh README.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh OPERATIONS.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh INTERFACES.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh INTENT.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh ARCHITECTURE.md after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh .manifest.json after v0.181.9 merge ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(merge)* integrate origin/master 1cdac9aa5 (v0.181.9)
+- *(specs)* document candidate self-version bump qualification in ARCHITECTURE.md ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(readiness)* assert agent-executed receipt consumption without raw env var prompts ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(cli)* acquire explicit operator session before core-trust riskmap init ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(todo)* pass explicit session passwords for verified-trust CLI callers ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* verify embedded agent docs via CLI and Bazel runfiles resolution ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* cover pure self-version bump qualification and fail-closed mutations ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(managed)* refresh .decapod/managed/Dockerfile.decapod projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/VALIDATION.md projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/SEMANTICS.md projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/SECURITY.md projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/README.md projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/OPERATIONS.md projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/INTERFACES.md projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/INTENT.md projection for v0.181.8
+- *(specs)* refresh .decapod/managed/specs/ARCHITECTURE.md projection for v0.181.8
+- *(specs)* record spec reviews and refresh .decapod/managed/.manifest.json for v0.181.8
+- *(merge)* integrate origin/master v0.181.8 into #1949/#2294 branch
+- *(managed)* refresh specs .manifest.json for v0.181.7
+- *(managed)* refresh managed Dockerfile.decapod pin for v0.181.7
+- *(specs)* refresh VALIDATION.md release projection for v0.181.7
+- *(specs)* refresh SEMANTICS.md release projection for v0.181.7
+- *(specs)* refresh specs README.md release projection for v0.181.7
+- *(specs)* refresh OPERATIONS.md release projection for v0.181.7
+- *(specs)* update SECURITY.md for 5-way separation and privileged session guard ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* update INTERFACES.md for govern policy consume and non_verification_paths ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(specs)* update ARCHITECTURE.md for #1949/#2294 classification and receipt consumption
+- *(specs)* update INTENT.md for #1949/#2294 agent-executed receipt model
+- *(workunit_verified_proof)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(validate_termination)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(validate_ergonomics)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(plan_governance)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(lib_init_prompt)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(recovery_workflows)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy_self_auth)* initialize non_verification_paths on RepositoryContract fixtures ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(lease_fencing)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(headless_forge)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(gate_skip_override)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(external_workspace)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(exact_candidate)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(concurrent_worktree)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(consumer_readiness)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(cloud_workspace)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(publication_admission)* initialize non_verification_paths on RepositoryContract fixture ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(crash_consistency)* explicitly acquire operator session in broker repair CLI fixtures ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(policy)* add basic-trust receipt consumption, 5-way separation, and privileged session auto-acquire denial tests ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(repository_profile)* add Bible Within Reach false-positive and base-only non_verification_paths tests (#1949, #2294)
+- *(book)* replace DECAPOD_AGENT_ID=operator guidance with pre-established sessions and receipt consumption ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(agent)* replace operator CLI instructions with receipt consumption recovery ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(agent)* sync config-schema with agent-executed policy receipt model ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+- *(agent)* document agent-executed receipt consumption and non_verification_paths (#1949, #2294)
+- *(repository_host)* initialize non_verification_paths in host contract fixtures ([#2294](https://github.com/DecapodLabs/decapod/pull/2294))
+
+## [0.181.13](https://github.com/DecapodLabs/decapod/compare/v0.181.12...v0.181.13) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for the v0.181.12 inventory validation
+- Refresh VALIDATION.md for the v0.181.12 inventory validation
+- Refresh SEMANTICS.md for the v0.181.12 inventory validation
+- Refresh SECURITY.md for the v0.181.12 inventory validation
+- Refresh README.md for the v0.181.12 inventory validation
+- Refresh OPERATIONS.md for the v0.181.12 inventory validation
+- Refresh INTERFACES.md for the v0.181.12 inventory validation
+- Refresh INTENT.md for the v0.181.12 inventory validation
+- Refresh ARCHITECTURE.md for the v0.181.12 inventory validation
+- Refresh Dockerfile.decapod for the v0.181.12 inventory validation
+- Record the 16 datastore conformance results
+- Document independence of qualification and package versions
+- Keep historical datastore qualification across package versions
+- Record the datastore test scope on the signed release
+- Integrate signed v0.181.12 source and release
+- Refresh .manifest.json for the v0.181.11 inventory validation
+- Refresh VALIDATION.md for the v0.181.11 inventory validation
+- Refresh SEMANTICS.md for the v0.181.11 inventory validation
+- Refresh SECURITY.md for the v0.181.11 inventory validation
+- Refresh README.md for the v0.181.11 inventory validation
+- Refresh OPERATIONS.md for the v0.181.11 inventory validation
+- Refresh INTERFACES.md for the v0.181.11 inventory validation
+- Refresh INTENT.md for the v0.181.11 inventory validation
+- Refresh ARCHITECTURE.md for the v0.181.11 inventory validation
+- Refresh Dockerfile.decapod for the v0.181.11 inventory validation
+- Record the 16 datastore conformance results
+- Document independence of qualification and package versions
+- Keep historical datastore qualification across package versions
+- Record the datastore test scope on the signed release
+- Integrate signed v0.181.11 source and release
+- Refresh .manifest.json for v0.181.10
+- Refresh VALIDATION.md for v0.181.10
+- Refresh SEMANTICS.md for v0.181.10
+- Refresh SECURITY.md for v0.181.10
+- Refresh README.md for v0.181.10
+- Refresh OPERATIONS.md for v0.181.10
+- Refresh INTERFACES.md for v0.181.10
+- Refresh INTENT.md for v0.181.10
+- Refresh ARCHITECTURE.md for v0.181.10
+- Refresh Dockerfile.decapod for v0.181.10
+- Record proven datastore qualification through a version bump
+- Integrate signed v0.181.10 release metadata
+- Document the datastore inventory qualification identity
+- Verify the historical datastore inventory qualification tuple ([#2301](https://github.com/DecapodLabs/decapod/pull/2301))
+- Record approved datastore inventory version compatibility plan
+
 ## [0.181.12](https://github.com/DecapodLabs/decapod/compare/v0.181.11...v0.181.12) - 2026-12-08
 
 ### Other
