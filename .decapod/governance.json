@@ -1079,11 +1079,26 @@
     "base_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2181-v01813-child-writer": {
+      "statement": "The synthetic Git and GitHub CLI executables reuse the test fixture writer. All eight request-failure tests pass on the exact source composition.",
+      "falsifier": "A synthetic Git or GitHub CLI executable is written by the parent or the request-failure assertions regress.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2181-v01813-scope",
       "summary": "Record synthetic provider fixture scope",
       "input_digest": "sha256:05e0c1217d927bccf34501f1ca1edc6f0d6f1a15aec85fc09bfa4b113f6675c6"
+    },
+    {
+      "id": "issue-2181-v01813-reviewed",
+      "summary": "Record request-failure test evidence",
+      "input_digest": "sha256:9b3bbeb569f2e063b1919b5aebfef6e0c87585496f70c014934210fece9d46af"
     }
   ],
   "intents": {
@@ -1123,6 +1138,40 @@
         "Run all eight request-failure tests with the proven child-process fixture writer. Confirm that the change is test-only."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
+          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
+          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
+          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
+          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
+          "spec_material_hash": "50e3063c31a15ab0309eee09a37d8927ce676834ec4f3847c59765384565ce34"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
+          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
+          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
+          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
+          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
+          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Reuse atomic executable fixture writes for Git and GitHub CLI tests (#2181)",
@@ -1131,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796702175Z"
+      "updated_at": "1796702210Z"
     },
     "trajectory": {
       "active_boundaries": [
