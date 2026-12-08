@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "src/decapod/core/snapshot_provider/mod.rs"
       ]
+    },
+    "issue-2181-v01814-composed-evidence": {
+      "statement": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests. All eight request-failure tests passed on the verified composition. The unrelated current-base #2278 push reproduced ETXTBSY on the unpatched fixture.",
+      "falsifier": "The request-failure test parent owns a writable synthetic command descriptor or the GitHub CLI fixture fails to execute under parallel Linux tests.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1109,6 +1117,11 @@
       "id": "issue-2181-v01814-scope",
       "summary": "Record current-base review for the synthetic provider fixtures",
       "input_digest": "sha256:229ea28e3b50a631d5a174353ee902b582dfdd191608100d3d88189020a75695"
+    },
+    {
+      "id": "issue-2181-v01814-reviews",
+      "summary": "Record verified synthetic provider fixture evidence",
+      "input_digest": "sha256:8bb14bd4ef0fae9aa822c9bcba084a68078cd6ddfaf5fb98c0b806636ee7bbea"
     }
   ],
   "intents": {
@@ -1152,33 +1165,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
-          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
-          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "79f407cd8150cb62e782edf1eb9a79aa03dc1f221e782fef6542b4b0c63aa970",
+          "reviewed_diff_fingerprint": "f02b60b217ab38333b64552d2dea8f98f149010d507cf2355fc66ec4d79c3272",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
-          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
-          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
-          "spec_material_hash": "50e3063c31a15ab0309eee09a37d8927ce676834ec4f3847c59765384565ce34"
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "79f407cd8150cb62e782edf1eb9a79aa03dc1f221e782fef6542b4b0c63aa970",
+          "reviewed_diff_fingerprint": "f02b60b217ab38333b64552d2dea8f98f149010d507cf2355fc66ec4d79c3272",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
-          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
-          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "79f407cd8150cb62e782edf1eb9a79aa03dc1f221e782fef6542b4b0c63aa970",
+          "reviewed_diff_fingerprint": "f02b60b217ab38333b64552d2dea8f98f149010d507cf2355fc66ec4d79c3272",
           "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The code change is confined to test-only fixture creation. Provider execution, authorization and error containment retain the existing production behavior.",
-          "reviewed_code_fingerprint": "94c9bae53001df43d778d9138a139be16bef1c0bcc90bf85ee0a7d8c7012bc32",
-          "reviewed_diff_fingerprint": "16dd10170e17f36d76dae2fb57dfe0119cf0c47d694e070fb1f562bf7ac98132",
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "79f407cd8150cb62e782edf1eb9a79aa03dc1f221e782fef6542b4b0c63aa970",
+          "reviewed_diff_fingerprint": "f02b60b217ab38333b64552d2dea8f98f149010d507cf2355fc66ec4d79c3272",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1190,7 +1203,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796707957Z"
+      "updated_at": "1796707992Z"
     },
     "trajectory": {
       "active_boundaries": [
