@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.182.1](https://github.com/DecapodLabs/decapod/compare/v0.182.0...v0.182.1) - 2026-12-08
+
+### Other
+
+- Refresh .manifest.json for Local validation scope
+- Refresh VALIDATION.md for Local validation scope
+- Refresh SEMANTICS.md for Local validation scope
+- Refresh SECURITY.md for Local validation scope
+- Refresh README.md for Local validation scope
+- Refresh OPERATIONS.md for Local validation scope
+- Refresh INTERFACES.md for Local validation scope
+- Refresh INTENT.md for Local validation scope
+- Refresh ARCHITECTURE.md for Local validation scope
+- Refresh Dockerfile.decapod for Local validation scope
+- Record v0.182.0 Local validation scope evidence
+- Preserve native Local readiness scope documentation
+- Integrate signed v0.182.0 into the Local RPC scope candidate
+- Refresh .manifest.json for Local validation scope
+- Refresh VALIDATION.md for Local validation scope
+- Refresh SEMANTICS.md for Local validation scope
+- Refresh SECURITY.md for Local validation scope
+- Refresh README.md for Local validation scope
+- Refresh OPERATIONS.md for Local validation scope
+- Refresh INTERFACES.md for Local validation scope
+- Refresh INTENT.md for Local validation scope
+- Refresh ARCHITECTURE.md for Local validation scope
+- Refresh Dockerfile.decapod for Local validation scope
+- Record v0.181.12 Local validation scope evidence
+- Preserve native Local readiness scope documentation
+- Integrate signed v0.181.12 into the Local RPC scope candidate
+- Refresh .manifest.json for v0.181.9
+- Refresh VALIDATION.md for v0.181.9
+- Refresh SEMANTICS.md for v0.181.9
+- Refresh SECURITY.md for v0.181.9
+- Refresh README.md for v0.181.9
+- Refresh OPERATIONS.md for v0.181.9
+- Refresh INTERFACES.md for v0.181.9
+- Refresh INTENT.md for v0.181.9
+- Refresh ARCHITECTURE.md for v0.181.9
+- Refresh Dockerfile.decapod for v0.181.9
+- Record verified native Local scope parity and specification review
+- Document successful Local validation RPC scope
+- Cover Local CLI and validate.run scope parity ([#2300](https://github.com/DecapodLabs/decapod/pull/2300))
+- Report the proven Local scope in validate.run ([#2300](https://github.com/DecapodLabs/decapod/pull/2300))
+- Record approved native Local validation scope plan
+
 ## [0.182.0](https://github.com/DecapodLabs/decapod/compare/v0.181.13...v0.182.0) - 2026-12-08
 
 ### Added
