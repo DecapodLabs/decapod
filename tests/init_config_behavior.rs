@@ -1267,6 +1267,52 @@ fn init_blends_existing_agent_entrypoints_into_override_md() {
 }
 
 #[test]
+fn targeted_init_only_backs_up_selected_entrypoints() {
+    let files = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEX.md"];
+    let cases: [(&[&str], &[&str]); 3] = [
+        (&["--agents"], &["AGENTS.md"]),
+        (&["--claude"], &["AGENTS.md", "CLAUDE.md"]),
+        (&["--all", "--agents"], &files),
+    ];
+    for (selection, expected) in cases {
+        let tmp = tempdir().expect("tempdir");
+        let root = tmp.path();
+        for file in files {
+            fs::write(root.join(file), format!("Authored {file} guidance\n")).expect("write fixture");
+        }
+        let mut args = vec![
+            "init",
+            "--proof",
+            "--no-ci",
+            "--no-git",
+            "--no-container-workspaces",
+        ];
+        args.extend_from_slice(selection);
+        let output = run_decapod(root, &args);
+        assert!(
+            output.status.success(),
+            "{selection:?}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        for file in files {
+            let original = format!("Authored {file} guidance\n");
+            let active = fs::read_to_string(root.join(file)).expect("active entrypoint");
+            let backup = root.join(format!("{file}.bak"));
+            if expected.contains(&file) {
+                assert_ne!(active, original, "{selection:?}: {file} was not scaffolded");
+                assert_eq!(
+                    fs::read_to_string(backup).expect("read selected backup"),
+                    original
+                );
+            } else {
+                assert_eq!(active, original, "{selection:?}: {file} was changed");
+                assert!(!backup.exists(), "{selection:?}: {file} was backed up");
+            }
+        }
+    }
+}
+
+#[test]
 fn init_blends_all_agent_entrypoints_when_forced() {
     let tmp = tempdir().expect("tempdir");
     let repo_dir = tmp.path();
