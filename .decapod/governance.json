@@ -1160,6 +1160,11 @@
       "id": "issue-2111-after-actor-isolation-merge",
       "summary": "Integrate the released actor isolation fix",
       "input_digest": "sha256:38a66530091261d554c198a8d7ebfa87210f2817d0e0977afccfc212cf5a9a0f"
+    },
+    {
+      "id": "issue-2111-after-actor-isolation-scope",
+      "summary": "Record current-base review for GitHub metadata recovery",
+      "input_digest": "sha256:ec3e093cf2d31b6231dc1d0000e6e2ffc7084d1dbb8c6b3ad1f0189c8afb8e11"
     }
   ],
   "intents": {
@@ -1387,7 +1392,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796729104Z"
+      "updated_at": "1796735794Z"
     },
     "trajectory": {
       "active_boundaries": [
