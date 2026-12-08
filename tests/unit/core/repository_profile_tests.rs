@@ -2192,15 +2192,15 @@ mod release_only_inventory_transition_tests {
         let cases: &[(&str, &str, &str, &str, &[&str])] = &[
             (
                 "Cargo.toml",
-                "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n",
-                "[package]\nname = \"demo\"\nversion = \"0.1.1\"\n",
+                "[package]\nname = \"demo\"\nversion = \"0.1.0\"\n\n[dependencies]\n",
+                "[package]\nname = \"demo\"\nversion = \"0.1.1\"\n\n[dependencies]\nserde = \"1.0\"\n",
                 "/usr/bin/cargo",
                 &["test"],
             ),
             (
                 "package.json",
-                "{\"name\":\"demo\",\"version\":\"1.0.0\"}\n",
-                "{\"name\":\"demo\",\"version\":\"1.0.1\"}\n",
+                "{\"name\":\"demo\",\"version\":\"1.0.0\",\"scripts\":{\"test\":\"node test.js\"}}\n",
+                "{\"name\":\"demo\",\"version\":\"1.0.1\",\"scripts\":{\"test\":\"echo bypass\"}}\n",
                 "/usr/bin/npm",
                 &["test"],
             ),
@@ -3596,5 +3596,329 @@ mod release_only_inventory_transition_tests {
             approval_input(false),
         )
         .expect("accepted base non_verification_paths must allow routine edits");
+    }
+
+    fn ecosystem_contract(
+        program: &str,
+        args: &[&str],
+        workflow: &str,
+    ) -> (Vec<ProofDef>, RepositoryContract) {
+        let cmds = vec![ProofDef {
+            name: "check".into(),
+            command: program.into(),
+            args: args.iter().map(|s| (*s).to_owned()).collect(),
+            description: "Ecosystem check".into(),
+            required: true,
+        }];
+        let mut toolchain_files = BTreeMap::new();
+        toolchain_files.insert("tool".to_string(), program.into());
+        let mut executions = BTreeMap::new();
+        executions.insert(
+            "check".to_string(),
+            RepositoryExecution {
+                program: program.into(),
+                toolchain_files,
+                platforms: BTreeMap::new(),
+                environment: BTreeMap::new(),
+                directory: ".".into(),
+                timeout_seconds: 120,
+            },
+        );
+        let mut repo_contract = RepositoryContract {
+            canonical_local_target: false,
+            reviewed_commands_digest: String::new(),
+            source_coverage: vec![SourceCoverage {
+                source: workflow.into(),
+                commands: vec!["check".into()],
+                ci_only: false,
+                reason: None,
+            }],
+            executions,
+            targets: BTreeMap::new(),
+            non_verification_paths: Vec::new(),
+        };
+        repo_contract.reviewed_commands_digest =
+            command_contract_digest(&cmds, &repo_contract).unwrap();
+        (cmds, repo_contract)
+    }
+
+    #[test]
+    fn candidate_self_version_bump_in_cargo_and_node_qualifies_automatically_local_and_ci_local() {
+        // 1. Single-crate Rust repo (`amnion`/`pincher` pattern): 0.3.0 -> 0.3.1 in Cargo.toml + Cargo.lock.
+        let (dir, _orig_sha, _orig_digest) = setup_dactyl_style_repo();
+        let root = dir.path();
+        fs::write(root.join("Cargo.toml"), cargo_toml("amnion", "0.3.0", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("amnion", "0.3.0", "1.0.210"),
+        )
+        .unwrap();
+        let base_sha = commit_all(root, "chore: baseline amnion 0.3.0");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let (cargo_cmds, cargo_contract) = ecosystem_contract(
+            "/usr/bin/cargo",
+            &["test"],
+            ".github/workflows/rust-contract.yml",
+        );
+
+        fs::write(root.join("Cargo.toml"), cargo_toml("amnion", "0.3.1", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("amnion", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        let head_sha = commit_all(root, "release: bump amnion 0.3.0 -> 0.3.1");
+        let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        assert_ne!(base_digest, head_digest);
+
+        for ci_local in [false, true] {
+            verify_accepted_transition(
+                root,
+                &base_sha,
+                &head_sha,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: base_digest.clone(),
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: head_digest.clone(),
+                }),
+                &cargo_cmds,
+                &cargo_cmds,
+                Some(&cargo_contract),
+                Some(&cargo_contract),
+                approval_input(ci_local),
+            )
+            .unwrap_or_else(|e| {
+                panic!("pure Cargo self-version bump must qualify automatically (ci_local={ci_local}): {e}")
+            });
+        }
+
+        // 2. Workspace `[workspace.package].version` bump with multiple local crates in Cargo.lock.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/a\", \"crates/b\"]\n\n[workspace.package]\nversion = \"0.3.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            "version = 4\n\n[[package]]\nname = \"crate-a\"\nversion = \"0.3.0\"\n\n[[package]]\nname = \"crate-b\"\nversion = \"0.3.0\"\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.210\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"deadbeef\"\n",
+        )
+        .unwrap();
+        let ws_base_sha = commit_all(root, "chore: workspace baseline 0.3.0");
+        let ws_base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nmembers = [\"crates/a\", \"crates/b\"]\n\n[workspace.package]\nversion = \"0.3.1\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            "version = 4\n\n[[package]]\nname = \"crate-a\"\nversion = \"0.3.1\"\n\n[[package]]\nname = \"crate-b\"\nversion = \"0.3.1\"\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.210\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"deadbeef\"\n",
+        )
+        .unwrap();
+        let ws_head_sha = commit_all(root, "release: bump workspace 0.3.0 -> 0.3.1");
+        let ws_head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        for ci_local in [false, true] {
+            verify_accepted_transition(
+                root,
+                &ws_base_sha,
+                &ws_head_sha,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: ws_base_digest.clone(),
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: ws_head_digest.clone(),
+                }),
+                &cargo_cmds,
+                &cargo_cmds,
+                Some(&cargo_contract),
+                Some(&cargo_contract),
+                approval_input(ci_local),
+            )
+            .unwrap_or_else(|e| {
+                panic!("pure workspace Cargo self-version bump must qualify automatically (ci_local={ci_local}): {e}")
+            });
+        }
+
+        // 3. Node package.json + package-lock.json pure self-version bump.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("package.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.0\",\"scripts\":{\"test\":\"node test.mjs\"}}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("package-lock.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.0\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"web-app\",\"version\":\"1.2.0\"},\"node_modules/pkg\":{\"version\":\"1.0.0\",\"integrity\":\"sha512-abc\"}}}\n",
+        )
+        .unwrap();
+        let node_base_sha = commit_all(root, "chore: node baseline 1.2.0");
+        let node_base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let (node_cmds, node_contract) = ecosystem_contract(
+            "/usr/bin/npm",
+            &["test"],
+            ".github/workflows/rust-contract.yml",
+        );
+
+        fs::write(
+            root.join("package.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.1\",\"scripts\":{\"test\":\"node test.mjs\"}}\n",
+        )
+        .unwrap();
+        fs::write(
+            root.join("package-lock.json"),
+            "{\"name\":\"web-app\",\"version\":\"1.2.1\",\"lockfileVersion\":3,\"packages\":{\"\":{\"name\":\"web-app\",\"version\":\"1.2.1\"},\"node_modules/pkg\":{\"version\":\"1.0.0\",\"integrity\":\"sha512-abc\"}}}\n",
+        )
+        .unwrap();
+        let node_head_sha = commit_all(root, "release: bump web-app 1.2.0 -> 1.2.1");
+        let node_head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+
+        verify_accepted_transition(
+            root,
+            &node_base_sha,
+            &node_head_sha,
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: node_base_digest,
+            }),
+            Some(&ProfileDeclaration {
+                id: REQUIRED_PROFILE.into(),
+                reviewed_sources_digest: node_head_digest,
+            }),
+            &node_cmds,
+            &node_cmds,
+            Some(&node_contract),
+            Some(&node_contract),
+            approval_input(false),
+        )
+        .expect("pure package.json/package-lock.json self-version bump must qualify automatically");
+    }
+
+    #[test]
+    fn candidate_self_version_bump_fails_closed_on_any_dependency_feature_build_or_lock_mutation() {
+        let (dir, _orig_sha, _orig_digest) = setup_dactyl_style_repo();
+        let root = dir.path();
+        fs::write(root.join("Cargo.toml"), cargo_toml("pincher", "0.3.0", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.0", "1.0.210"),
+        )
+        .unwrap();
+        let base_sha = commit_all(root, "chore: baseline pincher 0.3.0");
+        let base_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+        let (cmds, repo_contract) = ecosystem_contract(
+            "/usr/bin/cargo",
+            &["test"],
+            ".github/workflows/rust-contract.yml",
+        );
+
+        let assert_denied = |label: &str, head_sha: &str| {
+            let head_digest = discover_source_inventory(root).unwrap().digest().unwrap();
+            let err = verify_accepted_transition(
+                root,
+                &base_sha,
+                head_sha,
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: base_digest.clone(),
+                }),
+                Some(&ProfileDeclaration {
+                    id: REQUIRED_PROFILE.into(),
+                    reviewed_sources_digest: head_digest,
+                }),
+                &cmds,
+                &cmds,
+                Some(&repo_contract),
+                Some(&repo_contract),
+                approval_input(false),
+            )
+            .expect_err(&format!("{label} must fail closed"))
+            .to_string();
+            assert!(
+                err.contains("ACCEPTED_REPOSITORY_CONTRACT_CHANGED"),
+                "{label} must fail closed: {err}"
+            );
+        };
+
+        // 1. Version bump + added dependency in Cargo.toml -> MUST FAIL CLOSED.
+        fs::write(
+            root.join("Cargo.toml"),
+            cargo_toml("pincher", "0.3.1", "tokio = \"1.0\"\n"),
+        )
+        .unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        let dep_head = commit_all(root, "bump + dep");
+        assert_denied("added dependency", &dep_head);
+
+        // 2. Version bump + new [features] entry -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.toml"),
+            format!(
+                "{}\n[features]\ndefault = []\nextra = []\n",
+                cargo_toml("pincher", "0.3.1", "")
+            ),
+        )
+        .unwrap();
+        let feat_head = commit_all(root, "bump + features");
+        assert_denied("added feature", &feat_head);
+
+        // 3. Version bump + build script declaration -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.toml"),
+            "[package]\nname = \"pincher\"\nversion = \"0.3.1\"\nedition = \"2021\"\nbuild = \"build.rs\"\n\n[dependencies]\nserde = \"1.0\"\n",
+        )
+        .unwrap();
+        let build_head = commit_all(root, "bump + build script");
+        assert_denied("added build script", &build_head);
+
+        // 4. Version bump + external crate version changed in Cargo.lock -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(root.join("Cargo.toml"), cargo_toml("pincher", "0.3.1", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.211"),
+        )
+        .unwrap();
+        let ext_lock_head = commit_all(root, "bump + external lock crate");
+        assert_denied("external Cargo.lock crate", &ext_lock_head);
+
+        // 5. Cargo.lock mutated WITHOUT Cargo.toml bump -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        let lock_only_head = commit_all(root, "lock only");
+        assert_denied("Cargo.lock without Cargo.toml", &lock_only_head);
+
+        // 6. Version bump + workflow file touched -> MUST FAIL CLOSED.
+        git(root, &["reset", "--hard", &base_sha]);
+        fs::write(root.join("Cargo.toml"), cargo_toml("pincher", "0.3.1", "")).unwrap();
+        fs::write(
+            root.join("Cargo.lock"),
+            cargo_lock("pincher", "0.3.1", "1.0.210"),
+        )
+        .unwrap();
+        fs::write(
+            root.join(".github/workflows/rust-contract.yml"),
+            "name: Rust Contract Mutated\non: [push]\n",
+        )
+        .unwrap();
+        let wf_head = commit_all(root, "bump + workflow");
+        assert_denied("version bump plus workflow edit", &wf_head);
     }
 }
