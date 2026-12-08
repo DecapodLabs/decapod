@@ -50,6 +50,13 @@ bounded stderr capture and cancellation/timeout enforcement.
 `max_snapshot_bytes` rather than failing on the 16 MiB `git_output_limit`. No
 CLI, RPC, or external wire contract changes are introduced.
 
+## Governed Local-to-Cloud Cutover and Cloud Orgs Seat Attribution Contracts (#2176)
+
+- **Checkout-scoped Cloud cutover (`src/decapod/core/cloud_workspace.rs`, `src/decapod/core/workspace.rs`, `src/decapod/core/workspace_lifecycle.rs`, `src/decapod/core/todo.rs`)**: `resolve_cloud_config_root(main_root, checkout_root)` selects the worktree checkout when it declares `backend = "cloud"` while `main_root` remains `backend = "local"`. `committed_ref_is_cloud_project(main_root, base_ref)` detects committed Cloud base branches via `git show <base_ref>:.decapod/config.toml` so `decapod workspace ensure --branch ... --base <cloud-branch>` reserves machine-private Cloud lifecycle state (`workspace_lifecycle::reserve_with_backend(..., true)`), lists hosted tasks via `list_hosted_open_tasks_for_cloud_ref_blocking`, and binds hosted custody without opening `main_root/.decapod/data/decapod.db`.
+- **Hosted `decapod cloud orgs` attribution (`src/decapod/core/cloud_admin.rs`)**: `cloud_orgs_payload` honors server-provided `paid_repo_seat_assigned` and `authorized_project_count` fields and attributes per-project authorization via `project_belongs_to_org` (`organization_id`, `cloud_org_id`, or `<org_id>/` / `<slug>/` owner-prefixed `project_id`) and `project_backend_authorization`, preventing false `org_admin_without_paid_seat: true` flags.
+
+A committed Cloud workspace limit counts admitted Cloud worktrees using the canonical ledger. Capacity refusal returns `WORKSPACE_CAPACITY_EXCEEDED` with the active count and whether it invoked reclamation. Unknown per-project authorization preserves the existing fallback to server or derived counts.
+
 ## Nested checkout admission (#2122)
 
 `infer orientation` and workspace-gated RPC calls use the same registered
