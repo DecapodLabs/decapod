@@ -1099,6 +1099,11 @@
       "id": "issue-2303-confirm-upload-proof",
       "summary": "Record tested GitHub custody upload recheck evidence",
       "input_digest": "sha256:c5ad426f10cd4df1e5ae63e18b9013afe37fca0fe8d12982f4bf9ec98e4b2d5d"
+    },
+    {
+      "id": "issue-2303-v18111-merge",
+      "summary": "Integrate signed v0.181.11 release metadata",
+      "input_digest": "sha256:78a51dcbac010de3a663581ee8fc481966353cc9557b56dde590440583a983af"
     }
   ],
   "intents": {
