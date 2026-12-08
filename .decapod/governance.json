@@ -1141,6 +1141,11 @@
       "id": "cp-2294-final-3881",
       "summary": "Record final living-spec reviews and cumulative checkpoint after PR #2295 merge (#1949, #2294)",
       "input_digest": "sha256:839af6397250df8275ff8882384704ff029db8262de55dd462343ece80028297"
+    },
+    {
+      "id": "cp-2294-merge-v018110",
+      "summary": "Integrate origin/master 780d43142 (v0.181.10)",
+      "input_digest": "sha256:541bae298bc020507014f3863f56bc9a12c450fe627c222de30f3eefe0d81b31"
     }
   ],
   "intents": {
