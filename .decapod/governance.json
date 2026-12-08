@@ -1103,6 +1103,11 @@
       "id": "issue-2277-p1-reviews",
       "summary": "Record content-bound spec reviews and trajectory evidence for #2277 Phase 1 (v0.181.4)",
       "input_digest": "sha256:0d23fcc6dbf2b2f483d96db820b70871a339c05cc653dddcd117ab0b48ddf8e2"
+    },
+    {
+      "id": "issue-2277-p1-merge-e8afaba6a",
+      "summary": "Integrate signed master (e8afaba6a)",
+      "input_digest": "sha256:6e232e7fbf51ffce6b57366af4bca03248e08888b28f075a027445227c2837a8"
     }
   ],
   "intents": {

@@ -487,6 +487,8 @@ GitHub-compatible environment variables or missing Buildkite markers alone do
 not establish native ownership. Imported builds retain a generic site artifact
 and validation custody, without starting the GitHub Pages deployment job.
 
+The Docs runner installs mdBook v0.4.40 from the pinned Linux archive. The fetch makes at most three attempts and verifies SHA-256 before extracting the binary. A terminal download or digest error stops the Docs run before adding any executable to the runner path. Review changes to the installer in the required proof source inventory before publishing the workflow.
+
 ## Recover work from immutable checkpoint gaps
 
 First use `govern artifacts verify-checkpoints --base-branch <accepted-sha>
@@ -580,8 +582,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d8dbe80d81c92e4bd730b8a2bc600db12868087cc5d7c3179ee10b3a12767584`
-- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (318 files)
+- Repository signal fingerprint: `5552717df0090c01570cb40e0b8cd8036e17bce276518cf68a6449b719072c82`
+- Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
