@@ -1089,6 +1089,22 @@
         "cargo-test:plugins_policy_tests",
         "cargo-test:repository_profile"
       ]
+    },
+    "issue-2294-v18112-live-forge-review": {
+      "statement": "All 47 focused policy tests passed for the preserved source, including live exact review binding and verified issuer expiry, distinct account identity, and revocation cases.",
+      "falsifier": "An expired, withdrawn, nonindependent or different review authorizes validation, or a live independently authenticated exact review is refused in the positive fixture.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/repository_policy_approval.rs"
+      ]
+    },
+    "issue-2294-v18112-session-store-failure": {
+      "statement": "The focused regression passed for the unchanged automatic session implementation and test inputs from this PR. An unavailable Local policy store results in a typed failure and no session issuance.",
+      "falsifier": "Automatic session issuance succeeds despite an unreadable initialized policy datastore, or reserved identity handling and fresh bootstrap classification change.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/unit/lib_init_prompt_tests.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1166,6 +1182,11 @@
       "id": "issue-2294-v18112-base-merge",
       "summary": "Integrate the signed v0.181.12 base into the authorization PR",
       "input_digest": "sha256:1d00f4c6819fe151e803f32406a5301e2c584aaec8bd51194ed5c00e24e262fa"
+    },
+    {
+      "id": "issue-2294-v18112-reviews",
+      "summary": "Record the authorization proof and living-spec reviews",
+      "input_digest": "sha256:24588b061250d3511dcfe4ff63a4b701b44d97e50309896beb098a39d3f81190"
     }
   ],
   "intents": {
@@ -1209,34 +1230,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for #1949/#2294 verification-source classification, candidate self-version bump qualification, 5-way separated receipt consumption, and privileged session guard (v0.181.10).",
-          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
-          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
-          "spec_material_hash": "6be75d1bf86f41c4dab4ebbb8ce1fc299fd9c2ae483a7dd38193a6ccc620a478"
+          "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
+          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
+          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
+          "spec_material_hash": "fca471fe74964fb6c4b8dc8bfd78cf4d677c588c6867c137444c905acd717ee6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for decapod govern policy consume, RepositoryContract.non_verification_paths, agent-owned human authorization guidance, and PRIVILEGED_SESSION_AUTO_ACQUIRE_DENIED (v0.181.10).",
-          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
-          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
-          "spec_material_hash": "61ab99fd960137f6be024131c48f2e3761dc2590273dfac6d20de3b42adaa556"
+          "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
+          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
+          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
+          "spec_material_hash": "314572d9e4691fe371396e9201e9b2cc1168b337af26d9b65f36097ec95c81b5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "OPERATIONS.md runtime lifecycle invariants remain valid; .cargo/config.toml profile.dev opt-level=1 keeps retained standalone-validation binaries under the 128 MiB custody archive limit (v0.181.10).",
-          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
-          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
+          "reason": "The tracked operations guidance is unchanged, and the agent-executed recovery commands are documented in the interface spec.",
+          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
+          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for 5-way principal separation, fail-closed receipt verification & revocation replay rejection, protected-base non_verification_paths, and privileged session auto-acquire denial (v0.181.10).",
-          "reviewed_code_fingerprint": "224aed0587dddd057996be0d88a74e0883d4a57961e991e4c4af8a0640593b61",
-          "reviewed_diff_fingerprint": "018e2d10d8f02580d3aa87dea7dca7db2ff0fb430d5d56f5db6e82a69d3a34f4",
-          "spec_material_hash": "b1c61b662e5cd75a501a5df0923e4ba4ec93f92485df46af8cbf5578df363b2a"
+          "reason": "Preserve the original authorization intent, source contracts and existing accepted material. Document the automatic issuance classification failure.",
+          "reviewed_code_fingerprint": "7c2e8e822dec9bfb5f5cf4c15b3c91937dfe15310cfb2fd0558fac0f51405f1f",
+          "reviewed_diff_fingerprint": "8220b39a504eb0725ae94b3d9f36536d0a4596483107cca853eef514c94d68d8",
+          "spec_material_hash": "7d86c60735a2b74e054e60bf4822f84964a05c24300cc838c97642c0e87310d9"
         }
       ],
       "state": "APPROVED",
@@ -1247,7 +1268,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796754762Z"
+      "updated_at": "1796755479Z"
     },
     "trajectory": {
       "active_boundaries": [
