@@ -1079,11 +1079,26 @@
     "base_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2212-2213-v01813-portable": {
+      "statement": "The same fixture file passes the applicable macOS and native Linux ARM64 tests with root containment and unsupported-context refusals exercised.",
+      "falsifier": "The executor escapes the canonical scratch directory or an unsupported architecture runs a reviewed recipe.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/source_ci_profile_policy.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2212-2213-v01813-scope",
       "summary": "Record scope for portable source-CI fixtures",
       "input_digest": "sha256:49677f0d1e4611e87d73233d76863f260a034b9433997901afedeeb7c7234447"
+    },
+    {
+      "id": "issue-2212-2213-v01813-reviewed",
+      "summary": "Record portable source-CI fixture evidence",
+      "input_digest": "sha256:cba91e1fc4fc11a86052f7a2bc300d05ed5c846674b0ed4ebe02b619053483de"
     }
   ],
   "intents": {
@@ -1123,6 +1138,40 @@
         "Verify the executor fixture assertions on macOS with a temporary directory alias and on native Linux ARM64 with the accepted package versions."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
+          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
+          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
+          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
+          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
+          "spec_material_hash": "50e3063c31a15ab0309eee09a37d8927ce676834ec4f3847c59765384565ce34"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
+          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
+          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
+          "spec_material_hash": "0711218836a58ea8b325696d9559b4b3f9d4a5e4ed21244d366f526e363b64fa"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The change is limited to source-CI fixture assertions. The production executor and its refusal rules retain their existing behavior.",
+          "reviewed_code_fingerprint": "09339d822e605bdcc00aacfe234237c48bd6e2ea9024621222853c06cd131946",
+          "reviewed_diff_fingerprint": "bd1467af840b078f352ac72822756f1de0c5399ca530da9ce5224f31e2889d07",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep the source-CI policy fixtures portable (#2212 and #2213)",
@@ -1131,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796703740Z"
+      "updated_at": "1796703774Z"
     },
     "trajectory": {
       "active_boundaries": [
