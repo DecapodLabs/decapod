@@ -1087,6 +1087,14 @@
       "proof_refs": [
         "tests/external_workspace_2215.rs"
       ]
+    },
+    "issue-2300-v18112-scope-parity": {
+      "statement": "All five external-workspace integration tests passed with exact v0.181.12 manifests and the amended native Local readiness scope. The native RPC and CLI agree on Local Git scope while publication_ready is false.",
+      "falsifier": "Either carrier mislabels the Local Git validation or treats it as publication-ready.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/external_workspace_2215.rs"
+      ]
     }
   },
   "checkpoints": [
@@ -1104,6 +1112,11 @@
       "id": "issue-2300-v18112-base",
       "summary": "Integrate signed v0.181.12 into the Local RPC scope candidate",
       "input_digest": "sha256:44d66c6096d2078073f92532f2c1c4d9067f2ea3a405c02aec03f7e5eb767e8a"
+    },
+    {
+      "id": "issue-2300-v18112-proof",
+      "summary": "Record v0.181.12 Local validation scope evidence",
+      "input_digest": "sha256:a5b848d7f170880464871d3bfc7671545b96e762ee8db282fa333467b6e7c0fe"
     }
   ],
   "intents": {
@@ -1290,33 +1303,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The Local RPC response uses the existing verified scope and retains the same execution authority and publication verdict.",
-          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
-          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
-          "spec_material_hash": "1f50b2735aa1aa288c7ab5a4d2fc541be178bb51668fba27de5c62945143ab2c"
+          "reason": "Only the successful Local RPC label is aligned with existing CLI validation. Execution, security and publication decisions stay under their existing contracts.",
+          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
+          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
+          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the Local readiness scopes returned by successful native validate.run requests.",
-          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
-          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
-          "spec_material_hash": "0a8578fa4fbccb9d8ff5d7193840f6a1c082d9db76268259c6afb30e08c47578"
+          "reason": "Record the established Local repository scopes in the native validation response.",
+          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
+          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
+          "spec_material_hash": "6f5d7d9351aa80445832a83485197366e600ed4eda03f1dfc39a89086fd5ebc6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The Local RPC response uses the existing verified scope and retains the same execution authority and publication verdict.",
-          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
-          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
+          "reason": "Only the successful Local RPC label is aligned with existing CLI validation. Execution, security and publication decisions stay under their existing contracts.",
+          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
+          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The Local RPC response uses the existing verified scope and retains the same execution authority and publication verdict.",
-          "reviewed_code_fingerprint": "06cc71bbbe6104ea714e6573d7e2af1bd0e4e0e732f9600319d5b920c368074e",
-          "reviewed_diff_fingerprint": "321039bcbadd8c562dbebc3591de80a2ff5ba8ac4e04ac08f093e207f73f2626",
+          "reason": "Only the successful Local RPC label is aligned with existing CLI validation. Execution, security and publication decisions stay under their existing contracts.",
+          "reviewed_code_fingerprint": "81e6a2078f734a3baaed28f4b5417564f92e35b8390ded3b8903721b019ca4f1",
+          "reviewed_diff_fingerprint": "e4f89521269f3270158286e9cf50a6c97981015ae80f3a1a56baa31f28895c34",
           "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
@@ -1328,7 +1341,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796738300Z"
+      "updated_at": "1796756039Z"
     },
     "trajectory": {
       "active_boundaries": [
