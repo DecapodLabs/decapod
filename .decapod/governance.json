@@ -1092,6 +1092,16 @@
     "base_commit": "3881321c7c967718fb6b83201fa9d31539594159",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2301-release-bump-conformance": {
+      "statement": "The historical tuple keeps the conformance test valid across a package-only v0.181.10 bump while all live schema, format and digest checks remain in the same test suite.",
+      "falsifier": "The tested record claims a different release/source, or the live datastore conformance checks no longer execute under a version-only bump.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/datastore_contract.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2301-plan",
@@ -1102,6 +1112,11 @@
       "id": "issue-2301-release-base",
       "summary": "Integrate signed v0.181.10 release metadata",
       "input_digest": "sha256:d78dda0fe8ffdab4352c85815f56707da1f3acd1be6a89bfcd99c63a79fc9408"
+    },
+    {
+      "id": "issue-2301-released-evidence",
+      "summary": "Record proven datastore qualification through a version bump",
+      "input_digest": "sha256:4e1e4d81b081a40dbe85b2e297b38057bade721b1b4508eb642919a8b00dd0fb"
     }
   ],
   "intents": {
@@ -1282,9 +1297,43 @@
       "original_request": "Continue merging qualifying work and isolate the smallest repair for any discovered regression.",
       "phases": [],
       "proof_hooks": [
-        "Reproduce the assertion against a version-only bump and pass the same live conformance suite with the historical tuple."
+        "Compare the normal v0.181.9 baseline and prospectively bumped v0.181.10; pass all 16 datastore conformance tests against the preserved historical tuple."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
+          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
+          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
+          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
+          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
+          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
+          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The datastore and its interfaces are unchanged. The conformance test verifies historical qualification separately from the compiled package version.",
+          "reviewed_code_fingerprint": "8820deac817a1dac6eccab80ec65df0c3d99673886cff0a9f208a57c637df0b2",
+          "reviewed_diff_fingerprint": "d69704f5be5fb7c92eb7f5e98ba8d38beef2206ebf8b0ef2ad71e0e91ca84806",
+          "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep the reviewed datastore inventory valid across package bumps",
@@ -1293,7 +1342,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796740510Z"
+      "updated_at": "1796742148Z"
     },
     "trajectory": {
       "active_boundaries": [
