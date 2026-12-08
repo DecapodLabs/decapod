@@ -1708,6 +1708,11 @@
       "id": "chk-2236-v01814--manifest-json",
       "summary": "Refresh .manifest.json on signed v0.181.4 (#2236)",
       "input_digest": "sha256:c68de97b50a748435b14e1466b0994992184865174acdbfe62dcc1337be1e766"
+    },
+    {
+      "id": "chk-2236-v01814-dockerfile-decapod",
+      "summary": "Refresh Dockerfile.decapod on signed v0.181.4 (#2236)",
+      "input_digest": "sha256:76ecb4331dab6c9ce445d11a23bc40367492dfd483222236e70f5f3de72e7184"
     }
   ],
   "intents": {
