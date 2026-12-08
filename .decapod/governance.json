@@ -1079,11 +1079,26 @@
     "base_commit": "6ff10ff9a31ef4665f69dc3af06b3cd4313e70e9",
     "target_base": "origin/master"
   },
+  "claims": {
+    "issue-2286-v01814-targeted-init-proof": {
+      "statement": "Targeting AGENTS or CLAUDE preserves the authored bytes and active paths for all unselected entrypoints. All-entrypoint mode adopts all four, and default-mode backup still passes.",
+      "falsifier": "A targeted init removes an unselected active file or its authored bytes, or all-entrypoint mode misses a selected file.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/init_config_behavior.rs"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "issue-2286-v01814-scope",
       "summary": "Record scoped targeted init repair",
       "input_digest": "sha256:5e64aac8e80c8a68335211f3152019e5e5c2d537b36e3e85514cc677e1df4d9d"
+    },
+    {
+      "id": "issue-2286-v01814-reviewed",
+      "summary": "Record verified targeted init evidence",
+      "input_digest": "sha256:712586c82fb07d6b944d1f481ef92140160514e73d1f360f5e2da760fbd7911b"
     }
   ],
   "intents": {
@@ -1123,6 +1138,40 @@
         "Verify targeted AGENTS-only, implicit AGENTS with CLAUDE, and all-entrypoint modes using existing authored files."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The selection changes which existing agent files init backs up. It does not change the contract templates, public flags, or authorization.",
+          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
+          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
+          "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The selection changes which existing agent files init backs up. It does not change the contract templates, public flags, or authorization.",
+          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
+          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
+          "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Document exact matching of backup targets to targeted and all-entrypoint initialization.",
+          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
+          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
+          "spec_material_hash": "79a403b2187a810136d10422acc1bbc87b9792ddc91502b2458e733636481d26"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The selection changes which existing agent files init backs up. It does not change the contract templates, public flags, or authorization.",
+          "reviewed_code_fingerprint": "da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac",
+          "reviewed_diff_fingerprint": "e1f75a16f9c3ed3922a4a43bc863afad4b4b5747750f84ca026e2a0d9ae1504d",
+          "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Keep unselected agent entrypoints active during targeted init (#2286)",
@@ -1131,7 +1180,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796708116Z"
+      "updated_at": "1796708423Z"
     },
     "trajectory": {
       "active_boundaries": [
