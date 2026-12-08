@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c9636ac7ac550af6e5ae697a842dc90549380539",
+    "accepted_commit": "3881321c7c967718fb6b83201fa9d31539594159",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -560,6 +560,18 @@
         "statement": "Explicit accepted selected roots map uniquely through existing obligations and supported eq/ne relations are checked globally without asserting implementation correctness.",
         "status": "open"
       },
+      "claim:semantic-inventory-2277-phase1": {
+        "falsifier": "Any live SQLite column/type/notnull/PK/FK/index/trigger/digest drift passes datastore_contract or single_datastore; unresolved depends_on is conflated with FK task_dependencies; secondary task_owners grants primary custody; mismatched revision/policy/lease, revoked decision/approval, stale health_cache, or cross-repo ID collision passes as valid proof; or cloud_parity_matrix still advertises todo.db for local_carrier.",
+        "proof_refs": [
+          "docs/datastore-v2/logical_contract_v1.json",
+          "src/decapod/core/cloud_parity_matrix.rs",
+          "tests/datastore_contract.rs",
+          "tests/semantic_inventory_conformance_2277.rs",
+          "tests/single_datastore.rs"
+        ],
+        "statement": "Release-bound logical_contract_v1.json (v0.181.4 / 6ff10ff9a) matches the live initialized SQLite catalog across all 36 runtime tables (columns, types, nullability, PKs, FKs, indexes, partial predicates, triggers), stamps a verified inventory_digest, enriches semantic entity/relationship/artifact/path/coverage descriptors without introducing a new graph DB, event store, or fifth invariant, fixes stale todo.db local_carrier refs in cloud_parity_matrix.rs, and passes executable conformance and #2277 adversarial reconstruction tests.",
+        "status": "open"
+      },
       "claim:source-version-release-projections": {
         "falsifier": "A genuine preserved-source release is rejected, or a differently versioned/fingerprinted header, altered payload, foreign origin, changed source/configuration/manifest or staged edit gains release-only proof.",
         "statement": "A classified version-only Decapod release preserves exactly its committed canonical source entrypoint versions under the existing verified source policy, while replacement headers, payloads, foreign origin and non-projection drift are refused.",
@@ -967,6 +979,7 @@
       "trajectory:06645c9215349379": "custody isolation is container, but this host has no Docker; the work uses a git worktree workspace",
       "trajectory:083d2ad8e4cb2b22": "Current v2 mutation receipts and Dactyl 0.13.0 native consumer require fresh full proof; prior source proof is historical.",
       "trajectory:090ca62e2848cd74": "All8 authored spec bodies and exact proof config preserved through supported native init recovery; raw decoder scope remains separate from autonomous run coverage.",
+      "trajectory:10631bdd20216258": "Remote Postgres catalog proof remains pending live hosted catalog verification; full PR readiness requires plain decapod validate passing against exact HEAD and origin/master.",
       "trajectory:11bb64be5869625d": "claude (#1888), codex-cli usage limit, and opencode unauthenticated remain external host credential gates",
       "trajectory:13217192dadb3ee3": "No local prerequisite suite run; remote full validation remains required",
       "trajectory:14bb95d52b8efabf": "Fresh complete exact-candidate CI required after cloud test contract correction",
@@ -1075,71 +1088,103 @@
     }
   },
   "change": {
-    "id": "change_01M9B7T2H95NYZSJPXB4YCHDVA",
-    "base_commit": "c9636ac7ac550af6e5ae697a842dc90549380539",
+    "id": "change_01M9B170KNAYVGTXR83FP5N3GS",
+    "base_commit": "3881321c7c967718fb6b83201fa9d31539594159",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2303-measured-custody-confirmation": {
-      "statement": "The provider rechecks missing or pending custody upload metadata only for required completed successful jobs in the same run and attempt. Thirteen provider tests and nine source-import tests passed, including unchanged authority and exact archive identity controls.",
-      "falsifier": "The recheck accepts a changed job, attempt, unrelated step, duplicate or failed upload, or skips the original archive identity verification.",
+    "issue-2301-release-bump-conformance": {
+      "statement": "The historical tuple keeps the conformance test valid across a package-only v0.181.10 bump while all live schema, format and digest checks remain in the same test suite.",
+      "falsifier": "The tested record claims a different release/source, or the live datastore conformance checks no longer execute under a version-only bump.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/snapshot_provider/github_artifacts.rs"
+        "tests/datastore_contract.rs"
       ]
     },
-    "issue-2303-v18111-confirmation": {
-      "statement": "At the signed v0.181.11 release manifest, 13 provider and nine source-import tests pass and preserve exact run, attempt, job and archive authentication.",
-      "falsifier": "In the same release source, confirmation accepts a failed, ambiguous, foreign or replaced upload or another source-custody input changes.",
+    "issue-2301-v18111-current-base-composed-evidence": {
+      "statement": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes. All 16 datastore conformance tests passed with the signed v0.181.11 manifest bytes while preserving the v0.181.9 qualification pair.",
+      "falsifier": "The test accepts a different qualification release or source, or its live schema, encoding and digest checks fail after a package-only bump.",
       "status": "supported",
       "proof_refs": [
-        "src/decapod/core/snapshot_provider/github_artifacts.rs"
+        "tests/datastore_contract.rs"
+      ]
+    },
+    "issue-2301-v18112-current-base-composed-evidence": {
+      "statement": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes. All 16 datastore conformance tests passed with the signed v0.181.12 manifest bytes while preserving the v0.181.9 qualification pair.",
+      "falsifier": "The test accepts a different qualification release or source, or its live schema, encoding and digest checks fail after a package-only bump.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/datastore_contract.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2303-upload-confirmation-plan",
-      "summary": "Record the GitHub custody upload verification plan",
-      "input_digest": "sha256:e57ee4e5ecb38588ec9e3d0ee4fcaab04b7574a03b1d1dcd12b7997f8d077922"
+      "id": "issue-2301-plan",
+      "summary": "Record approved datastore inventory version compatibility plan",
+      "input_digest": "sha256:113c042a9b85fcd12e94ef292c1cc0a85cfd10fb81aae8284e992ed1868fae91"
     },
     {
-      "id": "issue-2303-confirm-upload-proof",
-      "summary": "Record tested GitHub custody upload recheck evidence",
-      "input_digest": "sha256:c5ad426f10cd4df1e5ae63e18b9013afe37fca0fe8d12982f4bf9ec98e4b2d5d"
+      "id": "issue-2301-release-base",
+      "summary": "Integrate signed v0.181.10 release metadata",
+      "input_digest": "sha256:d78dda0fe8ffdab4352c85815f56707da1f3acd1be6a89bfcd99c63a79fc9408"
     },
     {
-      "id": "issue-2303-v18111-merge",
-      "summary": "Integrate signed v0.181.11 release metadata",
-      "input_digest": "sha256:78a51dcbac010de3a663581ee8fc481966353cc9557b56dde590440583a983af"
+      "id": "issue-2301-released-evidence",
+      "summary": "Record proven datastore qualification through a version bump",
+      "input_digest": "sha256:4e1e4d81b081a40dbe85b2e297b38057bade721b1b4508eb642919a8b00dd0fb"
     },
     {
-      "id": "issue-2303-v18111-evidence",
-      "summary": "Record reviewed GitHub custody recovery on v0.181.11",
-      "input_digest": "sha256:f77eabf464db176d890cae01fd97f0004cf1d4d8af0889de346ff87c9171d921"
+      "id": "issue-2301-v18111-current-base-merge",
+      "summary": "Integrate signed v0.181.11 source and release",
+      "input_digest": "sha256:344fb7e0445a5cf5d08c155fd9e8d34700aa1f07ce846daff7fc0a833f3c6550"
+    },
+    {
+      "id": "issue-2301-v18111-current-base-scope",
+      "summary": "Record the datastore test scope on the signed release",
+      "input_digest": "sha256:df039afe98fbdbe085ca89d9d3eb5561a628d2213dff9ea074c0b21ef1f5aa82"
+    },
+    {
+      "id": "issue-2301-v18111-current-base-reviews",
+      "summary": "Record the 16 datastore conformance results",
+      "input_digest": "sha256:51a5e682fd59a122ece18961e61064659ddda19924870198fb4e8cfdf7ccb3d1"
+    },
+    {
+      "id": "issue-2301-v18112-current-base-merge",
+      "summary": "Integrate signed v0.181.12 source and release",
+      "input_digest": "sha256:aa5b42480d67bdf32cd5afd067d5a3b51c0623d2bb6c218afdeacc04f43f6c20"
+    },
+    {
+      "id": "issue-2301-v18112-current-base-scope",
+      "summary": "Record the datastore test scope on the signed release",
+      "input_digest": "sha256:698b4b2c48e496f5979d63d5da8af91d7b50260dba69647bb4fce2b29e2abe2a"
+    },
+    {
+      "id": "issue-2301-v18112-current-base-reviews",
+      "summary": "Record the 16 datastore conformance results",
+      "input_digest": "sha256:db0e1e63541c846f2d83b839b29c6b217162508fbd0867b7aacd1ae50edcdbc2"
     }
   ],
   "intents": {
-    "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA": {
+    "intent:change_01M9B170KNAYVGTXR83FP5N3GS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "allow:[src/decapod/core/snapshot_provider/github_artifacts.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs",
+        "allow:[tests/datastore_contract.rs",
         ".decapod/managed/specs/VALIDATION.md]"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
+      "id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Confirm transient missing GitHub custody upload metadata (#2303)\n\nConfirm one incomplete observation of a required GitHub Actions custody upload using the same repository, workflow, run, attempt and job inside the existing deadline. Require successful completion and authenticate the uploaded archive independently.",
-      "refined_intent": "Confirm transient missing GitHub custody upload metadata (#2303)\n\nConfirm one incomplete observation of a required GitHub Actions custody upload using the same repository, workflow, run, attempt and job inside the existing deadline. Require successful completion and authenticate the uploaded archive independently.",
+      "raw_intent": "Keep the reviewed datastore inventory valid across version bumps (#2301)\n\nPin the inventory qualification release and source together in the conformance test while retaining exact live SQLite catalog, format and digest checks.",
+      "refined_intent": "Keep the reviewed datastore inventory valid across version bumps (#2301)\n\nPin the inventory qualification release and source together in the conformance test while retaining exact live SQLite catalog, format and digest checks.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1173,124 +1218,104 @@
       "delivery_phase": "planned",
       "derived_duties": [
         {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
           "function": "product_research",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-          "owner": "codex-issue-iteration-custody-read",
+          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
+          "owner": "codex-issue-iteration-inventory-version",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
+          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
         },
         {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-          "owner": "codex-issue-iteration-custody-read",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
+          "duty_id": "duty:eng:architecture_and_error_paths",
           "evidence_kind": "behavior_regression_test",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-          "owner": "codex-issue-iteration-custody-read",
+          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
+          "owner": "codex-issue-iteration-inventory-version",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
+          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
         },
         {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
+          "duty_id": "duty:qa:behavior_relevant_tests",
           "evidence_kind": "failing_baseline_control",
           "function": "engineering_qa",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-          "owner": "codex-issue-iteration-custody-read",
+          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
+          "owner": "codex-issue-iteration-inventory-version",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
+          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
         },
         {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
           "check_executed": false,
           "check_passed": false,
           "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-          "owner": "codex-issue-iteration-custody-read",
-          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
           "evidence_kind": "behavior_regression_test",
           "function": "security_privacy_data_ops",
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "inferred_professional_means",
-          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-          "owner": "codex-issue-iteration-custody-read",
+          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
+          "owner": "codex-issue-iteration-inventory-version",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
+          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
+          "owner": "codex-issue-iteration-inventory-version",
+          "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
         },
         {
           "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
@@ -1304,85 +1329,85 @@
           "negative_control_verified": false,
           "observed_execution": false,
           "origin": "accepted_baseline_rule",
-          "originating_outcome": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes. | Confirm incomplete GitHub measured custody upload status | Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-          "owner": "codex-issue-iteration-custody-read",
+          "originating_outcome": "Continue merging qualifying work and isolate the smallest repair for any discovered regression. | Keep the reviewed datastore inventory valid across package bumps | Verify the historical approved release/source tuple and independently continue to compare the live SQLite catalog, schema and digest.",
+          "owner": "codex-issue-iteration-inventory-version",
           "policy_revision": "sha256:1f2e66165f80a9cdb0783771c60a3ef70f724f1691425a7a55f55b2b3c726a94",
           "represented_in_plan": true,
           "requested_behavior_covered": false,
           "required": true,
-          "source_revision": "c9636ac7ac550af6e5ae697a842dc90549380539"
+          "source_revision": "3881321c7c967718fb6b83201fa9d31539594159"
         }
       ],
       "human_questions": [],
-      "intent": "Reread exact GitHub attempt job metadata once when a required successful job reports an incomplete upload observation. Require the same immutable identity and independent archive verification.",
-      "original_request": "Continue existing GitHub delivery and fix measured source validation failures with narrowly scoped changes.",
+      "intent": "Assert the reviewed historical datastore inventory release and accepted source together across package-only version changes.",
+      "original_request": "Continue merging qualifying work and isolate the smallest repair for any discovered regression.",
       "phases": [],
       "proof_hooks": [
-        "Prove a single same-attempt recovery for an incomplete required upload. Preserve authoritative failure, ambiguity, immutable identity, archive verification and the original provider budget."
+        "Run the datastore contract and semantic inventory conformance suites with byte-identical v0.181.12 manifests and the reviewed historical inventory."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
-          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
-          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
+          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
           "spec_material_hash": "43f80f7f7697357eeaa0a0145d63e5c2b2b444195bf15e195f1ef17a470e024a"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
-          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
-          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
+          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
           "spec_material_hash": "df5f98cb2eec82704543b4ac6e4c4e8ad26e841a2d8764c7304cfc451486df1d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
-          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
-          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
+          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Custody requires a completed successful upload, unchanged job identity and independent digest verification. The authenticated read repeats once for incomplete metadata.",
-          "reviewed_code_fingerprint": "ecfec08a52e86f72001f813f470e819f720c64cd2e17c7b476f96f9f541aa88f",
-          "reviewed_diff_fingerprint": "7f74011792fcf04ec3fa9465a550c02f7710e379a622783c363e48f0cf691fcb",
+          "reason": "The historical qualification assertion leaves datastore behavior and production interfaces unchanged.",
+          "reviewed_code_fingerprint": "a6059d561f63694ee0f4b10a4d3a7daa3f1885ec9b669fda5c9f63be4ff6925b",
+          "reviewed_diff_fingerprint": "1760802ff714f2ae035a8c145e83631f3574594aa64007874af7f699d46f945e",
           "spec_material_hash": "c50804cf10c2451ac50e46dcb1d52fd0e3688aca8b351ce255587cfe13ba5e70"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Confirm incomplete GitHub measured custody upload status",
+      "title": "Keep the reviewed datastore inventory valid across package bumps",
       "todo_ids": [
-        "code_01m9b7p23yy2jet9"
+        "code_01m9b11wn1kppcjb"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796748927Z"
+      "updated_at": "1796755190Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:88c2f07534b12d3c597a74a0f33dc8852c35454fc78c04866db2d27c3fba0d78",
+      "artifact_hash": "sha256:32ca893aea474b0d6355d863b96db063e58e877ac9a0f0c4196857bb43b20417",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
+            "intent_id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
+            "intent_id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
             "kind": "refined",
             "sequence": 3
           }
@@ -1396,20 +1421,19 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M9B7T2H95NYZSJPXB4YCHDVA",
+      "intent_id": "intent:change_01M9B170KNAYVGTXR83FP5N3GS",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         ".decapod/managed/specs/VALIDATION.md]",
-        "allow:[src/decapod/core/snapshot_provider/github_artifacts.rs",
-        "src/decapod/core/validation_runtime/snapshot/source_import.rs"
+        "allow:[tests/datastore_contract.rs"
       ],
-      "run_id": "branch_01M9B7T2MH255E05XSJ5T8CYPM",
+      "run_id": "branch_01M9B170QDZ6K9QQKH381EVAJE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9b7p23yy2jet9",
+      "task_id": "code_01m9b11wn1kppcjb",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
