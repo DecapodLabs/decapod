@@ -1099,6 +1099,11 @@
       "id": "issue-2286-v01814-reviewed",
       "summary": "Record verified targeted init evidence",
       "input_digest": "sha256:712586c82fb07d6b944d1f481ef92140160514e73d1f360f5e2da760fbd7911b"
+    },
+    {
+      "id": "issue-2286-after-2278-merge",
+      "summary": "Integrate signed master after the signed TOML materiality release",
+      "input_digest": "sha256:8a84e761cbb6f052e87edff8280a3d68dcd11edb9beb68969f93d9d5a8a2b6fb"
     }
   ],
   "intents": {

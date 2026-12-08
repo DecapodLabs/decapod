@@ -487,6 +487,8 @@ GitHub-compatible environment variables or missing Buildkite markers alone do
 not establish native ownership. Imported builds retain a generic site artifact
 and validation custody, without starting the GitHub Pages deployment job.
 
+The Docs runner installs mdBook v0.4.40 from the pinned Linux archive. The fetch makes at most three attempts and verifies SHA-256 before extracting the binary. A terminal download or digest error stops the Docs run before adding any executable to the runner path. Review changes to the installer in the required proof source inventory before publishing the workflow.
+
 ## Recover work from immutable checkpoint gaps
 
 First use `govern artifacts verify-checkpoints --base-branch <accepted-sha>
@@ -580,7 +582,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da7095520c809c4d238a0af05ad0779ee77506c99135240613fde8f67e9457ac`
+- Repository signal fingerprint: `7e4deb31f9d7473da8f7843b9e8d1571642f01f46d48d91dc76b272a7fd56d4d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -605,7 +607,3 @@ reconcile through authoritative Cloud readback (`docs/book/src/reference/cloud-t
 ## Review Linux setup build input changes
 
 When the Linux Bazel setup target changes, review and record the new complete source inventory under `proof.required_profile.reviewed_sources_digest`. Verify the exact setup artifact through native publication and check that its executable fits the existing member limit. An oversized-member refusal names the archive member and its declared count in bytes so the producer can be corrected.
-
-## Targeted initialization of existing agent entrypoints
-
-Use a targeted init option to select the active agent entrypoints that Decapod adopts. Targeting a secondary entrypoint also selects the shared `AGENTS.md` contract. Only selected authored files are backed up and regenerated. Unselected entrypoints remain active with their original content. Use `--all` to adopt all supported entrypoints.
