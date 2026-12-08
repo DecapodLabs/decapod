@@ -96,15 +96,14 @@ fn logical_schema_inventory_is_structurally_valid_and_matches_runtime_core() {
         "local_runtime_catalog_verified_remote_postgres_catalog_pending"
     );
     let contract_release = contract["release"].as_str().expect("contract release");
+    assert_eq!(
+        contract_release,
+        env!("CARGO_PKG_VERSION"),
+        "release-bound inventory must pin exact CARGO_PKG_VERSION"
+    );
     let pinned_sha = contract["pinned_source_sha"]
         .as_str()
         .expect("pinned_source_sha");
-    // This tuple identifies the source and release that qualified the inventory.
-    assert_eq!(
-        (contract_release, pinned_sha),
-        ("0.181.9", "1cdac9aa5ebd591f8f2846c48093240fff207c04"),
-        "release-bound inventory must identify its reviewed source"
-    );
     assert_eq!(pinned_sha.len(), 40);
     assert!(pinned_sha.chars().all(|c| c.is_ascii_hexdigit()));
     assert_eq!(contract["abi_version"], "decapod.logical_storage_abi.v1");

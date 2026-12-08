@@ -1117,6 +1117,11 @@
       "id": "issue-2301-released-evidence",
       "summary": "Record proven datastore qualification through a version bump",
       "input_digest": "sha256:4e1e4d81b081a40dbe85b2e297b38057bade721b1b4508eb642919a8b00dd0fb"
+    },
+    {
+      "id": "issue-2301-v18111-current-base-merge",
+      "summary": "Integrate signed v0.181.11 source and release",
+      "input_digest": "sha256:344fb7e0445a5cf5d08c155fd9e8d34700aa1f07ce846daff7fc0a833f3c6550"
     }
   ],
   "intents": {
