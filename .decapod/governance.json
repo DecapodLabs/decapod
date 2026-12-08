@@ -1728,6 +1728,11 @@
       "id": "chk-2236-v01814-interfaces-md",
       "summary": "Refresh INTERFACES.md on signed v0.181.4 (#2236)",
       "input_digest": "sha256:6b06ef3016d183db15a68f87287bf4dbe788d372ad4e3b3731d218053e05fd4f"
+    },
+    {
+      "id": "chk-2236-v01814-operations-md",
+      "summary": "Refresh OPERATIONS.md on signed v0.181.4 (#2236)",
+      "input_digest": "sha256:1ed4fd713cd4980e0c6c3cbcc7ad01611e5c0bd98731e16cdf8046971d220cb2"
     }
   ],
   "intents": {
