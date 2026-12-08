@@ -1148,6 +1148,11 @@
       "id": "cp-merge-master-d671e95ff",
       "summary": "Merge origin/master (d671e95ff, PR #2291) into #2277 branch",
       "input_digest": "sha256:b0aff1cf5c4793ad734a6bc03911c8e87689deb29ac31fa72c210dde7a38e48c"
+    },
+    {
+      "id": "cp-rebind-reviews-d671e95ff",
+      "summary": "Re-bind spec reviews after integrating origin/master d671e95ff",
+      "input_digest": "sha256:ad6471fad376b52c66a2b700f3c0654ce28ccde3021b1b009becfc6b177f2459"
     }
   ],
   "intents": {
@@ -1192,32 +1197,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Updated architecture spec with v0.181.6 reconciled 36-table semantic inventory, directed multigraph relationships, non-DB artifacts, and runtime catalog conformance.",
-          "reviewed_code_fingerprint": "522f21f42ef563f3e8cab6f225b655da48db7c15559bdee6df218d6932b303da",
-          "reviewed_diff_fingerprint": "4bcb6f59390fcacd82c3b78d5fd0fd42d4c33bb42121756a100a4d12cbf56369",
+          "reviewed_code_fingerprint": "990b22706b2398aa69917848403da86cbee0d3cf44351d6e860890d185994dd8",
+          "reviewed_diff_fingerprint": "60a31751c6bb421d6457ba5c860e0e725e29616a2c621abb1776a420b7fd3868",
           "spec_material_hash": "4ffc761ee96df74e72924bc17939379275d38f1f6b9ff73087401a92a335268e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Updated interfaces spec with v0.181.6 semantic inventory contract, read-only reconstruction surface, cloud parity carrier alignment, and conformance suite.",
-          "reviewed_code_fingerprint": "522f21f42ef563f3e8cab6f225b655da48db7c15559bdee6df218d6932b303da",
-          "reviewed_diff_fingerprint": "4bcb6f59390fcacd82c3b78d5fd0fd42d4c33bb42121756a100a4d12cbf56369",
+          "reviewed_code_fingerprint": "990b22706b2398aa69917848403da86cbee0d3cf44351d6e860890d185994dd8",
+          "reviewed_diff_fingerprint": "60a31751c6bb421d6457ba5c860e0e725e29616a2c621abb1776a420b7fd3868",
           "spec_material_hash": "779d718f36b9cbf66b7dc05f8a19bb91473a9e3e0fd3787cccbb7bf0dcfb25de"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational topology change; v0.181.6 local runtime SQLite catalog is verified while remote Postgres catalog proof remains explicitly pending.",
-          "reviewed_code_fingerprint": "522f21f42ef563f3e8cab6f225b655da48db7c15559bdee6df218d6932b303da",
-          "reviewed_diff_fingerprint": "4bcb6f59390fcacd82c3b78d5fd0fd42d4c33bb42121756a100a4d12cbf56369",
+          "reviewed_code_fingerprint": "990b22706b2398aa69917848403da86cbee0d3cf44351d6e860890d185994dd8",
+          "reviewed_diff_fingerprint": "60a31751c6bb421d6457ba5c860e0e725e29616a2c621abb1776a420b7fd3868",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security boundary weakened; descriptive v0.181.6 semantic inventory preserves fail-closed write/custody/approval boundaries and excludes machine-private secrets.",
-          "reviewed_code_fingerprint": "522f21f42ef563f3e8cab6f225b655da48db7c15559bdee6df218d6932b303da",
-          "reviewed_diff_fingerprint": "4bcb6f59390fcacd82c3b78d5fd0fd42d4c33bb42121756a100a4d12cbf56369",
+          "reviewed_code_fingerprint": "990b22706b2398aa69917848403da86cbee0d3cf44351d6e860890d185994dd8",
+          "reviewed_diff_fingerprint": "60a31751c6bb421d6457ba5c860e0e725e29616a2c621abb1776a420b7fd3868",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1229,7 +1234,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796718859Z"
+      "updated_at": "1796721657Z"
     },
     "trajectory": {
       "active_boundaries": [
