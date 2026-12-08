@@ -773,6 +773,7 @@ fn configure_repo_proof(
         source_coverage: coverage,
         executions,
         targets: Default::default(),
+        non_verification_paths: Vec::new(),
     };
     contract.reviewed_commands_digest =
         repository_profile::command_contract_digest(&commands, &contract)
