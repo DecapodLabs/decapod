@@ -3035,7 +3035,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549`
+- Repository signal fingerprint: `edeab7f5890cfb1b50920ed79e0fa501c10bc343debe3028c8cdaa284046e38d`
 - Significant implementation surfaces: `.config/` (1 files), `.github/` (11 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `assets/` (41 files), `bindings/` (9 files), `docs/` (3 files), `examples/` (1 files), `packages/` (4 files), `src/` (302 files), `tests/` (317 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -3171,3 +3171,7 @@ Materiality checks parse both project configuration files as complete TOML docum
 ## Portable source-CI policy fixtures
 
 The carrier fixture compares canonical paths when checking the executor location. Linux x86-64 execution cases stay on that architecture. The policy asserts unsupported-platform refusal on ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.
+
+## Synthetic Git and GitHub CLI fixture writes
+
+The request-failure tests write their synthetic Git and GitHub CLI scripts in a child process. The writer finishes before the test executes the fixture, so the parent cannot pass a writable descriptor to another fork. The focused suite covers retry, cache, quota, and request refusal.

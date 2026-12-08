@@ -1075,57 +1075,126 @@
     }
   },
   "change": {
-    "id": "change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+    "id": "change_01M99WNC89CEWAQB9YDM1SM7T0",
     "base_commit": "9626c7ff747ce2337f84b76b8ba958a441e0a638",
     "target_base": "origin/master"
   },
   "claims": {
-    "issue-2212-2213-after-2278-composed-evidence": {
-      "statement": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64. The fixture passed 60 applicable macOS tests and 65 native Linux ARM64 tests.",
-      "falsifier": "The fixture accepts an executor outside the canonical scratch directory or expects x86-64 behavior on an ARM64 runner.",
+    "issue-2181-after-2212-2213-composed-evidence": {
+      "statement": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests. All eight request-failure tests passed on the verified composition. The unrelated current-base #2278 push reproduced ETXTBSY on the unpatched fixture.",
+      "falsifier": "The request-failure test parent owns a writable synthetic command descriptor or the GitHub CLI fixture fails to execute under parallel Linux tests.",
       "status": "supported",
       "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
+        "src/decapod/core/snapshot_provider/mod.rs"
       ]
     },
-    "issue-2212-2213-v01813-portable": {
-      "statement": "The same fixture file passes the applicable macOS and native Linux ARM64 tests with root containment and unsupported-context refusals exercised.",
-      "falsifier": "The executor escapes the canonical scratch directory or an unsupported architecture runs a reviewed recipe.",
+    "issue-2181-after-2278-composed-evidence": {
+      "statement": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests. All eight request-failure tests passed on the verified composition. The unrelated current-base #2278 push reproduced ETXTBSY on the unpatched fixture.",
+      "falsifier": "The request-failure test parent owns a writable synthetic command descriptor or the GitHub CLI fixture fails to execute under parallel Linux tests.",
       "status": "supported",
       "proof_refs": [
-        "tests/source_ci_profile_policy.rs"
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
+    "issue-2181-v01813-child-writer": {
+      "statement": "The synthetic Git and GitHub CLI executables reuse the test fixture writer. All eight request-failure tests pass on the exact source composition.",
+      "falsifier": "A synthetic Git or GitHub CLI executable is written by the parent or the request-failure assertions regress.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
+    "issue-2181-v01814-composed-evidence": {
+      "statement": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests. All eight request-failure tests passed on the verified composition. The unrelated current-base #2278 push reproduced ETXTBSY on the unpatched fixture.",
+      "falsifier": "The request-failure test parent owns a writable synthetic command descriptor or the GitHub CLI fixture fails to execute under parallel Linux tests.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
+    "issue-2181-v01815-composed-evidence": {
+      "statement": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests. All eight request-failure tests passed on the verified composition. The unrelated current-base #2278 push reproduced ETXTBSY on the unpatched fixture.",
+      "falsifier": "The request-failure test parent owns a writable synthetic command descriptor or the GitHub CLI fixture fails to execute under parallel Linux tests.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "issue-2212-2213-v01813-scope",
-      "summary": "Record scope for portable source-CI fixtures",
-      "input_digest": "sha256:49677f0d1e4611e87d73233d76863f260a034b9433997901afedeeb7c7234447"
+      "id": "issue-2181-v01813-scope",
+      "summary": "Record synthetic provider fixture scope",
+      "input_digest": "sha256:05e0c1217d927bccf34501f1ca1edc6f0d6f1a15aec85fc09bfa4b113f6675c6"
     },
     {
-      "id": "issue-2212-2213-v01813-reviewed",
-      "summary": "Record portable source-CI fixture evidence",
-      "input_digest": "sha256:cba91e1fc4fc11a86052f7a2bc300d05ed5c846674b0ed4ebe02b619053483de"
+      "id": "issue-2181-v01813-reviewed",
+      "summary": "Record request-failure test evidence",
+      "input_digest": "sha256:9b3bbeb569f2e063b1919b5aebfef6e0c87585496f70c014934210fece9d46af"
     },
     {
-      "id": "issue-2212-2213-after-2278-merge",
-      "summary": "Integrate signed master after the TOML materiality release",
-      "input_digest": "sha256:656836574442daf34cdbc16eb06cb7c002a4bd9ffacb11a32b2ed5f7cfd19a0d"
+      "id": "issue-2181-v01814-merge",
+      "summary": "Integrate signed master after the signed relay release",
+      "input_digest": "sha256:a37e7ad56fb97cddea6ca58a7d42e13cbddb87ce4ae20b21ea4a6176bcf056d9"
     },
     {
-      "id": "issue-2212-2213-after-2278-scope",
-      "summary": "Record current-base review for the source-CI fixtures",
-      "input_digest": "sha256:75722a73db50a6eff8185b967c5f1e481576d10d9961b0e9aaf4f89e9d87cd23"
+      "id": "issue-2181-v01814-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:229ea28e3b50a631d5a174353ee902b582dfdd191608100d3d88189020a75695"
     },
     {
-      "id": "issue-2212-2213-after-2278-reviews",
-      "summary": "Record reviews for the portable source-CI fixtures",
-      "input_digest": "sha256:a5e9c88c3c70b59372ae4c91bdae596942838ede6ac8f3f59be90f14f771e6d4"
+      "id": "issue-2181-v01814-reviews",
+      "summary": "Record verified synthetic provider fixture evidence",
+      "input_digest": "sha256:8bb14bd4ef0fae9aa822c9bcba084a68078cd6ddfaf5fb98c0b806636ee7bbea"
+    },
+    {
+      "id": "issue-2181-v01815-merge",
+      "summary": "Integrate signed master after the signed Docs release",
+      "input_digest": "sha256:2fb1a7a0a5b21f14165343888a140793b8c33019581ccfb80961808805f3d4fd"
+    },
+    {
+      "id": "issue-2181-v01815-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:a095de2de47dc7f5203cf684fbcebc362e19b4c286648902fa9d9aebb51077f4"
+    },
+    {
+      "id": "issue-2181-v01815-reviews",
+      "summary": "Record verified synthetic provider fixture evidence",
+      "input_digest": "sha256:ad1d0fd8179c205f660443deb4a8679d05849b648d723c33618740b715812e40"
+    },
+    {
+      "id": "issue-2181-after-2278-merge",
+      "summary": "Integrate signed master after the signed TOML materiality release",
+      "input_digest": "sha256:228424349ff1fa75299cdf232832c62af674b09b212249a3f68dda56af7c7b2e"
+    },
+    {
+      "id": "issue-2181-after-2278-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:f68116f9ba37237427521882ed63afe88f4c53dbcd18d6d4a0fea081a81a0a97"
+    },
+    {
+      "id": "issue-2181-after-2278-reviews",
+      "summary": "Record verified synthetic provider fixture evidence",
+      "input_digest": "sha256:3501754872b8e946f565f844c98123ba45f0fa305eeb30a9cb79e037a4770803"
+    },
+    {
+      "id": "issue-2181-after-2212-2213-merge",
+      "summary": "Integrate signed master after the signed portable source-CI fixture release",
+      "input_digest": "sha256:58c8275c757b639df8e1c56000e166c749ca79f61f8821e40d284c070c472abb"
+    },
+    {
+      "id": "issue-2181-after-2212-2213-scope",
+      "summary": "Record current-base review for the synthetic provider fixtures",
+      "input_digest": "sha256:507d4d963fb678da49c3eb52e83bb6b55d8fd7be8be1b89d5c42d0bdf532ba76"
+    },
+    {
+      "id": "issue-2181-after-2212-2213-reviews",
+      "summary": "Record verified synthetic provider fixture evidence",
+      "input_digest": "sha256:646d23e5e73c6b02a6e5d2ede5b875d6928109bf0542f02f21525253a4412d76"
     }
   ],
   "intents": {
-    "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z": {
+    "intent:change_01M99WNC89CEWAQB9YDM1SM7T0": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -1135,14 +1204,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+      "id": "intent:change_01M99WNC89CEWAQB9YDM1SM7T0",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
-      "refined_intent": "Keep the source-CI policy fixtures portable (#2212 and #2213)\n\nSpecify architecture-sensitive fixture expectations and compare physical fixture paths on macOS. Preserve the real source executor custody and failure checks.",
+      "raw_intent": "Reuse atomic executable fixture writes for Git and GitHub CLI tests (#2181)\n\nApply the existing subprocess fixture writer to synthetic Git and GitHub CLI commands. Keep this change in request-failure tests and preserve the real command behavior.",
+      "refined_intent": "Reuse atomic executable fixture writes for Git and GitHub CLI tests (#2181)\n\nApply the existing subprocess fixture writer to synthetic Git and GitHub CLI commands. Keep this change in request-failure tests and preserve the real command behavior.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -1155,74 +1224,74 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Compare canonical executor paths on macOS and keep architecture-sensitive fixture expectations explicit on Linux ARM64.",
+      "intent": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests.",
       "phases": [],
       "proof_hooks": [
-        "Preserve the exact tested fixture bytes and locked dependencies when integrating signed master."
+        "Bind the exact synthetic provider fixture to the accepted release and reproduce the Linux-hosted test suite."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "edeab7f5890cfb1b50920ed79e0fa501c10bc343debe3028c8cdaa284046e38d",
+          "reviewed_diff_fingerprint": "4ed868271860c87c7d21acbd6803d9f02ab223527ec1436ab270ef0b74bb64c2",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "edeab7f5890cfb1b50920ed79e0fa501c10bc343debe3028c8cdaa284046e38d",
+          "reviewed_diff_fingerprint": "4ed868271860c87c7d21acbd6803d9f02ab223527ec1436ab270ef0b74bb64c2",
           "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "edeab7f5890cfb1b50920ed79e0fa501c10bc343debe3028c8cdaa284046e38d",
+          "reviewed_diff_fingerprint": "4ed868271860c87c7d21acbd6803d9f02ab223527ec1436ab270ef0b74bb64c2",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The test fixture assertions leave the production executor and its refusal rules intact.",
-          "reviewed_code_fingerprint": "52aca7f33864d9ec5247f7cf2e14deea4ce30605bc3d92d89eb17326a870f549",
-          "reviewed_diff_fingerprint": "c26fdbf37825b39876ea4e0843be25ec05978672b3e8225916bb66d6b162232c",
+          "reason": "The evidence and change are confined to test-only fixture creation.",
+          "reviewed_code_fingerprint": "edeab7f5890cfb1b50920ed79e0fa501c10bc343debe3028c8cdaa284046e38d",
+          "reviewed_diff_fingerprint": "4ed868271860c87c7d21acbd6803d9f02ab223527ec1436ab270ef0b74bb64c2",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Keep the source-CI policy fixtures portable (#2212 and #2213)",
+      "title": "Reuse atomic executable fixture writes for Git and GitHub CLI tests (#2181)",
       "todo_ids": [
-        "bugs_01m99y0amzv9vy0y"
+        "bugs_01m99wgswvcmhvxc"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796717980Z"
+      "updated_at": "1796723010Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:541f89d2cc67b893f9aeea6591ab6e9f3f14f6996607085459b2d44dbf438cef",
+      "artifact_hash": "sha256:578de645a9cf66627478147a33a04ae169c46afd73df772c4a4f373af3d7e2a8",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+            "intent_id": "intent:change_01M99WNC89CEWAQB9YDM1SM7T0",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+            "intent_id": "intent:change_01M99WNC89CEWAQB9YDM1SM7T0",
             "kind": "refined",
             "sequence": 3
           }
@@ -1236,7 +1305,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M99Y5NHDWG1G5JYHKBYJ444Z",
+      "intent_id": "intent:change_01M99WNC89CEWAQB9YDM1SM7T0",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -1244,10 +1313,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M99Y5NNE19GT8ERVP2G6B1NZ",
+      "run_id": "branch_01M99WNCBYW4NZD01RHW7WG7ED",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m99y0amzv9vy0y",
+      "task_id": "bugs_01m99wgswvcmhvxc",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
