@@ -1080,6 +1080,14 @@
     "target_base": "origin/master"
   },
   "claims": {
+    "issue-2181-after-2278-composed-evidence": {
+      "statement": "Use the existing child-process fixture writer for synthetic Git and GitHub CLI commands in the request-failure tests. All eight request-failure tests passed on the verified composition. The unrelated current-base #2278 push reproduced ETXTBSY on the unpatched fixture.",
+      "falsifier": "The request-failure test parent owns a writable synthetic command descriptor or the GitHub CLI fixture fails to execute under parallel Linux tests.",
+      "status": "supported",
+      "proof_refs": [
+        "src/decapod/core/snapshot_provider/mod.rs"
+      ]
+    },
     "issue-2181-v01813-child-writer": {
       "statement": "The synthetic Git and GitHub CLI executables reuse the test fixture writer. All eight request-failure tests pass on the exact source composition.",
       "falsifier": "A synthetic Git or GitHub CLI executable is written by the parent or the request-failure assertions regress.",
@@ -1155,6 +1163,11 @@
       "id": "issue-2181-after-2278-scope",
       "summary": "Record current-base review for the synthetic provider fixtures",
       "input_digest": "sha256:f68116f9ba37237427521882ed63afe88f4c53dbcd18d6d4a0fea081a81a0a97"
+    },
+    {
+      "id": "issue-2181-after-2278-reviews",
+      "summary": "Record verified synthetic provider fixture evidence",
+      "input_digest": "sha256:3501754872b8e946f565f844c98123ba45f0fa305eeb30a9cb79e037a4770803"
     }
   ],
   "intents": {
@@ -1199,32 +1212,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The evidence and change are confined to test-only fixture creation.",
-          "reviewed_code_fingerprint": "30ff35617d2c2e3265b180ec42ac55ee661083d12b688b22ac13f3021540243c",
-          "reviewed_diff_fingerprint": "3e79d3e042aabadb207a2d5af0fa43cc1f34ffe8a18947f464b09b69251e4286",
+          "reviewed_code_fingerprint": "d615657029f2ea965ccbd9e7e3c3b5040088bfd0111ffb0f8772f37c0052f91b",
+          "reviewed_diff_fingerprint": "aacd6f372edd25b71dd863f6c9cd151e24f800366166fe1d1de50ce967b832e3",
           "spec_material_hash": "b743efa9a531d410c71403ec0c27ad33412d899052528979629fe2d4e82d7338"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The evidence and change are confined to test-only fixture creation.",
-          "reviewed_code_fingerprint": "30ff35617d2c2e3265b180ec42ac55ee661083d12b688b22ac13f3021540243c",
-          "reviewed_diff_fingerprint": "3e79d3e042aabadb207a2d5af0fa43cc1f34ffe8a18947f464b09b69251e4286",
+          "reviewed_code_fingerprint": "d615657029f2ea965ccbd9e7e3c3b5040088bfd0111ffb0f8772f37c0052f91b",
+          "reviewed_diff_fingerprint": "aacd6f372edd25b71dd863f6c9cd151e24f800366166fe1d1de50ce967b832e3",
           "spec_material_hash": "876ed5b0a64d6383190eff1499c386993c3305c7cc2ebe1f1493d68c022d119d"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The evidence and change are confined to test-only fixture creation.",
-          "reviewed_code_fingerprint": "30ff35617d2c2e3265b180ec42ac55ee661083d12b688b22ac13f3021540243c",
-          "reviewed_diff_fingerprint": "3e79d3e042aabadb207a2d5af0fa43cc1f34ffe8a18947f464b09b69251e4286",
+          "reviewed_code_fingerprint": "d615657029f2ea965ccbd9e7e3c3b5040088bfd0111ffb0f8772f37c0052f91b",
+          "reviewed_diff_fingerprint": "aacd6f372edd25b71dd863f6c9cd151e24f800366166fe1d1de50ce967b832e3",
           "spec_material_hash": "5cc19bc20ae18fd12773ed9aa93098ed17aff9c7d9258fce3eb6aa9bb8c7eecd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The evidence and change are confined to test-only fixture creation.",
-          "reviewed_code_fingerprint": "30ff35617d2c2e3265b180ec42ac55ee661083d12b688b22ac13f3021540243c",
-          "reviewed_diff_fingerprint": "3e79d3e042aabadb207a2d5af0fa43cc1f34ffe8a18947f464b09b69251e4286",
+          "reviewed_code_fingerprint": "d615657029f2ea965ccbd9e7e3c3b5040088bfd0111ffb0f8772f37c0052f91b",
+          "reviewed_diff_fingerprint": "aacd6f372edd25b71dd863f6c9cd151e24f800366166fe1d1de50ce967b832e3",
           "spec_material_hash": "037ecd27c94666b52a546fbe84822d293360b8cfcb949f72eb0ab817076062a4"
         }
       ],
@@ -1236,7 +1249,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796717694Z"
+      "updated_at": "1796717798Z"
     },
     "trajectory": {
       "active_boundaries": [
